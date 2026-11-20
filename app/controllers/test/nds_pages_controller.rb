@@ -178,6 +178,16 @@ module Test
     # i18n-tasks-use t('nds.socure_errors.in_person_heading')
     # i18n-tasks-use t('nds.socure_errors.rate_limit_html')
     # i18n-tasks-use t('nds.ssn.info')
+    # i18n-tasks-use t('nds.sts_consent.about_description')
+    # i18n-tasks-use t('nds.sts_consent.agency_description')
+    # i18n-tasks-use t('nds.sts_consent.agency_name')
+    # i18n-tasks-use t('nds.sts_consent.allow')
+    # i18n-tasks-use t('nds.sts_consent.description')
+    # i18n-tasks-use t('nds.sts_consent.heading')
+    # i18n-tasks-use t('nds.sts_consent.permissions_description')
+    # i18n-tasks-use t('nds.sts_consent.permissions_heading')
+    # i18n-tasks-use t('nds.sts_consent.shared_information_description')
+    # i18n-tasks-use t('nds.sts_consent.shared_information_heading')
     # i18n-tasks-use t('nds.verify_info.address')
 
     before_action :require_test_routes_enabled
