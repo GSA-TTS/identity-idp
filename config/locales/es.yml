@@ -1683,6 +1683,10 @@ nds.dashboard_home.preferred_email: Correo electrónico preferido
 nds.dashboard_home.revoke_description: Ya no podrá iniciar sesión en %{sp_name} con su cuenta de %{app_name}. La información que haya compartido se queda con la agencia, y puede volver a conectarse si inicia sesión con %{app_name} otra vez.
 nds.dashboard_home.revoke_heading: '¿Desconectarse de %{sp_name}?'
 nds.dashboard_home.service_options: Opciones para %{sp_name}
+nds.dashboard_security.piv_cac_added_on: Agregada el %{date}
+nds.dashboard_security.webauthn_add: Agregar clave
+nds.dashboard_security.webauthn_nickname: Alias de la clave
+nds.dashboard_security.webauthn_platform_nickname: Alias de la clave de acceso
 nds.document_capture.mdl_alert_body: Se añadirán otras billeteras digitales a finales de este año.
 nds.document_capture.mdl_alert_title: Actualmente disponible con Google Wallet y Samsung Wallet.
 nds.document_capture.mdl_heading: Añada la información de su licencia de conducir móvil
