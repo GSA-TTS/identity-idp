@@ -1258,7 +1258,12 @@ idv.form.dob: 生日
 idv.form.first_name: 名
 idv.form.id_number: 身份证件号
 idv.form.issuing_state: 颁发州
+<<<<<<< HEAD
 idv.form.itin_label: 個人納稅識別號碼（ITIN）
+||||||| parent of 6e1cd0b408 (LG-18109 Add ITIN to ssn page)
+=======
+idv.form.itin_label: 個人納稅識別號碼 (ITIN)
+>>>>>>> 6e1cd0b408 (LG-18109 Add ITIN to ssn page)
 idv.form.last_name: 姓
 idv.form.password: 密码
 idv.form.ssn: 社会保障号码
