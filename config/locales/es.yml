@@ -1427,7 +1427,7 @@ in_person_proofing.body.prepare.privacy_disclaimer_questions: '¿Tiene alguna pr
 in_person_proofing.body.prepare.verify_step_about: 'Siga los siguientes pasos para generar el código de barras que llevará a la oficina de correos:'
 in_person_proofing.body.prepare.verify_step_enter_phone: Ingrese su número de teléfono principal o el que use con más frecuencia.
 in_person_proofing.body.prepare.verify_step_enter_pii: Ingrese su nombre, fecha de nacimiento, número de identificación emitida por el estado, dirección y número de Seguro Social.
-in_person_proofing.body.prepare.verify_step_post_office: Busque una oficina de correos participantes cercana.
+in_person_proofing.body.prepare.verify_step_post_office: Busque una oficina de correos participante cercana.
 in_person_proofing.body.state_id.alert_message: Licencia de conducir, identificación estatal o pasaporte (libreta o tarjeta) de EE. UU.
 in_person_proofing.body.state_id.alert_text: 'Los pasaportes aún no se aceptan para la verificación en persona. Si no ve la opción para verificar su identidad con un pasaporte, utilice una licencia de conducir o una identificación estatal, o intente verificar su identidad nuevamente más tarde.'
 in_person_proofing.body.state_id.info_html: Ingrese la información <strong>exactamente como aparece en su identificación emitida por el estado.</strong> Usaremos esta información para confirmar que coincida con su identificación en persona.
