@@ -1675,6 +1675,9 @@ nds.choose_id_type.verify_in_person: Verificar en persona
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
+nds.dashboard_history.details: Detalles
+nds.dashboard_history.signed_in_with: Sesión iniciada con %{service_provider}
+nds.dashboard_history.signed_in_with_html: Sesión iniciada con %{service_provider_link_html}
 nds.dashboard_home.connected_services_description: Estas agencias y servicios usan su cuenta de %{app_name} para iniciar su sesión.
 nds.dashboard_home.delegation_expires: Vence el %{date}
 nds.dashboard_home.delegations_description: '%{america_gov_name} no guarda su información personal. Sus aprobaciones duran un año.'

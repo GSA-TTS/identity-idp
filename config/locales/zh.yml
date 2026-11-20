@@ -1677,6 +1677,9 @@ nds.choose_id_type.verify_in_person: 亲自验证
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
+nds.dashboard_history.details: 详情
+nds.dashboard_history.signed_in_with: 已使用 %{service_provider}登录
+nds.dashboard_history.signed_in_with_html: 已使用 %{service_provider_link_html}登录
 nds.dashboard_home.connected_services_description: 这些机构和服务使用你的 %{app_name} 账户让你登录。
 nds.dashboard_home.delegation_expires: '%{date}到期'
 nds.dashboard_home.delegations_description: '%{america_gov_name} 不存储你的个人信息。你的批准有效期为一年。'

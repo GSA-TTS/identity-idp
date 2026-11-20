@@ -1065,7 +1065,7 @@ module Test
       ),
       Page.new(
         key: 'dashboard-forget-all-browsers',
-        title: 'Log out of all devices (forget all browsers)',
+        title: 'Forget all browsers (dashboard History tab)',
         flow: DASHBOARD_HISTORY,
         template: 'users/forget_all_browsers/show',
         permutations: [Permutation.new(label: 'Default', params: {})],

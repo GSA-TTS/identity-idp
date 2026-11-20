@@ -1664,6 +1664,9 @@ nds.choose_id_type.verify_in_person: Verify in person
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
+nds.dashboard_history.details: Details
+nds.dashboard_history.signed_in_with: Signed in with %{service_provider}
+nds.dashboard_history.signed_in_with_html: Signed in with %{service_provider_link_html}
 nds.dashboard_home.connected_services_description: These agencies and services use your %{app_name} account to log you in.
 nds.dashboard_home.delegation_expires: Expiring %{date}
 nds.dashboard_home.delegations_description: '%{america_gov_name} doesn’t store your personal information. Your approvals last one year.'
