@@ -31,6 +31,22 @@ module Proofing
           response_body.dig('Status', 'TransactionReasonCode', 'Code')
         end
 
+        def request_id
+          response_body.dig('Status', 'RequestId')
+        end
+
+        def phone_finder_lexids
+          phone_finder_product = product_list.find do |product|
+            product['ProductType'] == 'PhoneFinder'
+          end
+
+          lexid_detail = phone_finder_product&.fetch('ParameterDetails', [])&.find do |detail|
+            detail['Name'] == 'Consumer_LexIDs'
+          end
+
+          lexid_detail&.fetch('Values', [])&.pluck('Value')
+        end
+
         def response_body
           @response_body ||= parse_response
         rescue JSON::ParserError
