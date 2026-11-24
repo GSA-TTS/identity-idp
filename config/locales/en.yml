@@ -1176,6 +1176,7 @@ idv.cancel.headings.prompt.standard: Cancel verifying your identity?
 idv.cancel.headings.prompt.start_over: Start over verifying your identity?
 idv.cancel.headings.start_over: Start over verifying your identity
 idv.errors.incorrect_password: The password you entered is not correct.
+idv.errors.pattern_mismatch.itin: Enter a nine-digit Individual Taxpayer Identification Number
 idv.errors.pattern_mismatch.ssn: Enter a nine-digit Social Security number
 idv.errors.pattern_mismatch.zipcode: Enter a 5 or 9 digit ZIP Code
 idv.errors.pattern_mismatch.zipcode_five: Enter a 5 digit ZIP Code

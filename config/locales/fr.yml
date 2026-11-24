@@ -1176,6 +1176,7 @@ idv.cancel.headings.prompt.standard: Annuler la vérification de votre identité
 idv.cancel.headings.prompt.start_over: Recommencer la vérification de votre identité ?
 idv.cancel.headings.start_over: Recommencez la vérification de votre identité
 idv.errors.incorrect_password: Le mot de passe que vous avez saisi est incorrect.
+idv.errors.pattern_mismatch.itin: Saisissez un numéro d’identification fiscale individuel à neuf chiffres
 idv.errors.pattern_mismatch.ssn: Saisissez un numéro de sécurité sociale à neuf chiffres
 idv.errors.pattern_mismatch.zipcode: Saisissez un code postal à 5 ou 9 chiffres
 idv.errors.pattern_mismatch.zipcode_five: Saisissez un code postal à 5 chiffres
