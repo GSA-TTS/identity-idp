@@ -22,6 +22,7 @@ module Proofing
                 vendor_raw_response,
                 review_status: review_status,
               )
+            phone_metadata = phone_metadata(response_body, parsed_response)
 
             AddressResult.new(
               success: successful?(review_status, parsed_response),
@@ -30,7 +31,7 @@ module Proofing
               vendor_name: 'lexisnexis:phone_finder_ddp',
               transaction_id: parsed_response.conversation_id,
               dual_vendor_check_eligible: dual_vendor_check_eligible?(parsed_response),
-              result: phone_metadata(response_body),
+              result: phone_metadata,
             )
           end
 
@@ -69,8 +70,16 @@ module Proofing
             raise_missing_raw_response_error(service_block)
           end
 
-          def phone_metadata(response_body)
+          def phone_metadata(response_body, parsed_response)
             {
+              request_id: parsed_response.request_id,
+              carrier: response_body['phonefinder.primary_phone.carrier'],
+              deceased: response_body['phonefinder.deceased_indicators'],
+              consumer_time_last_seen_with_phones:
+                response_body['phonefinder.consumer_time_last_seen_with_phones'],
+              phone_verification_msg: response_body['phonefinder.phone_verification_msg'],
+              phone_status: response_body['phonefinder.primary_phone.status'],
+              lexid_number: parsed_response.phone_finder_lexids,
               phone_type: response_body['phonefinder.primary_phone.phone_type'],
               account_telephone_type: response_body['account_telephone_type'],
               risk_indicator_status:
