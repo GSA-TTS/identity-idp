@@ -79,6 +79,7 @@
             ) %>
       <% end %>
       <div class="auth-methods__row-actions">
+        <%# Delete sits inside the rename form, so it must not spin on the form's submit. The element starts its spinner once the delete is confirmed. %>
         <%= render SpinnerButtonComponent.new(
               type: :button,
               variant: :tertiary,
@@ -87,7 +88,14 @@
               wrapper_options: { class: 'manageable-authenticator__delete-button' },
               action_message: t('components.manageable_authenticator.deleting'),
               long_wait_duration: Float::INFINITY,
+              spin_on_click: false,
             ).with_content(t('components.manageable_authenticator.delete')) %>
+        <%= render ButtonComponent.new(
+              type: :button,
+              variant: :tertiary,
+              size: :md,
+              class: 'manageable-authenticator__cancel-edit-button',
+            ).with_content(t('components.manageable_authenticator.cancel')) %>
         <%= render SpinnerButtonComponent.new(
               type: :submit,
               size: :md,

@@ -18,6 +18,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
   connectedCallback() {
     this.manageButton.addEventListener('click', () => this.#handleManageClick());
     this.doneButton?.addEventListener('click', () => this.toggleEditing(false));
+    this.cancelEditButton?.addEventListener('click', () => this.toggleEditing(false));
     this.renameButton?.addEventListener('click', () => this.toggleRenaming(true));
     this.deleteButton.addEventListener('click', () => this.delete());
     this.cancelRenameButton?.addEventListener('click', () => this.toggleRenaming(false));
@@ -37,6 +38,10 @@ class ManageableAuthenticatorElement extends HTMLElement {
 
   get doneButton(): HTMLButtonElement | null {
     return this.querySelector<HTMLButtonElement>('.manageable-authenticator__done-button');
+  }
+
+  get cancelEditButton(): HTMLButtonElement | null {
+    return this.querySelector<HTMLButtonElement>('.manageable-authenticator__cancel-edit-button');
   }
 
   get editContainer(): HTMLElement {
@@ -162,6 +167,8 @@ class ManageableAuthenticatorElement extends HTMLElement {
       return;
     }
 
+    // A Delete button that doesn't spin on click (inside the inline rename form) spins here.
+    this.deleteButton.toggleSpinner(true);
     await this.#checkForReauthentication();
 
     const response = await request(this.apiURL, { method: 'DELETE', read: false });

@@ -66,6 +66,29 @@ RSpec.feature 'NDS account Security tab' do
       text: t('errors.manage_authenticator.unique_name_error'),
     )
     expect(page).to have_field(t('nds.totp_setup.new.nickname_label'), with: 'existing')
+    expect(page).to have_content(t('errors.manage_authenticator.unique_name_error'), count: 1)
+    expect(page).to have_title(/#{t('nds.mfa_setup.options.auth_app')}/)
+  end
+
+  scenario 'Cancel on the manage page returns to the Security tab' do
+    configuration = create(:auth_app_configuration, user:)
+
+    visit_security_tab
+    visit edit_auth_app_path(id: configuration.id)
+    click_link t('links.cancel')
+
+    expect(page).to have_current_path(account_two_factor_authentication_path)
+    expect(page).to have_css('.account-shell .auth-methods')
+  end
+
+  scenario 'a user with no phone can add one from the Security tab' do
+    sign_in_and_2fa_user(user)
+    user.phone_configurations.destroy_all
+    visit account_two_factor_authentication_path(ui_test_bucket: 'nds')
+    expect(page).to have_css('.account-shell .auth-methods')
+    click_link t('account.index.phone_add')
+
+    expect(page).to have_current_path(phone_setup_path)
   end
 
   scenario 'deleting on the manage page' do
@@ -103,6 +126,66 @@ RSpec.feature 'NDS account Security tab' do
       expect(page).not_to have_field(t('nds.dashboard_security.webauthn_nickname'))
       expect(page).to have_css('.auth-methods__row-text', text: 'new name')
       expect(configuration.reload.name).to eq('new name')
+    end
+
+    scenario 'cancelling the in-place editor returns to the row' do
+      configuration = create(:auth_app_configuration, user:)
+      manage = manage_label(
+        'two_factor_authentication.auth_app.manage_accessible_label',
+        configuration.name,
+      )
+
+      visit_security_tab
+      click_button manage
+      fill_in t('nds.totp_setup.new.nickname_label'), with: 'not saved'
+      click_button t('components.manageable_authenticator.cancel')
+
+      expect(page).not_to have_field(t('nds.totp_setup.new.nickname_label'))
+      expect(page).to have_css('.auth-methods__row-text', text: configuration.name)
+      expect(page).to have_button(manage)
+      expect(configuration.reload.name).not_to eq('not saved')
+    end
+
+    scenario 'Delete stays usable after a duplicate nickname error in place' do
+      configuration = create(:auth_app_configuration, user:)
+      create(:auth_app_configuration, user:, name: 'existing')
+
+      visit_security_tab
+      click_button manage_label(
+        'two_factor_authentication.auth_app.manage_accessible_label',
+        configuration.name,
+      )
+      fill_in t('nds.totp_setup.new.nickname_label'), with: 'existing'
+      click_button t('components.manageable_authenticator.save')
+
+      expect(page).to have_content(t('errors.manage_authenticator.unique_name_error'), wait: 5)
+      delete_button = find_button(t('components.manageable_authenticator.delete'))
+      expect(delete_button['aria-disabled']).to be_nil
+      expect(page).not_to have_css(
+        '.manageable-authenticator__delete-button.spinner-button--spinner-active',
+      )
+    end
+
+    scenario 'reauthenticating from Manage returns to the Security tab with the editor open' do
+      configuration = create(:auth_app_configuration, user:)
+
+      visit_security_tab
+      expire_reauthn_window
+      visit account_two_factor_authentication_path
+      click_button manage_label(
+        'two_factor_authentication.auth_app.manage_accessible_label',
+        configuration.name,
+      )
+
+      expect(page).to have_current_path(login_two_factor_options_path)
+      find("label[for='two_factor_options_form_selection_sms']").click
+      click_on t('forms.buttons.continue')
+      fill_in_code_with_last_phone_otp
+      click_button t('forms.buttons.continue')
+
+      expect(page).to have_current_path(account_two_factor_authentication_path, ignore_query: true)
+      expect(page).to have_css('.account-shell .auth-methods')
+      expect(page).to have_field(t('nds.totp_setup.new.nickname_label'), with: configuration.name)
     end
 
     scenario 'deleting a passkey in place' do

@@ -138,15 +138,75 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
           t('account.index.backup_codes'),
           t('account.index.webauthn'),
           t('headings.account.government_employee_id'),
+          t('account.index.phone'),
         ],
       )
     end
 
-    it 'leaves the phone and personal key sections to the Account tab' do
+    it 'leaves the personal key to the Account tab' do
       render
 
-      expect(rendered).not_to have_content(t('account.index.phone'))
       expect(rendered).not_to have_content(t('account.items.personal_key'))
+    end
+
+    it 'lists each phone with a Manage link and an Add phone button' do
+      render
+
+      phones = section(t('account.index.phone'))
+      phone_configuration = user.phone_configurations.first
+      expect(phones).to have_css(
+        '.auth-methods__row[role="listitem"] .auth-methods__row-text',
+        text: PhoneFormatter.format(phone_configuration.phone),
+      )
+      expect(phones).to have_css(
+        "a.usa-button--tertiary[href='#{manage_phone_path(id: phone_configuration.id)}']",
+        text: t('components.manageable_authenticator.manage'),
+      )
+      expect(phones).to have_css(
+        "a.usa-button[href='#{phone_setup_path}']",
+        text: t('account.index.phone_add'),
+      )
+    end
+
+    context 'with no phone' do
+      before do
+        user.phone_configurations.destroy_all
+        user.reload
+      end
+
+      it 'renders the Phone section with only an Add phone button' do
+        render
+
+        phones = section(t('account.index.phone'))
+        expect(phones).not_to have_css('.auth-methods__row')
+        expect(phones).to have_link(t('account.index.phone_add'), href: phone_setup_path)
+      end
+    end
+
+    context 'at the phone limit' do
+      before do
+        allow(IdentityConfig.store).to receive(:max_phone_numbers_per_account)
+          .and_return(user.phone_configurations.count)
+      end
+
+      it 'hides the Add phone button' do
+        render
+
+        expect(section(t('account.index.phone'))).not_to have_link(t('account.index.phone_add'))
+      end
+    end
+
+    context 'with a phone error flash' do
+      before { flash[:phone_error] = 'Phone error' }
+
+      it 'renders it in the Phone section' do
+        render
+
+        expect(section(t('account.index.phone'))).to have_css(
+          '.usa-alert--error',
+          text: 'Phone error',
+        )
+      end
     end
 
     it 'renders each passkey as a manageable row with an inline nickname field' do
@@ -294,11 +354,12 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       let(:platform_configuration) { nil }
       let(:roaming_configuration) { nil }
 
-      it 'renders each section with only its add button' do
+      it 'renders each authenticator section with only its add button, and the phone' do
         render
 
         expect(rendered).not_to have_css('lg-manageable-authenticator')
-        expect(rendered).not_to have_css('[role="list"]')
+        expect(rendered).to have_css('[role="list"]', count: 1)
+        expect(section(t('account.index.phone'))).to have_css('[role="list"] [role="listitem"]')
         expect(rendered).to have_link(
           t('nds.webauthn_platform_recommended.cta'),
           href: webauthn_setup_path(platform: true),

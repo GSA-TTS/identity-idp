@@ -35,6 +35,15 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(element['reauthentication-url']).to eq(component.reauthentication_url)
   end
 
+  it 'reauthenticates back to the Security tab with this authenticator selected' do
+    expect(rendered.at_css('lg-manageable-authenticator')['reauthentication-url']).to eq(
+      Rails.application.routes.url_helpers.account_reauthentication_path(
+        manage_authenticator: "webauthnconfiguration-#{configuration.id}",
+        return_to: 'two_factor_authentication',
+      ),
+    )
+  end
+
   it 'renders the javascript strings' do
     strings = rendered.at_css('script.manageable-authenticator__strings[type="application/json"]')
 
@@ -147,6 +156,33 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(save['type']).to eq('submit')
     expect(save['class'].split).not_to include('usa-button--tertiary')
     expect(save.text).to include(t('components.manageable_authenticator.save'))
+  end
+
+  it 'keeps the delete spinner off the rename form submit' do
+    expect(rendered).to have_css(
+      'form lg-spinner-button.manageable-authenticator__delete-button[spin-on-click="false"]',
+      visible: :all,
+    )
+    expect(rendered).not_to have_css(
+      'lg-spinner-button.manageable-authenticator__save-rename-button[spin-on-click="false"]',
+      visible: :all,
+    )
+  end
+
+  it 'renders a tertiary Cancel button between Delete and Save' do
+    actions = rendered.css('.manageable-authenticator__rename .auth-methods__row-actions > *')
+    cancel = rendered.at_css('button.manageable-authenticator__cancel-edit-button')
+
+    expect(cancel['type']).to eq('button')
+    expect(cancel['class'].split).to include('usa-button--tertiary')
+    expect(cancel.text.strip).to eq(t('components.manageable_authenticator.cancel'))
+    expect(actions.map { |node| node['class'].split.first }).to eq(
+      %w[
+        manageable-authenticator__delete-button
+        usa-button
+        manageable-authenticator__save-rename-button
+      ],
+    )
   end
 
   it 'renders a hidden success alert for the element messages' do

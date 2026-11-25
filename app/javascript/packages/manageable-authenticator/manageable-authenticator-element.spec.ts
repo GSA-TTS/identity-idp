@@ -467,12 +467,13 @@ describe('ManageableAuthenticatorElement', () => {
             <form class="manageable-authenticator__rename">
               <label for="nickname">Nickname</label>
               <input id="nickname" class="manageable-authenticator__rename-input" value="configuration-name">
-              <lg-spinner-button class="manageable-authenticator__delete-button" long-wait-duration-ms="Infinity">
+              <lg-spinner-button class="manageable-authenticator__delete-button" spin-on-click="false" long-wait-duration-ms="Infinity">
                 <button name="button" type="button" class="usa-button">
                   <span class="spinner-button__content">Delete</span>
                 </button>
                 <div role="status" data-message="Deleting…" class="spinner-button__action-message"></div>
               </lg-spinner-button>
+              <button name="button" type="button" class="usa-button manageable-authenticator__cancel-edit-button">Cancel</button>
               <lg-spinner-button class="manageable-authenticator__save-rename-button" long-wait-duration-ms="Infinity">
                 <button name="button" type="submit" class="usa-button">
                   <span class="spinner-button__content">Save</span>
@@ -538,6 +539,27 @@ describe('ManageableAuthenticatorElement', () => {
       );
     });
 
+    it('returns to the summary and focuses manage when clicking cancel', async () => {
+      const element = createInlineElement();
+
+      await openInlineEditor(element);
+      await userEvent.keyboard('-edited');
+      await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(element.classList.contains('manageable-authenticator--editing')).to.be.false();
+      expect(getSummary(element).hidden).to.be.false();
+      expect(getEdit(element).hidden).to.be.true();
+      expect(element.getAttribute('configuration-name')).to.equal('configuration-name');
+      expect(document.activeElement).to.equal(
+        screen.getByRole('button', { name: 'Manage configuration-name' }),
+      );
+
+      await openInlineEditor(element);
+      expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Nickname' }).value).to.equal(
+        'configuration-name',
+      );
+    });
+
     context('successful response from server when submitting rename', () => {
       beforeEach(() => {
         server.use(
@@ -593,11 +615,59 @@ describe('ManageableAuthenticatorElement', () => {
         expect(getEdit(element).hidden).to.be.false();
         expect(getSummary(element).hidden).to.be.true();
       });
+
+      it('leaves neither Save nor Delete spinning', async () => {
+        const element = createInlineElement();
+
+        await openInlineEditor(element);
+        await userEvent.keyboard('-new');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(getAlert(element).textContent!.trim()).to.equal('Uh oh!'));
+
+        ['Save', 'Delete'].forEach((name) => {
+          const button = screen.getByRole('button', { name });
+          expect(button.hasAttribute('aria-disabled'), name).to.be.false();
+          expect(button.classList.contains('usa-button--active'), name).to.be.false();
+          expect(
+            button
+              .closest('lg-spinner-button')!
+              .classList.contains('spinner-button--spinner-active'),
+            name,
+          ).to.be.false();
+        });
+      });
     });
 
     context('successful response from server when deleting', () => {
       beforeEach(() => {
         server.use(http.delete('/api/manage', () => HttpResponse.json({ success: true })));
+      });
+
+      it('spins the Delete button once the delete is confirmed', async () => {
+        const element = createInlineElement();
+
+        await openInlineEditor(element);
+        let resolveDelete: () => void = () => {};
+        server.use(
+          http.delete(
+            '/api/manage',
+            () =>
+              new Promise((resolve) => {
+                resolveDelete = () => resolve(HttpResponse.json({ success: true }));
+              }),
+          ),
+        );
+        sandbox.stub(window, 'confirm').returns(true);
+        await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+        const deleteButton = element.querySelector('.manageable-authenticator__delete-button')!;
+        await waitFor(() =>
+          expect(deleteButton.classList.contains('spinner-button--spinner-active')).to.be.true(),
+        );
+        resolveDelete();
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--deleted')).to.be.true(),
+        );
       });
 
       it('hides the summary and editor and focuses the confirmation', async () => {

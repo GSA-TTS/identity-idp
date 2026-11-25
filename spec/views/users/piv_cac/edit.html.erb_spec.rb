@@ -99,8 +99,24 @@ RSpec.describe 'users/piv_cac/edit.html.erb' do
       )
     end
 
-    it 'does not render the legacy cancel link' do
-      expect(rendered).not_to have_link(t('links.cancel'))
+    it 'renders a tertiary Cancel link back to the Security tab' do
+      expect(rendered).to have_link(
+        t('links.cancel'),
+        href: account_two_factor_authentication_path,
+        class: %w[usa-button usa-button--tertiary],
+      )
+    end
+
+    it 'titles the page with the heading' do
+      rendered
+
+      expect(view.content_for(:title)).to eq(t('headings.account.government_employee_id'))
+    end
+
+    it 'renders a flash error without a nickname error' do
+      flash.now[:error] = 'Something went wrong'
+
+      expect(rendered).to have_css('.usa-alert--error', text: 'Something went wrong', count: 1)
     end
 
     it 'ties a nickname error to the field' do
@@ -111,6 +127,16 @@ RSpec.describe 'users/piv_cac/edit.html.erb' do
         "input[aria-invalid='true'][aria-describedby~='form_name_nds_error']",
       )
       expect(rendered).to have_css('#form_name_nds_error', text: message)
+    end
+
+    it 'shows a nickname error once, on the field, not again in a flash alert' do
+      message = t('errors.manage_authenticator.unique_name_error')
+      form.errors.add(:name, :duplicate, message:)
+      flash.now[:error] = message
+
+      expect(rendered).to have_content(message, count: 1)
+      expect(rendered).not_to have_css('.usa-alert')
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
     end
   end
 end

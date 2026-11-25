@@ -104,6 +104,50 @@
                end,
                add_label: t('account.index.piv_cac_add'),
                add_url: (setup_piv_cac_url if current_user.piv_cac_configurations.count < IdentityConfig.store.max_piv_cac_per_account) %>
+
+    <% if TwoFactorAuthentication::PhonePolicy.new(current_user).visible? %>
+      <section class="auth-methods__section">
+        <h2 class="auth-methods__heading"><%= t('account.index.phone') %></h2>
+        <% if flash[:phone_error] %>
+          <%= render AlertComponent.new(type: :error, id: 'phones', message: flash[:phone_error]) %>
+        <% end %>
+        <div class="auth-methods__panel">
+          <% if mfa.phone_configurations.any? %>
+            <div class="auth-methods__rows" role="list">
+              <% mfa.phone_configurations.each do |phone_configuration| %>
+                <div class="auth-methods__row" role="listitem">
+                  <p class="auth-methods__row-text">
+                    <%= PhoneFormatter.format(phone_configuration.phone) %>
+                    <% if current_user.default_phone_configuration == phone_configuration && mfa.phone_configurations.count > 1 %>
+                      (<%= t('account.index.default') %>)
+                    <% end %>
+                  </p>
+                  <div class="auth-methods__row-actions">
+                    <%= render ButtonComponent.new(
+                          url: manage_phone_path(id: phone_configuration.id),
+                          variant: :tertiary,
+                          size: :md,
+                        ) do %>
+                      <span aria-hidden="true"><%= t('components.manageable_authenticator.manage') %></span>
+                      <span class="usa-sr-only">
+                        <%= t('components.manageable_authenticator.manage') %>: <%= PhoneFormatter.format(phone_configuration.phone) %>
+                      </span>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          <% end %>
+          <% if current_user.phone_configurations.count < IdentityConfig.store.max_phone_numbers_per_account %>
+            <%= render ButtonComponent.new(
+                  url: phone_setup_path,
+                  variant: :secondary,
+                  size: :md,
+                ).with_content(t('account.index.phone_add')) %>
+          <% end %>
+        </div>
+      </section>
+    <% end %>
   </div>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('headings.account.two_factor')) %>

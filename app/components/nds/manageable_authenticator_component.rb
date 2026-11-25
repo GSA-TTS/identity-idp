@@ -26,6 +26,14 @@ module NDS
       @details = details
     end
 
+    # Reauthentication returns to the Security tab, which reopens this authenticator's editor.
+    def reauthentication_url
+      account_reauthentication_path(
+        manage_authenticator: unique_id,
+        return_to: 'two_factor_authentication',
+      )
+    end
+
     def details
       @details || t(
         'components.manageable_authenticator.created_on',
