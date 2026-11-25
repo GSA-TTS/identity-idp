@@ -11,6 +11,9 @@ class ApplicationController < ActionController::Base
   include AbTestingConcern
   include OneAccountConcern
 
+  # Buckets that are kept for the rest of the session once the browser has them.
+  NDS_SETTLED_BUCKETS = ['nds', AbTestAssignment::OPT_OUT_BUCKET].freeze
+
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
   protect_from_forgery with: :exception
@@ -166,7 +169,9 @@ class ApplicationController < ActionController::Base
   end
 
   def resolve_nds_bucket
+    move_to_nds_for_allowed_sp
     session[:nds_ab_test_bucket] ||= ab_test_bucket(:NDS_LOOK_AND_FEEL, request:)&.to_s
+    session[:nds_ab_test_bucket] ||= saved_nds_bucket
     nds_bucket = session[:nds_ab_test_bucket]
 
     return false if nds_bucket == AbTestAssignment::OPT_OUT_BUCKET
@@ -193,6 +198,35 @@ class ApplicationController < ActionController::Base
     end
 
     nds_bucket == 'nds'
+  end
+
+  # A browser arriving through an allowlisted service provider is moved to the NDS bucket. The
+  # assignment is saved against the nds_experiment_uuid cookie so it follows the browser to
+  # other service providers.
+  def move_to_nds_for_allowed_sp
+    return if NDS_SETTLED_BUCKETS.include?(session[:nds_ab_test_bucket])
+
+    allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers
+    return unless allowed_issuers.include?(current_sp&.issuer)
+
+    session[:nds_ab_test_bucket] = AbTestAssignment.assign_unless_opted_out!(
+      experiment: AbTests::NDS_LOOK_AND_FEEL.experiment,
+      discriminator: nds_experiment_uuid,
+      bucket: 'nds',
+    ).to_s
+  end
+
+  # The A/B test only reads saved assignments while it is active, so a browser that was moved
+  # to NDS or opted out is looked up directly, once per session.
+  def saved_nds_bucket
+    return if session[:nds_saved_bucket_checked]
+    session[:nds_saved_bucket_checked] = true
+
+    bucket = AbTestAssignment.bucket(
+      experiment: AbTests::NDS_LOOK_AND_FEEL.experiment,
+      discriminator: nds_experiment_uuid,
+    ).to_s
+    bucket if NDS_SETTLED_BUCKETS.include?(bucket)
   end
 
   def attempts_api_enabled_for_session?
