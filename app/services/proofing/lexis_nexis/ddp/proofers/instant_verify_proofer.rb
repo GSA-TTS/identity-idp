@@ -25,6 +25,7 @@ module Proofing
                 ),
               attributes_requiring_additional_verification:
                 attributes_requiring_additional_verification(instant_verify_ddp_product),
+              response_description: parsed_response.response_description,
             )
           end
 

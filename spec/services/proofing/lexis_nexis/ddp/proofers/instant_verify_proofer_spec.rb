@@ -242,6 +242,7 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer do
 
             expect(result.failed_result_can_pass_with_additional_verification?).to eq(false)
             expect(result.attributes_requiring_additional_verification).to be_empty
+            expect(result.response_description).to eq('Error: Invalid Transaction Initiate')
           end
         end
       end

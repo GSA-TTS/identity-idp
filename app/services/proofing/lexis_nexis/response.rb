@@ -32,6 +32,11 @@ module Proofing
         response_body.dig('Status', 'TransactionReasonCode', 'Code')
       end
 
+      def response_description
+        response_body.fetch('Information', []).filter_map { |information| information['Description'] }
+          .first
+      end
+
       # @api private
       def response_body
         @response_body ||= JSON.parse(response.body)

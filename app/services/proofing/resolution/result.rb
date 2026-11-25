@@ -17,7 +17,8 @@ module Proofing
                   :reason_codes,
                   :source_attribution,
                   :bypassed_reason_codes,
-                  :vendor_workflow
+                  :vendor_workflow,
+                  :response_description
       def initialize(
         success: nil,
         errors: {},
@@ -33,7 +34,8 @@ module Proofing
         failed_result_can_pass_with_additional_verification: false,
         attributes_requiring_additional_verification: [],
         vendor_workflow: nil,
-        verified_attributes: nil
+        verified_attributes: nil,
+        response_description: nil
       )
         @success = success
         @errors = errors
@@ -52,6 +54,7 @@ module Proofing
           attributes_requiring_additional_verification
         @vendor_workflow = vendor_workflow
         @verified_attributes = verified_attributes
+        @response_description = response_description
       end
 
       def success?
@@ -84,6 +87,7 @@ module Proofing
           vendor_id:,
           vendor_workflow:,
           verified_attributes:,
+          response_description:,
         }.merge(customer_user_id_hash).merge(socure_hash)
       end
 

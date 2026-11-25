@@ -53,6 +53,7 @@ module Proofing
             attributes_requiring_additional_verification:
               attributes_requiring_additional_verification(instant_verify_product),
             vendor_workflow: config.instant_verify_workflow,
+            response_description: verification_response.response_description,
           )
         end
 

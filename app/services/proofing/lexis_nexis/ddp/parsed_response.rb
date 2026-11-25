@@ -31,6 +31,11 @@ module Proofing
           response_body.dig('Status', 'TransactionReasonCode', 'Code')
         end
 
+        def response_description
+          response_body.fetch('Information', []).filter_map { |information| information['Description'] }
+            .first
+        end
+
         def response_body
           @response_body ||= parse_response
         rescue JSON::ParserError
