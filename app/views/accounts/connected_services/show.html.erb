@@ -40,6 +40,7 @@
             <%= t('account.navigation.america_gov_services', america_gov_name: AMERICA_GOV_NAME) %>
           </h2>
           <p class="connected-services__description">
+            <%# "Your approvals last one year" matches sts_consent_expiration_in_days (365). %>
             <%= t('nds.dashboard_home.delegations_description', america_gov_name: AMERICA_GOV_NAME) %>
           </p>
         </div>

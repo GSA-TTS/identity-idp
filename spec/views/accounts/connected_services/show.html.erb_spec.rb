@@ -370,6 +370,13 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           )
         end
 
+        # The copy says approvals last one year, which is only true while consents expire
+        # after 365 days. Update nds.dashboard_home.delegations_description if this changes.
+        it 'promises the approval lifetime that sts_consent_expiration_in_days sets' do
+          expect(IdentityConfig.store.sts_consent_expiration_in_days).to eq(365)
+          expect(t('nds.dashboard_home.delegations_description')).to include('one year')
+        end
+
         it 'renders a row with the service, its connection date and an edit button' do
           render
 
