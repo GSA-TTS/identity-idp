@@ -17,13 +17,15 @@
       <% if logo_url.present? %>
         <% page.with_media do %>
           <%= render NDS::StackComponent.new(align: :center, gap: 8) do %>
-            <%= image_tag(
-                  logo_url,
-                  alt: '',
-                  class: 'agency-seal agency-seal--100',
-                  width: 100,
-                  height: 100,
-                ) %>
+            <span class="agency-seal agency-seal--100">
+              <%= image_tag(
+                    logo_url,
+                    alt: '',
+                    class: 'agency-seal__image',
+                    width: 100,
+                    height: 100,
+                  ) %>
+            </span>
             <% if agency_name.present? %>
               <p class="text-body-emphasis"><%= agency_name %></p>
             <% end %>

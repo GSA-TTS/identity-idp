@@ -88,7 +88,8 @@ RSpec.describe 'users/piv_cac_login/new.html.erb' do
       end
 
       it 'renders the 100px agency seal, named for the SP, above the heading' do
-        seal_selector = '.auth__header--with-media img.agency-seal.agency-seal--100'
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+                        '> img.agency-seal__image'
         render
 
         expect(rendered).to have_css(

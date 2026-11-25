@@ -10,13 +10,15 @@
         ) do |page| %>
       <% if current_sp&.logo.present? %>
         <% page.with_media do %>
-          <%= image_tag(
-                current_sp.logo_url,
-                alt: '',
-                class: 'agency-seal agency-seal--100',
-                width: 100,
-                height: 100,
-              ) %>
+          <span class="agency-seal agency-seal--100">
+            <%= image_tag(
+                  current_sp.logo_url,
+                  alt: '',
+                  class: 'agency-seal__image',
+                  width: 100,
+                  height: 100,
+                ) %>
+          </span>
         <% end %>
       <% end %>
 

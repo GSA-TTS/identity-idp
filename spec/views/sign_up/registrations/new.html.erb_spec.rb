@@ -179,7 +179,8 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       it 'renders the 100px agency seal above the heading' do
         render
 
-        seal_selector = '.auth__header--with-media img.agency-seal.agency-seal--100'
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+                        '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{sp.logo_url}']")
       end
     end
