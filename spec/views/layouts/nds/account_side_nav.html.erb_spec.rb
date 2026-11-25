@@ -54,6 +54,23 @@ RSpec.describe 'layouts/nds/account_side_nav.html.erb' do
     expect(rendered).to have_css('a.skip-link[href="#main-content"]')
   end
 
+  it 'links to Delete account and Forget all browsers in the side navigation and mobile menu' do
+    render
+
+    %w[.account-shell__nav .account-mobile-menu].each do |container|
+      expect(rendered).to have_css(
+        "#{container} a.account-nav__link--child[href='#{account_delete_path}']",
+        text: t('account.navigation.delete_account'),
+        visible: :all,
+      )
+      expect(rendered).to have_css(
+        "#{container} a.account-nav__link--child[href='#{forget_all_browsers_path}']",
+        text: t('account.navigation.forget_browsers'),
+        visible: :all,
+      )
+    end
+  end
+
   it 'renders the NDS footer' do
     render
 

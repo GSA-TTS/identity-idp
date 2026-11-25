@@ -235,7 +235,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           count: 1,
         )
         expect(row).to have_css(
-          "img.agency-seal.discovery-service__logo[alt=''][src='" \
+          "span.agency-seal.discovery-service__logo > img.agency-seal__image[alt=''][src='" \
             "#{identity.service_provider_record.logo_url}']",
         )
         expect(row).to have_css('.discovery-service__title', text: identity.display_name)
@@ -374,7 +374,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           render
 
           row = section.find('li.discovery-service.discovery-service--connected')
-          expect(row).to have_css("img.agency-seal[alt='']")
+          expect(row).to have_css("span.agency-seal > img.agency-seal__image[alt='']")
           expect(row).to have_css('.discovery-service__title', text: 'MyTravelGov')
           expect(row).to have_css(
             '.discovery-service__description',

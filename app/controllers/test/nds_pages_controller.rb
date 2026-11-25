@@ -32,7 +32,9 @@ module Test
 
     # The throwaway signed-in user the dashboard explorer pages render for (see
     # build_dashboard_user). Four emails, one of them unconfirmed, as in the Figma
-    # Account tab.
+    # Account tab. They display as these addresses but are stored with a per-request
+    # fingerprint (see build_dashboard_email), so a real confirmed john@example.com or a
+    # concurrent explorer request can't collide with them on the unique fingerprint index.
     DASHBOARD_EMAIL = 'john@example.com'
     DASHBOARD_UNCONFIRMED_EMAIL = 'john@example.org'
     DASHBOARD_OTHER_EMAILS = %w[john.work@example.com john.home@example.com].freeze
@@ -1551,6 +1553,10 @@ module Test
     # recent events and devices, connected apps, STS consents), so their setups persist a
     # throwaway user. Rendering inside a rolled-back transaction keeps the dev DB clean.
     def render_dashboard_page
+      # These setups write to the database, so they get the same dev/test guard as the
+      # other explorer actions that write.
+      return render_not_found unless Rails.env.local?
+
       # Templates render partials relative to their real controller (accounts/show renders
       # 'emails'), so resolve those from the template's directory first.
       lookup_context.prefixes = [File.dirname(@page.template), *lookup_context.prefixes]
@@ -1579,9 +1585,8 @@ module Test
       now = Time.zone.now
       user = User.new(password: DEV_USER_PASSWORD, confirmed_at: now, accepted_terms_at: now)
       user.email = DASHBOARD_EMAIL
-      user.email_addresses.build(
-        email: DASHBOARD_EMAIL, confirmed_at: now, confirmation_sent_at: now,
-        last_sign_in_at: now
+      build_dashboard_email(
+        user, DASHBOARD_EMAIL, confirmed_at: now, confirmation_sent_at: now, last_sign_in_at: now
       )
       user.save!
       user.create_registration_log(registered_at: now)
@@ -1594,9 +1599,9 @@ module Test
       seed_dashboard_history(user, devices: minimal ? 1 : 3)
       return user if minimal
 
-      user.email_addresses.create!(email: DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now)
+      build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
       DASHBOARD_OTHER_EMAILS.each do |email|
-        user.email_addresses.create!(email:, confirmed_at: now, confirmation_sent_at: now)
+        build_dashboard_email(user, email, confirmed_at: now, confirmation_sent_at: now).save!
       end
       user.auth_app_configurations.create!(
         name: 'Apple Passwords', otp_secret_key: ROTP::Base32.random_base32,
@@ -1617,6 +1622,14 @@ module Test
       BackupCodeGenerator.new(user).delete_and_regenerate
       seed_dashboard_connected_agencies(user)
       user
+    end
+
+    # Builds an email address that displays as `email` but has a unique,
+    # explorer-namespaced fingerprint, so it never matches a real account's address.
+    def build_dashboard_email(user, email, **attributes)
+      user.email_addresses.build(email:, **attributes).tap do |email_address|
+        email_address.email_fingerprint = "nds-explorer-#{SecureRandom.hex(16)}"
+      end
     end
 
     def seed_dashboard_history(user, devices:)
@@ -1678,16 +1691,18 @@ module Test
     def setup_dashboard_connected_services
       user = build_dashboard_user
       create_dashboard_delegation(user) if params[:delegation].present?
-      if params[:flash] == 'email_updated'
-        flash.now[:email_updated_identity_id] = user.connected_apps.first.id
+      # The minimal user has no connected apps, so there is no row to flash.
+      if params[:flash] == 'email_updated' && (identity = user.connected_apps.first)
+        flash.now[:email_updated_identity_id] = identity.id
       end
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
       {}
     end
 
+    # The select-email and disconnect pages need a connected app, so they ignore `minimal`.
     def setup_dashboard_select_email
-      user = build_dashboard_user
+      user = build_dashboard_user(minimal: false)
       @nds_current_user = user
       @identity = user.connected_apps.first
       @select_email_form = SelectEmailForm.new(user:, identity: @identity)
@@ -1697,7 +1712,7 @@ module Test
     end
 
     def setup_dashboard_revoke_service_provider
-      user = build_dashboard_user
+      user = build_dashboard_user(minimal: false)
       @nds_current_user = user
       @service_provider = user.connected_apps.first.service_provider_record
       {}
@@ -1757,7 +1772,9 @@ module Test
     def setup_dashboard_delete_email
       user = build_dashboard_user
       @nds_current_user = user
-      email_address = user.email_addresses.find_with_email(DASHBOARD_OTHER_EMAILS.first)
+      email_address = user.email_addresses.find do |address|
+        address.email == DASHBOARD_OTHER_EMAILS.first
+      end
       # The template builds its delete URL from the route's :id param.
       params[:id] = email_address.id
       @presenter = ConfirmDeleteEmailPresenter.new(user, email_address)

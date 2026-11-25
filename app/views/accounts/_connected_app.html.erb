@@ -5,13 +5,9 @@
 
   <li class="discovery-service discovery-service--connected">
     <% if logo_url.present? %>
-      <%= image_tag(
-            logo_url,
-            alt: '',
-            class: 'agency-seal agency-seal--bordered discovery-service__logo',
-            width: 48,
-            height: 48,
-          ) %>
+      <span class="agency-seal agency-seal--bordered discovery-service__logo">
+        <%= image_tag(logo_url, alt: '', class: 'agency-seal__image', width: 48, height: 48) %>
+      </span>
     <% end %>
 
     <div class="discovery-service__content">

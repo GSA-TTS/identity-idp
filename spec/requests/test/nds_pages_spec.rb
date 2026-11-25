@@ -90,6 +90,48 @@ RSpec.describe 'Test::NdsPages', type: :request do
 
         expect(response.body).to include('john@example.com')
       end
+
+      it 'renders when a real account already has the confirmed explorer addresses' do
+        create(:user, email: 'john@example.com')
+        create(:user, email: 'john.work@example.com')
+
+        get test_nds_page_path(page: 'dashboard-account')
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('john@example.com')
+      end
+
+      {
+        'dashboard-select-email' => {},
+        'dashboard-revoke-service-provider' => {},
+        'dashboard-connected-services' => { flash: 'email_updated' },
+      }.each do |page_key, params|
+        it "renders 200 for #{page_key} with minimal=1 and #{params}" do
+          get test_nds_page_path(page: page_key, minimal: '1', **params)
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
+
+      context 'outside the development and test environments' do
+        before do
+          allow(Rails.env).to receive(:local?).and_return(false)
+        end
+
+        it 'renders 404 and writes nothing' do
+          expect do
+            get test_nds_page_path(page: 'dashboard-account')
+          end.not_to change { [User.count, EmailAddress.count] }
+
+          expect(response).to have_http_status(:not_found)
+        end
+
+        it 'still renders the pages that do not write' do
+          get test_nds_page_path(page: 'sign-in')
+
+          expect(response).to have_http_status(:ok)
+        end
+      end
     end
 
     context 'with the PIV/CAC mismatch page' do

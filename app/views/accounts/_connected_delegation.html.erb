@@ -1,12 +1,8 @@
 <% if nds_layout? %>
   <li class="discovery-service discovery-service--connected">
-    <%= image_tag(
-          'sp-logos/DOS.svg',
-          alt: '',
-          class: 'agency-seal agency-seal--bordered discovery-service__logo',
-          width: 48,
-          height: 48,
-        ) %>
+    <span class="agency-seal agency-seal--bordered discovery-service__logo">
+      <%= image_tag('sp-logos/DOS.svg', alt: '', class: 'agency-seal__image', width: 48, height: 48) %>
+    </span>
 
     <div class="discovery-service__content">
       <p class="discovery-service__title">MyTravelGov</p>
