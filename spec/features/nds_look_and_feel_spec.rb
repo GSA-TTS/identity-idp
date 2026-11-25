@@ -70,3 +70,42 @@ RSpec.feature 'NDS look and feel experiment' do
     end
   end
 end
+
+RSpec.feature 'NDS look and feel for allowlisted service providers' do
+  include SamlAuthHelper
+  include OidcAuthHelper
+
+  let(:cookie_jar) { page.driver.browser.rack_mock_session.cookie_jar }
+
+  before do
+    Capybara.reset_sessions!
+    cookie_jar.delete('nds_experiment_uuid')
+    # The A/B test itself stays off, so only the allowlist can turn NDS on.
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_percent).and_return(0)
+    reload_ab_tests
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+      .and_return([OidcAuthHelper::OIDC_IAL1_ISSUER])
+  end
+
+  scenario 'a browser arriving through an allowlisted SP keeps NDS at another SP' do
+    visit_idp_from_sp_with_ial1(:oidc)
+
+    expect(cookie_jar[:sp_issuer]).to eq(OidcAuthHelper::OIDC_IAL1_ISSUER)
+    expect(page).to have_css('link[href*="nds_application"]', visible: :all)
+
+    # Start a new session in the same browser, keeping the NDS experiment cookie.
+    cookie_jar.delete(APPLICATION_SESSION_COOKIE_KEY)
+    visit_idp_from_sp_with_ial1(:saml)
+
+    expect(cookie_jar[:sp_issuer]).to eq(SamlAuthHelper::SP_ISSUER)
+    expect(page).to have_css('link[href*="nds_application"]', visible: :all)
+  end
+
+  scenario 'a browser arriving through another SP keeps the legacy layout' do
+    visit_idp_from_sp_with_ial1(:saml)
+
+    expect(cookie_jar[:sp_issuer]).to eq(SamlAuthHelper::SP_ISSUER)
+    expect(page).not_to have_css('link[href*="nds_application"]', visible: :all)
+    expect(AbTestAssignment.count).to eq(0)
+  end
+end

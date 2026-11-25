@@ -1089,6 +1089,144 @@ RSpec.describe ApplicationController do
     end
   end
 
+  describe 'NDS layout for allowlisted service providers' do
+    controller do
+      def index
+        render plain: nds_layout?.to_s
+      end
+    end
+
+    let(:experiment) { AbTests::NDS_LOOK_AND_FEEL.experiment }
+    let(:nds_experiment_uuid) { 'nds-experiment-uuid' }
+    let(:allowed_issuer) { 'urn:gov:gsa:openidconnect:sp:nds-allowed' }
+    let(:other_issuer) { 'urn:gov:gsa:openidconnect:sp:not-allowed' }
+
+    before do
+      routes.draw { get 'index' => 'anonymous#index' }
+      # The A/B test itself stays off, so only the allowlist can turn NDS on.
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_percent).and_return(0)
+      reload_ab_tests
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+        .and_return([allowed_issuer])
+      cookies[:nds_experiment_uuid] = nds_experiment_uuid
+    end
+
+    after { Rails.application.reload_routes! }
+
+    def arrive_from(issuer)
+      allow(controller).to receive(:current_sp)
+        .and_return(issuer && build(:service_provider, issuer:))
+    end
+
+    def start_new_session
+      session.clear
+    end
+
+    def saved_bucket
+      AbTestAssignment.bucket(experiment:, discriminator: nds_experiment_uuid)
+    end
+
+    it 'moves a browser arriving through an allowlisted SP to NDS' do
+      arrive_from(allowed_issuer)
+
+      expect { get :index }.to change(AbTestAssignment, :count).by(1)
+      expect(response.body).to eq('true')
+      expect(saved_bucket).to eq(:nds)
+    end
+
+    it 'keeps NDS for that browser at another SP and without an SP in later sessions' do
+      arrive_from(allowed_issuer)
+      get :index
+
+      start_new_session
+      arrive_from(other_issuer)
+      get :index
+      expect(response.body).to eq('true')
+
+      start_new_session
+      arrive_from(nil)
+      get :index
+      expect(response.body).to eq('true')
+    end
+
+    it 'does not enable NDS or save an assignment for another SP' do
+      arrive_from(other_issuer)
+
+      expect { get :index }.not_to change(AbTestAssignment, :count)
+      expect(response.body).to eq('false')
+    end
+
+    it 'does not enable NDS or save an assignment without an SP' do
+      arrive_from(nil)
+
+      expect { get :index }.not_to change(AbTestAssignment, :count)
+      expect(response.body).to eq('false')
+    end
+
+    it 'moves a browser that was saved in the default bucket' do
+      create(
+        :ab_test_assignment,
+        experiment:,
+        discriminator: nds_experiment_uuid,
+        bucket: 'default',
+      )
+      arrive_from(allowed_issuer)
+
+      expect { get :index }.not_to change(AbTestAssignment, :count)
+      expect(response.body).to eq('true')
+      expect(saved_bucket).to eq(:nds)
+    end
+
+    context 'when the browser opted out of NDS' do
+      before do
+        create(
+          :ab_test_assignment,
+          experiment:,
+          discriminator: nds_experiment_uuid,
+          bucket: 'opt_out',
+        )
+        allow(IdentityConfig.store).to receive(:ui_test_bucket_params_enabled).and_return(true)
+      end
+
+      it 'keeps the legacy layout at an allowlisted SP' do
+        arrive_from(allowed_issuer)
+        get :index, params: { ui_test_bucket: 'nds' }
+
+        expect(response.body).to eq('false')
+        expect(saved_bucket).to eq(:opt_out)
+      end
+
+      it 'keeps the legacy layout at another SP in a new session' do
+        arrive_from(other_issuer)
+        get :index
+
+        expect(response.body).to eq('false')
+        expect(session[:nds_ab_test_bucket]).to eq('opt_out')
+      end
+    end
+
+    it 'reads the saved assignment once per session for a browser that is not on NDS' do
+      arrive_from(other_issuer)
+      expect(AbTestAssignment).to receive(:bucket).once.and_call_original
+
+      get :index
+      get :index
+
+      expect(response.body).to eq('false')
+    end
+
+    it 'does not save the assignment again once the session is on NDS' do
+      arrive_from(allowed_issuer)
+      get :index
+
+      expect(AbTestAssignment).not_to receive(:assign_unless_opted_out!)
+      expect(AbTestAssignment).not_to receive(:bucket)
+      get :index
+
+      expect(response.body).to eq('true')
+    end
+  end
+
   def expect_user_event_to_have_been_created(user, event_type)
     device = Device.first
     expect(device.user_id).to eq(user.id)
