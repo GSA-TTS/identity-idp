@@ -22,7 +22,7 @@ module Proofing
                 vendor_raw_response,
                 review_status: review_status,
               )
-            phone_metadata = phone_metadata(response_body, parsed_response)
+            metadata = phone_metadata(response_body, parsed_response)
 
             AddressResult.new(
               success: successful?(review_status, parsed_response),
@@ -31,7 +31,7 @@ module Proofing
               vendor_name: 'lexisnexis:phone_finder_ddp',
               transaction_id: parsed_response.conversation_id,
               dual_vendor_check_eligible: dual_vendor_check_eligible?(parsed_response),
-              result: phone_metadata,
+              result: metadata,
             )
           end
 
