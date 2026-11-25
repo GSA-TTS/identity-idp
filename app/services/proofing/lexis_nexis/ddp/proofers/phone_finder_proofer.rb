@@ -22,7 +22,7 @@ module Proofing
                 vendor_raw_response,
                 review_status: review_status,
               )
-            phone_metadata = phone_metadata(response_body, parsed_response)
+            metadata = phone_metadata(response_body, parsed_response)
 
             AddressResult.new(
               success: phone_verified?(review_status) || bypass_errors?(parsed_response),
