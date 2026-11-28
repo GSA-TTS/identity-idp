@@ -159,6 +159,17 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       expect(rendered).to have_selector('.usa-input-group--floating input[type="email"]')
     end
 
+    it 'renders the email error after the floating-label group, so the label stays in the field' do
+      @register_user_email_form.errors.add(:email, :invalid, message: 'Email address is not valid')
+      render
+
+      expect(rendered).to have_css(
+        '.usa-input-group--floating.usa-form-group--error + .usa-error-message',
+        text: 'Email address is not valid',
+      )
+      expect(rendered).not_to have_css('.usa-input-group--floating .usa-error-message')
+    end
+
     it 'submits terms_accepted and email_language as hidden fields' do
       render
 
