@@ -6,18 +6,25 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
   let(:remaining_submit_attempts) { 5 }
   let(:user_session) { {} }
   let(:nds_layout) { false }
-  let(:enrollment) { nil }
-  let(:user) { build(:user) }
+  let(:passport) { false }
+
+  def attempts_strong_text(count)
+    Nokogiri::HTML.fragment(
+      t(
+        'nds.idv_errors.passport_attempts_html',
+        count:,
+      ),
+    ).at_css('strong').text
+  end
 
   before do
-    allow(user).to receive(:establishing_in_person_enrollment).and_return(enrollment)
-    allow(view).to receive(:current_user).and_return(user)
     decorated_sp_session = instance_double(ServiceProviderSession, sp_name: sp_name)
     allow(view).to receive(:decorated_sp_session).and_return(decorated_sp_session)
     allow(view).to receive(:user_session).and_return(user_session)
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
 
     assign(:remaining_submit_attempts, remaining_submit_attempts)
+    assign(:passport, passport)
     assign(:try_again_path, try_again_path)
 
     @step_indicator_steps = Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
@@ -108,8 +115,8 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
       expect(rendered).not_to include('%{')
     end
 
-    context 'with an in-person state ID enrollment' do
-      let(:enrollment) { build(:in_person_enrollment, document_type: :state_id) }
+    context 'when the user is not verifying with a passport' do
+      let(:passport) { false }
 
       it 'keeps the personal information copy' do
         expect(rendered).to have_css('h1', text: t('idv.warning.sessions.heading'))
@@ -117,8 +124,8 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
       end
     end
 
-    context 'when the in-person enrollment is for a passport' do
-      let(:enrollment) { build(:in_person_enrollment, document_type: :passport_book) }
+    context 'when the user is verifying with a passport' do
+      let(:passport) { true }
 
       it 'renders the passport heading and copy' do
         expect(rendered).to have_css('h1', text: t('nds.idv_errors.passport_heading'))
@@ -138,7 +145,7 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
         )
         expect(rendered).to have_css(
           '.auth__form-page-body strong',
-          text: "#{remaining_submit_attempts} attempts remaining",
+          text: attempts_strong_text(remaining_submit_attempts),
         )
       end
 
@@ -146,7 +153,10 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
         let(:remaining_submit_attempts) { 1 }
 
         it 'uses the singular attempts copy' do
-          expect(rendered).to have_css('.auth__form-page-body strong', text: '1 attempt remaining')
+          expect(rendered).to have_css(
+            '.auth__form-page-body strong',
+            text: attempts_strong_text(1),
+          )
         end
       end
 
@@ -164,8 +174,8 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
     end
   end
 
-  context 'with a passport enrollment in the default layout' do
-    let(:enrollment) { build(:in_person_enrollment, document_type: :passport_book) }
+  context 'when verifying with a passport in the default layout' do
+    let(:passport) { true }
 
     it 'keeps the legacy copy' do
       expect(rendered).to have_content(t('idv.warning.sessions.heading'))

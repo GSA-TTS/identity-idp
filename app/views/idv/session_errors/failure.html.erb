@@ -1,8 +1,4 @@
 <% if nds_layout? %>
-  <%# The in-person passport flow records the ID type on the establishing enrollment. The
-      SSN rate limit (ssn_failure) also renders this page, and keeps the generic copy. %>
-  <% passport = action_name != 'ssn_failure' &&
-                current_user&.establishing_in_person_enrollment&.passport_book? %>
   <% timeout = distance_of_time_in_words(
        Time.zone.now,
        [@expires_at, Time.zone.now].compact.max,
@@ -10,7 +6,7 @@
      ) %>
   <% exit_url = return_to_sp_failure_to_proof_path(step: 'verify_id', location: 'failure') %>
 
-  <% if passport %>
+  <% if @passport %>
     <%= render(
           'idv/shared/error',
           title: t('titles.failure.information_not_verified'),

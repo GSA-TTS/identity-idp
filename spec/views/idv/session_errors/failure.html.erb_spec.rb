@@ -4,23 +4,19 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
   let(:sp_name) { nil }
   let(:timeout_hours) { 6 }
   let(:nds_layout) { false }
-  let(:enrollment) { nil }
-  let(:user) { build(:user) }
-  let(:action_name) { 'failure' }
+  let(:passport) { false }
 
   around do |ex|
     freeze_time { ex.run }
   end
 
   before do
-    allow(user).to receive(:establishing_in_person_enrollment).and_return(enrollment)
-    allow(view).to receive(:current_user).and_return(user)
-    allow(view).to receive(:action_name).and_return(action_name)
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
     allow(IdentityConfig.store).to receive(:idv_attempt_window_in_hours).and_return(timeout_hours)
 
     @expires_at = Time.zone.now + timeout_hours.hours
     @sp_name = sp_name
+    @passport = passport
 
     render
   end
@@ -106,8 +102,8 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
       end
     end
 
-    context 'when the in-person enrollment is for a passport' do
-      let(:enrollment) { build(:in_person_enrollment, document_type: :passport_book) }
+    context 'when the user is verifying with a passport' do
+      let(:passport) { true }
 
       it 'renders the passport heading and rate-limit copy' do
         expect(rendered).to have_css('h1', text: t('nds.idv_errors.passport_heading'))
@@ -142,15 +138,6 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
         )
       end
 
-      context 'when rendered for the SSN rate limit' do
-        let(:action_name) { 'ssn_failure' }
-
-        it 'keeps the personal information copy' do
-          expect(rendered).to have_css('h1', text: t('idv.failure.sessions.heading'))
-          expect(rendered).not_to have_content(t('nds.idv_errors.passport_fail'))
-        end
-      end
-
       context 'with an associated service provider' do
         let(:sp_name) { 'Example SP' }
 
@@ -164,8 +151,8 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
     end
   end
 
-  context 'with a passport enrollment in the default layout' do
-    let(:enrollment) { build(:in_person_enrollment, document_type: :passport_book) }
+  context 'when verifying with a passport in the default layout' do
+    let(:passport) { true }
 
     it 'keeps the legacy copy' do
       expect(rendered).to have_content(t('idv.failure.sessions.heading'))
