@@ -87,7 +87,10 @@ RSpec.describe 'Account recovery password verification', type: :request do
 
     get account_recovery_verify_path
 
-    expect(response).to have_http_status(:not_found)
+    expect(response).to redirect_to(root_url)
+    expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
+    follow_redirect!
+    expect(response.body).to include(t('account_recovery.verify.token_invalid'))
 
     get account_recovery_verify_path, params: { token: token }
     follow_redirect!
@@ -105,7 +108,8 @@ RSpec.describe 'Account recovery password verification', type: :request do
     delete '/logout'
     get account_recovery_verify_path
 
-    expect(response).to have_http_status(:not_found)
+    expect(response).to redirect_to(root_url)
+    expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
     expect(recovery_request.reload.password_verified_at).to be_nil
   end
 

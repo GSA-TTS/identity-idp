@@ -121,6 +121,34 @@ RSpec.describe AccountRecovery::VerifyController do
   end
 
   describe '#show without a token' do
+    it 'redirects with an invalid link error when no session token is present' do
+      stub_analytics
+
+      expect { get :show }.not_to change { token_attempts }
+
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
+      expect(@analytics).to have_logged_event(
+        :account_recovery_link_validation,
+        success: false,
+        errors: { base: ['token_missing'] },
+        failure_reason: 'token_missing',
+        rate_limited: false,
+      )
+    end
+
+    it 'applies the token rate limit when no session token is present' do
+      RateLimiter.new(
+        target: '0.0.0.0',
+        rate_limit_type: :account_recovery_verify_token,
+      ).increment_to_limited!
+
+      get :show
+
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_rate_limited'))
+    end
+
     it 'renders the password form using the session token at a clean URL' do
       get :show, params: { token: raw_token }
 
@@ -167,26 +195,32 @@ RSpec.describe AccountRecovery::VerifyController do
 
       get :show
 
-      expect(response).to render_template('pages/page_not_found')
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
       expect(controller.current_user).to be_nil
     end
 
     it 'does not accept normal sign-in as proof of token and password verification' do
       recovery_request.transition_to!(AccountRecoveryRequest::LINK_VERIFIED)
-      stub_sign_in_before_2fa(user)
+      sign_in_as_user(user)
 
       get :show
 
-      expect(response).to render_template('pages/page_not_found')
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
+      expect(controller.current_user).to be_nil
+      expect(recovery_request.reload.password_verified_at).to be_nil
     end
 
     it 'does not resume another user’s recovery request' do
       recovery_request.update!(state: AccountRecoveryRequest::REPLACEMENT_MFA_PENDING)
-      stub_sign_in_before_2fa(create(:user, :fully_registered))
+      sign_in_as_user(create(:user, :fully_registered))
 
       get :show
 
-      expect(response).to render_template('pages/page_not_found')
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
+      expect(controller.current_user).to be_nil
     end
 
     it 'does not consume token attempts when rendering the password form' do
@@ -288,6 +322,7 @@ RSpec.describe AccountRecovery::VerifyController do
       post :create, params: password_params
 
       expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
       expect(controller.current_user).to be_nil
       expect(recovery_request.reload.password_verified_at).to be_nil
     end
@@ -495,6 +530,8 @@ RSpec.describe AccountRecovery::VerifyController do
 
       expect(response).to redirect_to(account_recovery_new_mfa_setup_url)
       expect(controller.user_session[TwoFactorAuthenticatable::NEED_AUTHENTICATION]).to eq(true)
+      expect(controller.current_user).to eq(user)
+      expect(flash[:error]).to be_nil
     end
 
     it 'does not continue a request that was subsequently completed' do
@@ -506,7 +543,8 @@ RSpec.describe AccountRecovery::VerifyController do
       get :show
 
       expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::COMPLETED)
-      expect(response).to render_template('pages/page_not_found')
+      expect(response).to redirect_to(root_url)
+      expect(flash[:error]).to eq(t('account_recovery.verify.token_invalid'))
     end
   end
 

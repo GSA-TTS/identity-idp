@@ -2,17 +2,14 @@
 
 module AccountRecovery
   class VerifyController < ApplicationController
-    before_action :verify_link, if: :link_evidence_present?
-    before_action :confirm_recovery_request
+    before_action :verify_link
     before_action :confirm_password_form, only: :create
 
     def show
       if token_param
         redirect_to account_recovery_verify_url
-      elsif session_token
-        render_password_form
       else
-        redirect_to account_recovery_new_mfa_setup_url
+        render_password_form
       end
     end
 
@@ -37,54 +34,38 @@ module AccountRecovery
 
     private
 
-    def link_evidence_present?
-      action_name == 'create' || token_param.present? || session_token.present?
-    end
+    attr_reader :account_recovery_request
 
     def token_param
       params[:token].presence if action_name == 'show'
     end
 
-    def session_token
-      session[:account_recovery_granted_token]
-    end
-
-    def resumable_recovery?
-      user_signed_in? && replacement_mfa_pending?
-    end
-
-    def resume_in_progress_recovery
-      redirect_to account_recovery_new_mfa_setup_url
-    end
-
     def verify_link
-      token = token_param || session_token
+      token = token_param || session[:account_recovery_granted_token]
 
-      if token_rate_limiter.limited?
-        return resume_in_progress_recovery if resumable_recovery?
+      return reject_link(:rate_limited) if token_rate_limiter.limited?
 
-        sign_out if user_signed_in?
-        return handle_rate_limited_token
-      end
-
-      token_rate_limiter.increment! if token_param.present?
+      token_rate_limiter.increment! if token_param
 
       verifier = AccountRecovery::VerifyLink.new(token: token)
       result = verifier.call
 
       analytics.account_recovery_link_validation(**result.to_h)
 
-      if !result.success?
-        return resume_in_progress_recovery if resumable_recovery?
-
-        sign_out if user_signed_in?
-        return handle_invalid_token
-      end
+      return reject_link(:invalid) if !result.success?
 
       sign_out if user_signed_in?
 
       @account_recovery_request = verifier.account_recovery_request
       session[:account_recovery_granted_token] = token
+    end
+
+    # A user who has already verified their password keeps their session and
+    # continues to replacement MFA setup rather than being rejected.
+    def reject_link(reason)
+      return redirect_to account_recovery_new_mfa_setup_url if replacement_mfa_pending?
+      sign_out if user_signed_in?
+      reason == :rate_limited ? handle_rate_limited_token : handle_invalid_token
     end
 
     def handle_invalid_token
@@ -134,24 +115,10 @@ module AccountRecovery
       render :show
     end
 
-    def confirm_recovery_request
-      render_not_found if account_recovery_request.blank?
-    end
-
     def confirm_password_form
       return if params[:request_id].to_s == account_recovery_request.id.to_s
 
       handle_invalid_token
-    end
-
-    def account_recovery_request
-      return @account_recovery_request if defined?(@account_recovery_request)
-      return unless user_signed_in?
-
-      @account_recovery_request = AccountRecoveryRequest.active.find_by(
-        user: current_user,
-        state: AccountRecoveryRequest::REPLACEMENT_MFA_PENDING,
-      )
     end
 
     def recovery_user
