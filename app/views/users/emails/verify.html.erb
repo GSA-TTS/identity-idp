@@ -27,6 +27,13 @@
               variant: :tertiary,
               full_width: true,
             ).with_content(t('notices.verify_email.use_different_email')) %>
+        <% if @in_select_email_flow %>
+          <%= render ButtonComponent.new(
+                url: @pending_completions_consent ? sign_up_select_email_path : account_connected_services_path,
+                variant: :tertiary,
+                full_width: true,
+              ).with_content(t('forms.buttons.back')) %>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

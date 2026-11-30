@@ -216,6 +216,36 @@ RSpec.describe 'users/emails/verify.html.erb' do
           href: add_email_path(in_select_email_flow: true),
         )
       end
+
+      it 'links back to the connected services page' do
+        render
+
+        expect(rendered).to have_link(
+          t('forms.buttons.back'),
+          href: account_connected_services_path,
+          class: 'usa-button--tertiary',
+        )
+      end
+
+      context 'in sign up completions flow' do
+        let(:pending_completions_consent) { true }
+
+        it 'links back to the sign up select email page' do
+          render
+
+          expect(rendered).to have_link(
+            t('forms.buttons.back'),
+            href: sign_up_select_email_path,
+            class: 'usa-button--tertiary',
+          )
+        end
+      end
+    end
+
+    it 'does not render a Back link outside the select email flow' do
+      render
+
+      expect(rendered).to_not have_link(t('forms.buttons.back'))
     end
 
     context 'when enable_load_testing_mode? is true and email address found' do
