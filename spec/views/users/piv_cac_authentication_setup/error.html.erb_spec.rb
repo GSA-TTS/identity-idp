@@ -101,5 +101,22 @@ RSpec.describe 'users/piv_cac_authentication_setup/error.html.erb' do
         )
       end
     end
+
+    context 'with a description that already contains paragraphs' do
+      let(:error) { 'user.not_found' }
+
+      it 'renders the description paragraphs without wrapping them in another paragraph' do
+        expect(rendered).to have_css('.auth__form-page-body .copy--muted > p', count: 2)
+        expect(rendered).not_to have_css('.auth__form-page-body .copy--muted p p')
+        expect(rendered).to have_css(
+          ".auth__form-page-body .copy--muted > p a[href='#{root_url}']",
+          text: t('headings.sign_in_without_sp'),
+        )
+        expect(rendered).to have_css(
+          ".auth__form-page-body .copy--muted > p a[href='#{sign_up_email_url}']",
+          text: t('links.create_account'),
+        )
+      end
+    end
   end
 end
