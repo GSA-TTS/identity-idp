@@ -59,7 +59,8 @@ Dir.chdir APP_ROOT do
     run 'gem install bundler --conservative'
   end
   run 'gem install foreman --conservative && gem update foreman'
-  run "bundle check || bundle install --without deploy production"
+  run "bundle config set --local without 'deploy production'"
+  run "bundle check || bundle install"
   run "npm install"
 
   puts "\n== Stopping running services to ensure clean start =="
@@ -67,7 +68,7 @@ Dir.chdir APP_ROOT do
 
   puts "\n== Starting services =="
   run "brew services start redis" if brew_installed
-  run "brew services start postgresql@14" if brew_installed
+  run "brew services start postgresql@16" if brew_installed
 
   puts "\n== Preparing database =="
   run 'make clobber_db'
