@@ -23,6 +23,15 @@ Dir.chdir APP_ROOT do
                  /____/                 /____/
   ]
 
+  required_ruby = Gem::Version.new(File.read('.ruby-version').strip)
+  unless Gem::Requirement.new("~> #{required_ruby}").satisfied_by?(Gem::Version.new(RUBY_VERSION))
+    abort <<~MSG
+      Ruby #{required_ruby} is required (see .ruby-version), but this is Ruby #{RUBY_VERSION}.
+      Enter the dev shell with `dev` (devenv provides the right Ruby), or install it
+      with a Ruby version manager such as rbenv (`rbenv install #{required_ruby}`).
+    MSG
+  end
+
   puts '== Setting up config overrides =='
   default_application_yml = { 'development' => { 'config_key' => nil } }
   File.write('config/application.yml', default_application_yml.to_yaml) unless File.exist?('config/application.yml')
