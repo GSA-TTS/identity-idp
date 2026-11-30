@@ -6,6 +6,10 @@ RSpec.describe AccountRecovery::CompleteReplacementMfa do
   subject(:service) { described_class.new(account_recovery_request: recovery_request) }
 
   before do
+    create(:auth_app_configuration, user: user)
+    create(:webauthn_configuration, user: user)
+    create(:piv_cac_configuration, user: user)
+    create(:backup_code_configuration, user: user)
     recovery_request.with_lock do
       AccountRecovery::SuspendExistingMfa.new(account_recovery_request: recovery_request).call
     end
@@ -13,13 +17,21 @@ RSpec.describe AccountRecovery::CompleteReplacementMfa do
 
   it 'deletes only the suspended credentials and completes the request' do
     replacement = create(:auth_app_configuration, user: user)
-    old_phone = user.phone_configurations
-      .where(account_recovery_request_id: recovery_request.id).first
+    old_configurations = [
+      user.phone_configurations,
+      user.auth_app_configurations,
+      user.webauthn_configurations,
+      user.piv_cac_configurations,
+      user.backup_code_configurations,
+    ].flat_map { |association| association.where(account_recovery_request_id: recovery_request.id) }
 
     expect(service.call).to eq(true)
     expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::COMPLETED)
     expect(recovery_request.completed_at).to be_present
-    expect(PhoneConfiguration.exists?(old_phone.id)).to eq(false)
+    expect(old_configurations).not_to be_empty
+    old_configurations.each do |configuration|
+      expect(configuration.class.exists?(configuration.id)).to eq(false)
+    end
     expect(replacement.reload).to be_mfa_enabled
   end
 

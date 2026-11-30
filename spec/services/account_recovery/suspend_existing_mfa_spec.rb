@@ -14,17 +14,23 @@ RSpec.describe AccountRecovery::SuspendExistingMfa do
   end
 
   it 'retains and suspends every old credential, revokes remembered devices, and clears OTP' do
-    service.call
+    expect(recovery_request.with_lock { service.call }).to eq(true)
     user.reload
 
-    described_class::CONFIGURATION_ASSOCIATIONS.each do |association|
-      expect(user.public_send(association)).not_to be_empty
-      expect(user.public_send(association).pluck(:account_recovery_request_id).uniq)
-        .to eq([recovery_request.id])
+    [
+      user.phone_configurations,
+      user.auth_app_configurations,
+      user.webauthn_configurations,
+      user.piv_cac_configurations,
+      user.backup_code_configurations,
+    ].each do |association|
+      expect(association).not_to be_empty
+      expect(association.pluck(:account_recovery_request_id).uniq).to eq([recovery_request.id])
     end
     expect(MfaContext.new(user).two_factor_enabled?).to eq(false)
     expect(user.reload.remember_device_revoked_at).to be_present
     expect(user.direct_otp).to be_nil
+    expect(user.direct_otp_sent_at).to be_nil
     expect(recovery_request.reload).to be_replacement_mfa_pending
   end
 end

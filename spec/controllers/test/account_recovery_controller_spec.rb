@@ -45,4 +45,22 @@ RSpec.describe Test::AccountRecoveryController do
       end
     end
   end
+
+  describe '#destroy' do
+    it 'restores suspended configurations before deleting the recovery request' do
+      recovery_request = create(:account_recovery_request, :password_verified, user: user)
+      auth_app = create(:auth_app_configuration, user: user)
+      recovery_request.with_lock do
+        AccountRecovery::SuspendExistingMfa.new(account_recovery_request: recovery_request).call
+      end
+      phone = user.phone_configurations.first
+
+      delete :destroy, params: { id: recovery_request.id }
+
+      expect(response).to redirect_to(test_account_recovery_url)
+      expect(AccountRecoveryRequest.exists?(recovery_request.id)).to eq(false)
+      expect(phone.reload.account_recovery_request_id).to be_nil
+      expect(auth_app.reload.account_recovery_request_id).to be_nil
+    end
+  end
 end

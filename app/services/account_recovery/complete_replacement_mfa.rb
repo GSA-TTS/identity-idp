@@ -30,9 +30,8 @@ module AccountRecovery
     def destroy_suspended_configurations
       counts = {}
 
-      SuspendExistingMfa::CONFIGURATION_ASSOCIATIONS.each do |association|
-        user.public_send(association)
-          .where(account_recovery_request_id: account_recovery_request.id)
+      SuspendExistingMfa.configuration_associations(user).each do |association|
+        association.where(account_recovery_request_id: account_recovery_request.id)
           .find_each do |configuration|
             friendly_name = configuration.friendly_name
             configuration.destroy!

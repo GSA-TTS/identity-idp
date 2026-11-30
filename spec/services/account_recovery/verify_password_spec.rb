@@ -33,12 +33,13 @@ RSpec.describe AccountRecovery::VerifyPassword do
     end
 
     it 'rolls the state change back if suspension fails' do
-      allow_any_instance_of(AccountRecovery::SuspendExistingMfa).to receive(:call)
-        .and_raise(ActiveRecord::RecordInvalid)
+      allow(recovery_request).to receive(:user).and_return(user)
+      allow(user).to receive(:update!).and_raise(ActiveRecord::RecordInvalid)
 
       expect { service.call }.to raise_error(ActiveRecord::RecordInvalid)
       expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::LINK_VERIFIED)
       expect(recovery_request).to be_token_valid
+      expect(user.reload.phone_configurations.first.account_recovery_request_id).to be_nil
     end
 
     context 'with an incorrect password' do
