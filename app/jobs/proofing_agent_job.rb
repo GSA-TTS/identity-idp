@@ -97,14 +97,15 @@ class ProofingAgentJob < ApplicationJob
       failure_email_users.remove(user.uuid)
       verified_at = document_capture_session.load_agent_proofed_user&.verified_at
       ProofingAgent::SuccessEmailSender.new(
-        user: user, analytics: analytics,
-        service_provider: current_sp
+        user:,
+        analytics:,
+        service_provider: current_sp,
       ).call(
-        verified_at: verified_at,
-        proofing_agent_id: proofing_agent_id,
-        proofing_location_id: proofing_location_id,
-        correlation_id: correlation_id,
-        transaction_id: transaction_id,
+        verified_at:,
+        proofing_agent_id:,
+        proofing_location_id:,
+        correlation_id:,
+        transaction_id:,
       )
       # Queue a reminder email for the user if they have not confirmed their account; only
       # when the confirmation email was actually sent (verified_at present).
