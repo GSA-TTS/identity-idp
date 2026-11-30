@@ -8,6 +8,7 @@ document.querySelectorAll<HTMLElement>('[data-form-tabs]').forEach((container) =
     tab.addEventListener('click', () => {
       tabs.forEach((t) => {
         t.classList.add('usa-button--outline');
+        t.setAttribute('aria-selected', 'false');
       });
 
       panels.forEach((panel) => {
@@ -19,6 +20,7 @@ document.querySelectorAll<HTMLElement>('[data-form-tabs]').forEach((container) =
       });
 
       tab.classList.remove('usa-button--outline');
+      tab.setAttribute('aria-selected', 'true');
       const panel = container.querySelector<HTMLElement>(`#panel-${tabId}`);
 
       if (panel) {
