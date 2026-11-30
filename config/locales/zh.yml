@@ -744,7 +744,7 @@ doc_auth.info.link_sent_complete_polling: 你在手机上验证身份后，下�
 doc_auth.info.mailing_address: 我们会将包含验证码的信件邮寄到这个地址。
 doc_auth.info.manual_capture_mode: 请自己拍照。
 doc_auth.info.no_ssn: 你必须有社会保障号码才能完成身份验证。
-doc_auth.info.no_ssn_or_itin: 您必须拥有社会安全号码 (SSN) 或个人纳税识别号码 (ITIN) 才能完成身份验证。
+doc_auth.info.no_ssn_or_itin: 您必须拥有社会安全号码（SSN）或个人纳税识别号码（ITIN）才能完成身份验证。
 doc_auth.info.passport_capture: 拍摄一张你护照本的数据页的照片。数据页上有你的护照照片和个人信息。
 doc_auth.info.passport_capture_help_1: 将护照本的数据页与各个引导线对齐。
 doc_auth.info.passport_capture_help_2: 拿稳相机，等待工具拍照。
@@ -1258,7 +1258,7 @@ idv.form.dob: 生日
 idv.form.first_name: 名
 idv.form.id_number: 身份证件号
 idv.form.issuing_state: 颁发州
-idv.form.itin_label: 個人納稅識別號碼 (ITIN)
+idv.form.itin_label: 個人納稅識別號碼（ITIN）
 idv.form.last_name: 姓
 idv.form.password: 密码
 idv.form.ssn: 社会保障号码

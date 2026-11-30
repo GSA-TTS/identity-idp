@@ -17,8 +17,8 @@
   </ul>
 
   <% tabs.each do |tab| %>
-    <section id="<%= tab.panel_id %>" role="tabpanel" <%= "hidden" unless tab.active %>>
-      <fieldset aria-label="<%= tab.label %>" <%= "disabled" unless tab.active %>>
+    <section id="<%= tab.panel_id %>" role="tabpanel" <%= 'hidden' unless tab.active %>>
+      <fieldset aria-label="<%= tab.label %>" <%= 'disabled' unless tab.active %>>
         <%= tab %>
       </fieldset>
     </section>
