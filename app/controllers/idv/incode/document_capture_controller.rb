@@ -26,7 +26,18 @@ module Idv
         Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
           .call('incode_document_capture', :view, true)
 
-        render :show, locals: extra_view_variables
+        session_response = DocAuth::Incode::Requests::SessionStartRequest.new(
+          document_capture_session_uuid: document_capture_session_uuid,
+          user_uuid: current_user.uuid,
+        ).fetch
+
+        unless session_response[:success] && session_response[:token].present?
+          flash[:error] = I18n.t('doc_auth.errors.general.network_error')
+          redirect_to idv_choose_id_type_url
+          return
+        end
+
+        render :show, locals: extra_view_variables(incode_session_token: session_response[:token])
       end
 
       def update
@@ -74,14 +85,11 @@ module Idv
 
       private
 
-      def extra_view_variables
+      def extra_view_variables(incode_session_token:)
         {
-          document_capture_session_uuid: document_capture_session_uuid,
-          user_uuid: current_user.uuid,
-          incode_api_key: IdentityConfig.store.incode_api_key,
           incode_api_url: IdentityConfig.store.incode_api_url,
           incode_sdk_url: IdentityConfig.store.incode_sdk_url,
-          incode_flow_id: IdentityConfig.store.incode_flow_id,
+          incode_session_token: incode_session_token,
           update_url: idv_incode_document_capture_update_url,
         }
       end
@@ -100,6 +108,8 @@ module Idv
       end
 
       INCODE_CSP_CONNECT_SOURCES = %w[
+        blob:
+        data:
         https://*.cloudfront.net
         https://*.incode.com
         https://*.incodesmile.com

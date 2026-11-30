@@ -9,6 +9,7 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
   let(:incode_api_key) { 'test-incode-api-key' }
   let(:incode_api_url) { 'https://demo-api.incodesmile.com/0' }
   let(:incode_flow_id) { '664c851e95c6a50747ab7899' }
+  let(:incode_session_token) { 'fake-server-incode-session-token' }
 
   before do
     allow(IdentityConfig.store).to receive_messages(
@@ -24,6 +25,11 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       doc_auth_vendor_switching_enabled: true,
       doc_auth_desktop_test_mode: true,
     )
+    stub_request(:post, "#{incode_api_url}/omni/start").to_return(
+      status: 200,
+      headers: { 'Content-Type' => 'application/json' },
+      body: { token: incode_session_token, interviewId: 'interview-123' }.to_json,
+    )
     allow_any_instance_of(ApplicationController).to receive(:analytics).and_return(fake_analytics)
     reload_ab_tests
   end
@@ -34,10 +40,28 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
     complete_choose_id_type_step
 
     expect(page).to have_current_path(idv_incode_document_capture_path)
-    expect(page).to have_css('#incode-document-capture', visible: :all)
+    expect(page).to have_css(
+      "#incode-document-capture[data-session-token='#{incode_session_token}']",
+      visible: :all,
+    )
+    expect(page).not_to have_css('[data-api-key]', visible: :all)
 
     dcs = user.document_capture_sessions.last
     expect(dcs.doc_auth_vendor).to eq(Idp::Constants::Vendors::INCODE)
+    expect(
+      a_request(:post, "#{incode_api_url}/omni/start").with(
+        headers: { 'x-api-key' => incode_api_key },
+        body: {
+          countryCode: 'ALL',
+          configurationId: incode_flow_id,
+          externalCustomerId: user.uuid,
+          customFields: {
+            externalId: dcs.uuid,
+            externalCustomerId: user.uuid,
+          },
+        }.to_json,
+      ),
+    ).to have_been_made.once
 
     stored_result = DocumentCaptureSessionResult.new(
       id: SecureRandom.uuid,
@@ -53,16 +77,16 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
 
     # Simulate Incode WebSDK completing front + back State ID capture and redirecting to #update
     page.execute_script(<<~JS)
-      window.capturedSessionArgs = null;
       window.capturedSides = [];
+      window.capturedToken = null;
       window.OnBoarding = {
         create: function(config) {
           window.capturedCreateConfig = config;
           return {
             initialize: function() { return Promise.resolve(); },
-            createSession: function(country, token, options) {
-              window.capturedSessionArgs = options;
-              return Promise.resolve({ token: 'fake-incode-token' });
+            sendFingerprint: function(opts) {
+              window.capturedToken = opts.token;
+              return Promise.resolve();
             },
             renderCamera: function(side, container, options) {
               window.capturedSides.push(side);
@@ -81,15 +105,8 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       window.initializeIncodeDocumentCapture();
     JS
 
-    captured_session_args = page.evaluate_script('window.capturedSessionArgs')
-    expect(captured_session_args).to eq(
-      'configurationId' => incode_flow_id,
-      'externalCustomerId' => user.uuid,
-      'customFields' => {
-        'externalId' => dcs.uuid,
-        'externalCustomerId' => user.uuid,
-      },
-    )
+    expect(page.evaluate_script('window.capturedCreateConfig')).to eq('apiURL' => incode_api_url)
+    expect(page.evaluate_script('window.capturedToken')).to eq(incode_session_token)
     expect(page.evaluate_script('window.capturedSides')).to eq(['front', 'back'])
 
     page.execute_script('window.completeBackCapture()')
