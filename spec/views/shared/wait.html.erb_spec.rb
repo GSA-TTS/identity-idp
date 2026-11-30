@@ -28,8 +28,11 @@ RSpec.describe 'shared/wait.html.erb' do
   end
 
   context 'in the NDS layout' do
+    let(:request_path) { idv_verify_info_path }
+
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
+      controller.request.path_info = request_path
       render template: 'shared/wait', locals:
     end
 
@@ -64,9 +67,31 @@ RSpec.describe 'shared/wait.html.erb' do
     end
 
     context 'when the phone step renders it' do
-      let(:locals) { { progress_substep: 8 } }
+      let(:request_path) { idv_phone_path }
 
       it 'sets the verification header progress to the phone substep' do
+        expect(view.content_for(:nds_header_progress)).to have_css(
+          '.progress__step[aria-current="step"] .progress__step-counter',
+          text: '8 / 12',
+        )
+      end
+    end
+
+    context 'when the in-person verify info step renders it' do
+      let(:request_path) { idv_in_person_verify_info_path }
+
+      it 'sets the verification header progress to the verify info substep' do
+        expect(view.content_for(:nds_header_progress)).to have_css(
+          '.progress__step[aria-current="step"] .progress__step-counter',
+          text: '7 / 12',
+        )
+      end
+    end
+
+    context 'when the explorer passes a substep' do
+      let(:locals) { { progress_substep: 8 } }
+
+      it 'uses the passed substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
           '.progress__step[aria-current="step"] .progress__step-counter',
           text: '8 / 12',
