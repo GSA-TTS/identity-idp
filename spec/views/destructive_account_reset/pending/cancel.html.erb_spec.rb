@@ -30,10 +30,19 @@ RSpec.describe 'destructive_account_reset/pending/cancel.html.erb' do
   context 'in the NDS layout' do
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
+    end
+
+    it 'uses the NDS heading as the page title' do
+      expect(view).to receive(:title=).with(
+        t('nds.destructive_account_reset.pending.canceled_heading'),
+      )
+
       render
     end
 
     it 'renders the canceled heading and info' do
+      render
+
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
@@ -42,11 +51,17 @@ RSpec.describe 'destructive_account_reset/pending/cancel.html.erb' do
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('destructive_account_reset.pending.canceled_info', app_name: APP_NAME),
+        text: t('nds.destructive_account_reset.pending.canceled_info', app_name: APP_NAME),
+      )
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: "delete your #{APP_NAME} account",
       )
     end
 
     it 'links back to the two factor authentication page to sign in' do
+      render
+
       expect(rendered).to have_css(
         ".auth__actions a.usa-button[href='#{user_two_factor_authentication_path}']",
         text: t('links.continue_sign_in'),

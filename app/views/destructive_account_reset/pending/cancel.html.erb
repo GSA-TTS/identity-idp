@@ -1,9 +1,8 @@
-<% self.title = t('destructive_account_reset.pending.canceled') %>
-
 <% if nds_layout? %>
+  <% self.title = t('nds.destructive_account_reset.pending.canceled_heading') %>
   <%= render NDS::FormPageComponent.new(
         title: t('nds.destructive_account_reset.pending.canceled_heading'),
-        subtitle: t('destructive_account_reset.pending.canceled_info', app_name: APP_NAME),
+        subtitle: t('nds.destructive_account_reset.pending.canceled_info', app_name: APP_NAME),
       ) do |page| %>
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
@@ -15,6 +14,7 @@
     <% end %>
   <% end %>
 <% else %>
+<% self.title = t('destructive_account_reset.pending.canceled') %>
 <%= render PageHeadingComponent.new.with_content(t('destructive_account_reset.pending.canceled')) %>
 
 <p>
