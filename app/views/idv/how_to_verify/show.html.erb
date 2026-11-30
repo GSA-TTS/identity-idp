@@ -44,6 +44,7 @@
                   full_width: true,
                   class: 'clear1-button',
                   'aria-label': @presenter.clear1_submit,
+                  'aria-describedby': 'how-to-verify-clear1-description',
                 ) do %>
               <span><%= @presenter.clear1_submit_prefix %></span>
               <%= image_tag(
@@ -55,6 +56,9 @@
                     class: 'clear1-button__logo',
                   ) %>
             <% end %>
+            <p id="how-to-verify-clear1-description" class="copy--muted margin-0">
+              <%= @presenter.clear1_description %>
+            </p>
           <% end %>
           <% if @post_office_enabled %>
             <%= render ButtonComponent.new(
@@ -63,7 +67,12 @@
                   value: Idv::HowToVerifyForm::IPP,
                   variant: :secondary,
                   full_width: true,
+                  'aria-describedby': 'how-to-verify-ipp-description',
                 ).with_content(t('nds.choose_id_type.verify_in_person')) %>
+            <p id="how-to-verify-ipp-description" class="copy--muted margin-0">
+              <%= @presenter.post_office_instruction %>
+              <%= @presenter.post_office_description %>
+            </p>
           <% end %>
           <%= render ButtonComponent.new(
                 url: idv_cancel_path(step: 'how_to_verify'),

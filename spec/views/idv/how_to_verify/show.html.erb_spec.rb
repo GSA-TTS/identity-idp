@@ -251,6 +251,24 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
       expect(rendered).to have_css('.auth__actions .separator', text: t('nds.choose_id_type.or'))
     end
 
+    it 'describes the in person option under its button' do
+      render
+
+      expect(rendered).to have_css(
+        "button[value='#{Idv::HowToVerifyForm::IPP}']" \
+          "[aria-describedby='how-to-verify-ipp-description']",
+      )
+      expect(rendered).to have_css(
+        '.auth__actions p#how-to-verify-ipp-description',
+        text: t('doc_auth.info.verify_at_post_office_instruction'),
+      )
+      expect(rendered).to have_css(
+        '#how-to-verify-ipp-description strong',
+        text: strip_tags(t('doc_auth.info.verify_at_post_office_description_passport_html'))
+          .split('.').first,
+      )
+    end
+
     it 'renders a tertiary cancel and the learn more links' do
       render
 
@@ -279,6 +297,8 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
         expect(rendered).to_not have_button(t('nds.choose_id_type.verify_in_person'))
         expect(rendered).to_not have_css('.separator')
         expect(rendered).to_not have_content(t('doc_auth.info.verify_at_post_office_link_text'))
+        expect(rendered).to_not have_css('#how-to-verify-ipp-description')
+        expect(rendered).to_not have_css('#how-to-verify-clear1-description')
       end
     end
 
@@ -296,6 +316,18 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
         expect(rendered).to have_css(
           '.auth__actions a[target=_blank]',
           text: t('doc_auth.info.verify_with_clear1_link_text'),
+        )
+      end
+
+      it 'describes the CLEAR option under its button' do
+        render
+
+        expect(rendered).to have_css(
+          "button.clear1-button[aria-describedby='how-to-verify-clear1-description']",
+        )
+        expect(rendered).to have_css(
+          '.auth__actions p#how-to-verify-clear1-description',
+          text: t('doc_auth.info.verify_with_clear1'),
         )
       end
     end

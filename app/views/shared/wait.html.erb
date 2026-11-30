@@ -2,11 +2,11 @@
 <% self.title = t('titles.doc_auth.verify') %>
 
 <% if nds_layout? %>
-  <%# Rendered while verify info (7/12) or phone (8/12) proofing is still running. %>
+  <%# Verify info (7/12) by default; the phone step passes progress_substep: 8. %>
   <% content_for(:nds_header_progress) do %>
     <%= nds_account_creation_progress(
           step: :verification,
-          substep: controller_path == 'idv/phone' ? 8 : 7,
+          substep: local_assigns.fetch(:progress_substep, 7),
         ) %>
   <% end %>
 

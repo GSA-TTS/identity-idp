@@ -1425,7 +1425,7 @@ module Test
     end
 
     def setup_idv_wait
-      {}
+      params[:phone].present? ? { progress_substep: 8 } : {}
     end
 
     def setup_idv_ssn

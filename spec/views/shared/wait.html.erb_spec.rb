@@ -1,11 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe 'shared/wait.html.erb' do
-  let(:controller_path) { 'idv/verify_info' }
+  let(:locals) { {} }
 
   before do
     allow(view).to receive(:nds_layout?).and_return(false)
-    allow(view).to receive(:controller_path).and_return(controller_path)
   end
 
   it 'has a localized title' do
@@ -31,7 +30,7 @@ RSpec.describe 'shared/wait.html.erb' do
   context 'in the NDS layout' do
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
-      render
+      render template: 'shared/wait', locals:
     end
 
     it 'renders the form-page card with the processing heading and copy' do
@@ -64,8 +63,8 @@ RSpec.describe 'shared/wait.html.erb' do
       )
     end
 
-    context 'while phone proofing is running' do
-      let(:controller_path) { 'idv/phone' }
+    context 'when the phone step renders it' do
+      let(:locals) { { progress_substep: 8 } }
 
       it 'sets the verification header progress to the phone substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(

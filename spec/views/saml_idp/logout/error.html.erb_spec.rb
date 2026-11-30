@@ -40,10 +40,18 @@ RSpec.describe 'saml_idp/logout/error.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'sets a title that says what went wrong' do
+      expect(view).to receive(:title=).with(t('nds.protocol_errors.sign_out_heading'))
+      render
+    end
+
     it 'renders the form-page card with the heading' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector('h1', count: 1)
-      expect(rendered).to have_selector('.auth--form-page h1', text: t('saml_idp.auth.error.title'))
+      expect(rendered).to have_selector(
+        '.auth--form-page h1',
+        text: t('nds.protocol_errors.sign_out_heading'),
+      )
     end
 
     it 'renders the error status-icon badge above the heading' do
@@ -53,7 +61,9 @@ RSpec.describe 'saml_idp/logout/error.html.erb' do
 
     it 'renders a divider and each error message in a list' do
       expect(rendered).to have_selector('.auth__form-page-body hr.divider')
-      expect(rendered).to have_selector('.auth__form-page-body ul.usa-list.text-left li', count: 2)
+      expect(rendered).to have_selector(
+        '.auth__form-page-body ul.usa-list.text-left.text-wrap-anywhere li', count: 2
+      )
       expect(rendered).to have_selector(
         '.auth__form-page-body li',
         text: t('errors.messages.blank_cert_element_req'),

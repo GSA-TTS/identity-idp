@@ -25,7 +25,7 @@ module Idv
       # rate_limiter maxed out. Check for success before checking rate_limiter.
       return async_state_done(async_state) if async_state.done?
 
-      render 'shared/wait' and return if async_state.in_progress?
+      render 'shared/wait', locals: { progress_substep: 8 } and return if async_state.in_progress?
 
       return if confirm_not_rate_limited_for_phone_address_verification
 
