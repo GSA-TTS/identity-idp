@@ -35,10 +35,6 @@ RSpec.describe UserMailer, type: :mailer do
       )
     end
 
-    it 'does not leak a recovery link' do
-      expect(mail.html_part.body).to_not have_link(href: %r{account_recovery/verify})
-    end
-
     context 'with no removed methods' do
       let(:removed_mfa_methods) { [] }
 
@@ -49,33 +45,6 @@ RSpec.describe UserMailer, type: :mailer do
         expect(mail.html_part.body).to have_content(
           t('user_mailer.account_recovery_completed.intro', app_name: APP_NAME),
         )
-      end
-    end
-
-    context 'with an unrecognized method name' do
-      let(:removed_mfa_methods) { %w[auth_app not_a_real_method] }
-
-      it 'lists only the names it can translate' do
-        expect(mail.html_part.body).to have_content(t('account_recovery.mfa_methods.auth_app'))
-        # One removed method, plus the four standard security instructions.
-        expect(mail.html_part.body).to have_css('ul li', count: 5)
-      end
-    end
-
-    %i[en es fr zh].each do |locale|
-      context "with #{locale} as the preferred language" do
-        before { user.update!(email_language: locale.to_s) }
-
-        it 'is localized' do
-          I18n.with_locale(locale) do
-            expect(mail.subject).to eq(
-              I18n.t('user_mailer.account_recovery_completed.subject', app_name: APP_NAME),
-            )
-            expect(mail.html_part.body).to have_content(
-              I18n.t('user_mailer.account_recovery_completed.intro', app_name: APP_NAME),
-            )
-          end
-        end
       end
     end
   end

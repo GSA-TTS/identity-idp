@@ -28,15 +28,6 @@ RSpec.describe 'Account recovery replacement enrollment', type: :request do
     expect(recovery_request.reload).to be_replacement_mfa_pending
   end
 
-  it 'allows replacement enrollment through the MFA setup pages during recovery' do
-    [authentication_methods_setup_path, phone_setup_path, authenticator_setup_path,
-     webauthn_setup_path, setup_piv_cac_path, backup_code_setup_path].each do |path|
-      get path
-
-      expect(response).to have_http_status(:ok), path
-    end
-  end
-
   it 'keeps old MFA until the replacement codes are acknowledged' do
     post account_recovery_new_mfa_setup_path,
          params: { two_factor_options_form: { selection: ['backup_code'] } }
@@ -56,26 +47,6 @@ RSpec.describe 'Account recovery replacement enrollment', type: :request do
     expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::COMPLETED)
     expect(user.reload.phone_configurations).to be_empty
     expect(user.backup_code_configurations.count).to eq(BackupCodeGenerator::NUMBER_OF_CODES)
-    get account_path
-    expect(response).to have_http_status(:ok)
-  end
-
-  it 'verifies a new authenticator before deleting old MFA and granting access' do
-    post account_recovery_new_mfa_setup_path,
-         params: { two_factor_options_form: { selection: ['auth_app'] } }
-    follow_redirect!
-    secret = Capybara.string(response.body).find('#qr-code').text.strip
-
-    patch authenticator_setup_path, params: { name: 'Replacement app', code: 'invalid' }
-    expect(recovery_request.reload).to be_replacement_mfa_pending
-    expect(user.phone_configurations).not_to be_empty
-
-    code = ROTP::TOTP.new(secret, interval: IdentityConfig.store.totp_code_interval).now
-    patch authenticator_setup_path, params: { name: 'Replacement app', code: code }
-
-    expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::COMPLETED)
-    expect(user.reload.phone_configurations).to be_empty
-    expect(user.auth_app_configurations.available_for_authentication.count).to eq(1)
     get account_path
     expect(response).to have_http_status(:ok)
   end

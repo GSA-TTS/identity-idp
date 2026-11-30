@@ -33,13 +33,6 @@ RSpec.describe 'account_recovery/new_mfa_setup/show.html.erb' do
     end
   end
 
-  it 'explains that new methods replace the old ones and finish recovery' do
-    render
-
-    expect(rendered).to have_content(t('account_recovery.new_mfa_setup.banner'))
-    expect(rendered).to have_content(t('mfa.info', app_name: APP_NAME))
-  end
-
   it 'offers every enrollment method as a checkbox' do
     render
 

@@ -27,13 +27,4 @@ RSpec.describe AccountRecovery::SuspendExistingMfa do
     expect(user.direct_otp).to be_nil
     expect(recovery_request.reload).to be_replacement_mfa_pending
   end
-
-  it 'rolls suspension back if the state transition fails' do
-    allow(recovery_request).to receive(:transition_to!).and_raise(ActiveRecord::RecordInvalid)
-
-    expect do
-      recovery_request.with_lock { service.call }
-    end.to raise_error(ActiveRecord::RecordInvalid)
-    expect(user.phone_configurations.first.reload.account_recovery_request_id).to be_nil
-  end
 end

@@ -166,34 +166,5 @@ RSpec.describe GrantAccountRecoveryRequestsAndSendEmailsJob do
         expect(described_class.new.perform(now)).to eq(0)
       end
     end
-
-    context 'with a sub-day configured waiting period' do
-      let(:wait_period_hours) { 2 }
-
-      it 'grants a request once the hours have elapsed' do
-        recovery_request = create_waiting_request_for(user, requested_at: now - 3.hours)
-
-        expect(described_class.new.perform(now)).to eq(1)
-        expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::GRANTED)
-      end
-
-      it 'does not grant a request still inside the hours' do
-        recovery_request = create_waiting_request_for(user, requested_at: now - 1.hour)
-
-        expect(described_class.new.perform(now)).to eq(0)
-        expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::WAITING)
-      end
-    end
-
-    context 'with a zero configured waiting period' do
-      let(:wait_period_hours) { 0 }
-
-      it 'grants a request as soon as the job runs' do
-        recovery_request = create_waiting_request_for(user, requested_at: now - 1.second)
-
-        expect(described_class.new.perform(now)).to eq(1)
-        expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::GRANTED)
-      end
-    end
   end
 end

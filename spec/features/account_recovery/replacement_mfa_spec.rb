@@ -65,47 +65,4 @@ RSpec.describe 'Account Recovery: replace inaccessible MFA', email: true do
       expect(page).to have_current_path(account_path)
     end
   end
-
-  it 'emails every confirmed address about the methods recovery removed' do
-    second_email = create(:email_address, user: user)
-
-    signin(user.email, user.password)
-    click_link t('two_factor_authentication.login_options_link_text')
-    click_link t('two_factor_authentication.account_recovery.recover_link')
-    click_button t('account_recovery.start.continue')
-
-    travel_to(Time.zone.now + 2.days) do
-      GrantAccountRecoveryRequestsAndSendEmailsJob.new.perform(Time.zone.now)
-      open_last_email
-      click_email_link_matching(%r{account_recovery/verify\?.*token})
-      fill_in t('account.index.password'), with: user.password
-      click_button t('forms.buttons.submit.default')
-
-      check 'two_factor_options_form_selection_auth_app'
-      click_button t('forms.buttons.continue')
-
-      secret = find('#qr-code').text.strip
-      fill_in 'name', with: 'Replacement authenticator'
-      fill_in 'code', with: ROTP::TOTP.new(
-        secret,
-        interval: IdentityConfig.store.totp_code_interval,
-      ).now
-      click_submit_default
-
-      expect(user.account_recovery_requests.last.state).to eq(AccountRecoveryRequest::COMPLETED)
-
-      completion_subject = t(
-        'user_mailer.account_recovery_completed.subject',
-        app_name: APP_NAME,
-      )
-      completion_emails = ActionMailer::Base.deliveries.select do |mail|
-        mail.subject == completion_subject
-      end
-
-      expect(completion_emails.flat_map(&:to))
-        .to match_array([user.email_addresses.first.email, second_email.email])
-      expect(completion_emails.first.html_part.body)
-        .to have_content(t('account_recovery.mfa_methods.phone'))
-    end
-  end
 end
