@@ -50,6 +50,16 @@ RSpec.describe NDS::PageChromeComponent, type: :component do
     expect(rendered).to have_css('.auth-page__top-chrome-progress', text: 'PROGRESS')
   end
 
+  it 'renders no agency seal without an agency name, rather than an empty alt' do
+    [nil, '', ' '].each do |agency_name|
+      rendered = render_inline(
+        NDS::PageChromeComponent.new(agency_name:, agency_logo_url: '/sp-logos/DOS.svg'),
+      )
+      expect(rendered).not_to have_css('.auth-page__logo-banner-agency')
+      expect(rendered).to have_css('.auth-page__logo-banner-link')
+    end
+  end
+
   it 'renders no agency seal without a logo URL' do
     rendered = render_inline(NDS::PageChromeComponent.new(agency_name: 'VA'))
     expect(rendered).not_to have_css('.auth-page__logo-banner-agency')

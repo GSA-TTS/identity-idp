@@ -17,7 +17,8 @@
         hide_footer: local_assigns.fetch(:hide_page_footer, false) ||
           content_for?(:hide_page_footer),
       ) do |shell| %>
-    <% agency_sp = current_sp if !content_for?(:nds_auth_entry) && current_sp&.logo.present? %>
+    <% header_sp = current_sp unless content_for?(:nds_auth_entry) %>
+    <% agency_sp = header_sp if header_sp&.logo.present? %>
     <% shell.with_chrome do %>
       <%= render NDS::PageChromeComponent.new(
             agency_name: agency_sp && decorated_sp_session.sp_name,

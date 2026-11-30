@@ -36,6 +36,7 @@ RSpec.describe 'layouts/nds/application.html.erb' do
       expect(rendered).to have_css(
         "#{seal_selector}[alt='Department of State'][src='#{current_sp.logo_url}']",
       )
+      expect(view).to have_received(:current_sp).once
     end
 
     it 'keeps the agency seal next to the progress stepper' do
@@ -51,6 +52,17 @@ RSpec.describe 'layouts/nds/application.html.erb' do
       render
 
       expect(rendered).to have_css('.auth-page__logo-banner')
+      expect(rendered).not_to have_css('.auth-page__logo-banner-agency')
+    end
+  end
+
+  context 'with a service provider logo but no SP name' do
+    let(:current_sp) { build(:service_provider, logo: 'DOS.svg') }
+    let(:sp_name) { nil }
+
+    it 'renders no agency seal rather than one with an empty alt' do
+      render
+
       expect(rendered).not_to have_css('.auth-page__logo-banner-agency')
     end
   end
