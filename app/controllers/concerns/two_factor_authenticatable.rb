@@ -37,6 +37,12 @@ module TwoFactorAuthenticatable
   end
 
   included do
+    # Set on a controller that doubles as an enrollment step, so a user
+    # replacing inaccessible MFA can verify the method they are adding.
+    class_attribute :allow_account_recovery_enrollment,
+                    instance_writer: false,
+                    default: false
+
     # rubocop:disable Rails/LexicallyScopedActionFilter
     before_action :authenticate_user
     before_action :redirect_recovery_authentication_to_setup
@@ -48,11 +54,8 @@ module TwoFactorAuthenticatable
 
   def redirect_recovery_authentication_to_setup
     return unless replacement_mfa_pending?
-    if UserSessionContext.confirmation_context?(context) &&
-       %w[users/two_factor_authentication
-          two_factor_authentication/otp_verification].include?(controller_path)
-      return
-    end
+    return if allow_account_recovery_enrollment &&
+              UserSessionContext.confirmation_context?(context)
 
     redirect_to account_recovery_new_mfa_setup_url
   end

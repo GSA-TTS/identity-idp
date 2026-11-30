@@ -154,7 +154,7 @@ module Users
     end
 
     def current_cac_count
-      current_user.piv_cac_configurations.count
+      current_user.piv_cac_configurations.available_for_authentication.count
     end
 
     def enabled_mfa_methods_count

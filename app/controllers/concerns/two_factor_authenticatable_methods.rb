@@ -261,6 +261,7 @@ module TwoFactorAuthenticatableMethods
     reset_replacement_mfa_pending!
 
     removed_mfa_method_counts = service.removed_mfa_method_counts
+    record_recovery_mfa_removal_events(removed_mfa_method_counts:)
     notify_account_recovery_completed(removed_mfa_method_counts:)
 
     analytics.account_recovery_completed(
@@ -276,6 +277,15 @@ module TwoFactorAuthenticatableMethods
 
     sign_in(:user, current_user, force: true)
     user_session[:account_recovery_completed] = true
+  end
+
+  # No disavowal token: the credentials are already gone, and the completion
+  # email directs the user to sign in and review instead.
+  def record_recovery_mfa_removal_events(removed_mfa_method_counts:)
+    removed_mfa_method_counts.each_key do |friendly_name|
+      event_type = AccountRecoverySuspendable::REMOVAL_EVENT_TYPES[friendly_name]
+      create_user_event(event_type) if event_type
+    end
   end
 
   def notify_account_recovery_completed(removed_mfa_method_counts:)
