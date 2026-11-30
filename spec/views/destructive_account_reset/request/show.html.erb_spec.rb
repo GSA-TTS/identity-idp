@@ -83,6 +83,14 @@ RSpec.describe 'destructive_account_reset/request/show.html.erb' do
       )
     end
 
+    it 'guards the continue button against double submits with a spinner button' do
+      expect(rendered).to have_css(
+        ".auth__actions lg-spinner-button form[action='#{account_reset_request_path}'] " \
+          "button[type=submit]",
+        text: t('nds.destructive_account_reset.request.continue'),
+      )
+    end
+
     it 'renders a tertiary cancel action to the root url' do
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[href='#{root_url}']",
