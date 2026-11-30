@@ -219,7 +219,7 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       expect(private_jwk_2).to eq(private_jwk_1)
     end
 
-    it 'prompts for password once when an SSO session requests site_key without a password' do
+    it 'releases the site key in an SSO session after direct sign-in without password capture' do
       device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
       expected_jwk = open_site_key_jwe(
         device_1[:userinfo]['site_key'],
@@ -235,7 +235,7 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       params = authorize_params_for(client_dpop_key: dpop_key_device_2, code_challenge:)
       handoff = complete_authorize_and_extract_code(params, user_password: password)
 
-      expect(handoff[:visited_paths]).to include(capture_password_path)
+      expect(handoff[:visited_paths]).not_to include(capture_password_path)
       device_2 = exchange_token_and_fetch_userinfo(
         code: handoff[:code],
         code_verifier:,
@@ -271,24 +271,21 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       expect(device_2[:userinfo]['site_key_public']).not_to eq(old_public)
     end
 
-    it 'unlocks and rewraps a locked site key on auth-only password change' do
+    it 'unlocks an existing site key on direct sign-in so password change skips capture' do
       device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
       expected_jwk = open_site_key_jwe(
         device_1[:userinfo]['site_key'],
         recipient_key: dpop_key_device_1,
       )
 
-      # Auth-only user signs in directly to Login.gov (site key is locked in this session)
+      # Auth-only user signs in directly to Login.gov (existing site key unlocks at sign-in)
       reset!
       post new_user_session_path, params: { user: { email: user.email, password: } }
       complete_2fa(user)
 
-      # Visiting /manage/password prompts for current password first so the key can be unwrapped
+      # Visiting /manage/password renders directly without a capture_password prompt
       get manage_password_path
-      expect(response).to redirect_to(capture_password_url)
-
-      post capture_password_path, params: { user: { password: } }
-      expect(response).to redirect_to(manage_password_url)
+      expect(response).to have_http_status(:ok)
 
       new_password = 'N3w Strong Passw0rd!'
       patch manage_password_path, params: {
