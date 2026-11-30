@@ -26,21 +26,17 @@ module Proofing
               name_correlation_successful: name_correlation_successful?,
               phonerisk_successful: phonerisk_successful?,
               autofail_reason_codes: matched_autofail_reason_codes,
-              phone_verified: successful?,
+              phone_verified: phone_verified?,
             }
           end
 
           def successful?
-            name_correlation_successful? && phonerisk_successful? && !has_autofail_reason_codes?
+            phone_verified? && !has_autofail_reason_codes?
           end
 
           def dual_vendor_check_eligible?
             has_name_verification_error_reason_codes? &&
               !has_additional_verification_error_reason_codes?
-          end
-
-          def phone_verified?
-            true # todo: implement phone verification logic based on response data
           end
 
           private
@@ -134,6 +130,10 @@ module Proofing
             else
               []
             end
+          end
+
+          def phone_verified?
+            name_correlation_successful? && phonerisk_successful?
           end
         end
       end
