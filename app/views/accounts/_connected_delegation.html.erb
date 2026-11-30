@@ -12,6 +12,9 @@
               timestamp_html: render(TimeComponent.new(time: delegation.created_at)),
             ) %>
       </p>
+      <p class="discovery-service__description">
+        <%= t('nds.dashboard_home.delegation_permission', america_gov_name: AMERICA_GOV_NAME) %>
+      </p>
     </div>
 
     <div class="discovery-service__actions">
@@ -19,7 +22,14 @@
             url: sts_consent_revoke_url(id: delegation.id),
             variant: :secondary,
             size: :md,
-          ).with_content(t('forms.buttons.edit')) %>
+          ).with_content(
+            safe_join(
+              [
+                t('account.revoke_consent.link_title'),
+                content_tag(:span, ' MyTravelGov', class: 'usa-sr-only'),
+              ],
+            ),
+          ) %>
     </div>
   </li>
 <% else %>

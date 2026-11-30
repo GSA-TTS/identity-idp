@@ -18,13 +18,16 @@ module Accounts
 
       def update
         @select_email_form = build_select_email_form
+        previous_email_address_id = identity.email_address_id
 
         result = @select_email_form.submit(form_params)
 
         analytics.sp_select_email_submitted(**result)
 
         if result.success?
-          flash[:email_updated_identity_id] = identity.id
+          if identity.email_address_id != previous_email_address_id
+            flash[:email_updated_identity_id] = identity.id
+          end
           redirect_to account_connected_services_path
         else
           flash[:error] = result.first_error_message

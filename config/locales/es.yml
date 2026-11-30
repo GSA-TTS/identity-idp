@@ -1677,7 +1677,9 @@ nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguie
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
 nds.dashboard_home.connected_services_description: Estas agencias y servicios usan su cuenta de %{app_name} para iniciar su sesión.
 nds.dashboard_home.delegation_expires: Vence el %{date}
-nds.dashboard_home.delegations_description: '%{america_gov_name} no guarda su información personal. Sus aprobaciones duran un año.'
+nds.dashboard_home.delegation_permission: '%{america_gov_name} puede iniciar y enviar la renovación de su pasaporte.'
+nds.dashboard_home.delegations_description: '%{america_gov_name} no puede ver su información personal. %{app_name} la cifra para que solo la agencia pueda leerla. Sus aprobaciones duran un año.'
+nds.dashboard_home.delegations_heading: 'Servicios que %{america_gov_name} puede usar en su nombre'
 nds.dashboard_home.manage_preferences: Administrar preferencias
 nds.dashboard_home.preferred_email: Correo electrónico preferido
 nds.dashboard_home.revoke_description: Ya no podrá iniciar sesión en %{sp_name} con su cuenta de %{app_name}. La información que haya compartido se queda con la agencia, y puede volver a conectarse si inicia sesión con %{app_name} otra vez.

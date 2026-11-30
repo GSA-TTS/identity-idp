@@ -344,7 +344,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
 
     describe 'the America.gov services section' do
       let(:heading) do
-        t('account.navigation.america_gov_services', america_gov_name: AMERICA_GOV_NAME)
+        t('nds.dashboard_home.delegations_heading', america_gov_name: AMERICA_GOV_NAME)
       end
 
       it 'is hidden without an STS consent' do
@@ -366,8 +366,23 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
             text: t(
               'nds.dashboard_home.delegations_description',
               america_gov_name: AMERICA_GOV_NAME,
+              app_name: APP_NAME,
             ),
           )
+        end
+
+        it 'keeps the encryption claim rather than saying America.gov stores nothing' do
+          description = t(
+            'nds.dashboard_home.delegations_description',
+            america_gov_name: AMERICA_GOV_NAME,
+            app_name: APP_NAME,
+          )
+
+          expect(description).to include(
+            "#{AMERICA_GOV_NAME} can’t see your personal information",
+            "#{APP_NAME} encrypts it so only the agency can read it",
+          )
+          expect(description).not_to include('store')
         end
 
         # The copy says approvals last one year, which is only true while consents expire
@@ -377,7 +392,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           expect(t('nds.dashboard_home.delegations_description')).to include('one year')
         end
 
-        it 'renders a row with the service, its connection date and an edit button' do
+        it 'renders a row with the service, its connection date, scope and a disconnect button' do
           render
 
           row = section.find('li.discovery-service.discovery-service--connected')
@@ -387,11 +402,17 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
             '.discovery-service__description',
             text: consent.created_at.in_time_zone.utc.strftime(t('time.formats.event_timestamp')),
           )
-          expect(row).to have_link(
-            t('forms.buttons.edit'),
+          expect(row).to have_css(
+            '.discovery-service__description',
+            text: t('nds.dashboard_home.delegation_permission', america_gov_name: AMERICA_GOV_NAME),
+          )
+          link = row.find_link(
             href: sts_consent_revoke_url(id: consent.id),
             class: %w[usa-button usa-button--secondary],
           )
+          expect(link).to have_content(t('account.revoke_consent.link_title'))
+          expect(link).to have_css('.usa-sr-only', text: 'MyTravelGov')
+          expect(row).not_to have_link(t('forms.buttons.edit'))
         end
 
         it 'renders one row per consent' do

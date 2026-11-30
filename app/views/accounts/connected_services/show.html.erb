@@ -37,11 +37,15 @@
       <section class="connected-services" aria-labelledby="connected-delegations-heading">
         <div class="connected-services__header">
           <h2 id="connected-delegations-heading" class="connected-services__heading">
-            <%= t('account.navigation.america_gov_services', america_gov_name: AMERICA_GOV_NAME) %>
+            <%= t('nds.dashboard_home.delegations_heading', america_gov_name: AMERICA_GOV_NAME) %>
           </h2>
           <p class="connected-services__description">
             <%# "Your approvals last one year" matches sts_consent_expiration_in_days (365). %>
-            <%= t('nds.dashboard_home.delegations_description', america_gov_name: AMERICA_GOV_NAME) %>
+            <%= t(
+                  'nds.dashboard_home.delegations_description',
+                  america_gov_name: AMERICA_GOV_NAME,
+                  app_name: APP_NAME,
+                ) %>
           </p>
         </div>
 

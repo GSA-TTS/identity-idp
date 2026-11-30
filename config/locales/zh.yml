@@ -1679,7 +1679,9 @@ nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} �
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
 nds.dashboard_home.connected_services_description: 这些机构和服务使用你的 %{app_name} 账户让你登录。
 nds.dashboard_home.delegation_expires: '%{date}到期'
-nds.dashboard_home.delegations_description: '%{america_gov_name} 不存储你的个人信息。你的批准有效期为一年。'
+nds.dashboard_home.delegation_permission: '%{america_gov_name} 可以开始并提交你的护照更新申请。'
+nds.dashboard_home.delegations_description: '%{america_gov_name} 看不到你的个人信息。%{app_name} 对其进行加密，只有该机构才能读取。你的批准有效期为一年。'
+nds.dashboard_home.delegations_heading: '%{america_gov_name} 可以为你使用的服务'
 nds.dashboard_home.manage_preferences: 管理偏好
 nds.dashboard_home.preferred_email: 首选电邮地址
 nds.dashboard_home.revoke_description: 你将无法再使用你的 %{app_name} 账户登录 %{sp_name}。你已分享的信息会留在该机构，你可以再次使用 %{app_name} 登录来重新连接。
