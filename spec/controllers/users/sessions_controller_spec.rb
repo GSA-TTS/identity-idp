@@ -119,12 +119,20 @@ RSpec.describe Users::SessionsController, devise: true do
         context 'signing in to a client that is not listed' do
           let(:listed) { false }
 
-          it 'does not touch site keys' do
-            create_site_key(user)
+          it 'does not create a site key when the user has none' do
+            response
+
+            expect(user.reload.site_key).to be_nil
+            expect(controller.user_session[:encrypted_site_key]).to be_nil
+          end
+
+          it 'unlocks an existing site key without creating a new one' do
+            created = create_site_key(user)
 
             response
 
-            expect(controller.user_session[:encrypted_site_key]).to be_nil
+            expect(controller.user_session[:encrypted_site_key]).to be_present
+            expect(user.reload.site_key.id).to eq(created.record.id)
           end
         end
       end
