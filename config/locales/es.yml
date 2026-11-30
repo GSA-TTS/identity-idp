@@ -1769,9 +1769,10 @@ nds.post_office.prepare.step_details: 'Comparta algunos datos: su nombre, fecha 
 nds.post_office.prepare.step_phone: Agregue su número de teléfono de EE. UU.
 nds.post_office.search.heading: Ingrese su domicilio actual
 nds.post_office.search.hours: Horario
-nds.post_office.search.saturday: 'Sábado:'
+nds.post_office.search.hours_saturday: 'Sábado: %{hours}'
+nds.post_office.search.hours_sunday: 'Domingo: %{hours}'
+nds.post_office.search.hours_weekday: 'De lunes a viernes: %{hours}'
 nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de los Estados Unidos cercanas donde pueda verificar su identidad en persona.
-nds.post_office.search.sunday: 'Domingo:'
 nds.post_office.search.zipcode_label: Código postal
 nds.request_letter.heading: Verifique por correo postal
 nds.request_letter.info: Para verificar su identidad, le enviaremos por correo una carta con un código de verificación e instrucciones a su dirección. Debería llegar en 5 a 10 días. Siga las instrucciones de la carta para terminar de verificar su identidad.

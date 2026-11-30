@@ -1758,9 +1758,10 @@ nds.post_office.prepare.step_details: 'Share a few details: your name, date of b
 nds.post_office.prepare.step_phone: Add your US phone number.
 nds.post_office.search.heading: Enter your current address
 nds.post_office.search.hours: Hours
-nds.post_office.search.saturday: 'Saturday:'
+nds.post_office.search.hours_saturday: 'Saturday: %{hours}'
+nds.post_office.search.hours_sunday: 'Sunday: %{hours}'
+nds.post_office.search.hours_weekday: 'Monday to Friday: %{hours}'
 nds.post_office.search.subtitle: We’ll find nearby participating United States Post Offices where you can verify your identity in person.
-nds.post_office.search.sunday: 'Sunday:'
 nds.post_office.search.zipcode_label: Zip code
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.

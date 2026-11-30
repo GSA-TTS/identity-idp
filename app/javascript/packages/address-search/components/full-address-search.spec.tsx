@@ -645,6 +645,50 @@ describe('FullAddressSearch', () => {
       expect(utils.queryByText('simple_form.required.text')).not.to.exist();
     });
 
+    it('reopens Search after an empty search once every field is filled', async () => {
+      const utils = renderNDS();
+      const search = getSearchButton(utils);
+      const state = utils.getByLabelText(
+        'in_person_proofing.body.location.po_search.state_label',
+      ) as HTMLSelectElement;
+
+      await userEvent.click(search);
+      expect(state.validity.customError).to.be.true();
+      expect(search.getAttribute('aria-disabled')).to.equal('true');
+
+      await fillAddress(utils);
+
+      expect(state.validity.valid).to.be.true();
+      expect(search.hasAttribute('aria-disabled')).to.be.false();
+      expect(utils.queryByText('simple_form.required.text')).not.to.exist();
+    });
+
+    it('shows the State error in the NDS error markup', async () => {
+      const utils = renderNDS();
+      const state = utils.getByLabelText('in_person_proofing.body.location.po_search.state_label');
+
+      await userEvent.click(getSearchButton(utils));
+
+      const error = utils.container.querySelector(`#${state.getAttribute('aria-describedby')}`)!;
+      expect(state.getAttribute('aria-invalid')).to.equal('true');
+      expect(error.classList.contains('usa-input__error')).to.be.true();
+      expect(error.classList.contains('usa-input__error--visible')).to.be.true();
+      expect(error.textContent).to.equal('simple_form.required.text');
+      expect(utils.container.querySelector('lg-validated-field')).not.to.exist();
+      expect(utils.container.querySelector('.usa-error-message')).not.to.exist();
+    });
+
+    it('passes focus from the page section to the heading on arrival', () => {
+      const { container, getByRole } = renderNDS();
+
+      (container.querySelector('section.auth') as HTMLElement).setAttribute('tabindex', '-1');
+      (container.querySelector('section.auth') as HTMLElement).focus();
+
+      expect(document.activeElement).to.equal(
+        getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' }),
+      );
+    });
+
     it('sends a new request each time Search is pressed with the same address', async () => {
       const searchRequest = sinon.stub();
       server.use(

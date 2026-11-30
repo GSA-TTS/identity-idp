@@ -67,14 +67,14 @@ function LocationCollectionItem({
           <div className="location-collection__hours">
             <h4 className="text-body-emphasis margin-0">{t('nds.post_office.search.hours')}</h4>
             {weekdayHours && (
-              <div>
-                {`${t('in_person_proofing.body.location.retail_hours_weekday')} ${weekdayHours}`}
-              </div>
+              <div>{t('nds.post_office.search.hours_weekday', { hours: weekdayHours })}</div>
             )}
             {saturdayHours && (
-              <div>{`${t('nds.post_office.search.saturday')} ${saturdayHours}`}</div>
+              <div>{t('nds.post_office.search.hours_saturday', { hours: saturdayHours })}</div>
             )}
-            {sundayHours && <div>{`${t('nds.post_office.search.sunday')} ${sundayHours}`}</div>}
+            {sundayHours && (
+              <div>{t('nds.post_office.search.hours_sunday', { hours: sundayHours })}</div>
+            )}
           </div>
         )}
         {selectButton('tablet:display-none', 'width-full')}

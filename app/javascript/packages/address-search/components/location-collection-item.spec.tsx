@@ -223,11 +223,9 @@ describe('LocationCollectionItem', () => {
         '4163 E Camelback RoadPhoenix, AZ, 85017-8993',
       );
       expect(getByRole('heading', { level: 4, name: 'nds.post_office.search.hours' })).to.exist();
-      expect(
-        getByText('in_person_proofing.body.location.retail_hours_weekday 9:00 AM - 12:00 PM'),
-      ).to.exist();
-      expect(getByText('nds.post_office.search.saturday 8:30 AM - 5:00 PM')).to.exist();
-      expect(getByText('nds.post_office.search.sunday Closed')).to.exist();
+      expect(getByText('nds.post_office.search.hours_weekday')).to.exist();
+      expect(getByText('nds.post_office.search.hours_saturday')).to.exist();
+      expect(getByText('nds.post_office.search.hours_sunday')).to.exist();
       expect(item.querySelector('.usa-collection__body')).not.to.exist();
     });
 

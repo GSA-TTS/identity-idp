@@ -1,5 +1,5 @@
 import { Alert, PageHeading } from '@18f/identity-components';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { t } from '@18f/identity-i18n';
 import { InPersonLocations, NoInPersonLocationsDisplay } from '@18f/identity-address-search';
 import type { LocationQuery, FormattedLocation } from '@18f/identity-address-search/types';
@@ -27,6 +27,9 @@ function FullAddressSearch({
     null,
   );
   const [isLoadingLocations, setLoadingLocations] = useState<boolean>(false);
+  // FormSteps focuses the step's first element (the NDS page section) on arrival; the section
+  // passes that focus on to the heading, so the step is announced by name.
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   if (nds) {
     const searchInput = (
@@ -57,13 +60,18 @@ function FullAddressSearch({
     const showApiError = !!(usesErrorComponent && apiError);
 
     return (
-      <section className="auth auth--form-page">
+      <section
+        className="auth auth--form-page"
+        onFocus={(event) => event.target === event.currentTarget && headingRef.current?.focus()}
+      >
         {!usesErrorComponent && apiError && (
           <Alert type="error">{t('idv.failure.exceptions.post_office_search_error')}</Alert>
         )}
         <div className="auth__header">
           <div className="stack stack--align-center auth__intro">
-            <h1>{t('nds.post_office.search.heading')}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
+              {t('nds.post_office.search.heading')}
+            </h1>
             <div className="auth__intro-description">{t('nds.post_office.search.subtitle')}</div>
           </div>
         </div>

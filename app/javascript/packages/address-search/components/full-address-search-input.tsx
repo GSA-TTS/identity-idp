@@ -6,6 +6,7 @@ import { useI18n } from '@18f/identity-react-i18n';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useValidatedUspsLocations from '../hooks/use-validated-usps-locations';
 import NDSTextInput from './nds-text-input';
+import NDSSelectInput from './nds-select-input';
 import type { FullAddressSearchInputProps } from '../types';
 
 export default function FullAddressSearchInput({
@@ -166,26 +167,25 @@ export default function FullAddressSearchInput({
               autoComplete="address-level2"
               messages={{ patternMismatch: t('simple_form.required.text') }}
             />
-            <ValidatedField ref={validatedStateFieldRef}>
-              <SelectInput
-                required
-                ref={registerField('state')}
-                value={stateValue}
-                onChange={onStateChange}
-                label={t('in_person_proofing.body.location.po_search.state_label')}
-                disabled={disabled}
-                autoComplete="address-level1"
-              >
-                <option key="select" value="" disabled>
-                  {t('in_person_proofing.form.address.state_prompt')}
+            <NDSSelectInput
+              required
+              ref={registerField('state')}
+              fieldRef={validatedStateFieldRef}
+              value={stateValue}
+              onChange={onStateChange}
+              label={t('in_person_proofing.body.location.po_search.state_label')}
+              disabled={disabled}
+              autoComplete="address-level1"
+            >
+              <option key="select" value="" disabled>
+                {t('in_person_proofing.form.address.state_prompt')}
+              </option>
+              {usStatesTerritories.map(([name, abbr]) => (
+                <option key={abbr} value={abbr}>
+                  {name}
                 </option>
-                {usStatesTerritories.map(([name, abbr]) => (
-                  <option key={abbr} value={abbr}>
-                    {name}
-                  </option>
-                ))}
-              </SelectInput>
-            </ValidatedField>
+              ))}
+            </NDSSelectInput>
             <NDSTextInput
               required
               ref={registerField('zip_code')}

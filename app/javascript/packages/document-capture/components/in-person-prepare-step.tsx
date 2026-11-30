@@ -1,8 +1,8 @@
-import { useContext } from 'react';
+import { useContext, useRef } from 'react';
 import { Button, Link, PageHeading, ProcessList, ProcessListItem } from '@18f/identity-components';
 import { getConfigValue } from '@18f/identity-config';
 import { useI18n } from '@18f/identity-react-i18n';
-import { FormStepsButton } from '@18f/identity-form-steps';
+import { FormStepsButton, FormStepsContext } from '@18f/identity-form-steps';
 import { forceRedirect } from '@18f/identity-url';
 import UploadContext from '../context/upload';
 import MarketingSiteContext from '../context/marketing-site';
@@ -27,6 +27,10 @@ function InPersonPrepareStep({ toPreviousStep }) {
     previousStepURL,
     ndsLayout,
   } = useContext(InPersonContext);
+  const { isSubmitting } = useContext(FormStepsContext);
+  // FormSteps focuses the step's first element (the NDS page section) on arrival; the section
+  // passes that focus on to the heading, so the step is announced by name.
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   function goBack() {
     if (skipDocAuthFromHandoff && previousStepURL) {
@@ -44,13 +48,18 @@ function InPersonPrepareStep({ toPreviousStep }) {
 
   if (ndsLayout) {
     return (
-      <section className="auth auth--form-page">
+      <section
+        className="auth auth--form-page"
+        onFocus={(event) => event.target === event.currentTarget && headingRef.current?.focus()}
+      >
         {inPersonOutageMessageEnabled && inPersonOutageExpectedUpdateDate && (
           <InPersonOutageAlert />
         )}
         <div className="auth__header">
           <div className="stack stack--align-center auth__intro">
-            <h1>{t('in_person_proofing.headings.prepare')}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
+              {t('in_person_proofing.headings.prepare')}
+            </h1>
             <div className="auth__intro-description">{t('nds.post_office.prepare.intro')}</div>
           </div>
         </div>
@@ -75,8 +84,25 @@ function InPersonPrepareStep({ toPreviousStep }) {
         </p>
         <div className="auth__actions">
           <div className="actions actions--align-stretch">
-            <Button type="submit" className="usa-button--lg">
-              {t('forms.buttons.continue')}
+            {/* Like FormStepsButton.Continue (whose legacy markup doesn't fit the NDS actions):
+                while the step submits, the DS spinner replaces the label and further presses are
+                ignored. */}
+            <Button
+              type="submit"
+              className={['usa-button--lg', isSubmitting && 'usa-button--active']
+                .filter(Boolean)
+                .join(' ')}
+              aria-disabled={isSubmitting || undefined}
+              onClick={(event) => isSubmitting && event.preventDefault()}
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="nds-spinner" aria-hidden="true" />
+                  <span className="usa-sr-only">{t('forms.buttons.continue')}</span>
+                </>
+              ) : (
+                t('forms.buttons.continue')
+              )}
             </Button>
             <Button role="link" className="usa-button--tertiary usa-button--lg" onClick={goBack}>
               {t('forms.buttons.back')}

@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { FormStepsContext } from '@18f/identity-form-steps';
 import userEvent from '@testing-library/user-event';
 import sinon from 'sinon';
 import type { ComponentType } from 'react';
@@ -207,6 +208,56 @@ describe('InPersonPrepareStep', () => {
       expect(back.classList.contains('usa-button--tertiary')).to.be.true();
       await userEvent.click(back);
       expect(toPreviousStep).to.have.been.calledOnce();
+    });
+    it('shows the spinner and ignores presses on Continue while the step submits', async () => {
+      const onSubmit = sinon.stub().callsFake((event) => event.preventDefault());
+      const { getByRole } = render(
+        <FormStepsContext.Provider
+          value={{
+            isLastStep: false,
+            changeStepCanComplete: () => {},
+            isSubmitting: true,
+            onPageTransition: () => {},
+          }}
+        >
+          <form onSubmit={onSubmit}>
+            <InPersonPrepareStep {...DEFAULT_PROPS} />
+          </form>
+        </FormStepsContext.Provider>,
+        { wrapper: ndsWrapper },
+      );
+
+      const continueButton = getByRole('button', { name: 'forms.buttons.continue' });
+      expect(continueButton.getAttribute('aria-disabled')).to.equal('true');
+      expect(continueButton.classList.contains('usa-button--active')).to.be.true();
+      expect(continueButton.querySelector('.nds-spinner[aria-hidden="true"]')).to.exist();
+
+      await userEvent.click(continueButton);
+      expect(onSubmit).not.to.have.been.called();
+    });
+
+    it('renders a plain Continue label when not submitting', () => {
+      const { getByRole } = render(<InPersonPrepareStep {...DEFAULT_PROPS} />, {
+        wrapper: ndsWrapper,
+      });
+
+      const continueButton = getByRole('button', { name: 'forms.buttons.continue' });
+      expect(continueButton.hasAttribute('aria-disabled')).to.be.false();
+      expect(continueButton.querySelector('.nds-spinner')).not.to.exist();
+    });
+
+    it('passes focus from the page section to the heading on arrival', () => {
+      const { container, getByRole } = render(<InPersonPrepareStep {...DEFAULT_PROPS} />, {
+        wrapper: ndsWrapper,
+      });
+
+      const section = container.querySelector('section.auth') as HTMLElement;
+      section.setAttribute('tabindex', '-1');
+      section.focus();
+
+      expect(document.activeElement).to.equal(
+        getByRole('heading', { level: 1, name: 'in_person_proofing.headings.prepare' }),
+      );
     });
   });
 });
