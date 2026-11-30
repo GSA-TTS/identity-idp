@@ -1,8 +1,7 @@
-<% self.title = t('destructive_account_reset.cancel_request.title') %>
-
 <% if nds_layout? %>
+  <% self.title = t('nds.destructive_account_reset.cancel_request.title') %>
   <%= render NDS::FormPageComponent.new(
-        title: t('destructive_account_reset.cancel_request.title'),
+        title: t('nds.destructive_account_reset.cancel_request.title'),
         subtitle: t('destructive_account_reset.cancel_request.are_you_sure'),
       ) do |page| %>
     <% page.with_media do %>
@@ -17,7 +16,7 @@
               url: account_reset_cancel_path,
               method: :post,
               full_width: true,
-            ).with_content(t('destructive_account_reset.cancel_request.cancel_button')) %>
+            ).with_content(t('nds.destructive_account_reset.cancel_request.cancel_button')) %>
         <%= render ButtonComponent.new(
               url: root_url,
               variant: :tertiary,
@@ -27,6 +26,8 @@
     <% end %>
   <% end %>
 <% else %>
+<% self.title = t('destructive_account_reset.cancel_request.title') %>
+
 <%= render PageHeadingComponent.new.with_content(t('destructive_account_reset.cancel_request.title')) %>
 
 <h4 class='margin-y-2'>

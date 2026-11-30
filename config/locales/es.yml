@@ -480,8 +480,8 @@ datetime.dotiw.years.one: 1 año
 datetime.dotiw.years.other: '%{count} años'
 destructive_account_reset.cancel_request.are_you_sure: '¿Está seguro de que desea cancelar su solicitud de eliminación de cuenta?'
 destructive_account_reset.cancel_request.cancel: Salir
-destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
-destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
+destructive_account_reset.cancel_request.cancel_button: Cancelar la cuenta eliminada
+destructive_account_reset.cancel_request.title: Cancelar la cuenta eliminada
 destructive_account_reset.confirm_delete_account.cta_html: Puede %{link_html} o cerrar esta ventana si ya terminó.
 destructive_account_reset.confirm_delete_account.info_html: La cuenta de <strong>%{email}</strong> fue eliminada. Enviamos una confirmación por correo electrónico de la eliminación de la cuenta.
 destructive_account_reset.confirm_delete_account.link_text: crear una cuenta nueva
@@ -1671,6 +1671,8 @@ nds.choose_id_type.verify_in_person: Verificar en persona
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
+nds.destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
+nds.destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
 nds.destructive_account_reset.confirm_delete_account.create_account: Crear una cuenta nueva
 nds.destructive_account_reset.confirm_delete_account.heading: Cuenta eliminada
 nds.destructive_account_reset.confirm_request.heads_up: Importante

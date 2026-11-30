@@ -1673,6 +1673,8 @@ nds.choose_id_type.verify_in_person: 亲自验证
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
+nds.destructive_account_reset.cancel_request.cancel_button: 取消删除账户
+nds.destructive_account_reset.cancel_request.title: 取消删除账户
 nds.destructive_account_reset.confirm_delete_account.create_account: 设立新账户
 nds.destructive_account_reset.confirm_delete_account.heading: 账户已删除
 nds.destructive_account_reset.confirm_request.heads_up: 请注意
