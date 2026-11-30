@@ -47,7 +47,7 @@
 
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-        <%= render ButtonComponent.new(
+        <%= render SpinnerButtonComponent.new(
               url: account_reset_request_path,
               method: :post,
               full_width: true,

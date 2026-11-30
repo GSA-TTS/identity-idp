@@ -1664,10 +1664,14 @@ nds.destructive_account_reset.cancel_request.cancel_button: Annuler la suppressi
 nds.destructive_account_reset.cancel_request.title: Annuler la suppression du compte
 nds.destructive_account_reset.confirm_delete_account.create_account: Créer un nouveau compte
 nds.destructive_account_reset.confirm_delete_account.heading: Compte supprimé
+nds.destructive_account_reset.confirm_request.cancel_note: Si vous changez d’avis, vous pouvez annuler la suppression de votre compte à tout moment.
 nds.destructive_account_reset.confirm_request.heads_up: Important
-nds.destructive_account_reset.confirm_request.intro_html: Nous avons envoyé un e-mail à <strong>%{email}</strong> pour lancer le processus de suppression du compte.
+nds.destructive_account_reset.confirm_request.intro_html: Nous avons envoyé un e-mail à <strong>%{email}</strong> pour lancer le processus de suppression du compte. Cela ne signifie pas que votre compte a été supprimé.
+nds.destructive_account_reset.confirm_request.second_email: Par mesure de sécurité, %{waiting_period} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra le lien permettant de poursuivre la suppression de votre compte.
 nds.destructive_account_reset.pending.cancel_request: Annuler la demande de suppression
 nds.destructive_account_reset.pending.canceled_heading: Nous avons annulé votre demande de suppression de votre compte
+nds.destructive_account_reset.pending.canceled_info: Votre demande de suppression de votre compte %{app_name} a été annulée. Vous pouvez continuer d’utiliser votre compte %{app_name} ou créer une nouvelle demande de suppression de compte.
+nds.destructive_account_reset.recovery_options.try_method_description_html: Assurez-vous d’avoir accès aux méthodes d’authentification que vous aviez configurées lors de la création de votre compte, puis %{link_html}.
 nds.destructive_account_reset.request.continue: Continuer la suppression du compte
 nds.destructive_account_reset.request.email1_body: Vous recevrez tout d’abord un e-mail de confirmation. Cela ne signifie pas que votre compte a été supprimé à ce stade.
 nds.destructive_account_reset.request.email1_heading: E-mail 1

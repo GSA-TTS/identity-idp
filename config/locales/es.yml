@@ -1675,10 +1675,14 @@ nds.destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminac
 nds.destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
 nds.destructive_account_reset.confirm_delete_account.create_account: Crear una cuenta nueva
 nds.destructive_account_reset.confirm_delete_account.heading: Cuenta eliminada
+nds.destructive_account_reset.confirm_request.cancel_note: Si cambia de opinión, puede cancelar la eliminación de la cuenta en cualquier momento.
 nds.destructive_account_reset.confirm_request.heads_up: Importante
-nds.destructive_account_reset.confirm_request.intro_html: Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar el proceso de eliminación de cuenta.
+nds.destructive_account_reset.confirm_request.intro_html: Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar el proceso de eliminación de cuenta. Esto no significa que su cuenta fue eliminada.
+nds.destructive_account_reset.confirm_request.second_email: Como medida de seguridad, %{waiting_period} después del mensaje inicial de confirmación, recibirá un segundo correo electrónico con el vínculo para seguir eliminando su cuenta.
 nds.destructive_account_reset.pending.cancel_request: Cancelar la solicitud de eliminación
 nds.destructive_account_reset.pending.canceled_heading: Cancelamos su solicitud para eliminar su cuenta
+nds.destructive_account_reset.pending.canceled_info: Su solicitud para eliminar su cuenta de %{app_name} fue cancelada. Puede seguir usando su cuenta de %{app_name} o crear una nueva solicitud de eliminación de cuenta.
+nds.destructive_account_reset.recovery_options.try_method_description_html: Asegúrese de que tiene acceso a los métodos de autenticación que configuró cuando creó su cuenta, y %{link_html}.
 nds.destructive_account_reset.request.continue: Continuar con la eliminación de la cuenta
 nds.destructive_account_reset.request.email1_body: Recibirá primero una confirmación por correo electrónico. Esto no significa que su cuenta fue eliminada con esto.
 nds.destructive_account_reset.request.email1_heading: Correo electrónico 1

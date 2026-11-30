@@ -24,13 +24,6 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
   end
 
   context 'in the NDS layout' do
-    let(:second_email_note) do
-      t('destructive_account_reset.confirm_request.info_html', email:, waiting_period:)[1]
-    end
-    let(:cancel_note) do
-      t('destructive_account_reset.confirm_request.info_html', email:, waiting_period:)[2]
-    end
-
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
@@ -44,6 +37,15 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
       expect(rendered).to have_css('.auth__intro-description strong', text: email)
     end
 
+    it 'says in the intro that the account is not deleted yet' do
+      render
+
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: 'This does not mean your account has been deleted.',
+      )
+    end
+
     it 'renders the heads up card with the waiting period and cancel notes' do
       render
 
@@ -51,8 +53,14 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
         '.card h2',
         text: t('nds.destructive_account_reset.confirm_request.heads_up'),
       )
-      expect(rendered).to have_css('.card p', text: second_email_note)
-      expect(rendered).to have_css('.card p', text: cancel_note)
+      expect(rendered).to have_css(
+        '.card p',
+        text: t('nds.destructive_account_reset.confirm_request.second_email', waiting_period:),
+      )
+      expect(rendered).to have_css(
+        '.card p',
+        text: t('nds.destructive_account_reset.confirm_request.cancel_note'),
+      )
       expect(rendered).to have_content(waiting_period)
     end
 

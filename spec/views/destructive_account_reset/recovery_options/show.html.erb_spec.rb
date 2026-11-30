@@ -55,6 +55,19 @@ RSpec.describe 'destructive_account_reset/recovery_options/show.html.erb' do
       )
     end
 
+    it 'joins the try-again step with "and" instead of a comma splice' do
+      step = Nokogiri::HTML(rendered).at_css('.usa-process-list__item p').text.squish
+      expect(step).to eq(
+        strip_tags(
+          t(
+            'nds.destructive_account_reset.recovery_options.try_method_description_html',
+            link_html: t('destructive_account_reset.recovery_options.try_method_description_link'),
+          ),
+        ),
+      )
+      expect(step).to include('your account and try your authentication method again.')
+    end
+
     it 'links to the account reset request to delete the account' do
       expect(rendered).to have_css(
         ".auth__actions a.usa-button[href='#{account_reset_request_path}']",
