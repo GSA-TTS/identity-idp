@@ -62,6 +62,8 @@ RSpec.describe 'Test::NdsPages', type: :request do
     end
 
     context 'with the PIV/CAC mismatch page' do
+      let(:banner) { t('account_recovery.pending.mfa_banner', app_name: APP_NAME) }
+
       context 'with a pending recovery request' do
         it 'renders the pending-recovery banner above the page' do
           get test_nds_page_path(
@@ -72,14 +74,9 @@ RSpec.describe 'Test::NdsPages', type: :request do
 
           expect(response).to have_http_status(:ok)
           page = Capybara.string(response.body)
-          expect(page).to have_css(
-            '.usa-alert--info',
-            text: t('account_recovery.pending.mfa_banner'),
-            count: 1,
-          )
+          expect(page).to have_css('.usa-alert--info', text: banner, count: 1)
           expect(page).to have_css('.auth--form-page h1')
-          expect(response.body.index(t('account_recovery.pending.mfa_banner')))
-            .to be < response.body.index('auth--form-page')
+          expect(response.body.index(banner)).to be < response.body.index('auth--form-page')
         end
       end
 
@@ -87,7 +84,7 @@ RSpec.describe 'Test::NdsPages', type: :request do
         it 'does not render the pending-recovery banner' do
           get test_nds_page_path(page: 'piv-cac-mismatch', no_other_method: '1')
 
-          expect(response.body).not_to include(t('account_recovery.pending.mfa_banner'))
+          expect(response.body).not_to include(banner)
         end
       end
     end

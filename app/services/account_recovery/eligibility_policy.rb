@@ -29,6 +29,14 @@ module AccountRecovery
         AccountRecoveryRequest.active.exists?(user: user)
     end
 
+    # Signing in with an existing method only cancels a request whose emailed
+    # link has not been opened yet.
+    def cancellable_by_mfa?
+      return false if user.blank? || user.is_a?(AnonymousUser)
+
+      AccountRecoveryRequest.active_for_user(user)&.awaiting_link_redemption? || false
+    end
+
     def legacy_reset_allowed?
       !recovery_pending? && !eligible?
     end

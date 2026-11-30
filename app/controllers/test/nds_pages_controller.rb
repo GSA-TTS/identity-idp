@@ -823,7 +823,7 @@ module Test
         @nds_pre_flash_content = ->(view) do
           view.render(
             AlertComponent.new(type: :info, class: 'margin-bottom-4')
-              .with_content(t('account_recovery.pending.mfa_banner')),
+              .with_content(t('account_recovery.pending.mfa_banner', app_name: APP_NAME)),
           )
         end
       end
