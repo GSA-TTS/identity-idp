@@ -39,6 +39,10 @@ module Proofing
               !has_additional_verification_error_reason_codes?
           end
 
+          def phone_verified?
+            name_correlation_successful? && phonerisk_successful?
+          end
+
           private
 
           attr_reader :http_response, :bypasses_enabled
@@ -130,10 +134,6 @@ module Proofing
             else
               []
             end
-          end
-
-          def phone_verified?
-            name_correlation_successful? && phonerisk_successful?
           end
         end
       end
