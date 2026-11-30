@@ -25,7 +25,8 @@ module Accounts
         analytics.sp_select_email_submitted(**result)
 
         if result.success?
-          if identity.email_address_id != previous_email_address_id
+          # The NDS Home tab only confirms a change; legacy confirms every save.
+          if !nds_layout? || identity.email_address_id != previous_email_address_id
             flash[:email_updated_identity_id] = identity.id
           end
           redirect_to account_connected_services_path
