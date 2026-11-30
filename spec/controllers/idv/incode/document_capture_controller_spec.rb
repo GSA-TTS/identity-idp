@@ -7,9 +7,10 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
   let(:vendor_switching_enabled) { true }
   let(:incode_enabled) { true }
   let(:incode_api_key) { 'test-api-key' }
-  let(:incode_api_url) { 'https://demo-api.incodesmile.com' }
-  let(:incode_sdk_url) { 'https://sdk.incodesmile.com/incode-web-sdk.min.js' }
+  let(:incode_api_url) { 'https://demo-api.incodesmile.com/0' }
+  let(:incode_sdk_url) { 'https://sdk.incode.com/sdk/onBoarding-1.85.0.js' }
   let(:incode_flow_id) { 'test-flow-id' }
+  let(:incode_session_token) { 'incode-jwt-session-token' }
   let(:user) { create(:user) }
   let(:doc_auth_success) { true }
   let(:facial_match_required) { false }
@@ -67,6 +68,12 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
       doc_auth_vendor_switching_enabled: vendor_switching_enabled,
       doc_auth_selfie_vendor_default: idv_vendor,
       doc_auth_selfie_vendor_switching_enabled: vendor_switching_enabled,
+    )
+
+    stub_request(:post, "#{incode_api_url}/omni/start").to_return(
+      status: 200,
+      headers: { 'Content-Type' => 'application/json' },
+      body: { token: incode_session_token, interviewId: 'interview-123' }.to_json,
     )
 
     user_session = {}
@@ -163,18 +170,15 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
       end
     end
 
-    it 'renders the show template with Incode session locals and logs visited event' do
+    it 'creates a server-side Incode session, passes only the session token, and logs visited' do
       expect(subject).to receive(:render).with(
         :show,
-        locals: hash_including(
-          document_capture_session_uuid: document_capture_session.uuid,
-          user_uuid: user.uuid,
-          incode_api_key: incode_api_key,
+        locals: {
           incode_api_url: incode_api_url,
           incode_sdk_url: incode_sdk_url,
-          incode_flow_id: incode_flow_id,
+          incode_session_token: incode_session_token,
           update_url: idv_incode_document_capture_update_url,
-        ),
+        },
       ).and_call_original
 
       get :show
@@ -188,6 +192,19 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           analytics_id: 'Doc Auth',
         ),
       )
+    end
+
+    context 'when the server-side Incode session request fails' do
+      before do
+        stub_request(:post, "#{incode_api_url}/omni/start").to_return(status: 500, body: '')
+      end
+
+      it 'flashes a network error and redirects back to choose_id_type' do
+        get :show
+
+        expect(flash[:error]).to eq(I18n.t('doc_auth.errors.general.network_error'))
+        expect(response).to redirect_to(idv_choose_id_type_url)
+      end
     end
   end
 
