@@ -1756,6 +1756,7 @@ nds.piv_cac_setup.step_3_info: You’ll be asked to choose a certificate and ent
 nds.post_office.prepare.intro: Complete the steps below to generate the barcode you’ll take with you to the Post Office.
 nds.post_office.prepare.step_details: 'Share a few details: your name, date of birth, state-issued ID number, address and Social Security number.'
 nds.post_office.prepare.step_phone: Add your US phone number.
+nds.post_office.prepare.step_post_office: Find a participating Post Office near you.
 nds.post_office.search.heading: Enter your current address
 nds.post_office.search.hours: Hours
 nds.post_office.search.hours_saturday: 'Saturday: %{hours}'

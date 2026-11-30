@@ -476,6 +476,81 @@ describe('FullAddressSearch', () => {
     });
   });
 
+  context('repeating a search in the default layout', () => {
+    let server: SetupServer;
+    let searchRequest: sinon.SinonStub;
+
+    before(() => {
+      server = setupServer();
+      server.listen();
+    });
+
+    beforeEach(() => {
+      searchRequest = sinon.stub();
+      server.use(
+        http.post(locationsURL, () => {
+          searchRequest();
+          return HttpResponse.json([{ name: 'Baltimore' }]);
+        }),
+      );
+    });
+
+    afterEach(() => {
+      server.resetHandlers();
+    });
+
+    after(() => {
+      server.close();
+    });
+
+    it('reuses the cached response when Search is pressed again with the same address', async () => {
+      const { container, findByText, getByLabelText, getByText } = render(
+        <SWRConfig value={{ provider: () => new Map() }}>
+          <FullAddressSearch
+            usStatesTerritories={usStatesTerritories}
+            onFoundLocations={sandbox.stub()}
+            locationsURL={locationsURL}
+            registerField={() => undefined}
+            handleLocationSelect={sinon.stub()}
+            disabled={false}
+            resultsSectionHeading={() => <h2>Mock Heading</h2>}
+            usesErrorComponent
+          />
+        </SWRConfig>,
+      );
+
+      expect(container.querySelector('section.auth--form-page')).not.to.exist();
+
+      await userEvent.type(
+        getByLabelText('in_person_proofing.body.location.po_search.address_label'),
+        '200 main',
+      );
+      await userEvent.type(
+        getByLabelText('in_person_proofing.body.location.po_search.city_label'),
+        'Endeavor',
+      );
+      await userEvent.selectOptions(
+        getByLabelText('in_person_proofing.body.location.po_search.state_label'),
+        'DE',
+      );
+      await userEvent.type(
+        getByLabelText('in_person_proofing.body.location.po_search.zipcode_label'),
+        '17201',
+      );
+      const searchButton = getByText('in_person_proofing.body.location.po_search.search_button');
+
+      await userEvent.click(searchButton);
+      expect(await findByText('Mock Heading')).to.exist();
+      expect(searchRequest).to.have.been.calledOnce();
+
+      await userEvent.click(searchButton);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(searchRequest).to.have.been.calledOnce();
+      expect(await findByText('Mock Heading')).to.exist();
+    });
+  });
+
   context('in the NDS layout', () => {
     const POST_OFFICE = {
       address: '4163 E Camelback Road',

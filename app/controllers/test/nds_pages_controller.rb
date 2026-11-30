@@ -156,6 +156,7 @@ module Test
     # i18n-tasks-use t('nds.post_office.prepare.intro')
     # i18n-tasks-use t('nds.post_office.prepare.step_details')
     # i18n-tasks-use t('nds.post_office.prepare.step_phone')
+    # i18n-tasks-use t('nds.post_office.prepare.step_post_office')
     # i18n-tasks-use t('nds.post_office.search.heading')
     # i18n-tasks-use t('nds.post_office.search.hours')
     # i18n-tasks-use t('nds.post_office.search.hours_saturday')

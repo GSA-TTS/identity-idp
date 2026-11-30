@@ -133,7 +133,7 @@ describe('InPersonPrepareStep', () => {
         (li) => li.textContent,
       );
       expect(steps).to.deep.equal([
-        'in_person_proofing.body.prepare.verify_step_post_office',
+        'nds.post_office.prepare.step_post_office',
         'nds.post_office.prepare.step_details',
         'nds.post_office.prepare.step_phone',
       ]);

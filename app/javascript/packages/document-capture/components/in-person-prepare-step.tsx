@@ -65,7 +65,7 @@ function InPersonPrepareStep({ toPreviousStep }) {
         </div>
         <hr className="divider" />
         <ol className="list stack stack--gap-16 copy--muted">
-          <li>{t('in_person_proofing.body.prepare.verify_step_post_office')}</li>
+          <li>{t('nds.post_office.prepare.step_post_office')}</li>
           <li>{t('nds.post_office.prepare.step_details')}</li>
           <li>{t('nds.post_office.prepare.step_phone')}</li>
         </ol>
