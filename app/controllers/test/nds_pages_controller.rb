@@ -153,6 +153,15 @@ module Test
     # i18n-tasks-use t('nds.phone_setup.delivery.voice')
     # i18n-tasks-use t('nds.phone_setup.heading')
     # i18n-tasks-use t('nds.phone_setup.info')
+    # i18n-tasks-use t('nds.post_office.prepare.intro')
+    # i18n-tasks-use t('nds.post_office.prepare.step_details')
+    # i18n-tasks-use t('nds.post_office.prepare.step_phone')
+    # i18n-tasks-use t('nds.post_office.search.heading')
+    # i18n-tasks-use t('nds.post_office.search.hours')
+    # i18n-tasks-use t('nds.post_office.search.saturday')
+    # i18n-tasks-use t('nds.post_office.search.subtitle')
+    # i18n-tasks-use t('nds.post_office.search.sunday')
+    # i18n-tasks-use t('nds.post_office.search.zipcode_label')
     # i18n-tasks-use t('nds.request_letter.heading')
     # i18n-tasks-use t('nds.request_letter.info')
     # i18n-tasks-use t('nds.socure_errors.in_person_heading')
@@ -319,6 +328,15 @@ module Test
 
     def nds_layout?
       true
+    end
+
+    # Fills the layout's :pre_flash_content slot from @nds_pre_flash_content (a view lambda).
+    def view_context
+      super.tap do |view|
+        if @nds_pre_flash_content
+          view.content_for(:pre_flash_content, @nds_pre_flash_content.call(view))
+        end
+      end
     end
 
     def decorated_sp_session
@@ -784,7 +802,7 @@ module Test
       if params[:logo].present?
         @current_sp = ServiceProviderStub.new(
           logo: 'logo.svg',
-          logo_url: image_path('logo.svg'),
+          logo_url: helpers.image_path('logo.svg'),
           issuer: 'urn:gov:gsa:test',
         )
       end
@@ -793,6 +811,96 @@ module Test
 
     def setup_piv_cac
       @presenter = PivCacAuthenticationLoginPresenter.new(nil, url_options)
+      {}
+    end
+
+    def setup_authorization_confirmation
+      @email = DEV_USER_EMAIL
+      if params[:no_sp].blank?
+        @decorated_sp_session = SpSessionStub.new(
+          sp_name: 'Example Service Provider',
+          cancel_link_url: root_url,
+        )
+      end
+      if params[:logo].present?
+        @current_sp = ServiceProviderStub.new(
+          logo: 'logo.svg',
+          logo_url: helpers.image_path('logo.svg'),
+          issuer: 'urn:gov:gsa:test',
+        )
+      end
+      {}
+    end
+
+    def setup_piv_cac_error
+      @presenter = PivCacErrorPresenter.new(
+        error: params[:error],
+        view: view_context,
+        try_again_url: login_piv_cac_url,
+      )
+      {}
+    end
+
+    def setup_piv_cac_mismatch
+      @piv_cac_required = params[:piv_cac_required].present?
+      @has_other_authentication_methods = params[:no_other_method].blank?
+      @account_recovery_pending = params[:recovery_pending].present?
+      @account_recovery_url = account_recovery_start_url if params[:recovery].present?
+      if @account_recovery_pending
+        @nds_pre_flash_content = ->(view) do
+          view.render(
+            AlertComponent.new(type: :info, class: 'margin-bottom-4')
+              .with_content(t('account_recovery.pending.mfa_banner')),
+          )
+        end
+      end
+      {}
+    end
+
+    def setup_password_reset_email
+      @password_reset_email_form = PasswordResetEmailForm.new('')
+      if params[:error] == 'email'
+        @password_reset_email_form.errors.add(:email, t('valid_email.validations.email.invalid'))
+      end
+      if %w[invalid_token token_expired].include?(params[:error])
+        flash.now[:error] = t("devise.passwords.#{params[:error]}")
+      end
+      if params[:sp_alert].present?
+        @decorated_sp_session = SpSessionStub.new(
+          sp_name: 'Example Service Provider',
+          sp_alert_text: 'Example service provider alert.',
+          cancel_link_url: root_url,
+        )
+      end
+      {}
+    end
+
+    def setup_password_reset_sent
+      @email = 'user@example.com'
+      @password_reset_email_form = PasswordResetEmailForm.new(@email)
+      @resend = params[:resend].presence
+      {}
+    end
+
+    def setup_password_reset_new_password
+      @reset_password_form = ResetPasswordForm.new(user: User.new)
+      case params[:error]
+      when 'too_short'
+        @reset_password_form.errors.add(:password, :too_short, count: Devise.password_length.min)
+      when 'weak'
+        @reset_password_form.errors.add(
+          :password, :weak_password,
+          feedback: t('zxcvbn.feedback.this_is_a_top_10_common_password')
+        )
+      when 'pwned'
+        @reset_password_form.errors.add(:password, :pwned_password)
+      when 'mismatch'
+        @reset_password_form.errors.add(
+          :password_confirmation,
+          t('errors.messages.password_mismatch'),
+        )
+      end
+      @forbidden_passwords = []
       {}
     end
 
@@ -834,9 +942,19 @@ module Test
       {}
     end
 
+    def setup_sign_up_cancel
+      @presenter = CancellationPresenter.new(referer: nil, url_options:)
+      {}
+    end
+
     def setup_mfa_setup
       user = build_mfa_user(configured: params[:second].present?)
       @nds_current_user = user
+      @in_account_creation_flow = params[:account_creation].present?
+      if params[:mil_email].present?
+        emails = [EmailAddress.new(email: 'jane.doe@mail.mil', confirmed_at: Time.zone.now)]
+        user.define_singleton_method(:confirmed_email_addresses) { emails }
+      end
       phishing_resistant_required = params[:phishing].present?
       piv_cac_required = params[:piv_cac].present?
       @presenter = TwoFactorOptionsPresenter.new(
@@ -971,6 +1089,33 @@ module Test
           else
             t('two_factor_authentication.webauthn_error.connect_html', link_html: link)
           end
+      end
+      {}
+    end
+
+    def setup_backup_code_verification
+      user = User.new
+      unless params[:sign_up].present?
+        user.auth_app_configurations.build(otp_secret_key: ROTP::Base32.random, name: 'Auth app')
+      end
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::BackupCodePresenter.new(
+        view: view_context,
+        data: { current_user: user },
+        service_provider: nil,
+        remember_device_default: params[:remember].present?,
+      )
+      @backup_code_form = BackupCodeVerificationForm.new(user:, request:)
+      @backup_code_form.define_singleton_method(:backup_code) { '37ED-882S-8HAZ' } if
+        params[:code].present?
+      error = if params[:rate_limited].present?
+                t('errors.messages.phone_confirmation_limited', timeout: '10 minutes')
+              elsif params[:error].present?
+                t('two_factor_authentication.invalid_backup_code')
+              end
+      if error
+        @backup_code_form.errors.add(:backup_code, :invalid, message: error)
+        flash.now[:error] = error
       end
       {}
     end
@@ -1142,6 +1287,23 @@ module Test
       {}
     end
 
+    def setup_sp_handoff_bounced
+      if params[:sp].present?
+        @sp_name = 'Veterans Affairs'
+        @sp_link = 'https://www.va.gov'
+      else
+        @sp_name = t('instructions.sp_handoff_bounced_with_no_sp')
+      end
+      {}
+    end
+
+    def setup_oidc_authorization_error
+      @authorize_form = OpenidConnectAuthorizeForm.new({})
+      @authorize_form.errors.add(:client_id, t('openid_connect.authorization.errors.bad_client_id'))
+      @authorize_form.errors.add(:scope, t('openid_connect.authorization.errors.no_valid_scope'))
+      {}
+    end
+
     def setup_proofing_agent_expired
       {}
     end
@@ -1294,6 +1456,44 @@ module Test
       { idv_phone_form: form }
     end
 
+    # The document-capture React app opened straight into its in-person steps
+    # (prepare, then Post Office search), as after choosing in person on hybrid
+    # handoff. Later states (searching, results) are reached in the browser.
+    def setup_idv_in_person_post_office_search
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      @previous_step_url = idv_hybrid_handoff_path
+      in_person_document_capture_locals.merge(
+        opted_in_to_in_person_proofing: true,
+        skip_doc_auth_from_how_to_verify: false,
+        skip_doc_auth_from_handoff: true,
+        choose_id_type_path: idv_choose_id_type_path,
+      )
+    end
+
+    def setup_hybrid_in_person_post_office_search
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      in_person_document_capture_locals.merge(
+        skip_doc_auth_from_socure: true,
+        choose_id_type_path: idv_hybrid_mobile_choose_id_type_path,
+      )
+    end
+
+    def in_person_document_capture_locals
+      {
+        document_capture_session_uuid: SecureRandom.uuid,
+        id_type: Idp::Constants::DocumentTypes::STATE_ID_CARD,
+        failure_to_proof_url: root_url,
+        acuant_sdk_upgrade_a_b_testing_enabled: false,
+        use_alternate_sdk: false,
+        acuant_version: IdentityConfig.store.idv_acuant_sdk_version_default,
+        skip_doc_auth_from_socure: false,
+        socure_errors_timeout_url: idv_socure_document_capture_errors_url(error_code: :timeout),
+        doc_auth_selfie_capture: false,
+        doc_auth_upload_enabled: false,
+        mock_client: true,
+      }
+    end
+
     def setup_idv_phone_required
       {}
     end
@@ -1431,6 +1631,15 @@ module Test
       {}
     end
 
+    def setup_sts_consent
+      user = User.new
+      @nds_current_user = user
+      @sts_consent_form = StsConsentForm.new(
+        user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,
+      )
+      {}
+    end
+
     def setup_completions
       user = build_mfa_user(configured: true)
       email = EmailAddressStub.new(email: DEV_USER_EMAIL)
@@ -1453,6 +1662,20 @@ module Test
         completion_context: :new_sp,
         selected_email_id: nil,
       )
+      {}
+    end
+
+    def setup_select_email
+      @nds_current_user = User.new
+      @sp_name = 'Veterans Affairs'
+      @user_emails = [
+        EmailAddress.new(id: 1, email: DEV_USER_EMAIL),
+        EmailAddress.new(id: 2, email: 'nds-explorer-work@example.com'),
+      ]
+      @email_id = 1
+      @select_email_form = SelectEmailForm.new(user: @nds_current_user)
+      @can_add_email = params[:max].blank?
+      flash.now[:error] = t('email_address.not_found') if params[:error].present?
       {}
     end
 
