@@ -6,6 +6,7 @@ import { setupServer } from 'msw/node';
 import type { SetupServer } from 'msw/node';
 import type { SinonStub } from 'sinon';
 import { useSandbox } from '@18f/identity-test-helpers';
+import type { SpinnerButtonElement } from '@18f/identity-spinner-button/spinner-button-element';
 
 describe('ManageableAuthenticatorElement', () => {
   const sandbox = useSandbox({ useFakeTimers: true });
@@ -379,6 +380,27 @@ describe('ManageableAuthenticatorElement', () => {
         expect(alert.classList.contains('usa-alert--error')).to.be.false();
         expect(document.activeElement).to.equal(alert);
         expect(element.classList.contains('manageable-authenticator--deleted')).to.be.true();
+      });
+
+      it('leaves the spinner to the Delete button click', async () => {
+        const element = createElement();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+        );
+
+        sandbox.stub(window, 'confirm').returns(true);
+        const spinnerButton = element.querySelector<SpinnerButtonElement>(
+          '.manageable-authenticator__delete-button',
+        )!;
+        const toggleSpinner = sandbox.spy(spinnerButton, 'toggleSpinner');
+        await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--deleted')).to.be.true(),
+        );
+
+        expect(toggleSpinner).to.have.been.calledOnceWith(true);
       });
     });
 

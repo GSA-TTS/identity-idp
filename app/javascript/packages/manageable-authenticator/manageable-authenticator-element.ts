@@ -167,8 +167,10 @@ class ManageableAuthenticatorElement extends HTMLElement {
       return;
     }
 
-    // A Delete button that doesn't spin on click (inside the inline rename form) spins here.
-    this.deleteButton.toggleSpinner(true);
+    // The inline rename form's Delete button doesn't spin on click, so it spins here.
+    if (this.isInlineRename) {
+      this.deleteButton.toggleSpinner(true);
+    }
     await this.#checkForReauthentication();
 
     const response = await request(this.apiURL, { method: 'DELETE', read: false });
