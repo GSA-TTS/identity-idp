@@ -1680,6 +1680,8 @@ nds.dashboard_home.delegation_expires: Vence el %{date}
 nds.dashboard_home.delegation_permission: '%{america_gov_name} puede iniciar y enviar la renovación de su pasaporte.'
 nds.dashboard_home.delegations_description: '%{america_gov_name} no puede ver su información personal. %{app_name} la cifra para que solo la agencia pueda leerla. Sus aprobaciones duran un año.'
 nds.dashboard_home.delegations_heading: 'Servicios que %{america_gov_name} puede usar en su nombre'
+nds.dashboard_home.disconnect_delegation: Desconectarse de %{sp_name}
+nds.dashboard_home.disconnect_delegation_generic: Desconectar este servicio de %{america_gov_name}
 nds.dashboard_home.manage_preferences: Administrar preferencias
 nds.dashboard_home.preferred_email: Correo electrónico preferido
 nds.dashboard_home.revoke_description: Ya no podrá iniciar sesión en %{sp_name} con su cuenta de %{app_name}. La información que haya compartido se queda con la agencia, y puede volver a conectarse si inicia sesión con %{app_name} otra vez.

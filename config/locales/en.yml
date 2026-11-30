@@ -1669,6 +1669,8 @@ nds.dashboard_home.delegation_expires: Expiring %{date}
 nds.dashboard_home.delegation_permission: '%{america_gov_name} can start and submit your passport renewal.'
 nds.dashboard_home.delegations_description: '%{america_gov_name} can’t see your personal information. %{app_name} encrypts it so only the agency can read it. Your approvals last one year.'
 nds.dashboard_home.delegations_heading: 'Services %{america_gov_name} can use for you'
+nds.dashboard_home.disconnect_delegation: Disconnect from %{sp_name}
+nds.dashboard_home.disconnect_delegation_generic: Disconnect this %{america_gov_name} service
 nds.dashboard_home.manage_preferences: Manage preferences
 nds.dashboard_home.preferred_email: Preferred email address
 nds.dashboard_home.revoke_description: You’ll no longer be able to sign in to %{sp_name} with your %{app_name} account. Any information you’ve shared stays with the agency, and you can reconnect by signing in with %{app_name} again.

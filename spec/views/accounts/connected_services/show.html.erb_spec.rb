@@ -410,9 +410,34 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
             href: sts_consent_revoke_url(id: consent.id),
             class: %w[usa-button usa-button--secondary],
           )
-          expect(link).to have_content(t('account.revoke_consent.link_title'))
-          expect(link).to have_css('.usa-sr-only', text: 'MyTravelGov')
+          expect(link).to have_css(
+            "span[aria-hidden='true']",
+            text: t('account.revoke_consent.link_title'),
+          )
+          expect(link).to have_css(
+            '.usa-sr-only',
+            text: t(
+              'nds.dashboard_home.disconnect_delegation_generic',
+              america_gov_name: AMERICA_GOV_NAME,
+            ),
+          )
           expect(row).not_to have_link(t('forms.buttons.edit'))
+        end
+
+        context 'when the target service provider is registered' do
+          before do
+            create(:service_provider, issuer: consent.target_app, friendly_name: 'Passport Renewal')
+          end
+
+          it 'names the target service in the disconnect button for screen readers' do
+            render
+
+            link = section.find_link(href: sts_consent_revoke_url(id: consent.id))
+            expect(link).to have_css(
+              '.usa-sr-only',
+              text: t('nds.dashboard_home.disconnect_delegation', sp_name: 'Passport Renewal'),
+            )
+          end
         end
 
         it 'renders one row per consent' do

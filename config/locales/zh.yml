@@ -1682,6 +1682,8 @@ nds.dashboard_home.delegation_expires: '%{date}到期'
 nds.dashboard_home.delegation_permission: '%{america_gov_name} 可以开始并提交你的护照更新申请。'
 nds.dashboard_home.delegations_description: '%{america_gov_name} 看不到你的个人信息。%{app_name} 对其进行加密，只有该机构才能读取。你的批准有效期为一年。'
 nds.dashboard_home.delegations_heading: '%{america_gov_name} 可以为你使用的服务'
+nds.dashboard_home.disconnect_delegation: 与 %{sp_name} 切断连接
+nds.dashboard_home.disconnect_delegation_generic: 切断这项 %{america_gov_name} 服务的连接
 nds.dashboard_home.manage_preferences: 管理偏好
 nds.dashboard_home.preferred_email: 首选电邮地址
 nds.dashboard_home.revoke_description: 你将无法再使用你的 %{app_name} 账户登录 %{sp_name}。你已分享的信息会留在该机构，你可以再次使用 %{app_name} 登录来重新连接。

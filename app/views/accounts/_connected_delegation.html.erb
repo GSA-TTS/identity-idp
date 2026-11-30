@@ -1,4 +1,6 @@
 <% if nds_layout? %>
+  <%# The consent stores only the target's issuer, so name it from its service provider record. %>
+  <% target_name = ServiceProvider.find_by(issuer: delegation.target_app)&.friendly_name.presence %>
   <li class="discovery-service discovery-service--connected">
     <span class="agency-seal agency-seal--bordered discovery-service__logo">
       <%= image_tag('sp-logos/DOS.svg', alt: '', class: 'agency-seal__image', width: 48, height: 48) %>
@@ -25,8 +27,16 @@
           ).with_content(
             safe_join(
               [
-                t('account.revoke_consent.link_title'),
-                content_tag(:span, ' MyTravelGov', class: 'usa-sr-only'),
+                content_tag(:span, t('account.revoke_consent.link_title'), aria: { hidden: true }),
+                content_tag(
+                  :span,
+                  if target_name
+                    t('nds.dashboard_home.disconnect_delegation', sp_name: target_name)
+                  else
+                    t('nds.dashboard_home.disconnect_delegation_generic', america_gov_name: AMERICA_GOV_NAME)
+                  end,
+                  class: 'usa-sr-only',
+                ),
               ],
             ),
           ) %>
