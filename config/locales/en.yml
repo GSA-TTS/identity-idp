@@ -1660,11 +1660,14 @@ nds.choose_id_type.verify_in_person: Verify in person
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
+nds.destructive_account_reset.confirm_request.cancel_note: If you change your mind, you can cancel out of account deletion any time.
 nds.destructive_account_reset.confirm_request.heads_up: Heads up
-nds.destructive_account_reset.confirm_request.intro_html: We sent an email to <strong>%{email}</strong> to begin the account deletion process.
+nds.destructive_account_reset.confirm_request.intro_html: We sent an email to <strong>%{email}</strong> to begin the account deletion process. This does not mean your account has been deleted.
+nds.destructive_account_reset.confirm_request.second_email: As a security measure, you will receive a second email with the link to continue deleting your account %{waiting_period} after the initial confirmation email arrives.
 nds.destructive_account_reset.pending.cancel_request: Cancel deletion request
 nds.destructive_account_reset.pending.canceled_heading: We canceled your request to delete your account
 nds.destructive_account_reset.pending.canceled_info: Your request to delete your %{app_name} account has been canceled. You may continue using your %{app_name} account or create a new account deletion request.
+nds.destructive_account_reset.recovery_options.try_method_description_html: Make sure you have access to the authentication method(s) you set up when you created your account and %{link_html}.
 nds.destructive_account_reset.request.continue: Continue account deletion
 nds.destructive_account_reset.request.email1_body: You will first receive an email confirmation. This does not mean your account has been deleted at this point.
 nds.destructive_account_reset.request.email1_heading: Email 1
