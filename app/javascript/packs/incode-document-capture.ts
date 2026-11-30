@@ -1,15 +1,5 @@
 export interface IncodeSession {
   token: string;
-  interviewId?: string;
-}
-
-export interface IncodeCreateSessionOptions {
-  configurationId?: string;
-  externalCustomerId?: string;
-  customFields?: {
-    externalId?: string;
-    externalCustomerId?: string;
-  };
 }
 
 export interface IncodeCameraOptions {
@@ -20,11 +10,7 @@ export interface IncodeCameraOptions {
 
 export interface IncodeSdkInstance {
   initialize?: () => Promise<void>;
-  createSession: (
-    countryCode: string,
-    token?: string | null,
-    options?: IncodeCreateSessionOptions,
-  ) => Promise<IncodeSession>;
+  sendFingerprint?: (options: { token: string }) => Promise<unknown>;
   renderCamera: (
     side: 'front' | 'back',
     container: HTMLElement,
@@ -34,7 +20,7 @@ export interface IncodeSdkInstance {
 }
 
 export interface IncodeOnBoardingGlobal {
-  create: (config: { apiKey?: string; apiURL?: string }) => IncodeSdkInstance;
+  create: (config: { apiURL?: string }) => IncodeSdkInstance;
 }
 
 declare global {
@@ -66,17 +52,12 @@ export async function initialize({
     return;
   }
 
-  const {
-    apiKey = '',
-    apiUrl = '',
-    flowId = '',
-    externalId = '',
-    externalCustomerId = '',
-    updateUrl = '',
-  } = appRoot.dataset;
+  const { apiUrl = '', sessionToken = '', updateUrl = '' } = appRoot.dataset;
+  if (!sessionToken) {
+    return;
+  }
 
   const incode = onBoarding.create({
-    apiKey: apiKey || undefined,
     apiURL: apiUrl,
   });
 
@@ -84,14 +65,11 @@ export async function initialize({
     await incode.initialize();
   }
 
-  const session = await incode.createSession('ALL', null, {
-    configurationId: flowId,
-    externalCustomerId,
-    customFields: {
-      externalId,
-      externalCustomerId,
-    },
-  });
+  if (typeof incode.sendFingerprint === 'function') {
+    await incode.sendFingerprint({ token: sessionToken }).catch(() => {});
+  }
+
+  const session: IncodeSession = { token: sessionToken };
 
   const completeSubmission = async () => {
     await incode.processId({ token: session.token });
