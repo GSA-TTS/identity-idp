@@ -1799,6 +1799,8 @@ nds.post_office.search.hours_sunday: 'Dimanche : %{hours}'
 nds.post_office.search.hours_weekday: 'Du lundi au vendredi : %{hours}'
 nds.post_office.search.subtitle: Nous trouverons des bureaux de poste américains participants à proximité où vous pourrez confirmer votre identité en personne.
 nds.post_office.search.zipcode_label: Code postal
+nds.protocol_errors.sign_in_heading: Nous n’avons pas pu vous connecter
+nds.protocol_errors.sign_out_heading: Nous n’avons pas pu vous déconnecter
 nds.reactivate_account.info: Lorsque vous avez créé votre compte et vérifié votre identité, vous avez reçu un code unique de 16 caractères.
 nds.request_letter.heading: Vérifiez plutôt par courrier
 nds.request_letter.info: Pour vérifier votre identité, nous enverrons à votre adresse une lettre contenant un code de vérification et des instructions. Elle devrait arriver sous 5 à 10 jours. Suivez les instructions de la lettre pour terminer la vérification de votre identité.

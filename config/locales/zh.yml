@@ -1812,6 +1812,8 @@ nds.post_office.search.hours_sunday: 周日：%{hours}
 nds.post_office.search.hours_weekday: 周一到周五：%{hours}
 nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美国邮局，你可以在那里亲身验证身份。
 nds.post_office.search.zipcode_label: 邮编
+nds.protocol_errors.sign_in_heading: 我们无法让您登录
+nds.protocol_errors.sign_out_heading: 我们无法让您退出登录
 nds.reactivate_account.info: 您在创建账户并验证身份时，收到了一个由 16 个字符组成的唯一代码。
 nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 为验证您的身份，我们会向您的地址邮寄一封包含验证码和说明的信件，预计 5 到 10 天内送达。请按照信中的说明完成身份验证。
