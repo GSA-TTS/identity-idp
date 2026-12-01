@@ -1187,6 +1187,7 @@ idv.cancel.headings.prompt.start_over: '¿Empezar de nuevo a verificar su identi
 idv.cancel.headings.start_over: Empiece de nuevo a verificar su identidad
 idv.errors.incorrect_password: La contraseña que ingresó no es la correcta.
 idv.errors.pattern_mismatch.itin: Ingrese un número de Identificación Personal del Contribuyente de nueve dígitos
+idv.errors.pattern_mismatch.itin_start: El número de Identificación Personal del Contribuyente debe comenzar con un 9
 idv.errors.pattern_mismatch.ssn: Ingrese un número de Seguro Social de nueve dígitos.
 idv.errors.pattern_mismatch.zipcode: Ingrese un código postal de 5 o 9 dígitos.
 idv.errors.pattern_mismatch.zipcode_five: Ingrese un código postal de 5 dígitos.

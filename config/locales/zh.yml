@@ -1189,6 +1189,7 @@ idv.cancel.headings.prompt.start_over: 重新开始验证身份?
 idv.cancel.headings.start_over: 重新开始验证身份
 idv.errors.incorrect_password: 你输入的密码不对。
 idv.errors.pattern_mismatch.itin: 输入九位数的个人纳税人识别号码
+idv.errors.pattern_mismatch.itin_start: 个人纳税人识别号码必须以 9 开头
 idv.errors.pattern_mismatch.ssn: 输入 9 位数的社会保障号码
 idv.errors.pattern_mismatch.zipcode: 输入 5 或 9 位的邮编
 idv.errors.pattern_mismatch.zipcode_five: 输入 5 位的邮编
