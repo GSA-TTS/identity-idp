@@ -1735,6 +1735,7 @@ nds.mfa_confirmation.skip: Skip
 nds.mfa_setup.badge_passkey: Fast and secure
 nds.mfa_setup.heading: Secure your account
 nds.mfa_setup.heading_second: Choose a second authentication method
+nds.mfa_setup.heading_step_up: Additional authentication method required
 nds.mfa_setup.intro: Your account safeguards personal information. Add a layer of protection by choosing a multi-factor authentication method. Update your methods any time in your account settings.
 nds.mfa_setup.intro_second: Set up a second method so you can always access your account even if your primary method is unavailable.
 nds.mfa_setup.options.auth_app: Authentication app
@@ -1773,6 +1774,15 @@ nds.piv_cac_setup.step_1: Enter a nickname
 nds.piv_cac_setup.step_2: Insert your PIV or CAC into your card reader
 nds.piv_cac_setup.step_3: Add your PIV or CAC
 nds.piv_cac_setup.step_3_info: You’ll be asked to choose a certificate and enter your PIN after clicking the continue button.
+nds.post_office.prepare.intro: Complete the steps below to generate the barcode you’ll take with you to the Post Office.
+nds.post_office.prepare.step_details: 'Share a few details: your name, date of birth, state-issued ID number, address and Social Security number.'
+nds.post_office.prepare.step_phone: Add your US phone number.
+nds.post_office.search.heading: Enter your current address
+nds.post_office.search.hours: Hours
+nds.post_office.search.saturday: 'Saturday:'
+nds.post_office.search.subtitle: We’ll find nearby participating United States Post Offices where you can verify your identity in person.
+nds.post_office.search.sunday: 'Sunday:'
+nds.post_office.search.zipcode_label: Zip code
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
 nds.reset_password.email_heading: Enter your email
