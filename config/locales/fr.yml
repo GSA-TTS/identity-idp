@@ -1660,6 +1660,25 @@ nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.completions.heading_idv: Identité vérifiée
 nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
+nds.destructive_account_reset.cancel_request.cancel_button: Annuler la suppression du compte
+nds.destructive_account_reset.cancel_request.title: Annuler la suppression du compte
+nds.destructive_account_reset.confirm_delete_account.create_account: Créer un nouveau compte
+nds.destructive_account_reset.confirm_delete_account.heading: Compte supprimé
+nds.destructive_account_reset.confirm_request.cancel_note: Si vous changez d’avis, vous pouvez annuler la suppression de votre compte à tout moment.
+nds.destructive_account_reset.confirm_request.heads_up: Important
+nds.destructive_account_reset.confirm_request.intro_html: Nous avons envoyé un e-mail à <strong>%{email}</strong> pour lancer le processus de suppression du compte. Cela ne signifie pas que votre compte a été supprimé.
+nds.destructive_account_reset.confirm_request.second_email: Par mesure de sécurité, %{waiting_period} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra le lien permettant de poursuivre la suppression de votre compte.
+nds.destructive_account_reset.pending.cancel_request: Annuler la demande de suppression
+nds.destructive_account_reset.pending.canceled_heading: Nous avons annulé votre demande de suppression de votre compte
+nds.destructive_account_reset.pending.canceled_info: Votre demande de suppression de votre compte %{app_name} a été annulée. Vous pouvez continuer d’utiliser votre compte %{app_name} ou créer une nouvelle demande de suppression de compte.
+nds.destructive_account_reset.recovery_options.try_method_description_html: Assurez-vous d’avoir accès aux méthodes d’authentification que vous aviez configurées lors de la création de votre compte, puis %{link_html}.
+nds.destructive_account_reset.request.continue: Continuer la suppression du compte
+nds.destructive_account_reset.request.email1_body: Vous recevrez tout d’abord un e-mail de confirmation. Cela ne signifie pas que votre compte a été supprimé à ce stade.
+nds.destructive_account_reset.request.email1_heading: E-mail 1
+nds.destructive_account_reset.request.email2_body: '%{interval} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra un lien vous permettant de poursuivre la suppression de votre compte. Pour cela, vous devez confirmer que vous voulez supprimer votre compte. Après cette étape, il n’est plus possible d’annuler la suppression d’un compte.'
+nds.destructive_account_reset.request.email2_heading: E-mail 2
+nds.destructive_account_reset.request.emails_heading: 'Si vous continuez, vous recevrez deux e-mails :'
+nds.destructive_account_reset.request.intro: Si vous ne parvenez pas à vous connecter à l’aide des méthodes d’authentification que vous aviez configurées, vous pouvez supprimer votre compte puis en créer un nouveau. Supprimer votre compte n’efface aucune des informations que vous avez stockées auprès d’organismes publics.
 nds.document_capture.mdl_alert_body: D’autres portefeuilles numériques seront pris en charge plus tard cette année.
 nds.document_capture.mdl_alert_title: Actuellement compatible avec Google Wallet et Samsung Wallet.
 nds.document_capture.mdl_heading: Renseignez les informations de votre permis de conduire mobile
@@ -1761,11 +1780,13 @@ nds.piv_cac_setup.step_3_info: On vous demandera de choisir un certificat et de 
 nds.post_office.prepare.intro: Suivez les étapes ci-dessous pour générer le code-barres que vous emporterez avec vous au bureau de poste.
 nds.post_office.prepare.step_details: 'Communiquez quelques informations : votre nom, votre date de naissance, le numéro de votre pièce d’identité délivrée par l’État, votre adresse et votre numéro de sécurité sociale.'
 nds.post_office.prepare.step_phone: Ajoutez votre numéro de téléphone américain.
+nds.post_office.prepare.step_post_office: Trouver un bureau de poste participant près de chez vous.
 nds.post_office.search.heading: Saisissez votre adresse actuelle
 nds.post_office.search.hours: Heures d’ouverture
-nds.post_office.search.saturday: 'Samedi :'
+nds.post_office.search.hours_saturday: 'Samedi : %{hours}'
+nds.post_office.search.hours_sunday: 'Dimanche : %{hours}'
+nds.post_office.search.hours_weekday: 'Du lundi au vendredi : %{hours}'
 nds.post_office.search.subtitle: Nous trouverons des bureaux de poste américains participants à proximité où vous pourrez confirmer votre identité en personne.
-nds.post_office.search.sunday: 'Dimanche :'
 nds.post_office.search.zipcode_label: Code postal
 nds.request_letter.heading: Vérifiez plutôt par courrier
 nds.request_letter.info: Pour vérifier votre identité, nous enverrons à votre adresse une lettre contenant un code de vérification et des instructions. Elle devrait arriver sous 5 à 10 jours. Suivez les instructions de la lettre pour terminer la vérification de votre identité.
