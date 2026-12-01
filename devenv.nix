@@ -74,6 +74,35 @@ in
     };
   };
 
+  # Mirrors the Procfile. `make run-devenv` (devenv up) supervises these along
+  # with postgres and redis, and writes one log file per process to log/dev/.
+  processes = let
+    logTo = name: { log_location = "${config.devenv.root}/log/dev/${name}.log"; };
+    needsData = {
+      depends_on = {
+        postgres.condition = "process_healthy";
+        redis.condition = "process_healthy";
+      };
+    };
+  in {
+    web = {
+      exec = "WEBPACK_PORT=\${WEBPACK_PORT:-3035} bundle exec rackup config.ru --port \${PORT:-3000} --host \${HOST:-localhost}";
+      process-compose = logTo "web" // needsData;
+    };
+    worker = {
+      exec = "bundle exec good_job start";
+      process-compose = logTo "worker" // needsData;
+    };
+    js = {
+      exec = "WEBPACK_PORT=\${WEBPACK_PORT:-3035} ORIGIN_PORT=\${ORIGIN_PORT:-3000} npm exec webpack -- --watch";
+      process-compose = logTo "js";
+    };
+    css = {
+      exec = "npm run watch:css";
+      process-compose = logTo "css";
+    };
+  };
+
   dotenv.enable = true;
 
   env = {
