@@ -6,7 +6,6 @@ module Idv
     extend ActiveSupport::Concern
 
     STEP_NAME = 'verify_info'
-    IDV_STEPDOWN_MAX = 3
 
     class_methods do
       def threatmetrix_session_id_present_or_not_required?(idv_session:)
