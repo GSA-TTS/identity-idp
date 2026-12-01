@@ -1664,17 +1664,28 @@ nds.choose_id_type.verify_in_person: Verify in person
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
+nds.dashboard_account.change: Change
+nds.dashboard_account.delete_account_info: All associated data, settings, and activity will be erased.
+nds.dashboard_account.delete_email_heading: Delete %{email}?
+nds.dashboard_account.delete_email_info: Once you delete this email address, you won’t be able to use it to sign in to %{app_name} or any government applications linked to your account, and you’ll stop receiving account notifications at this address.
+nds.dashboard_account.identity_not_verified: Account not verified
+nds.dashboard_account.identity_verified: Account verified
+nds.dashboard_account.learn_more: Learn more
+nds.dashboard_account.primary: Primary
+nds.dashboard_account.unconfirmed: Unconfirmed
+nds.dashboard_account.verify: Verify
 nds.dashboard_history.details: Details
 nds.dashboard_history.signed_in_with: Signed in with %{service_provider}
 nds.dashboard_history.signed_in_with_html: Signed in with %{service_provider_link_html}
 nds.dashboard_home.connected_services_description: These agencies and services use your %{app_name} account to log you in.
-nds.dashboard_home.delegation_expires: Expiring %{date}
 nds.dashboard_home.delegations_description: '%{america_gov_name} doesn’t store your personal information. Your approvals last one year.'
 nds.dashboard_home.manage_preferences: Manage preferences
 nds.dashboard_home.preferred_email: Preferred email address
-nds.dashboard_home.revoke_description: You’ll no longer be able to sign in to %{sp_name} with your %{app_name} account. Any information you’ve shared stays with the agency, and you can reconnect by signing in with %{app_name} again.
-nds.dashboard_home.revoke_heading: Disconnect from %{sp_name}?
 nds.dashboard_home.service_options: Options for %{sp_name}
+nds.dashboard_security.piv_cac_added_on: Added on %{date}
+nds.dashboard_security.webauthn_add: Add key
+nds.dashboard_security.webauthn_nickname: Key nickname
+nds.dashboard_security.webauthn_platform_nickname: Passkey nickname
 nds.document_capture.mdl_alert_body: Other digital wallets will be supported later this year.
 nds.document_capture.mdl_alert_title: Currently supported with Google Wallet and Samsung Wallet.
 nds.document_capture.mdl_heading: Add your mobile driver’s license information
