@@ -146,7 +146,7 @@ RSpec.describe 'In Person Proofing', js: true do
     expect(ipp_profile.active).to be(false)
     expect(ipp_profile.in_person_verification_pending_at).to be_present
     expect(ipp_profile.idv_level).to eq('legacy_in_person')
-    expect(ipp_profile.proofing_components).to eq(
+    expect(ipp_profile.proofing_components).to match(
       'document_check' => 'usps',
       'source_check' => 'StateIdMock',
       'resolution_check' => 'ResolutionMock',

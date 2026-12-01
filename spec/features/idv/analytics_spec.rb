@@ -246,19 +246,19 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: doc auth document_capture submitted' => hash_including(success: true, flow_path: 'standard', step: 'document_capture', analytics_id: 'Doc Auth', selfie_check_required: boolean, liveness_checking_required: boolean, proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock' }),
       'IdV: doc auth ssn visited' => {
         flow_path: 'standard', step: 'ssn', analytics_id: 'Doc Auth',
-        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock' }
+        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) }
       },
       'IdV: doc auth ssn submitted' => {
         success: true, flow_path: 'standard', step: 'ssn', analytics_id: 'Doc Auth',
-        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock' }
+        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) }
       },
       'IdV: doc auth verify visited' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
-        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock' }
+        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) }
       },
       'IdV: doc auth verify submitted' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
-        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock' }
+        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) }
       },
       idv_threatmetrix_response_body: (
         if threatmetrix_response_body.present?

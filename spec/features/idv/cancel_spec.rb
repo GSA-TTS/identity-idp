@@ -97,6 +97,7 @@ RSpec.describe 'cancel IdV' do
     expect(fake_analytics).to have_logged_event(
       'IdV: cancellation confirmed',
       step: 'agreement',
+      proofing_components: { document_capture_session_uuid: an_instance_of(String) },
     )
 
     # After visiting /verify, expect to redirect to the first step in the IdV flow.
@@ -215,6 +216,7 @@ RSpec.describe 'cancel IdV' do
       expect(fake_analytics).to have_logged_event(
         'IdV: cancellation confirmed',
         step: 'agreement',
+        proofing_components: { document_capture_session_uuid: an_instance_of(String) },
       )
 
       start_idv_from_sp(sp)

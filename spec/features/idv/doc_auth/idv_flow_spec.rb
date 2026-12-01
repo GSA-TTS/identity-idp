@@ -79,7 +79,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           issuing_country_code: nil,
         )
         expect(profile.idv_level).to eq('legacy_unsupervised')
-        expect(profile.proofing_components).to eq(
+        expect(profile.proofing_components).to match(
           'document_check' => 'lexis_nexis',
           'document_type_received' => 'drivers_license',
           'source_check' => 'UnsupportedJurisdiction',
@@ -155,7 +155,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           issuing_country_code: 'USA',
         )
         expect(profile.idv_level).to eq('legacy_unsupervised')
-        expect(profile.proofing_components).to eq(
+        expect(profile.proofing_components).to match(
           'document_check' => 'lexis_nexis',
           'document_type_received' => 'passport',
           'source_check' => 'dos:passport',
@@ -278,7 +278,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           issuing_country_code: 'USA',
         )
         expect(profile.idv_level).to eq('legacy_unsupervised')
-        expect(profile.proofing_components).to eq(
+        expect(profile.proofing_components).to match(
           'document_check' => 'socure',
           'document_type_received' => 'drivers_license',
           'source_check' => 'StateIdMock',
@@ -350,7 +350,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           issuing_country_code: 'USA',
         )
         expect(profile.idv_level).to eq('legacy_unsupervised')
-        expect(profile.proofing_components).to eq(
+        expect(profile.proofing_components).to match(
           'document_check' => 'socure',
           'document_type_received' => 'passport',
           'source_check' => 'dos:passport',
