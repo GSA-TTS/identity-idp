@@ -6,6 +6,7 @@ module Idv
     extend ActiveSupport::Concern
 
     STEP_NAME = 'verify_info'
+    IDV_STEPDOWN_MAX = 3
 
     class_methods do
       def threatmetrix_session_id_present_or_not_required?(idv_session:)
@@ -114,16 +115,11 @@ module Idv
 
     def idv_failure(failures)
       if ssn_rate_limiter.limited?
-        return handle_identity_resolution_stepdown if identity_resolution_stepdown_eligible?
-
         rate_limit_redirect!(:proof_ssn, step_name: STEP_NAME)
       elsif resolution_rate_limiter.limited?
-        return handle_identity_resolution_stepdown if identity_resolution_stepdown_eligible?
-
         rate_limit_redirect!(:idv_resolution, step_name: STEP_NAME)
       elsif failures.has_exception? && failures.address_exception?
         idv_failure_log_address_warning
-
         redirect_to address_warning_url
       elsif (failures.has_exception? && failures.threatmetrix_exception?) ||
             (!failures.has_exception? && failures.resolution_failed?)
