@@ -45,6 +45,17 @@ module Test
         ],
       ),
       Page.new(
+        key: 'authorization-confirmation',
+        title: 'Continue as (already signed in)',
+        flow: SIGN_IN,
+        template: 'users/authorization_confirmation/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'SP + logo', params: { logo: '1' }),
+          Permutation.new(label: 'Without service provider', params: { no_sp: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'piv-cac-error',
         title: 'PIV/CAC sign in error',
         flow: SIGN_IN,
@@ -168,6 +179,22 @@ module Test
           Permutation.new(label: 'Skip link', params: { second: '1', skip: '1' }),
           Permutation.new(label: 'Phishing resistant required', params: { phishing: '1' }),
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
+          Permutation.new(
+            label: 'Phishing resistant required (sign in)',
+            params: { second: '1', phishing: '1' },
+          ),
+          Permutation.new(
+            label: 'Phishing resistant required (sign in, .mil email)',
+            params: { second: '1', phishing: '1', mil_email: '1' },
+          ),
+          Permutation.new(
+            label: 'Phishing resistant required (account creation)',
+            params: { phishing: '1', account_creation: '1' },
+          ),
+          Permutation.new(
+            label: 'PIV/CAC required (sign in)',
+            params: { second: '1', piv_cac: '1' },
+          ),
         ],
       ),
       Page.new(
@@ -334,6 +361,19 @@ module Test
           Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
           Permutation.new(label: 'Prefilled code', params: { code: '1' }),
           Permutation.new(label: 'Incorrect code', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'backup-code-verification',
+        title: 'Backup code entry',
+        flow: OTP,
+        template: 'two_factor_authentication/backup_code_verification/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Remember browser checked', params: { remember: '1' }),
+          Permutation.new(label: 'Incorrect code', params: { error: '1', code: '1' }),
+          Permutation.new(label: 'Rate limited', params: { rate_limited: '1', code: '1' }),
+          Permutation.new(label: 'Signing up', params: { sign_up: '1' }),
         ],
       ),
       Page.new(
@@ -668,6 +708,20 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-in-person-post-office-search',
+        title: 'In-person proofing: prepare and Post Office search (React)',
+        flow: IDV,
+        template: 'idv/document_capture/show',
+        permutations: [Permutation.new(label: 'From hybrid handoff', params: {})],
+      ),
+      Page.new(
+        key: 'hybrid-in-person-post-office-search',
+        title: 'In-person proofing: prepare and Post Office search (React, hybrid mobile)',
+        flow: IDV,
+        template: 'idv/hybrid_mobile/document_capture/show',
+        permutations: [Permutation.new(label: 'From Socure hybrid', params: {})],
+      ),
+      Page.new(
         key: 'idv-phone-required',
         title: 'A U.S. phone number is required',
         flow: IDV,
@@ -896,6 +950,19 @@ module Test
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Regenerated from the account page', params: { regenerated: '1' }),
           Permutation.new(label: 'Account needs a new key', params: { needs_new: '1' }),
+        ],
+      ),
+      # NOTE: scaffold-only — the nds_layout? branch on this template currently
+      # renders byte-identical legacy markup (no NDS:: components yet), so this
+      # page will look the same in both buckets in the explorer until the real
+      # NDS redesign lands.
+      Page.new(
+        key: 'sts-consent',
+        title: 'STS consent (MyTravelGov delegation)',
+        flow: ACCOUNT,
+        template: 'users/sts_consent/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
         ],
       ),
     ].freeze
