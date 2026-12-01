@@ -122,7 +122,11 @@ module Idv
         redirect_to address_warning_url
       elsif (failures.has_exception? && failures.threatmetrix_exception?) ||
             (!failures.has_exception? && failures.resolution_failed?)
+
         idv_failure_log_warning
+        if identity_resolution_stepdown_eligible?
+          return handle_identity_resolution_stepdown
+        end
         redirect_to warning_url
       elsif failures.has_exception?
         idv_failure_log_error
@@ -131,6 +135,32 @@ module Idv
         idv_failure_log_warning
         redirect_to warning_url
       end
+    end
+
+    def identity_resolution_stepdown_eligible?
+      resolved_authn_context_result.idv_resolution_stepdown_eligible?
+    end
+
+    def handle_identity_resolution_stepdown
+      user_session[:idv_resolution_stepdown] = {
+        issuer: current_sp.issuer,
+        encrypted_pii: SessionEncryptor.new.kms_encrypt(identity_resolution_stepdown_pii.to_json),
+        # The consent the person gives on the next screen must be newer than this, so an older
+        # consent to the same service provider never approves the stepped-down attributes.
+        stepped_down_at: Time.zone.now.iso8601,
+        document_capture_session_uuid: idv_session.document_capture_session_uuid,
+      }
+
+      idv_session.clear
+
+      redirect_to sp_session_request_url_with_updated_params, allow_other_host: true
+    end
+
+    def identity_resolution_stepdown_pii
+      idv_session.pii_from_doc.to_h.merge(
+        ssn: idv_session.ssn,
+        **idv_session.updated_user_address.to_h,
+      ).compact_blank
     end
 
     def idv_failure_log_error
@@ -227,7 +257,11 @@ module Idv
             [:proofing_results, :biographical_info, :state_id_jurisdiction],
             [:proofing_results, :biographical_info, :phone],
             [:proofing_results, :biographical_info],
-          ],
+          ] + Proofing::Resolution::ResultAdjudicator.attempt_pii_keypaths(
+            [:resolution, :errors, :ssn],
+            [:resolution, :reason_codes],
+            [:residential_address, :errors, :ssn],
+          ),
         },
       )
 
@@ -429,17 +463,6 @@ module Idv
       hybrid_threatmetrix_result.delete(:response_body)
     end
 
-    def device_risk_failure_reason(success, result)
-      return nil if success
-
-      fraud_risk_summary_reason_code = result.dig(
-        :response_body,
-        :tmx_summary_reason_code,
-      ) || ['Fraud risk assessment has failed for unknown reasons']
-
-      { fraud_risk_summary_reason_code: }
-    end
-
     def add_cost(token, transaction_id: nil)
       Db::SpCost::AddSpCost.call(current_sp, token, transaction_id: transaction_id)
     end
@@ -502,7 +525,7 @@ module Idv
 
       success = (threatmetrix_result[:review_status] == 'pass')
       device_fingerprint = threatmetrix_result.dig(:device_fingerprint)
-      failure_reason = device_risk_failure_reason(success, threatmetrix_result)
+      failure_reason = AttemptsApi::Tracker.device_risk_failure_reason(success, threatmetrix_result)
 
       attempts_api_tracker.idv_device_risk_assessment(
         device_fingerprint:,
@@ -526,17 +549,22 @@ module Idv
       return false unless hybrid_mobile_threatmetrix_result.present?
 
       success = (hybrid_mobile_threatmetrix_result[:review_status] == 'pass')
+      device_fingerprint = hybrid_mobile_threatmetrix_result.dig(:device_fingerprint)
+      failure_reason = AttemptsApi::Tracker.device_risk_failure_reason(
+        success,
+        hybrid_mobile_threatmetrix_result,
+      )
 
       attempts_api_tracker.idv_device_risk_assessment(
-        device_fingerprint: hybrid_mobile_threatmetrix_result.dig(:device_fingerprint),
+        device_fingerprint:,
         success:,
-        failure_reason: device_risk_failure_reason(success, hybrid_mobile_threatmetrix_result),
+        failure_reason:,
       )
 
       fraud_ops_tracker.idv_device_risk_assessment(
-        device_fingerprint: hybrid_mobile_threatmetrix_result.dig(:device_fingerprint),
+        device_fingerprint:,
         success:,
-        failure_reason: device_risk_failure_reason(success, hybrid_mobile_threatmetrix_result),
+        failure_reason:,
       )
 
       !success
