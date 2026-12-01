@@ -24,11 +24,18 @@
               current: content_for(:nds_account_nav_current).presence,
             ) %>
       <% end %>
-    <% elsif content_for?(:nds_header_progress) %>
+    <% else %>
+      <% header_sp = current_sp unless content_for?(:nds_auth_entry) %>
+      <% agency_sp = header_sp if header_sp&.logo.present? %>
       <% shell.with_chrome do %>
-        <%= render NDS::PageChromeComponent.new do |chrome| %>
-          <% chrome.with_progress do %>
-            <%= yield(:nds_header_progress) %>
+        <%= render NDS::PageChromeComponent.new(
+              agency_name: agency_sp && decorated_sp_session.sp_name,
+              agency_logo_url: agency_sp&.logo_url,
+            ) do |chrome| %>
+          <% if content_for?(:nds_header_progress) %>
+            <% chrome.with_progress do %>
+              <%= yield(:nds_header_progress) %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>

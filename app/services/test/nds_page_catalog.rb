@@ -45,6 +45,10 @@ module Test
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'With service provider', params: { sp: '1' }),
           Permutation.new(label: 'SP + logo', params: { sp: '1', logo: '1' }),
+          Permutation.new(
+            label: 'SP + logo, mobile device',
+            params: { sp: '1', logo: '1', device: 'mobile' },
+          ),
           Permutation.new(label: 'SP alert', params: { sp: '1', sp_alert: '1' }),
           Permutation.new(label: 'Forced reauthentication', params: { sp: '1', reauth: '1' }),
           Permutation.new(label: 'Email error', params: { error: 'email' }),
@@ -60,6 +64,7 @@ module Test
         template: 'users/piv_cac_login/new',
         permutations: [
           Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'SP + logo', params: { sp: '1', logo: '1' }),
         ],
       ),
       Page.new(
@@ -163,6 +168,12 @@ module Test
         template: 'sign_up/registrations/new',
         permutations: [
           Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'With service provider', params: { sp: '1' }),
+          Permutation.new(label: 'SP + logo', params: { sp: '1', logo: '1' }),
+          Permutation.new(
+            label: 'SP + logo, email error',
+            params: { sp: '1', logo: '1', error: 'email' },
+          ),
           Permutation.new(label: 'SP alert', params: { sp_alert: '1' }),
           Permutation.new(label: 'Email error', params: { error: 'email' }),
         ],
@@ -381,6 +392,21 @@ module Test
         ],
       ),
       Page.new(
+        key: 'mfa-options',
+        title: 'Choose another authentication method',
+        flow: OTP,
+        template: 'two_factor_authentication/options/index',
+        permutations: [
+          Permutation.new(label: 'Many methods', params: {}),
+          Permutation.new(label: 'Phone only (text and voice)', params: { phone_only: '1' }),
+          Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
+          Permutation.new(label: 'Phishing resistant required', params: { phishing: '1' }),
+          Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
+          Permutation.new(label: 'Add PIV/CAC after 2FA', params: { add_piv_cac: '1' }),
+          Permutation.new(label: 'Pending account deletion', params: { reset_pending: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'totp-verification',
         title: 'Authentication app code entry',
         flow: OTP,
@@ -534,6 +560,15 @@ module Test
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Last attempt', params: { attempts: '1' }),
+          Permutation.new(label: 'Passport (in person)', params: { passport: '1' }),
+          Permutation.new(
+            label: 'Passport, last attempt',
+            params: { passport: '1', attempts: '1' },
+          ),
+          Permutation.new(
+            label: 'Passport + SP logo',
+            params: { passport: '1', sp: '1', logo: '1' },
+          ),
         ],
       ),
       Page.new(
@@ -593,6 +628,11 @@ module Test
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'With service provider', params: { sp: '1' }),
+          Permutation.new(label: 'Passport (in person)', params: { passport: '1' }),
+          Permutation.new(
+            label: 'Passport + SP logo',
+            params: { passport: '1', sp: '1', logo: '1' },
+          ),
         ],
       ),
       Page.new(
@@ -940,7 +980,9 @@ module Test
         template: 'sign_up/completions/show',
         permutations: [
           Permutation.new(label: 'Verified identity', params: {}),
+          Permutation.new(label: 'Verified identity + SP logo', params: { logo: '1' }),
           Permutation.new(label: 'Auth only (new SP)', params: { auth: '1' }),
+          Permutation.new(label: 'Auth only + SP logo', params: { auth: '1', logo: '1' }),
           Permutation.new(label: 'Single MFA warning', params: { single: '1' }),
         ],
       ),
@@ -954,6 +996,13 @@ module Test
           Permutation.new(label: 'Email limit reached', params: { max: '1' }),
           Permutation.new(label: 'No email selected', params: { error: '1' }),
         ],
+      ),
+      Page.new(
+        key: 'completions-cancellation',
+        title: 'Cancel sharing and exit (completions cancel)',
+        flow: IDV,
+        template: 'completions_cancellation/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
         key: 'email-language',
@@ -974,6 +1023,52 @@ module Test
           Permutation.new(label: 'Unverified', params: {}),
           Permutation.new(label: 'Verified identity', params: { verified: '1' }),
           Permutation.new(label: 'Incorrect password', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'reactivate-account',
+        title: 'Do you have your personal key? (reactivate account)',
+        flow: ACCOUNT,
+        template: 'reactivate_account/index',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'verify-personal-key',
+        title: 'Enter your personal key (reactivate account)',
+        flow: ACCOUNT,
+        template: 'users/verify_personal_key/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Arriving from the start page', params: { notice: '1' }),
+          Permutation.new(label: 'Incorrect personal key', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'verify-personal-key-rate-limited',
+        title: 'Too many personal key attempts (reactivate account)',
+        flow: ACCOUNT,
+        template: 'users/verify_personal_key/rate_limited',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'verify-password',
+        title: 'Enter your password (reactivate account)',
+        flow: ACCOUNT,
+        template: 'users/verify_password/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Incorrect password', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'manage-personal-key',
+        title: 'Save your personal key (reactivation and account)',
+        flow: ACCOUNT,
+        template: 'users/personal_keys/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Regenerated from the account page', params: { regenerated: '1' }),
+          Permutation.new(label: 'Account needs a new key', params: { needs_new: '1' }),
         ],
       ),
       # NOTE: scaffold-only — the nds_layout? branch on this template currently
