@@ -723,6 +723,14 @@ RSpec.describe AuthnContextResolver do
               expect(result.idv_resolution_stepdown_eligible?).to be true
             end
 
+            context 'when user does not yet exist' do
+              let(:user) { nil }
+
+              it 'sets idv_resolution_stepdown_eligible? to true' do
+                expect(result.idv_resolution_stepdown_eligible?).to be true
+              end
+            end
+
             context 'when the user does not have a profile on the service provider' do
               it 'asserts an auth-only IAL level' do
                 expect(result.identity_proofing?).to be true

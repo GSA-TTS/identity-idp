@@ -1316,65 +1316,8 @@ RSpec.describe Idv::VerifyInfoController do
           expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
         end
 
-        context 'when the user is resolution rate limited' do
-          before do
-            RateLimiter.new(
-              user: subject.current_user,
-              rate_limit_type: :idv_resolution,
-            ).increment_to_limited!
-          end
-
-          it 'records when the person stepped down after retries are exhausted' do
-            get :show
-
-            expect(controller.user_session[:idv_resolution_stepdown]).to include(
-              stepped_down_at: Time.zone.now.iso8601,
-            )
-          end
-
-          it 'stores encrypted stepdown PII after retries are exhausted' do
-            get :show
-
-            stepdown = controller.user_session[:idv_resolution_stepdown]
-            decrypted_pii = JSON.parse(
-              SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
-              symbolize_names: true,
-            )
-
-            aggregate_failures do
-              expect(stepdown).to include(issuer: idv_resolution_stepdown_sp.issuer)
-              expect(stepdown).to have_key(:encrypted_pii)
-              expect(stepdown).not_to have_key(:pii)
-              expect(decrypted_pii).to include(
-                first_name: applicant_pii[:first_name],
-                last_name: applicant_pii[:last_name],
-                ssn: applicant_pii[:ssn],
-              )
-            end
-          end
-
-          it 'redirects back to authorize after retries are exhausted' do
-            get :show
-
-            expect(response).to redirect_to(idv_resolution_stepdown_request_url)
-          end
-
-          it 'clears the in-progress IdV session after retries are exhausted' do
-            get :show
-
-            expect(controller.idv_session.pii_from_doc).to be_nil
-          end
-        end
-
-        context 'when the user is ssn rate limited' do
-          before do
-            RateLimiter.new(
-              target: Pii::Fingerprinter.fingerprint(
-                Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn],
-              ),
-              rate_limit_type: :proof_ssn,
-            ).increment_to_limited!
-          end
+        context 'when the user has exhausted their retries' do
+          before { controller.idv_session.stepdown_attempts = 2 }
 
           it 'records when the person stepped down after retries are exhausted' do
             get :show

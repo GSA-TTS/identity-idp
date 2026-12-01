@@ -51,6 +51,7 @@ module Idv
   # @attr skip_hybrid_handoff [Boolean, nil]
   # @attr source_check_vendor [String, nil]
   # @attr ssn [String, nil]
+  # @attr stepdown_attempts [Integer, nil]
   # @attr threatmetrix_review_status [String, nil]
   # @attr threatmetrix_session_id [String, nil]
   # @attr user_phone_confirmation [Boolean, nil]
@@ -121,6 +122,7 @@ module Idv
       socure_docv_wait_polling_started_at
       source_check_vendor
       ssn
+      stepdown_attempts
       threatmetrix_review_status
       threatmetrix_session_id
       user_phone_confirmation
