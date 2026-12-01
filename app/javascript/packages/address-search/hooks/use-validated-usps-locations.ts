@@ -4,8 +4,20 @@ import useSWR from 'swr/immutable';
 import type { LocationQuery } from '@18f/identity-address-search/types';
 import { t } from '@18f/identity-i18n';
 
-export default function useValidatedUspsLocations(locationsURL: string) {
+interface UseValidatedUspsLocationsOptions {
+  /**
+   * Send a new request on every valid search, even when the query is unchanged (for example, to
+   * retry after a transient error). By default an unchanged query reuses the cached response.
+   */
+  alwaysRequest?: boolean;
+}
+
+export default function useValidatedUspsLocations(
+  locationsURL: string,
+  { alwaysRequest = false }: UseValidatedUspsLocationsOptions = {},
+) {
   const [locationQuery, setLocationQuery] = useState<LocationQuery | null>(null);
+  const [searchCount, setSearchCount] = useState(0);
   const validatedAddressFieldRef = useRef<HTMLInputElement>(null);
   const validatedCityFieldRef = useRef<HTMLInputElement>(null);
   const validatedStateFieldRef = useRef<HTMLInputElement>(null);
@@ -78,15 +90,18 @@ export default function useValidatedUspsLocations(locationsURL: string) {
         state: stateValue,
         zipCode,
       });
+      if (alwaysRequest) {
+        setSearchCount((count) => count + 1);
+      }
     },
-    [],
+    [alwaysRequest],
   );
 
   const {
     data: locationResults,
     isLoading: isLoadingLocations,
     error: uspsError,
-  } = useSWR([locationQuery], ([address]) =>
+  } = useSWR(alwaysRequest ? [locationQuery, searchCount] : [locationQuery], ([address]) =>
     address ? requestUspsLocations({ address, locationsURL }) : null,
   );
 
