@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module BillableEventTrackable
-  def track_billing_events
+  def track_billing_events(resource: nil)
     billable = !current_session_has_been_billed?
     return_log = create_sp_return_log(billable:)
 
@@ -9,7 +9,7 @@ module BillableEventTrackable
       mark_current_session_billed
     end
 
-    store_actor_handoff(return_log || SpReturnLog.find_by(request_id:))
+    store_actor_handoff(return_log || SpReturnLog.find_by(request_id:), resource)
   end
 
   private
@@ -19,7 +19,7 @@ module BillableEventTrackable
       request_id: request_id,
       user: current_user,
       billable: billable,
-      ial: ial_context.bill_for_ial_1_or_2,
+      ial: sp_return_log_ial,
       issuer: current_sp.issuer,
       profile_id: ial_context.bill_for_ial_1_or_2 > 1 ? current_user.active_profile&.id : nil,
       profile_verified_at: ial_context.bill_for_ial_1_or_2 > 1 ?
@@ -32,7 +32,7 @@ module BillableEventTrackable
     nil
   end
 
-  def store_actor_handoff(return_log)
+  def store_actor_handoff(return_log, resource)
     return if identity_authorization_code.blank?
 
     actor_return_log_id = return_log&.id if token_exchange_actor?
@@ -46,6 +46,7 @@ module BillableEventTrackable
       actor_return_log_id:,
       dpop_jkt:,
       expires_in: IdentityConfig.store.openid_connect_authorization_code_expiration_seconds,
+      resource:,
     )
   rescue StandardError => error
     NewRelic::Agent.notice_error(error)
@@ -91,5 +92,11 @@ module BillableEventTrackable
     issuer = sp_session[:issuer]
     # check if the user has visited this SP at either IAL1 or IAL2 in this session
     !user_session["auth_counted_#{issuer}ial1"] && !user_session["auth_counted_#{issuer}"]
+  end
+
+  def sp_return_log_ial
+    return 1 if current_user.active_profile.blank?
+
+    ial_context.bill_for_ial_1_or_2
   end
 end
