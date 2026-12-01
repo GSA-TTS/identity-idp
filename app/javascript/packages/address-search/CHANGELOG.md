@@ -1,6 +1,8 @@
 # `Unreleased`
 
 - Removed unsupported single input address search
+- Added optional `nds` prop to FullAddressSearch, which renders the NDS (UI refresh) markup for the search form, results, and error states
+- Added optional `onBack` prop to FullAddressSearch, which renders a Back button below Search in the NDS markup
 
 # `Change Log`
 

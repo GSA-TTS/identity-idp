@@ -1671,6 +1671,25 @@ nds.choose_id_type.verify_in_person: Verificar en persona
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
+nds.destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
+nds.destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
+nds.destructive_account_reset.confirm_delete_account.create_account: Crear una cuenta nueva
+nds.destructive_account_reset.confirm_delete_account.heading: Cuenta eliminada
+nds.destructive_account_reset.confirm_request.cancel_note: Si cambia de opinión, puede cancelar la eliminación de la cuenta en cualquier momento.
+nds.destructive_account_reset.confirm_request.heads_up: Importante
+nds.destructive_account_reset.confirm_request.intro_html: Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar el proceso de eliminación de cuenta. Esto no significa que su cuenta fue eliminada.
+nds.destructive_account_reset.confirm_request.second_email: Como medida de seguridad, %{waiting_period} después del mensaje inicial de confirmación, recibirá un segundo correo electrónico con el vínculo para seguir eliminando su cuenta.
+nds.destructive_account_reset.pending.cancel_request: Cancelar la solicitud de eliminación
+nds.destructive_account_reset.pending.canceled_heading: Cancelamos su solicitud para eliminar su cuenta
+nds.destructive_account_reset.pending.canceled_info: Su solicitud para eliminar su cuenta de %{app_name} fue cancelada. Puede seguir usando su cuenta de %{app_name} o crear una nueva solicitud de eliminación de cuenta.
+nds.destructive_account_reset.recovery_options.try_method_description_html: Asegúrese de que tiene acceso a los métodos de autenticación que configuró cuando creó su cuenta, y %{link_html}.
+nds.destructive_account_reset.request.continue: Continuar con la eliminación de la cuenta
+nds.destructive_account_reset.request.email1_body: Recibirá primero una confirmación por correo electrónico. Esto no significa que su cuenta fue eliminada con esto.
+nds.destructive_account_reset.request.email1_heading: Correo electrónico 1
+nds.destructive_account_reset.request.email2_body: '%{interval} después del mensaje inicial de confirmación, recibirá otro correo electrónico con un vínculo para seguir eliminando su cuenta. Este mensaje le pide que confirme que desea eliminar su cuenta. Después de este paso, no podemos deshacer la eliminación de una cuenta.'
+nds.destructive_account_reset.request.email2_heading: Correo electrónico 2
+nds.destructive_account_reset.request.emails_heading: 'Si continúa, recibirá dos mensajes de correo electrónico:'
+nds.destructive_account_reset.request.intro: Si no puede iniciar sesión usando los métodos de autenticación que configuró, puede recuperar el acceso eliminando su cuenta y creando una nueva. Si elimina su cuenta, no perderá la información que tenga almacenada en otras agencias gubernamentales.
 nds.document_capture.mdl_alert_body: Se añadirán otras billeteras digitales a finales de este año.
 nds.document_capture.mdl_alert_title: Actualmente disponible con Google Wallet y Samsung Wallet.
 nds.document_capture.mdl_heading: Añada la información de su licencia de conducir móvil
@@ -1769,11 +1788,13 @@ nds.piv_cac_setup.step_3_info: Se le pedirá que elija un certificado e ingrese 
 nds.post_office.prepare.intro: Siga los siguientes pasos para generar el código de barras que llevará a la oficina de correos.
 nds.post_office.prepare.step_details: 'Comparta algunos datos: su nombre, fecha de nacimiento, número de identificación emitida por el estado, dirección y número de Seguro Social.'
 nds.post_office.prepare.step_phone: Agregue su número de teléfono de EE. UU.
+nds.post_office.prepare.step_post_office: Busque una oficina de correos participante cercana.
 nds.post_office.search.heading: Ingrese su domicilio actual
 nds.post_office.search.hours: Horario
-nds.post_office.search.saturday: 'Sábado:'
+nds.post_office.search.hours_saturday: 'Sábado: %{hours}'
+nds.post_office.search.hours_sunday: 'Domingo: %{hours}'
+nds.post_office.search.hours_weekday: 'De lunes a viernes: %{hours}'
 nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de los Estados Unidos cercanas donde pueda verificar su identidad en persona.
-nds.post_office.search.sunday: 'Domingo:'
 nds.post_office.search.zipcode_label: Código postal
 nds.reactivate_account.info: Cuando creó su cuenta y verificó su identidad, recibió un código único de 16 caracteres.
 nds.request_letter.heading: Verifique por correo postal
