@@ -1783,6 +1783,16 @@ module Test
       {}
     end
 
+    def setup_completions_cancellation
+      @nds_current_user = build_mfa_user(configured: true)
+      @decorated_sp_session = SpSessionStub.new(
+        sp_name: 'Veterans Affairs',
+        sp_alert_text: nil,
+        cancel_link_url: root_url,
+      )
+      {}
+    end
+
     def setup_select_email
       @nds_current_user = User.new
       @sp_name = 'Veterans Affairs'
