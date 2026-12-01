@@ -1673,6 +1673,25 @@ nds.choose_id_type.verify_in_person: 亲自验证
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
+nds.destructive_account_reset.cancel_request.cancel_button: 取消删除账户
+nds.destructive_account_reset.cancel_request.title: 取消删除账户
+nds.destructive_account_reset.confirm_delete_account.create_account: 设立新账户
+nds.destructive_account_reset.confirm_delete_account.heading: 账户已删除
+nds.destructive_account_reset.confirm_request.cancel_note: 如果你改变主意，可以随时取消账户删除。
+nds.destructive_account_reset.confirm_request.heads_up: 请注意
+nds.destructive_account_reset.confirm_request.intro_html: 我们向 <strong>%{email}</strong> 发送了电邮以开始账户删除流程。这并不意味着你的账户已被删除。
+nds.destructive_account_reset.confirm_request.second_email: 作为一项安全措施，在首个确认电邮到达 %{waiting_period} 后，你将收到第二封电邮，其中包含继续删除账户的链接。
+nds.destructive_account_reset.pending.cancel_request: 取消删除请求
+nds.destructive_account_reset.pending.canceled_heading: 我们已取消了你删除账户的请求
+nds.destructive_account_reset.pending.canceled_info: 你删除 %{app_name} 账户的请求已被取消。你可以继续使用你的 %{app_name} 账户，或提出新的删除账户请求。
+nds.destructive_account_reset.recovery_options.try_method_description_html: 确保你可以使用创建账户时设置的身份证实方法，然后%{link_html}
+nds.destructive_account_reset.request.continue: 继续删除账户
+nds.destructive_account_reset.request.email1_body: 你首先会收到一封确认电邮。这并不意味着你的账户此时已被删除。
+nds.destructive_account_reset.request.email1_heading: 电邮 1
+nds.destructive_account_reset.request.email2_body: 在收到第一封确认电邮 %{interval} 你将收到另一封电邮，其中包含继续删除账户的链接。这需要你确认你要删除账户。这个步骤后，我们就无法撤消账户删除了。
+nds.destructive_account_reset.request.email2_heading: 电邮 2
+nds.destructive_account_reset.request.emails_heading: 如果你继续，你将收到两封电邮：
+nds.destructive_account_reset.request.intro: 如果你无法使用你设置的身份证实方法登录，可以通过删除你的账户并创建一个新账户来重新获得访问权限。删除你的账户不会删除你在其他政府机构存储的任何信息。
 nds.document_capture.mdl_alert_body: 其他数字钱包将在今年晚些时候获得支持。
 nds.document_capture.mdl_alert_title: 目前支持 Google Wallet 和 Samsung Wallet。
 nds.document_capture.mdl_heading: 添加您的移动驾驶证信息
@@ -1771,11 +1790,13 @@ nds.piv_cac_setup.step_3_info: 点击继续按钮后，系统会要求你选择�
 nds.post_office.prepare.intro: 完成以下步骤来生成你带去邮局的条形码。
 nds.post_office.prepare.step_details: 提供一些信息：你的姓名、生日、州政府颁发的身份证件号、地址以及社会保障号码。
 nds.post_office.prepare.step_phone: 添加你的美国电话号码。
+nds.post_office.prepare.step_post_office: 找到你附近的参与邮局。
 nds.post_office.search.heading: 输入你当前的地址
 nds.post_office.search.hours: 营业时间
-nds.post_office.search.saturday: 周六：
+nds.post_office.search.hours_saturday: 周六：%{hours}
+nds.post_office.search.hours_sunday: 周日：%{hours}
+nds.post_office.search.hours_weekday: 周一到周五：%{hours}
 nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美国邮局，你可以在那里亲身验证身份。
-nds.post_office.search.sunday: 周日：
 nds.post_office.search.zipcode_label: 邮编
 nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 为验证您的身份，我们会向您的地址邮寄一封包含验证码和说明的信件，预计 5 到 10 天内送达。请按照信中的说明完成身份验证。
