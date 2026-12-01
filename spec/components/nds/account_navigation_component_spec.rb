@@ -11,7 +11,9 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
     expect(rendered).to have_css(
       "nav.account-nav[aria-label='#{t('account.navigation.landmark_label')}']",
     )
-    links = rendered.css('.account-nav__list .account-nav__item a.account-nav__link')
+    links = rendered.css(
+      '.account-nav__list .account-nav__item a.account-nav__link:not(.account-nav__link--child)',
+    )
     expect(links.map { |link| link.text.squish }).to eq(
       [
         t('nds.account_nav.home'),
@@ -30,6 +32,25 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
     )
   end
 
+  it 'restores the legacy Delete account and Forget all browsers links as child items' do
+    children = rendered.css('a.account-nav__link.account-nav__link--child')
+
+    expect(children.map { |link| [link.text.squish, link[:href]] }).to eq(
+      [
+        [t('account.navigation.delete_account'), routes.account_delete_path],
+        [t('account.navigation.forget_browsers'), routes.forget_all_browsers_path],
+      ],
+    )
+    expect(rendered).to have_css(
+      '.account-nav__item:nth-child(2) .account-nav__list a.account-nav__link--child',
+      text: t('account.navigation.delete_account'),
+    )
+    expect(rendered).to have_css(
+      '.account-nav__item:nth-child(4) .account-nav__list a.account-nav__link--child',
+      text: t('account.navigation.forget_browsers'),
+    )
+  end
+
   it 'renders an icon in every item' do
     expect(rendered).to have_css('.account-nav__link svg.usa-icon[aria-hidden="true"]', count: 4)
   end
@@ -42,13 +63,36 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
   context 'with a current item' do
     let(:options) { { current: 'history' } }
 
-    it 'marks only that item as the current page' do
+    it 'marks only that item as current, as a section match on another page' do
       expect(rendered).to have_css('.account-nav__link--current', count: 1)
       expect(rendered).to have_css(
-        '.account-nav__link--current[aria-current="page"]',
+        '.account-nav__link--current[aria-current="true"]',
         text: t('account.navigation.history'),
       )
       expect(rendered).to have_css('[aria-current]', count: 1)
+    end
+
+    it 'marks the item as the current page on its own page' do
+      with_request_url(routes.account_history_path) do
+        expect(rendered).to have_css(
+          '.account-nav__link--current[aria-current="page"]',
+          text: t('account.navigation.history'),
+        )
+        expect(rendered).to have_css('[aria-current]', count: 1)
+      end
+    end
+
+    it 'marks a child link as the current page on its own page' do
+      with_request_url(routes.forget_all_browsers_path) do
+        expect(rendered).to have_css(
+          '.account-nav__link--child.account-nav__link--current[aria-current="page"]',
+          text: t('account.navigation.forget_browsers'),
+        )
+        expect(rendered).to have_css(
+          '.account-nav__link:not(.account-nav__link--child)[aria-current="true"]',
+          text: t('account.navigation.history'),
+        )
+      end
     end
 
     it 'swaps in the filled icon for the current item only' do

@@ -32,7 +32,9 @@ module Test
 
     # The throwaway signed-in user the dashboard explorer pages render for (see
     # build_dashboard_user). Four emails, one of them unconfirmed, as in the Figma
-    # Account tab.
+    # Account tab. They display as these addresses but are stored with a per-request
+    # fingerprint (see build_dashboard_email), so a real confirmed john@example.com or a
+    # concurrent explorer request can't collide with them on the unique fingerprint index.
     DASHBOARD_EMAIL = 'john@example.com'
     DASHBOARD_UNCONFIRMED_EMAIL = 'john@example.org'
     DASHBOARD_OTHER_EMAILS = %w[john.work@example.com john.home@example.com].freeze
@@ -45,6 +47,10 @@ module Test
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' \
         '(KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36',
     ].freeze
+
+    # Logos for the dashboard user's connected agencies (CONNECTED_SP_ISSUERS order), so
+    # the Home tab rows show agency seals.
+    DASHBOARD_SP_LOGOS = %w[square-gsa.svg DOS.svg].freeze
 
     # Registry of legacy pages whose before_actions need seeded DB/session state
     # (beyond a signed-in dev session) before they render. Maps the live route
@@ -81,6 +87,7 @@ module Test
       { issuer: 'urn:gov:gsa:openidconnect:test:nds-explorer-sp-a', name: 'NDS Dev App A' },
       { issuer: 'urn:gov:gsa:openidconnect:test:nds-explorer-sp-b', name: 'NDS Dev App B' },
     ].freeze
+    INITIATING_IDV_SP_ISSUER = 'urn:gov:gsa:openidconnect:test:nds-explorer-idv-sp'
 
     # Maps a parameterized template to the record-kind key in record_specs. The
     # route segment is always ":id" (ambiguous), so the index tags each select
@@ -129,11 +136,17 @@ module Test
     # i18n-tasks-use t('nds.completions.intro_html')
     # i18n-tasks-use t('nds.completions.nist_alt')
     # i18n-tasks-use t('nds.dashboard_history.details')
-    # i18n-tasks-use t('nds.dashboard_history.log_out_all_devices')
-    # i18n-tasks-use t('nds.dashboard_history.log_out_all_devices_description')
-    # i18n-tasks-use t('nds.dashboard_history.log_out_all_devices_heading')
     # i18n-tasks-use t('nds.dashboard_history.signed_in_with')
     # i18n-tasks-use t('nds.dashboard_history.signed_in_with_html')
+    # i18n-tasks-use t('nds.dashboard_home.connected_services_description')
+    # i18n-tasks-use t('nds.dashboard_home.delegations_description')
+    # i18n-tasks-use t('nds.dashboard_home.manage_preferences')
+    # i18n-tasks-use t('nds.dashboard_home.preferred_email')
+    # i18n-tasks-use t('nds.dashboard_home.service_options')
+    # i18n-tasks-use t('nds.dashboard_security.piv_cac_added_on')
+    # i18n-tasks-use t('nds.dashboard_security.webauthn_add')
+    # i18n-tasks-use t('nds.dashboard_security.webauthn_nickname')
+    # i18n-tasks-use t('nds.dashboard_security.webauthn_platform_nickname')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.cant_access')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.connected_agencies')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.created_at_html')
@@ -716,6 +729,14 @@ module Test
       user.identities.where(service_provider: issuers).destroy_all
     end
 
+    def initiating_idv_service_provider
+      ServiceProvider.find_by(issuer: INITIATING_IDV_SP_ISSUER) ||
+        ServiceProvider.create!(
+          issuer: INITIATING_IDV_SP_ISSUER, friendly_name: 'Department of State',
+          post_idv_follow_up_url: root_url, agency: dev_agency
+        )
+    end
+
     def connected_service_provider(sp)
       ServiceProvider.find_by(issuer: sp[:issuer]) ||
         ServiceProvider.create!(
@@ -828,7 +849,7 @@ module Test
       if params[:logo].present?
         @current_sp = ServiceProviderStub.new(
           logo: 'logo.svg',
-          logo_url: image_path('logo.svg'),
+          logo_url: helpers.image_path('logo.svg'),
           issuer: 'urn:gov:gsa:test',
         )
       end
@@ -862,6 +883,53 @@ module Test
           )
         end
       end
+      {}
+    end
+
+    def setup_password_reset_email
+      @password_reset_email_form = PasswordResetEmailForm.new('')
+      if params[:error] == 'email'
+        @password_reset_email_form.errors.add(:email, t('valid_email.validations.email.invalid'))
+      end
+      if %w[invalid_token token_expired].include?(params[:error])
+        flash.now[:error] = t("devise.passwords.#{params[:error]}")
+      end
+      if params[:sp_alert].present?
+        @decorated_sp_session = SpSessionStub.new(
+          sp_name: 'Example Service Provider',
+          sp_alert_text: 'Example service provider alert.',
+          cancel_link_url: root_url,
+        )
+      end
+      {}
+    end
+
+    def setup_password_reset_sent
+      @email = 'user@example.com'
+      @password_reset_email_form = PasswordResetEmailForm.new(@email)
+      @resend = params[:resend].presence
+      {}
+    end
+
+    def setup_password_reset_new_password
+      @reset_password_form = ResetPasswordForm.new(user: User.new)
+      case params[:error]
+      when 'too_short'
+        @reset_password_form.errors.add(:password, :too_short, count: Devise.password_length.min)
+      when 'weak'
+        @reset_password_form.errors.add(
+          :password, :weak_password,
+          feedback: t('zxcvbn.feedback.this_is_a_top_10_common_password')
+        )
+      when 'pwned'
+        @reset_password_form.errors.add(:password, :pwned_password)
+      when 'mismatch'
+        @reset_password_form.errors.add(
+          :password_confirmation,
+          t('errors.messages.password_mismatch'),
+        )
+      end
+      @forbidden_passwords = []
       {}
     end
 
@@ -1485,10 +1553,23 @@ module Test
       {}
     end
 
+    def setup_sts_consent
+      user = User.new
+      @nds_current_user = user
+      @sts_consent_form = StsConsentForm.new(
+        user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,
+      )
+      {}
+    end
+
     # Signed-in dashboard pages read the user's records through DB scopes (MfaContext,
     # recent events and devices, connected apps, STS consents), so their setups persist a
     # throwaway user. Rendering inside a rolled-back transaction keeps the dev DB clean.
     def render_dashboard_page
+      # These setups write to the database, so they get the same dev/test guard as the
+      # other explorer actions that write.
+      return render_not_found unless Rails.env.local?
+
       # Templates render partials relative to their real controller (accounts/show renders
       # 'emails'), so resolve those from the template's directory first.
       lookup_context.prefixes = [File.dirname(@page.template), *lookup_context.prefixes]
@@ -1517,9 +1598,8 @@ module Test
       now = Time.zone.now
       user = User.new(password: DEV_USER_PASSWORD, confirmed_at: now, accepted_terms_at: now)
       user.email = DASHBOARD_EMAIL
-      user.email_addresses.build(
-        email: DASHBOARD_EMAIL, confirmed_at: now, confirmation_sent_at: now,
-        last_sign_in_at: now
+      build_dashboard_email(
+        user, DASHBOARD_EMAIL, confirmed_at: now, confirmation_sent_at: now, last_sign_in_at: now
       )
       user.save!
       user.create_registration_log(registered_at: now)
@@ -1532,9 +1612,9 @@ module Test
       seed_dashboard_history(user, devices: minimal ? 1 : 3)
       return user if minimal
 
-      user.email_addresses.create!(email: DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now)
+      build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
       DASHBOARD_OTHER_EMAILS.each do |email|
-        user.email_addresses.create!(email:, confirmed_at: now, confirmation_sent_at: now)
+        build_dashboard_email(user, email, confirmed_at: now, confirmation_sent_at: now).save!
       end
       user.auth_app_configurations.create!(
         name: 'Apple Passwords', otp_secret_key: ROTP::Base32.random_base32,
@@ -1557,6 +1637,14 @@ module Test
       user
     end
 
+    # Builds an email address that displays as `email` but has a unique,
+    # explorer-namespaced fingerprint, so it never matches a real account's address.
+    def build_dashboard_email(user, email, **attributes)
+      user.email_addresses.build(email:, **attributes).tap do |email_address|
+        email_address.email_fingerprint = "nds-explorer-#{SecureRandom.hex(16)}"
+      end
+    end
+
     def seed_dashboard_history(user, devices:)
       DASHBOARD_DEVICE_USER_AGENTS.first(devices).each_with_index do |user_agent, index|
         used_at = (index * 3).days.ago
@@ -1575,9 +1663,11 @@ module Test
 
     def seed_dashboard_connected_agencies(user)
       email = user.email_addresses.first
-      CONNECTED_SP_ISSUERS.each do |sp|
+      CONNECTED_SP_ISSUERS.zip(DASHBOARD_SP_LOGOS).each do |sp, logo|
+        service_provider = connected_service_provider(sp)
+        service_provider.update!(logo:)
         user.identities.create!(
-          service_provider: connected_service_provider(sp).issuer, uuid: SecureRandom.uuid,
+          service_provider: service_provider.issuer, uuid: SecureRandom.uuid,
           last_authenticated_at: Time.zone.now, last_consented_at: Time.zone.now,
           email_address: email, verified_attributes: %w[email]
         )
@@ -1588,7 +1678,13 @@ module Test
     def apply_dashboard_identity(user)
       case params[:identity]
       when 'verified', 'password_reset'
-        profile = build_verified_profile(user, idv_level: :legacy_unsupervised)
+        # connect=1: verified for an agency the user hasn't signed in to since, so the Account
+        # tab prompts them to connect.
+        profile = build_verified_profile(
+          user,
+          idv_level: :legacy_unsupervised,
+          initiating_service_provider: (initiating_idv_service_provider if params[:connect]),
+        )
         PersonalKeyGenerator.new(user).generate!
         profile.deactivate(:password_reset) if params[:identity] == 'password_reset'
       when 'facial_match'
@@ -1614,16 +1710,18 @@ module Test
     def setup_dashboard_connected_services
       user = build_dashboard_user
       create_dashboard_delegation(user) if params[:delegation].present?
-      if params[:flash] == 'email_updated'
-        flash.now[:email_updated_identity_id] = user.connected_apps.first.id
+      # The minimal user has no connected apps, so there is no row to flash.
+      if params[:flash] == 'email_updated' && (identity = user.connected_apps.first)
+        flash.now[:email_updated_identity_id] = identity.id
       end
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
       {}
     end
 
+    # The select-email and disconnect pages need a connected app, so they ignore `minimal`.
     def setup_dashboard_select_email
-      user = build_dashboard_user
+      user = build_dashboard_user(minimal: false)
       @nds_current_user = user
       @identity = user.connected_apps.first
       @select_email_form = SelectEmailForm.new(user:, identity: @identity)
@@ -1633,7 +1731,7 @@ module Test
     end
 
     def setup_dashboard_revoke_service_provider
-      user = build_dashboard_user
+      user = build_dashboard_user(minimal: false)
       @nds_current_user = user
       @service_provider = user.connected_apps.first.service_provider_record
       {}
@@ -1662,7 +1760,7 @@ module Test
                           Idp::Constants::MOCK_IDV_APPLICANT_WITH_PHONE,
                         )
                       end
-      @presenter = dashboard_presenter(user, decrypted_pii:)
+      @presenter = dashboard_account_presenter(user, decrypted_pii:)
       if params[:flash] == 'email_confirmed'
         flash.now[:success] = t(
           'account.emails.confirmed_html',
@@ -1670,6 +1768,24 @@ module Test
         )
       end
       {}
+    end
+
+    # The Account tab's identity verification panel also depends on what the agency in session
+    # requires (identity verification, facial match) and on whether the verified information is
+    # hidden until the user authenticates again.
+    def dashboard_account_presenter(user, decrypted_pii:)
+      facial_match = params[:facial_match_required].present?
+      AccountShowPresenter.new(
+        decrypted_pii:,
+        sp_session_request_url: (root_url if params[:sp].present?),
+        authn_context: Component::Parser::Result.no_sp_result.with(
+          identity_proofing?: params[:idv_required].present? || facial_match,
+          facial_match?: facial_match,
+        ),
+        sp_name: ('Veterans Affairs' if params[:sp].present? || facial_match),
+        user:,
+        locked_for_session: params[:locked].present?,
+      )
     end
 
     def setup_dashboard_add_email
@@ -1693,7 +1809,9 @@ module Test
     def setup_dashboard_delete_email
       user = build_dashboard_user
       @nds_current_user = user
-      email_address = user.email_addresses.find_with_email(DASHBOARD_OTHER_EMAILS.first)
+      email_address = user.email_addresses.find do |address|
+        address.email == DASHBOARD_OTHER_EMAILS.first
+      end
       # The template builds its delete URL from the route's :id param.
       params[:id] = email_address.id
       @presenter = ConfirmDeleteEmailPresenter.new(user, email_address)
@@ -1735,6 +1853,9 @@ module Test
       user = apply_dashboard_identity(build_dashboard_user)
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
+      if params[:flash] == 'backup_codes_deleted'
+        flash.now[:success] = t('notices.backup_codes_deleted')
+      end
       {}
     end
 
@@ -1774,11 +1895,14 @@ module Test
       {}
     end
 
-    # The manage-authenticator update actions redirect back with a flash error.
+    # A failed rename renders the edit page again with a flash error and the name error on
+    # the form.
     def flash_manage_authenticator_error
       return if params[:error].blank?
 
-      flash.now[:error] = t('errors.manage_authenticator.unique_name_error')
+      message = t('errors.manage_authenticator.unique_name_error')
+      @form.errors.add(:name, :duplicate, message:)
+      flash.now[:error] = message
     end
 
     def setup_dashboard_history

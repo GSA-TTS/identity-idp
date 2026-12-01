@@ -44,11 +44,11 @@ RSpec.describe 'users/forget_all_browsers/show.html.erb' do
       expect(view.content_for?(:nds_account_header)).to eq(true)
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('nds.dashboard_history.log_out_all_devices_heading'),
+        text: t('titles.forget_all_browsers'),
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('nds.dashboard_history.log_out_all_devices_description'),
+        text: t('account.forget_all_browsers.longer_description'),
       )
     end
 

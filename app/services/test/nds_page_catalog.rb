@@ -99,6 +99,42 @@ module Test
         ],
       ),
       Page.new(
+        key: 'password-reset-email',
+        title: 'Reset password (enter email)',
+        flow: SIGN_IN,
+        template: 'devise/passwords/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'SP alert', params: { sp_alert: '1' }),
+          Permutation.new(label: 'Email error', params: { error: 'email' }),
+          Permutation.new(label: 'Invalid reset link', params: { error: 'invalid_token' }),
+          Permutation.new(label: 'Expired reset link', params: { error: 'token_expired' }),
+        ],
+      ),
+      Page.new(
+        key: 'password-reset-sent',
+        title: 'Reset password (check your email)',
+        flow: SIGN_IN,
+        template: 'forgot_password/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Email resent', params: { resend: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'password-reset-new-password',
+        title: 'Reset password (enter a new password)',
+        flow: SIGN_IN,
+        template: 'devise/passwords/edit',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Password too short', params: { error: 'too_short' }),
+          Permutation.new(label: 'Weak password', params: { error: 'weak' }),
+          Permutation.new(label: 'Breached password', params: { error: 'pwned' }),
+          Permutation.new(label: 'Passwords do not match', params: { error: 'mismatch' }),
+        ],
+      ),
+      Page.new(
         key: 'create-account',
         title: 'Create account (enter email)',
         flow: CREATE_ACCOUNT,
@@ -834,6 +870,19 @@ module Test
           Permutation.new(label: 'Incorrect password', params: { error: '1' }),
         ],
       ),
+      # NOTE: scaffold-only — the nds_layout? branch on this template currently
+      # renders byte-identical legacy markup (no NDS:: components yet), so this
+      # page will look the same in both buckets in the explorer until the real
+      # NDS redesign lands.
+      Page.new(
+        key: 'sts-consent',
+        title: 'STS consent (MyTravelGov delegation)',
+        flow: ACCOUNT,
+        template: 'users/sts_consent/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+        ],
+      ),
       Page.new(
         key: 'dashboard-connected-services',
         title: 'Connected agencies (dashboard Home tab)',
@@ -889,6 +938,22 @@ module Test
           Permutation.new(
             label: 'Password reset (reactivate profile)',
             params: { identity: 'password_reset' },
+          ),
+          Permutation.new(
+            label: 'Not verified (agency requires identity verification)',
+            params: { idv_required: '1' },
+          ),
+          Permutation.new(
+            label: 'Verified, agency requires facial match',
+            params: { identity: 'verified', facial_match_required: '1' },
+          ),
+          Permutation.new(
+            label: 'Verified, information hidden until reauthentication',
+            params: { identity: 'verified', locked: '1' },
+          ),
+          Permutation.new(
+            label: 'Verified, not yet connected to the verifying agency',
+            params: { identity: 'verified', connect: '1' },
           ),
           Permutation.new(label: 'Continue to service provider', params: { sp: '1' }),
           Permutation.new(label: 'Email confirmed (flash)', params: { flash: 'email_confirmed' }),
@@ -962,6 +1027,10 @@ module Test
           Permutation.new(label: 'Every method type', params: {}),
           Permutation.new(label: 'Phone only', params: { minimal: '1' }),
           Permutation.new(label: 'With personal key', params: { identity: 'verified' }),
+          Permutation.new(
+            label: 'Backup codes deleted (flash)',
+            params: { flash: 'backup_codes_deleted' },
+          ),
         ],
       ),
       Page.new(
@@ -1016,7 +1085,7 @@ module Test
       ),
       Page.new(
         key: 'dashboard-forget-all-browsers',
-        title: 'Log out of all devices (forget all browsers)',
+        title: 'Forget all browsers (dashboard History tab)',
         flow: DASHBOARD_HISTORY,
         template: 'users/forget_all_browsers/show',
         permutations: [Permutation.new(label: 'Default', params: {})],

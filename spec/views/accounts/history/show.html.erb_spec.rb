@@ -30,7 +30,7 @@ RSpec.describe 'accounts/history/show.html.erb' do
     render
 
     expect(rendered).to_not have_css('.history')
-    expect(rendered).to_not have_content(t('nds.dashboard_history.log_out_all_devices'))
+    expect(rendered).to_not have_content(t('account.navigation.forget_browsers'))
   end
 
   context 'in the NDS layout' do
@@ -85,7 +85,7 @@ RSpec.describe 'accounts/history/show.html.erb' do
       expect(rendered).to have_css(
         ".history__header a.usa-button.usa-button--secondary.history__header-action\
 [href='#{forget_all_browsers_path}']",
-        text: t('nds.dashboard_history.log_out_all_devices'),
+        text: t('account.navigation.forget_browsers'),
       )
     end
 
