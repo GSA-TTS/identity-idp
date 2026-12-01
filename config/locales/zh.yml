@@ -1687,6 +1687,9 @@ nds.dashboard_account.learn_more: 了解更多
 nds.dashboard_account.primary: 主要
 nds.dashboard_account.unconfirmed: 未确认
 nds.dashboard_account.verify: 验证
+nds.dashboard_history.details: 详情
+nds.dashboard_history.signed_in_with: 已使用 %{service_provider}登录
+nds.dashboard_history.signed_in_with_html: 已使用 %{service_provider_link_html}登录
 nds.dashboard_home.connected_services_description: 这些机构和服务使用你的 %{app_name} 账户让你登录。
 nds.dashboard_home.delegation_permission: '%{america_gov_name} 可以开始并提交你的护照更新申请。'
 nds.dashboard_home.delegations_description: '%{america_gov_name} 看不到你的个人信息。%{app_name} 对其进行加密，只有该机构才能读取。你的批准有效期为一年。'

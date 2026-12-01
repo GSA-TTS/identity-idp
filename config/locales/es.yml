@@ -1685,6 +1685,9 @@ nds.dashboard_account.learn_more: Más información
 nds.dashboard_account.primary: Principal
 nds.dashboard_account.unconfirmed: Sin confirmar
 nds.dashboard_account.verify: Verificar
+nds.dashboard_history.details: Detalles
+nds.dashboard_history.signed_in_with: Sesión iniciada con %{service_provider}
+nds.dashboard_history.signed_in_with_html: Sesión iniciada con %{service_provider_link_html}
 nds.dashboard_home.connected_services_description: Estas agencias y servicios usan su cuenta de %{app_name} para iniciar su sesión.
 nds.dashboard_home.delegation_permission: '%{america_gov_name} puede iniciar y enviar la renovación de su pasaporte.'
 nds.dashboard_home.delegations_description: '%{america_gov_name} no puede ver su información personal. %{app_name} la cifra para que solo la agencia pueda leerla. Sus aprobaciones duran un año.'

@@ -1674,6 +1674,9 @@ nds.dashboard_account.learn_more: Learn more
 nds.dashboard_account.primary: Primary
 nds.dashboard_account.unconfirmed: Unconfirmed
 nds.dashboard_account.verify: Verify
+nds.dashboard_history.details: Details
+nds.dashboard_history.signed_in_with: Signed in with %{service_provider}
+nds.dashboard_history.signed_in_with_html: Signed in with %{service_provider_link_html}
 nds.dashboard_home.connected_services_description: These agencies and services use your %{app_name} account to log you in.
 nds.dashboard_home.delegation_permission: '%{america_gov_name} can start and submit your passport renewal.'
 nds.dashboard_home.delegations_description: '%{america_gov_name} can’t see your personal information. %{app_name} encrypts it so only the agency can read it. Your approvals last one year.'
