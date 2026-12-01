@@ -711,7 +711,7 @@ doc_auth.info.capture_status_tap_to_capture: Appuyez pour prendre la photo
 doc_auth.info.choose_id_type: Sélectionnez le type de document dont vous disposez. Vous devrez prendre des photos de votre pièce d’identité pour confirmer votre identité.
 doc_auth.info.dob_ssn: Nous avons besoin de ces informations pour associer, en toute sécurité, ce compte à l’identité que vous venez de vérifier en personne.
 doc_auth.info.dos_passport_api_down_message: Nous ne pouvons actuellement pas accepter les passeports. Vous pouvez utiliser un permis de conduire, une carte d’identité d’un État ou réessayer ultérieurement.
-doc_auth.info.exit.with_sp: Quitter %{app_name} et revenir à %{sp_name}
+doc_auth.info.exit.with_sp: Quittez %{app_name} et retournez à %{sp_name}
 doc_auth.info.exit.without_sp: Quitter la vérification d’identité et accéder à la page de votre compte
 doc_auth.info.getting_started_html: '%{sp_name} doit s’assurer qu’il s’agit bien de vous et non de quelqu’un qui se fait passer pour vous. %{link_html}'
 doc_auth.info.getting_started_learn_more: En savoir plus sur la vérification de votre identité
@@ -725,7 +725,7 @@ doc_auth.info.interstitial_eta: Cette opération peut prendre jusqu’à une min
 doc_auth.info.interstitial_thanks: Merci de votre patience !
 doc_auth.info.itin: Nous avons besoin de votre numéro d’identification fiscale individuel pour vérifier votre nom, votre date de naissance et votre adresse.
 doc_auth.info.keep_window_open: Ne fermez pas cette fenêtre.
-doc_auth.info.learn_more: En savoir plus sur la façon dont nous protégeons vos informations confidentielles
+doc_auth.info.learn_more: Apprenez-en davantage sur la façon dont nous protégeons vos renseignements personnels
 doc_auth.info.lets_go: 'La vérification de l’identité se fait en deux temps :'
 doc_auth.info.link_sent: Veuillez consulter votre téléphone et suivre les instructions pour prendre une photo de votre pièce d’identité.
 doc_auth.info.link_sent_complete_no_polling: Quand vous aurez fini, cliquez sur « Suite » ici pour terminer la vérification de votre identité.

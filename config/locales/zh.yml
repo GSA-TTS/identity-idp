@@ -736,7 +736,7 @@ doc_auth.info.interstitial_eta: 可能需要一分钟时间这一步完成后，
 doc_auth.info.interstitial_thanks: 感谢你的耐心！
 doc_auth.info.itin: 我们需要您的个人纳税识别号来核实您的姓名、出生日期和地址。
 doc_auth.info.keep_window_open: 请勿关闭此窗口。
-doc_auth.info.learn_more: 对于我们如何保护你的敏感信息获得更多了解
+doc_auth.info.learn_more: 了解更多关于我们如何保护您的敏感信息。
 doc_auth.info.lets_go: 身份验证包括两部分：
 doc_auth.info.link_sent: 请查看你的手机并按照说明拍一张你身份证件的照片。
 doc_auth.info.link_sent_complete_no_polling: 照好以后，在这里点击“继续”，完成验证身份。
