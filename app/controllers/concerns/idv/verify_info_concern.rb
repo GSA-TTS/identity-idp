@@ -6,7 +6,6 @@ module Idv
     extend ActiveSupport::Concern
 
     STEP_NAME = 'verify_info'
-    IDV_STEPDOWN_MAX = 3
 
     class_methods do
       def threatmetrix_session_id_present_or_not_required?(idv_session:)
@@ -140,7 +139,7 @@ module Idv
     end
 
     def retry_stepdown?
-      attempts < IDV_STEPDOWN_MAX
+      attempts < IdentityConfig.store.idv_stepdown_max_attempts
     end
 
     def increment_stepdown_counter
