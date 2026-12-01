@@ -75,7 +75,7 @@ module Proofing
         def bypass_errors?(verification_errors)
           return false unless config.bypasses_enabled
 
-          has_name_error?(verification_errors) &&
+          !has_name_error?(verification_errors) &&
             only_bypassed_items_failed?(verification_errors)
         end
 
