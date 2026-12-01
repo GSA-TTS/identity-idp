@@ -3,17 +3,17 @@
 module Idv
   class ItinFormatForm
     include ActiveModel::Model
-    include FormSsnFormatValidator
+    include FormItinFormatValidator
 
-    attr_accessor :ssn
+    attr_accessor :itin
 
     def self.model_name
       ActiveModel::Name.new(self, nil, 'doc_auth')
     end
 
     def initialize(incoming_itin)
-      @ssn = incoming_itin
-      @updating_ssn = itin.present?
+      @itin = incoming_itin
+      @updating_itin = itin.present?
     end
 
     def submit(itin:)
