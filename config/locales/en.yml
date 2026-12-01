@@ -1664,6 +1664,16 @@ nds.choose_id_type.verify_in_person: Verify in person
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
+nds.dashboard_account.change: Change
+nds.dashboard_account.delete_account_info: All associated data, settings, and activity will be erased.
+nds.dashboard_account.delete_email_heading: Delete %{email}?
+nds.dashboard_account.delete_email_info: Once you delete this email address, you won’t be able to use it to sign in to %{app_name} or any government applications linked to your account, and you’ll stop receiving account notifications at this address.
+nds.dashboard_account.identity_not_verified: Account not verified
+nds.dashboard_account.identity_verified: Account verified
+nds.dashboard_account.learn_more: Learn more
+nds.dashboard_account.primary: Primary
+nds.dashboard_account.unconfirmed: Unconfirmed
+nds.dashboard_account.verify: Verify
 nds.dashboard_home.connected_services_description: These agencies and services use your %{app_name} account to log you in.
 nds.dashboard_home.delegations_description: '%{america_gov_name} doesn’t store your personal information. Your approvals last one year.'
 nds.dashboard_home.manage_preferences: Manage preferences

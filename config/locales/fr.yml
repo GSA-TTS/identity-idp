@@ -1664,6 +1664,16 @@ nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.completions.heading_idv: Identité vérifiée
 nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
+nds.dashboard_account.change: Modifier
+nds.dashboard_account.delete_account_info: Toutes les données, tous les paramètres et toute l’activité associés seront effacés.
+nds.dashboard_account.delete_email_heading: Supprimer %{email} ?
+nds.dashboard_account.delete_email_info: Une fois cette adresse e-mail supprimée, vous ne pourrez plus l’utiliser pour vous connecter à %{app_name} ni à aucune des applications de l’administration associées à votre compte, et vous ne recevrez plus de notifications concernant votre compte à cette adresse.
+nds.dashboard_account.identity_not_verified: Compte non vérifié
+nds.dashboard_account.identity_verified: Compte vérifié
+nds.dashboard_account.learn_more: En savoir plus
+nds.dashboard_account.primary: Principal
+nds.dashboard_account.unconfirmed: Non confirmée
+nds.dashboard_account.verify: Vérifier
 nds.dashboard_home.connected_services_description: Ces agences et services utilisent votre compte %{app_name} pour vous connecter.
 nds.dashboard_home.delegations_description: '%{america_gov_name} ne conserve pas vos informations personnelles. Vos autorisations sont valables un an.'
 nds.dashboard_home.manage_preferences: Gérer les préférences
