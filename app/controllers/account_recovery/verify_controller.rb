@@ -63,7 +63,7 @@ module AccountRecovery
     # A user who has already verified their password keeps their session and
     # continues to replacement MFA setup rather than being rejected.
     def reject_link(reason)
-      return redirect_to account_recovery_new_mfa_setup_url if replacement_mfa_pending?
+      return if redirect_to_replacement_mfa_setup_if_pending
       sign_out if user_signed_in?
       reason == :rate_limited ? handle_rate_limited_token : handle_invalid_token
     end

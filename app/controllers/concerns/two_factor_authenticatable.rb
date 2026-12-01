@@ -53,10 +53,9 @@ module TwoFactorAuthenticatable
   end
 
   def redirect_recovery_authentication_to_setup
-    return unless replacement_mfa_pending?
     return if allow_account_recovery_enrollment &&
               UserSessionContext.confirmation_context?(context)
 
-    redirect_to account_recovery_new_mfa_setup_url
+    redirect_to_replacement_mfa_setup_if_pending
   end
 end

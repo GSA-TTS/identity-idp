@@ -4,9 +4,7 @@ module AccountRecovery
   # Expires a request whose emailed recovery link lapsed without being used.
   #
   # Called on page load from the recovery entry points so the next thing a user
-  # does is correct, rather than waiting for the daily expiration job. Expiring
-  # the request clears the partial unique index on active requests, which is
-  # what allows the user to start a new request.
+  # does is correct, rather than waiting for the daily expiration job.
   #
   # Link verification alone does not consume the token. Until the password is
   # verified too, its expiration still applies.

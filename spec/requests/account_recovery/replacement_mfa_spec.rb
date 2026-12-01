@@ -28,6 +28,17 @@ RSpec.describe 'Account recovery replacement enrollment', type: :request do
     expect(recovery_request.reload).to be_replacement_mfa_pending
   end
 
+  it 'asks for confirmation before generating codes when no method was selected' do
+    get backup_code_setup_path
+
+    expect(response).to redirect_to(backup_code_confirm_setup_url)
+    expect(user.backup_code_configurations).to be_empty
+    expect(recovery_request.reload).to be_replacement_mfa_pending
+
+    follow_redirect!
+    expect(response).to have_http_status(:ok)
+  end
+
   it 'keeps old MFA until the replacement codes are acknowledged' do
     post account_recovery_new_mfa_setup_path,
          params: { two_factor_options_form: { selection: ['backup_code'] } }

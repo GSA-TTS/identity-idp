@@ -297,16 +297,10 @@ module Users
     def account_recovery_url
       return @account_recovery_url if defined?(@account_recovery_url)
 
-      recovery_request = AccountRecoveryRequest.active_for_user(current_user)
-      recovery_state = recovery_request&.state
-      expired = AccountRecovery::ReconcileRequest.new(
-        account_recovery_request: recovery_request,
-      ).call
-
-      analytics.account_recovery_expired(recovery_state:) if expired
+      reconcile_lapsed_request
 
       @account_recovery_url =
-        if !expired && recovery_request&.replacement_mfa_pending?
+        if replacement_mfa_pending?
           account_recovery_new_mfa_setup_url
         end
     end

@@ -4,7 +4,7 @@ require 'rails_helper'
 # access, so an unredeemed recovery request is cancelled at the authentication
 # boundary. Once the recovery link has been redeemed the request must survive
 # normal authentication, since it stays in flight until replacement MFA is added.
-RSpec.describe TwoFactorAuthenticatableMethods do
+RSpec.describe AccountRecoveryConcern do
   let(:user) { create(:user, :fully_registered) }
   let(:auth_method) { TwoFactorAuthenticatable::AuthMethod::SMS }
 

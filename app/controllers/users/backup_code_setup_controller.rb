@@ -91,8 +91,6 @@ module Users
     private
 
     def validate_multi_mfa_selection
-      return if replacement_mfa_pending?
-
       redirect_to backup_code_confirm_setup_url unless in_multi_mfa_selection_flow?
     end
 

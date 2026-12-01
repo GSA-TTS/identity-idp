@@ -419,7 +419,7 @@ class ApplicationController < ActionController::Base
 
   def confirm_two_factor_authenticated
     authenticate_user!(force: true)
-    return redirect_to account_recovery_new_mfa_setup_url if replacement_mfa_pending?
+    return if redirect_to_replacement_mfa_setup_if_pending
 
     if personal_key_mfa_verification_required?
       return redirect_to login_two_factor_personal_key_url

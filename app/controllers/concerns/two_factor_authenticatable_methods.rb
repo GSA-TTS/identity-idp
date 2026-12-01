@@ -248,57 +248,6 @@ module TwoFactorAuthenticatableMethods
     reset_second_factor_attempts_count
   end
 
-  def complete_account_recovery_after_enrollment(auth_method:)
-    return unless replacement_mfa_pending?
-
-    recovery_request = AccountRecoveryRequest.active_for_user(current_user)
-    service = AccountRecovery::CompleteReplacementMfa.new(
-      account_recovery_request: recovery_request,
-    )
-    completed = service.call
-    raise ActiveRecord::RecordInvalid.new(recovery_request) unless completed
-
-    reset_replacement_mfa_pending!
-
-    removed_mfa_method_counts = service.removed_mfa_method_counts
-    record_recovery_mfa_removal_events(removed_mfa_method_counts:)
-    notify_account_recovery_completed(removed_mfa_method_counts:)
-
-    analytics.account_recovery_completed(
-      auth_method:,
-      removed_mfa_method_counts:,
-      enabled_mfa_methods_count: mfa_context.enabled_mfa_methods_count,
-      mfa_method_counts: mfa_context.enabled_two_factor_configuration_counts_hash,
-      pii_like_keypaths: [
-        [:mfa_method_counts, :phone],
-        [:removed_mfa_method_counts, :phone],
-      ],
-    )
-
-    sign_in(:user, current_user, force: true)
-    user_session[:account_recovery_completed] = true
-  end
-
-  # No disavowal token: the credentials are already gone, and the completion
-  # email directs the user to sign in and review instead.
-  def record_recovery_mfa_removal_events(removed_mfa_method_counts:)
-    removed_mfa_method_counts.each_key do |friendly_name|
-      event_type = AccountRecoverySuspendable::REMOVAL_EVENT_TYPES[friendly_name]
-      create_user_event(event_type) if event_type
-    end
-  end
-
-  def notify_account_recovery_completed(removed_mfa_method_counts:)
-    removed_mfa_methods = removed_mfa_method_counts.keys.map(&:to_s).sort
-
-    current_user.confirmed_email_addresses.each do |email_address|
-      UserMailer.with(user: current_user, email_address: email_address)
-        .account_recovery_completed(
-          removed_mfa_methods:,
-        ).deliver_now_or_later
-    end
-  end
-
   def reset_second_factor_attempts_count
     current_user.update!(second_factor_attempts_count: 0)
   end
@@ -308,25 +257,6 @@ module TwoFactorAuthenticatableMethods
 
     auth_methods_session.authenticate!(auth_method)
     mark_user_session_authenticated_analytics(authentication_type)
-  end
-
-  # A user who authenticates with an existing method has regained access, so an
-  # unredeemed recovery request is cancelled.
-  def cancel_account_recovery_request_for_mfa_use(auth_method:)
-    return unless UserSessionContext.authentication_context?(context)
-
-    cancellation = AccountRecovery::CancelRequest.new(
-      user: current_user,
-      reason: AccountRecoveryRequest::CANCEL_REASON_MFA_USED,
-    )
-    return unless cancellation.call
-
-    analytics.account_recovery_cancelled(
-      reason: AccountRecoveryRequest::CANCEL_REASON_MFA_USED,
-      recovery_state: cancellation.recovery_state,
-      mfa_method: auth_method,
-    )
-    flash[:success] = t('account_recovery.pending.cancel_success_html', app_name: APP_NAME)
   end
 
   def mark_user_session_authenticated_analytics(authentication_type)
