@@ -190,7 +190,8 @@ module Test
                   :in_multi_mfa_selection_flow?, :in_account_creation_flow?,
                   :resource, :resource_name, :session_path, :page_state_for,
                   :record_kind_for, :deletable_record_kind?,
-                  :identity_levels, :current_identity_level
+                  :identity_levels, :current_identity_level, :password_header
+    helper_method :mobile?
 
     def index
       @grouped_pages = NDSPageCatalog.grouped
@@ -394,6 +395,10 @@ module Test
 
     def session_path(_resource_name = nil)
       new_user_session_path
+    end
+
+    def password_header
+      @password_header
     end
 
     private
@@ -885,6 +890,36 @@ module Test
       {}
     end
 
+    def setup_capture_password
+      @nds_current_user = User.new
+      @password_header = if params[:personal_key].present?
+                           t('headings.passwords.confirm_for_personal_key')
+                         else
+                           t('headings.passwords.confirm')
+                         end
+      flash.now[:error] = t('errors.confirm_password_incorrect') if params[:error].present?
+      {}
+    end
+
+    def setup_piv_cac_setup_from_sign_in
+      {}
+    end
+
+    def setup_event_disavowal
+      disavowed_event = Struct.new(:user).new(User.new)
+      @password_reset_from_disavowal_form =
+        EventDisavowal::PasswordResetFromDisavowalForm.new(disavowed_event)
+      if params[:error].present?
+        @password_reset_from_disavowal_form.errors.add(
+          :password,
+          t('errors.attributes.password.too_short.other', count: 12),
+        )
+      end
+      @disavowal_token = 'nds-explorer-disavowal-token'
+      @forbidden_passwords = []
+      {}
+    end
+
     def setup_password_reset_email
       @password_reset_email_form = PasswordResetEmailForm.new('')
       if params[:error] == 'email'
@@ -1022,6 +1057,15 @@ module Test
       {}
     end
 
+    def setup_piv_cac_setup_error
+      @presenter = PivCacErrorPresenter.new(
+        error: params[:error],
+        view: view_context,
+        try_again_url: setup_piv_cac_url,
+      )
+      {}
+    end
+
     def setup_phone_setup
       user = build_mfa_user(configured: params[:second].present?)
       @nds_current_user = user
@@ -1114,6 +1158,53 @@ module Test
       {}
     end
 
+    def setup_piv_cac_verification
+      user = User.new
+      user.piv_cac_configurations.build(name: 'PIV/CAC', x509_dn_uuid: SecureRandom.uuid)
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::PivCacAuthenticationPresenter.new(
+        data: {
+          two_factor_authentication_method: 'piv_cac',
+          reauthn: params[:reauthn].present?,
+          user_opted_remember_device_cookie: nil,
+        },
+        view: view_context,
+        service_provider: nil,
+        remember_device_default: false,
+      )
+      {}
+    end
+
+    def setup_piv_cac_verification_error
+      @nds_current_user = User.new
+      @presenter = PivCacErrorPresenter.new(
+        error: params[:error],
+        view: view_context,
+        try_again_url: login_two_factor_piv_cac_url,
+      )
+      {}
+    end
+
+    def setup_personal_key_verification
+      user = build_mfa_user(configured: params[:personal_key_only].blank?)
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::PersonalKeyPresenter.new
+      @personal_key_form = PersonalKeyForm.new(user)
+      @show_deprecation_warning = params[:deprecation].present?
+      flash.now[:error] = t('two_factor_authentication.invalid_personal_key') if
+        params[:error].present?
+      {}
+    end
+
+    def setup_mfa_locked
+      type = params[:type].presence_in(
+        %w[otp_requests generic_login_attempts backup_code_login_attempts
+           personal_key_login_attempts piv_cac_login_attempts],
+      ) || 'otp_login_attempts'
+      user = User.new(second_factor_locked_at: Time.zone.now)
+      { presenter: TwoFactorAuthCode::MaxAttemptsReachedPresenter.new(type, user) }
+    end
+
     def setup_totp_verification
       user = User.new
       user.auth_app_configurations.build(otp_secret_key: ROTP::Base32.random, name: 'Auth app')
@@ -1131,6 +1222,43 @@ module Test
       @code = '123456' if params[:code].present?
       flash.now[:error] = t('two_factor_authentication.invalid_otp') if
         params[:error].present?
+      {}
+    end
+
+    def setup_webauthn_verification
+      platform = params[:platform].present?
+      user = User.new
+      configuration = user.webauthn_configurations.build(
+        name: platform ? 'Passkey' : 'Security key',
+        credential_id: 'dev-credential',
+        credential_public_key: 'dev-key',
+        platform_authenticator: platform,
+        transports: platform ? %w[internal hybrid] : %w[usb],
+      )
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::WebauthnAuthenticationPresenter.new(
+        data: {
+          credentials: [{ id: configuration.credential_id, transports: configuration.transports }],
+          reauthn: params[:reauthn].present?,
+          user_opted_remember_device_cookie: nil,
+        },
+        view: view_context,
+        service_provider: nil,
+        remember_device_default: false,
+        platform_authenticator: platform,
+      )
+      if params[:error].present?
+        link = view_context.link_to(
+          t('two_factor_authentication.webauthn_error.additional_methods_link'),
+          login_two_factor_options_path,
+        )
+        flash.now[:error] =
+          if platform
+            t('two_factor_authentication.webauthn_error.try_again', link:)
+          else
+            t('two_factor_authentication.webauthn_error.connect_html', link_html: link)
+          end
+      end
       {}
     end
 
@@ -1161,6 +1289,26 @@ module Test
       {}
     end
 
+    def setup_sms_opt_in
+      setup_sms_opt_in_page
+      if params[:error].present?
+        flash.now[:error] = t('two_factor_authentication.opt_in.error_retry')
+      end
+      {}
+    end
+
+    def setup_sms_opt_in_error
+      setup_sms_opt_in_page
+      {}
+    end
+
+    def setup_sms_opt_in_page
+      @phone_configuration = PhoneConfiguration.new(phone: DEV_OPT_OUT_PHONE)
+      @phone_number_opt_out = PhoneNumberOptOut.new(uuid: 'nds-explorer-opt-out')
+      @presenter = TwoFactorAuthCode::SmsOptInPresenter.new
+      @cancel_url = sign_out_path
+    end
+
     def setup_totp_setup
       user = build_mfa_user(configured: params[:second].present?)
       @nds_current_user = user
@@ -1175,6 +1323,39 @@ module Test
         user_opted_remember_device_cookie: nil,
         remember_device_default: false,
       )
+      {}
+    end
+
+    def setup_webauthn_setup
+      user = build_mfa_user(configured: params[:second].present?)
+      @nds_current_user = user
+      email = EmailAddressStub.new(email: DEV_USER_EMAIL)
+      user.define_singleton_method(:last_sign_in_email_address) { email }
+      @in_account_creation_flow = params[:account_creation].present?
+      @in_multi_mfa_selection_flow = params[:additional].present?
+      @platform_authenticator = params[:key].blank?
+      @passkey_upsell = @platform_authenticator && params[:upsell].present?
+      @need_to_set_up_additional_mfa = @platform_authenticator && params[:additional].present?
+      @exclude_credentials = []
+      @account_creation_threatmetrix = ThreatMetrixHelper::NO_THREAT_METRIX_VARIABLES.dup
+      user_session[:webauthn_challenge] = SecureRandom.random_bytes(32).bytes
+      @presenter = WebauthnSetupPresenter.new(
+        current_user: user,
+        user_fully_authenticated: true,
+        user_opted_remember_device_cookie: nil,
+        remember_device_default: false,
+        platform_authenticator: @platform_authenticator,
+        passkey_upsell: @passkey_upsell,
+        url_options:,
+      )
+      if params[:error].present?
+        result = WebauthnVisitForm.new(
+          user:,
+          url_options:,
+          in_mfa_selection_flow: @in_multi_mfa_selection_flow,
+        ).submit(platform: @platform_authenticator, error: params[:error])
+        flash.now[:error] = result.errors.values.first.first
+      end
       {}
     end
 
@@ -1222,6 +1403,12 @@ module Test
     end
 
     def setup_webauthn_platform_recommended
+      {}
+    end
+
+    def setup_webauthn_setup_mismatch
+      configuration = WebauthnConfiguration.new(platform_authenticator: params[:key].blank?)
+      @presenter = WebauthnSetupMismatchPresenter.new(configuration:)
       {}
     end
 
@@ -1329,6 +1516,44 @@ module Test
       @authorize_form = OpenidConnectAuthorizeForm.new({})
       @authorize_form.errors.add(:client_id, t('openid_connect.authorization.errors.bad_client_id'))
       @authorize_form.errors.add(:scope, t('openid_connect.authorization.errors.no_valid_scope'))
+      {}
+    end
+
+    def setup_oidc_logout_confirm
+      @params = {
+        client_id: DEV_SP_ISSUER,
+        post_logout_redirect_uri: 'https://example.com/logout',
+        state: SecureRandom.hex,
+      }
+      @service_provider_name = 'Example Service Provider' if params[:sp].present?
+      {}
+    end
+
+    def setup_oidc_logout_error
+      @logout_form = OpenidConnectLogoutForm.new(params: {}, current_user: nil)
+      @logout_form.valid?
+      {}
+    end
+
+    def setup_saml_auth_error
+      @saml_request_validator = SamlRequestValidator.new(blank_cert: params[:multiple].present?)
+      @saml_request_validator.call(
+        service_provider: nil,
+        authn_context: [],
+        nameid_format: Saml::Idp::Constants::NAME_ID_FORMAT_PERSISTENT,
+      )
+      {}
+    end
+
+    def setup_saml_logout_error
+      @saml_request_validator = SamlRequestValidator.new(
+        saml_errors: [:issuer_missing_or_invalid, :no_auth_or_logout_request],
+      )
+      @saml_request_validator.call(
+        service_provider: nil,
+        authn_context: [],
+        nameid_format: Saml::Idp::Constants::NAME_ID_FORMAT_PERSISTENT,
+      )
       {}
     end
 
@@ -1488,6 +1713,15 @@ module Test
       { step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
     end
 
+    def setup_phone_error_jobfail
+      @gpo_letter_available = params[:gpo].present?
+      { step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
+    end
+
+    def setup_phone_error_timeout
+      setup_phone_error_jobfail
+    end
+
     def setup_hybrid_handoff
       @upload_enabled = params[:upload].present?
       @post_office_enabled = params[:ipp].present?
@@ -1501,6 +1735,17 @@ module Test
         previous_params: { phone: '2025551212' }, user: User.new, delivery_methods: [:sms],
       )
       { idv_phone_form: form }
+    end
+
+    def setup_how_to_verify
+      @post_office_enabled = params[:ipp].present?
+      @idv_how_to_verify_form = Idv::HowToVerifyForm.new
+      @presenter = Idv::HowToVerifyPresenter.new(
+        selfie_check_required: false,
+        mdl_enabled: false,
+        clear1_enabled: params[:clear1].present?,
+      )
+      params[:error].present? ? { error: t('doc_auth.errors.how_to_verify_form') } : {}
     end
 
     # The document-capture React app opened straight into its in-person steps
@@ -1579,6 +1824,10 @@ module Test
       {}
     end
 
+    def setup_idv_wait
+      params[:phone].present? ? { progress_substep: 8 } : {}
+    end
+
     def setup_idv_ssn
       @ssn_presenter = Idv::SsnPresenter.new(
         sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
@@ -1625,6 +1874,10 @@ module Test
         flash.now[:success] =
           t('idv.messages.enter_password.phone_verified')
       end
+      {}
+    end
+
+    def setup_idv_forgot_password
       {}
     end
 
@@ -1861,6 +2114,129 @@ module Test
         sp_alert_text: nil,
         cancel_link_url: root_url,
       )
+      {}
+    end
+
+    def setup_idv_activated
+      {}
+    end
+
+    def setup_idv_cancel
+      @hybrid_session = params[:hybrid].present?
+      @presenter = Idv::CancellationsPresenter.new(
+        sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
+        url_options:,
+      )
+      {}
+    end
+
+    def setup_idv_cancel_confirmation
+      {}
+    end
+
+    def setup_idv_in_person_state_id
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      military = params[:military].present?
+      saved = params[:update].present? || military
+      pii = saved ? Idp::Constants::MOCK_IPP_APPLICANT.dup : {}
+      if saved
+        pii[:state_id_jurisdiction] = 'VA'
+        pii[:asserted_id_type] = Idp::Constants::DocumentTypes::DRIVERS_LICENSE
+      end
+      flash.now[:error] = t('idv.failure.verify.heading') if params[:error].present?
+      {
+        form: Idv::StateIdForm.new(pii),
+        pii:,
+        parsed_dob: pii[:dob]&.to_date,
+        parsed_expiration: military ? nil : pii[:state_id_expiration]&.to_date,
+        expiration_option: (Idv::StateIdForm::EXPIRATION_MILITARY if military),
+        expiration_edge_cases_enabled: params[:expiration].present? || military,
+        updating_state_id: saved,
+      }
+    end
+
+    def setup_idv_in_person_passport
+      pii = if params[:prefilled].present?
+              {
+                passport_surname: 'MCFAKERSON',
+                passport_first_name: 'FAKEY',
+                passport_dob: '1938-10-06',
+                passport_number: '123456789',
+                passport_expiration: (Time.zone.today + 1.year).to_s,
+              }
+            else
+              {}
+            end
+      {
+        form: Idv::InPerson::PassportForm.new,
+        pii:,
+        parsed_dob: pii[:passport_dob]&.to_date,
+        parsed_expiration: pii[:passport_expiration]&.to_date,
+      }
+    end
+
+    def setup_idv_in_person_address
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      pii = if params[:update].present?
+              Idp::Constants::MOCK_IDV_APPLICANT.slice(:address1, :city, :state, :zipcode)
+            else
+              {}
+            end
+      {
+        form: Idv::InPerson::AddressForm.new,
+        pii:,
+        updating_address: params[:update].present?,
+      }
+    end
+
+    def setup_idv_in_person_verify_info
+      passport = params[:passport].present?
+      @pii = Idp::Constants::MOCK_IDV_APPLICANT_STATE_ID_ADDRESS.merge(
+        state_id_jurisdiction: 'VA',
+        state_id_number: '1111111111111',
+        state_id_expiration: '2099-12-31',
+        passport_surname: 'MCFAKERSON',
+        passport_first_name: 'FAKEY',
+        passport_dob: '1938-10-06',
+      )
+      @ssn = @pii[:ssn]
+      @presenter = Idv::InPerson::VerifyInfoPresenter.new(
+        enrollment: InPersonEnrollment.new(document_type: passport ? :passport_book : :state_id),
+      )
+      {}
+    end
+
+    def setup_idv_in_person_ready_to_verify
+      location = unless params[:skipped].present?
+                   JSON.parse(UspsInPersonProofing::Mock::Fixtures.enrollment_selected_location_details)
+                 end
+      service_provider = if params[:sp].present?
+                           ServiceProvider.new(
+                             issuer: DEV_SP_ISSUER,
+                             friendly_name: 'Veterans Affairs',
+                             return_to_sp_url: 'https://www.va.gov',
+                           )
+                         end
+      enrollment = InPersonEnrollment.new(
+        enrollment_code: '2048702198804358',
+        enrollment_established_at: Time.zone.now,
+        selected_location_details: location,
+        document_type: params[:passport].present? ? :passport_book : :state_id,
+        sponsor_id: IdentityConfig.store.public_send(
+          params[:eipp].present? ? :usps_eipp_sponsor_id : :usps_ipp_sponsor_id,
+        ),
+        service_provider:,
+      )
+      @presenter = Idv::InPerson::ReadyToVerifyPresenter.new(enrollment:)
+      if params[:outage].present?
+        @presenter.define_singleton_method(:outage_message_enabled?) { true }
+        @presenter.define_singleton_method(:formatted_outage_expected_update_date) do
+          I18n.l(Time.zone.today + 3.days, format: :short)
+        end
+        @presenter.define_singleton_method(:formatted_outage_emailed_by_date) do
+          I18n.l(Time.zone.today + 5.days, format: :short)
+        end
+      end
       {}
     end
 
