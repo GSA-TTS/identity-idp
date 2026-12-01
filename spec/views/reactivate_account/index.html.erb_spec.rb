@@ -82,7 +82,7 @@ RSpec.describe 'reactivate_account/index.html.erb' do
 
     it 'renders the confirmation modal with continue and cancel' do
       expect(rendered).to have_css(
-        'lg-modal dialog.modal.reactivate-account-modal#reactivate-account-modal',
+        'lg-modal.reactivate-account-modal dialog.modal#reactivate-account-modal',
         visible: :all,
       )
       expect(rendered).to have_css(
