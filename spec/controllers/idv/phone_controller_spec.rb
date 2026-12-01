@@ -450,8 +450,9 @@ RSpec.describe Idv::PhoneController do
 
           expect(subject.idv_session.applicant).to eq(
             original_applicant.merge(
-              'phone' => normalized_phone,
-              'uuid_prefix' => nil,
+              phone: normalized_phone,
+              uuid_prefix: nil,
+              phone_verified: true,
             ),
           )
           expect(subject.idv_session.vendor_phone_confirmation).to eq true
@@ -549,6 +550,7 @@ RSpec.describe Idv::PhoneController do
             transaction_id: 'address-mock-transaction-id-123',
             reference: '',
             result: nil,
+            vendor_verified: true,
           },
         )
       end
@@ -632,6 +634,7 @@ RSpec.describe Idv::PhoneController do
                 timed_out: false,
                 transaction_id: 'some-reference-id',
                 vendor_name: 'socure_phonerisk',
+                phone_verified: true,
               },
             )
           end

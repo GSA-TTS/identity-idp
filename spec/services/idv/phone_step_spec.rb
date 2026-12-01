@@ -112,7 +112,7 @@ RSpec.describe Idv::PhoneStep do
           transaction_id: vendor_transaction_id,
           reference: '',
           result: nil,
-          vendor_verified:,
+          phone_verified:,
         ).to_h
       end
 

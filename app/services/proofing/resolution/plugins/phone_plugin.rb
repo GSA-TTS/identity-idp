@@ -54,7 +54,7 @@ module Proofing
             success: false,
             vendor_name: 'ResolutionCannotPass',
             exception: nil,
-            vendor_verified: false,
+            phone_verified: false,
           ).to_h
         end
 
@@ -63,7 +63,7 @@ module Proofing
             success: false,
             vendor_name: 'NoPhoneNumberAvailable',
             exception: nil,
-            vendor_verified: false,
+            phone_verified: false,
           ).to_h
         end
 

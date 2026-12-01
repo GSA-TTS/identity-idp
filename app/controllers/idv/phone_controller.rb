@@ -216,6 +216,7 @@ module Idv
             [:context, :stages, :address],
             [:alternate_result, :errors, :phone],
             [:vendor, :result, :phonerisk, :signals, :phone],
+            [:vendor, :result, :phone_verified],
             [:alternate_result, :vendor, :result, :phonerisk, :signals, :phone],
           ],
           new_phone_added: new_phone_added?,

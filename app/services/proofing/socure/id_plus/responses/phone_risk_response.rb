@@ -26,7 +26,6 @@ module Proofing
               name_correlation_successful: name_correlation_successful?,
               phonerisk_successful: phonerisk_successful?,
               autofail_reason_codes: matched_autofail_reason_codes,
-              phone_verified: phone_verified?,
             }
           end
 

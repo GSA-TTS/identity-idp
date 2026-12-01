@@ -49,7 +49,7 @@ module Idv
       if idv_result[:success]
         handle_successful_proofing_attempt(
           vendor: Idv::PhoneVendor.address_verification_vendor(idv_result[:vendor_name]),
-          phone_verified: idv_result[:vendor_verified],
+          phone_verified: idv_result[:phone_verified],
         )
       else
         handle_failed_proofing_attempt
