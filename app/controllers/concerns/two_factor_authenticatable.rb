@@ -37,8 +37,6 @@ module TwoFactorAuthenticatable
   end
 
   included do
-    # Set on a controller that doubles as an enrollment step, so a user
-    # replacing inaccessible MFA can verify the method they are adding.
     class_attribute :allow_account_recovery_enrollment,
                     instance_writer: false,
                     default: false
