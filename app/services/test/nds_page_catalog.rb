@@ -832,7 +832,10 @@ module Test
         title: 'Processing your information (verify info / phone wait)',
         flow: IDV,
         template: 'shared/wait',
-        permutations: [Permutation.new(label: 'Default', params: {})],
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Phone step', params: { phone: '1' }),
+        ],
       ),
       Page.new(
         key: 'idv-ssn',

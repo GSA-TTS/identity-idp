@@ -1774,6 +1774,8 @@ nds.post_office.search.saturday: 'Sábado:'
 nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de los Estados Unidos cercanas donde pueda verificar su identidad en persona.
 nds.post_office.search.sunday: 'Domingo:'
 nds.post_office.search.zipcode_label: Código postal
+nds.protocol_errors.sign_in_heading: No pudimos iniciar su sesión
+nds.protocol_errors.sign_out_heading: No pudimos cerrar su sesión
 nds.request_letter.heading: Verifique por correo postal
 nds.request_letter.info: Para verificar su identidad, le enviaremos por correo una carta con un código de verificación e instrucciones a su dirección. Debería llegar en 5 a 10 días. Siga las instrucciones de la carta para terminar de verificar su identidad.
 nds.reset_password.email_heading: Ingrese su correo electrónico
