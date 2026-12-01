@@ -42,10 +42,16 @@ RSpec.describe 'Test::NdsPages', type: :request do
       {
         'sign-in' => { sp: '1', error: 'email' },
         'create-account' => { sp_alert: '1', error: 'email' },
+        'piv-cac' => { sp: '1', logo: '1' },
+        'idv-welcome' => { sp: '1', logo: '1' },
+        'completions' => { auth: '1', logo: '1' },
+        'session-error-warning' => { passport: '1', sp: '1', logo: '1' },
+        'session-error-failure' => { passport: '1', sp: '1', logo: '1' },
         'verify-email' => { resend: '1' },
         'enter-password' => { toast: '1', error: '1' },
         'mfa-setup' => { piv_cac: '1' },
         'otp-entry' => { delivery: 'voice', landline: '1', countdown: '1' },
+        'authorization-confirmation' => { logo: '1' },
       }.each do |page_key, params|
         it "renders 200 for #{page_key} with #{params}" do
           get test_nds_page_path(page: page_key, **params)

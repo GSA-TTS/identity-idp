@@ -17,7 +17,7 @@ module Test
       end
     end
 
-    ServiceProviderStub = Struct.new(:logo, :logo_url, :issuer, keyword_init: true)
+    ServiceProviderStub = Struct.new(:logo, :logo_url, :issuer, :agency, keyword_init: true)
 
     EmailAddressStub = Struct.new(:email, keyword_init: true)
 
@@ -29,6 +29,8 @@ module Test
     DEV_PHONE = '+12025551212'
     DEV_OPT_OUT_PHONE = '+12025559999'
     DEV_SP_ISSUER = 'urn:gov:gsa:openidconnect:test:nds-explorer'
+    DEV_SP_LOGO = 'DOS.svg'
+    DEV_SP_AGENCY = 'Department of State'
 
     # Registry of legacy pages whose before_actions need seeded DB/session state
     # (beyond a signed-in dev session) before they render. Maps the live route
@@ -135,6 +137,11 @@ module Test
     # i18n-tasks-use t('nds.errors.cancel_verification')
     # i18n-tasks-use t('nds.errors.return_home')
     # i18n-tasks-use t('nds.errors.start_over_warning')
+    # i18n-tasks-use t('nds.idv_errors.passport_attempts_html')
+    # i18n-tasks-use t('nds.idv_errors.passport_fail')
+    # i18n-tasks-use t('nds.idv_errors.passport_heading')
+    # i18n-tasks-use t('nds.idv_errors.passport_warning')
+    # i18n-tasks-use t('nds.idv_errors.try_again_in_html')
     # i18n-tasks-use t('nds.idv_phone.info')
     # i18n-tasks-use t('nds.link_sent.heading')
     # i18n-tasks-use t('nds.link_sent.instructions')
@@ -156,14 +163,18 @@ module Test
     # i18n-tasks-use t('nds.post_office.prepare.intro')
     # i18n-tasks-use t('nds.post_office.prepare.step_details')
     # i18n-tasks-use t('nds.post_office.prepare.step_phone')
+    # i18n-tasks-use t('nds.post_office.prepare.step_post_office')
     # i18n-tasks-use t('nds.post_office.search.heading')
     # i18n-tasks-use t('nds.post_office.search.hours')
-    # i18n-tasks-use t('nds.post_office.search.saturday')
+    # i18n-tasks-use t('nds.post_office.search.hours_saturday')
+    # i18n-tasks-use t('nds.post_office.search.hours_sunday')
+    # i18n-tasks-use t('nds.post_office.search.hours_weekday')
     # i18n-tasks-use t('nds.post_office.search.subtitle')
-    # i18n-tasks-use t('nds.post_office.search.sunday')
     # i18n-tasks-use t('nds.post_office.search.zipcode_label')
     # i18n-tasks-use t('nds.request_letter.heading')
     # i18n-tasks-use t('nds.request_letter.info')
+    # i18n-tasks-use t('nds.sign_in.piv_cac')
+    # i18n-tasks-use t('nds.sign_up.create_account_with_sp')
     # i18n-tasks-use t('nds.socure_errors.in_person_heading')
     # i18n-tasks-use t('nds.socure_errors.rate_limit_html')
     # i18n-tasks-use t('nds.ssn.info')
@@ -179,7 +190,8 @@ module Test
                   :in_multi_mfa_selection_flow?, :in_account_creation_flow?,
                   :resource, :resource_name, :session_path, :page_state_for,
                   :record_kind_for, :deletable_record_kind?,
-                  :identity_levels, :current_identity_level
+                  :identity_levels, :current_identity_level, :password_header
+    helper_method :mobile?
 
     def index
       @grouped_pages = NDSPageCatalog.grouped
@@ -383,6 +395,10 @@ module Test
 
     def session_path(_resource_name = nil)
       new_user_session_path
+    end
+
+    def password_header
+      @password_header
     end
 
     private
@@ -799,6 +815,46 @@ module Test
           cancel_link_url: root_url,
         )
       end
+      stub_sp_logo_if_requested
+      {}
+    end
+
+    # ?logo=1 puts a service provider with a logo and an agency in session: the
+    # data the NDS agency seal and header co-branding read. Uses a real seal
+    # from sp-logos so the circular crop renders as it will for partners.
+    def stub_sp_logo_if_requested
+      return if params[:logo].blank?
+
+      @current_sp = ServiceProviderStub.new(
+        logo: DEV_SP_LOGO,
+        logo_url: helpers.image_path("sp-logos/#{DEV_SP_LOGO}"),
+        issuer: DEV_SP_ISSUER,
+        agency: Agency.new(name: DEV_SP_AGENCY),
+      )
+    end
+
+    def setup_piv_cac
+      @presenter = PivCacAuthenticationLoginPresenter.new(nil, url_options)
+      stub_sp_session_if_requested
+      {}
+    end
+
+    def setup_rules_of_use
+      user = User.new
+      @nds_current_user = user if params[:signing_up].present?
+      @rules_of_use_form = RulesOfUseForm.new(user)
+      @rules_of_use_form.submit(terms_accepted: '0') if params[:error].present?
+      {}
+    end
+
+    def setup_authorization_confirmation
+      @email = DEV_USER_EMAIL
+      if params[:no_sp].blank?
+        @decorated_sp_session = SpSessionStub.new(
+          sp_name: 'Example Service Provider',
+          cancel_link_url: root_url,
+        )
+      end
       if params[:logo].present?
         @current_sp = ServiceProviderStub.new(
           logo: 'logo.svg',
@@ -806,11 +862,6 @@ module Test
           issuer: 'urn:gov:gsa:test',
         )
       end
-      {}
-    end
-
-    def setup_piv_cac
-      @presenter = PivCacAuthenticationLoginPresenter.new(nil, url_options)
       {}
     end
 
@@ -836,6 +887,36 @@ module Test
           )
         end
       end
+      {}
+    end
+
+    def setup_capture_password
+      @nds_current_user = User.new
+      @password_header = if params[:personal_key].present?
+                           t('headings.passwords.confirm_for_personal_key')
+                         else
+                           t('headings.passwords.confirm')
+                         end
+      flash.now[:error] = t('errors.confirm_password_incorrect') if params[:error].present?
+      {}
+    end
+
+    def setup_piv_cac_setup_from_sign_in
+      {}
+    end
+
+    def setup_event_disavowal
+      disavowed_event = Struct.new(:user).new(User.new)
+      @password_reset_from_disavowal_form =
+        EventDisavowal::PasswordResetFromDisavowalForm.new(disavowed_event)
+      if params[:error].present?
+        @password_reset_from_disavowal_form.errors.add(
+          :password,
+          t('errors.attributes.password.too_short.other', count: 12),
+        )
+      end
+      @disavowal_token = 'nds-explorer-disavowal-token'
+      @forbidden_passwords = []
       {}
     end
 
@@ -891,13 +972,14 @@ module Test
       if params[:error] == 'email'
         @register_user_email_form.errors.add(:email, t('valid_email.validations.email.invalid'))
       end
-      if params[:sp_alert].present?
+      if params[:sp].present? || params[:sp_alert].present?
         @decorated_sp_session = SpSessionStub.new(
           sp_name: 'Example Service Provider',
-          sp_alert_text: 'Example service provider alert.',
+          sp_alert_text: params[:sp_alert].present? ? 'Example service provider alert.' : nil,
           cancel_link_url: root_url,
         )
       end
+      stub_sp_logo_if_requested
       {}
     end
 
@@ -932,6 +1014,11 @@ module Test
     def setup_mfa_setup
       user = build_mfa_user(configured: params[:second].present?)
       @nds_current_user = user
+      @in_account_creation_flow = params[:account_creation].present?
+      if params[:mil_email].present?
+        emails = [EmailAddress.new(email: 'jane.doe@mail.mil', confirmed_at: Time.zone.now)]
+        user.define_singleton_method(:confirmed_email_addresses) { emails }
+      end
       phishing_resistant_required = params[:phishing].present?
       piv_cac_required = params[:piv_cac].present?
       @presenter = TwoFactorOptionsPresenter.new(
@@ -1022,6 +1109,102 @@ module Test
       {}
     end
 
+    def setup_mfa_options
+      user = User.new
+      @nds_current_user = user
+      user.phone_configurations.build(
+        phone: '+12025558372',
+        confirmed_at: Time.zone.now,
+        delivery_preference: :sms,
+      )
+      phone_only = params[:phone_only].present?
+      unless phone_only
+        user.webauthn_configurations.build(
+          name: 'Passkey', platform_authenticator: true, credential_id: 'platform',
+          credential_public_key: 'platform'
+        )
+        user.webauthn_configurations.build(
+          name: 'Security key', platform_authenticator: false, credential_id: 'roaming',
+          credential_public_key: 'roaming'
+        )
+        user.auth_app_configurations.build(otp_secret_key: ROTP::Base32.random, name: 'Auth app')
+        user.piv_cac_configurations.build(name: 'PIV/CAC', x509_dn_uuid: 'dev-piv-cac')
+        user.encrypted_recovery_code_digest = 'dev-personal-key'
+      end
+      if params[:reset_pending].present?
+        user.build_account_reset_request(
+          requested_at: 1.day.ago, granted_at: Time.zone.now, granted_token: 'dev-token',
+        )
+      end
+      phishing_resistant_required = params[:phishing].present?
+      piv_cac_required = params[:piv_cac].present?
+      add_piv_cac_after_2fa = params[:add_piv_cac].present?
+      user_session[:add_piv_cac_after_2fa] = true if add_piv_cac_after_2fa
+      @presenter = TwoFactorLoginOptionsPresenter.new(
+        user:,
+        view: view_context,
+        reauthentication_context: params[:reauthn].present?,
+        service_provider: nil,
+        phishing_resistant_required:,
+        piv_cac_required:,
+        add_piv_cac_after_2fa:,
+      )
+      if !phone_only && @presenter.restricted_options_warning_text.blank?
+        @presenter.options << TwoFactorAuthentication::SignInBackupCodeSelectionPresenter.new(
+          user:, configuration: nil,
+        )
+      end
+      @two_factor_options_form = TwoFactorLoginOptionsForm.new(user)
+      {}
+    end
+
+    def setup_piv_cac_verification
+      user = User.new
+      user.piv_cac_configurations.build(name: 'PIV/CAC', x509_dn_uuid: SecureRandom.uuid)
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::PivCacAuthenticationPresenter.new(
+        data: {
+          two_factor_authentication_method: 'piv_cac',
+          reauthn: params[:reauthn].present?,
+          user_opted_remember_device_cookie: nil,
+        },
+        view: view_context,
+        service_provider: nil,
+        remember_device_default: false,
+      )
+      {}
+    end
+
+    def setup_piv_cac_verification_error
+      @nds_current_user = User.new
+      @presenter = PivCacErrorPresenter.new(
+        error: params[:error],
+        view: view_context,
+        try_again_url: login_two_factor_piv_cac_url,
+      )
+      {}
+    end
+
+    def setup_personal_key_verification
+      user = build_mfa_user(configured: params[:personal_key_only].blank?)
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::PersonalKeyPresenter.new
+      @personal_key_form = PersonalKeyForm.new(user)
+      @show_deprecation_warning = params[:deprecation].present?
+      flash.now[:error] = t('two_factor_authentication.invalid_personal_key') if
+        params[:error].present?
+      {}
+    end
+
+    def setup_mfa_locked
+      type = params[:type].presence_in(
+        %w[otp_requests generic_login_attempts backup_code_login_attempts
+           personal_key_login_attempts piv_cac_login_attempts],
+      ) || 'otp_login_attempts'
+      user = User.new(second_factor_locked_at: Time.zone.now)
+      { presenter: TwoFactorAuthCode::MaxAttemptsReachedPresenter.new(type, user) }
+    end
+
     def setup_totp_verification
       user = User.new
       user.auth_app_configurations.build(otp_secret_key: ROTP::Base32.random, name: 'Auth app')
@@ -1042,6 +1225,90 @@ module Test
       {}
     end
 
+    def setup_webauthn_verification
+      platform = params[:platform].present?
+      user = User.new
+      configuration = user.webauthn_configurations.build(
+        name: platform ? 'Passkey' : 'Security key',
+        credential_id: 'dev-credential',
+        credential_public_key: 'dev-key',
+        platform_authenticator: platform,
+        transports: platform ? %w[internal hybrid] : %w[usb],
+      )
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::WebauthnAuthenticationPresenter.new(
+        data: {
+          credentials: [{ id: configuration.credential_id, transports: configuration.transports }],
+          reauthn: params[:reauthn].present?,
+          user_opted_remember_device_cookie: nil,
+        },
+        view: view_context,
+        service_provider: nil,
+        remember_device_default: false,
+        platform_authenticator: platform,
+      )
+      if params[:error].present?
+        link = view_context.link_to(
+          t('two_factor_authentication.webauthn_error.additional_methods_link'),
+          login_two_factor_options_path,
+        )
+        flash.now[:error] =
+          if platform
+            t('two_factor_authentication.webauthn_error.try_again', link:)
+          else
+            t('two_factor_authentication.webauthn_error.connect_html', link_html: link)
+          end
+      end
+      {}
+    end
+
+    def setup_backup_code_verification
+      user = User.new
+      unless params[:sign_up].present?
+        user.auth_app_configurations.build(otp_secret_key: ROTP::Base32.random, name: 'Auth app')
+      end
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::BackupCodePresenter.new(
+        view: view_context,
+        data: { current_user: user },
+        service_provider: nil,
+        remember_device_default: params[:remember].present?,
+      )
+      @backup_code_form = BackupCodeVerificationForm.new(user:, request:)
+      @backup_code_form.define_singleton_method(:backup_code) { '37ED-882S-8HAZ' } if
+        params[:code].present?
+      error = if params[:rate_limited].present?
+                t('errors.messages.phone_confirmation_limited', timeout: '10 minutes')
+              elsif params[:error].present?
+                t('two_factor_authentication.invalid_backup_code')
+              end
+      if error
+        @backup_code_form.errors.add(:backup_code, :invalid, message: error)
+        flash.now[:error] = error
+      end
+      {}
+    end
+
+    def setup_sms_opt_in
+      setup_sms_opt_in_page
+      if params[:error].present?
+        flash.now[:error] = t('two_factor_authentication.opt_in.error_retry')
+      end
+      {}
+    end
+
+    def setup_sms_opt_in_error
+      setup_sms_opt_in_page
+      {}
+    end
+
+    def setup_sms_opt_in_page
+      @phone_configuration = PhoneConfiguration.new(phone: DEV_OPT_OUT_PHONE)
+      @phone_number_opt_out = PhoneNumberOptOut.new(uuid: 'nds-explorer-opt-out')
+      @presenter = TwoFactorAuthCode::SmsOptInPresenter.new
+      @cancel_url = sign_out_path
+    end
+
     def setup_totp_setup
       user = build_mfa_user(configured: params[:second].present?)
       @nds_current_user = user
@@ -1056,6 +1323,39 @@ module Test
         user_opted_remember_device_cookie: nil,
         remember_device_default: false,
       )
+      {}
+    end
+
+    def setup_webauthn_setup
+      user = build_mfa_user(configured: params[:second].present?)
+      @nds_current_user = user
+      email = EmailAddressStub.new(email: DEV_USER_EMAIL)
+      user.define_singleton_method(:last_sign_in_email_address) { email }
+      @in_account_creation_flow = params[:account_creation].present?
+      @in_multi_mfa_selection_flow = params[:additional].present?
+      @platform_authenticator = params[:key].blank?
+      @passkey_upsell = @platform_authenticator && params[:upsell].present?
+      @need_to_set_up_additional_mfa = @platform_authenticator && params[:additional].present?
+      @exclude_credentials = []
+      @account_creation_threatmetrix = ThreatMetrixHelper::NO_THREAT_METRIX_VARIABLES.dup
+      user_session[:webauthn_challenge] = SecureRandom.random_bytes(32).bytes
+      @presenter = WebauthnSetupPresenter.new(
+        current_user: user,
+        user_fully_authenticated: true,
+        user_opted_remember_device_cookie: nil,
+        remember_device_default: false,
+        platform_authenticator: @platform_authenticator,
+        passkey_upsell: @passkey_upsell,
+        url_options:,
+      )
+      if params[:error].present?
+        result = WebauthnVisitForm.new(
+          user:,
+          url_options:,
+          in_mfa_selection_flow: @in_multi_mfa_selection_flow,
+        ).submit(platform: @platform_authenticator, error: params[:error])
+        flash.now[:error] = result.errors.values.first.first
+      end
       {}
     end
 
@@ -1113,20 +1413,7 @@ module Test
     end
 
     def setup_idv_welcome
-      if params[:sp].present?
-        @decorated_sp_session = SpSessionStub.new(
-          sp_name: 'Example Service Provider',
-          sp_alert_text: nil,
-          cancel_link_url: root_url,
-        )
-      end
-      if params[:logo].present?
-        @current_sp = ServiceProviderStub.new(
-          logo: 'logo.svg',
-          logo_url: helpers.image_path('logo.svg'),
-          issuer: DEV_SP_ISSUER,
-        )
-      end
+      stub_sp_session_if_requested
       @presenter = Idv::WelcomePresenter.new(
         decorated_sp_session:,
         show_sp_reproof_banner: params[:reproof].present?,
@@ -1284,8 +1571,14 @@ module Test
     end
 
     def setup_session_error_warning
+      stub_sp_session_if_requested
+      stub_passport_enrollment_if_requested
       @remaining_submit_attempts = params[:attempts].present? ? params[:attempts].to_i : 3
-      @try_again_path = idv_verify_info_path
+      @try_again_path = if params[:passport].present?
+                          idv_in_person_verify_info_path
+                        else
+                          idv_verify_info_path
+                        end
       {}
     end
 
@@ -1296,6 +1589,7 @@ module Test
     end
 
     def stub_sp_session_if_requested
+      stub_sp_logo_if_requested
       return if params[:sp].blank?
 
       @decorated_sp_session = SpSessionStub.new(
@@ -1303,6 +1597,17 @@ module Test
         sp_alert_text: nil,
         cancel_link_url: root_url,
       )
+    end
+
+    # ?passport=1: the user's establishing in-person enrollment is for a
+    # passport book, the existing state the IdV session error pages read to show
+    # their passport copy.
+    def stub_passport_enrollment_if_requested
+      return if params[:passport].blank?
+
+      user = User.new
+      user.build_establishing_in_person_enrollment(document_type: :passport_book)
+      @nds_current_user = user
     end
 
     def setup_vendor_outage
@@ -1328,6 +1633,7 @@ module Test
 
     def setup_session_error_failure
       stub_sp_session_if_requested
+      stub_passport_enrollment_if_requested
       @expires_at = 6.hours.from_now
       @sp_name = decorated_sp_session.sp_name
       {}
@@ -1571,6 +1877,10 @@ module Test
       {}
     end
 
+    def setup_idv_forgot_password
+      {}
+    end
+
     def setup_idv_phone
       @idv_form = Idv::PhoneForm.new(previous_params: {}, user: User.new)
       {
@@ -1598,6 +1908,57 @@ module Test
       {}
     end
 
+    def setup_idv_letter_enqueued
+      service_provider = if params[:sp].present?
+                           ServiceProvider.new(
+                             issuer: DEV_SP_ISSUER, friendly_name: 'Example Service Provider',
+                           )
+                         end
+      idv_session = Idv::Session.new(user_session: {}, current_user: nil, service_provider:)
+      idv_session.applicant = Idp::Constants::MOCK_IDV_APPLICANT.dup
+      @presenter = Idv::ByMail::LetterEnqueuedPresenter.new(
+        idv_session:,
+        user_session: {},
+        current_user: nil,
+        url_options:,
+      )
+      if params[:resent].present?
+        flash.now[:success] = t('idv.messages.gpo.another_letter_on_the_way')
+      end
+      {}
+    end
+
+    def setup_idv_enter_code
+      @gpo_verify_form = GpoVerifyForm.new(
+        attempts_api_tracker: nil,
+        fraud_ops_tracker: nil,
+        user: User.new,
+        pii: Idp::Constants::MOCK_IDV_APPLICANT.dup,
+        resolved_authn_context_result: nil,
+      )
+      @gpo_verify_form.errors.add(:otp, :confirmation_code_incorrect) if params[:error].present?
+      @can_request_another_letter = params[:no_resend].blank?
+      @user_did_not_receive_letter = params[:did_not_receive].present?
+      @last_date_letter_was_sent = 3.days.ago
+      {}
+    end
+
+    def setup_idv_resend_letter
+      {}
+    end
+
+    def setup_idv_sp_follow_up
+      user = User.new
+      profile = Profile.new(
+        initiating_service_provider: ServiceProvider.new(
+          issuer: DEV_SP_ISSUER, friendly_name: 'Example Service Provider',
+        ),
+      )
+      user.define_singleton_method(:active_profile) { profile }
+      @presenter = Idv::ByMail::SpFollowUpPresenter.new(current_user: user)
+      {}
+    end
+
     def setup_idv_personal_key
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
@@ -1621,6 +1982,41 @@ module Test
       {}
     end
 
+    def setup_reactivate_account
+      {}
+    end
+
+    def setup_verify_personal_key
+      @nds_current_user = build_mfa_user(configured: true)
+      flash.now[:info] = t('notices.account_reactivation') if params[:notice].present?
+      if params[:error].present?
+        flash.now[:error] = t('errors.messages.personal_key_incorrect')
+      end
+      {}
+    end
+
+    def setup_verify_personal_key_rate_limited
+      @expires_at = 10.minutes.from_now
+      {}
+    end
+
+    def setup_verify_password
+      @nds_current_user = User.new
+      flash.now[:error] = t('errors.messages.password_incorrect') if params[:error].present?
+      {}
+    end
+
+    def setup_manage_personal_key
+      @code = '0193-0039-4739-9920'
+      @personal_key_generated_at = Time.zone.today
+      if params[:regenerated].present?
+        flash.now[:info] = t('account.personal_key.old_key_will_not_work')
+      elsif params[:needs_new].present?
+        flash.now[:info] = t('account.personal_key.needs_new')
+      end
+      {}
+    end
+
     def setup_sts_consent
       user = User.new
       @nds_current_user = user
@@ -1628,6 +2024,51 @@ module Test
         user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,
       )
       {}
+    end
+
+    def setup_account_reset_recovery_options
+      {}
+    end
+
+    def setup_account_reset_request
+      @account_reset_deletion_period_interval = account_reset_deletion_period
+      {}
+    end
+
+    def setup_account_reset_confirm_request
+      {
+        email: DEV_USER_EMAIL,
+        sms_phone: params[:no_phone].blank?,
+        waiting_period: account_reset_deletion_period,
+      }
+    end
+
+    def setup_account_reset_pending
+      @pending_presenter = Struct.new(
+        :account_reset_deletion_period,
+        :time_remaining_until_granted,
+      ).new(account_reset_deletion_period, '23 hours and 42 minutes')
+      {}
+    end
+
+    def setup_account_reset_pending_cancel
+      {}
+    end
+
+    def setup_account_reset_cancel
+      {}
+    end
+
+    def setup_account_reset_delete_account
+      {}
+    end
+
+    def setup_account_reset_confirm_delete_account
+      { email: DEV_USER_EMAIL }
+    end
+
+    def account_reset_deletion_period
+      WaitPeriodFormatter.call(IdentityConfig.store.account_reset_wait_period_days.days)
     end
 
     def setup_completions
@@ -1638,7 +2079,18 @@ module Test
       user.define_singleton_method(:active_profile) { profile }
       @nds_current_user = user
       @multiple_factors_enabled = params[:single].blank?
-      @current_sp = ServiceProvider.new(issuer: DEV_SP_ISSUER, friendly_name: 'Veterans Affairs')
+      @current_sp = ServiceProvider.new(
+        issuer: DEV_SP_ISSUER,
+        friendly_name: 'Veterans Affairs',
+        logo: params[:logo].present? ? DEV_SP_LOGO : nil,
+      )
+      if params[:logo].present?
+        @decorated_sp_session = SpSessionStub.new(
+          sp_name: 'Veterans Affairs',
+          sp_alert_text: nil,
+          cancel_link_url: root_url,
+        )
+      end
       idv = params[:auth].blank?
       pii = idv ? Pii::Attributes.new_from_hash(Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN) : {}
       requested = idv ? %i[email full_name address birthdate social_security_number
@@ -1652,6 +2104,139 @@ module Test
         completion_context: :new_sp,
         selected_email_id: nil,
       )
+      {}
+    end
+
+    def setup_completions_cancellation
+      @nds_current_user = build_mfa_user(configured: true)
+      @decorated_sp_session = SpSessionStub.new(
+        sp_name: 'Veterans Affairs',
+        sp_alert_text: nil,
+        cancel_link_url: root_url,
+      )
+      {}
+    end
+
+    def setup_idv_activated
+      {}
+    end
+
+    def setup_idv_cancel
+      @hybrid_session = params[:hybrid].present?
+      @presenter = Idv::CancellationsPresenter.new(
+        sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
+        url_options:,
+      )
+      {}
+    end
+
+    def setup_idv_cancel_confirmation
+      {}
+    end
+
+    def setup_idv_in_person_state_id
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      military = params[:military].present?
+      saved = params[:update].present? || military
+      pii = saved ? Idp::Constants::MOCK_IPP_APPLICANT.dup : {}
+      if saved
+        pii[:state_id_jurisdiction] = 'VA'
+        pii[:asserted_id_type] = Idp::Constants::DocumentTypes::DRIVERS_LICENSE
+      end
+      flash.now[:error] = t('idv.failure.verify.heading') if params[:error].present?
+      {
+        form: Idv::StateIdForm.new(pii),
+        pii:,
+        parsed_dob: pii[:dob]&.to_date,
+        parsed_expiration: military ? nil : pii[:state_id_expiration]&.to_date,
+        expiration_option: (Idv::StateIdForm::EXPIRATION_MILITARY if military),
+        expiration_edge_cases_enabled: params[:expiration].present? || military,
+        updating_state_id: saved,
+      }
+    end
+
+    def setup_idv_in_person_passport
+      pii = if params[:prefilled].present?
+              {
+                passport_surname: 'MCFAKERSON',
+                passport_first_name: 'FAKEY',
+                passport_dob: '1938-10-06',
+                passport_number: '123456789',
+                passport_expiration: (Time.zone.today + 1.year).to_s,
+              }
+            else
+              {}
+            end
+      {
+        form: Idv::InPerson::PassportForm.new,
+        pii:,
+        parsed_dob: pii[:passport_dob]&.to_date,
+        parsed_expiration: pii[:passport_expiration]&.to_date,
+      }
+    end
+
+    def setup_idv_in_person_address
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      pii = if params[:update].present?
+              Idp::Constants::MOCK_IDV_APPLICANT.slice(:address1, :city, :state, :zipcode)
+            else
+              {}
+            end
+      {
+        form: Idv::InPerson::AddressForm.new,
+        pii:,
+        updating_address: params[:update].present?,
+      }
+    end
+
+    def setup_idv_in_person_verify_info
+      passport = params[:passport].present?
+      @pii = Idp::Constants::MOCK_IDV_APPLICANT_STATE_ID_ADDRESS.merge(
+        state_id_jurisdiction: 'VA',
+        state_id_number: '1111111111111',
+        state_id_expiration: '2099-12-31',
+        passport_surname: 'MCFAKERSON',
+        passport_first_name: 'FAKEY',
+        passport_dob: '1938-10-06',
+      )
+      @ssn = @pii[:ssn]
+      @presenter = Idv::InPerson::VerifyInfoPresenter.new(
+        enrollment: InPersonEnrollment.new(document_type: passport ? :passport_book : :state_id),
+      )
+      {}
+    end
+
+    def setup_idv_in_person_ready_to_verify
+      location = unless params[:skipped].present?
+                   JSON.parse(UspsInPersonProofing::Mock::Fixtures.enrollment_selected_location_details)
+                 end
+      service_provider = if params[:sp].present?
+                           ServiceProvider.new(
+                             issuer: DEV_SP_ISSUER,
+                             friendly_name: 'Veterans Affairs',
+                             return_to_sp_url: 'https://www.va.gov',
+                           )
+                         end
+      enrollment = InPersonEnrollment.new(
+        enrollment_code: '2048702198804358',
+        enrollment_established_at: Time.zone.now,
+        selected_location_details: location,
+        document_type: params[:passport].present? ? :passport_book : :state_id,
+        sponsor_id: IdentityConfig.store.public_send(
+          params[:eipp].present? ? :usps_eipp_sponsor_id : :usps_ipp_sponsor_id,
+        ),
+        service_provider:,
+      )
+      @presenter = Idv::InPerson::ReadyToVerifyPresenter.new(enrollment:)
+      if params[:outage].present?
+        @presenter.define_singleton_method(:outage_message_enabled?) { true }
+        @presenter.define_singleton_method(:formatted_outage_expected_update_date) do
+          I18n.l(Time.zone.today + 3.days, format: :short)
+        end
+        @presenter.define_singleton_method(:formatted_outage_emailed_by_date) do
+          I18n.l(Time.zone.today + 5.days, format: :short)
+        end
+      end
       {}
     end
 
