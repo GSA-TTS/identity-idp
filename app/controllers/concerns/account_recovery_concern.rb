@@ -21,9 +21,6 @@ module AccountRecoveryConcern
 
   private
 
-  # The signed-in user's active request, loaded once per request. Recovery
-  # services update this record in place, so a request completed or expired
-  # through it stops being returned without another lookup.
   def current_account_recovery_request
     return if current_user.blank? || current_user.is_a?(AnonymousUser)
 
