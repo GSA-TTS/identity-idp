@@ -156,11 +156,13 @@ module Test
     # i18n-tasks-use t('nds.post_office.prepare.intro')
     # i18n-tasks-use t('nds.post_office.prepare.step_details')
     # i18n-tasks-use t('nds.post_office.prepare.step_phone')
+    # i18n-tasks-use t('nds.post_office.prepare.step_post_office')
     # i18n-tasks-use t('nds.post_office.search.heading')
     # i18n-tasks-use t('nds.post_office.search.hours')
-    # i18n-tasks-use t('nds.post_office.search.saturday')
+    # i18n-tasks-use t('nds.post_office.search.hours_saturday')
+    # i18n-tasks-use t('nds.post_office.search.hours_sunday')
+    # i18n-tasks-use t('nds.post_office.search.hours_weekday')
     # i18n-tasks-use t('nds.post_office.search.subtitle')
-    # i18n-tasks-use t('nds.post_office.search.sunday')
     # i18n-tasks-use t('nds.post_office.search.zipcode_label')
     # i18n-tasks-use t('nds.request_letter.heading')
     # i18n-tasks-use t('nds.request_letter.info')
@@ -811,6 +813,14 @@ module Test
 
     def setup_piv_cac
       @presenter = PivCacAuthenticationLoginPresenter.new(nil, url_options)
+      {}
+    end
+
+    def setup_rules_of_use
+      user = User.new
+      @nds_current_user = user if params[:signing_up].present?
+      @rules_of_use_form = RulesOfUseForm.new(user)
+      @rules_of_use_form.submit(terms_accepted: '0') if params[:error].present?
       {}
     end
 
@@ -1620,6 +1630,57 @@ module Test
       {}
     end
 
+    def setup_idv_letter_enqueued
+      service_provider = if params[:sp].present?
+                           ServiceProvider.new(
+                             issuer: DEV_SP_ISSUER, friendly_name: 'Example Service Provider',
+                           )
+                         end
+      idv_session = Idv::Session.new(user_session: {}, current_user: nil, service_provider:)
+      idv_session.applicant = Idp::Constants::MOCK_IDV_APPLICANT.dup
+      @presenter = Idv::ByMail::LetterEnqueuedPresenter.new(
+        idv_session:,
+        user_session: {},
+        current_user: nil,
+        url_options:,
+      )
+      if params[:resent].present?
+        flash.now[:success] = t('idv.messages.gpo.another_letter_on_the_way')
+      end
+      {}
+    end
+
+    def setup_idv_enter_code
+      @gpo_verify_form = GpoVerifyForm.new(
+        attempts_api_tracker: nil,
+        fraud_ops_tracker: nil,
+        user: User.new,
+        pii: Idp::Constants::MOCK_IDV_APPLICANT.dup,
+        resolved_authn_context_result: nil,
+      )
+      @gpo_verify_form.errors.add(:otp, :confirmation_code_incorrect) if params[:error].present?
+      @can_request_another_letter = params[:no_resend].blank?
+      @user_did_not_receive_letter = params[:did_not_receive].present?
+      @last_date_letter_was_sent = 3.days.ago
+      {}
+    end
+
+    def setup_idv_resend_letter
+      {}
+    end
+
+    def setup_idv_sp_follow_up
+      user = User.new
+      profile = Profile.new(
+        initiating_service_provider: ServiceProvider.new(
+          issuer: DEV_SP_ISSUER, friendly_name: 'Example Service Provider',
+        ),
+      )
+      user.define_singleton_method(:active_profile) { profile }
+      @presenter = Idv::ByMail::SpFollowUpPresenter.new(current_user: user)
+      {}
+    end
+
     def setup_idv_personal_key
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
@@ -1650,6 +1711,51 @@ module Test
         user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,
       )
       {}
+    end
+
+    def setup_account_reset_recovery_options
+      {}
+    end
+
+    def setup_account_reset_request
+      @account_reset_deletion_period_interval = account_reset_deletion_period
+      {}
+    end
+
+    def setup_account_reset_confirm_request
+      {
+        email: DEV_USER_EMAIL,
+        sms_phone: params[:no_phone].blank?,
+        waiting_period: account_reset_deletion_period,
+      }
+    end
+
+    def setup_account_reset_pending
+      @pending_presenter = Struct.new(
+        :account_reset_deletion_period,
+        :time_remaining_until_granted,
+      ).new(account_reset_deletion_period, '23 hours and 42 minutes')
+      {}
+    end
+
+    def setup_account_reset_pending_cancel
+      {}
+    end
+
+    def setup_account_reset_cancel
+      {}
+    end
+
+    def setup_account_reset_delete_account
+      {}
+    end
+
+    def setup_account_reset_confirm_delete_account
+      { email: DEV_USER_EMAIL }
+    end
+
+    def account_reset_deletion_period
+      WaitPeriodFormatter.call(IdentityConfig.store.account_reset_wait_period_days.days)
     end
 
     def setup_completions

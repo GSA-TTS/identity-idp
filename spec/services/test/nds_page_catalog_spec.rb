@@ -67,7 +67,7 @@ RSpec.describe Test::NDSPageCatalog do
 
     it 'classifies a known legacy page under :legacy' do
       expect(inventory[:legacy].map(&:template))
-        .to include('destructive_account_reset/pending/show')
+        .to include('account_recovery/start/show')
     end
 
     it 'never lists the same template in both columns' do
