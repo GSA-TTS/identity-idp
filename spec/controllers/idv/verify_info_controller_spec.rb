@@ -1317,7 +1317,7 @@ RSpec.describe Idv::VerifyInfoController do
         end
 
         context 'when the user has exhausted their retries' do
-          before { controller.idv_session.stepdown_attempts = 2 }
+          before { controller.idv_session.stepdown_attempts = 1 }
 
           it 'records when the person stepped down after retries are exhausted' do
             get :show

@@ -139,15 +139,11 @@ module Idv
     end
 
     def retry_stepdown?
-      attempts < IdentityConfig.store.idv_stepdown_max_attempts
+      idv_session.stepdown_attempts.to_i < IdentityConfig.store.idv_stepdown_max_attempts
     end
 
     def increment_stepdown_counter
-      idv_session.stepdown_attempts = attempts
-    end
-
-    def attempts
-      @attempts ||= (idv_session.stepdown_attempts || 0) + 1
+      idv_session.stepdown_attempts = idv_session.stepdown_attempts.to_i + 1
     end
 
     def identity_resolution_stepdown_eligible?
