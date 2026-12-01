@@ -292,6 +292,25 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       allow(view).to receive(:current_sp).and_return(nil)
     end
 
+    it 'renders field errors after their floating-label groups, so the labels stay in the fields' do
+      user = build_stubbed(:user)
+      user.errors.add(:email, :invalid, message: 'Email address is not valid')
+      user.errors.add(:password, :blank, message: 'Please fill in this field.')
+      allow(view).to receive(:resource).and_return(user)
+      allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
+      render
+
+      expect(rendered).to have_css(
+        '.usa-input-group--floating:has(input[type=email]) + .usa-error-message',
+        text: 'Email address is not valid',
+      )
+      expect(rendered).to have_css(
+        '.usa-input-group--floating:has(input[type=password]) + .usa-error-message',
+        text: 'Please fill in this field.',
+      )
+      expect(rendered).not_to have_css('.usa-input-group--floating .usa-error-message')
+    end
+
     it 'renders the NDS auth-entry sign-in with email/password + create-account' do
       allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
       render
