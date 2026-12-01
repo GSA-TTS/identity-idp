@@ -1746,6 +1746,10 @@ module Test
       {}
     end
 
+    def setup_idv_forgot_password
+      {}
+    end
+
     def setup_idv_phone
       @idv_form = Idv::PhoneForm.new(previous_params: {}, user: User.new)
       {
@@ -1979,6 +1983,23 @@ module Test
         sp_alert_text: nil,
         cancel_link_url: root_url,
       )
+      {}
+    end
+
+    def setup_idv_activated
+      {}
+    end
+
+    def setup_idv_cancel
+      @hybrid_session = params[:hybrid].present?
+      @presenter = Idv::CancellationsPresenter.new(
+        sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
+        url_options:,
+      )
+      {}
+    end
+
+    def setup_idv_cancel_confirmation
       {}
     end
 

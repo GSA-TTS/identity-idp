@@ -976,6 +976,13 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-forgot-password',
+        title: 'Forgot password? (re-enter password)',
+        flow: IDV,
+        template: 'idv/forgot_password/new',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
         key: 'idv-phone',
         title: 'Verify your phone number',
         flow: IDV,
@@ -1055,6 +1062,17 @@ module Test
         ],
       ),
       Page.new(
+        key: 'select-email',
+        title: 'Select email to share',
+        flow: IDV,
+        template: 'sign_up/select_email/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Email limit reached', params: { max: '1' }),
+          Permutation.new(label: 'No email selected', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'completions',
         title: 'Identity verified (share information / consent)',
         flow: IDV,
@@ -1068,15 +1086,29 @@ module Test
         ],
       ),
       Page.new(
-        key: 'select-email',
-        title: 'Select email to share',
+        key: 'idv-activated',
+        title: 'Identity already verified',
         flow: IDV,
-        template: 'sign_up/select_email/show',
+        template: 'idv/activated',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'idv-cancel',
+        title: 'Cancel verifying your identity?',
+        flow: IDV,
+        template: 'idv/cancellations/new',
         permutations: [
           Permutation.new(label: 'Default', params: {}),
-          Permutation.new(label: 'Email limit reached', params: { max: '1' }),
-          Permutation.new(label: 'No email selected', params: { error: '1' }),
+          Permutation.new(label: 'With service provider', params: { sp: '1' }),
+          Permutation.new(label: 'Hybrid (phone)', params: { hybrid: '1' }),
         ],
+      ),
+      Page.new(
+        key: 'idv-cancel-confirmation',
+        title: 'Photo upload canceled (hybrid phone)',
+        flow: IDV,
+        template: 'idv/cancellations/destroy',
+        permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
         key: 'completions-cancellation',
