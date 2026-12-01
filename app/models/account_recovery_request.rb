@@ -26,16 +26,11 @@ class AccountRecoveryRequest < ApplicationRecord
 
   STATES = (ACTIVE_STATES + TERMINAL_STATES).freeze
 
-  # Bounded cancellation and failure reasons, safe for analytics.
   CANCEL_REASON_USER_CANCELLED = 'user_cancelled'
   CANCEL_REASON_MFA_USED = 'mfa_used'
   CANCEL_REASON_INELIGIBLE = 'ineligible'
   FAILURE_REASON_TOKEN_NOT_REDEEMED = 'token_not_redeemed'
 
-  # Password verification suspends the user's existing MFA configurations under
-  # the request, and only completion removes them. A request past that point
-  # cannot be cancelled or expired, so a terminal request never leaves
-  # configurations suspended.
   TRANSITIONS = {
     REQUESTED => [WAITING, CANCELLED, EXPIRED],
     WAITING => [GRANTED, CANCELLED, EXPIRED],
@@ -131,8 +126,6 @@ class AccountRecoveryRequest < ApplicationRecord
     token_expires_at.blank? || token_expires_at <= Time.zone.now
   end
 
-  # User cancellation and automatic cancellation on MFA use stop at link
-  # verification. Token expiration still applies until password verification.
   def awaiting_link_redemption?
     [REQUESTED, WAITING, GRANTED].include?(state)
   end
