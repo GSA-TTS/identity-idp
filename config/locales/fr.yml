@@ -1781,6 +1781,10 @@ nds.piv_cac_setup.step_1: Saisissez un surnom
 nds.piv_cac_setup.step_2: Insérez votre PIV ou CAC dans votre lecteur de carte
 nds.piv_cac_setup.step_3: Ajoutez votre PIV ou CAC
 nds.piv_cac_setup.step_3_info: On vous demandera de choisir un certificat et de saisir votre PIN après avoir cliqué sur le bouton continuer.
+nds.piv_cac_verification.error.bullet_2: Utiliser une autre méthode d’authentification.
+nds.piv_cac_verification.error.bullet_3: Contacter l’administrateur de l’agence qui a émis votre carte PIV/CAC.
+nds.piv_cac_verification.error.contact_support_html: '%{link_html} pour obtenir une aide supplémentaire.'
+nds.piv_cac_verification.error.contact_support_link: Contactez le service d’assistance de %{app_name}
 nds.post_office.prepare.intro: Suivez les étapes ci-dessous pour générer le code-barres que vous emporterez avec vous au bureau de poste.
 nds.post_office.prepare.step_details: 'Communiquez quelques informations : votre nom, votre date de naissance, le numéro de votre pièce d’identité délivrée par l’État, votre adresse et votre numéro de sécurité sociale.'
 nds.post_office.prepare.step_phone: Ajoutez votre numéro de téléphone américain.
