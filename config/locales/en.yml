@@ -1660,6 +1660,25 @@ nds.choose_id_type.verify_in_person: Verify in person
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
+nds.destructive_account_reset.cancel_request.cancel_button: Cancel delete account
+nds.destructive_account_reset.cancel_request.title: Cancel delete account
+nds.destructive_account_reset.confirm_delete_account.create_account: Create new account
+nds.destructive_account_reset.confirm_delete_account.heading: Account deleted
+nds.destructive_account_reset.confirm_request.cancel_note: If you change your mind, you can cancel out of account deletion any time.
+nds.destructive_account_reset.confirm_request.heads_up: Heads up
+nds.destructive_account_reset.confirm_request.intro_html: We sent an email to <strong>%{email}</strong> to begin the account deletion process. This does not mean your account has been deleted.
+nds.destructive_account_reset.confirm_request.second_email: As a security measure, you will receive a second email with the link to continue deleting your account %{waiting_period} after the initial confirmation email arrives.
+nds.destructive_account_reset.pending.cancel_request: Cancel deletion request
+nds.destructive_account_reset.pending.canceled_heading: We canceled your request to delete your account
+nds.destructive_account_reset.pending.canceled_info: Your request to delete your %{app_name} account has been canceled. You may continue using your %{app_name} account or create a new account deletion request.
+nds.destructive_account_reset.recovery_options.try_method_description_html: Make sure you have access to the authentication method(s) you set up when you created your account and %{link_html}.
+nds.destructive_account_reset.request.continue: Continue account deletion
+nds.destructive_account_reset.request.email1_body: You will first receive an email confirmation. This does not mean your account has been deleted at this point.
+nds.destructive_account_reset.request.email1_heading: Email 1
+nds.destructive_account_reset.request.email2_body: After %{interval} of the initial email confirmation, you will receive another email with a link to continue deleting your account. This requires you to confirm you want to delete your account. We cannot undo account deletion after this step.
+nds.destructive_account_reset.request.email2_heading: Email 2
+nds.destructive_account_reset.request.emails_heading: 'If you continue, you will receive two emails:'
+nds.destructive_account_reset.request.intro: If you can’t sign in with the authentication methods you set up, you can regain access by deleting your account and creating a new one. Deleting your account won’t delete any information stored with other government agencies.
 nds.document_capture.mdl_alert_body: Other digital wallets will be supported later this year.
 nds.document_capture.mdl_alert_title: Currently supported with Google Wallet and Samsung Wallet.
 nds.document_capture.mdl_heading: Add your mobile driver’s license information
@@ -1722,6 +1741,7 @@ nds.mfa_confirmation.skip: Skip
 nds.mfa_setup.badge_passkey: Fast and secure
 nds.mfa_setup.heading: Secure your account
 nds.mfa_setup.heading_second: Choose a second authentication method
+nds.mfa_setup.heading_step_up: Additional authentication method required
 nds.mfa_setup.intro: Your account safeguards personal information. Add a layer of protection by choosing a multi-factor authentication method. Update your methods any time in your account settings.
 nds.mfa_setup.intro_second: Set up a second method so you can always access your account even if your primary method is unavailable.
 nds.mfa_setup.options.auth_app: Authentication app
@@ -1760,6 +1780,17 @@ nds.piv_cac_setup.step_1: Enter a nickname
 nds.piv_cac_setup.step_2: Insert your PIV or CAC into your card reader
 nds.piv_cac_setup.step_3: Add your PIV or CAC
 nds.piv_cac_setup.step_3_info: You’ll be asked to choose a certificate and enter your PIN after clicking the continue button.
+nds.post_office.prepare.intro: Complete the steps below to generate the barcode you’ll take with you to the Post Office.
+nds.post_office.prepare.step_details: 'Share a few details: your name, date of birth, state-issued ID number, address and Social Security number.'
+nds.post_office.prepare.step_phone: Add your US phone number.
+nds.post_office.prepare.step_post_office: Find a participating Post Office near you.
+nds.post_office.search.heading: Enter your current address
+nds.post_office.search.hours: Hours
+nds.post_office.search.hours_saturday: 'Saturday: %{hours}'
+nds.post_office.search.hours_sunday: 'Sunday: %{hours}'
+nds.post_office.search.hours_weekday: 'Monday to Friday: %{hours}'
+nds.post_office.search.subtitle: We’ll find nearby participating United States Post Offices where you can verify your identity in person.
+nds.post_office.search.zipcode_label: Zip code
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
 nds.reset_password.email_heading: Enter your email

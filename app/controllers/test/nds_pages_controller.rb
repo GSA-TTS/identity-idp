@@ -160,6 +160,17 @@ module Test
     # i18n-tasks-use t('nds.phone_setup.delivery.voice')
     # i18n-tasks-use t('nds.phone_setup.heading')
     # i18n-tasks-use t('nds.phone_setup.info')
+    # i18n-tasks-use t('nds.post_office.prepare.intro')
+    # i18n-tasks-use t('nds.post_office.prepare.step_details')
+    # i18n-tasks-use t('nds.post_office.prepare.step_phone')
+    # i18n-tasks-use t('nds.post_office.prepare.step_post_office')
+    # i18n-tasks-use t('nds.post_office.search.heading')
+    # i18n-tasks-use t('nds.post_office.search.hours')
+    # i18n-tasks-use t('nds.post_office.search.hours_saturday')
+    # i18n-tasks-use t('nds.post_office.search.hours_sunday')
+    # i18n-tasks-use t('nds.post_office.search.hours_weekday')
+    # i18n-tasks-use t('nds.post_office.search.subtitle')
+    # i18n-tasks-use t('nds.post_office.search.zipcode_label')
     # i18n-tasks-use t('nds.request_letter.heading')
     # i18n-tasks-use t('nds.request_letter.info')
     # i18n-tasks-use t('nds.sign_in.piv_cac')
@@ -823,6 +834,24 @@ module Test
       {}
     end
 
+    def setup_authorization_confirmation
+      @email = DEV_USER_EMAIL
+      if params[:no_sp].blank?
+        @decorated_sp_session = SpSessionStub.new(
+          sp_name: 'Example Service Provider',
+          cancel_link_url: root_url,
+        )
+      end
+      if params[:logo].present?
+        @current_sp = ServiceProviderStub.new(
+          logo: 'logo.svg',
+          logo_url: helpers.image_path('logo.svg'),
+          issuer: 'urn:gov:gsa:test',
+        )
+      end
+      {}
+    end
+
     def setup_piv_cac_error
       @presenter = PivCacErrorPresenter.new(
         error: params[:error],
@@ -942,6 +971,11 @@ module Test
     def setup_mfa_setup
       user = build_mfa_user(configured: params[:second].present?)
       @nds_current_user = user
+      @in_account_creation_flow = params[:account_creation].present?
+      if params[:mil_email].present?
+        emails = [EmailAddress.new(email: 'jane.doe@mail.mil', confirmed_at: Time.zone.now)]
+        user.define_singleton_method(:confirmed_email_addresses) { emails }
+      end
       phishing_resistant_required = params[:phishing].present?
       piv_cac_required = params[:piv_cac].present?
       @presenter = TwoFactorOptionsPresenter.new(
@@ -1040,6 +1074,33 @@ module Test
       @code = '123456' if params[:code].present?
       flash.now[:error] = t('two_factor_authentication.invalid_otp') if
         params[:error].present?
+      {}
+    end
+
+    def setup_backup_code_verification
+      user = User.new
+      unless params[:sign_up].present?
+        user.auth_app_configurations.build(otp_secret_key: ROTP::Base32.random, name: 'Auth app')
+      end
+      @nds_current_user = user
+      @presenter = TwoFactorAuthCode::BackupCodePresenter.new(
+        view: view_context,
+        data: { current_user: user },
+        service_provider: nil,
+        remember_device_default: params[:remember].present?,
+      )
+      @backup_code_form = BackupCodeVerificationForm.new(user:, request:)
+      @backup_code_form.define_singleton_method(:backup_code) { '37ED-882S-8HAZ' } if
+        params[:code].present?
+      error = if params[:rate_limited].present?
+                t('errors.messages.phone_confirmation_limited', timeout: '10 minutes')
+              elsif params[:error].present?
+                t('two_factor_authentication.invalid_backup_code')
+              end
+      if error
+        @backup_code_form.errors.add(:backup_code, :invalid, message: error)
+        flash.now[:error] = error
+      end
       {}
     end
 
@@ -1385,6 +1446,44 @@ module Test
       { idv_phone_form: form }
     end
 
+    # The document-capture React app opened straight into its in-person steps
+    # (prepare, then Post Office search), as after choosing in person on hybrid
+    # handoff. Later states (searching, results) are reached in the browser.
+    def setup_idv_in_person_post_office_search
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      @previous_step_url = idv_hybrid_handoff_path
+      in_person_document_capture_locals.merge(
+        opted_in_to_in_person_proofing: true,
+        skip_doc_auth_from_how_to_verify: false,
+        skip_doc_auth_from_handoff: true,
+        choose_id_type_path: idv_choose_id_type_path,
+      )
+    end
+
+    def setup_hybrid_in_person_post_office_search
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      in_person_document_capture_locals.merge(
+        skip_doc_auth_from_socure: true,
+        choose_id_type_path: idv_hybrid_mobile_choose_id_type_path,
+      )
+    end
+
+    def in_person_document_capture_locals
+      {
+        document_capture_session_uuid: SecureRandom.uuid,
+        id_type: Idp::Constants::DocumentTypes::STATE_ID_CARD,
+        failure_to_proof_url: root_url,
+        acuant_sdk_upgrade_a_b_testing_enabled: false,
+        use_alternate_sdk: false,
+        acuant_version: IdentityConfig.store.idv_acuant_sdk_version_default,
+        skip_doc_auth_from_socure: false,
+        socure_errors_timeout_url: idv_socure_document_capture_errors_url(error_code: :timeout),
+        doc_auth_selfie_capture: false,
+        doc_auth_upload_enabled: false,
+        mock_client: true,
+      }
+    end
+
     def setup_idv_phone_required
       {}
     end
@@ -1499,6 +1598,57 @@ module Test
       {}
     end
 
+    def setup_idv_letter_enqueued
+      service_provider = if params[:sp].present?
+                           ServiceProvider.new(
+                             issuer: DEV_SP_ISSUER, friendly_name: 'Example Service Provider',
+                           )
+                         end
+      idv_session = Idv::Session.new(user_session: {}, current_user: nil, service_provider:)
+      idv_session.applicant = Idp::Constants::MOCK_IDV_APPLICANT.dup
+      @presenter = Idv::ByMail::LetterEnqueuedPresenter.new(
+        idv_session:,
+        user_session: {},
+        current_user: nil,
+        url_options:,
+      )
+      if params[:resent].present?
+        flash.now[:success] = t('idv.messages.gpo.another_letter_on_the_way')
+      end
+      {}
+    end
+
+    def setup_idv_enter_code
+      @gpo_verify_form = GpoVerifyForm.new(
+        attempts_api_tracker: nil,
+        fraud_ops_tracker: nil,
+        user: User.new,
+        pii: Idp::Constants::MOCK_IDV_APPLICANT.dup,
+        resolved_authn_context_result: nil,
+      )
+      @gpo_verify_form.errors.add(:otp, :confirmation_code_incorrect) if params[:error].present?
+      @can_request_another_letter = params[:no_resend].blank?
+      @user_did_not_receive_letter = params[:did_not_receive].present?
+      @last_date_letter_was_sent = 3.days.ago
+      {}
+    end
+
+    def setup_idv_resend_letter
+      {}
+    end
+
+    def setup_idv_sp_follow_up
+      user = User.new
+      profile = Profile.new(
+        initiating_service_provider: ServiceProvider.new(
+          issuer: DEV_SP_ISSUER, friendly_name: 'Example Service Provider',
+        ),
+      )
+      user.define_singleton_method(:active_profile) { profile }
+      @presenter = Idv::ByMail::SpFollowUpPresenter.new(current_user: user)
+      {}
+    end
+
     def setup_idv_personal_key
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
@@ -1529,6 +1679,51 @@ module Test
         user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,
       )
       {}
+    end
+
+    def setup_account_reset_recovery_options
+      {}
+    end
+
+    def setup_account_reset_request
+      @account_reset_deletion_period_interval = account_reset_deletion_period
+      {}
+    end
+
+    def setup_account_reset_confirm_request
+      {
+        email: DEV_USER_EMAIL,
+        sms_phone: params[:no_phone].blank?,
+        waiting_period: account_reset_deletion_period,
+      }
+    end
+
+    def setup_account_reset_pending
+      @pending_presenter = Struct.new(
+        :account_reset_deletion_period,
+        :time_remaining_until_granted,
+      ).new(account_reset_deletion_period, '23 hours and 42 minutes')
+      {}
+    end
+
+    def setup_account_reset_pending_cancel
+      {}
+    end
+
+    def setup_account_reset_cancel
+      {}
+    end
+
+    def setup_account_reset_delete_account
+      {}
+    end
+
+    def setup_account_reset_confirm_delete_account
+      { email: DEV_USER_EMAIL }
+    end
+
+    def account_reset_deletion_period
+      WaitPeriodFormatter.call(IdentityConfig.store.account_reset_wait_period_days.days)
     end
 
     def setup_completions
