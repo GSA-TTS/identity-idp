@@ -87,6 +87,7 @@ module Test
       { issuer: 'urn:gov:gsa:openidconnect:test:nds-explorer-sp-a', name: 'NDS Dev App A' },
       { issuer: 'urn:gov:gsa:openidconnect:test:nds-explorer-sp-b', name: 'NDS Dev App B' },
     ].freeze
+    INITIATING_IDV_SP_ISSUER = 'urn:gov:gsa:openidconnect:test:nds-explorer-idv-sp'
 
     # Maps a parameterized template to the record-kind key in record_specs. The
     # route segment is always ":id" (ambiguous), so the index tags each select
@@ -134,6 +135,10 @@ module Test
     # i18n-tasks-use t('nds.completions.heading_idv')
     # i18n-tasks-use t('nds.completions.intro_html')
     # i18n-tasks-use t('nds.completions.nist_alt')
+    # i18n-tasks-use t('nds.dashboard_security.piv_cac_added_on')
+    # i18n-tasks-use t('nds.dashboard_security.webauthn_add')
+    # i18n-tasks-use t('nds.dashboard_security.webauthn_nickname')
+    # i18n-tasks-use t('nds.dashboard_security.webauthn_platform_nickname')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.cant_access')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.connected_agencies')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.created_at_html')
@@ -714,6 +719,14 @@ module Test
     def reset_connected_services(user)
       issuers = CONNECTED_SP_ISSUERS.map { |sp| sp[:issuer] }
       user.identities.where(service_provider: issuers).destroy_all
+    end
+
+    def initiating_idv_service_provider
+      ServiceProvider.find_by(issuer: INITIATING_IDV_SP_ISSUER) ||
+        ServiceProvider.create!(
+          issuer: INITIATING_IDV_SP_ISSUER, friendly_name: 'Department of State',
+          post_idv_follow_up_url: root_url, agency: dev_agency
+        )
     end
 
     def connected_service_provider(sp)
@@ -1657,7 +1670,13 @@ module Test
     def apply_dashboard_identity(user)
       case params[:identity]
       when 'verified', 'password_reset'
-        profile = build_verified_profile(user, idv_level: :legacy_unsupervised)
+        # connect=1: verified for an agency the user hasn't signed in to since, so the Account
+        # tab prompts them to connect.
+        profile = build_verified_profile(
+          user,
+          idv_level: :legacy_unsupervised,
+          initiating_service_provider: (initiating_idv_service_provider if params[:connect]),
+        )
         PersonalKeyGenerator.new(user).generate!
         profile.deactivate(:password_reset) if params[:identity] == 'password_reset'
       when 'facial_match'
@@ -1733,7 +1752,7 @@ module Test
                           Idp::Constants::MOCK_IDV_APPLICANT_WITH_PHONE,
                         )
                       end
-      @presenter = dashboard_presenter(user, decrypted_pii:)
+      @presenter = dashboard_account_presenter(user, decrypted_pii:)
       if params[:flash] == 'email_confirmed'
         flash.now[:success] = t(
           'account.emails.confirmed_html',
@@ -1741,6 +1760,24 @@ module Test
         )
       end
       {}
+    end
+
+    # The Account tab's identity verification panel also depends on what the agency in session
+    # requires (identity verification, facial match) and on whether the verified information is
+    # hidden until the user authenticates again.
+    def dashboard_account_presenter(user, decrypted_pii:)
+      facial_match = params[:facial_match_required].present?
+      AccountShowPresenter.new(
+        decrypted_pii:,
+        sp_session_request_url: (root_url if params[:sp].present?),
+        authn_context: Component::Parser::Result.no_sp_result.with(
+          identity_proofing?: params[:idv_required].present? || facial_match,
+          facial_match?: facial_match,
+        ),
+        sp_name: ('Veterans Affairs' if params[:sp].present? || facial_match),
+        user:,
+        locked_for_session: params[:locked].present?,
+      )
     end
 
     def setup_dashboard_add_email
@@ -1808,6 +1845,9 @@ module Test
       user = apply_dashboard_identity(build_dashboard_user)
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
+      if params[:flash] == 'backup_codes_deleted'
+        flash.now[:success] = t('notices.backup_codes_deleted')
+      end
       {}
     end
 
@@ -1847,11 +1887,14 @@ module Test
       {}
     end
 
-    # The manage-authenticator update actions redirect back with a flash error.
+    # A failed rename renders the edit page again with a flash error and the name error on
+    # the form.
     def flash_manage_authenticator_error
       return if params[:error].blank?
 
-      flash.now[:error] = t('errors.manage_authenticator.unique_name_error')
+      message = t('errors.manage_authenticator.unique_name_error')
+      @form.errors.add(:name, :duplicate, message:)
+      flash.now[:error] = message
     end
 
     def setup_dashboard_history
