@@ -58,6 +58,14 @@ RSpec.describe NDS::InputComponent, type: :component do
     expect(rendered).to have_css('input#custom-email')
   end
 
+  context 'when required without an error' do
+    let(:options) { { required: true } }
+
+    it 'marks the input valid so it satisfies the required-field accessibility check' do
+      expect(rendered).to have_css('input[required][aria-invalid="false"]')
+    end
+  end
+
   context 'with custom validation error messages' do
     let(:options) do
       {
@@ -84,6 +92,22 @@ RSpec.describe NDS::InputComponent, type: :component do
       expect(error_id).to be_present
       expect(input['aria-invalid']).to eq('true')
       expect(rendered).to have_css("##{error_id}", text: 'Enter a valid email address.')
+    end
+
+    it 'leads the error with an aria-hidden design system error icon' do
+      error = rendered.css('.usa-input__error').first
+      icon = error.css('> svg.usa-icon').first
+
+      expect(error[:class].split).to include(
+        'usa-error-message',
+        'text-left',
+        'usa-input__error--visible',
+      )
+      expect(error.element_children.first).to eq(icon)
+      expect(icon['aria-hidden']).to eq('true')
+      expect(icon['viewBox']).to eq('0 0 24 24')
+      expect(icon.text).to be_empty
+      expect(error.text.strip).to eq('Enter a valid email address.')
     end
 
     it 'normalizes string aria keys without duplicating attributes' do

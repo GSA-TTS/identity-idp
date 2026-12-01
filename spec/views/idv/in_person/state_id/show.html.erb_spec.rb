@@ -65,16 +65,23 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
 
     context 'when the expiration edge cases feature is enabled (LG-17733)' do
       let(:expiration_edge_cases_enabled) { true }
-      let(:expiration_option) { Idv::StateIdForm::EXPIRATION_OPTION_DATE }
+      let(:expiration_option) { nil }
 
-      it 'renders the expiration date radio options' do
+      it 'renders the always-visible date inputs and the non-date radio options' do
         render_template
 
+        doc = Nokogiri::HTML(rendered)
+
+        month_input = '.expiration-date-inputs input[name="identity_doc[id_expiration][month]"]'
+        expect(doc.at_css(month_input)).to be_present
         expect(rendered).to include(
           I18n.t('in_person_proofing.form.state_id.expiration_date_options.military'),
         )
         expect(rendered).to include(
-          I18n.t('in_person_proofing.form.state_id.expiration_date_options.enter_date'),
+          I18n.t('in_person_proofing.form.state_id.expiration_date_options.indefinite'),
+        )
+        expect(rendered).to include(
+          I18n.t('in_person_proofing.form.state_id.expiration_date_options.other'),
         )
       end
     end
@@ -205,13 +212,21 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       let(:expiration_edge_cases_enabled) { true }
       let(:expiration_option) { Idv::StateIdForm::EXPIRATION_MILITARY }
 
-      it 'renders the expiration options with the date inputs hidden' do
+      it 'renders the always-visible date inputs and the non-date options' do
         render_template
 
         expect(rendered).to have_checked_field(
           t('in_person_proofing.form.state_id.expiration_date_options.military'),
         )
-        expect(rendered).to have_css('.expiration-date-inputs.display-none', visible: :all)
+        expect(rendered).to have_field('identity_doc[id_expiration][month]')
+        expect(rendered).not_to have_css('.expiration-date-inputs.display-none', visible: :all)
+        %w[indefinite other].each do |key|
+          expect(rendered).to have_field(
+            t("in_person_proofing.form.state_id.expiration_date_options.#{key}"),
+            type: :radio,
+          )
+        end
+        expect(rendered).not_to have_css('#identity_doc_id_expiration_option_date', visible: :all)
       end
     end
 
