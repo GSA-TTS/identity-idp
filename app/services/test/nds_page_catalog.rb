@@ -394,6 +394,21 @@ module Test
         ],
       ),
       Page.new(
+        key: 'mfa-options',
+        title: 'Choose another authentication method',
+        flow: OTP,
+        template: 'two_factor_authentication/options/index',
+        permutations: [
+          Permutation.new(label: 'Many methods', params: {}),
+          Permutation.new(label: 'Phone only (text and voice)', params: { phone_only: '1' }),
+          Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
+          Permutation.new(label: 'Phishing resistant required', params: { phishing: '1' }),
+          Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
+          Permutation.new(label: 'Add PIV/CAC after 2FA', params: { add_piv_cac: '1' }),
+          Permutation.new(label: 'Pending account deletion', params: { reset_pending: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'totp-verification',
         title: 'Authentication app code entry',
         flow: OTP,
@@ -967,6 +982,13 @@ module Test
           Permutation.new(label: 'Email limit reached', params: { max: '1' }),
           Permutation.new(label: 'No email selected', params: { error: '1' }),
         ],
+      ),
+      Page.new(
+        key: 'completions-cancellation',
+        title: 'Cancel sharing and exit (completions cancel)',
+        flow: IDV,
+        template: 'completions_cancellation/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
         key: 'email-language',
