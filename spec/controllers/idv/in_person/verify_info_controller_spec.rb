@@ -151,6 +151,10 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
           analytics_id: 'In Person Proofing',
           flow_path: 'standard',
           step: 'verify',
+          proofing_components: {
+            document_capture_session_uuid: an_instance_of(String),
+            document_check: 'usps',
+          },
         },
       )
     end

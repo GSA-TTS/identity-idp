@@ -215,6 +215,7 @@ RSpec.describe 'Hybrid Flow', :allow_net_connect_on_start do
         expect(profile.proofing_components).to eq(
           'document_check' => 'mock',
           'document_type_received' => 'drivers_license',
+          'document_capture_session_uuid' => an_instance_of(String),
           'source_check' => 'StateIdMock',
           'resolution_check' => 'ResolutionMock',
           'residential_resolution_check' => 'ResidentialAddressNotRequired',

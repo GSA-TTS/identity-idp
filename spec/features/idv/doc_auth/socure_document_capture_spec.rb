@@ -521,6 +521,7 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
           expect(profile.proofing_components).to eq(
             'document_check' => 'socure',
             'document_type_received' => 'mobile_drivers_license',
+            'document_capture_session_uuid' => an_instance_of(String),
             'resolution_check' => 'ResolutionMock',
             'residential_resolution_check' => 'ResidentialAddressNotRequired',
             'address_check' => 'lexis_nexis_address',

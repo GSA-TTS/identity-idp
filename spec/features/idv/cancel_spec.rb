@@ -125,6 +125,7 @@ RSpec.describe 'cancel IdV' do
         'IdV: cancellation visited',
         proofing_components: { document_check: 'mock',
                                document_type_received: 'drivers_license',
+                               document_capture_session_uuid: an_instance_of(String),
                                source_check: 'StateIdMock' },
         request_came_from: 'idv/ssn#show',
         step: 'ssn',
@@ -143,6 +144,7 @@ RSpec.describe 'cancel IdV' do
         'IdV: cancellation go back',
         proofing_components: { document_check: 'mock',
                                document_type_received: 'drivers_license',
+                               document_capture_session_uuid: an_instance_of(String),
                                source_check: 'StateIdMock' },
         step: 'ssn',
       )
@@ -155,6 +157,7 @@ RSpec.describe 'cancel IdV' do
         'IdV: start over',
         proofing_components: { document_check: 'mock',
                                document_type_received: 'drivers_license',
+                               document_capture_session_uuid: an_instance_of(String),
                                source_check: 'StateIdMock' },
         step: 'ssn',
       )
@@ -169,6 +172,7 @@ RSpec.describe 'cancel IdV' do
         step: 'ssn',
         proofing_components: { document_check: 'mock',
                                document_type_received: 'drivers_license',
+                               document_capture_session_uuid: an_instance_of(String),
                                source_check: 'StateIdMock' },
       )
     end
