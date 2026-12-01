@@ -1,0 +1,67 @@
+import { createRef } from 'react';
+import { render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import sinon from 'sinon';
+import NDSSelectInput from './nds-select-input';
+
+describe('NDSSelectInput', () => {
+  function renderSelect(props = {}) {
+    return render(
+      <NDSSelectInput label="State" required defaultValue="" {...props}>
+        <option value="" disabled>
+          Select a state
+        </option>
+        <option value="DE">Delaware</option>
+      </NDSSelectInput>,
+    );
+  }
+
+  it('renders a visible label, the select and a hidden NDS error region', () => {
+    const { container, getByLabelText } = renderSelect();
+
+    const select = getByLabelText('State');
+    expect(container.querySelector('label.usa-label')!.textContent).to.equal('State');
+    expect(select.classList.contains('usa-select')).to.be.true();
+    expect(select.getAttribute('aria-invalid')).to.equal('false');
+    expect(select.hasAttribute('aria-describedby')).to.be.false();
+    const error = container.querySelector('.usa-input__error')!;
+    expect(error.classList.contains('usa-input__error--visible')).to.be.false();
+  });
+
+  it('assigns both the forwarded ref and the field ref', () => {
+    const ref = createRef<HTMLSelectElement>();
+    const fieldRef = createRef<HTMLSelectElement>();
+    const { getByLabelText } = renderSelect({ ref, fieldRef });
+
+    expect(ref.current).to.equal(getByLabelText('State'));
+    expect(fieldRef.current).to.equal(getByLabelText('State'));
+  });
+
+  it('shows the validity message inline instead of the browser bubble', () => {
+    const { container, getByLabelText } = renderSelect();
+    const select = getByLabelText('State') as HTMLSelectElement;
+
+    select.reportValidity();
+
+    const error = container.querySelector('.usa-input__error')!;
+    expect(error.classList.contains('usa-input__error--visible')).to.be.true();
+    expect(error.textContent).to.equal('simple_form.required.text');
+    expect(select.getAttribute('aria-invalid')).to.equal('true');
+    expect(select.getAttribute('aria-describedby')).to.equal(error.id);
+  });
+
+  it('clears the error and any custom validity when the selection changes', async () => {
+    const onChange = sinon.stub();
+    const { container, getByLabelText } = renderSelect({ onChange });
+    const select = getByLabelText('State') as HTMLSelectElement;
+
+    select.setCustomValidity('Required');
+    select.reportValidity();
+    await userEvent.selectOptions(select, 'DE');
+
+    expect(select.validity.valid).to.be.true();
+    expect(container.querySelector('.usa-input__error--visible')).not.to.exist();
+    expect(select.getAttribute('aria-invalid')).to.equal('false');
+    expect(onChange).to.have.been.calledOnce();
+  });
+});

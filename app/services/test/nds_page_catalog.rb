@@ -45,6 +45,17 @@ module Test
         ],
       ),
       Page.new(
+        key: 'authorization-confirmation',
+        title: 'Continue as (already signed in)',
+        flow: SIGN_IN,
+        template: 'users/authorization_confirmation/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'SP + logo', params: { logo: '1' }),
+          Permutation.new(label: 'Without service provider', params: { no_sp: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'piv-cac-error',
         title: 'PIV/CAC sign in error',
         flow: SIGN_IN,
@@ -168,6 +179,22 @@ module Test
           Permutation.new(label: 'Skip link', params: { second: '1', skip: '1' }),
           Permutation.new(label: 'Phishing resistant required', params: { phishing: '1' }),
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
+          Permutation.new(
+            label: 'Phishing resistant required (sign in)',
+            params: { second: '1', phishing: '1' },
+          ),
+          Permutation.new(
+            label: 'Phishing resistant required (sign in, .mil email)',
+            params: { second: '1', phishing: '1', mil_email: '1' },
+          ),
+          Permutation.new(
+            label: 'Phishing resistant required (account creation)',
+            params: { phishing: '1', account_creation: '1' },
+          ),
+          Permutation.new(
+            label: 'PIV/CAC required (sign in)',
+            params: { second: '1', piv_cac: '1' },
+          ),
         ],
       ),
       Page.new(
@@ -334,6 +361,19 @@ module Test
           Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
           Permutation.new(label: 'Prefilled code', params: { code: '1' }),
           Permutation.new(label: 'Incorrect code', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'backup-code-verification',
+        title: 'Backup code entry',
+        flow: OTP,
+        template: 'two_factor_authentication/backup_code_verification/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Remember browser checked', params: { remember: '1' }),
+          Permutation.new(label: 'Incorrect code', params: { error: '1', code: '1' }),
+          Permutation.new(label: 'Rate limited', params: { rate_limited: '1', code: '1' }),
+          Permutation.new(label: 'Signing up', params: { sign_up: '1' }),
         ],
       ),
       Page.new(
@@ -668,6 +708,20 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-in-person-post-office-search',
+        title: 'In-person proofing: prepare and Post Office search (React)',
+        flow: IDV,
+        template: 'idv/document_capture/show',
+        permutations: [Permutation.new(label: 'From hybrid handoff', params: {})],
+      ),
+      Page.new(
+        key: 'hybrid-in-person-post-office-search',
+        title: 'In-person proofing: prepare and Post Office search (React, hybrid mobile)',
+        flow: IDV,
+        template: 'idv/hybrid_mobile/document_capture/show',
+        permutations: [Permutation.new(label: 'From Socure hybrid', params: {})],
+      ),
+      Page.new(
         key: 'idv-phone-required',
         title: 'A U.S. phone number is required',
         flow: IDV,
@@ -800,6 +854,47 @@ module Test
         permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
+        key: 'idv-letter-enqueued',
+        title: 'Your letter is on the way (verify by mail)',
+        flow: IDV,
+        template: 'idv/by_mail/letter_enqueued/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'With service provider', params: { sp: '1' }),
+          Permutation.new(label: 'Another letter requested', params: { resent: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'idv-enter-code',
+        title: 'Enter your verification code (verify by mail)',
+        flow: IDV,
+        template: 'idv/by_mail/enter_code/index',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Incorrect code', params: { error: '1' }),
+          Permutation.new(label: 'Letter limit reached', params: { no_resend: '1' }),
+          Permutation.new(label: 'Did not receive letter', params: { did_not_receive: '1' }),
+          Permutation.new(
+            label: 'Did not receive letter, letter limit reached',
+            params: { did_not_receive: '1', no_resend: '1' },
+          ),
+        ],
+      ),
+      Page.new(
+        key: 'idv-resend-letter',
+        title: 'Request another letter (verify by mail)',
+        flow: IDV,
+        template: 'idv/by_mail/resend_letter/new',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'idv-sp-follow-up',
+        title: 'Connect to service provider (after verify by mail)',
+        flow: IDV,
+        template: 'idv/by_mail/sp_follow_up/new',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
         key: 'idv-personal-key',
         title: 'Save your personal key',
         flow: IDV,
@@ -864,6 +959,65 @@ module Test
         permutations: [
           Permutation.new(label: 'Default', params: {}),
         ],
+      ),
+      Page.new(
+        key: 'account-reset-recovery-options',
+        title: 'Account deletion: are you sure (recovery options)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/recovery_options/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'account-reset-request',
+        title: 'Account deletion: delete your account (request)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/request/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'account-reset-confirm-request',
+        title: 'Account deletion: check your email (confirm request)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/confirm_request/show',
+        permutations: [
+          Permutation.new(label: 'With phone (SMS note)', params: {}),
+          Permutation.new(label: 'Without phone', params: { no_phone: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'account-reset-pending',
+        title: 'Account deletion: you requested to delete your account (pending)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/pending/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'account-reset-pending-cancel',
+        title: 'Account deletion: request canceled (pending cancel)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/pending/cancel',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'account-reset-cancel',
+        title: 'Account deletion: cancel from email link (cancel)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/cancel/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'account-reset-delete-account',
+        title: 'Account deletion: last resort (delete account)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/delete_account/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'account-reset-confirm-delete-account',
+        title: 'Account deletion: account deleted (confirm delete account)',
+        flow: SIGN_IN,
+        template: 'destructive_account_reset/confirm_delete_account/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
       ),
     ].freeze
 
