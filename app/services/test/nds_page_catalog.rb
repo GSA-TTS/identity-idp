@@ -108,6 +108,36 @@ module Test
         ],
       ),
       Page.new(
+        key: 'capture-password',
+        title: 'Re-enter password (sign in)',
+        flow: SIGN_IN,
+        template: 'password_capture/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'New personal key', params: { personal_key: '1' }),
+          Permutation.new(label: 'Incorrect password', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'piv-cac-setup-from-sign-in',
+        title: 'Add PIV/CAC after sign in',
+        flow: SIGN_IN,
+        template: 'users/piv_cac_setup_from_sign_in/prompt',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+        ],
+      ),
+      Page.new(
+        key: 'event-disavowal',
+        title: 'Change password (disavowed event)',
+        flow: SIGN_IN,
+        template: 'event_disavowal/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Password error', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'password-reset-email',
         title: 'Reset password (enter email)',
         flow: SIGN_IN,
@@ -258,6 +288,37 @@ module Test
         ],
       ),
       Page.new(
+        key: 'webauthn-setup',
+        title: 'Passkey / security key setup',
+        flow: MFA,
+        template: 'users/webauthn_setup/new',
+        permutations: [
+          Permutation.new(label: 'Passkey (account creation)', params: { account_creation: '1' }),
+          Permutation.new(
+            label: 'Passkey (additional method required)',
+            params: { account_creation: '1', additional: '1' },
+          ),
+          Permutation.new(
+            label: 'Passkey upsell (auto prompt)',
+            params: { account_creation: '1', upsell: '1' },
+          ),
+          Permutation.new(label: 'Passkey (from account page)', params: { second: '1' }),
+          Permutation.new(label: 'Passkey error', params: { error: 'NotAllowedError' }),
+          Permutation.new(
+            label: 'Security key (account creation)',
+            params: { key: '1', account_creation: '1' },
+          ),
+          Permutation.new(
+            label: 'Security key (from account page)',
+            params: { key: '1', second: '1' },
+          ),
+          Permutation.new(
+            label: 'Security key error',
+            params: { key: '1', error: 'NotAllowedError' },
+          ),
+        ],
+      ),
+      Page.new(
         key: 'phone-setup',
         title: 'Add a phone number',
         flow: MFA,
@@ -389,6 +450,61 @@ module Test
         ],
       ),
       Page.new(
+        key: 'piv-cac-verification',
+        title: 'PIV/CAC sign-in (two-factor)',
+        flow: OTP,
+        template: 'two_factor_authentication/piv_cac_verification/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'piv-cac-verification-error',
+        title: 'PIV/CAC sign-in error (two-factor)',
+        flow: OTP,
+        template: 'two_factor_authentication/piv_cac_verification/error',
+        permutations: [
+          Permutation.new(label: 'Did not work (default)', params: {}),
+          Permutation.new(label: 'Not connected', params: { error: 'user.not_found' }),
+          Permutation.new(label: 'Certificate expired', params: { error: 'certificate.expired' }),
+          Permutation.new(label: 'No certificate', params: { error: 'certificate.none' }),
+          Permutation.new(label: 'Internal error', params: { error: 'token.missing' }),
+        ],
+      ),
+      Page.new(
+        key: 'personal-key-verification',
+        title: 'Personal key entry',
+        flow: OTP,
+        template: 'two_factor_authentication/personal_key_verification/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Deprecation warning', params: { deprecation: '1' }),
+          Permutation.new(label: 'Personal key only', params: { personal_key_only: '1' }),
+          Permutation.new(label: 'Incorrect personal key', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'mfa-locked',
+        title: 'Account temporarily locked (MFA lockout)',
+        flow: OTP,
+        template: 'two_factor_authentication/_locked',
+        permutations: [
+          Permutation.new(label: 'Too many incorrect codes', params: {}),
+          Permutation.new(label: 'Too many code requests', params: { type: 'otp_requests' }),
+          Permutation.new(label: 'Sign-in lockout', params: { type: 'generic_login_attempts' }),
+          Permutation.new(
+            label: 'Backup code attempts',
+            params: { type: 'backup_code_login_attempts' },
+          ),
+          Permutation.new(
+            label: 'Personal key attempts',
+            params: { type: 'personal_key_login_attempts' },
+          ),
+          Permutation.new(label: 'PIV/CAC attempts', params: { type: 'piv_cac_login_attempts' }),
+        ],
+      ),
+      Page.new(
         key: 'totp-verification',
         title: 'Authentication app code entry',
         flow: OTP,
@@ -398,6 +514,19 @@ module Test
           Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
           Permutation.new(label: 'Prefilled code', params: { code: '1' }),
           Permutation.new(label: 'Incorrect code', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'webauthn-verification',
+        title: 'Passkey / security key sign-in',
+        flow: OTP,
+        template: 'two_factor_authentication/webauthn_verification/show',
+        permutations: [
+          Permutation.new(label: 'Passkey', params: { platform: '1' }),
+          Permutation.new(label: 'Security key', params: {}),
+          Permutation.new(label: 'Passkey error', params: { platform: '1', error: '1' }),
+          Permutation.new(label: 'Security key error', params: { error: '1' }),
+          Permutation.new(label: 'Reauthentication', params: { reauthn: '1' }),
         ],
       ),
       Page.new(
@@ -411,6 +540,25 @@ module Test
           Permutation.new(label: 'Incorrect code', params: { error: '1', code: '1' }),
           Permutation.new(label: 'Rate limited', params: { rate_limited: '1', code: '1' }),
           Permutation.new(label: 'Signing up', params: { sign_up: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'sms-opt-in',
+        title: 'SMS opt in',
+        flow: OTP,
+        template: 'two_factor_authentication/sms_opt_in/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Opt-in failed, try again', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'sms-opt-in-error',
+        title: 'SMS opt in (opted in within 30 days)',
+        flow: OTP,
+        template: 'two_factor_authentication/sms_opt_in/error',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
         ],
       ),
       Page.new(
@@ -877,6 +1025,13 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-forgot-password',
+        title: 'Forgot password? (re-enter password)',
+        flow: IDV,
+        template: 'idv/forgot_password/new',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
         key: 'idv-phone',
         title: 'Verify your phone number',
         flow: IDV,
@@ -956,6 +1111,77 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-in-person-state-id',
+        title: 'In-person proofing: enter your state ID',
+        flow: IDV,
+        template: 'idv/in_person/state_id/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Updating state ID', params: { update: '1' }),
+          Permutation.new(label: 'Expiration date options', params: { expiration: '1' }),
+          Permutation.new(label: 'Verification failed', params: { error: '1' }),
+          Permutation.new(
+            label: 'Saved Military expiration, verification failed',
+            params: { military: '1', error: '1' },
+          ),
+        ],
+      ),
+      Page.new(
+        key: 'idv-in-person-passport',
+        title: 'In-person proofing: enter your passport',
+        flow: IDV,
+        template: 'idv/in_person/passport/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Prefilled', params: { prefilled: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'idv-in-person-address',
+        title: 'In-person proofing: enter your residential address',
+        flow: IDV,
+        template: 'idv/in_person/address/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Updating address', params: { update: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'idv-in-person-verify-info',
+        title: 'In-person proofing: verify your information',
+        flow: IDV,
+        template: 'idv/in_person/verify_info/show',
+        permutations: [
+          Permutation.new(label: 'State ID', params: {}),
+          Permutation.new(label: 'Passport', params: { passport: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'idv-in-person-ready-to-verify',
+        title: 'In-person proofing: ready to verify (barcode)',
+        flow: IDV,
+        template: 'idv/in_person/ready_to_verify/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'With service provider', params: { sp: '1' }),
+          Permutation.new(label: 'Passport', params: { passport: '1' }),
+          Permutation.new(label: 'Enhanced IPP', params: { eipp: '1' }),
+          Permutation.new(label: 'Location search skipped', params: { skipped: '1' }),
+          Permutation.new(label: 'USPS outage', params: { outage: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'select-email',
+        title: 'Select email to share',
+        flow: IDV,
+        template: 'sign_up/select_email/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Email limit reached', params: { max: '1' }),
+          Permutation.new(label: 'No email selected', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
         key: 'completions',
         title: 'Identity verified (share information / consent)',
         flow: IDV,
@@ -969,15 +1195,29 @@ module Test
         ],
       ),
       Page.new(
-        key: 'select-email',
-        title: 'Select email to share',
+        key: 'idv-activated',
+        title: 'Identity already verified',
         flow: IDV,
-        template: 'sign_up/select_email/show',
+        template: 'idv/activated',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'idv-cancel',
+        title: 'Cancel verifying your identity?',
+        flow: IDV,
+        template: 'idv/cancellations/new',
         permutations: [
           Permutation.new(label: 'Default', params: {}),
-          Permutation.new(label: 'Email limit reached', params: { max: '1' }),
-          Permutation.new(label: 'No email selected', params: { error: '1' }),
+          Permutation.new(label: 'With service provider', params: { sp: '1' }),
+          Permutation.new(label: 'Hybrid (phone)', params: { hybrid: '1' }),
         ],
+      ),
+      Page.new(
+        key: 'idv-cancel-confirmation',
+        title: 'Photo upload canceled (hybrid phone)',
+        flow: IDV,
+        template: 'idv/cancellations/destroy',
+        permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
         key: 'completions-cancellation',
@@ -1149,6 +1389,10 @@ module Test
       'users/piv_cac_login/new',
     ].freeze
 
+    FULL_PAGE_PARTIALS = [
+      'two_factor_authentication/_locked',
+    ].freeze
+
     # Dynamic single source of truth for NDS-page completeness: the set of
     # view templates is scanned at runtime rather than hardcoded. A template is
     # an NDS page if it contains an `nds_layout?` conditional (its authoritative
@@ -1161,7 +1405,7 @@ module Test
       scanned = Rails.root.glob('app/views/**/*.html.erb').filter_map do |path|
         rel = path.relative_path_from(Rails.root.join('app/views')).to_s
         template = rel.delete_suffix('.html.erb')
-        next if File.basename(template).start_with?('_')
+        next if File.basename(template).start_with?('_') && !FULL_PAGE_PARTIALS.include?(template)
         next if template.start_with?('layouts/')
         next unless nds_branch_source?(path)
 
