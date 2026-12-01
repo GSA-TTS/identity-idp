@@ -1671,6 +1671,10 @@ nds.choose_id_type.verify_in_person: Verificar en persona
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
+nds.destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
+nds.destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
+nds.destructive_account_reset.confirm_delete_account.create_account: Crear una cuenta nueva
+nds.destructive_account_reset.confirm_delete_account.heading: Cuenta eliminada
 nds.destructive_account_reset.confirm_request.cancel_note: Si cambia de opinión, puede cancelar la eliminación de la cuenta en cualquier momento.
 nds.destructive_account_reset.confirm_request.heads_up: Importante
 nds.destructive_account_reset.confirm_request.intro_html: Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar el proceso de eliminación de cuenta. Esto no significa que su cuenta fue eliminada.

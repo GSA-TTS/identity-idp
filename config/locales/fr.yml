@@ -1660,6 +1660,10 @@ nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.completions.heading_idv: Identité vérifiée
 nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
+nds.destructive_account_reset.cancel_request.cancel_button: Annuler la suppression du compte
+nds.destructive_account_reset.cancel_request.title: Annuler la suppression du compte
+nds.destructive_account_reset.confirm_delete_account.create_account: Créer un nouveau compte
+nds.destructive_account_reset.confirm_delete_account.heading: Compte supprimé
 nds.destructive_account_reset.confirm_request.cancel_note: Si vous changez d’avis, vous pouvez annuler la suppression de votre compte à tout moment.
 nds.destructive_account_reset.confirm_request.heads_up: Important
 nds.destructive_account_reset.confirm_request.intro_html: Nous avons envoyé un e-mail à <strong>%{email}</strong> pour lancer le processus de suppression du compte. Cela ne signifie pas que votre compte a été supprimé.
