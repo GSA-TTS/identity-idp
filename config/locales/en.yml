@@ -1826,6 +1826,7 @@ nds.webauthn_platform_recommended.description: Authenticate the same way you unl
 nds.webauthn_platform_recommended.heading: Set up a passkey for a more secure sign in
 nds.webauthn_platform_recommended.info_html: Passkeys are %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.
 nds.webauthn_platform_recommended.phishing_resistant: phishing-resistant
+nds.webauthn_setup.platform_heading: Add passkey
 nds.webauthn_verification.platform_button: Use passkey
 nds.webauthn_verification.platform_error_heading: Passkey unsuccessful
 nds.webauthn_verification.platform_heading: Use your passkey
