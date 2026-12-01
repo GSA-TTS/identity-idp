@@ -61,7 +61,10 @@ RSpec.describe 'cancel IdV' do
     expect(page).to have_content(t('idv.cancel.headings.prompt.standard'))
     expect(fake_analytics).to have_logged_event(
       'IdV: cancellation visited',
-      hash_including(step: 'agreement'),
+      hash_including(
+        step: 'agreement',
+        proofing_components: { document_capture_session_uuid: an_instance_of(String) },
+      ),
     )
 
     expect(page).to have_unique_form_landmark_labels
@@ -76,7 +79,10 @@ RSpec.describe 'cancel IdV' do
     expect(page).to have_content(t('doc_auth.instructions.getting_started'))
     expect(fake_analytics).to have_logged_event(
       'IdV: start over',
-      step: 'agreement',
+      hash_including(
+        step: 'agreement',
+        proofing_components: { document_capture_session_uuid: an_instance_of(String) },
+      ),
     )
   end
 
