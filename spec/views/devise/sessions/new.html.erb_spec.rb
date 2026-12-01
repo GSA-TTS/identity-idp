@@ -292,6 +292,25 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       allow(view).to receive(:current_sp).and_return(nil)
     end
 
+    it 'renders field errors after their floating-label groups, so the labels stay in the fields' do
+      user = build_stubbed(:user)
+      user.errors.add(:email, :invalid, message: 'Email address is not valid')
+      user.errors.add(:password, :blank, message: 'Please fill in this field.')
+      allow(view).to receive(:resource).and_return(user)
+      allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
+      render
+
+      expect(rendered).to have_css(
+        '.usa-input-group--floating:has(input[type=email]) + .usa-error-message',
+        text: 'Email address is not valid',
+      )
+      expect(rendered).to have_css(
+        '.usa-input-group--floating:has(input[type=password]) + .usa-error-message',
+        text: 'Please fill in this field.',
+      )
+      expect(rendered).not_to have_css('.usa-input-group--floating .usa-error-message')
+    end
+
     it 'renders the NDS auth-entry sign-in with email/password + create-account' do
       allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
       render
@@ -316,6 +335,19 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       field = Nokogiri::HTML(rendered).at_css('input#platform_authenticator_available')
       expect(field).to_not be_nil
       expect(field['value'].to_s).to eq('')
+    end
+
+    it 'leads server-rendered field errors with an aria-hidden error icon' do
+      user = build_stubbed(:user)
+      user.errors.add(:email, 'Email address is not valid')
+      allow(view).to receive(:resource).and_return(user)
+      allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
+      render
+
+      error = Nokogiri::HTML(rendered).at_css('.usa-error-message')
+      expect(error.element_children.first&.matches?('svg.usa-icon[aria-hidden="true"]')).to eq(true)
+      expect(error[:class].split).to include('text-left')
+      expect(error.text.strip).to eq('Email address is not valid')
     end
   end
 end
