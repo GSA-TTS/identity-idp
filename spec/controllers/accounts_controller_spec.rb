@@ -282,6 +282,44 @@ RSpec.describe AccountsController do
           )
         end
       end
+
+      context 'returning to the two factor authentication page' do
+        let(:params) { { manage_authenticator: 'abc-123', return_to: 'two_factor_authentication' } }
+
+        it 'ignores the return page and stores the account page' do
+          post :reauthentication, params: params
+
+          expect(controller.user_session[:stored_location]).to eq(
+            account_url(manage_authenticator: 'abc-123'),
+          )
+        end
+
+        context 'with the NDS layout' do
+          before { allow(controller).to receive(:nds_layout?).and_return(true) }
+
+          it 'stores the two factor authentication page with the authenticator selected' do
+            post :reauthentication, params: params
+
+            expect(controller.user_session[:stored_location]).to eq(
+              account_two_factor_authentication_url(manage_authenticator: 'abc-123'),
+            )
+          end
+        end
+      end
+
+      context 'with an unknown return page' do
+        let(:params) { { manage_authenticator: 'abc-123', return_to: 'https://evil.example.com' } }
+
+        before { allow(controller).to receive(:nds_layout?).and_return(true) }
+
+        it 'stores the account page' do
+          post :reauthentication, params: params
+
+          expect(controller.user_session[:stored_location]).to eq(
+            account_url(manage_authenticator: 'abc-123'),
+          )
+        end
+      end
     end
   end
 end
