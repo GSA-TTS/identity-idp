@@ -878,7 +878,10 @@ RSpec.describe Idv::PhoneController do
 
           context 'with a request that is not stepdown eligible' do
             before do
-              allow(controller).to receive(:sp_session).and_return(idv_resolution_stepdown_sp_session)
+              allow(controller).to receive(:sp_session).and_return(
+                idv_resolution_stepdown_sp_session,
+              )
+
               allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
                 .and_return([])
             end
