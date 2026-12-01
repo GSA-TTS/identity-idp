@@ -1307,9 +1307,7 @@ RSpec.describe Idv::VerifyInfoController do
       end
 
       context 'with an identity resolution stepdown request' do
-        before do
-          stub_idv_resolution_stepdown_request
-        end
+        before { stub_idv_resolution_stepdown_request }
 
         it 'uses the normal warning redirect before retries are exhausted' do
           get :show
