@@ -22,6 +22,7 @@ RSpec.describe Proofing::Resolution::ResultAdjudicator do
       errors: {},
       exception: nil,
       vendor_name: 'test-phone-vendor',
+      phone_verified: true,
     ).to_h
   end
 

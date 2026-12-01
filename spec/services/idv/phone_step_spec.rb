@@ -54,7 +54,7 @@ RSpec.describe Idv::PhoneStep do
 
     let(:vendor_name) { 'AddressMock' }
     let(:vendor_transaction_id) { 'address-mock-transaction-id-123' }
-
+    let(:success) { true }
     let(:mock_vendor) do
       {
         vendor_name: vendor_name,
@@ -63,6 +63,7 @@ RSpec.describe Idv::PhoneStep do
         transaction_id: vendor_transaction_id,
         reference: '',
         result: nil,
+        phone_verified: success,
       }
     end
 
@@ -92,7 +93,7 @@ RSpec.describe Idv::PhoneStep do
       expect(idv_session.applicant).to eq(
         original_applicant.merge(
           phone: good_phone,
-          phone_verified: true,
+          phone_verified: success,
           uuid_prefix: service_provider.app_id,
         ),
       )
@@ -101,18 +102,17 @@ RSpec.describe Idv::PhoneStep do
     context 'when vendor is socure_phonerisk' do
       let(:vendor_name) { 'socure_phonerisk' }
       let(:vendor_transaction_id) { 'socure-transaction-id-456' }
-      let(:vendor_verified) { true }
 
       let(:address_result) do
         Proofing::AddressResult.new(
-          success: true,
+          success:,
           errors: {},
           exception: nil,
           vendor_name: vendor_name,
           transaction_id: vendor_transaction_id,
           reference: '',
           result: nil,
-          phone_verified:,
+          phone_verified: success,
         ).to_h
       end
 
@@ -144,6 +144,7 @@ RSpec.describe Idv::PhoneStep do
     end
 
     context 'unverifiable phone' do
+      let(:success) { false }
       it 'fails' do
         # manual reviews are possible
         allow(IdentityConfig.store)
