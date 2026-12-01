@@ -16,17 +16,19 @@
                 html: { data: { nds_submit_gate: true } },
               ) do |f| %>
             <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-              <div class="usa-form-group usa-input-group--floating<%= ' usa-form-group--error' if @register_user_email_form.errors[:email].present? %>">
-                <%= f.email_field(
-                      :email,
-                      class: "usa-input#{' usa-input--error' if @register_user_email_form.errors[:email].present?}",
-                      placeholder: ' ',
-                      required: true,
-                      autocorrect: 'off',
-                      autocomplete: 'email',
-                      'aria-invalid': @register_user_email_form.errors[:email].present?,
-                    ) %>
-                <%= f.label :email, t('account.index.email_short'), class: 'usa-label' %>
+              <div>
+                <div class="usa-form-group usa-input-group--floating<%= ' usa-form-group--error' if @register_user_email_form.errors[:email].present? %>">
+                  <%= f.email_field(
+                        :email,
+                        class: "usa-input#{' usa-input--error' if @register_user_email_form.errors[:email].present?}",
+                        placeholder: ' ',
+                        required: true,
+                        autocorrect: 'off',
+                        autocomplete: 'email',
+                        'aria-invalid': @register_user_email_form.errors[:email].present?,
+                      ) %>
+                  <%= f.label :email, t('account.index.email_short'), class: 'usa-label' %>
+                </div>
                 <% if @register_user_email_form.errors[:email].present? %>
                   <p class="usa-error-message text-left"><%= render NDS::IconComponent.new(icon: :error) %><%= @register_user_email_form.errors[:email].first %></p>
                 <% end %>
