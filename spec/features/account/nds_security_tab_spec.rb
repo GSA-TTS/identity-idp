@@ -178,8 +178,8 @@ RSpec.feature 'NDS account Security tab' do
       )
 
       expect(page).to have_current_path(login_two_factor_options_path)
-      find("label[for='two_factor_options_form_selection_sms']").click
-      click_on t('forms.buttons.continue')
+      # The NDS options page submits when an option card is clicked.
+      click_button 'two_factor_options_form_selection_sms'
       fill_in_code_with_last_phone_otp
       click_button t('forms.buttons.continue')
 
