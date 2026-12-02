@@ -333,22 +333,22 @@ RSpec.feature 'Analytics Regression', :js do
         step: 'welcome', analytics_id: 'Doc Auth'
       },
       'IdV: doc auth welcome submitted' => {
-        step: 'welcome', analytics_id: 'Doc Auth'
+        step: 'welcome', analytics_id: 'Doc Auth', proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth agreement visited' => {
-        step: 'agreement', analytics_id: 'Doc Auth'
+        step: 'agreement', analytics_id: 'Doc Auth', proofing_components: an_instance_of(Hash)
       },
       'IdV: consent checkbox toggled' => {
         checked: true,
       },
       'IdV: doc auth agreement submitted' => {
-        success: true, step: 'agreement', analytics_id: 'Doc Auth'
+        success: true, step: 'agreement', analytics_id: 'Doc Auth', proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth hybrid handoff visited' => {
-        step: 'hybrid_handoff', analytics_id: 'Doc Auth', selfie_check_required: boolean
+        step: 'hybrid_handoff', analytics_id: 'Doc Auth', selfie_check_required: boolean, proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth hybrid handoff submitted' => {
-        success: true, errors: hash_including(message: nil), destination: :link_sent, flow_path: 'hybrid', step: 'hybrid_handoff', analytics_id: 'Doc Auth', telephony_response: hash_including(errors: {}, message_id: 'fake-message-id', request_id: 'fake-message-request-id', success: true), selfie_check_required: boolean
+        success: true, errors: hash_including(message: nil), destination: :link_sent, flow_path: 'hybrid', step: 'hybrid_handoff', analytics_id: 'Doc Auth', telephony_response: hash_including(errors: {}, message_id: 'fake-message-id', request_id: 'fake-message-request-id', success: true), selfie_check_required: boolean, proofing_components: an_instance_of(Hash)
       },
       :idv_doc_auth_choose_id_type_visited => {
         step: 'hybrid_choose_id_type', analytics_id: 'Doc Auth', flow_path: 'hybrid'
@@ -609,19 +609,19 @@ RSpec.feature 'Analytics Regression', :js do
         flow_path: 'standard', opted_in_to_in_person_proofing: false, submit_attempts: 1
       },
       'IdV: in person proofing location visited' => {
-        flow_path: 'standard', opted_in_to_in_person_proofing: false
+        flow_path: 'standard', opted_in_to_in_person_proofing: false, proofing_components: an_instance_of(Hash)
       },
       'IdV: in person proofing location submitted' => {
         flow_path: 'standard', selected_location: '606 E JUNEAU AVE, MILWAUKEE, WI, 53202-9998', opted_in_to_in_person_proofing: false
       },
       'IdV: in person proofing prepare visited' => {
-        flow_path: 'standard', opted_in_to_in_person_proofing: false
+        flow_path: 'standard', opted_in_to_in_person_proofing: false, proofing_components: an_instance_of(Hash)
       },
       'IdV: in person proofing prepare submitted' => {
-        flow_path: 'standard', opted_in_to_in_person_proofing: false
+        flow_path: 'standard', opted_in_to_in_person_proofing: false, proofing_components: an_instance_of(Hash)
       },
       'IdV: in person proofing state_id visited' => {
-        step: 'state_id', flow_path: 'standard', analytics_id: 'In Person Proofing', opted_in_to_in_person_proofing: boolean
+        step: 'state_id', flow_path: 'standard', analytics_id: 'In Person Proofing', opted_in_to_in_person_proofing: boolean, proofing_components: an_instance_of(Hash)
       },
       'IdV: in person proofing state_id submitted' => {
         success: true, flow_path: 'standard', step: 'state_id', analytics_id: 'In Person Proofing', birth_year: '1938', document_zip_code: '12345', asserted_id_type: 'drivers_license', proofing_components: { document_check: 'usps', document_capture_session_uuid: an_instance_of(String) }, opted_in_to_in_person_proofing: boolean
