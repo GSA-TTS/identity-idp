@@ -11,9 +11,6 @@ class ApplicationController < ActionController::Base
   include AbTestingConcern
   include OneAccountConcern
 
-  # Buckets that are kept for the rest of the session once the browser has them.
-  NDS_SETTLED_BUCKETS = ['nds', AbTestAssignment::OPT_OUT_BUCKET].freeze
-
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
   protect_from_forgery with: :exception
@@ -37,7 +34,6 @@ class ApplicationController < ActionController::Base
   prepend_before_action :set_session_start_value_if_nil
   prepend_before_action :show_flash_with_redirect_if_session_timeout
   prepend_before_action :set_locale
-  before_action :nds_experiment_uuid
   before_action :disable_caching
   before_action :cache_issuer_in_cookie
   after_action :store_web_locale_in_session
@@ -52,7 +48,7 @@ class ApplicationController < ActionController::Base
   def nds_layout?
     return @nds_layout if defined?(@nds_layout)
 
-    @nds_layout = resolve_nds_bucket
+    @nds_layout = resolve_nds_layout
   end
 
   # for lograge
@@ -168,22 +164,12 @@ class ApplicationController < ActionController::Base
     nds_layout? ? 'nds/application' : 'application'
   end
 
-  def resolve_nds_bucket
-    move_to_nds_for_allowed_sp
-    session[:nds_ab_test_bucket] ||= ab_test_bucket(:NDS_LOOK_AND_FEEL, request:)&.to_s
-    session[:nds_ab_test_bucket] ||= saved_nds_bucket
-    nds_bucket = session[:nds_ab_test_bucket]
+  def resolve_nds_layout
+    return false if cookies[:nds_layout] == 'opt_out'
 
-    return false if nds_bucket == AbTestAssignment::OPT_OUT_BUCKET
+    remember_nds_layout_for_allowed_sp
 
     if IdentityConfig.store.ui_test_bucket_params_enabled
-      # Feature flag enabled override:
-      # ?ui_test_bucket=nds|legacy selects the bucket and persists
-      # it in an httponly cookie so it sticks across navigation without
-      # re-appending the param;
-      # ?ui_test_bucket=clear clears out the cookie.
-      # This is only an override in front of the real A/B assignment (it does not change the
-      # user's actual experiment bucket), so it cannot desync experiment traffic.
       case params[:ui_test_bucket]
       when 'nds', 'legacy'
         cookies[:ui_test_bucket] = { value: params[:ui_test_bucket], httponly: true }
@@ -197,36 +183,16 @@ class ApplicationController < ActionController::Base
       return false if cookies[:ui_test_bucket] == 'legacy'
     end
 
-    nds_bucket == 'nds'
+    cookies[:nds_layout] == 'nds'
   end
 
-  # A browser arriving through an allowlisted service provider is moved to the NDS bucket. The
-  # assignment is saved against the nds_experiment_uuid cookie so it follows the browser to
-  # other service providers.
-  def move_to_nds_for_allowed_sp
-    return if NDS_SETTLED_BUCKETS.include?(session[:nds_ab_test_bucket])
+  def remember_nds_layout_for_allowed_sp
+    return if cookies[:nds_layout] == 'nds'
 
     allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers
     return unless allowed_issuers.include?(current_sp&.issuer)
 
-    session[:nds_ab_test_bucket] = AbTestAssignment.assign_unless_opted_out!(
-      experiment: AbTests::NDS_LOOK_AND_FEEL.experiment,
-      discriminator: nds_experiment_uuid,
-      bucket: 'nds',
-    ).to_s
-  end
-
-  # The A/B test only reads saved assignments while it is active, so a browser that was moved
-  # to NDS or opted out is looked up directly, once per session.
-  def saved_nds_bucket
-    return if session[:nds_saved_bucket_checked]
-    session[:nds_saved_bucket_checked] = true
-
-    bucket = AbTestAssignment.bucket(
-      experiment: AbTests::NDS_LOOK_AND_FEEL.experiment,
-      discriminator: nds_experiment_uuid,
-    ).to_s
-    bucket if NDS_SETTLED_BUCKETS.include?(bucket)
+    cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
   end
 
   def attempts_api_enabled_for_session?
@@ -694,10 +660,5 @@ class ApplicationController < ActionController::Base
     return unless session[:redirect_to_change_password]
 
     redirect_to manage_password_url
-  end
-
-  def nds_experiment_uuid
-    @nds_experiment_uuid ||= cookies[:nds_experiment_uuid].presence ||
-                             cookies.permanent[:nds_experiment_uuid] = SecureRandom.uuid
   end
 end

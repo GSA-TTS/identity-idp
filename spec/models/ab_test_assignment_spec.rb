@@ -51,44 +51,4 @@ RSpec.describe AbTestAssignment do
         .from('nds').to('opt_out')
     end
   end
-
-  describe '.assign_unless_opted_out!' do
-    let(:args) do
-      {
-        experiment: 'experiment',
-        discriminator: 'discriminator',
-        bucket: 'nds',
-      }
-    end
-
-    it 'creates an assignment when none exists' do
-      expect { described_class.assign_unless_opted_out!(**args) }
-        .to change { described_class.count }.by(1)
-      expect(described_class.bucket(**args.except(:bucket))).to eq(:nds)
-    end
-
-    it 'updates an existing assignment' do
-      create(:ab_test_assignment, **args.except(:bucket), bucket: 'default')
-
-      expect { described_class.assign_unless_opted_out!(**args) }
-        .to change { described_class.find_by(**args.except(:bucket)).reload.bucket }
-        .from('default').to('nds')
-    end
-
-    it 'does not overwrite an opt-out assignment' do
-      create(:ab_test_assignment, **args.except(:bucket), bucket: 'opt_out')
-
-      expect(described_class.assign_unless_opted_out!(**args)).to eq(:opt_out)
-      expect(described_class.bucket(**args.except(:bucket))).to eq(:opt_out)
-    end
-
-    it 'returns the saved bucket when another request saves the assignment first' do
-      create(:ab_test_assignment, **args.except(:bucket), bucket: 'opt_out')
-      allow(described_class).to receive(:find_or_initialize_by)
-        .and_return(described_class.new(**args.except(:bucket)))
-
-      expect(described_class.assign_unless_opted_out!(**args)).to eq(:opt_out)
-      expect(described_class.where(**args.except(:bucket)).count).to eq(1)
-    end
-  end
 end
