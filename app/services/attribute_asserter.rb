@@ -39,6 +39,7 @@ class AttributeAsserter
     add_locale(attrs) if bundle.include? :locale
     add_bundle(attrs) if should_add_proofed_attributes?
     add_verified_at(attrs) if bundle.include?(:verified_at) && ial2_service_provider?
+    add_phone_verified(attrs) if bundle.include?(:phone) && ial2_service_provider?
     add_aal(attrs)
     add_ial(attrs)
 
@@ -107,6 +108,7 @@ class AttributeAsserter
       attrs[attr] = { getter: getter }
     end
     add_verified_at(attrs)
+    add_phone_verified(attrs)
   end
 
   def wrap_with_phone_formatter(getter)
@@ -137,6 +139,10 @@ class AttributeAsserter
 
   def add_verified_at(attrs)
     attrs[:verified_at] = { getter: verified_at_getter_function }
+  end
+
+  def add_phone_verified(attrs)
+    attrs[:phone_verified] = { getter: attribute_getter_function(:phone_verified) }
   end
 
   def add_aal(attrs)
