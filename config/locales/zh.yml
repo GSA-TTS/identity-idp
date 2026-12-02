@@ -1780,6 +1780,9 @@ nds.otp_verification.sms.code_sent_html: '我们已将一次性代码发送至%{
 nds.otp_verification.voice.code_sent_html: '我们已通过电话向%{number_html}提供一次性代码。'
 nds.passwords.new.heading: 创建您的密码
 nds.passwords.new.info: 创建一个强密码来保护您的账户并确保个人信息安全。
+nds.personal_key_verification.invalid_body: 该个人密钥无效。请检查您的密钥，然后重试。
+nds.personal_key_verification.invalid_heading: 个人密钥无效
+nds.personal_key_verification.prompt: 输入您为账户保存的 16 个字符的个人密钥。
 nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
 nds.personal_key.generated_on: 生成于 %{date}
 nds.personal_key.info: 如果您重置密码，个人密钥是访问已验证账户的唯一方式。如果您丢失此密钥并忘记密码，则需要重新验证身份。
@@ -1794,6 +1797,10 @@ nds.piv_cac_setup.step_1: 输入昵称
 nds.piv_cac_setup.step_2: 把 PIV 或 CAC 插入读卡器
 nds.piv_cac_setup.step_3: 添加 PIV 或 CAC
 nds.piv_cac_setup.step_3_info: 点击继续按钮后，系统会要求你选择一个证书并输入你的 PIN。
+nds.piv_cac_verification.error.bullet_2: 使用另一种身份验证方法。
+nds.piv_cac_verification.error.bullet_3: 联系为您签发 PIV/CAC 的机构管理员。
+nds.piv_cac_verification.error.contact_support_html: '%{link_html}以获得更多帮助。'
+nds.piv_cac_verification.error.contact_support_link: 联系 %{app_name} 支持
 nds.post_office.prepare.intro: 完成以下步骤来生成你带去邮局的条形码。
 nds.post_office.prepare.step_details: 提供一些信息：你的姓名、生日、州政府颁发的身份证件号、地址以及社会保障号码。
 nds.post_office.prepare.step_phone: 添加你的美国电话号码。
@@ -1805,6 +1812,8 @@ nds.post_office.search.hours_sunday: 周日：%{hours}
 nds.post_office.search.hours_weekday: 周一到周五：%{hours}
 nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美国邮局，你可以在那里亲身验证身份。
 nds.post_office.search.zipcode_label: 邮编
+nds.protocol_errors.sign_in_heading: 我们无法让您登录
+nds.protocol_errors.sign_out_heading: 我们无法让您退出登录
 nds.reactivate_account.info: 您在创建账户并验证身份时，收到了一个由 16 个字符组成的唯一代码。
 nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 为验证您的身份，我们会向您的地址邮寄一封包含验证码和说明的信件，预计 5 到 10 天内送达。请按照信中的说明完成身份验证。
@@ -1839,6 +1848,13 @@ nds.webauthn_platform_recommended.description: 以解锁设备的相同方式进
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 通行密钥%{phishing_resistant_html}，而且我们不会存储任何面容或指纹记录，因此您的信息会保持私密。
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
+nds.webauthn_setup.platform_heading: 添加通行密钥
+nds.webauthn_verification.platform_button: 使用通行密钥
+nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功
+nds.webauthn_verification.platform_heading: 使用您的通行密钥
+nds.webauthn_verification.platform_intro: 以解锁设备的相同方式进行身份验证，无论是使用您的面容或指纹、密码还是其他方法。
+nds.webauthn_verification.roaming_error_heading: 检测安全密钥时出现问题
+nds.webauthn_verification.roaming_intro: 使用与您账户关联的安全密钥。
 notices.account_reactivation: 好！你有个人密钥。
 notices.authenticated_successfully: 成功验证。
 notices.backup_codes_configured: 备用代码加到了你账户。
