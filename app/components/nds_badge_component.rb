@@ -27,7 +27,7 @@ class NDSBadgeComponent < BadgeComponent
   end
 
   def icon_content
-    render IconComponent.new(icon:) if icon
+    render NDS::IconComponent.new(icon:, size: 16) if icon
   end
 
   private

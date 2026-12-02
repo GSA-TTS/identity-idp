@@ -105,7 +105,7 @@ RSpec.describe NDS::InputComponent, type: :component do
       )
       expect(error.element_children.first).to eq(icon)
       expect(icon['aria-hidden']).to eq('true')
-      expect(icon['viewBox']).to eq('0 0 24 24')
+      expect(icon.at_css('use')['href']).to end_with('#error')
       expect(icon.text).to be_empty
       expect(error.text.strip).to eq('Enter a valid email address.')
     end

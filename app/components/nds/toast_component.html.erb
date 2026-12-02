@@ -11,7 +11,7 @@
     ) do %>
   <div class="toast__announcement" data-nds-toast-announcement>
     <span class="toast__icon" aria-hidden="true">
-      <%= render IconComponent.new(icon: :check, size: 16) %>
+      <%= render NDS::IconComponent.new(icon: :check, size: 16) %>
     </span>
     <p class="toast__text"><%= content %></p>
   </div>

@@ -98,13 +98,11 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
     it 'swaps in the filled icon for the current item only' do
       icons = rendered.css('.account-nav__link svg').map(&:inner_html)
 
-      expect(icons).to eq(
-        %w[house profile_circle lock clock_filled].map do |icon|
-          Nokogiri::HTML.fragment(
-            NDS::IconComponent.markup_for("nds/icons/#{icon}/20.svg"),
-          ).to_html
-        end,
-      )
+      expected = %i[house profile_circle lock clock_filled].map do |icon|
+        render_inline(NDS::IconComponent.new(icon:, size: 20)).at_css('svg').inner_html
+      end
+
+      expect(icons).to eq(expected)
     end
   end
 

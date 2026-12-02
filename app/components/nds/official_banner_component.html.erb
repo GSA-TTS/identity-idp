@@ -2,9 +2,7 @@
 
 <section class="official-banner" aria-label="<%= t('shared.banner.landmark_label') %>">
   <div class="official-banner__content">
-    <span class="official-banner__flag" aria-hidden="true">
-      <%= render NDS::IconComponent.new(icon: :flag_20, size: 20) %>
-    </span>
+    <%= image_tag('america-gov-mark.svg', class: 'official-banner__flag', alt: '', width: 16, height: 9) %>
     <p class="official-banner__text">
       <%= t('shared.banner.official_site') %>
       <button

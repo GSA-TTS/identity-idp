@@ -7,7 +7,9 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
 
   it 'renders the .official-banner section with flag and how button' do
     expect(rendered).to have_css('section.official-banner[aria-label]')
-    expect(rendered).to have_css('.official-banner__content .official-banner__flag .usa-icon')
+    expect(rendered).to have_css(
+      '.official-banner__content img.official-banner__flag[src*="america-gov-mark"][alt=""]',
+    )
     expect(rendered).to have_css('.official-banner__text', text: t('shared.banner.official_site'))
     expect(rendered).to have_css(
       'button.link.official-banner__how[data-nds-modal-open]' \

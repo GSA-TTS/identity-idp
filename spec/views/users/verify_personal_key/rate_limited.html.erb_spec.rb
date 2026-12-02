@@ -50,7 +50,7 @@ RSpec.describe 'users/verify_personal_key/rate_limited.html.erb', :freeze_time d
 
     it 'renders the error status-icon badge with the lock icon' do
       expect(rendered).to have_css('.auth__header--with-media .nds-status-icon--error')
-      expect(rendered).to include(NDS::IconComponent.markup_for('nds/icons/lock/24.svg'))
+      expect(rendered).to have_css('svg.usa-icon use[href$="#lock"]')
     end
 
     it 'renders a divider above the wait time' do

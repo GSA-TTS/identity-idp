@@ -11,7 +11,7 @@
           <%= tag.span(**step_options(index)) do %>
             <span class="progress__step-surface">
               <% if completed_step?(index) %>
-                <%= render IconComponent.new(
+                <%= render NDS::IconComponent.new(
                       icon: :check,
                       size: 20,
                       class: 'progress__step-check',
