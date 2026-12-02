@@ -3,9 +3,8 @@
   <head>
     <title>Component Preview</title>
     <% if nds_layout? %>
+      <%# NDS: design-system CSS only. Legacy component sidecar stylesheets are not loaded. %>
       <%= stylesheet_link_tag 'nds_application', nopush: false %>
-      <%= render_stylesheet_once_tags %>
-      <%= stylesheet_link_tag 'nds_utilities', nopush: false %>
     <% else %>
       <%= stylesheet_link_tag 'application', nopush: false %>
       <%= render_stylesheet_once_tags %>
