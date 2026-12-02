@@ -11,7 +11,7 @@
     "app/javascript/packages/*"
   ],
   "scripts": {
-    "postinstall": "npm run postinstall --workspace=@18f/identity-analytics && patch-package",
+    "postinstall": "npm run postinstall --workspace=@18f/identity-analytics && (npx --no-install patch-package || true)",
     "typecheck": "tsc",
     "lint": "eslint .",
     "lint:css": "stylelint 'app/assets/stylesheets/**/*.scss' 'app/javascript/**/*.scss' 'app/components/*.scss'",
