@@ -296,6 +296,8 @@ module IdentityConfig
       type: :symbol,
       enum: [:instant_verify, :socure_kyc, :mock],
     )
+    config.add(:idv_resolution_failover_enabled_percent, type: :integer)
+    config.add(:idv_resolution_stepdown_allowed_issuer, type: :json)
     config.add(:idv_resolution_vendor_instant_verify_percent, type: :integer)
     config.add(:idv_resolution_vendor_instant_verify_ddp_percent, type: :integer)
     config.add(:idv_resolution_vendor_socure_kyc_percent, type: :integer)
@@ -317,6 +319,7 @@ module IdentityConfig
     config.add(:idv_socure_reason_codes_docv_selfie_pass, type: :json)
     config.add(:idv_superior_evidence_skip_phone_verification_enabled_percent, type: :integer)
     config.add(:idv_sp_required, type: :boolean)
+    config.add(:idv_stepdown_max_attempts, type: :integer)
     config.add(:idv_aamva_bypass_exception_ids, type: :json)
     config.add(:idv_aamva_get_to_yes_enabled_vendors, type: :json)
     config.add(:idv_aamva_get_to_yes_socure_kyc_blocking_reason_codes, type: :json)
