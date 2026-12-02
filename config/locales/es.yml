@@ -1670,7 +1670,7 @@ nds.choose_id_type.option_passport: Libreta de pasaporte de los EE. UU.
 nds.choose_id_type.option_passport_card: Tarjeta de pasaporte de los EE. UU.
 nds.choose_id_type.or: o
 nds.choose_id_type.subtitle: Tome una foto de su identificación y una selfie rápida para verificar su identidad en línea.
-nds.choose_id_type.title: Elija el tipo de identificación para verificar
+nds.choose_id_type.title: Elija un tipo de identificación válido para verificar
 nds.choose_id_type.verify_in_person: Verificar en persona
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.

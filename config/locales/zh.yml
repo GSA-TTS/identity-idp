@@ -1672,7 +1672,7 @@ nds.choose_id_type.option_passport: 美国护照簿
 nds.choose_id_type.option_passport_card: 美国护照卡
 nds.choose_id_type.or: 或
 nds.choose_id_type.subtitle: 拍摄您的身份证件照片和一张快速自拍，即可在线验证您的身份。
-nds.choose_id_type.title: 选择要验证的身份证件类型
+nds.choose_id_type.title: 选择有效的身份证件类型进行验证
 nds.choose_id_type.verify_in_person: 亲自验证
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
