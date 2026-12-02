@@ -1656,6 +1656,8 @@ module Test
       user = User.new
       user.build_establishing_in_person_enrollment(document_type: :passport_book)
       @nds_current_user = user
+      # The session error views read the flag Idv::SessionErrorsController#set_passport sets.
+      @passport = true
     end
 
     def setup_vendor_outage

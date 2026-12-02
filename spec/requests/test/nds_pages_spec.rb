@@ -65,6 +65,14 @@ RSpec.describe 'Test::NdsPages', type: :request do
 
         expect(response).to have_http_status(:ok)
       end
+
+      it 'renders the passport copy for the passport session error permutations' do
+        get test_nds_page_path(page: 'session-error-warning', passport: '1')
+        expect(response.body).to include(CGI.escapeHTML(t('nds.idv_errors.passport_heading')))
+
+        get test_nds_page_path(page: 'session-error-failure', passport: '1')
+        expect(response.body).to include(CGI.escapeHTML(t('nds.idv_errors.passport_heading')))
+      end
     end
 
     context 'with the signed-in dashboard pages' do
