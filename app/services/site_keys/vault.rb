@@ -152,8 +152,17 @@ module SiteKeys
     def cached_private_key
       return unless unlocked?
 
-      Base64.strict_decode64(SessionEncryptor.new.kms_decrypt(user_session[SESSION_KEY]))
-    rescue Encryption::EncryptionError, ArgumentError
+      encoded = SessionEncryptor.new.kms_decrypt(user_session[SESSION_KEY])
+      decode_cached_private_key(encoded)
+    rescue Encryption::EncryptionError => err
+      analytics&.site_key_unlock_failed(error: err.message, replaced: false)
+      nil
+    end
+
+    def decode_cached_private_key(encoded)
+      Base64.strict_decode64(encoded)
+    rescue ArgumentError => err
+      analytics&.site_key_unlock_failed(error: err.message, replaced: false)
       nil
     end
   end

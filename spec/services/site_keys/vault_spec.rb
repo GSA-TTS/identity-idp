@@ -182,12 +182,27 @@ RSpec.describe SiteKeys::Vault do
       expect(vault.private_key).to be_nil
     end
 
-    it 'is nil when KMS decryption fails transiently' do
-      vault.unlock(password)
+    it 'is nil and records analytics when KMS decryption fails transiently' do
+      analytics = instance_double(Analytics)
+      vault_with_analytics = described_class.new(user:, user_session:, analytics:)
+      vault_with_analytics.unlock(password)
       allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
         .and_raise(Encryption::EncryptionError, 'kms down')
+      expect(analytics).to receive(:site_key_unlock_failed)
+        .with(error: 'kms down', replaced: false)
 
-      expect(vault.private_key).to be_nil
+      expect(vault_with_analytics.private_key).to be_nil
+    end
+
+    it 'is nil and records analytics when cached payload is invalid Base64' do
+      analytics = instance_double(Analytics)
+      vault_with_analytics = described_class.new(user:, user_session:, analytics:)
+      vault_with_analytics.unlock(password)
+      allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt).and_return('not!base64!')
+      expect(analytics).to receive(:site_key_unlock_failed)
+        .with(error: /invalid base64/, replaced: false)
+
+      expect(vault_with_analytics.private_key).to be_nil
     end
   end
 end
