@@ -502,7 +502,7 @@ RSpec.feature 'Analytics Regression', :js do
       },
       'IdV: doc auth document_capture submitted' => {
         success: true, flow_path: 'standard', step: 'document_capture', analytics_id: 'Doc Auth', selfie_check_required: boolean, liveness_checking_required: boolean,
-        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) }
+        proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', document_capture_session_uuid: an_instance_of(String), source_check: 'StateIdMock' }
       },
       'IdV: doc auth ssn visited' => {
         flow_path: 'standard', step: 'ssn', analytics_id: 'Doc Auth',
@@ -572,39 +572,39 @@ RSpec.feature 'Analytics Regression', :js do
         step: 'welcome', analytics_id: 'Doc Auth'
       },
       'IdV: doc auth welcome submitted' => {
-        step: 'welcome', analytics_id: 'Doc Auth'
+        step: 'welcome', analytics_id: 'Doc Auth', proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth agreement visited' => {
-        step: 'agreement', analytics_id: 'Doc Auth'
+        step: 'agreement', analytics_id: 'Doc Auth', proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth agreement submitted' => {
-        success: true, step: 'agreement', analytics_id: 'Doc Auth'
+        success: true, step: 'agreement', analytics_id: 'Doc Auth', proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth hybrid handoff visited' => {
-        step: 'hybrid_handoff', analytics_id: 'Doc Auth', selfie_check_required: boolean, opted_in_to_in_person_proofing: boolean
+        step: 'hybrid_handoff', analytics_id: 'Doc Auth', selfie_check_required: boolean, opted_in_to_in_person_proofing: boolean, proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth hybrid handoff submitted' => {
-        success: true, destination: :document_capture, flow_path: 'standard', step: 'hybrid_handoff', analytics_id: 'Doc Auth', selfie_check_required: boolean, opted_in_to_in_person_proofing: boolean
+        success: true, destination: :document_capture, flow_path: 'standard', step: 'hybrid_handoff', analytics_id: 'Doc Auth', selfie_check_required: boolean, opted_in_to_in_person_proofing: boolean, proofing_components: an_instance_of(Hash)
       },
       :idv_doc_auth_choose_id_type_visited => {
-        step: 'choose_id_type', analytics_id: 'Doc Auth', flow_path: 'standard'
+        step: 'choose_id_type', analytics_id: 'Doc Auth', flow_path: 'standard', proofing_components: an_instance_of(Hash)
       },
       :idv_doc_auth_choose_id_type_submitted => {
-        success: true, step: 'choose_id_type', analytics_id: 'Doc Auth', flow_path: 'standard', chosen_id_type: 'state_id_card'
+        success: true, step: 'choose_id_type', analytics_id: 'Doc Auth', flow_path: 'standard', chosen_id_type: 'state_id_card', proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth document_capture visited' => {
-        flow_path: 'standard', step: 'document_capture', analytics_id: 'Doc Auth', selfie_check_required: boolean, liveness_checking_required: boolean, opted_in_to_in_person_proofing: boolean
+        flow_path: 'standard', step: 'document_capture', analytics_id: 'Doc Auth', selfie_check_required: boolean, liveness_checking_required: boolean, opted_in_to_in_person_proofing: boolean, proofing_components: an_instance_of(Hash)
       },
       'Frontend: IdV: front image added' => {
-        width: 284, height: 38, mimeType: 'image/png', source: 'upload', size: 3694, captureAttempts: 1, flow_path: 'standard', acuant_sdk_upgrade_a_b_testing_enabled: 'false', use_alternate_sdk: anything, acuant_version: kind_of(String), fingerprint: anything, failedImageResubmission: boolean, liveness_checking_required: boolean
+        width: 284, height: 38, mimeType: 'image/png', source: 'upload', size: 3694, captureAttempts: 1, flow_path: 'standard', acuant_sdk_upgrade_a_b_testing_enabled: 'false', use_alternate_sdk: anything, acuant_version: kind_of(String), fingerprint: anything, failedImageResubmission: boolean, liveness_checking_required: boolean, proofing_components: an_instance_of(Hash)
       },
       'Frontend: IdV: back image added' => {
-        width: 284, height: 38, mimeType: 'image/png', source: 'upload', size: 3694, captureAttempts: 1, flow_path: 'standard', acuant_sdk_upgrade_a_b_testing_enabled: 'false', use_alternate_sdk: anything, acuant_version: kind_of(String), fingerprint: anything, failedImageResubmission: boolean, liveness_checking_required: boolean
+        width: 284, height: 38, mimeType: 'image/png', source: 'upload', size: 3694, captureAttempts: 1, flow_path: 'standard', acuant_sdk_upgrade_a_b_testing_enabled: 'false', use_alternate_sdk: anything, acuant_version: kind_of(String), fingerprint: anything, failedImageResubmission: boolean, liveness_checking_required: boolean, proofing_components: an_instance_of(Hash)
       },
       'IdV: doc auth image upload form submitted' => {
-        success: true, submit_attempts: 1, remaining_submit_attempts: 3, user_id: user.uuid, flow_path: 'standard', front_image_fingerprint: an_instance_of(String), back_image_fingerprint: an_instance_of(String), liveness_checking_required: boolean, document_type_requested: an_instance_of(String)
+        success: true, submit_attempts: 1, remaining_submit_attempts: 3, user_id: user.uuid, flow_path: 'standard', front_image_fingerprint: an_instance_of(String), back_image_fingerprint: an_instance_of(String), liveness_checking_required: boolean, document_type_requested: an_instance_of(String), proofing_components: an_instance_of(Hash)
       },
-      'IdV: doc auth image upload vendor submitted' => hash_including(success: true, flow_path: 'standard', attention_with_barcode: true, doc_auth_result: 'Attention', liveness_checking_required: boolean, document_type_received: an_instance_of(String)),
+      'IdV: doc auth image upload vendor submitted' => hash_including(success: true, flow_path: 'standard', attention_with_barcode: true, doc_auth_result: 'Attention', liveness_checking_required: boolean, document_type_received: an_instance_of(String), proofing_components: an_instance_of(Hash)),
       'IdV: verify in person troubleshooting option clicked' => {
         flow_path: 'standard', opted_in_to_in_person_proofing: false, submit_attempts: 1
       },
