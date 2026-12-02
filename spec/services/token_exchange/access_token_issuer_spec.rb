@@ -149,8 +149,8 @@ RSpec.describe TokenExchange::AccessTokenIssuer do
         ial: 2,
         profile_id: active_profile.id,
         profile_idv_level: active_profile.idv_level.to_i,
-        asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
-        asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
+        asserted_ial_acr: nil,
+        asserted_aal_acr: nil,
       )
     end
 
@@ -167,8 +167,8 @@ RSpec.describe TokenExchange::AccessTokenIssuer do
           ial: 1,
           profile_id: nil,
           profile_idv_level: nil,
-          asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
-          asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
+          asserted_ial_acr: nil,
+          asserted_aal_acr: nil,
         )
       end
     end

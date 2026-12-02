@@ -70,7 +70,7 @@ module BillableEventTrackable
     nil
   end
 
-  # methoid is overwritten in the SamlIdpController and the OpenidConnect::AuthorizationController
+  # method is overwritten in the SamlIdpController and the OpenidConnect::AuthorizationController
   def asserted_aal_acr
     nil
   end
