@@ -1,8 +1,9 @@
 const globals = require('globals');
-const react = require('eslint-plugin-react');
+const { fixupPluginRules } = require('@eslint/compat');
+const react = fixupPluginRules(require('eslint-plugin-react'));
 const reactHooks = require('eslint-plugin-react-hooks');
 const testingLibrary = require('eslint-plugin-testing-library');
-const importPlugin = require('eslint-plugin-import');
+const importPlugin = fixupPluginRules(require('eslint-plugin-import'));
 const identity = require('@18f/eslint-plugin-identity');
 
 // Files/directories previously excluded via `.eslintignore`. In flat config these are expressed
