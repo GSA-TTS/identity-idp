@@ -80,4 +80,22 @@ RSpec.describe IconListComponent, type: :component do
       end
     end
   end
+
+  context 'in the nds bucket' do
+    before do
+      allow_any_instance_of(IconListComponent::IconListItemComponent)
+        .to receive(:nds_layout?).and_return(true)
+    end
+
+    it 'renders design-system icons' do
+      rendered = render_inline IconListComponent.new(icon: :check_circle) do |c|
+        c.with_item { 'Item' }
+      end
+
+      expect(rendered).to have_css(
+        '.usa-icon-list__item .usa-icon-list__icon svg.usa-icon use[href$="#check-circle"]',
+      )
+      expect(rendered).not_to have_css('style')
+    end
+  end
 end

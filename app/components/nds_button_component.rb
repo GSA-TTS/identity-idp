@@ -35,6 +35,12 @@ class NDSButtonComponent < ButtonComponent
     classes
   end
 
+  # Design-system icon; ButtonComponent#icon_content renders the legacy
+  # ::IconComponent. Sized by the design system's `.usa-button > .usa-icon`.
+  def icon_content
+    render NDS::IconComponent.new(icon:, size: 20) if icon
+  end
+
   def parts
     return [icon_content] if icon_only?
 

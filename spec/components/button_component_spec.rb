@@ -217,6 +217,14 @@ RSpec.describe ButtonComponent, type: :component do
         expect(rendered).not_to have_css('.usa-button--outline')
       end
 
+      it 'renders the design-system icon, not the legacy icon component' do
+        rendered = render_inline(ButtonComponent.new(icon: :print).with_content('x'))
+
+        expect(rendered).to have_css('button svg.usa-icon use[href$="#print"]')
+        expect(rendered).not_to have_css('style')
+        expect(rendered).not_to have_css('.icon')
+      end
+
       it 'emits icon-position and icon-only classes' do
         left = render_inline(ButtonComponent.new(icon: :print).with_content('x'))
         expect(left).to have_css('.usa-button--icon-left')
