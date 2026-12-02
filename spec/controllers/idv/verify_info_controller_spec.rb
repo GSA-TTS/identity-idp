@@ -1309,47 +1309,56 @@ RSpec.describe Idv::VerifyInfoController do
       context 'with an identity resolution stepdown request' do
         before { stub_idv_resolution_stepdown_request }
 
-        it 'records when the person stepped down' do
-          freeze_time do
+        it 'uses the normal warning redirect before retries are exhausted' do
+          get :show
+
+          expect(response).to redirect_to(idv_session_errors_warning_url)
+          expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+        end
+
+        context 'when the user has exhausted their retries' do
+          before { controller.idv_session.stepdown_attempts = 1 }
+
+          it 'records when the person stepped down after retries are exhausted' do
             get :show
 
             expect(controller.user_session[:idv_resolution_stepdown]).to include(
               stepped_down_at: Time.zone.now.iso8601,
             )
           end
-        end
 
-        it 'stores encrypted stepdown PII' do
-          get :show
+          it 'stores encrypted stepdown PII after retries are exhausted' do
+            get :show
 
-          stepdown = controller.user_session[:idv_resolution_stepdown]
-          decrypted_pii = JSON.parse(
-            SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
-            symbolize_names: true,
-          )
-
-          aggregate_failures do
-            expect(stepdown).to include(issuer: idv_resolution_stepdown_sp.issuer)
-            expect(stepdown).to have_key(:encrypted_pii)
-            expect(stepdown).not_to have_key(:pii)
-            expect(decrypted_pii).to include(
-              first_name: applicant_pii[:first_name],
-              last_name: applicant_pii[:last_name],
-              ssn: applicant_pii[:ssn],
+            stepdown = controller.user_session[:idv_resolution_stepdown]
+            decrypted_pii = JSON.parse(
+              SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
+              symbolize_names: true,
             )
+
+            aggregate_failures do
+              expect(stepdown).to include(issuer: idv_resolution_stepdown_sp.issuer)
+              expect(stepdown).to have_key(:encrypted_pii)
+              expect(stepdown).not_to have_key(:pii)
+              expect(decrypted_pii).to include(
+                first_name: applicant_pii[:first_name],
+                last_name: applicant_pii[:last_name],
+                ssn: applicant_pii[:ssn],
+              )
+            end
           end
-        end
 
-        it 'redirects back to authorize' do
-          get :show
+          it 'redirects back to authorize after retries are exhausted' do
+            get :show
 
-          expect(response).to redirect_to(idv_resolution_stepdown_request_url)
-        end
+            expect(response).to redirect_to(idv_resolution_stepdown_request_url)
+          end
 
-        it 'clears the in-progress IdV session' do
-          get :show
+          it 'clears the in-progress IdV session after retries are exhausted' do
+            get :show
 
-          expect(controller.idv_session.pii_from_doc).to be_nil
+            expect(controller.idv_session.pii_from_doc).to be_nil
+          end
         end
       end
 

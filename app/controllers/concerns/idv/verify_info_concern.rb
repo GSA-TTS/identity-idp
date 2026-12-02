@@ -125,7 +125,8 @@ module Idv
 
         idv_failure_log_warning
         if identity_resolution_stepdown_eligible?
-          return handle_identity_resolution_stepdown
+          increment_stepdown_counter
+          return handle_identity_resolution_stepdown unless retry_stepdown?
         end
         redirect_to warning_url
       elsif failures.has_exception?
@@ -135,6 +136,14 @@ module Idv
         idv_failure_log_warning
         redirect_to warning_url
       end
+    end
+
+    def retry_stepdown?
+      idv_session.stepdown_attempts.to_i < IdentityConfig.store.idv_stepdown_max_attempts
+    end
+
+    def increment_stepdown_counter
+      idv_session.stepdown_attempts = idv_session.stepdown_attempts.to_i + 1
     end
 
     def identity_resolution_stepdown_eligible?

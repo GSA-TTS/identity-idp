@@ -1645,6 +1645,10 @@ mfa.second_method_warning.link: Ajouter une deuxième méthode d’authentificat
 mfa.second_method_warning.text: Vous devrez supprimer votre compte et recommencer si vous perdez votre seule méthode d’authentification.
 mfa.skip: Sauter pour le moment
 mfa.webauthn_platform_message: Ajouter une autre méthode d’authentification au cas où vous perdriez l’accès à la première.
+nds.account_nav.account: Compte
+nds.account_nav.account_menu: Menu du compte
+nds.account_nav.home: Accueil
+nds.account_nav.security: Sécurité
 nds.backup_codes.acknowledgment: J’ai enregistré mes codes de sauvegarde dans un endroit sûr
 nds.backup_codes.info: Les codes de sauvegarde vous permettent de vous connecter si vous perdez l’accès à votre téléphone ou à vos autres méthodes de connexion. Chaque code ne fonctionne qu’une seule fois. Ne partagez pas ces codes.
 nds.backup_codes.title: Enregistrez vos codes de sauvegarde
@@ -1655,11 +1659,37 @@ nds.choose_id_type.option_passport: Passeport américain (livret)
 nds.choose_id_type.option_passport_card: Carte de passeport américaine
 nds.choose_id_type.or: ou
 nds.choose_id_type.subtitle: Prenez une photo de votre pièce d’identité et un égoportrait rapide pour vérifier votre identité en ligne.
-nds.choose_id_type.title: Choisissez le type de pièce d’identité à vérifier
+nds.choose_id_type.title: Choisissez un type de pièce d’identité valide à vérifier
 nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.completions.heading_idv: Identité vérifiée
 nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
+nds.dashboard_account.change: Modifier
+nds.dashboard_account.delete_account_info: Toutes les données, tous les paramètres et toute l’activité associés seront effacés.
+nds.dashboard_account.delete_email_heading: Supprimer %{email} ?
+nds.dashboard_account.delete_email_info: Une fois cette adresse e-mail supprimée, vous ne pourrez plus l’utiliser pour vous connecter à %{app_name} ni à aucune des applications de l’administration associées à votre compte, et vous ne recevrez plus de notifications concernant votre compte à cette adresse.
+nds.dashboard_account.identity_not_verified: Compte non vérifié
+nds.dashboard_account.identity_verified: Compte vérifié
+nds.dashboard_account.learn_more: En savoir plus
+nds.dashboard_account.primary: Principal
+nds.dashboard_account.unconfirmed: Non confirmée
+nds.dashboard_account.verify: Vérifier
+nds.dashboard_history.details: Détails
+nds.dashboard_history.signed_in_with: Connecté avec %{service_provider}
+nds.dashboard_history.signed_in_with_html: Connecté avec %{service_provider_link_html}
+nds.dashboard_home.connected_services_description: Ces agences et services utilisent votre compte %{app_name} pour vous connecter.
+nds.dashboard_home.delegation_permission: '%{america_gov_name} peut commencer et soumettre le renouvellement de votre passeport.'
+nds.dashboard_home.delegations_description: '%{america_gov_name} ne peut pas voir vos informations personnelles. %{app_name} les chiffre afin que seule l’agence puisse les lire. Vos autorisations sont valables un an.'
+nds.dashboard_home.delegations_heading: 'Services que %{america_gov_name} peut utiliser pour vous'
+nds.dashboard_home.disconnect_delegation: Se déconnecter de %{sp_name}
+nds.dashboard_home.disconnect_delegation_generic: Déconnecter ce service %{america_gov_name}
+nds.dashboard_home.manage_preferences: Gérer les préférences
+nds.dashboard_home.preferred_email: Adresse e-mail préférée
+nds.dashboard_home.service_options: Options pour %{sp_name}
+nds.dashboard_security.piv_cac_added_on: Ajouté le %{date}
+nds.dashboard_security.webauthn_add: Ajouter une clé
+nds.dashboard_security.webauthn_nickname: Surnom de la clé
+nds.dashboard_security.webauthn_platform_nickname: Surnom de la clé d’accès
 nds.destructive_account_reset.cancel_request.cancel_button: Annuler la suppression du compte
 nds.destructive_account_reset.cancel_request.title: Annuler la suppression du compte
 nds.destructive_account_reset.confirm_delete_account.create_account: Créer un nouveau compte
