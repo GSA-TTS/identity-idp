@@ -204,7 +204,8 @@ module Users
       rate_limiter&.reset!
       sign_in(resource_name, resource)
       cache_profiles(auth_params[:password])
-      if site_key_wanted? || current_user.site_key.present?
+      if IdentityConfig.store.site_key_allowed_issuers.present? &&
+         (site_key_wanted? || current_user.site_key.present?)
         unlock_site_key(auth_params[:password], repair: false)
       end
       cache_user_proofing_events(password: auth_params[:password])

@@ -128,11 +128,22 @@ RSpec.describe Users::SessionsController, devise: true do
 
           it 'unlocks an existing site key without creating a new one' do
             created = create_site_key(user)
+            allow(IdentityConfig.store).to receive(:site_key_allowed_issuers)
+              .and_return(['urn:gov:gsa:openidconnect:sp:other'])
 
             response
 
             expect(controller.user_session[:encrypted_site_key]).to be_present
             expect(user.reload.site_key.id).to eq(created.record.id)
+          end
+
+          it 'does not unlock or query site keys when site_key_allowed_issuers is empty' do
+            create_site_key(user)
+            allow(IdentityConfig.store).to receive(:site_key_allowed_issuers).and_return([])
+
+            response
+
+            expect(controller.user_session[:encrypted_site_key]).to be_nil
           end
         end
       end
