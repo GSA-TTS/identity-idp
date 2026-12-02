@@ -1658,6 +1658,10 @@ mfa.second_method_warning.link: 添加第二个身份证实方法。
 mfa.second_method_warning.text: 如果你丢失唯一的身份证实方法，就不得不删除你的账户并从头开始。
 mfa.skip: 现在先跳过
 mfa.webauthn_platform_message: 添加另一个身份证实方法，以防你无法使用第一个方法。
+nds.account_nav.account: 账户
+nds.account_nav.account_menu: 账户菜单
+nds.account_nav.home: 首页
+nds.account_nav.security: 安全
 nds.backup_codes.acknowledgment: 我已将备用代码保存在安全的地方
 nds.backup_codes.info: 如果您失去对手机或其他登录方式的访问权限，备用代码可让您登录。每个代码只能使用一次。请勿分享这些代码。
 nds.backup_codes.title: 保存您的备用代码
@@ -1673,6 +1677,32 @@ nds.choose_id_type.verify_in_person: 亲自验证
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
+nds.dashboard_account.change: 更改
+nds.dashboard_account.delete_account_info: 所有相关数据、设置和活动都将被清除。
+nds.dashboard_account.delete_email_heading: 删除 %{email}？
+nds.dashboard_account.delete_email_info: 删除这一电邮地址后，你将无法使用它登录 %{app_name} 或任何与你账户关联的政府应用程序，也不会再在这一地址收到账户通知。
+nds.dashboard_account.identity_not_verified: 账户未验证
+nds.dashboard_account.identity_verified: 账户已验证
+nds.dashboard_account.learn_more: 了解更多
+nds.dashboard_account.primary: 主要
+nds.dashboard_account.unconfirmed: 未确认
+nds.dashboard_account.verify: 验证
+nds.dashboard_history.details: 详情
+nds.dashboard_history.signed_in_with: 已使用 %{service_provider}登录
+nds.dashboard_history.signed_in_with_html: 已使用 %{service_provider_link_html}登录
+nds.dashboard_home.connected_services_description: 这些机构和服务使用你的 %{app_name} 账户让你登录。
+nds.dashboard_home.delegation_permission: '%{america_gov_name} 可以开始并提交你的护照更新申请。'
+nds.dashboard_home.delegations_description: '%{america_gov_name} 看不到你的个人信息。%{app_name} 对其进行加密，只有该机构才能读取。你的批准有效期为一年。'
+nds.dashboard_home.delegations_heading: '%{america_gov_name} 可以为你使用的服务'
+nds.dashboard_home.disconnect_delegation: 与 %{sp_name} 切断连接
+nds.dashboard_home.disconnect_delegation_generic: 切断这项 %{america_gov_name} 服务的连接
+nds.dashboard_home.manage_preferences: 管理偏好
+nds.dashboard_home.preferred_email: 首选电邮地址
+nds.dashboard_home.service_options: '%{sp_name}的选项'
+nds.dashboard_security.piv_cac_added_on: 在 %{date}添加
+nds.dashboard_security.webauthn_add: 添加密钥
+nds.dashboard_security.webauthn_nickname: 密钥昵称
+nds.dashboard_security.webauthn_platform_nickname: 通行密钥昵称
 nds.destructive_account_reset.cancel_request.cancel_button: 取消删除账户
 nds.destructive_account_reset.cancel_request.title: 取消删除账户
 nds.destructive_account_reset.confirm_delete_account.create_account: 设立新账户

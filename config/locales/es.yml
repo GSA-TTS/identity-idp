@@ -1656,6 +1656,10 @@ mfa.second_method_warning.link: Agregue un segundo método de autenticación.
 mfa.second_method_warning.text: Deberá eliminar su cuenta y comenzar de nuevo si pierde su único método de autenticación.
 mfa.skip: Omitir por ahora
 mfa.webauthn_platform_message: Agregue otro método de autenticación en caso de que pierda el acceso al primero.
+nds.account_nav.account: Cuenta
+nds.account_nav.account_menu: Menú de la cuenta
+nds.account_nav.home: Inicio
+nds.account_nav.security: Seguridad
 nds.backup_codes.acknowledgment: Guardé mis códigos de recuperación en un lugar seguro
 nds.backup_codes.info: Los códigos de recuperación le permiten iniciar sesión si alguna vez pierde el acceso a su teléfono u otros métodos de inicio de sesión. Cada código funciona solo una vez. No comparta estos códigos.
 nds.backup_codes.title: Guarde sus códigos de recuperación
@@ -1671,6 +1675,32 @@ nds.choose_id_type.verify_in_person: Verificar en persona
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
+nds.dashboard_account.change: Cambiar
+nds.dashboard_account.delete_account_info: Se borrarán todos los datos, la configuración y la actividad asociados.
+nds.dashboard_account.delete_email_heading: ¿Eliminar %{email}?
+nds.dashboard_account.delete_email_info: Una vez que elimine esta dirección de correo electrónico, no podrá usarla para iniciar sesión en %{app_name} ni en ninguna de las aplicaciones gubernamentales vinculadas a su cuenta, y dejará de recibir notificaciones de la cuenta en esta dirección.
+nds.dashboard_account.identity_not_verified: Cuenta no verificada
+nds.dashboard_account.identity_verified: Cuenta verificada
+nds.dashboard_account.learn_more: Más información
+nds.dashboard_account.primary: Principal
+nds.dashboard_account.unconfirmed: Sin confirmar
+nds.dashboard_account.verify: Verificar
+nds.dashboard_history.details: Detalles
+nds.dashboard_history.signed_in_with: Sesión iniciada con %{service_provider}
+nds.dashboard_history.signed_in_with_html: Sesión iniciada con %{service_provider_link_html}
+nds.dashboard_home.connected_services_description: Estas agencias y servicios usan su cuenta de %{app_name} para iniciar su sesión.
+nds.dashboard_home.delegation_permission: '%{america_gov_name} puede iniciar y enviar la renovación de su pasaporte.'
+nds.dashboard_home.delegations_description: '%{america_gov_name} no puede ver su información personal. %{app_name} la cifra para que solo la agencia pueda leerla. Sus aprobaciones duran un año.'
+nds.dashboard_home.delegations_heading: 'Servicios que %{america_gov_name} puede usar en su nombre'
+nds.dashboard_home.disconnect_delegation: Desconectarse de %{sp_name}
+nds.dashboard_home.disconnect_delegation_generic: Desconectar este servicio de %{america_gov_name}
+nds.dashboard_home.manage_preferences: Administrar preferencias
+nds.dashboard_home.preferred_email: Correo electrónico preferido
+nds.dashboard_home.service_options: Opciones para %{sp_name}
+nds.dashboard_security.piv_cac_added_on: Agregada el %{date}
+nds.dashboard_security.webauthn_add: Agregar clave
+nds.dashboard_security.webauthn_nickname: Alias de la clave
+nds.dashboard_security.webauthn_platform_nickname: Alias de la clave de acceso
 nds.destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
 nds.destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
 nds.destructive_account_reset.confirm_delete_account.create_account: Crear una cuenta nueva
