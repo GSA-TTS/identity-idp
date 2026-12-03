@@ -10,7 +10,8 @@
     <% end %>
   <% end %>
 
-  <% otp_invalid_error = flash[:error] == t('two_factor_authentication.invalid_otp') ? flash.delete(:error) : nil %>
+  <% otp_invalid_error = flash[:error] if flash[:error] == t('two_factor_authentication.invalid_otp') %>
+  <% flash.delete(:error) if otp_invalid_error %>
 
   <%# The DS page shell pads main 96px above and below (48px above on mobile), 16px inline on
       mobile, and caps the column at 436px. Product Flows uses 80px / 32px, 24px inline and a
@@ -23,11 +24,8 @@
       <% if otp_invalid_error || @landline_alert || @presenter.otp_expiration.present? %>
         <% page.with_alert do %>
           <% if otp_invalid_error %>
-            <%= render AlertComponent.new(
-                  type: :error,
-                  title: t('nds.otp_verification.invalid_otp_heading'),
-                  class: 'margin-bottom-4',
-                ).with_content(tag.span(t('nds.otp_verification.invalid_otp_body'), class: 'copy--muted')) %>
+            <%# Same wording as the legacy page's flash (two_factor_authentication.invalid_otp). %>
+            <%= render AlertComponent.new(type: :error, message: otp_invalid_error, class: 'margin-bottom-4') %>
           <% end %>
           <% if @landline_alert %>
             <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-2') do %>
