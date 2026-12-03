@@ -504,7 +504,7 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.location-collection .location-collection__distance',
+        'section.card .location-collection__details .location-collection__distance',
         text: selected_location_details['name'],
       )
       expect(rendered).to have_content(t('in_person_proofing.body.barcode.retail_hours'))

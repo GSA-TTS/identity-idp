@@ -213,10 +213,11 @@
         <% end %>
 
         <% if @presenter.selected_location_details.present? %>
-          <%# Figma "location results": the DS location collection with a single selected Post
-              Office and no Select button. %>
-          <section class="location-collection" aria-label="<%= t('in_person_proofing.body.barcode.location_details') %>">
-            <div class="location-collection__item">
+          <%# Figma "location results": the selected Post Office's DS location-collection details
+              and hours (no Select button) on a flat hairline card, not the collection's elevated
+              list surface. %>
+          <section class="card" aria-label="<%= t('in_person_proofing.body.barcode.location_details') %>">
+            <div class="stack">
               <address class="location-collection__details">
                 <h2 class="location-collection__distance"><%= @presenter.selected_location_details['name'] %></h2>
                 <p class="location-collection__address">

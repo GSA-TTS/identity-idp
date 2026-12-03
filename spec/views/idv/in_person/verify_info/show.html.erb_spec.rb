@@ -271,6 +271,8 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
 
     it 'summarizes the state ID, ID address, residential address and SSN in one card' do
       expect(rendered).to have_css('.card.card--elevated dl.nds-summary', count: 1)
+      # Every row stacks its label and value in a cell, as in the DS action rows.
+      expect(rendered).not_to have_css('.nds-summary__row > dt')
       expect(rendered).to_not have_css('h2')
       expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.first_name'))
       expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
