@@ -24,6 +24,7 @@
     <%= render NDS::FormPageComponent.new(
           title: t('titles.idv.phone'),
           subtitle: t('nds.idv_phone.info'),
+          muted_copy_subtitle: true,
         ) do |page| %>
       <% page.with_alert do %>
         <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :idv)) %>

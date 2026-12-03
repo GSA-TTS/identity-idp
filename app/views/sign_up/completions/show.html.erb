@@ -11,8 +11,9 @@
     <%= render NDS::FormPageComponent.new(
           title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
           subtitle: @presenter.idv_requested? ?
-            t('nds.completions.intro_html', sp_html: content_tag(:strong, @presenter.sp_name)) :
+            t('nds.completions.intro_html', sp_html: @presenter.sp_name) :
             @presenter.intro,
+          muted_copy_subtitle: @presenter.idv_requested?,
         ) do |page| %>
       <% if logo_url.present? %>
         <% page.with_media do %>

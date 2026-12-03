@@ -9,10 +9,8 @@
   <%= simple_form_for('', method: :put, html: { data: { nds_submit_gate: true } }) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('two_factor_authentication.header_text'),
-          subtitle: tag.div(
-            tag.p(safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' ')),
-            class: 'copy copy--centered copy--muted',
-          ),
+          subtitle: safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' '),
+          muted_copy_subtitle: true,
         ) do |page| %>
       <% if otp_invalid_error %>
         <% page.with_alert do %>

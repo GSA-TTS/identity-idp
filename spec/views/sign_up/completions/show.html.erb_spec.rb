@@ -193,9 +193,10 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     it 'renders the identity-verified card with summary rows, actions and NIST seal' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.completions.heading_idv'))
       expect(rendered).to have_css(
-        '.auth__intro-description strong',
+        '.auth__intro-description .copy--muted p',
         text: service_provider.friendly_name,
       )
+      expect(rendered).not_to have_css('.auth__intro-description strong')
       expect(rendered).to have_css(
         '.card--elevated .nds-summary__label',
         text: t('help_text.requested_attributes.full_name'),

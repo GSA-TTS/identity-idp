@@ -12,6 +12,7 @@
     <%= render NDS::FormPageComponent.new(
           title: @presenter.address_heading,
           subtitle: @presenter.address_info,
+          muted_copy_subtitle: true,
         ) do |page| %>
       <% page.with_alert do %>
         <%= render AlertComponent.new(

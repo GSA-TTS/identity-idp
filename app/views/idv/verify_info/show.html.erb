@@ -9,6 +9,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('headings.verify'),
         subtitle: t('idv.messages.verify_info'),
+        muted_copy_subtitle: true,
       ) do |page| %>
     <% if @had_barcode_read_failure %>
       <% page.with_alert do %>

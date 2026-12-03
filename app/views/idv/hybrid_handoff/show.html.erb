@@ -19,6 +19,7 @@
     <%= render NDS::FormPageComponent.new(
           title: t('nds.hybrid_handoff.heading'),
           subtitle: t('nds.hybrid_handoff.subtitle'),
+          muted_copy_subtitle: true,
         ) do |page| %>
       <% page.with_body do %>
         <%= render 'users/shared/nds_phone_input',

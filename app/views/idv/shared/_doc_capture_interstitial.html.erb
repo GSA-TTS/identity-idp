@@ -21,13 +21,17 @@
                   else
                     t('doc_auth.info.socure_basic_idv', app_name: APP_NAME)
                   end,
+        muted_copy_subtitle: true,
       ) do |page| %>
     <% page.with_body do %>
       <% if @mdl_requested %>
         <%= render AlertComponent.new(
               type: :info,
               title: t('nds.document_capture.mdl_alert_title'),
-            ).with_content(t('nds.document_capture.mdl_alert_body')) %>
+            ).with_content(
+              # Figma mutes the alert body; the DS alert text is ink.
+              tag.span(t('nds.document_capture.mdl_alert_body'), class: 'copy--muted'),
+            ) %>
       <% else %>
         <p class="text-center margin-0">
           <% if @passport_requested %>

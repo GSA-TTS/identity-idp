@@ -21,6 +21,7 @@
     <%= render NDS::FormPageComponent.new(
           title: @heading,
           subtitle: t('nds.enter_password.info'),
+          muted_copy_subtitle: true,
         ) do |page| %>
       <% if @verify_by_mail %>
         <% page.with_alert do %>

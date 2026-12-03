@@ -4,8 +4,9 @@
     <%= nds_account_creation_progress(step: :verification, substep: 4) %>
   <% end %>
 
-  <%= render NDS::CardComponent.new(class: 'card--elevated card--centered card--spacious') do %>
-    <%= render NDS::StackComponent.new(align: :center, gap: 40) do %>
+  <%# Figma insets the card 48px: the card's own 24px plus a 24px inner inset (no 48px card variant). %>
+  <%= render NDS::CardComponent.new(class: 'card--elevated card--centered') do %>
+    <%= render NDS::StackComponent.new(align: :center, gap: 40, class: 'padding-3') do %>
       <h1 class="heading-s"><%= t('nds.link_sent.heading') %></h1>
       <%= image_tag('nds/illustrations/devices.svg', alt: '', width: 87, height: 65) %>
       <div class="copy copy--centered copy--muted">

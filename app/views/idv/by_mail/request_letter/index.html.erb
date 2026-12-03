@@ -8,6 +8,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('nds.request_letter.heading'),
         subtitle: t('nds.request_letter.info'),
+        muted_copy_subtitle: true,
       ) do |page| %>
     <% page.with_body do %>
       <%= render NDS::CardComponent.new(class: 'card--elevated text-left') do %>

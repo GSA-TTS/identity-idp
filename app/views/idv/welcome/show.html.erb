@@ -24,6 +24,7 @@
       <%= render NDS::FormPageComponent.new(
             title: t('nds.idv_welcome.title', sp_name: @presenter.sp_name),
             subtitle: t('nds.idv_welcome.intro', sp_name: @presenter.sp_name),
+            muted_copy_subtitle: true,
           ) do |page| %>
         <% if logo_url.present? %>
           <% page.with_media do %>

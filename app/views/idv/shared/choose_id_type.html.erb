@@ -26,6 +26,7 @@
     <%= render NDS::FormPageComponent.new(
           title: t('nds.choose_id_type.title'),
           subtitle: t('nds.choose_id_type.subtitle'),
+          muted_copy_subtitle: true,
         ) do |page| %>
       <% if presenter.hybrid_flow? %>
         <% page.with_alert do %>
