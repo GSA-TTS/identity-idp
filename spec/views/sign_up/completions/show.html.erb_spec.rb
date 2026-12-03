@@ -231,6 +231,23 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
         expect(rendered).not_to have_css('.auth__media')
       end
     end
+
+    it 'sets the header progress to Verification substep 12 / 12' do
+      progress = view.content_for(:nds_header_progress)
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .progress__step-counter',
+        text: '12 / 12',
+      )
+    end
+
+    context 'when identity verification was not requested' do
+      let(:idv_requested) { false }
+      let(:requested_attributes) { %i[email] }
+
+      it 'does not render the header progress' do
+        expect(view.content_for?(:nds_header_progress)).to eq(false)
+      end
+    end
   end
 
   context 'with an SP logo in the default layout' do

@@ -1,8 +1,10 @@
 <% self.title = @presenter.heading %>
 
 <% if nds_layout? %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 12) %>
+  <% if @presenter.idv_requested? %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: 12) %>
+    <% end %>
   <% end %>
 
   <% logo_url = current_sp&.logo.present? ? current_sp.logo_url : nil %>
