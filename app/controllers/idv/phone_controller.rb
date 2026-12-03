@@ -8,6 +8,7 @@ module Idv
     include PhoneOtpRateLimitable
     include PhoneOtpSendable
     include Idv::VerifyByMailConcern
+    include IdvResolutionStepdownConcern
 
     attr_reader :idv_form
 
@@ -156,6 +157,11 @@ module Idv
     end
 
     def handle_proofing_failure
+      if identity_resolution_stepdown_eligible?
+        increment_stepdown_counter
+        return handle_identity_resolution_stepdown unless retry_stepdown?
+      end
+
       redirect_to failure_url(step.failure_reason)
     end
 
