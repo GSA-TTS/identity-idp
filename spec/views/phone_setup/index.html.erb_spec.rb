@@ -145,6 +145,14 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_button(t('forms.buttons.send_one_time_code'))
     end
 
+    it 'gates the send code button until the phone number is entered' do
+      expect(rendered).to have_css("form[action='#{phone_setup_path}'][data-nds-submit-gate]")
+    end
+
+    it 'left-aligns the delivery preference hint under the radios' do
+      expect(rendered).to have_css('#otp_delivery_preference_instruction.usa-hint.text-left')
+    end
+
     it 'renders a link to choose another method' do
       expect(rendered).to have_link(
         t('nds.mfa.choose_another_method'),
@@ -160,8 +168,8 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('nds-progress.progress')
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
       end
 
@@ -172,8 +180,8 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
           rendered
           progress = view.content_for(:nds_header_progress)
           expect(progress).to have_css(
-            '.progress__step[aria-current="step"] .progress__step-counter',
-            text: '2 / 2',
+            '.progress__step[aria-current="step"] .sr-only',
+            text: t('step_indicator.substep', current: 2, total: 2),
           )
         end
       end

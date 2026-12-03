@@ -1124,6 +1124,8 @@ module Test
         analytics:,
         setup_voice_preference: params[:delivery] == 'voice',
       )
+      # ?filled=1 shows the Figma filled state (the form has no phone writer).
+      @new_phone_form.instance_variable_set(:@phone, '+1 602-901-9304') if params[:filled].present?
       if params[:error].present?
         @new_phone_form.errors.add(:phone, t('errors.messages.invalid_phone_number.us'))
       end

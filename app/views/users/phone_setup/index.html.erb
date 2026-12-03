@@ -13,14 +13,21 @@
   <%= render NDS::FormPageComponent.new(
         intro_gap: 16,
         title: t('nds.phone_setup.heading'),
-        subtitle: t('nds.phone_setup.info'),
+        subtitle: tag.div(
+          tag.p(t('nds.phone_setup.info')),
+          class: 'copy copy--muted copy--centered',
+        ),
       ) do |page| %>
     <% page.with_alert do %>
       <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice])) %>
     <% end %>
 
     <% page.with_body do %>
-      <%= simple_form_for(@new_phone_form, url: phone_setup_path) do |f| %>
+      <%= simple_form_for(
+            @new_phone_form,
+            url: phone_setup_path,
+            html: { data: { nds_submit_gate: true } },
+          ) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <%= render 'users/shared/nds_phone_input', form: f %>
 
@@ -108,6 +115,8 @@
       <% end %>
     <% end %>
   <% end %>
+
+  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice])) %>
 
