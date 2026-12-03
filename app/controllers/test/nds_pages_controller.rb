@@ -2396,7 +2396,13 @@ module Test
 
     def setup_dashboard_manage_phone
       # The minimal user's single phone is its only MFA method, so it cannot be removed.
+      # backup_codes=1 gives that user a second method, so Remove shows next to the one phone
+      # (the Product Flows mobile Manage phone frame).
       user = build_dashboard_user(minimal: params[:only].present?)
+      if params[:backup_codes].present?
+        BackupCodeGenerator.new(user).delete_and_regenerate
+        user.reload
+      end
       @nds_current_user = user
       phones = user.phone_configurations.order(:id)
       @phone_configuration = params[:other].present? ? phones.last : phones.first

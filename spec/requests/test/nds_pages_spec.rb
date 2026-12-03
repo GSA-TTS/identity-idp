@@ -105,6 +105,15 @@ RSpec.describe 'Test::NdsPages', type: :request do
         expect(response.body).to include('john@example.com')
       end
 
+      it 'shows Remove on the only phone when the user has another MFA method' do
+        get test_nds_page_path(
+          page: 'dashboard-manage-phone', ui_test_bucket: 'nds', only: '1', backup_codes: '1',
+        )
+
+        expect(response.body).to include(t('nds.manage_phone.one_number_instruction'))
+        expect(response.body).to include(t('nds.manage_phone.remove'))
+      end
+
       it 'renders the Product Flows account states from the explorer params' do
         get test_nds_page_path(
           page: 'dashboard-account', ui_test_bucket: 'nds', emails: '1', phones: '1',
