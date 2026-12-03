@@ -92,7 +92,7 @@ RSpec.describe 'forgot_password/show.html.erb' do
         '.margin-top-neg-2.tablet\\:margin-top-0 > section.auth--form-page',
       )
       expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
-      expect(rendered).to have_css('.auth__intro.stack--gap-16')
+      expect(rendered).to have_css('.auth__header .stack.stack--gap-16 > h1.status-page__heading')
     end
 
     it 'resends the password reset email with the same hidden fields' do
