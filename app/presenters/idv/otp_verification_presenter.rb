@@ -50,6 +50,7 @@ module Idv
             category: 'fraud-concerns',
             article: 'overview',
           ),
+          class: 'link',
         ),
       )
     end
