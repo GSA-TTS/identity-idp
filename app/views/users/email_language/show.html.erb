@@ -3,13 +3,20 @@
 <% if nds_layout? %>
   <% content_for(:nds_account_header, 'true') %>
 
-  <%= simple_form_for(current_user, url: account_email_language_path, method: 'PATCH') do |f| %>
-    <%= render NDS::FormPageComponent.new(
-          title: t('nds.email_language.heading'),
-          subtitle: t('nds.email_language.info', app_name: APP_NAME),
-          class: 'padding-x-1 tablet:padding-x-2px',
-        ) do |page| %>
-      <% page.with_body do %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('nds.email_language.heading'),
+        subtitle: t('nds.email_language.info', app_name: APP_NAME),
+        class: 'padding-x-1 tablet:padding-x-2px',
+      ) do |page| %>
+    <% page.with_body do %>
+      <%# The form sits in the body (Continue submits it through form=) so simple_form's default
+          margin-top-4 doesn't push the whole page down. %>
+      <%= simple_form_for(
+            current_user,
+            url: account_email_language_path,
+            method: 'PATCH',
+            html: { id: 'email-language-form' },
+          ) do |f| %>
         <fieldset class="usa-fieldset margin-0">
           <legend class="usa-sr-only"><%= t('forms.registration.labels.email_language') %></legend>
           <div class="radio-group">
@@ -35,19 +42,20 @@
           </div>
         </fieldset>
       <% end %>
+    <% end %>
 
-      <% page.with_actions do %>
-        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-          <%= render ButtonComponent.new(
-                type: :submit,
-                full_width: true,
-              ).with_content(t('forms.buttons.continue')) %>
-          <%= render ButtonComponent.new(
-                url: account_path,
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('links.cancel')) %>
-        <% end %>
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(
+              type: :submit,
+              form: 'email-language-form',
+              full_width: true,
+            ).with_content(t('forms.buttons.continue')) %>
+        <%= render ButtonComponent.new(
+              url: account_path,
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('links.cancel')) %>
       <% end %>
     <% end %>
   <% end %>
