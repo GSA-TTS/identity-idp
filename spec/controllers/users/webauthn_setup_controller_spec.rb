@@ -367,7 +367,9 @@ RSpec.describe Users::WebauthnSetupController do
 
             expect(response.body).to include('auth--form-page')
             expect(response.body).to include(t('nds.webauthn_setup.platform_heading'))
-            expect(response.body).to include('1 / 2')
+            # Account creation hides the visible substep counter; screen readers still get it.
+            expect(response.body).not_to include('progress__step-counter')
+            expect(response.body).to include(t('step_indicator.substep', current: 1, total: 2))
             expect(response.body).to include('id="webauthn-form"')
           end
 

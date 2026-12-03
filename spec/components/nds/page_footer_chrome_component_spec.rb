@@ -114,7 +114,8 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
   end
 
   it 'lists only Contact and Accessibility in More, as in Product Flows' do
-    labels = rendered.css('.page-footer__popover .popover-menu__item:not(.page-footer__overflow-help)')
+    items = '.page-footer__popover .popover-menu__item:not(.page-footer__overflow-help)'
+    labels = rendered.css(items)
       .map do |item|
       item.text.strip
     end
