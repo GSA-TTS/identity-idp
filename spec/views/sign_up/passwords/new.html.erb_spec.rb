@@ -161,6 +161,13 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
       )
     end
 
+    it 'renders the intro in the muted, centered DS copy treatment' do
+      expect(rendered).to have_css(
+        '.auth__intro-description .copy.copy--muted.copy--centered p',
+        text: t('nds.passwords.new.info'),
+      )
+    end
+
     it 'renders a Continue submit button' do
       expect(rendered).to have_button(t('forms.buttons.continue'))
     end
@@ -169,9 +176,11 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
       progress = Capybara.string(view.content_for(:nds_header_progress))
 
       expect(progress).to have_selector('nds-progress .progress__step[aria-current="step"]')
+      expect(progress).not_to have_selector('.progress__step-counter')
       expect(progress).to have_selector(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '2 / 2',
+        '.progress__step[aria-current="step"] .sr-only',
+        text: t('step_indicator.substep', current: 2, total: 2),
+        visible: false,
       )
     end
 

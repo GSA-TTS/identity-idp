@@ -1037,6 +1037,7 @@ module Test
       @resend_email_confirmation_form = ResendEmailConfirmationForm.new(
         email:, terms_accepted: true,
       )
+      stub_sp_session_if_requested
       { email: }
     end
 
@@ -1051,6 +1052,7 @@ module Test
       @forbidden_passwords = []
       flash.now[:success] = t('devise.confirmations.confirmed_but_must_set_password') if
         params[:toast].present?
+      stub_sp_session_if_requested
       {}
     end
 

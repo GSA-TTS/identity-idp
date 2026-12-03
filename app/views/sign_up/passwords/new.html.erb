@@ -15,7 +15,10 @@
   <%= render NDS::FormPageComponent.new(
         intro_gap: 16,
         title: t('nds.passwords.new.heading'),
-        subtitle: t('nds.passwords.new.info'),
+        subtitle: tag.div(
+          tag.p(t('nds.passwords.new.info')),
+          class: 'copy copy--muted copy--centered',
+        ),
       ) do |page| %>
     <% page.with_body do %>
       <%= simple_form_for(@password_form, url: sign_up_create_password_path) do |f| %>

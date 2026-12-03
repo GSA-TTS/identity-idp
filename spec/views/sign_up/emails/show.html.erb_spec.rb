@@ -43,7 +43,11 @@ RSpec.describe 'sign_up/emails/show.html.erb' do
 
       progress = view.content_for(:nds_header_progress)
       expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
-      expect(progress).to have_css('.progress__step-counter', text: '1 / 2')
+      expect(progress).not_to have_css('.progress__step-counter')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .sr-only',
+        text: t('step_indicator.substep', current: 1, total: 2),
+      )
     end
 
     it 'renders the body copy including the email address' do
