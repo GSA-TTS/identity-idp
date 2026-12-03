@@ -4,10 +4,9 @@
   <%# The layout's flash slot is an empty stack item that adds a 32px gap above the page.
       Render any flash inside the status page instead, as NDS::FormPageComponent does. %>
   <% content_for(:skip_layout_flash, 'true') %>
-  <%# Product Flows pads the content 80px top and bottom on desktop (DS page shell: 96px) and
-      32px on mobile (DS: 48px top, 96px bottom), with 24px side padding on mobile (DS: 16px).
-      Equal top and bottom margins keep the DS vertical centering on desktop. %>
-  <div class="margin-top-neg-2 margin-bottom-neg-8 padding-x-1 tablet:margin-bottom-neg-2 tablet:padding-x-0">
+  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper adds Figma's 24px
+      mobile gutter (DS: 16px). %>
+  <div class="padding-x-1 tablet:padding-x-0">
   <section class="status-page">
     <%= render FlashComponent.new(flash: flash) %>
     <span class="status-page__media nds-status-icon nds-status-icon--warning">

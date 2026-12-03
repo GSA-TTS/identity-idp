@@ -12,11 +12,9 @@
 
   <% otp_invalid_error = flash[:error] == t('two_factor_authentication.invalid_otp') ? flash.delete(:error) : nil %>
 
-  <%# The DS page shell pads main 96px above and below (48px above on mobile), 16px inline on
-      mobile, and caps the column at 436px. Product Flows uses 80px / 32px, 24px inline and a
-      432px column. The DS .auth rule resets the section's own margins, so the offsets go on
-      a wrapper. %>
-  <div class="margin-top-neg-2 margin-bottom-neg-8 tablet:margin-bottom-neg-2 padding-x-1 tablet:padding-x-2px">
+  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper adds Figma's 24px
+      mobile gutter (DS: 16px) and its 432px desktop column (DS: 436px). %>
+  <div class="padding-x-1 tablet:padding-x-2px">
     <%= render NDS::FormPageComponent.new(
           title: @presenter.header,
         ) do |page| %>

@@ -23,6 +23,8 @@
         Figma's 65% text/secondary color (the DS intro description is 60%). %>
     <%= render NDS::FormPageComponent.new(
           title: @presenter.heading,
+          # Auth-entry card: the DS .auth__intro heading (24px), not the page-level default.
+          responsive_heading: false,
           intro_gap: 8,
           subtitle: tag.div(tag.p(@presenter.info), class: 'copy copy--muted copy--centered'),
           class_name: [

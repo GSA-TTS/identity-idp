@@ -169,9 +169,8 @@ RSpec.describe 'devise/passwords/new.html.erb' do
     it 'lays out the intro and email input to the Figma spacing with DS classes' do
       render
 
-      expect(rendered).to have_css(
-        '.margin-top-neg-2.tablet\\:margin-y-neg-2 > section.auth--form-page',
-      )
+      # The page shell supplies Figma's 80px / 32px insets, so the page needs no offset wrapper.
+      expect(rendered).not_to have_css('.margin-top-neg-2')
       expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
       expect(rendered).to have_css('.auth__header .stack.stack--gap-16 > h1.status-page__heading')
       expect(rendered).to have_css(

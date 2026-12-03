@@ -1,11 +1,10 @@
 <% if nds_layout? %>
   <% self.title = t('forms.personal_key_partial.header') %>
-  <%# The page is taller than the viewport, so it starts at the DS page padding (96px on desktop).
-      tablet:margin-top-neg-2 brings it to Figma's 80px. %>
+  <%# margin-top-0 drops simple_form's default margin-top-4; the page shell supplies Figma's 80px. %>
   <%= simple_form_for(
         '',
         url: manage_personal_key_path,
-        html: { class: 'tablet:margin-top-neg-2', data: { nds_submit_gate: true } },
+        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),

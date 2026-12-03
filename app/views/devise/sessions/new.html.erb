@@ -10,8 +10,11 @@
   <% agency_name = current_sp&.agency&.name %>
 
   <%= render NDS::AuthEntryComponent.new do %>
+    <%# Auth-entry card: the DS .auth__intro heading (24px) and gap, not the page-level defaults. %>
     <%= render NDS::FormPageComponent.new(
           title: page_title,
+          intro_gap: nil,
+          responsive_heading: false,
           divider: true,
         ) do |page| %>
       <% if logo_url.present? %>

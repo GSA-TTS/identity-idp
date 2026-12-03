@@ -43,7 +43,7 @@
                       method: :patch,
                       url: authentication_methods_setup_path,
                       html: {
-                        class: ['margin-top-0', ('tablet:margin-y-neg-2' if nds_status_page)],
+                        class: 'margin-top-0',
                         data: { mfa_options: '' },
                       } do %>
     <% nds_alerts = capture do %>
