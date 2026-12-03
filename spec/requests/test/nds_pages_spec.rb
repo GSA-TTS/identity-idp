@@ -105,6 +105,17 @@ RSpec.describe 'Test::NdsPages', type: :request do
         expect(response.body).to include('john@example.com')
       end
 
+      it 'renders the Product Flows account states from the explorer params' do
+        get test_nds_page_path(
+          page: 'dashboard-account', ui_test_bucket: 'nds', emails: '1', phones: '1',
+          personal_key: '1'
+        )
+
+        expect(response.body).to include(t('account.personal_key.reset_instructions'))
+        expect(response.body).not_to include('john.work@example.com')
+        expect(response.body.scan('<li class="account__row">').size).to eq(2)
+      end
+
       it 'renders when a real account already has the confirmed explorer addresses' do
         create(:user, email: 'john@example.com')
         create(:user, email: 'john.work@example.com')
