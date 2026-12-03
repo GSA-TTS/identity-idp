@@ -1743,6 +1743,7 @@ nds.errors.start_over_warning: Vous devrez vérifier votre identité depuis le d
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
+nds.footer.powered_by_gsa: Propulsé par l’Administration des services généraux des États-Unis
 nds.footer.switch_to_legacy: Switch to legacy
 nds.forgot_password.body_html: Nous avons envoyé un lien à <strong>%{email}</strong> avec les instructions pour réinitialiser votre mot de passe. Si vous ne recevez pas d’e-mail rapidement, vérifiez votre dossier de courrier indésirable.
 nds.forgot_password.resend: Renvoyer le lien

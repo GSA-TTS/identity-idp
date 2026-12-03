@@ -1743,6 +1743,7 @@ nds.errors.start_over_warning: You will need to verify your identity from the be
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
+nds.footer.powered_by_gsa: Powered by the U.S. General Services Administration
 nds.footer.switch_to_legacy: Switch to legacy
 nds.forgot_password.body_html: We sent a link to <strong>%{email}</strong> with instructions on how to reset your password. If you don’t receive an email shortly, check your spam or junk folder.
 nds.forgot_password.resend: Resend link

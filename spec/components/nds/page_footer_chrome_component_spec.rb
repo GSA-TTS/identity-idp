@@ -28,6 +28,9 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
 
   it 'renders the agency identifier with unprefixed classes' do
     expect(rendered).to have_css('.page-footer__agency .page-footer__agency-name')
+    expect(rendered).to have_css(
+      '.page-footer__agency-name', text: t('nds.footer.powered_by_gsa')
+    )
   end
 
   it 'renders a localized experience notice with a same-page legacy link' do

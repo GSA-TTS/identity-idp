@@ -83,7 +83,7 @@ module NDS
     end
 
     def agency_name
-      @agency_name || t('shared.footer_lite.gsa')
+      @agency_name || t('nds.footer.powered_by_gsa')
     end
 
     private
