@@ -38,7 +38,7 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered).to have_link(
       t('nds.footer.experience_notice_link'),
       href: NDS::PageFooterChromeComponent::NEW_USER_INTERFACE_URL,
-      class: 'usa-link link--nowrap',
+      class: 'link link--nowrap',
     )
     expect(rendered).to have_button(
       t('nds.footer.switch_to_legacy'),
@@ -83,5 +83,42 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
 
   it 'does not render legacy native select controls' do
     expect(rendered).not_to have_css('select.page-footer__select')
+  end
+
+  it 'marks the current language with aria-current and a trailing checkmark' do
+    current = rendered.css('.popover-menu__item[aria-current="true"]')
+    expect(current.size).to eq(1)
+    expect(current.first['lang']).to eq(I18n.locale.to_s)
+    expect(current.first).to have_css('.display-flex.flex-justify svg.usa-icon[aria-hidden="true"]')
+    expect(rendered.css('.popover-menu__item:not([aria-current]) svg')).to be_empty
+  end
+
+  it 'lets the language and More menus share the stacked footer row' do
+    expect(rendered).to have_css(
+      '.page-footer__actions > details.page-footer__menu.flex-1',
+      count: 2,
+    )
+    expect(rendered).to have_css('details.page-footer__menu > summary.usa-button.flex-1', count: 2)
+  end
+
+  it 'repeats Help inside More as the design-system overflow item' do
+    expect(rendered).to have_css(
+      '.page-footer__popover a.popover-menu__item.page-footer__overflow-help',
+      text: t('links.help'),
+      visible: :all,
+    )
+    expect(rendered).to have_css(
+      '.page-footer__actions > a.page-footer__help',
+      text: t('links.help'),
+    )
+  end
+
+  it 'lists only Contact and Accessibility in More, as in Product Flows' do
+    labels = rendered.css('.page-footer__popover .popover-menu__item:not(.page-footer__overflow-help)')
+      .map do |item|
+      item.text.strip
+    end
+    expect(labels).to eq([t('links.contact'), t('links.accessibility_and_languages')])
+    expect(rendered).not_to have_text(t('notices.privacy.privacy_act_statement'))
   end
 end

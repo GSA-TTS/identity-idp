@@ -40,13 +40,10 @@ module NDS
       end
     end
 
+    # Product Flows' More menu (443:6296) lists Contact and Accessibility only.
     def destination_options
       @destination_options || [
         { label: t('links.contact'), value: helpers.contact_redirect_url },
-        {
-          label: t('notices.privacy.privacy_act_statement'),
-          value: MarketingSite.privacy_act_statement_url,
-        },
         {
           label: t('links.accessibility_and_languages'),
           value: MarketingSite.accessibility_statement_url,
@@ -77,7 +74,7 @@ module NDS
       link_to(
         t('nds.footer.experience_notice_link'),
         NEW_USER_INTERFACE_URL,
-        class: 'usa-link link--nowrap',
+        class: 'link link--nowrap',
       )
     end
 
