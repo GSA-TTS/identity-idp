@@ -27,7 +27,7 @@
             <%# so the design-system stack class is added here, NDS-only. %>
             <%= Nokogiri::HTML5.fragment(
                   t('users.rules_of_use.details_html', app_name: APP_NAME),
-                ).tap { |doc| doc.css('ul').add_class('stack') }.to_html.html_safe %>
+                ).tap { |doc| doc.css('ul').add_class('stack padding-left-3') }.to_html.html_safe %>
           </div>
           <%# Product Flows (868:20555) uses the design-system bordered checkbox, %>
           <%# widened 24px past the column on each side on desktop (480px); %>
