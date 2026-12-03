@@ -1,15 +1,13 @@
 <% if nds_layout? %>
   <% self.title = t('two_factor_authentication.totp_header_text') %>
-  <% otp_invalid_error = flash[:error] == t('two_factor_authentication.invalid_otp') ? flash.delete(:error) : nil %>
+  <% otp_invalid_error = flash[:error] if flash[:error] == t('two_factor_authentication.invalid_otp') %>
+  <% flash.delete(:error) if otp_invalid_error %>
 
   <%= render NDS::FormPageComponent.new(title: @presenter.header) do |page| %>
     <% if otp_invalid_error %>
       <% page.with_alert do %>
-        <%= render AlertComponent.new(
-              type: :error,
-              title: t('nds.otp_verification.invalid_otp_heading'),
-              class: 'margin-bottom-4',
-            ).with_content(tag.span(t('nds.totp_verification.invalid_code_body'), class: 'copy--muted')) %>
+        <%# Same wording as the legacy page's flash (two_factor_authentication.invalid_otp). %>
+        <%= render AlertComponent.new(type: :error, message: otp_invalid_error, class: 'margin-bottom-4') %>
       <% end %>
     <% end %>
 
