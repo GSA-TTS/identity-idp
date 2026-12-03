@@ -25,7 +25,7 @@ RSpec.describe 'users/duplicate_profiles_please_call/show.html.erb' do
     end
 
     it 'renders the error code as an inline field readout' do
-      expect(rendered).to have_css('p .field-readout--inline .field-readout__value', text: 'LG33')
+      expect(rendered).to have_css('.copy.copy--muted p strong', text: 'LG33')
     end
 
     it 'keeps the help link' do
