@@ -1,7 +1,15 @@
 <% self.title = t('security_check_failed.title') %>
 
 <% if nds_layout? %>
+  <%# The layout's flash slot is an empty stack item that adds a 32px gap above the page.
+      Render any flash inside the status page instead, as NDS::FormPageComponent does. %>
+  <% content_for(:skip_layout_flash, 'true') %>
+  <%# Product Flows pads the content 80px top and bottom on desktop (DS page shell: 96px) and
+      32px on mobile (DS: 48px top, 96px bottom), with 24px side padding on mobile (DS: 16px).
+      Equal top and bottom margins keep the DS vertical centering on desktop. %>
+  <div class="margin-top-neg-2 margin-bottom-neg-8 padding-x-1 tablet:margin-bottom-neg-2 tablet:padding-x-0">
   <section class="status-page">
+    <%= render FlashComponent.new(flash: flash) %>
     <span class="status-page__media nds-status-icon nds-status-icon--warning">
       <%= render NDS::IconComponent.new(icon: :warning, size: 24) %>
     </span>
@@ -28,24 +36,8 @@
         <li class="margin-top-105"><%= t('security_check_failed.info_p3') %></li>
       </ul>
     </div>
-    <div class="status-page__actions actions">
-      <%= render ButtonComponent.new(
-            url: contact_redirect_url,
-            target: '_blank',
-            rel: 'noopener',
-            variant: :tertiary,
-            full_width: true,
-          ) do %>
-        <%= t('security_check_failed.contact', app_name: APP_NAME) %>
-        <span class="usa-sr-only"><%= t('links.new_tab') %></span>
-      <% end %>
-      <%= render ButtonComponent.new(
-            url: root_url,
-            variant: :tertiary,
-            full_width: true,
-          ).with_content(t('forms.buttons.back')) %>
-    </div>
   </section>
+  </div>
 <% else %>
 <%= render StatusPageComponent.new(status: :warning) do |c| %>
   <% c.with_header { t('security_check_failed.title') } %>

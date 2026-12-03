@@ -1,18 +1,34 @@
 <% if nds_layout? %>
   <% contact_number = IdentityConfig.store.idv_contact_phone_number %>
-  <%= render(
-        'idv/shared/error',
-        heading: t('users.duplicate_profiles_please_call.heading'),
-      ) do %>
-    <div class="copy copy--muted">
-      <%= t(
-            'nds.duplicate_profiles_please_call.error_details_html',
-            contact_number: link_to(contact_number, "tel:#{contact_number.gsub(/\D/, '')}", class: 'link text-no-wrap'),
-            error_code: content_tag(:strong, 'LG33'),
-            help_url: MarketingSite.help_url,
-          ) %>
-    </div>
-  <% end %>
+  <% self.title = t('users.duplicate_profiles_please_call.heading') %>
+  <%# A DS status page, as in Product Flows: it steps the heading down to Heading/S on
+      mobile, which the form-page intro heading does not. The layout's flash slot is an
+      empty stack item that adds a 32px gap above the page, so any flash renders inside
+      the status page instead, as NDS::FormPageComponent does. %>
+  <% content_for(:skip_layout_flash, 'true') %>
+  <%# Product Flows pads the content 80px top and bottom on desktop (DS page shell: 96px) and
+      32px on mobile (DS: 48px top, 96px bottom), with 24px side padding on mobile (DS: 16px).
+      Equal top and bottom margins keep the DS vertical centering on desktop. %>
+  <div class="margin-top-neg-2 margin-bottom-neg-8 padding-x-1 tablet:margin-bottom-neg-2 tablet:padding-x-0">
+    <section class="status-page">
+      <%= render FlashComponent.new(flash: flash) %>
+      <span class="status-page__media nds-status-icon nds-status-icon--error">
+        <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
+      </span>
+      <h1 class="status-page__heading margin-0"><%= t('users.duplicate_profiles_please_call.heading') %></h1>
+      <hr class="status-page__rule divider" />
+      <%# Product Flows separates the two paragraphs with a blank line (24px); the DS copy
+          stack gap is 16px. %>
+      <div class="status-page__body copy copy--muted stack stack--gap-24">
+        <%= t(
+              'nds.duplicate_profiles_please_call.error_details_html',
+              contact_number: link_to(contact_number, "tel:#{contact_number.gsub(/\D/, '')}", class: 'link text-no-wrap'),
+              error_code: content_tag(:strong, 'LG33'),
+              help_url: MarketingSite.help_url,
+            ) %>
+      </div>
+    </section>
+  </div>
 <% else %>
 <%= render(
       'idv/shared/error',

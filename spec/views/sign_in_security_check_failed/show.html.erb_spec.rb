@@ -54,12 +54,10 @@ RSpec.describe 'sign_in_security_check_failed/show.html.erb' do
       expect(rendered).to have_selector('.status-page__body.copy--muted ul li', count: 3)
     end
 
-    it 'renders the contact and back actions' do
-      expect(rendered).to have_selector(
-        '.status-page__actions a[target=_blank][href="' + contact_redirect_url + '"]',
-        text: t('security_check_failed.contact', app_name: APP_NAME),
-      )
-      expect(rendered).to have_link(t('forms.buttons.back'), href: root_url)
+    it 'omits the contact and back actions, as in Product Flows' do
+      expect(rendered).to_not have_selector('.status-page__actions')
+      expect(rendered).to_not have_content(t('security_check_failed.contact', app_name: APP_NAME))
+      expect(rendered).to_not have_link(t('forms.buttons.back'))
     end
 
     it 'does not render any l13n markers' do
