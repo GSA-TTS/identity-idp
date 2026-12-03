@@ -1769,6 +1769,9 @@ nds.link_sent.keep_open: Keep this window open.
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
+nds.mfa_options.heading: Select authentication method
+nds.mfa_options.sms_info_html: Get a one-time code via text message to <strong>%{phone}</strong>.
+nds.mfa_options.voice_info_html: Get a one-time code via phone call to <strong>%{phone}</strong> (North American numbers only).
 nds.mfa_options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in.
 nds.mfa_setup.badge_passkey: Fast and secure
 nds.mfa_setup.heading: Secure your account
