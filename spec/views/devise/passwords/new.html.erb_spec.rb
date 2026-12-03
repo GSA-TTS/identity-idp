@@ -170,7 +170,7 @@ RSpec.describe 'devise/passwords/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.margin-top-neg-2.tablet\\:margin-top-0 > section.auth--form-page',
+        '.margin-top-neg-2.tablet\\:margin-y-neg-2 > section.auth--form-page',
       )
       expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
       expect(rendered).to have_css('.auth__header .stack.stack--gap-16 > h1.status-page__heading')
@@ -215,36 +215,14 @@ RSpec.describe 'devise/passwords/new.html.erb' do
       )
     end
 
-    it 'renders the troubleshooting options as new-tab tertiary buttons' do
+    it 'omits the troubleshooting options and cancel link that Figma does not show' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options .copy.copy--centered h2.heading-s',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[target='_blank'][href='#{help_center_redirect_path(
-          category: 'trouble-signing-in', article: 'forgot-your-password',
-        )}']",
-        text: t('forms.passwords.reset.how_to_reset'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[target='_blank'][href='#{help_center_redirect_path(
-          category: 'trouble-signing-in',
-          article: 'forgot-your-personal-key',
-          article_anchor: 'if-you-have-a-personal-key',
-        )}']",
-        text: t('forms.passwords.reset.how_to_reset_with_personal_key'),
-      )
-    end
-
-    it 'renders a cancel button that points to the decorated_sp_session cancel_link_url' do
-      render
-
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{@decorated_sp_session.cancel_link_url}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).not_to have_css('.nds-troubleshooting-options')
+      expect(rendered).not_to have_css('.auth__actions')
+      expect(rendered).not_to have_content(t('components.troubleshooting_options.default_heading'))
+      expect(rendered).not_to have_link(t('forms.passwords.reset.how_to_reset'))
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     describe 'reCAPTCHA submit button' do

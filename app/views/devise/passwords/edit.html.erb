@@ -1,24 +1,12 @@
 <% if nds_layout? %>
   <% self.title = t('nds.reset_password.heading') %>
-  <%# Figma: 32px above the content on mobile; the DS page shell gives 48px. %>
-  <div class="margin-top-neg-2 tablet:margin-top-0">
+  <%# Figma: 32px above the content on mobile and 80px on desktop; the DS page shell gives 48px
+      and 96px. Equal negative top and bottom margins on desktop keep short content centered. %>
+  <div class="margin-top-neg-2 tablet:margin-y-neg-2">
     <%= render NDS::FormPageComponent.new(
           title: t('nds.reset_password.heading'),
           subtitle: tag.div(
-            tag.p(
-              safe_join(
-                [
-                  t('nds.passwords.new.info'),
-                  t('users.edit_info.warning'),
-                  new_tab_link_to(
-                    t('users.edit_info.link'),
-                    help_center_redirect_path(category: 'fraud-concerns', article: 'overview'),
-                    class: 'link',
-                  ),
-                ],
-                ' ',
-              ),
-            ),
+            tag.p(safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' ')),
             class: 'copy copy--centered copy--muted',
           ),
           intro_gap: 16,

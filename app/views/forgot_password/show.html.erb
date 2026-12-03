@@ -6,8 +6,9 @@
     <% flash.delete(:notice) %>
   <% end %>
 
-  <%# Figma: 32px above the content on mobile; the DS page shell gives 48px. %>
-  <div class="margin-top-neg-2 tablet:margin-top-0">
+  <%# Figma: 32px above the content on mobile and 80px on desktop; the DS page shell gives 48px
+      and 96px. Equal negative top and bottom margins on desktop keep short content centered. %>
+  <div class="margin-top-neg-2 tablet:margin-y-neg-2">
     <%= render NDS::FormPageComponent.new(
           title: t('headings.verify_email'),
           subtitle: tag.div(
