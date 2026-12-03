@@ -23,11 +23,12 @@
     <% if otp_invalid_error || @landline_alert || @presenter.otp_expiration.present? %>
       <% page.with_alert do %>
         <% if otp_invalid_error %>
+          <%# Same wording as the legacy page (the two_factor_authentication.invalid_otp flash). %>
           <%= render AlertComponent.new(
                 type: :error,
-                title: t('nds.otp_verification.invalid_otp_heading'),
+                message: t('two_factor_authentication.invalid_otp'),
                 class: 'margin-bottom-4',
-              ).with_content(t('nds.otp_verification.invalid_otp_body')) %>
+              ) %>
         <% end %>
         <% if @landline_alert %>
           <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-2') do %>
