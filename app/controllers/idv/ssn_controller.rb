@@ -10,6 +10,7 @@ module Idv
 
     before_action :confirm_not_rate_limited_after_doc_auth
     before_action :confirm_step_allowed
+    before_action :reject_ssn_and_itin_together, only: :update
     before_action :override_csp_for_threat_metrix,
                   if: -> { FeatureManagement.proofing_device_profiling_collecting_enabled? }
 
@@ -89,6 +90,14 @@ module Idv
     end
 
     private
+
+    def reject_ssn_and_itin_together
+      doc_auth_params = params[:doc_auth]
+      return unless doc_auth_params.respond_to?(:key?)
+      return unless doc_auth_params.key?(:ssn) && doc_auth_params.key?(:itin)
+
+      render_bad_request
+    end
 
     def update_itin
       itin_form = Idv::ItinFormatForm.new(nil)

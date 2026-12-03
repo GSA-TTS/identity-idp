@@ -349,9 +349,40 @@ RSpec.describe Idv::SsnController do
         end
       end
 
-      context 'when an itin is submitted but itin is not enabled' do
+      context 'when both ssn and itin are submitted' do
+        let(:params) { { doc_auth: { ssn: ssn, itin: '900-70-1234' } } }
+
+        it 'rejects the request without processing either value' do
+          expect(@attempts_api_tracker).not_to receive(:idv_ssn_submitted)
+          expect(subject).not_to receive(:clear_future_steps!)
+
+          put :update, params: params
+
+          expect(response).to have_http_status(:bad_request)
+          expect(subject.idv_session.ssn).to be_nil
+          expect(@analytics).not_to have_logged_event('IdV: doc auth ssn submitted')
+        end
+      end
+
+      context 'when both ssn and itin are submitted but itin is not enabled' do
         let(:itin_bucket) { :default }
         let(:params) { { doc_auth: { ssn: ssn, itin: '900-70-1234' } } }
+
+        it 'rejects the request without processing either value' do
+          expect(@attempts_api_tracker).not_to receive(:idv_ssn_submitted)
+          expect(subject).not_to receive(:clear_future_steps!)
+
+          put :update, params: params
+
+          expect(response).to have_http_status(:bad_request)
+          expect(subject.idv_session.ssn).to be_nil
+          expect(@analytics).not_to have_logged_event('IdV: doc auth ssn submitted')
+        end
+      end
+
+      context 'when only an ssn is submitted but itin is not enabled' do
+        let(:itin_bucket) { :default }
+        let(:params) { { doc_auth: { ssn: ssn } } }
 
         it 'processes the ssn' do
           put :update, params: params
