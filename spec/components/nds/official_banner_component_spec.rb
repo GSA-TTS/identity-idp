@@ -12,9 +12,9 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
     )
     expect(rendered).to have_css('.official-banner__text', text: t('shared.banner.official_site'))
     expect(rendered).to have_css(
-      'button.link.official-banner__how[data-nds-modal-open]' \
-      '[aria-controls="official-banner-modal"]',
-      text: t('shared.banner.how'),
+      '.official-banner__content > button.official-banner__how[data-nds-modal-open]' \
+      "[aria-controls=\"official-banner-modal\"][aria-label=\"#{t('shared.banner.how')}\"]" \
+      ' > svg.usa-icon',
     )
   end
 

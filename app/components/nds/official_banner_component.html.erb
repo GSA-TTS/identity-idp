@@ -3,17 +3,16 @@
 <section class="official-banner" aria-label="<%= t('shared.banner.landmark_label') %>">
   <div class="official-banner__content">
     <%= image_tag('america-gov-mark.svg', class: 'official-banner__flag', alt: '', width: 16, height: 9) %>
-    <p class="official-banner__text">
-      <%= t('shared.banner.official_site') %>
-      <button
-        type="button"
-        class="link official-banner__how"
-        data-nds-modal-open
-        aria-controls="<%= dialog_id %>"
-        aria-haspopup="dialog"
-        aria-expanded="false"
-      ><%= t('shared.banner.how') %></button>
-    </p>
+    <p class="official-banner__text"><%= t('shared.banner.official_site') %></p>
+    <button
+      type="button"
+      class="official-banner__how"
+      data-nds-modal-open
+      aria-label="<%= t('shared.banner.how') %>"
+      aria-controls="<%= dialog_id %>"
+      aria-haspopup="dialog"
+      aria-expanded="false"
+    ><%= render NDS::IconComponent.new(icon: :info, size: 16) %></button>
   </div>
   <% if show_test_notice? %>
     <p class="official-banner__test-notice"><%= t('idv.messages.sessions.no_pii') %></p>
