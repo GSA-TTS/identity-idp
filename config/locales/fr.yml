@@ -1649,6 +1649,7 @@ nds.account_nav.account: Compte
 nds.account_nav.account_menu: Menu du compte
 nds.account_nav.home: Accueil
 nds.account_nav.security: Sécurité
+nds.auth_entry.learn_more_about: En savoir plus sur %{app_name}
 nds.backup_codes.acknowledgment: J’ai enregistré mes codes de sauvegarde dans un endroit sûr
 nds.backup_codes.info: Les codes de sauvegarde vous permettent de vous connecter si vous perdez l’accès à votre téléphone ou à vos autres méthodes de connexion. Chaque code ne fonctionne qu’une seule fois. Ne partagez pas ces codes.
 nds.backup_codes.title: Enregistrez vos codes de sauvegarde

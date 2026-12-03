@@ -324,7 +324,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
 
         expect(rendered).to have_selector('form#webauthn-form.margin-top-0')
         expect(rendered).not_to have_selector('form#webauthn-form.margin-top-4')
-        expect(rendered).to have_selector('section.auth.nds-totp-setup')
+        expect(rendered).to have_selector('section.auth h1.status-page__heading')
       end
 
       it 'posts to the platform setup path' do

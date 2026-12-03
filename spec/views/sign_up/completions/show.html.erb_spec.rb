@@ -221,7 +221,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     end
 
     it 'uses the DS mobile heading size and no default form top margin' do
-      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
+      expect(rendered).to have_css('.auth--form-page h1.status-page__heading')
       expect(rendered).to have_css("form[action='#{sign_up_completed_path}']")
       expect(rendered).to have_no_css('form.margin-top-4')
     end

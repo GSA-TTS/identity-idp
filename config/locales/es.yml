@@ -1660,6 +1660,7 @@ nds.account_nav.account: Cuenta
 nds.account_nav.account_menu: Menú de la cuenta
 nds.account_nav.home: Inicio
 nds.account_nav.security: Seguridad
+nds.auth_entry.learn_more_about: Más información sobre %{app_name}
 nds.backup_codes.acknowledgment: Guardé mis códigos de recuperación en un lugar seguro
 nds.backup_codes.info: Los códigos de recuperación le permiten iniciar sesión si alguna vez pierde el acceso a su teléfono u otros métodos de inicio de sesión. Cada código funciona solo una vez. No comparta estos códigos.
 nds.backup_codes.title: Guarde sus códigos de recuperación

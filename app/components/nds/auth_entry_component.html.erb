@@ -26,8 +26,8 @@
       </div>
     <% end %>
     <% if marketing_centered %>
-      <%# Create account (499:4105): the DS order puts the callout after the copy, as in Figma. %>
-      <%= callout %>
+      <%# Create account (499:4105): Figma shows a secondary "Learn more about Login.gov" button
+          after the copy instead of the sign-in callout. %>
     <% else %>
       <%# Sign in (919:14009): plain wrapper. The DS desktop rule `.auth-entry__whats-new { order: 3 }`
           sorts the callout after the headline; as the flex item, this wrapper keeps the callout
@@ -48,6 +48,17 @@
       <p class="auth-entry__headline"><%= t('auth_entry.headline') %></p>
       <p class="auth-entry__body padding-top-1"><%= t('auth_entry.body') %></p>
     </div>
+    <% if marketing_centered %>
+      <%# order-last + margin-top-5: the DS column orders logo (1) and copy (2), and Figma puts the
+          button 40px below the copy, where the DS places the sign-in callout. %>
+      <div class="order-last margin-top-5">
+        <%= link_to(
+              t('nds.auth_entry.learn_more_about', app_name: APP_NAME),
+              MarketingSite.base_url,
+              class: 'usa-button usa-button--secondary usa-button--lg',
+            ) %>
+      </div>
+    <% end %>
   </aside>
   <%# `card` adds the DS card hairline border (Product Flows draws a 1px base-lighter border on
       the sign-in card); auth-entry__card keeps its own padding, radius and elevation. %>
