@@ -81,7 +81,7 @@
 
       <% page.with_actions do %>
         <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-          <%= render SpinnerButtonComponent.new(
+          <%= render NDS::SpinnerButtonComponent.new(
                 action_message: t('idv.messages.verifying'),
                 type: :submit,
                 full_width: true,

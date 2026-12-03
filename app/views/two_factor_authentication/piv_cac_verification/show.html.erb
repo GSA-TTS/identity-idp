@@ -17,7 +17,7 @@
 
       <% page.with_actions do %>
         <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-          <%= render SpinnerButtonComponent.new(
+          <%= render NDS::SpinnerButtonComponent.new(
                 url: @presenter.piv_cac_service_link,
                 full_width: true,
               ).with_content(t('forms.buttons.continue')) %>

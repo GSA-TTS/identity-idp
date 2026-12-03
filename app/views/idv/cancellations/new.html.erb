@@ -52,7 +52,7 @@
               <% end %>
             </div>
           <% end %>
-          <%= render SpinnerButtonComponent.new(
+          <%= render NDS::SpinnerButtonComponent.new(
                 url: idv_cancel_path(step: params[:step], location: 'cancel'),
                 method: :delete,
                 variant: :secondary,

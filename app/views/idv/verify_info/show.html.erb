@@ -89,7 +89,7 @@
     <% end %>
 
     <% page.with_actions do %>
-      <%= render SpinnerButtonComponent.new(
+      <%= render NDS::SpinnerButtonComponent.new(
             url: idv_verify_info_path,
             full_width: true,
             action_message: t('idv.messages.verifying'),
