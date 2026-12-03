@@ -162,6 +162,12 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       )
     end
 
+    it 'vertically centers the marketing column against the card, as in Figma' do
+      render
+
+      expect(rendered).to have_css('.auth-entry__marketing.flex-align-self-center')
+    end
+
     it 'renders no agency seal when the SP has no logo' do
       allow(view).to receive(:current_sp).and_return(sp)
       render
