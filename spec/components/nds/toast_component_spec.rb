@@ -13,6 +13,17 @@ RSpec.describe NDS::ToastComponent, type: :component do
     expect(rendered).to have_css('p.toast__text', text: 'Saved', visible: :all)
   end
 
+  it 'renders the DS text-only toast without an icon when icon: false' do
+    rendered = render_inline(NDS::ToastComponent.new(message: 'Saved', icon: false))
+
+    expect(rendered).not_to have_css('.toast__icon', visible: :all)
+    expect(rendered).to have_css(
+      '.toast__announcement > p.toast__text:only-child',
+      text: 'Saved',
+      visible: :all,
+    )
+  end
+
   it 'renders content from a block when no message given' do
     rendered = render_inline(NDS::ToastComponent.new) { 'Blocky' }
     expect(rendered).to have_css('.toast__text', text: 'Blocky', visible: :all)
