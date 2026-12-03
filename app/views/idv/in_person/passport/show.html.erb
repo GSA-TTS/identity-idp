@@ -9,6 +9,7 @@
     <%= render NDS::FormPageComponent.new(
           title: t('in_person_proofing.headings.passport'),
           subtitle: tag.span(t('in_person_proofing.body.passport.info'), class: 'copy--muted'),
+          intro_gap: 16,
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, class: 'text-left') do %>

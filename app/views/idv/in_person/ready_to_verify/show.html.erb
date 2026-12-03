@@ -16,6 +16,7 @@
   <%= render NDS::FormPageComponent.new(
         title: @presenter.barcode_heading_text,
         subtitle: tag.span(t('in_person_proofing.body.barcode.email_sent'), class: 'copy--muted'),
+        intro_gap: 16,
       ) do |page| %>
     <% if @presenter.outage_message_enabled? %>
       <% page.with_alert do %>
