@@ -97,4 +97,39 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__form-page-body', text: 'B')
     expect(rendered).to have_css('hr.divider + .auth__actions', text: 'A')
   end
+
+  describe 'status: (design system status page)' do
+    it 'renders the documented status page structure' do
+      rendered = render_inline(
+        NDS::FormPageComponent.new(title: 'Locked', subtitle: 'Try later', status: :error),
+      ) do |c|
+        c.with_body { 'Body copy' }
+        c.with_actions { 'ACTIONS' }
+      end
+
+      expect(rendered).to have_css(
+        'section.status-page > span.status-page__media.nds-status-icon.nds-status-icon--error ' \
+        '> svg.usa-icon',
+      )
+      expect(rendered).to have_css(
+        '.status-page__media + h1.status-page__heading + hr.status-page__rule.divider + ' \
+        'div.status-page__body.copy.copy--muted + div.status-page__actions.actions',
+      )
+      expect(rendered).to have_css('.status-page__body > p', text: 'Try later')
+      expect(rendered).to have_css('.status-page__body', text: 'Body copy')
+      expect(rendered).to have_css('.status-page__actions', text: 'ACTIONS')
+      expect(rendered).not_to have_css('.auth--form-page, .auth__header')
+    end
+
+    it 'maps success to the check-circle glyph' do
+      rendered = render_inline(NDS::FormPageComponent.new(title: 'Done', status: :success))
+      expect(rendered).to have_css('.nds-status-icon--success svg.usa-icon')
+    end
+
+    it 'validates the status' do
+      expect do
+        render_inline(NDS::FormPageComponent.new(title: 'T', status: :bogus))
+      end.to raise_error(ActiveModel::ValidationError)
+    end
+  end
 end
