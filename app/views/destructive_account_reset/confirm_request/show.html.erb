@@ -1,6 +1,7 @@
 <% self.title = t('titles.verify_email') %>
 
 <% if nds_layout? %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
   <%= render NDS::FormPageComponent.new(
         title: t('headings.verify_email'),
         subtitle: tag.div(
@@ -8,22 +9,29 @@
           class: 'copy copy--muted copy--centered',
         ),
         intro_gap: 16,
+        responsive_heading: true,
+        class: 'padding-x-1 tablet:padding-x-0',
       ) do |page| %>
     <% page.with_body do %>
-      <%= render NDS::CardComponent.new(class: 'card--elevated text-left') do %>
-        <div class="card__stack">
-          <h2 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.confirm_request.heads_up') %></h2>
-          <div class="card__description stack stack--gap-24">
-            <p class="margin-0">
-              <%= t('nds.destructive_account_reset.confirm_request.second_email', waiting_period:) %>
-            </p>
-            <% if sms_phone %>
-              <p class="margin-0"><%= t('destructive_account_reset.confirm_request.security_note') %></p>
-            <% end %>
-            <p class="margin-0"><%= t('nds.destructive_account_reset.confirm_request.cancel_note') %></p>
+      <%# Figma's card has both the DS card border and the elevated shadow; the DS
+          elevated modifier drops the border, so a bled DS card inside an elevated
+          one draws the border on the same edge. %>
+      <div class="card card--elevated text-left">
+        <div class="card card--bleed margin-y-neg-3">
+          <div class="card__stack">
+            <h2 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.confirm_request.heads_up') %></h2>
+            <div class="card__description stack stack--gap-24">
+              <p class="margin-0">
+                <%= t('nds.destructive_account_reset.confirm_request.second_email', waiting_period:) %>
+              </p>
+              <% if sms_phone %>
+                <p class="margin-0"><%= t('destructive_account_reset.confirm_request.security_note') %></p>
+              <% end %>
+              <p class="margin-0"><%= t('nds.destructive_account_reset.confirm_request.cancel_note') %></p>
+            </div>
           </div>
         </div>
-      <% end %>
+      </div>
     <% end %>
   <% end %>
 <% else %>
