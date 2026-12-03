@@ -10,12 +10,14 @@ module NDS
     renders_one :body
     renders_one :actions
 
-    attr_reader :title, :subtitle, :intro_gap, :alert_position, :divider, :class_name, :html_options
+    attr_reader :title, :subtitle, :intro_gap, :responsive_heading, :alert_position, :divider,
+                :class_name, :html_options
 
     def initialize(
       title:,
       subtitle: nil,
       intro_gap: nil,
+      responsive_heading: false,
       alert_position: :above,
       divider: false,
       class_name: nil,
@@ -24,10 +26,22 @@ module NDS
       @title = title
       @subtitle = subtitle
       @intro_gap = intro_gap
+      @responsive_heading = responsive_heading
       @alert_position = alert_position.to_sym
       @divider = divider
       @class_name = class_name
       @html_options = html_options
+    end
+
+    # responsive_heading: renders the title with the DS `status-page__heading`
+    # (36px desktop, 24px under 768px). `.auth__intro h1` would override it, so
+    # the intro stack drops `auth__intro` and keeps the same centered stack.
+    def intro_class
+      'auth__intro' unless responsive_heading
+    end
+
+    def heading_class
+      'status-page__heading margin-0' if responsive_heading
     end
 
     def alert_below?
