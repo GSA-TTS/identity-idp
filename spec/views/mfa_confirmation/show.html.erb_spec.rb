@@ -114,14 +114,14 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
       render
 
       expect(rendered).to have_css(
-        ".status-page__actions.actions a.usa-button[href='#{authentication_methods_setup_path}']",
+        ".status-page > .actions a.usa-button[href='#{authentication_methods_setup_path}']",
         text: t('nds.mfa_confirmation.add_method'),
       )
       expect(rendered).to have_css(
-        ".status-page__actions form[action='#{auth_method_confirmation_skip_path}'][method=post]",
+        ".status-page > .actions form[action='#{auth_method_confirmation_skip_path}'][method=post]",
       )
       expect(rendered).to have_css(
-        '.status-page__actions form button.usa-button.usa-button--tertiary',
+        '.status-page > .actions form button.usa-button.usa-button--tertiary',
         text: t('nds.mfa_confirmation.skip'),
       )
       expect(rendered).to have_css('.actions > a + form')
@@ -170,7 +170,7 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
         render
 
         expect(rendered).to have_css(
-          ".status-page__actions a.usa-button[href='#{authentication_methods_setup_path}']",
+          ".status-page > .actions a.usa-button[href='#{authentication_methods_setup_path}']",
           text: t('nds.mfa_confirmation.add_method'),
         )
         expect(rendered).to_not have_css("form[action='#{auth_method_confirmation_skip_path}']")

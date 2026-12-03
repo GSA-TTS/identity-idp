@@ -1,28 +1,33 @@
 <% if nds_layout? %>
   <% nds_heading = @content.webauthn_platform_set_up_successful? ? @content.heading : t('nds.mfa_confirmation.heading') %>
   <% self.title = nds_heading %>
-  <section class="status-page">
-    <div class="stack stack--gap-16">
-      <h1 class="status-page__heading margin-0"><%= nds_heading %></h1>
-      <div class="copy copy--muted copy--centered">
-        <p><%= @content.info %></p>
+  <% content_for(:skip_layout_flash, 'true') %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
+  <div class="tablet:margin-y-neg-2">
+    <section class="status-page padding-x-1 tablet:padding-x-2px">
+      <%= render FlashComponent.new(flash:) %>
+      <div class="stack stack--gap-16">
+        <h1 class="status-page__heading margin-0"><%= nds_heading %></h1>
+        <div class="copy copy--muted copy--centered">
+          <p><%= @content.info %></p>
+        </div>
       </div>
-    </div>
-    <div class="status-page__actions actions">
-      <%= render ButtonComponent.new(
-            url: authentication_methods_setup_path,
-            full_width: true,
-          ).with_content(t('nds.mfa_confirmation.add_method')) %>
-      <% if @content.show_skip_additional_mfa_link? %>
+      <div class="actions actions--align-stretch width-full">
         <%= render ButtonComponent.new(
-              url: auth_method_confirmation_skip_path,
-              method: :post,
-              variant: :tertiary,
+              url: authentication_methods_setup_path,
               full_width: true,
-            ).with_content(t('nds.mfa_confirmation.skip')) %>
-      <% end %>
-    </div>
-  </section>
+            ).with_content(t('nds.mfa_confirmation.add_method')) %>
+        <% if @content.show_skip_additional_mfa_link? %>
+          <%= render ButtonComponent.new(
+                url: auth_method_confirmation_skip_path,
+                method: :post,
+                variant: :tertiary,
+                full_width: true,
+              ).with_content(t('nds.mfa_confirmation.skip')) %>
+        <% end %>
+      </div>
+    </section>
+  </div>
 <% else %>
 <% self.title = @content.heading %>
 
