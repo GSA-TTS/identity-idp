@@ -157,7 +157,7 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       it 'sets the header progress to Security substep 1 / 2' do
         rendered
         progress = view.content_for(:nds_header_progress)
-        expect(progress).to have_css('nds-progress.progress')
+        expect(progress).to have_css('div.progress')
         expect(progress).to have_css(
           '.progress__step[aria-current="step"] .progress__step-counter',
           text: '1 / 2',

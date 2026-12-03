@@ -42,7 +42,7 @@ RSpec.describe 'sign_up/emails/show.html.erb' do
       render
 
       progress = view.content_for(:nds_header_progress)
-      expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
+      expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
       expect(progress).to have_css('.progress__step-counter', text: '1 / 2')
     end
 

@@ -119,7 +119,7 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       rendered
 
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
         text: '7 / 12',
       )
     end

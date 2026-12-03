@@ -393,7 +393,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders the verification header progress at the matching substep' do
           progress = view.content_for(:nds_header_progress)
-          expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
+          expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
           expect(progress).to have_css('.progress__step-counter', text: '3 / 12')
         end
 
