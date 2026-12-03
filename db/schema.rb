@@ -10,11 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-<<<<<<< HEAD
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_151800) do
-=======
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_145439) do
->>>>>>> origin/main
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_194500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -92,7 +88,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_145439) do
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_auth_app_configurations_on_user_id_and_created_at", unique: true
-    t.index ["user_id", "name"], name: "index_auth_app_configurations_on_user_id_and_name", unique: true
+    t.index ["user_id", "name"], name: "index_auth_app_configurations_on_user_id_and_active_name", unique: true, where: "(account_recovery_request_id IS NULL)"
   end
 
   create_table "backup_code_configurations", force: :cascade do |t|
@@ -551,7 +547,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_145439) do
     t.string "x509_issuer", comment: "sensitive=false"
     t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_piv_cac_configurations_on_user_id_and_created_at", unique: true
-    t.index ["user_id", "name"], name: "index_piv_cac_configurations_on_user_id_and_name", unique: true
+    t.index ["user_id", "name"], name: "index_piv_cac_configurations_on_user_id_and_active_name", unique: true, where: "(account_recovery_request_id IS NULL)"
     t.index ["x509_dn_uuid"], name: "index_piv_cac_configurations_on_x509_dn_uuid", unique: true
   end
 
