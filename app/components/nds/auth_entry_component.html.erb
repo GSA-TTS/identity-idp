@@ -9,10 +9,13 @@
         ) %>
   </div>
   <aside class="auth-entry__marketing">
-    <%= link_to MarketingSite.base_url, class: 'auth-entry__whats-new' do %>
+    <div class="auth-entry__whats-new">
       <span class="auth-entry__whats-new-intro"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span>
-      <span class="auth-entry__whats-new-link"><%= t('auth_entry.whats_new_link') %></span>
-    <% end %>
+      <%= link_to MarketingSite.base_url, class: 'usa-button usa-button--tertiary usa-button--sm usa-button--flexible-width' do %>
+        <span><%= t('auth_entry.whats_new_link') %></span>
+        <%= render NDS::IconComponent.new(icon: :arrow_right, size: 20) %>
+      <% end %>
+    </div>
     <%= link_to root_path, class: 'auth-entry__logo', aria: { label: APP_NAME } do %>
       <%= image_tag(
             asset_url('logo.svg'),

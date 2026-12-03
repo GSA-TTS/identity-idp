@@ -10,9 +10,11 @@ RSpec.describe NDS::AuthEntryComponent, type: :component do
       '.auth-entry__marketing .auth-entry__whats-new .auth-entry__whats-new-intro',
     )
     expect(rendered).to have_css(
-      '.auth-entry__marketing .auth-entry__whats-new-link',
+      '.auth-entry__marketing div.auth-entry__whats-new > ' \
+      'a.usa-button.usa-button--tertiary.usa-button--sm.usa-button--flexible-width',
       text: t('auth_entry.whats_new_link'),
     )
+    expect(rendered).to have_css('.auth-entry__whats-new .usa-button svg.usa-icon')
     expect(rendered).to have_css('.auth-entry__logo .auth-entry__logo-image')
     expect(rendered).to have_css(
       '.auth-entry__copy .auth-entry__headline',
