@@ -31,7 +31,7 @@
       <% end %>
 
       <% if title? %>
-        <div class="modal__heading">
+        <div class="<%= class_names(heading_css_class) %>">
           <h2 id="<%= title_id %>" class="modal__title"><%= title %></h2>
           <% if description? %>
             <div id="<%= nds_description_id %>" class="modal__description">

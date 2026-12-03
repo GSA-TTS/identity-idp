@@ -23,6 +23,14 @@ class NDSModalComponent < ModalComponent
     ['modal', ('modal--wide' if wide)].compact
   end
 
+  # Centers the title and description with design-system utilities (the
+  # design system has no centered modal variant). padding-left-6 mirrors the
+  # 48px .modal__heading reserves on the right for the close control, so the
+  # text centers on the dialog rather than beside the close button.
+  def heading_css_class
+    ['modal__heading', ('text-center' if centered), ('padding-left-6' if centered && dismissible)]
+  end
+
   def body_css_class
     ['modal__body', ('modal__body--media' if media?)].compact
   end

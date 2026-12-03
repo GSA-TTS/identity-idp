@@ -39,6 +39,10 @@ RSpec.describe 'session_timeout/_warning.html.erb' do
       expect(rendered).not_to have_css('.alert-icon, hr, .fs-20p', visible: :all)
     end
 
+    it 'centers the heading with design-system utilities, balanced for the close button' do
+      expect(rendered).to have_css('.modal__heading.text-center.padding-left-6', visible: :all)
+    end
+
     it 'renders the design-system close button' do
       expect(rendered).to have_css(
         'button.usa-button.usa-button--secondary.usa-button--icon-only.modal__close',

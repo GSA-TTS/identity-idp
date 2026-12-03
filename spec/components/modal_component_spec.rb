@@ -135,6 +135,25 @@ RSpec.describe ModalComponent, type: :component do
         end
       end
 
+      context 'when centered: true' do
+        it 'centers the heading and balances the close-button padding' do
+          rendered = render_inline(ModalComponent.new(centered: true)) do |c|
+            c.with_title { 'Title' }
+            body_text
+          end
+          expect(rendered).to have_css('.modal__heading.text-center.padding-left-6', visible: false)
+        end
+
+        it 'skips the balancing padding when not dismissible' do
+          rendered = render_inline(ModalComponent.new(centered: true, dismissible: false)) do |c|
+            c.with_title { 'Title' }
+            body_text
+          end
+          expect(rendered).to have_css('.modal__heading.text-center', visible: false)
+          expect(rendered).not_to have_css('.modal__heading.padding-left-6', visible: false)
+        end
+      end
+
       context 'with a class tag option' do
         it 'keeps the class on lg-modal and the modal classes on the dialog' do
           rendered = render_inline(ModalComponent.new(class: 'example')) { body_text }

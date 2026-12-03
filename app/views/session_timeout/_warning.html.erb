@@ -1,6 +1,6 @@
 <% if respond_to?(:nds_layout?) && nds_layout? %>
   <%# NDS: identity-design-system modal (title, description, stacked modal__actions). %>
-  <%= render ModalComponent.new(class: 'session-timeout-modal') do |c| %>
+  <%= render ModalComponent.new(class: 'session-timeout-modal', centered: true) do |c| %>
     <% c.with_title { t('headings.session_timeout_warning') } %>
     <% c.with_description do %>
       <p>
