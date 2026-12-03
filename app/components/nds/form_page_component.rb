@@ -10,13 +10,15 @@ module NDS
     renders_one :body
     renders_one :actions
 
-    attr_reader :title, :subtitle, :alert_position, :divider, :class_name, :html_options
+    attr_reader :title, :subtitle, :alert_position, :divider, :muted_copy_subtitle, :class_name,
+                :html_options
 
     def initialize(
       title:,
       subtitle: nil,
       alert_position: :above,
       divider: false,
+      muted_copy_subtitle: false,
       class_name: nil,
       **html_options
     )
@@ -24,6 +26,9 @@ module NDS
       @subtitle = subtitle
       @alert_position = alert_position.to_sym
       @divider = divider
+      # Render the intro as DS `copy copy--centered copy--muted` (text-secondary, 65%, with
+      # emphasis and copy-link styling) instead of `.auth__intro-description`'s own 60% treatment.
+      @muted_copy_subtitle = muted_copy_subtitle
       @class_name = class_name
       @html_options = html_options
     end

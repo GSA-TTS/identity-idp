@@ -16,6 +16,21 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__intro-description', text: 'Sub')
   end
 
+  it 'keeps the intro description bare by default' do
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'Sub'))
+    expect(rendered).not_to have_css('.auth__intro-description .copy')
+  end
+
+  it 'renders the subtitle as DS muted copy when muted_copy_subtitle is set' do
+    rendered = render_inline(
+      NDS::FormPageComponent.new(title: 'T', subtitle: 'Sub', muted_copy_subtitle: true),
+    )
+    expect(rendered).to have_css(
+      '.auth__intro-description > .copy.copy--centered.copy--muted > p',
+      text: 'Sub',
+    )
+  end
+
   it 'renders the media slot and flags the header' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'T')) do |c|
       c.with_media { 'MEDIA' }
