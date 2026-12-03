@@ -466,7 +466,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
           text: t('two_factor_authentication.login_options_reauthentication_title'),
         )
         expect(rendered).to have_css(
-          '.auth__intro-description',
+          '.auth__intro-description .copy--muted',
           text: t('two_factor_authentication.login_intro_reauthentication'),
         )
         expect(rendered).to have_css(

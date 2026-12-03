@@ -3,7 +3,7 @@
   <%= render NDS::FormPageComponent.new(
         title: @presenter.heading,
         intro_gap: 16,
-        subtitle: @presenter.reauthentication_context? ? @presenter.info : nil,
+        subtitle: (tag.span(@presenter.info, class: 'copy--muted') if @presenter.reauthentication_context?),
       ) do |page| %>
     <% page.with_alert do %>
       <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice])) %>

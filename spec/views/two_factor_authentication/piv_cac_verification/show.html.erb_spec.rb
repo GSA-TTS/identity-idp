@@ -100,7 +100,7 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/show.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.auth__intro .auth__intro-description',
+        '.auth__intro .auth__intro-description .copy--muted',
         text: t('instructions.mfa.piv_cac.sign_in', app_name: APP_NAME),
       )
       expect(rendered).to_not have_content(t('instructions.mfa.piv_cac.confirm_piv_cac'))

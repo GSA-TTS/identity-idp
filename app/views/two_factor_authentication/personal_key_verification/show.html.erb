@@ -9,7 +9,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('two_factor_authentication.personal_key_header_text'),
         intro_gap: 16,
-        subtitle: t('nds.personal_key_verification.prompt'),
+        subtitle: tag.span(t('nds.personal_key_verification.prompt'), class: 'copy--muted'),
       ) do |page| %>
     <% if personal_key_invalid_error || @show_deprecation_warning %>
       <% page.with_alert do %>
@@ -39,6 +39,7 @@
                 form: f,
                 attribute: :personal_key,
                 label: t('forms.two_factor.personal_key'),
+                field_class: 'margin-top-0',
                 error_messages: {
                   valueMissing: t('two_factor_authentication.personal_key_header_text'),
                 },

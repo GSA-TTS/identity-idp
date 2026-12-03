@@ -7,7 +7,10 @@
   <%= render NDS::FormPageComponent.new(
         title: @presenter.header,
         intro_gap: 16,
-        subtitle: t('instructions.mfa.piv_cac.sign_in', app_name: APP_NAME),
+        subtitle: tag.span(
+          t('instructions.mfa.piv_cac.sign_in', app_name: APP_NAME),
+          class: 'copy--muted',
+        ),
       ) do |page| %>
 
     <% page.with_actions do %>
