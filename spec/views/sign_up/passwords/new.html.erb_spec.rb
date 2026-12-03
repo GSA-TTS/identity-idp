@@ -178,8 +178,9 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
     context 'when a success flash is present' do
       let(:success_flash) { t('devise.confirmations.confirmed_but_must_set_password') }
 
-      it 'renders the confirmation as an NDS toast' do
+      it 'renders the confirmation as an NDS text-only toast' do
         expect(rendered).to have_selector('lg-toast', text: success_flash, visible: :all)
+        expect(rendered).not_to have_selector('lg-toast .toast__icon', visible: :all)
       end
 
       it 'does not render the default flash inside the form page card' do

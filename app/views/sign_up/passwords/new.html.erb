@@ -9,7 +9,7 @@
   <% content_for(:form_page_flash, 'true') %>
 
   <% if flash[:success].present? %>
-    <%= render NDS::ToastComponent.new(message: flash[:success]) %>
+    <%= render NDS::ToastComponent.new(message: flash[:success], icon: false) %>
   <% end %>
 
   <%= render NDS::FormPageComponent.new(
