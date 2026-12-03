@@ -66,8 +66,9 @@ RSpec.describe 'users/piv_cac_recommended/show.html.erb' do
         '.auth--form-page h1',
         text: t('titles.piv_cac_setup.upsell'),
       )
+      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
       expect(rendered).to have_selector(
-        '.auth__intro .auth__intro-description',
+        '.auth__intro .auth__intro-description .copy.copy--muted.copy--centered p',
         text: [
           t('two_factor_authentication.piv_cac_upsell.recommendation'),
           t('two_factor_authentication.piv_cac_upsell.explain'),

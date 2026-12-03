@@ -53,9 +53,10 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         text: t('nds.webauthn_platform_recommended.heading'),
       )
       expect(rendered).to have_selector(
-        '.auth__intro .auth__intro-description',
+        '.auth__intro .auth__intro-description .copy.copy--muted.copy--centered p',
         text: t('nds.webauthn_platform_recommended.description'),
       )
+      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
       info_before, info_after = t(
         'nds.webauthn_platform_recommended.info_html',
         phishing_resistant_html: '|',

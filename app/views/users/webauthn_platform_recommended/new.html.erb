@@ -13,8 +13,12 @@
 
   <%= render NDS::FormPageComponent.new(
         intro_gap: 16,
+        class_name: 'nds-totp-setup',
         title: t('nds.webauthn_platform_recommended.heading'),
-        subtitle: t('nds.webauthn_platform_recommended.description'),
+        subtitle: tag.div(
+          tag.p(t('nds.webauthn_platform_recommended.description')),
+          class: 'copy copy--muted copy--centered',
+        ),
       ) do |page| %>
     <% page.with_body do %>
       <div class="copy copy--muted copy--centered">
