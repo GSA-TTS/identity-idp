@@ -22,6 +22,19 @@ RSpec.describe NDS::AuthEntryComponent, type: :component do
     expect(rendered).to have_css('.auth-entry__card', text: 'CARD BODY')
   end
 
+  it 'top-aligns the marketing column by default' do
+    rendered = render_inline(NDS::AuthEntryComponent.new) { 'x' }
+
+    expect(rendered).to have_css('.auth-entry__marketing')
+    expect(rendered).not_to have_css('.auth-entry__marketing.flex-align-self-center')
+  end
+
+  it 'vertically centers the marketing column when marketing_centered is set' do
+    rendered = render_inline(NDS::AuthEntryComponent.new(marketing_centered: true)) { 'x' }
+
+    expect(rendered).to have_css('.auth-entry__marketing.flex-align-self-center')
+  end
+
   it 'flags the page as auth entry so the layout leaves the agency out of the header' do
     view_context = vc_test_controller.view_context
     view_context.render(NDS::AuthEntryComponent.new.with_content('x'))
