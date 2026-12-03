@@ -1,7 +1,8 @@
 <% dialog_id = self.dialog_id %>
 
 <section class="official-banner" aria-label="<%= t('shared.banner.landmark_label') %>">
-  <div class="official-banner__content">
+  <%# Product Flows centers the banner row on mobile (443:7192). %>
+  <div class="official-banner__content flex-justify-center">
     <%= image_tag('america-gov-mark.svg', class: 'official-banner__flag', alt: '', width: 16, height: 9) %>
     <p class="official-banner__text"><%= t('shared.banner.official_site') %></p>
     <button
@@ -25,23 +26,29 @@
       dialog_class: %w[modal--header-bar official-banner-modal],
     ) do |modal| %>
   <% modal.with_title { t('shared.banner.modal_title') } %>
-  <div class="official-banner-modal__item">
-    <div class="official-banner-modal__header">
-      <%= render NDS::IconComponent.new(icon: :authority, size: 24) %>
-      <h3 class="official-banner-modal__heading"><%= t('shared.banner.gov_heading') %></h3>
+  <%# Product Flows (443:7191 / 443:7192) insets the explainer content 48px on %>
+  <%# desktop and 40px on mobile; the design system's header-bar modal uses %>
+  <%# 40px and 24px, so layout utilities add the difference. padding-top-205 %>
+  <%# makes up its shorter header bar (Figma: 76px plus 24px). %>
+  <div class="stack stack--gap-24 padding-x-2 padding-top-205 tablet:padding-x-1 tablet:padding-bottom-1">
+    <div class="official-banner-modal__item">
+      <div class="official-banner-modal__header">
+        <%= render NDS::IconComponent.new(icon: :authority, size: 24) %>
+        <h3 class="official-banner-modal__heading"><%= t('shared.banner.gov_heading') %></h3>
+      </div>
+      <p class="modal__description">
+        <%= t('shared.banner.gov_description') %>
+      </p>
     </div>
-    <p class="modal__description">
-      <%= t('shared.banner.gov_description') %>
-    </p>
-  </div>
-  <hr class="official-banner-modal__rule">
-  <div class="official-banner-modal__item">
-    <div class="official-banner-modal__header">
-      <%= render NDS::IconComponent.new(icon: :lock, size: 24) %>
-      <h3 class="official-banner-modal__heading"><%= t('shared.banner.secure_heading') %></h3>
+    <hr class="official-banner-modal__rule">
+    <div class="official-banner-modal__item">
+      <div class="official-banner-modal__header">
+        <%= render NDS::IconComponent.new(icon: :lock, size: 24) %>
+        <h3 class="official-banner-modal__heading"><%= t('shared.banner.secure_heading') %></h3>
+      </div>
+      <p class="modal__description">
+        <%= t('shared.banner.secure_description') %>
+      </p>
     </div>
-    <p class="modal__description">
-      <%= t('shared.banner.secure_description') %>
-    </p>
   </div>
 <% end %>

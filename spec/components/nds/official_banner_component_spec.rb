@@ -53,7 +53,7 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
       visible: :all,
     )
     expect(rendered).to have_css(
-      '.modal__content > .official-banner-modal__item > p.modal__description',
+      '.modal__content .official-banner-modal__item > p.modal__description',
       text: t('shared.banner.gov_description'),
       visible: :all,
     )
