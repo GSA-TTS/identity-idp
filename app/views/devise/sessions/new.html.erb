@@ -27,14 +27,17 @@
                   ) %>
             </span>
             <% if agency_name.present? %>
-              <div class="copy copy--centered"><strong><%= agency_name %></strong></div>
+              <%# DS Body/M Emphasis (Product Flows 180:23873) instead of a <strong> used only for weight. %>
+              <div class="copy copy--centered"><p class="text-body-emphasis"><%= agency_name %></p></div>
             <% end %>
           <% end %>
         <% end %>
       <% end %>
 
       <% page.with_body do %>
-        <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
+        <%# margin-top-3 tablet:margin-top-0: on mobile the DS drops the card's section gap to
+            8px; Product Flows (919:13986) keeps 32px between the title and the fields. %>
+        <%= render NDS::StackComponent.new(kind: :form, align: :stretch, class: 'margin-top-3 tablet:margin-top-0') do %>
           <%= render 'shared/sp_alert', section: 'sign_in' %>
 
           <% if @issuer_forced_reauthentication %>

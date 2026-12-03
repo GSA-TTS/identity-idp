@@ -325,13 +325,19 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
       render
       expect(rendered).to have_css('.auth-entry .auth-entry__card section.auth.auth--form-page')
+      expect(rendered).to have_css(
+        '.auth__form-page-body > .form.margin-top-3.tablet\\:margin-top-0',
+      )
       expect(rendered).to have_css('form .usa-input-group--floating input.usa-input[type=email]')
       expect(rendered).to have_css('form .usa-input-group--floating input.usa-input[type=password]')
       expect(rendered).to have_css(
         'form .usa-input-group--floating input[type=email] + label.usa-label',
         text: t('account.index.email_short'),
       )
-      expect(rendered).to have_css('.stack > .copy.padding-left-2 a.link', text: t('account.login.forgot_password'))
+      expect(rendered).to have_css(
+        '.stack > .copy.padding-left-2 a.link',
+        text: t('account.login.forgot_password'),
+      )
       expect(rendered).to have_button(t('forms.buttons.continue'))
       expect(rendered).to have_link(t('links.create_account'), href: sign_up_email_path)
       expect(rendered).not_to have_css('.agency-seal')
@@ -342,7 +348,8 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.auth__actions a.usa-button.usa-button--tertiary.usa-button--lg', text: t('nds.sign_in.piv_cac')
+        '.auth__actions a.usa-button.usa-button--tertiary.usa-button--lg',
+        text: t('nds.sign_in.piv_cac'),
       )
       expect(rendered).to have_link(t('nds.sign_in.piv_cac'), href: login_piv_cac_url)
     end
@@ -419,7 +426,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
                         '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{sp.logo_url}']")
         expect(rendered).to have_css(
-          '.auth__header--with-media .copy.copy--centered strong',
+          '.auth__header--with-media .copy.copy--centered p.text-body-emphasis',
           text: 'Department of State',
         )
         expect(rendered).to have_css(
