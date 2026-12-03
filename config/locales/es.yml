@@ -1747,7 +1747,9 @@ nds.duplicate_profiles_detected.step_2.heading: Elimine las cuentas duplicadas
 nds.duplicate_profiles_detected.step_3.body: Vuelva al sitio web de %{sp_name} e inicie sesión usando la cuenta de %{app_name} que conservó.
 nds.duplicate_profiles_detected.step_3.heading: Vuelva a iniciar sesión en %{sp_name} con una cuenta
 nds.duplicate_profiles_please_call.error_details_html: <p>Si no reconoce o no puede eliminar una de las cuentas duplicadas que vio en la página que muestra varias cuentas, llame a nuestro centro de contacto al %{contact_number} y mencione el código de error %{error_code}.</p><p>¿Tiene preguntas acerca de las cuentas duplicadas o de lo que debe hacer? Obtenga más información acerca <a href="%{help_url}">de cómo resolver las cuentas duplicadas</a>.</p>
+nds.enter_password.forgot_password: Olvidé mi contraseña
 nds.enter_password.info: Su información está cifrada con su contraseña. Esto significa que solo usted puede acceder a ella o modificarla.
+nds.enter_password.phone_verified: Número de teléfono verificado
 nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
 nds.errors.start_over_warning: Deberá verificar su identidad desde el principio
