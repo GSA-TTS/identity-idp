@@ -128,8 +128,11 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
         '.card.stack--gap-24 ol.usa-list[start="4"] li.text-body-emphasis#totp-step-4-label',
         text: t('forms.totp_setup.totp_step_4'),
       )
-      expect(rendered).to have_selector('ol.usa-list--unstyled > li .card.stack--gap-24', count: 4)
-      expect(rendered).not_to have_selector('ol.usa-list--unstyled .card .card__inner')
+      expect(rendered).to have_selector(
+        '.auth.nds-totp-setup ol.nds-totp-setup__steps > li .card.stack--gap-24', count: 4
+      )
+      expect(rendered).to have_selector('ol.usa-list.nds-totp-setup__step-heading', count: 4)
+      expect(rendered).not_to have_selector('ol.nds-totp-setup__steps .card .card__inner')
     end
 
     it 'renders the remember-device checkbox as a plain NDS flat checkbox in a card' do
