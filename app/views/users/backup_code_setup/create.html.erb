@@ -17,6 +17,7 @@
         html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
+          intro_gap: 16,
           title: t('nds.backup_codes.title'),
           subtitle: t('nds.backup_codes.info'),
         ) do |page| %>

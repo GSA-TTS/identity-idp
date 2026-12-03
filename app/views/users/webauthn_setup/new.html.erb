@@ -86,7 +86,7 @@
     <%= hidden_field_tag :transports, '', id: 'transports' %>
     <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
 
-    <%= render NDS::FormPageComponent.new(title: nds_heading, subtitle: nds_intro) do |page| %>
+    <%= render NDS::FormPageComponent.new(title: nds_heading, subtitle: nds_intro, intro_gap: 16) do |page| %>
       <% if @need_to_set_up_additional_mfa %>
         <% page.with_alert do %>
           <%= render AlertComponent.new(type: :info, class: 'margin-bottom-4') do %>

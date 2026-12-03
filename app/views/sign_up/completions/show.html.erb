@@ -11,6 +11,7 @@
 
   <%= simple_form_for(:idv_form, url: sign_up_completed_path, html: { data: { nds_submit_gate: true } }) do |f| %>
     <%= render NDS::FormPageComponent.new(
+          intro_gap: 16,
           title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
           subtitle: @presenter.idv_requested? ?
             t('nds.completions.intro_html', sp_html: content_tag(:strong, @presenter.sp_name)) :

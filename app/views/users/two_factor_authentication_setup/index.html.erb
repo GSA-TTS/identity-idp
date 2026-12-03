@@ -36,7 +36,7 @@
   <%= simple_form_for @two_factor_options_form,
                       method: :patch,
                       url: authentication_methods_setup_path do %>
-    <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |c| %>
+    <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle, intro_gap: 16) do |c| %>
       <% c.with_alert do %>
         <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
       <% end %>
