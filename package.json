@@ -11,7 +11,7 @@
     "app/javascript/packages/*"
   ],
   "scripts": {
-    "postinstall": "npm run postinstall --workspace=@18f/identity-analytics",
+    "postinstall": "npm run postinstall --workspace=@18f/identity-analytics && (npx --no-install patch-package || true)",
     "typecheck": "tsc",
     "lint": "eslint .",
     "lint:css": "stylelint 'app/assets/stylesheets/**/*.scss' 'app/javascript/**/*.scss' 'app/components/*.scss'",
@@ -54,6 +54,8 @@
   },
   "devDependencies": {
     "@babel/cli": "^7.22.15",
+    "@eslint/compat": "^2.1.1",
+    "@eslint/js": "^10.0.1",
     "@redocly/cli": "^2.51.2",
     "@testing-library/dom": "^8.18.1",
     "@testing-library/react": "^11.2.2",
@@ -78,7 +80,7 @@
     "clipboard-polyfill": "^4.1.1",
     "dirty-chai": "^2.0.1",
     "dom-accessibility-api": "^0.5.14",
-    "eslint": "^8.57.1",
+    "eslint": "^10.16.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-mocha": "^10.5.0",
@@ -91,6 +93,7 @@
     "mocha": "^11.7.0",
     "mq-polyfill": "^1.1.8",
     "msw": "^2.6.5",
+    "patch-package": "^8.0.1",
     "prettier": "^3.1.0",
     "quibble": "^0.9.1",
     "react-test-renderer": "^17.0.2",
@@ -115,13 +118,7 @@
   },
   "overrides": {
     "glob": "^14.0.3",
-    "eslint": {
-      "file-entry-cache": {
-        "flat-cache": {
-          "rimraf": "^6.1.4"
-        }
-      }
-    },
+    "eslint": "$eslint",
     "@babel/plugin-transform-modules-systemjs": "7.29.4",
     "fast-uri": "^3.1.6",
     "fast-xml-builder": "1.1.9",
