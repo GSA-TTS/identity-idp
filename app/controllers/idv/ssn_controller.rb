@@ -38,6 +38,8 @@ module Idv
 
     def update
       clear_future_steps!
+      return update_itin if submitting_itin?
+
       ssn_form = Idv::SsnFormatForm.new(idv_session.ssn)
       form_response = ssn_form.submit(ssn: ssn_params[:ssn])
 
@@ -88,6 +90,31 @@ module Idv
 
     private
 
+    def update_itin
+      itin_form = Idv::ItinFormatForm.new(nil)
+      form_response = itin_form.submit(itin: ssn_params[:itin])
+
+      @ssn_presenter = Idv::SsnPresenter.new(
+        sp_name: decorated_sp_session.sp_name,
+        ssn_form: Idv::SsnFormatForm.new(idv_session.ssn),
+        itin_form: itin_form,
+        active_tab: :itin,
+        step_indicator_steps: step_indicator_steps,
+        itin_enabled: itin_enabled?,
+      )
+
+      flash.now[:error] = form_response.first_error_message unless form_response.success?
+      render 'idv/shared/ssn', locals: threatmetrix_view_variables(ssn_presenter.updating_ssn?)
+
+      analytics.idv_doc_auth_ssn_submitted(
+        **analytics_arguments.merge(form_response.to_h),
+      )
+    end
+
+    def submitting_itin?
+      itin_enabled? && ssn_params.key?(:itin)
+    end
+
     def next_url
       if idv_session.pii_from_doc.residential_address_required? && !ssn_presenter.updating_ssn?
         idv_address_url
@@ -106,7 +133,7 @@ module Idv
     end
 
     def ssn_params
-      params.require(:doc_auth).permit(:ssn)
+      params.require(:doc_auth).permit(:ssn, :itin)
     end
 
     def itin_enabled?
