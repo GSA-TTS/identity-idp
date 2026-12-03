@@ -19,9 +19,9 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
   }.freeze
 
   NDS_OPTION_ICONS = {
-    'webauthn_platform' => :fingerprint,
+    'webauthn_platform' => :fido_passkey,
     'sms' => :chat,
-    'voice' => :chat,
+    'voice' => :cell_phone,
     'phone' => :chat,
     'auth_app' => :qr,
     'webauthn' => :key,

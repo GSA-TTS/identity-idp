@@ -543,7 +543,7 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
 
       it 'assigns an icon to each option' do
         expect(nds_options.map(&:icon)).to eq(
-          %i[fingerprint chat chat qr key download_backup id qr],
+          %i[fido_passkey chat cell_phone qr key download_backup id qr],
         )
       end
 
@@ -581,7 +581,7 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
         expect(nds_options.map { |nds_option| nds_option.option.type }).to eq(
           presenter.options.map(&:type),
         )
-        expect(nds_options.map(&:icon).uniq).to eq([:chat])
+        expect(nds_options.map(&:icon).uniq).to eq(%i[chat cell_phone])
       end
     end
   end
