@@ -292,32 +292,29 @@ RSpec.describe 'devise/passwords/new.html.erb' do
     context 'after an invalid reset link' do
       before { flash[:error] = t('devise.passwords.invalid_token') }
 
-      it 'renders a titled error alert asking for a new link' do
+      it 'renders the legacy flash wording as a DS error alert above the intro' do
         render
 
         expect(rendered).to have_css(
-          '.usa-alert--error .usa-alert__heading',
-          text: t('nds.reset_password.invalid_token_heading'),
+          'section.auth--form-page > .usa-alert--error.margin-bottom-4 + .auth__header',
         )
         expect(rendered).to have_css(
-          '.usa-alert--error div.usa-alert__text .copy.copy--muted p',
-          text: t('nds.reset_password.request_new_link'),
+          '.usa-alert--error .usa-alert__text',
+          text: t('devise.passwords.invalid_token'),
         )
-        expect(rendered).to_not have_content(t('devise.passwords.invalid_token'))
       end
     end
 
     context 'after an expired reset link' do
       before { flash[:error] = t('devise.passwords.token_expired') }
 
-      it 'renders a titled error alert asking for a new link' do
+      it 'renders the legacy flash wording as a DS error alert' do
         render
 
         expect(rendered).to have_css(
-          '.usa-alert--error .usa-alert__heading',
-          text: t('nds.reset_password.token_expired_heading'),
+          '.usa-alert--error .usa-alert__text',
+          text: t('devise.passwords.token_expired'),
         )
-        expect(rendered).to_not have_content(t('devise.passwords.token_expired'))
       end
     end
 

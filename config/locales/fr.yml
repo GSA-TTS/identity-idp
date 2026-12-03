@@ -1836,10 +1836,7 @@ nds.request_letter.heading: Vérifiez plutôt par courrier
 nds.request_letter.info: Pour vérifier votre identité, nous enverrons à votre adresse une lettre contenant un code de vérification et des instructions. Elle devrait arriver sous 5 à 10 jours. Suivez les instructions de la lettre pour terminer la vérification de votre identité.
 nds.reset_password.email_heading: Saisissez votre adresse e-mail
 nds.reset_password.heading: Saisissez un nouveau mot de passe
-nds.reset_password.invalid_token_heading: Le jeton de réinitialisation de mot de passe n’est pas valide.
 nds.reset_password.personal_key_info: Si vous avez vérifié votre identité, vous aurez besoin de votre clé personnelle de 16 caractères pour réinitialiser votre mot de passe. Sans elle, vous pouvez quand même réinitialiser votre mot de passe, mais vous devrez ensuite vérifier à nouveau votre identité.
-nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoir un nouveau lien.
-nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
 nds.sign_in.piv_cac: Connectez-vous avec votre identifiant d’employé fédéral
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}

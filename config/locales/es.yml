@@ -1847,10 +1847,7 @@ nds.request_letter.heading: Verifique por correo postal
 nds.request_letter.info: Para verificar su identidad, le enviaremos por correo una carta con un código de verificación e instrucciones a su dirección. Debería llegar en 5 a 10 días. Siga las instrucciones de la carta para terminar de verificar su identidad.
 nds.reset_password.email_heading: Ingrese su correo electrónico
 nds.reset_password.heading: Ingrese una nueva contraseña
-nds.reset_password.invalid_token_heading: El token para restablecer la contraseña no es válido.
 nds.reset_password.personal_key_info: Si verificó su identidad, necesitará su clave personal de 16 caracteres para restablecer su contraseña. Sin ella, puede restablecer su contraseña de todos modos, pero después tendrá que volver a verificar su identidad.
-nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir un nuevo vínculo.
-nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
 nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 nds.sign_up.create_account_with_sp: Cree su cuenta de %{app_name} para %{sp}

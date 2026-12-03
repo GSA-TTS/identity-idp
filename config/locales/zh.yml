@@ -1849,10 +1849,7 @@ nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 为验证您的身份，我们会向您的地址邮寄一封包含验证码和说明的信件，预计 5 到 10 天内送达。请按照信中的说明完成身份验证。
 nds.reset_password.email_heading: 输入您的电子邮件
 nds.reset_password.heading: 输入新密码
-nds.reset_password.invalid_token_heading: 重置密码的令牌无效。
 nds.reset_password.personal_key_info: 如果您验证过身份，则需要使用 16 个字符的个人密钥来重置密码。没有个人密钥，您仍然可以重置密码，但之后需要重新验证身份。
-nds.reset_password.request_new_link: 输入您的电子邮件以获取新链接。
-nds.reset_password.token_expired_heading: 您的重置密码链接已过期。
 nds.second_mfa_reminder.skip: 跳过
 nds.sign_in.piv_cac: 使用政府雇员身份证件登录
 nds.sign_up.create_account_with_sp: 为 %{sp} 设立你的 %{app_name} 账户
