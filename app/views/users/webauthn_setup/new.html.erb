@@ -55,8 +55,8 @@
           intro_gap: 16,
           class_name: @presenter.passkey_upsell? ? nil : 'nds-totp-setup',
         ) do |page| %>
-      <%# Figma's passkey setup (250:28079) shows no additional-method alert; the passkey upsell keeps it. %>
-      <% if @need_to_set_up_additional_mfa && @presenter.passkey_upsell? %>
+      <%# Conditional state (a second method is still required): kept per the user's decision. %>
+      <% if @need_to_set_up_additional_mfa %>
         <% page.with_alert do %>
           <%= render AlertComponent.new(type: :info, class: 'margin-bottom-4') do %>
             <%= t('forms.webauthn_platform_setup.info_text') %>

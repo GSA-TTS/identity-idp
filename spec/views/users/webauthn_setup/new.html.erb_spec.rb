@@ -360,11 +360,11 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           assign(:need_to_set_up_additional_mfa, true)
         end
 
-        it 'does not render the info alert Figma omits' do
+        it 'keeps the conditional info alert' do
           render
 
-          expect(rendered).not_to have_selector('.usa-alert--info')
-          expect(rendered).to_not have_content(t('forms.webauthn_platform_setup.info_text'))
+          expect(rendered).to have_selector('.usa-alert--info')
+          expect(rendered).to have_content(t('forms.webauthn_platform_setup.info_text'))
         end
       end
 
