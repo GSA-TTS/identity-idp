@@ -101,8 +101,8 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
     end
 
     it 'renders the QR code, setup code readout, copy button, and manual-entry hint' do
-      expect(rendered).to have_css('#qr-code.field-readout__value', text: code)
-      expect(rendered).to have_css('img[src^="/images/qrcode.png"]')
+      expect(rendered).to have_field(t('nds.totp_setup.new.setup_code_label'), with: code)
+      expect(rendered).to have_css('.nds-totp-setup__qrcode img[src^="/images/qrcode.png"]')
       expect(rendered).to have_content(t('nds.totp_setup.new.setup_code_label'))
       expect(rendered).to have_button(t('components.clipboard_button.label'), type: 'button')
       expect(rendered).to have_selector(
@@ -129,7 +129,7 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
         text: t('forms.totp_setup.totp_step_4'),
       )
       expect(rendered).to have_selector(
-        '.auth.nds-totp-setup ol.nds-totp-setup__steps > li .card.stack--gap-24', count: 4
+        'form.nds-totp-setup ol.nds-totp-setup__steps > li .card.stack--gap-24', count: 4
       )
       expect(rendered).to have_selector('ol.usa-list.nds-totp-setup__step-heading', count: 4)
       expect(rendered).not_to have_selector('ol.nds-totp-setup__steps .card .card__inner')
@@ -157,18 +157,30 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
       expect(rendered).to have_selector('form[data-nds-submit-gate]')
     end
 
-    it 'renders the setup code as a static readout (not an input) with a bare copy button inside' do
-      expect(rendered).to have_selector('.field-readout .field-readout__value#qr-code', text: code)
+    it 'renders the setup code as a readonly input with a trailing copy action' do
       expect(rendered).to have_selector(
-        '.field-readout .field-readout__label',
+        'lg-clipboard-button[data-nds-copy] .usa-input-group--floating ' \
+        'input.usa-input#qr-code[readonly][aria-describedby="totp-manual-entry"]',
+      )
+      expect(rendered).not_to have_css('input#qr-code[name]')
+      expect(rendered).to have_selector(
+        '.usa-input-group--floating > label.usa-label[for="qr-code"]',
         text: t('nds.totp_setup.new.setup_code_label'),
       )
-      expect(rendered).not_to have_css('input#qr-code')
       expect(rendered).to have_selector(
-        '.field-readout button.field-readout__action[aria-label="' +
-                t('components.clipboard_button.label') + '"]',
+        '.usa-input-group--floating > button.usa-input__toggle[type=button]' \
+        '[aria-controls="qr-code"][aria-label="' + t('components.clipboard_button.label') + '"]',
       )
-      expect(rendered).not_to have_selector('.field-readout__action.usa-button')
+      expect(rendered).not_to have_selector('.field-readout')
+    end
+
+    it 'confirms a copy with a text-only toast' do
+      expect(rendered).to have_selector(
+        'lg-clipboard-button template[data-copy-toast]',
+        visible: :all,
+      )
+      expect(rendered.to_s).to include(t('components.clipboard_button.tooltip'))
+      expect(rendered.to_s).to match(%r{<template data-copy-toast>\s*<lg-toast[^>]*class="toast"})
     end
 
     it 'renders the code confirmation as a floating-label input labeled Code' do

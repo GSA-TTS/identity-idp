@@ -13,8 +13,8 @@
   <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:form_page_flash, 'true') %>
 
-  <%= simple_form_for('', method: :patch, html: { data: { nds_submit_gate: true } }) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: t('nds.totp_setup.new.heading'), class_name: 'nds-totp-setup') do |page| %>
+  <%= simple_form_for('', method: :patch, html: { class: 'nds-totp-setup', data: { nds_submit_gate: true } }) do |f| %>
+    <%= render NDS::FormPageComponent.new(title: t('nds.totp_setup.new.heading')) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(gap: 32, align: :stretch) do %>
           <ol class="nds-totp-setup__steps">
@@ -52,19 +52,28 @@
                   <li class="text-body-emphasis"><%= t('nds.totp_setup.new.step_3') %></li>
                 </ol>
                 <div class="nds-totp-setup__qrcode">
-                  <%= image_tag @qrcode, size: 220, skip_pipeline: true, alt: t('image_description.totp_qrcode') %>
+                  <div class="padding-y-105">
+                    <%= image_tag @qrcode, size: 220, skip_pipeline: true, alt: t('image_description.totp_qrcode') %>
+                  </div>
                 </div>
-                <lg-clipboard-button class="display-block width-full" clipboard-text="<%= @code.upcase %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
-                  <div class="field-readout">
-                    <span class="field-readout__body">
-                      <span class="field-readout__label" id="totp-setup-code-label"><%= t('nds.totp_setup.new.setup_code_label') %></span>
-                      <span class="field-readout__value" id="qr-code" aria-labelledby="totp-setup-code-label totp-manual-entry"><%= @code %></span>
-                      <span id="totp-manual-entry" class="usa-sr-only"><%= t('instructions.mfa.authenticator.manual_entry') %></span>
-                    </span>
-                    <button type="button" class="field-readout__action" aria-label="<%= t('components.clipboard_button.label') %>">
-                      <%= render NDS::IconComponent.new(icon: :content_copy, size: 24) %>
+                <lg-clipboard-button class="display-block width-full" data-nds-copy clipboard-text="<%= @code.upcase %>">
+                  <div class="usa-form-group usa-input-group--floating">
+                    <input id="qr-code" class="usa-input" type="text" placeholder=" " value="<%= @code %>" readonly aria-describedby="totp-manual-entry">
+                    <label for="qr-code" class="usa-label"><%= t('nds.totp_setup.new.setup_code_label') %></label>
+                    <button type="button" class="usa-input__toggle" aria-label="<%= t('components.clipboard_button.label') %>" aria-controls="qr-code">
+                      <span class="clipboard-label" aria-hidden="true">
+                        <span><%= render NDS::IconComponent.new(icon: :copy, size: 20, class: 'display-block') %></span>
+                      </span>
                     </button>
                   </div>
+                  <span id="totp-manual-entry" class="usa-sr-only"><%= t('instructions.mfa.authenticator.manual_entry') %></span>
+                  <template data-copy-toast>
+                    <%= render NDS::ToastComponent.new(
+                          message: t('components.clipboard_button.tooltip'),
+                          icon: false,
+                          show_delay: 0,
+                        ) %>
+                  </template>
                 </lg-clipboard-button>
               </div>
             </li>
