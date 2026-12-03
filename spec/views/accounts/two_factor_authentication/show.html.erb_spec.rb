@@ -138,7 +138,6 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
           t('account.index.backup_codes'),
           t('account.index.webauthn'),
           t('headings.account.government_employee_id'),
-          t('account.index.phone'),
         ],
       )
     end
@@ -149,63 +148,38 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       expect(rendered).not_to have_content(t('account.items.personal_key'))
     end
 
-    it 'lists each phone with a Manage link and an Add phone button' do
+    it 'leaves phone numbers to the Account tab, as Figma hides them here' do
       render
 
-      phones = section(t('account.index.phone'))
-      phone_configuration = user.phone_configurations.first
-      expect(phones).to have_css(
-        '.auth-methods__row[role="listitem"] .auth-methods__row-text',
-        text: PhoneFormatter.format(phone_configuration.phone),
+      expect(rendered).not_to have_css('h2', text: t('account.index.phone'))
+      expect(rendered).not_to have_css('h2', text: t('nds.mfa_setup.options.phone'))
+      expect(rendered).not_to have_link(t('account.index.phone_add'))
+    end
+
+    it 'puts each add button in the DS panel footer' do
+      render
+
+      expect(rendered).to have_css(
+        '.auth-methods__panel > .auth-methods__footer a.usa-button--secondary',
+        text: t('nds.webauthn_platform_recommended.cta'),
       )
-      expect(phones).to have_css(
-        "a.usa-button--tertiary[href='#{manage_phone_path(id: phone_configuration.id)}']",
-        text: t('components.manageable_authenticator.manage'),
-      )
-      expect(phones).to have_css(
-        "a.usa-button[href='#{phone_setup_path}']",
-        text: t('account.index.phone_add'),
+      expect(rendered).to have_css(
+        '.auth-methods__panel > .auth-methods__rows > ' \
+          'lg-manageable-authenticator.auth-methods__row',
       )
     end
 
-    context 'with no phone' do
-      before do
-        user.phone_configurations.destroy_all
-        user.reload
-      end
+    context 'with a success flash' do
+      before { flash[:success] = t('notices.backup_codes_deleted') }
 
-      it 'renders the Phone section with only an Add phone button' do
+      it 'renders it as the list\'s first item, as a slim alert' do
         render
 
-        phones = section(t('account.index.phone'))
-        expect(phones).not_to have_css('.auth-methods__row')
-        expect(phones).to have_link(t('account.index.phone_add'), href: phone_setup_path)
-      end
-    end
-
-    context 'at the phone limit' do
-      before do
-        allow(IdentityConfig.store).to receive(:max_phone_numbers_per_account)
-          .and_return(user.phone_configurations.count)
-      end
-
-      it 'hides the Add phone button' do
-        render
-
-        expect(section(t('account.index.phone'))).not_to have_link(t('account.index.phone_add'))
-      end
-    end
-
-    context 'with a phone error flash' do
-      before { flash[:phone_error] = 'Phone error' }
-
-      it 'renders it in the Phone section' do
-        render
-
-        expect(section(t('account.index.phone'))).to have_css(
-          '.usa-alert--error',
-          text: 'Phone error',
+        expect(rendered).to have_css(
+          '.auth-methods > .usa-alert.usa-alert--success.usa-alert--slim',
+          text: t('notices.backup_codes_deleted'),
         )
+        expect(view.content_for(:skip_layout_flash)).to be_present
       end
     end
 
@@ -360,12 +334,12 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       let(:platform_configuration) { nil }
       let(:roaming_configuration) { nil }
 
-      it 'renders each authenticator section with only its add button, and the phone' do
+      it 'renders each authenticator section with only its add button' do
         render
 
         expect(rendered).not_to have_css('lg-manageable-authenticator')
-        expect(rendered).to have_css('[role="list"]', count: 1)
-        expect(section(t('account.index.phone'))).to have_css('[role="list"] [role="listitem"]')
+        expect(rendered).not_to have_css('[role="list"]')
+        expect(rendered).to have_css('.auth-methods__footer.padding-top-3', count: 4)
         expect(rendered).to have_link(
           t('nds.webauthn_platform_recommended.cta'),
           href: webauthn_setup_path(platform: true),

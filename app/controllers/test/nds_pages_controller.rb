@@ -2379,12 +2379,29 @@ module Test
 
     def setup_dashboard_security
       user = apply_dashboard_identity(build_dashboard_user)
+      shape_dashboard_security_methods(user)
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
       if params[:flash] == 'backup_codes_deleted'
         flash.now[:success] = t('notices.backup_codes_deleted')
       end
       {}
+    end
+
+    # The Figma Security tab frames list two passkeys and either no phone or one phone.
+    # `passkeys=2` adds a second passkey and `phones=0|1` keeps that many phones.
+    def shape_dashboard_security_methods(user)
+      if params[:passkeys] == '2'
+        user.webauthn_configurations.create!(
+          name: 'Chrome on Windows', credential_id: SecureRandom.hex(16),
+          credential_public_key: SecureRandom.hex(16), platform_authenticator: true,
+          transports: %w[internal hybrid]
+        )
+      end
+      if params[:phones].present?
+        user.phone_configurations.order(:id).drop(params[:phones].to_i).each(&:destroy!)
+      end
+      user.reload
     end
 
     def setup_dashboard_manage_webauthn
