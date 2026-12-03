@@ -8,7 +8,7 @@
 
   <%= render NDS::PageShellComponent.new(
         width: local_assigns.fetch(:page_width, :form),
-        density: local_assigns[:page_density],
+        density: local_assigns[:page_density] || content_for(:nds_page_density).presence,
         align: local_assigns[:page_align],
         surface: local_assigns[:page_surface],
         main_tag: local_assigns[:user_main_tag] == false ? :div : :main,
