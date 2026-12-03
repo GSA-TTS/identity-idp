@@ -13,8 +13,12 @@
   <% otp_invalid_error = flash[:error] == t('two_factor_authentication.invalid_otp') ? flash.delete(:error) : nil %>
 
   <%= render NDS::FormPageComponent.new(
+        intro_gap: 16,
         title: @presenter.header,
-        subtitle: safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' '),
+        subtitle: tag.div(
+          tag.p(safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' ')),
+          class: 'copy copy--muted copy--centered',
+        ),
       ) do |page| %>
     <% if otp_invalid_error || @landline_alert || @presenter.otp_expiration.present? %>
       <% page.with_alert do %>

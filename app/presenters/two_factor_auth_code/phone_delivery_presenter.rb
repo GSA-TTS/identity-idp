@@ -53,13 +53,21 @@ module TwoFactorAuthCode
     def nds_do_not_share_message
       t(
         'nds.otp_verification.do_not_share_html',
-        link_html: new_tab_link_to(
-          t('nds.otp_verification.learn_more'),
+        # A plain anchor: the NDS view nests this in DS `copy copy--muted`, which
+        # styles it as Figma's muted, underlined inline link (no icon).
+        link_html: link_to(
+          safe_join(
+            [
+              t('nds.otp_verification.learn_more'),
+              content_tag(:span, t('links.new_tab'), class: 'usa-sr-only'),
+            ],
+          ),
           MarketingSite.help_center_article_url(
             category: 'fraud-concerns',
             article: 'overview',
           ),
-          class: 'link',
+          target: '_blank',
+          rel: 'noopener noreferrer',
         ),
       )
     end
