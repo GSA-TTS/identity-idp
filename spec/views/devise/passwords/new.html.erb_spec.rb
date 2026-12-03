@@ -166,6 +166,21 @@ RSpec.describe 'devise/passwords/new.html.erb' do
       expect(rendered).to_not have_content(t('headings.passwords.forgot'))
     end
 
+    it 'lays out the intro and email input to the Figma spacing with DS classes' do
+      render
+
+      expect(rendered).to have_css(
+        '.margin-top-neg-2.tablet\\:margin-top-0 > section.auth--form-page',
+      )
+      expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('.auth__intro.stack--gap-16')
+      expect(rendered).to have_css(
+        '.auth__intro-description .copy.copy--centered.copy--muted p',
+        text: t('instructions.password.forgot'),
+      )
+      expect(rendered).to have_css('.usa-input.margin-top-0 #password_reset_email_form_email')
+    end
+
     it 'renders a gated form posting the email to the reset password path' do
       render
 
@@ -307,7 +322,7 @@ RSpec.describe 'devise/passwords/new.html.erb' do
           text: t('nds.reset_password.invalid_token_heading'),
         )
         expect(rendered).to have_css(
-          '.usa-alert--error',
+          '.usa-alert--error div.usa-alert__text .copy.copy--muted p',
           text: t('nds.reset_password.request_new_link'),
         )
         expect(rendered).to_not have_content(t('devise.passwords.invalid_token'))

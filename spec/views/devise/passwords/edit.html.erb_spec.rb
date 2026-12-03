@@ -65,6 +65,18 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       expect(rendered).to_not have_content(t('headings.passwords.change'))
     end
 
+    it 'lays out the intro and inputs to the Figma spacing with DS classes' do
+      render
+
+      expect(rendered).to have_css(
+        '.margin-top-neg-2.tablet\\:margin-top-0 > section.auth--form-page',
+      )
+      expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('.auth__intro.stack--gap-16')
+      expect(rendered).to have_css('.auth__intro-description .copy.copy--centered.copy--muted p')
+      expect(rendered).to have_css('.usa-input.margin-top-0 #reset_password_form_password')
+    end
+
     it 'includes the phishing warning and fraud help link in the intro' do
       render
 
