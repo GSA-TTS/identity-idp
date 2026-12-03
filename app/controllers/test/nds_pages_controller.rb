@@ -223,6 +223,7 @@ module Test
                   :record_kind_for, :deletable_record_kind?,
                   :identity_levels, :current_identity_level, :password_header
     helper_method :mobile?
+    helper_method :step_indicator_steps
 
     def index
       @grouped_pages = NDSPageCatalog.grouped
@@ -1892,11 +1893,22 @@ module Test
       params[:phone].present? ? { progress_substep: 8 } : {}
     end
 
+    # ?ipp=1 previews the shared IdV steps (SSN, phone, OTP, password,
+    # personal key) as the in-person flow, which has its own step list.
+    def step_indicator_steps
+      if params[:ipp].present?
+        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP
+      else
+        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
+      end
+    end
+
     def setup_idv_ssn
+      stub_sp_session_if_requested
       @ssn_presenter = Idv::SsnPresenter.new(
         sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
         ssn_form: Idv::SsnFormatForm.new(params[:update].present? ? '900-12-3456' : nil),
-        step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS,
+        step_indicator_steps:,
       )
       ThreatMetrixHelper::NO_THREAT_METRIX_VARIABLES.dup
     end
