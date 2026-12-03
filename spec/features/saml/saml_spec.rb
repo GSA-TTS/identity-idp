@@ -267,15 +267,16 @@ RSpec.feature 'saml api' do
         expect { xmldoc.attribute_value_for(:ssn) }.not_to raise_exception
         expect(xmldoc.attribute_value_for(:ssn)).to eq('111111111')
 
-        sp_return_log = SpReturnLog.find_by(user_id: user.id)
+        sp_return_logs = SpReturnLog.where(user_id: user.id)
+        sp_return_log = sp_return_logs.first
         aggregate_failures do
+          expect(sp_return_logs.count).to eq(1)
           expect(sp_return_log.profile_idv_level).to eq(user.active_profile.idv_level.to_i)
           expect(sp_return_log.asserted_ial_acr)
             .to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
           expect(sp_return_log.asserted_aal_acr)
             .to eq(Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF)
-          expect(sp_return_logs.count).to eq(1)
-          expect(sp_return_logs.first.ial).to eq(2)
+          expect(sp_return_log.ial).to eq(2)
         end
       end
 
@@ -334,15 +335,16 @@ RSpec.feature 'saml api' do
             xmldoc.status_code.attribute('Value').value,
           ).to eq 'urn:oasis:names:tc:SAML:2.0:status:Success'
 
-          sp_return_log = SpReturnLog.find_by(user_id: user.id)
+          sp_return_logs = SpReturnLog.where(user_id: user.id)
+          sp_return_log = sp_return_logs.first
           aggregate_failures do
+            expect(sp_return_logs.count).to eq(1)
             expect(sp_return_log.profile_idv_level).to eq(user.active_profile.idv_level.to_i)
             expect(sp_return_log.asserted_ial_acr)
               .to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
             expect(sp_return_log.asserted_aal_acr)
               .to eq(Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF)
-            expect(sp_return_logs.count).to eq(1)
-            expect(sp_return_logs.first.ial).to eq(2)
+            expect(sp_return_log.ial).to eq(2)
           end
         end
 
