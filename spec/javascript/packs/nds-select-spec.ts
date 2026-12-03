@@ -61,6 +61,15 @@ describe('nds-select', () => {
     expect(select.required).to.be.true();
   });
 
+  it('drops the clear control from a required select', () => {
+    render();
+
+    enhanceNDSSelects(document.body);
+
+    const clear = document.querySelector('.usa-combo-box__clear-input')!;
+    expect(clear.classList.contains('display-none')).to.be.true();
+  });
+
   it('carries the hint association to the visible field', () => {
     render();
 

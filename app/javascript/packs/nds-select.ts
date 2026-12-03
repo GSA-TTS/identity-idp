@@ -38,6 +38,14 @@ function carryDescription(group: Element) {
   if (select.getAttribute('aria-invalid') === 'true') {
     input.setAttribute('aria-invalid', 'true');
   }
+
+  // A required select can't be emptied, so drop the combo box's "Remove" (clear) control, which
+  // the NDS select design doesn't show.
+  if (select.required) {
+    group
+      .querySelectorAll('.usa-combo-box__clear-input, .usa-combo-box__clear-input__wrapper')
+      .forEach((element) => element.classList.add('display-none'));
+  }
 }
 
 /**
@@ -59,10 +67,24 @@ export function enhanceNDSSelects(root: HTMLElement = document.body) {
   groups.forEach(carryDescription);
 }
 
+/**
+ * Enhances NDS selects as a client-rendered app (e.g. the React document capture flow) adds them.
+ */
+export function observeNDSSelects(root: HTMLElement) {
+  const enhanceNew = () =>
+    root
+      .querySelectorAll<HTMLElement>('[data-nds-floating-select]:not(.usa-input-group--floating)')
+      .forEach((group) => enhanceNDSSelects(group));
+  enhanceNew();
+  const observer = new MutationObserver(enhanceNew);
+  observer.observe(root, { childList: true, subtree: true });
+  return observer;
+}
+
 export function removeNDSSelects(root: HTMLElement = document.body) {
   comboBox.off(root);
 }
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && document.querySelector('[data-nds-floating-select]')) {
   enhanceNDSSelects();
 }
