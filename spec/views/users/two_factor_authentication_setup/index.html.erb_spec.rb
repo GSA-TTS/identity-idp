@@ -293,6 +293,11 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(rendered).to have_content(t('nds.mfa_setup.intro_second'))
       end
 
+      it 'lists every option without collapsing behind more options' do
+        expect(rendered).not_to have_css('.mfa-options__item--extra')
+        expect(rendered).not_to have_css('.mfa-options__more')
+      end
+
       it 'renders skip as a secondary button in the actions region, not a link' do
         expect(rendered).to have_css(
           '.auth__actions a.usa-button.usa-button--secondary',
@@ -306,7 +311,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       expect(rendered).not_to have_css('.nds-status-icon')
       expect(rendered).not_to have_content(t('mfa.recommendation'))
       expect(rendered).not_to have_css(
-        '.card__badge',
+        '.badge',
         text: t('two_factor_authentication.recommended'),
       )
     end
@@ -369,7 +374,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         it 'lists PIV/CAC first with a Recommended tag' do
           cards = Nokogiri::HTML(rendered).css('.mfa-options .card--mfa')
           expect(cards.first['value']).to eq('piv_cac')
-          expect(cards.first.at_css('.card__badge').text).to eq(
+          expect(cards.first.at_css('.badge.badge--primary').text).to eq(
             t('two_factor_authentication.recommended'),
           )
         end
