@@ -90,13 +90,19 @@
             <% end %>
           <% end %>
 
-          <p class="copy--muted text-center margin-0">
-            <%= t(
-                  'sign_up.information_sharing_html',
-                  app_name: APP_NAME,
-                  link_html: new_tab_link_to(t('notices.privacy.privacy_act_statement'), MarketingSite.privacy_act_statement_url),
-                ) %>
-          </p>
+          <div class="copy copy--centered copy--muted">
+            <p>
+              <%= t(
+                    'sign_up.information_sharing_html',
+                    app_name: APP_NAME,
+                    link_html: new_tab_link_to(
+                      t('notices.privacy.privacy_act_statement'),
+                      MarketingSite.privacy_act_statement_url,
+                      class: 'link',
+                    ),
+                  ) %>
+            </p>
+          </div>
         <% end %>
       <% end %>
     <% end %>
