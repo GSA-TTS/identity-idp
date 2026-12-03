@@ -1,12 +1,21 @@
 <% self.title = t('titles.account') %>
 
 <% if nds_layout? %>
+  <%# Product Flows puts the Account tab's flash in the 660px content column as a slim alert,
+      56px above the first section: the DS `account__alerts` slot, not the shell's flash row. %>
+  <% content_for(:skip_layout_flash, 'true') %>
+  <% flash_alerts = FlashComponent.new(flash: flash).alerts %>
   <div class="account">
     <h1 class="usa-sr-only"><%= t('headings.account.login_info') %></h1>
 
-    <% if @presenter.show_service_provider_continue_partial? %>
+    <% if flash_alerts.any? || @presenter.show_service_provider_continue_partial? %>
       <div class="account__alerts">
-        <%= render 'accounts/service_provider_continue', presenter: @presenter %>
+        <% flash_alerts.each do |type, message| %>
+          <%= render AlertComponent.new(type:, message: message.html_safe, class: 'usa-alert--slim') %>
+        <% end %>
+        <% if @presenter.show_service_provider_continue_partial? %>
+          <%= render 'accounts/service_provider_continue', presenter: @presenter %>
+        <% end %>
       </div>
     <% end %>
 

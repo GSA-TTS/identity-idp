@@ -2146,8 +2146,12 @@ module Test
       seed_dashboard_history(user, devices: minimal ? 1 : 3)
       return user if minimal
 
-      build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
-      DASHBOARD_OTHER_EMAILS.each do |email|
+      # emails=2: the two confirmed addresses most Product Flows Account tab frames show.
+      two_emails = params[:emails] == '2'
+      unless two_emails
+        build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
+      end
+      DASHBOARD_OTHER_EMAILS.first(two_emails ? 1 : DASHBOARD_OTHER_EMAILS.size).each do |email|
         build_dashboard_email(user, email, confirmed_at: now, confirmation_sent_at: now).save!
       end
       user.auth_app_configurations.create!(
@@ -2300,9 +2304,21 @@ module Test
           'account.emails.confirmed_html',
           url: account_connected_services_url,
         )
+      elsif (key = DASHBOARD_ACCOUNT_SUCCESS_FLASHES[params[:flash]])
+        flash.now[:success] = t(key)
       end
       {}
     end
+
+    # Success flashes the Account tab shows after the account pages redirect back to it.
+    DASHBOARD_ACCOUNT_SUCCESS_FLASHES = {
+      'personal_key_reset' => 'account.personal_key.reset_success',
+      'password_changed' => 'notices.password_changed',
+      'phone_confirmed' => 'notices.phone_confirmed',
+      'phone_deleted' => 'two_factor_authentication.phone.delete.success',
+      'email_deleted' => 'email_addresses.delete.success',
+      'email_language_updated' => 'account.email_language.updated',
+    }.freeze
 
     # The Account tab's identity verification panel also depends on what the agency in session
     # requires (identity verification, facial match) and on whether the verified information is

@@ -315,6 +315,24 @@ RSpec.describe 'accounts/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'renders the flash as a slim alert in the account alerts slot instead of the shell' do
+      flash[:success] = t('account.personal_key.reset_success')
+
+      render
+
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
+      expect(rendered).to have_css(
+        '.account > .account__alerts > .usa-alert.usa-alert--success.usa-alert--slim',
+        text: t('account.personal_key.reset_success'),
+      )
+    end
+
+    it 'renders no alerts slot without a flash' do
+      render
+
+      expect(rendered).to_not have_css('.account__alerts')
+    end
+
     it 'renders one visually hidden page heading and the Figma sections in order' do
       render
 
