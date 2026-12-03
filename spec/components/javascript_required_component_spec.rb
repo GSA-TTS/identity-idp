@@ -20,6 +20,25 @@ RSpec.describe JavascriptRequiredComponent, type: :component do
     expect(rendered).to have_link(first_resource[:name], href: first_resource[:url])
   end
 
+  context 'in the NDS bucket' do
+    before do
+      allow_any_instance_of(described_class).to receive(:nds_bucket?).and_return(true)
+    end
+
+    it 'renders the instructions as a design system status page' do
+      expect(rendered).to have_css(
+        'noscript section.status-page h1.status-page__heading', text: header
+      )
+      expect(rendered).to have_css(
+        'noscript .status-page__media.nds-status-icon--error svg.usa-icon',
+      )
+      expect(rendered).to have_css(
+        'noscript .status-page__body.copy.copy--muted ul.usa-list li', count: 4
+      )
+      expect(rendered).not_to have_css('noscript .page-heading, noscript .alert-icon')
+    end
+  end
+
   it 'renders content for JavaScript-enabled environments' do
     expect(rendered).to have_css('.js', text: content)
     expect(rendered).not_to have_content(t('components.javascript_required.enabled_alert'))
