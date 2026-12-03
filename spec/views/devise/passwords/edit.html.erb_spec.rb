@@ -65,17 +65,24 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       expect(rendered).to_not have_content(t('headings.passwords.change'))
     end
 
-    it 'includes the phishing warning and fraud help link in the intro' do
+    it 'lays out the intro and inputs to the Figma spacing with DS classes' do
+      render
+
+      expect(rendered).to have_css(
+        '.margin-top-neg-2.tablet\\:margin-y-neg-2 > section.auth--form-page',
+      )
+      expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('.auth__header .stack.stack--gap-16 > h1.status-page__heading')
+      expect(rendered).to have_css('.auth__intro-description .copy.copy--centered.copy--muted p')
+      expect(rendered).to have_css('.usa-input.margin-top-0 #reset_password_form_password')
+    end
+
+    it 'includes the phishing warning in the intro without the fraud help link' do
       render
 
       expect(rendered).to have_css('.auth__intro-description', text: t('nds.passwords.new.info'))
       expect(rendered).to have_css('.auth__intro-description', text: t('users.edit_info.warning'))
-      expect(rendered).to have_css(
-        ".auth__intro-description a[target='_blank'][href='#{help_center_redirect_path(
-          category: 'fraud-concerns', article: 'overview',
-        )}']",
-        text: t('users.edit_info.link'),
-      )
+      expect(rendered).not_to have_link(t('users.edit_info.link'))
     end
 
     it 'renders a gated form putting the new password to the reset password path' do
@@ -136,7 +143,7 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.usa-alert--info#password-description',
+        '.usa-alert--info.usa-alert--slim#password-description',
         text: t('nds.reset_password.personal_key_info'),
       )
       expect(rendered).to_not have_content(t('instructions.password.password_key'))

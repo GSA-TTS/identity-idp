@@ -74,12 +74,25 @@ RSpec.describe 'forgot_password/show.html.erb' do
     it 'names the email address in the intro' do
       render
 
-      expect(rendered).to have_css('.auth__intro-description strong', text: email)
+      expect(rendered).to have_css(
+        '.auth__intro-description .copy.copy--centered.copy--muted p strong',
+        text: email,
+      )
       expect(rendered).to have_css(
         '.auth__intro-description',
         text: strip_tags(t('nds.forgot_password.body_html', email:)),
       )
       expect(rendered).to_not have_content(t('notices.forgot_password.first_paragraph_start'))
+    end
+
+    it 'lays out the intro to the Figma spacing with DS classes' do
+      render
+
+      expect(rendered).to have_css(
+        '.margin-top-neg-2.tablet\\:margin-y-neg-2 > section.auth--form-page',
+      )
+      expect(rendered).to have_css('section.auth--form-page.padding-x-1.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('.auth__header .stack.stack--gap-16 > h1.status-page__heading')
     end
 
     it 'resends the password reset email with the same hidden fields' do
