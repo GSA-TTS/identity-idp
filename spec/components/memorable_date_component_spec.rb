@@ -350,4 +350,78 @@ RSpec.describe MemorableDateComponent, type: :component do
       expect(rendered).not_to have_css('.usa-input--big')
     end
   end
+
+  it 'does not render the single date field by default' do
+    expect(rendered).not_to have_css('lg-nds-date-field')
+    expect(rendered).not_to have_css('[data-nds-date-single]')
+  end
+
+  context 'with nds: true, single_field: true' do
+    let(:tag_options) { { nds: true, single_field: true } }
+
+    it 'wraps the date fields and a hidden single NDS field in lg-nds-date-field' do
+      expect(rendered).to have_css('lg-nds-date-field > lg-memorable-date .date-fields')
+      expect(rendered).to have_css(
+        'lg-nds-date-field > .usa-input.display-none[data-nds-date-single]',
+        visible: :all,
+      )
+      %w[month day year].each do |part|
+        expect(rendered).to have_css(
+          "lg-memorable-date input.memorable-date__#{part}" \
+          "[name=\"MemorableDate[#{name}][#{part}]\"]",
+        )
+      end
+    end
+
+    it 'renders the single field as an NDS floating input described by the hint' do
+      single = rendered.css('[data-nds-date-single] input').first
+      hint_id = rendered.css('.usa-hint').first['id']
+
+      expect(single['name']).to be_nil
+      expect(single['class']).to eq('usa-input__control usa-input__control--floating')
+      expect(single['placeholder']).to eq(' ')
+      expect(single['inputmode']).to eq('numeric')
+      expect(single['aria-describedby']).to eq(hint_id)
+      expect(single['aria-invalid']).to eq('false')
+      expect(rendered).to have_css(
+        "[data-nds-date-single] label.usa-input__label[for='#{single['id']}']",
+        text: label,
+        visible: :all,
+      )
+      expect(rendered).to have_css(
+        '[data-nds-date-single] .usa-input__floating-label[aria-hidden=true]',
+        text: label,
+        visible: :all,
+      )
+      expect(rendered).to have_css(
+        "[data-nds-date-single] p.usa-input__error[data-nds-error][id='#{single['id']}_nds_error']",
+        visible: :all,
+      )
+    end
+
+    context 'with a backend error' do
+      before do
+        allow(form_builder.object).to receive(:errors).and_return({ name => ['backend error'] })
+      end
+
+      it 'shows the error on the single field too' do
+        single = rendered.css('[data-nds-date-single] input').first
+        error = rendered.css('[data-nds-date-single] .usa-input__error').first
+
+        expect(error['class']).to include('usa-input__error--visible')
+        expect(error.text).to include('backend error')
+        expect(single['aria-invalid']).to eq('true')
+        expect(single['aria-describedby'].split).to include(error['id'])
+      end
+    end
+  end
+
+  context 'with single_field: true but not nds' do
+    let(:tag_options) { { single_field: true } }
+
+    it 'renders the default fields only' do
+      expect(rendered).not_to have_css('lg-nds-date-field')
+      expect(rendered).to have_css('.usa-memorable-date')
+    end
+  end
 end

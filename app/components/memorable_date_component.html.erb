@@ -1,3 +1,6 @@
+<%- if single_field? -%>
+<lg-nds-date-field class="display-block">
+<%- end -%>
 <label class="usa-label" id="memorable-date-label-<%= unique_id %>">
     <%= label %>
 </label>
@@ -137,3 +140,28 @@
     <%= error_msg %>
   <% end %>
 </div>
+<%- if single_field? -%>
+<div class="usa-input margin-top-0 display-none" data-nds-date-single>
+  <label class="usa-input__label" for="<%= single_field_id %>"><%= label %></label>
+  <div class="usa-input__shell">
+    <%= tag.input(
+          type: 'text',
+          id: single_field_id,
+          class: 'usa-input__control usa-input__control--floating',
+          placeholder: ' ',
+          inputmode: 'numeric',
+          maxlength: 14,
+          autocomplete: 'off',
+          aria: { describedby: single_field_describedby, invalid: has_errors? },
+        ) %>
+    <span class="usa-input__floating-label" aria-hidden="true"><%= label %></span>
+  </div>
+  <p
+    class="usa-input__error usa-error-message text-left<%= ' usa-input__error--visible' if has_errors? %>"
+    data-nds-error
+    id="<%= single_field_error_id %>"
+    aria-live="polite"
+  ><%= render NDS::IconComponent.new(icon: :error) %><span class="usa-input__error-inner"><%= error_msg if has_errors? %></span></p>
+</div>
+</lg-nds-date-field>
+<%- end -%>

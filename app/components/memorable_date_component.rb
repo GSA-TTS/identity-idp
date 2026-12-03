@@ -52,6 +52,7 @@ class MemorableDateComponent < BaseComponent
     range_errors: [],
     allow_placeholder_values: false,
     nds: false,
+    single_field: false,
     **tag_options
   )
     @name = name
@@ -69,6 +70,37 @@ class MemorableDateComponent < BaseComponent
     @range_errors = range_errors
     @allow_placeholder_values = allow_placeholder_values
     @nds = nds
+    @single_field = single_field
+  end
+
+  # NDS only: progressively enhance the three fields into one floating "MM / DD / YYYY" field.
+  # The `lg-nds-date-field` element shows the single field and keeps the (hidden) month, day and
+  # year inputs in sync with it, so the same three params submit and validate. The single field
+  # uses the NDS input markup (floating label, `usa-input__error` region), so the NDS input
+  # validation reports its errors like any other NDS field. Without JavaScript the three date
+  # fields render as usual.
+  def single_field?
+    nds? && @single_field
+  end
+
+  def single_field_id
+    "memorable-date-single-#{unique_id}"
+  end
+
+  def hint_id
+    "validated-field-hint-#{unique_id}"
+  end
+
+  def error_id
+    "validated-field-error-#{unique_id}"
+  end
+
+  def single_field_error_id
+    "#{single_field_id}_nds_error"
+  end
+
+  def single_field_describedby
+    [hint_id, (single_field_error_id if has_errors?)].compact.join(' ')
   end
 
   # Whether to lay the fields out with the identity-design-system NDS `.date-fields` grid
