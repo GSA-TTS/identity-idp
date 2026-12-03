@@ -49,7 +49,9 @@ module NDS
     private
 
     def button
-      render NDSButtonComponent.new(type: :button, **button_options).with_content(
+      # ButtonComponent resolves to NDSButtonComponent in the NDS bucket and drops the legacy
+      # boolean options (full_width:, outline:, …) that would otherwise leak as HTML attributes.
+      render ButtonComponent.new(type: :button, **button_options).with_content(
         safe_join(
           [
             tag.span('', class: 'nds-spinner', aria: { hidden: true }, hidden: true),
