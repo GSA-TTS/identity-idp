@@ -7,7 +7,7 @@
     <%= render NDS::StackComponent.new(align: :center, class: 'auth__intro') do %>
       <h1><%= title %></h1>
       <% if subtitle.present? %>
-        <div class="auth__intro-description"><%= subtitle %></div>
+        <div class="auth__intro-description"><%= intro_gap_class ? tag.div(subtitle, class: intro_gap_class) : subtitle %></div>
       <% end %>
     <% end %>
   </div>

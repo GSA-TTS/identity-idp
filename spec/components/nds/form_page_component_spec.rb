@@ -77,4 +77,21 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__form-page-body', text: 'B')
     expect(rendered).to have_css('hr.divider + .auth__actions', text: 'A')
   end
+
+  describe 'intro_gap' do
+    it 'renders the subtitle directly by default' do
+      rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'S'))
+      expect(rendered).not_to have_css('.auth__intro-description > div')
+    end
+
+    it 'pads the subtitle 4px for a 16px gap' do
+      rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'S', intro_gap: 16))
+      expect(rendered).to have_css('.auth__intro-description > div.padding-top-05', text: 'S')
+    end
+
+    it 'pulls the subtitle up 4px for an 8px gap' do
+      rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'S', intro_gap: 8))
+      expect(rendered).to have_css('.auth__intro-description > div.margin-top-neg-05', text: 'S')
+    end
+  end
 end
