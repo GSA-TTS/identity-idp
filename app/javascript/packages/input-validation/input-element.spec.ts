@@ -892,7 +892,7 @@ describe('NDS phone group', () => {
               <label for="phone" class="usa-phone-input__label">Phone number</label>
             </span>
           </div>
-          <p class="usa-error-message" id="phone-error" data-nds-phone-error hidden></p>
+          <div id="phone-error" data-nds-phone-error hidden><div class="usa-error-message"></div></div>
         </div>
       </form>
     `;
@@ -970,7 +970,7 @@ describe('NDS phone group', () => {
     input.dispatchEvent(new InputEvent('input', { bubbles: true }));
     input.dispatchEvent(new FocusEvent('blur'));
 
-    const icon = errorRegion.firstElementChild!;
+    const icon = errorRegion.querySelector('.usa-error-message')!.firstElementChild!;
     expect(icon.matches('svg.usa-icon')).to.equal(true);
     expect(icon.getAttribute('aria-hidden')).to.equal('true');
     expect(errorRegion.querySelectorAll('.usa-icon')).to.have.lengthOf(1);
