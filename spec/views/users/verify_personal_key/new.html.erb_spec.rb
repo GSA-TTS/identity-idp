@@ -86,7 +86,7 @@ RSpec.describe 'users/verify_personal_key/new.html.erb' do
         text: t('links.account.reactivate.without_key'),
       )
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{account_path}']",
+        "form .actions a.usa-button--tertiary[href='#{account_path}']",
         text: t('links.cancel'),
       )
     end
@@ -109,7 +109,7 @@ RSpec.describe 'users/verify_personal_key/new.html.erb' do
         render
 
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button--tertiary[href='#{sign_up_cancel_path}']",
+          "form .actions a.usa-button--tertiary[href='#{sign_up_cancel_path}']",
           text: t('links.cancel_account_creation'),
         )
       end

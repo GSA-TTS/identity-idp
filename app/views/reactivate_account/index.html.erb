@@ -5,11 +5,11 @@
         subtitle: t('nds.reactivate_account.info'),
       ) do |page| %>
     <% page.with_alert do %>
-      <div class="no-js">
+      <noscript>
         <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-4') do %>
           <%= t('instructions.account.reactivate.modal.copy') %>
         <% end %>
-      </div>
+      </noscript>
     <% end %>
 
     <% page.with_actions do %>

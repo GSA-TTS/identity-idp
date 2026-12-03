@@ -7,63 +7,59 @@
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
-          <%= render NDS::CardComponent.new do %>
-            <%= render NDS::StackComponent.new(align: :stretch, gap: 24) do %>
-              <p class="copy--muted margin-0 text-center">
+          <div class="personal-key" data-personal-key>
+            <div class="personal-key-display">
+              <p class="personal-key-display__meta">
                 <%= t(
                       'nds.personal_key.generated_on',
                       date: I18n.l(@personal_key_generated_at || Time.zone.today, format: I18n.t('time.formats.event_date')),
                     ) %>
               </p>
-              <p class="heading-s margin-0 padding-y-2 text-center" aria-label="<%= t('forms.personal_key.confirmation_label') %>">
-                <%= @code.split('-').join(' - ') %>
-              </p>
-              <hr class="divider" />
-              <div class="display-flex">
-                <lg-clipboard-button class="flex-1 display-flex" clipboard-text="<%= @code %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
-                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :sm, class: 'flex-1') do %>
+              <div class="personal-key-display__code">
+                <code aria-label="<%= t('forms.personal_key.confirmation_label') %>"><%= @code.split('-').join(' - ') %></code>
+              </div>
+              <div class="personal-key-display__actions">
+                <lg-clipboard-button clipboard-text="<%= @code %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
+                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md) do %>
                     <%= render NDS::IconComponent.new(icon: :copy, size: 20) %>
                     <%= t('components.clipboard_button.label') %>
                   <% end %>
                 </lg-clipboard-button>
-                <%= render ClickObserverComponent.new(event_name: 'IdV: download personal key', class: 'flex-1 display-flex') do %>
+                <%= render ClickObserverComponent.new(event_name: 'IdV: download personal key') do %>
                   <%= render ButtonComponent.new(
                         url: "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(@code)}",
                         download: 'personal_key.txt',
                         variant: :tertiary,
-                        size: :sm,
-                        class: 'flex-1',
+                        size: :md,
                       ) do %>
                     <%= render NDS::IconComponent.new(icon: :download, size: 20) %>
                     <%= t('components.download_button.label') %>
                   <% end %>
                 <% end %>
-                <lg-print-button class="flex-1 display-flex">
-                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :sm, class: 'flex-1') do %>
+                <lg-print-button>
+                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md) do %>
                     <%= render NDS::IconComponent.new(icon: :print, size: 20) %>
                     <%= t('components.print_button.label') %>
                   <% end %>
                 </lg-print-button>
               </div>
-            <% end %>
-          <% end %>
+            </div>
+          </div>
 
-          <%= render NDS::CardComponent.new do %>
-            <%= render ClickObserverComponent.new(event_name: 'IdV: personal key acknowledgment toggled') do %>
-              <div class="checkbox-group">
-                <div class="checkbox">
-                  <%= f.check_box(
-                        :acknowledgment,
-                        { class: 'checkbox__input', required: true, autocomplete: 'off' },
-                        '1',
-                        '0',
-                      ) %>
-                  <%= f.label :acknowledgment, class: 'checkbox__label' do %>
-                    <span class="checkbox__label-text"><%= t('nds.personal_key.acknowledgment') %></span>
-                  <% end %>
-                </div>
+          <%= render ClickObserverComponent.new(event_name: 'IdV: personal key acknowledgment toggled') do %>
+            <div class="checkbox-group">
+              <div class="checkbox">
+                <%= f.check_box(
+                      :acknowledgment,
+                      { class: 'checkbox__input checkbox__input--bordered', required: true, autocomplete: 'off' },
+                      '1',
+                      '0',
+                    ) %>
+                <%= f.label :acknowledgment, class: 'checkbox__label' do %>
+                  <span class="checkbox__label-text"><%= t('nds.personal_key.acknowledgment') %></span>
+                <% end %>
               </div>
-            <% end %>
+            </div>
           <% end %>
         <% end %>
       <% end %>

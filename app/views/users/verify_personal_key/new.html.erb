@@ -28,26 +28,26 @@
                 maxlength: PersonalKeyFormatter.code_length,
                 pattern: PersonalKeyFormatter.regexp_string,
               ) %>
-          <%= render ButtonComponent.new(type: :submit, full_width: true)
-                .with_content(t('forms.buttons.continue')) %>
+          <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+            <%= render ButtonComponent.new(type: :submit, full_width: true)
+                  .with_content(t('forms.buttons.continue')) %>
+            <%= render ButtonComponent.new(
+                  url: user_signing_up? ? sign_up_cancel_path : account_path,
+                  variant: :tertiary,
+                  full_width: true,
+                ).with_content(cancel_link_text) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
 
     <% page.with_actions do %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-        <%= render ButtonComponent.new(
-              url: reactivate_account_path,
-              method: :put,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(t('links.account.reactivate.without_key')) %>
-        <%= render ButtonComponent.new(
-              url: user_signing_up? ? sign_up_cancel_path : account_path,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(cancel_link_text) %>
-      <% end %>
+      <%= render ButtonComponent.new(
+            url: reactivate_account_path,
+            method: :put,
+            variant: :tertiary,
+            full_width: true,
+          ).with_content(t('links.account.reactivate.without_key')) %>
     <% end %>
   <% end %>
 
