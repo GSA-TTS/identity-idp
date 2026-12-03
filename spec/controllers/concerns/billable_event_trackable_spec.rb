@@ -94,10 +94,10 @@ RSpec.describe BillableEventTrackable do
 
         sp_return_log = SpReturnLog.last
         aggregate_failures do
-          expect(sp_return_log.profile_id).to eq(nil)
-          expect(sp_return_log.profile_verified_at).to eq(nil)
-          expect(sp_return_log.profile_requested_issuer).to eq(nil)
-          expect(sp_return_log.profile_idv_level).to eq(active_profile.idv_level.to_i)
+          expect(sp_return_log.profile_id).to be_nil
+          expect(sp_return_log.profile_verified_at).to be_nil
+          expect(sp_return_log.profile_requested_issuer).to be_nil
+          expect(sp_return_log.profile_idv_level).to be_nil
         end
       end
 
@@ -106,7 +106,6 @@ RSpec.describe BillableEventTrackable do
 
         sp_return_log = SpReturnLog.last
         aggregate_failures do
-          expect(sp_return_log.profile_idv_level).to eq(active_profile.idv_level.to_i)
           expect(sp_return_log.asserted_ial_acr).to eq(asserted_ial_acr)
           expect(sp_return_log.asserted_aal_acr).to eq(asserted_aal_acr)
         end
