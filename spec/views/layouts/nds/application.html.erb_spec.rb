@@ -30,6 +30,22 @@ RSpec.describe 'layouts/nds/application.html.erb' do
     expect(rendered).to have_css('main.auth-page__main h1', text: 'Page body')
   end
 
+  it 'keeps the default page density' do
+    render
+
+    expect(rendered).not_to have_css('.auth-page[class*="auth-page--density-"]')
+  end
+
+  context 'when the page asks for a DS page density' do
+    before { view.content_for(:nds_page_density, 'mobile-compact') }
+
+    it 'puts the DS density modifier on the page shell' do
+      render
+
+      expect(rendered).to have_css('.auth-page.auth-page--density-mobile-compact')
+    end
+  end
+
   context 'when the page asks for the signed-in account header' do
     before { view.content_for(:nds_account_header, 'true') }
 
