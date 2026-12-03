@@ -29,10 +29,10 @@
     <div class="page-footer__actions">
       <details class="page-footer__menu">
         <summary
-          class="usa-button usa-button--quaternary usa-button--sm usa-button--icon-right"
+          class="usa-button usa-button--quaternary usa-button--sm"
           aria-label="<%= t('i18n.language') %>"
         >
-          <%= selected_language_label %>
+          <span><%= selected_language_label %></span>
           <%= render NDS::IconComponent.new(icon: :expand_more, size: 20) %>
         </summary>
         <div class="popover-menu popover-menu--up popover-menu--left">
@@ -62,10 +62,10 @@
 
       <details class="page-footer__menu">
         <summary
-          class="usa-button usa-button--quaternary usa-button--sm usa-button--icon-right"
+          class="usa-button usa-button--quaternary usa-button--sm"
           aria-label="<%= more_label %>"
         >
-          <%= more_label %>
+          <span><%= more_label %></span>
           <%= render NDS::IconComponent.new(icon: :expand_more, size: 20) %>
         </summary>
         <div class="popover-menu popover-menu--up popover-menu--right">

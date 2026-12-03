@@ -54,6 +54,13 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
       'details.page-footer__menu > summary.usa-button.usa-button--quaternary',
       count: 2,
     )
+    # DS icon-button markup: a wrapped label before a trailing icon, no
+    # idp-only icon-position modifier.
+    expect(rendered).to have_css(
+      'summary.usa-button > span:first-child + svg.usa-icon:last-child',
+      count: 2,
+    )
+    expect(rendered).not_to have_css('.usa-button--icon-right')
     expect(rendered).to have_css(
       '.popover-menu .popover-menu__item[lang="en"]', text: 'English', visible: :all
     )
