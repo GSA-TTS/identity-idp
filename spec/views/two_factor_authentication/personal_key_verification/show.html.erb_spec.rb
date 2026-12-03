@@ -135,13 +135,11 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
       expect(rendered).to_not have_button(t('forms.buttons.submit.default'))
     end
 
-    it 'renders the choose-another-method tertiary button' do
+    it 'omits the choose-another-method button, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        ".auth__form-page-body .actions a.usa-button[href='#{login_two_factor_options_path}']",
-        text: t('nds.mfa.choose_another_method'),
-      )
+      expect(rendered).not_to have_link(href: login_two_factor_options_path)
+      expect(rendered).not_to have_content(t('nds.mfa.choose_another_method'))
     end
 
     it 'omits the troubleshooting options, as Figma does' do

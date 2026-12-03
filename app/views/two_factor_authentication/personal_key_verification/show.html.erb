@@ -56,11 +56,6 @@
             <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
               <%= render ButtonComponent.new(type: :submit, full_width: true)
                     .with_content(t('forms.buttons.continue')) %>
-              <%= render ButtonComponent.new(
-                    url: login_two_factor_options_path,
-                    variant: :tertiary,
-                    full_width: true,
-                  ).with_content(t('nds.mfa.choose_another_method')) %>
             <% end %>
           <% end %>
         <% end %>
