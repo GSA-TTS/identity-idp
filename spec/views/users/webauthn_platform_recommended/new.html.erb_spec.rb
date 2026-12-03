@@ -57,30 +57,17 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         text: t('nds.webauthn_platform_recommended.description'),
       )
       expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
-      info_before, info_after = t(
-        'nds.webauthn_platform_recommended.info_html',
-        phishing_resistant_html: '|',
-      ).split('|')
-      expect(rendered).to have_selector(
-        '.auth__form-page-body .copy.copy--centered p',
-        text: info_before.strip,
-      )
-      expect(rendered).to have_selector('.auth__form-page-body .copy p', text: info_after.strip)
     end
 
-    it 'links phishing-resistant to the authentication methods help article in a new tab' do
-      expect(rendered).to have_link(
-        t('nds.webauthn_platform_recommended.phishing_resistant'),
+    it 'does not render the phishing-resistant paragraph Figma omits' do
+      expect(rendered).not_to have_css('.auth__form-page-body')
+      expect(rendered).not_to have_link(
         href: help_center_redirect_path(
           category: 'get-started',
           article: 'authentication-methods',
           flow: :two_factor_authentication,
           step: :webauthn_platform_recommended,
         ),
-      )
-      expect(rendered).to have_css(
-        '.auth__form-page-body .copy p a[target=_blank]',
-        text: t('nds.webauthn_platform_recommended.phishing_resistant'),
       )
     end
 

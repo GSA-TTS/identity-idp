@@ -1876,8 +1876,6 @@ nds.verify_personal_key.info: 输入后，您将获得一个新的密钥。
 nds.webauthn_platform_recommended.cta: 添加通行密钥
 nds.webauthn_platform_recommended.description: 以解锁设备的相同方式进行身份验证，无论是使用您的面容或指纹、密码还是其他方法。
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
-nds.webauthn_platform_recommended.info_html: 通行密钥%{phishing_resistant_html}，而且我们不会存储任何面容或指纹记录，因此您的信息会保持私密。
-nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
 nds.webauthn_setup.platform_heading: 添加通行密钥
 nds.webauthn_verification.platform_button: 使用通行密钥
 nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功
