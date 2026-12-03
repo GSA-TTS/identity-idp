@@ -34,26 +34,25 @@ RSpec.describe 'idv/proofing_agent_expired/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the heading' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
+    it 'renders the DS warning status page with the heading' do
+      expect(rendered).to have_selector('section.status-page')
       expect(rendered).to have_selector(
-        '.auth--form-page h1',
+        '.status-page h1.status-page__heading',
         text: t('idv.proofing_agent_expired.heading'),
       )
     end
 
-    it 'renders the warning status-icon badge above the heading' do
-      expect(rendered).to have_selector('.auth__header--with-media .nds-status-icon--warning')
-      expect(rendered).to have_selector('.nds-status-icon--warning .usa-icon')
+    it 'renders the warning status-icon well above the heading' do
+      expect(rendered).to have_selector('.status-page__media.nds-status-icon--warning .usa-icon')
     end
 
     it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).to have_selector('.status-page hr.status-page__rule.divider')
     end
 
-    it 'renders the body copy' do
+    it 'renders the body copy as muted copy' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body',
+        '.status-page__body.copy.copy--muted',
         text: t('idv.proofing_agent_expired.body', validity_hours: hours),
       )
     end
@@ -61,7 +60,7 @@ RSpec.describe 'idv/proofing_agent_expired/show.html.erb' do
     it 'renders the continue form posting to the expired path with a cancel link' do
       expect(rendered).to have_css("form[action='#{idv_proofing_agent_expired_path}']")
       expect(rendered).to have_selector(
-        '.auth__actions button[type=submit]',
+        '.status-page__actions button[type=submit]',
         text: t('idv.proofing_agent_expired.continue'),
       )
       expect(rendered).to have_link(t('links.cancel'), href: account_path)
