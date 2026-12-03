@@ -73,6 +73,49 @@ describe('ClipboardButtonElement', () => {
     expect(computeAccessibleDescription(button)).to.be.empty();
   });
 
+  context('with design system copy markup', () => {
+    function createAndConnectNDSElement({ clipboardText = 'example' } = {}) {
+      const element = document.createElement('lg-clipboard-button');
+      element.setAttribute('clipboard-text', clipboardText);
+      element.setAttribute('data-nds-copy', '');
+      element.innerHTML = `
+        <div class="usa-input-group--floating">
+          <input class="usa-input" readonly value="${clipboardText}">
+          <button type="button" class="usa-input__toggle" aria-label="Copy"></button>
+        </div>
+        <template data-copy-toast><div class="toast">Copied!</div></template>`;
+      document.body.appendChild(element);
+      return element;
+    }
+
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('does not wrap its button in a tooltip', () => {
+      const element = createAndConnectNDSElement();
+      const button = getByRole(element, 'button');
+
+      expect(button.parentElement!.classList.contains('usa-input-group--floating')).to.be.true();
+      expect(element.querySelector('.usa-tooltip')).to.be.null();
+    });
+
+    it('copies text and shows a single confirmation toast', async () => {
+      const element = createAndConnectNDSElement({ clipboardText: 'ABC' });
+      const button = getByRole(element, 'button');
+
+      await userEvent.click(button);
+
+      expect(navigator.clipboard.writeText).to.have.been.calledWith('ABC');
+      expect(document.body.querySelectorAll(':scope > .toast')).to.have.lengthOf(1);
+      expect(computeAccessibleDescription(button)).to.be.empty();
+
+      await userEvent.click(button);
+
+      expect(document.body.querySelectorAll(':scope > .toast')).to.have.lengthOf(1);
+    });
+  });
+
   context('with nothing to copy', () => {
     it('does writes an empty string to the clipboard', async () => {
       const element = createAndConnectElement();

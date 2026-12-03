@@ -3,11 +3,26 @@ import { tooltip } from '@18f/identity-design-system';
 class ClipboardButtonElement extends HTMLElement {
   button: HTMLButtonElement;
 
+  toast?: HTMLElement;
+
   connectedCallback() {
     this.button = this.querySelector('button')!;
 
+    if (this.isNDSCopy) {
+      this.button.addEventListener('click', () => this.handleNDSClick());
+      return;
+    }
+
     this.setUpTooltip();
     this.button.addEventListener('click', () => this.handleClick());
+  }
+
+  /**
+   * Whether the element uses the design system copy markup (`data-nds-copy`), where the button is
+   * an input's trailing action and confirmation is shown as a toast instead of a tooltip.
+   */
+  get isNDSCopy(): boolean {
+    return this.hasAttribute('data-nds-copy');
   }
 
   /**
@@ -42,6 +57,26 @@ class ClipboardButtonElement extends HTMLElement {
   handleClick() {
     this.writeToClipboard();
     this.showTooltip();
+  }
+
+  /**
+   * Handles clicks for the design system copy markup: copies, then shows the confirmation toast
+   * from the element's `template[data-copy-toast]`, replacing one that is still showing.
+   */
+  handleNDSClick() {
+    this.writeToClipboard();
+
+    const template = this.querySelector<HTMLTemplateElement>('template[data-copy-toast]');
+    if (!template) {
+      return;
+    }
+
+    this.toast?.remove();
+    const toast = template.content.firstElementChild?.cloneNode(true);
+    if (toast instanceof HTMLElement) {
+      this.toast = toast;
+      document.body.append(toast);
+    }
   }
 
   /**
