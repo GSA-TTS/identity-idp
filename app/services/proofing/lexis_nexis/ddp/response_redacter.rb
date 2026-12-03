@@ -35,6 +35,7 @@ module Proofing
           account_name_result
           account_name_score
           account_name_worst_score
+          agent_type
           api_call_datetime
           api_caller_ip
           api_type
@@ -47,6 +48,7 @@ module Proofing
           bb_fraud_score
           champion_request_duration
           device_first_seen
+          device_id
           device_id_confidence
           device_last_event
           device_last_update
@@ -119,6 +121,7 @@ module Proofing
           event_datetime
           event_type
           fuzzy_device_first_seen
+          fuzzy_device_id
           fuzzy_device_id_confidence
           fuzzy_device_last_event
           fuzzy_device_last_update
@@ -129,6 +132,7 @@ module Proofing
           http_connection_type
           http_referer_domain
           input_ip_assert_history
+          input_ip_address
           input_ip_connection_type
           input_ip_first_seen
           input_ip_geo
@@ -156,7 +160,11 @@ module Proofing
           profile_connection_type
           profiling_datetime
           profiling_delta
+          proxy_ip
+          proxy_ip_city
+          proxy_ip_isp
           proxy_score
+          proxy_type
           reason_code
           request_duration
           request_id
@@ -182,6 +190,12 @@ module Proofing
           tps_type
           tps_vendor
           tps_was_timeout
+          true_ip
+          true_ip_country
+          true_ip_geo
+          true_ip_isp
+          true_ip_organization
+          true_ip_region
           true_ip_score
           true_ip_worst_score
           unknown_session

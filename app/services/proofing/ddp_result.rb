@@ -10,7 +10,8 @@ module Proofing
                   :account_lex_id,
                   :session_id,
                   :response_body,
-                  :client
+                  :client,
+                  :smart_learning_policy_score
 
     def initialize(
         success: true,
@@ -22,7 +23,8 @@ module Proofing
         session_id: nil,
         review_status: nil,
         response_body: nil,
-        client: nil
+        client: nil,
+        smart_learning_policy_score: nil
       )
       @success = success
       @errors = errors
@@ -34,6 +36,7 @@ module Proofing
       @response_body = response_body
       @review_status = review_status
       @client = client
+      @smart_learning_policy_score = smart_learning_policy_score
     end
 
     # rubocop:disable Style/OptionalArguments
@@ -79,6 +82,7 @@ module Proofing
         account_lex_id: account_lex_id,
         session_id: session_id,
         response_body: redacted_response_body,
+        smart_learning_policy_score: smart_learning_policy_score,
       }
     end
 
