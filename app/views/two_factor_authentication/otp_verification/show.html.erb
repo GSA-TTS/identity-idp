@@ -86,20 +86,22 @@
               <p class="input-otp__hint usa-sr-only" id="otp-hint"><%= t('components.one_time_code_input.hint.numeric') %></p>
             </div>
           </lg-nds-input-otp>
-          <div class="checkbox">
-            <%= f.check_box(
-                  :remember_device,
-                  { class: 'checkbox__input checkbox__input--tile',
-                    checked: @presenter.remember_device_box_checked?,
-                    autocomplete: 'off',
-                    aria: { describedby: 'remember-browser-description' } },
-                  '1',
-                  '0',
-                ) %>
-            <%= f.label :remember_device, class: 'checkbox__label' do %>
-              <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-              <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-            <% end %>
+          <div class="checkbox-group">
+            <div class="checkbox">
+              <%= f.check_box(
+                    :remember_device,
+                    { class: 'checkbox__input checkbox__input--tile',
+                      checked: @presenter.remember_device_box_checked?,
+                      autocomplete: 'off',
+                      aria: { describedby: 'remember-browser-description' } },
+                    '1',
+                    '0',
+                  ) %>
+              <%= f.label :remember_device, class: 'checkbox__label' do %>
+                <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
+                <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
+              <% end %>
+            </div>
           </div>
           <%= hidden_field_tag 'otp_make_default_number', @presenter.otp_make_default_number %>
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>

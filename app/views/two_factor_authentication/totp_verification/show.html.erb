@@ -39,20 +39,22 @@
                 pattern: "[0-9]{#{TwoFactorAuthenticatable::OTP_LENGTH}}",
                 maxlength: TwoFactorAuthenticatable::OTP_LENGTH,
               ) %>
-          <div class="checkbox">
-            <%= f.check_box(
-                  :remember_device,
-                  { class: 'checkbox__input checkbox__input--tile',
-                    checked: @presenter.remember_device_box_checked?,
-                    autocomplete: 'off',
-                    aria: { describedby: 'remember-browser-description' } },
-                  '1',
-                  '0',
-                ) %>
-            <%= f.label :remember_device, class: 'checkbox__label' do %>
-              <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-              <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-            <% end %>
+          <div class="checkbox-group">
+            <div class="checkbox">
+              <%= f.check_box(
+                    :remember_device,
+                    { class: 'checkbox__input checkbox__input--tile',
+                      checked: @presenter.remember_device_box_checked?,
+                      autocomplete: 'off',
+                      aria: { describedby: 'remember-browser-description' } },
+                    '1',
+                    '0',
+                  ) %>
+              <%= f.label :remember_device, class: 'checkbox__label' do %>
+                <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
+                <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
+              <% end %>
+            </div>
           </div>
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
             <%= render ButtonComponent.new(type: :submit, full_width: true)
