@@ -144,32 +144,16 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
       )
     end
 
-    it 'renders the remaining troubleshooting options' do
+    it 'omits the troubleshooting options, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_link(
-        t('two_factor_authentication.learn_more'),
-        href: help_center_redirect_path(
-          category: 'get-started',
-          article: 'authentication-methods',
-          flow: :two_factor_authentication,
-          step: :personal_key_verification,
-        ),
-      )
-      expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
+      expect(rendered).not_to have_css('.nds-troubleshooting-options')
     end
 
-    it 'provides a cancel button that signs the user out' do
+    it 'omits Cancel, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_path}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     it 'does not render a deprecation warning by default' do
@@ -181,13 +165,10 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
     context 'when the user is signing up' do
       before { allow(view).to receive(:user_signing_up?).and_return(true) }
 
-      it 'cancels account creation' do
+      it 'omits the cancel account creation button, as Figma does' do
         render
 
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel_account_creation'),
-        )
+        expect(rendered).not_to have_link(t('links.cancel_account_creation'))
       end
     end
 

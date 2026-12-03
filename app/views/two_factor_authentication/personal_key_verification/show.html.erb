@@ -2,9 +2,6 @@
   <% self.title = t('two_factor_authentication.personal_key_header_text') %>
   <% personal_key_invalid_error = flash[:error] == t('two_factor_authentication.invalid_personal_key') ? flash.delete(:error) : nil %>
   <% personal_key_word_count = IdentityConfig.store.recovery_code_length %>
-  <% troubleshooting_options = @presenter.troubleshooting_options
-       .reject { |option| option.url == login_two_factor_options_path }
-       .map { |option| { text: option.content, url: option.url, new_tab: option.new_tab? } } %>
 
   <%= render NDS::FormPageComponent.new(
         title: t('two_factor_authentication.personal_key_header_text'),
@@ -61,20 +58,6 @@
                 ).with_content(t('nds.mfa.choose_another_method')) %>
           <% end %>
         <% end %>
-      <% end %>
-    <% end %>
-
-    <% page.with_actions do %>
-      <%= render NDS::TroubleshootingOptionsComponent.new(
-            heading: t('components.troubleshooting_options.default_heading'),
-            options: troubleshooting_options,
-          ) %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch, class: 'margin-top-4') do %>
-        <%= render ButtonComponent.new(
-              url: user_signing_up? ? sign_up_cancel_path : sign_out_path,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(cancel_link_text) %>
       <% end %>
     <% end %>
   <% end %>

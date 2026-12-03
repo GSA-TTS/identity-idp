@@ -125,43 +125,25 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/show.html.erb' do
       )
     end
 
-    it 'renders the remaining PIV/CAC troubleshooting options in new tabs' do
+    it 'omits the troubleshooting options, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_css(
-        'a[target=_blank]',
-        text: t('instructions.mfa.piv_cac.issues_with_piv_cac'),
-      )
-      expect(rendered).to have_css(
-        'a[target=_blank]',
-        text: t('two_factor_authentication.add_or_change_authenticator'),
-      )
-      expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
+      expect(rendered).not_to have_css('.nds-troubleshooting-options')
     end
 
-    it 'provides a cancel button that signs the user out' do
+    it 'omits Cancel, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_path}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     context 'user is reauthenticating' do
       let(:reauthn) { true }
 
-      it 'cancels back to the account page' do
+      it 'omits Cancel, as Figma does' do
         render
 
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{account_path}']",
-          text: t('links.cancel'),
-        )
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
 
@@ -170,13 +152,10 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/show.html.erb' do
         allow(view).to receive(:user_signing_up?).and_return(true)
       end
 
-      it 'cancels to the sign-up cancel path' do
+      it 'omits Cancel, as Figma does' do
         render
 
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel'),
-        )
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
   end

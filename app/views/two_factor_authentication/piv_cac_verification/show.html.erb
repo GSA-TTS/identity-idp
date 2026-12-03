@@ -1,8 +1,5 @@
 <% if nds_layout? %>
   <% self.title = @presenter.header %>
-  <% troubleshooting_options = @presenter.troubleshooting_options
-       .reject { |option| option.url == login_two_factor_options_path }
-       .map { |option| { text: option.content, url: option.url, new_tab: option.new_tab? } } %>
 
   <%= render NDS::FormPageComponent.new(
         title: @presenter.header,
@@ -24,17 +21,6 @@
               variant: :tertiary,
               full_width: true,
             ).with_content(t('nds.mfa.choose_another_method')) %>
-      <% end %>
-      <%= render NDS::TroubleshootingOptionsComponent.new(
-            heading: t('components.troubleshooting_options.default_heading'),
-            options: troubleshooting_options,
-          ) %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch, class: 'margin-top-4') do %>
-        <%= render ButtonComponent.new(
-              url: user_signing_up? ? sign_up_cancel_path : @presenter.cancel_link,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(t('links.cancel')) %>
       <% end %>
     <% end %>
   <% end %>

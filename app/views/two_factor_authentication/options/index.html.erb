@@ -69,13 +69,6 @@
           </div>
         <% end %>
       <% end %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch, class: 'margin-top-4') do %>
-        <%= render ButtonComponent.new(
-              url: user_signing_up? ? sign_up_cancel_path : @presenter.cancel_link,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(cancel_link_text) %>
-      <% end %>
     <% end %>
   <% end %>
 <% else %>
