@@ -80,8 +80,12 @@ export class SingleFieldDateElement extends HTMLElement {
       singleField.after(hint);
     }
     // The single field reports errors in its own NDS error region; the three fields' shared
-    // message element would only repeat them.
-    error?.classList.add('display-none');
+    // message element would only repeat them. The NDS `.usa-error-message` rule displays it as
+    // flex over `display-none`, so move it into the hidden three fields (its id still resolves).
+    if (error) {
+      error.classList.add('display-none');
+      memorableDate.append(error);
+    }
 
     // The hidden fields stay in the form (and submit), but read-only fields are barred from
     // constraint validation, so they no longer block submission from out of view.

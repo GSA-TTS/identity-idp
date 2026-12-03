@@ -104,6 +104,7 @@ describe('SingleFieldDateElement', () => {
       field.querySelector(':scope > .usa-label')!.classList.contains('display-none'),
     ).to.be.true();
     expect(field.querySelector('#error')!.classList.contains('display-none')).to.be.true();
+    expect(field.querySelector('#error')!.closest('lg-memorable-date')).to.exist();
     const singleField = single.closest('[data-nds-date-single]')!;
     expect(singleField.classList.contains('display-none')).to.be.false();
     expect(singleField.nextElementSibling!.id).to.equal('hint');
