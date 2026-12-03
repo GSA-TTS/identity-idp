@@ -58,16 +58,16 @@ RSpec.describe 'duplicate_profiles_detected/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the heading and intro' do
+    it 'renders the status page with the heading and intro' do
       render
 
-      expect(rendered).to have_selector('section.auth.auth--form-page.duplicate-profiles')
+      expect(rendered).to have_selector('section.status-page.duplicate-profiles')
       expect(rendered).to have_selector(
-        '.auth--form-page h1',
+        '.status-page h1.status-page__heading',
         text: t('duplicate_profiles_detected.heading'),
       )
       expect(rendered).to have_selector(
-        '.auth__intro-description',
+        '.status-page .copy.copy--muted.copy--centered',
         text: sp_name,
       )
     end
