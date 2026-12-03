@@ -116,13 +116,16 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'renders every backup code in the two-column code grid' do
+    it 'renders every backup code in two equal-width centered columns' do
       render
 
-      expect(rendered).to have_css('.card .card__code-grid .card__code-grid-col', count: 2)
-      expect(rendered).to have_css('.card__code-grid code.card__value', count: number_of_codes)
+      expect(rendered).to have_css('.card .display-flex.text-center > ul.flex-1', count: 2)
+      expect(rendered).to have_css('ul.flex-1 li.card__value', count: number_of_codes)
       @codes.each do |code|
-        expect(rendered).to have_css('code', text: RandomPhrase.format(code, separator: '-'))
+        expect(rendered).to have_css(
+          'li.card__value',
+          text: RandomPhrase.format(code, separator: '-'),
+        )
       end
     end
 
@@ -130,6 +133,7 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       render
 
       expect(rendered).to have_css('.card hr.divider')
+      expect(rendered).to have_css('.grid-row .grid-col-4 .usa-button--md.width-full', count: 3)
       expect(rendered).to have_css(
         "lg-clipboard-button[clipboard-text='#{@codes.join(' ')}'] button.usa-button--tertiary",
         text: t('components.clipboard_button.label'),
@@ -189,14 +193,26 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       it 'renders a tertiary choose-another-method delete submit' do
         render
 
-        expect(rendered).to have_css(".auth__actions form[action='#{backup_code_delete_path}']")
         expect(rendered).to have_css(
-          '.auth__actions form input[name=_method][value=delete]',
+          "form#backup-code-delete-form[action='#{backup_code_delete_path}']",
+        )
+        expect(rendered).to have_css(
+          '#backup-code-delete-form input[name=_method][value=delete]',
           visible: :all,
         )
         expect(rendered).to have_css(
-          '.auth__actions button.usa-button--tertiary',
+          '.auth__actions button.usa-button--tertiary[type=submit][form=backup-code-delete-form]',
           text: t('nds.mfa.choose_another_method'),
+        )
+      end
+
+      it 'keeps the delete form outside the acknowledgment form' do
+        render
+
+        expect(rendered).to_not have_css("form[action='#{backup_code_continue_path}'] form")
+        expect(rendered).to_not have_css(
+          "form[action='#{backup_code_continue_path}'] input[name=_method][value=delete]",
+          visible: :all,
         )
       end
     end

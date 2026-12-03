@@ -14,54 +14,60 @@
         :backup_code_accepted_form,
         url: backup_code_continue_path,
         method: :patch,
-        html: { data: { nds_submit_gate: true } },
+        html: { class: nil, data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           intro_gap: 16,
+          class_name: 'nds-totp-setup',
           title: t('nds.backup_codes.title'),
-          subtitle: t('nds.backup_codes.info'),
+          subtitle: tag.div(
+            tag.p(t('nds.backup_codes.info')),
+            class: 'copy copy--muted copy--centered',
+          ),
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
           <%= render NDS::CardComponent.new do %>
+            <div class="margin-x-neg-105 tablet:margin-x-0">
             <%= render NDS::StackComponent.new(align: :stretch, gap: 24) do %>
-              <div class="card__code-grid">
+              <div class="display-flex text-center">
                 <% [@codes.first((@codes.length / 2.0).ceil), @codes.last(@codes.length / 2)].each do |section| %>
-                  <ul class="card__code-grid-col usa-list--unstyled margin-0">
+                  <ul class="flex-1 stack stack--gap-16 stack--align-stretch usa-list--unstyled margin-0">
                     <% section.each do |code| %>
-                      <li><code class="card__value font-family-sans"><%= RandomPhrase.format(code, separator: '-') %></code></li>
+                      <li class="card__value"><%= RandomPhrase.format(code, separator: '-') %></li>
                     <% end %>
                   </ul>
                 <% end %>
               </div>
               <hr class="divider" />
-              <div class="display-flex">
-                <lg-clipboard-button class="flex-1 display-flex" clipboard-text="<%= @codes.join(' ') %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
-                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :sm, class: 'flex-1') do %>
+              <div class="grid-row grid-gap-05">
+                <lg-clipboard-button class="grid-col-4 display-flex flex-column" clipboard-text="<%= @codes.join(' ') %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
+                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md, class: 'width-full') do %>
                     <%= render NDS::IconComponent.new(icon: :copy, size: 20) %>
-                    <%= t('components.clipboard_button.label') %>
+                    <span><%= t('components.clipboard_button.label') %></span>
                   <% end %>
                 </lg-clipboard-button>
-                <%= render ClickObserverComponent.new(event_name: 'Multi-Factor Authentication: download backup code', class: 'flex-1 display-flex') do %>
+                <%= render ClickObserverComponent.new(event_name: 'Multi-Factor Authentication: download backup code', class: 'grid-col-4 display-block') do %>
                   <%= render ButtonComponent.new(
                         url: "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(@codes.join("\n"))}",
                         download: 'backup_codes.txt',
                         variant: :tertiary,
-                        size: :sm,
-                        class: 'flex-1',
+                        size: :md,
+                        class: 'width-full',
                       ) do %>
                     <%= render NDS::IconComponent.new(icon: :download, size: 20) %>
-                    <%= t('components.download_button.label') %>
+                    <span><%= t('components.download_button.label') %></span>
                   <% end %>
                 <% end %>
-                <lg-print-button class="flex-1 display-flex">
-                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :sm, class: 'flex-1') do %>
+                <lg-print-button class="grid-col-4 display-block">
+                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md, class: 'width-full') do %>
                     <%= render NDS::IconComponent.new(icon: :print, size: 20) %>
-                    <%= t('components.print_button.label') %>
+                    <span><%= t('components.print_button.label') %></span>
                   <% end %>
                 </lg-print-button>
               </div>
             <% end %>
+            </div>
           <% end %>
 
           <%= render NDS::CardComponent.new do %>
@@ -88,15 +94,20 @@
                 .with_content(t('forms.buttons.continue')) %>
           <% if in_multi_mfa_selection_flow? %>
             <%= render ButtonComponent.new(
-                  url: backup_code_delete_path,
-                  method: :delete,
+                  type: :submit,
+                  form: 'backup-code-delete-form',
                   variant: :tertiary,
                   full_width: true,
-                  form: { data: { turbo: false } },
                 ).with_content(t('nds.mfa.choose_another_method')) %>
           <% end %>
         <% end %>
       <% end %>
+    <% end %>
+  <% end %>
+
+  <%# Outside the page form: a nested form would be dropped by the parser. %>
+  <% if in_multi_mfa_selection_flow? %>
+    <%= form_tag(backup_code_delete_path, method: :delete, id: 'backup-code-delete-form', data: { turbo: false }) do %>
     <% end %>
   <% end %>
 
