@@ -12,6 +12,31 @@ RSpec.describe Idv::PhoneController do
   let(:bad_phone) { '+1 (703) 555-5555' }
   let(:international_phone) { '+81 54 354 3643' }
   let(:timeout_phone) { '7035555888' }
+  let(:idv_resolution_stepdown_sp) { create(:service_provider, :idv) }
+  let(:idv_resolution_stepdown_request_url) do
+    'http://test.host/openid_connect/authorize?' + {
+      client_id: idv_resolution_stepdown_sp.issuer,
+      redirect_uri: idv_resolution_stepdown_sp.redirect_uris.first,
+      response_type: 'code',
+      scope: 'openid profile social_security_number',
+      acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+      state: SecureRandom.hex,
+      nonce: SecureRandom.hex,
+    }.to_query
+  end
+  let(:idv_resolution_stepdown_sp_session) do
+    {
+      issuer: idv_resolution_stepdown_sp.issuer,
+      acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+      request_url: idv_resolution_stepdown_request_url,
+    }
+  end
+
+  def stub_idv_resolution_stepdown_request
+    allow(controller).to receive(:sp_session).and_return(idv_resolution_stepdown_sp_session)
+    allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+      .and_return([idv_resolution_stepdown_sp.issuer])
+  end
 
   describe '#step_info' do
     it 'returns a valid StepInfo object' do
@@ -831,6 +856,80 @@ RSpec.describe Idv::PhoneController do
         expect(subject.idv_session.vendor_phone_confirmation).to be_falsy
         expect(subject.idv_session.user_phone_confirmation).to be_falsy
         expect(subject.idv_session.failed_phone_step_numbers).to be_empty
+      end
+
+      context 'with an identity resolution stepdown request' do
+        before do
+          stub_idv_resolution_stepdown_request
+        end
+
+        context 'before it has maxed out retries' do
+          it 'uses the normal warning redirect ' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
+            get :new
+
+            expect(response).to redirect_to(idv_phone_errors_warning_path)
+            expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+          end
+        end
+
+        context 'when retries are maxed out' do
+          before { controller.idv_session.stepdown_attempts = 2 }
+
+          context 'with a request that is not stepdown eligible' do
+            before do
+              allow(controller).to receive(:sp_session).and_return(
+                idv_resolution_stepdown_sp_session,
+              )
+
+              allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+                .and_return([])
+            end
+
+            it 'uses the normal phone warning redirect' do
+              put :create, params: { idv_phone_form: { phone: bad_phone } }
+              get :new
+
+              expect(response).to redirect_to(idv_phone_errors_warning_path)
+              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+            end
+          end
+          it 'stores encrypted stepdown PII after retries are exhausted' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
+            get :new
+
+            stepdown = controller.user_session[:idv_resolution_stepdown]
+            decrypted_pii = JSON.parse(
+              SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
+              symbolize_names: true,
+            )
+
+            aggregate_failures do
+              expect(stepdown).to include(issuer: idv_resolution_stepdown_sp.issuer)
+              expect(stepdown).to have_key(:encrypted_pii)
+              expect(stepdown).not_to have_key(:pii)
+              expect(decrypted_pii).to include(
+                first_name: Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:first_name],
+                last_name: Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:last_name],
+                ssn: Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn],
+              )
+            end
+          end
+
+          it 'redirects back to authorize after retries are exhausted' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
+            get :new
+
+            expect(response).to redirect_to(idv_resolution_stepdown_request_url)
+          end
+
+          it 'clears the in-progress IdV session after retries are exhausted' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
+            get :new
+
+            expect(controller.idv_session.pii_from_doc).to be_nil
+          end
+        end
       end
 
       it 'tracks event with invalid phone' do
