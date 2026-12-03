@@ -328,6 +328,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
             city: 'Washington',
             state: 'DC',
             zipcode: '20001-1234',
+            phone_verified: true,
           )
         end
         let(:document_capture_session) { create(:document_capture_session) }
