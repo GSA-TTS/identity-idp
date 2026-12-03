@@ -116,7 +116,30 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         text: t('in_person_proofing.headings.state_id_milestone_2'),
       )
       expect(rendered).to have_content(strip_tags(t('in_person_proofing.body.state_id.info_html')))
-      expect(rendered).to have_content(t('in_person_proofing.body.state_id.alert_message'))
+      expect(rendered).to have_css(
+        '.usa-alert--info .usa-alert__heading',
+        text: t('in_person_proofing.body.state_id.alert_message'),
+      )
+    end
+
+    it 'lays out the dates, radios and ID address like the DS' do
+      render_template
+
+      expect(rendered).to have_css('.date-fields', count: 2)
+      expect(rendered).not_to have_css('.usa-memorable-date')
+      expect(rendered).to have_css(
+        'fieldset.usa-radio-group .radio-group .radio input.radio__input',
+      )
+      expect(rendered).not_to have_css('.usa-radio__input--bordered')
+
+      fields = Capybara.string(rendered).all(
+        '[name^="identity_doc[identity_doc_"]', visible: :all
+      ).map { |field| field[:name] }
+      expect(fields).to eq(
+        %w[address1 address2 city address_state zipcode].map do |name|
+          "identity_doc[identity_doc_#{name}]"
+        end,
+      )
     end
 
     it 'pins the verification stepper' do

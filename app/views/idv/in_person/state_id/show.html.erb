@@ -15,8 +15,11 @@
           alert_position: :below,
         ) do |page| %>
       <% page.with_alert do %>
-        <%= render AlertComponent.new(type: :info, text_tag: 'div') do %>
-          <strong><%= t('in_person_proofing.body.state_id.alert_message') %></strong>
+        <%= render AlertComponent.new(
+              type: :info,
+              title: t('in_person_proofing.body.state_id.alert_message'),
+              text_tag: 'div',
+            ) do %>
           <%= simple_format(t('in_person_proofing.body.state_id.alert_text'), {}, sanitize: true) %>
         <% end %>
       <% end %>
@@ -45,6 +48,7 @@
             <div>
               <%= render MemorableDateComponent.new(
                     content_tag: 'memorable-date',
+                    nds: true,
                     name: :dob,
                     day: parsed_dob&.day,
                     month: parsed_dob&.month,
@@ -138,9 +142,9 @@
           <% end %>
 
           <% id_type_error = form.errors[:asserted_id_type].first %>
-          <fieldset class="usa-fieldset">
+          <fieldset class="usa-fieldset usa-radio-group">
             <legend class="usa-legend usa-legend--label"><%= t('in_person_proofing.form.state_id.id_type') %></legend>
-            <ul class="usa-input-list">
+            <div class="radio-group">
               <% [
                    [
                      t('in_person_proofing.form.state_id.id_type_drivers_license'),
@@ -151,11 +155,11 @@
                      Idp::Constants::DocumentTypes::STATE_ID_CARD,
                    ],
                  ].each do |label, value| %>
-                <li>
+                <div class="radio">
                   <%= f.radio_button(
                         :asserted_id_type,
                         value,
-                        class: 'usa-radio__input usa-radio__input--bordered',
+                        class: 'radio__input',
                         checked: pii[:asserted_id_type].to_s == value.to_s,
                         required: true,
                         aria: {
@@ -163,10 +167,10 @@
                           invalid: (true if id_type_error),
                         },
                       ) %>
-                  <%= f.label :asserted_id_type, label, value:, class: 'usa-radio__label' %>
-                </li>
+                  <%= f.label :asserted_id_type, label, value:, class: 'radio__label' %>
+                </div>
               <% end %>
-            </ul>
+            </div>
             <% if id_type_error %>
               <p id="identity_doc_asserted_id_type_error" class="usa-error-message"><%= id_type_error %></p>
             <% end %>
@@ -175,6 +179,7 @@
           <% expiration_date_field = capture do %>
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
+                  nds: true,
                   name: :id_expiration,
                   day: parsed_expiration&.day,
                   month: parsed_expiration&.month,
@@ -200,27 +205,27 @@
               <div class="expiration-date-inputs margin-bottom-2">
                 <%= expiration_date_field %>
               </div>
-              <ul class="usa-input-list">
+              <div class="radio-group">
                 <% [
                      [Idv::StateIdForm::EXPIRATION_MILITARY, 'military'],
                      [Idv::StateIdForm::EXPIRATION_INDEFINITE, 'indefinite'],
                      [Idv::StateIdForm::EXPIRATION_NONE, 'other'],
                    ].each do |value, i18n_key| %>
-                  <li>
+                  <div class="radio">
                     <%= f.radio_button(
                           :id_expiration_option,
                           value,
-                          class: 'usa-radio__input usa-radio__input--bordered expiration-option-input',
+                          class: 'radio__input expiration-option-input',
                           checked: expiration_option == value,
                         ) %>
                     <%= f.label(
                           :"id_expiration_option_#{value}",
                           t("in_person_proofing.form.state_id.expiration_date_options.#{i18n_key}"),
-                          class: 'usa-radio__label',
+                          class: 'radio__label',
                         ) %>
-                  </li>
+                  </div>
                 <% end %>
-              </ul>
+              </div>
             </fieldset>
           <% else %>
             <div><%= expiration_date_field %></div>
@@ -228,27 +233,6 @@
 
           <%= render NDS::StackComponent.new(align: :stretch) do %>
             <h2 class="heading-s"><%= t('in_person_proofing.headings.id_address') %></h2>
-            <% address_state_error = form.errors[:identity_doc_address_state].first %>
-            <div class="usa-form-group margin-0">
-              <%= f.label :identity_doc_address_state, t('in_person_proofing.form.state_id.identity_doc_address_state'), class: 'usa-label' %>
-              <%= f.select(
-                    :identity_doc_address_state,
-                    @presenter.usps_states_territories,
-                    {
-                      include_blank: t('in_person_proofing.form.state_id.identity_doc_address_state_prompt'),
-                      selected: pii[:identity_doc_address_state],
-                    },
-                    class: 'usa-select address-state-selector',
-                    required: true,
-                    aria: {
-                      describedby: ('identity_doc_identity_doc_address_state_error' if address_state_error),
-                      invalid: (true if address_state_error),
-                    },
-                  ) %>
-              <% if address_state_error %>
-                <p id="identity_doc_identity_doc_address_state_error" class="usa-error-message"><%= address_state_error %></p>
-              <% end %>
-            </div>
             <%= render NDS::InputComponent.new(
                   form: f,
                   attribute: :identity_doc_address1,
@@ -285,6 +269,27 @@
                   required: true,
                   error_message: form.errors[:identity_doc_city].first,
                 ) %>
+            <% address_state_error = form.errors[:identity_doc_address_state].first %>
+            <div class="usa-form-group margin-0">
+              <%= f.label :identity_doc_address_state, t('in_person_proofing.form.state_id.identity_doc_address_state'), class: 'usa-label' %>
+              <%= f.select(
+                    :identity_doc_address_state,
+                    @presenter.usps_states_territories,
+                    {
+                      include_blank: t('in_person_proofing.form.state_id.identity_doc_address_state_prompt'),
+                      selected: pii[:identity_doc_address_state],
+                    },
+                    class: 'usa-select address-state-selector',
+                    required: true,
+                    aria: {
+                      describedby: ('identity_doc_identity_doc_address_state_error' if address_state_error),
+                      invalid: (true if address_state_error),
+                    },
+                  ) %>
+              <% if address_state_error %>
+                <p id="identity_doc_identity_doc_address_state_error" class="usa-error-message"><%= address_state_error %></p>
+              <% end %>
+            </div>
             <%# numeric inputmode for the mobile numeric keypad %>
             <%= render NDS::InputComponent.new(
                   form: f,
@@ -301,18 +306,18 @@
           <% end %>
 
           <% address_matches_error = form.errors[:ipp_current_address_matches_id].first %>
-          <fieldset class="usa-fieldset">
+          <fieldset class="usa-fieldset usa-radio-group">
             <legend class="usa-legend usa-legend--label"><%= t('in_person_proofing.form.state_id.current_address_matches_id') %></legend>
-            <ul class="usa-input-list">
+            <div class="radio-group">
               <% [
                    [t('in_person_proofing.form.state_id.current_address_matches_id_yes'), true],
                    [t('in_person_proofing.form.state_id.current_address_matches_id_no'), false],
                  ].each do |label, value| %>
-                <li>
+                <div class="radio">
                   <%= f.radio_button(
                         :ipp_current_address_matches_id,
                         value,
-                        class: 'usa-radio__input usa-radio__input--bordered',
+                        class: 'radio__input',
                         checked: !pii[:ipp_current_address_matches_id].nil? &&
                           pii[:ipp_current_address_matches_id].to_s == value.to_s,
                         required: true,
@@ -321,10 +326,10 @@
                           invalid: (true if address_matches_error),
                         },
                       ) %>
-                  <%= f.label :ipp_current_address_matches_id, label, value:, class: 'usa-radio__label' %>
-                </li>
+                  <%= f.label :ipp_current_address_matches_id, label, value:, class: 'radio__label' %>
+                </div>
               <% end %>
-            </ul>
+            </div>
             <% if address_matches_error %>
               <p id="identity_doc_ipp_current_address_matches_id_error" class="usa-error-message"><%= address_matches_error %></p>
             <% end %>
