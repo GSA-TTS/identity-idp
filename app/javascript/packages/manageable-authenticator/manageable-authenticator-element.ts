@@ -24,8 +24,23 @@ class ManageableAuthenticatorElement extends HTMLElement {
     this.cancelRenameButton?.addEventListener('click', () => this.toggleRenaming(false));
     this.renameForm.addEventListener('submit', (event) => this.#handleRenameSubmit(event));
     this.addEventListener('keydown', (event) => this.#handleKeyDown(event));
+    this.#enhanceManageControl();
 
     this.#editIfSelectedFromReauthentication();
+  }
+
+  /**
+   * Inline rename markup renders a no-JavaScript Manage link and a `hidden` Manage button, since
+   * the design system ships no `.js`/`.no-js` display rules. Once the element is connected,
+   * swap the link for the button.
+   */
+  #enhanceManageControl() {
+    if (!this.isInlineRename) {
+      return;
+    }
+
+    this.querySelector('.manageable-authenticator__manage-link')?.remove();
+    this.manageButton.hidden = false;
   }
 
   get strings(): Strings {

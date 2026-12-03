@@ -229,4 +229,42 @@ describe('SpinnerButtonElement', () => {
     const timeoutId = (window.setTimeout as unknown as SinonStub).getCall(0).returnValue;
     expect(window.clearTimeout).to.have.been.calledWith(timeoutId);
   });
+
+  context('with the design system loading markup', () => {
+    function createDSWrapper() {
+      document.body.innerHTML = `
+        <lg-spinner-button long-wait-duration-ms="Infinity">
+          <button type="button" class="usa-button">
+            <span class="nds-spinner" aria-hidden="true" hidden></span>
+            <span data-spinner-label>Save</span>
+          </button>
+          <div class="usa-sr-only" role="status" data-message="Saving…"></div>
+        </lg-spinner-button>`;
+      return document.body.firstElementChild as HTMLElement;
+    }
+
+    it('shows the spinner, hides the label visually and announces the action', async () => {
+      const wrapper = createDSWrapper();
+      const button = screen.getByRole('button', { name: 'Save' });
+      const spinner = wrapper.querySelector<HTMLElement>('.nds-spinner')!;
+      const label = wrapper.querySelector('[data-spinner-label]')!;
+      const status = getByRole(wrapper, 'status');
+
+      await userEvent.click(button);
+
+      expect(wrapper.classList.contains('spinner-button--spinner-active')).to.be.true();
+      expect(spinner.hidden).to.be.false();
+      expect(label.classList.contains('usa-sr-only')).to.be.true();
+      expect(status.textContent).to.equal('Saving…');
+      expect(button.hasAttribute('aria-disabled')).to.be.false();
+      expect(button.classList.contains('usa-button--active')).to.be.false();
+      expect(screen.getByRole('button', { name: 'Save' })).to.equal(button);
+
+      fireEvent(wrapper, new window.CustomEvent('spinner.stop'));
+
+      expect(spinner.hidden).to.be.true();
+      expect(label.classList.contains('usa-sr-only')).to.be.false();
+      expect(status.textContent).to.equal('');
+    });
+  });
 });
