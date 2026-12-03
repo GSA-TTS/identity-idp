@@ -35,26 +35,27 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       render
     end
 
-    it 'renders the form-page card with the info icon, heading and body' do
+    it 'renders the form-page heading and description without an icon or divider' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_css(
-        '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
-      )
+      expect(rendered).not_to have_css('.auth__header--with-media')
+      expect(rendered).not_to have_css('.auth--form-page hr.divider')
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
         '.auth--form-page h1',
         text: t('nds.webauthn_platform_recommended.heading'),
       )
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
+        '.auth__intro .auth__intro-description',
         text: t('nds.webauthn_platform_recommended.description'),
       )
       info_before, info_after = t(
         'nds.webauthn_platform_recommended.info_html',
         phishing_resistant_html: '|',
       ).split('|')
-      expect(rendered).to have_selector('.auth__form-page-body .copy p', text: info_before.strip)
+      expect(rendered).to have_selector(
+        '.auth__form-page-body .copy.copy--centered p',
+        text: info_before.strip,
+      )
       expect(rendered).to have_selector('.auth__form-page-body .copy p', text: info_after.strip)
     end
 
@@ -74,7 +75,7 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       )
     end
 
-    it 'renders a primary add-passkey submit above a tertiary skip submit' do
+    it 'renders a primary add-passkey submit above a secondary skip submit' do
       expect(rendered).to have_css(
         ".auth__actions .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
         count: 2,
@@ -84,11 +85,11 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.actions lg-submit-button:nth-of-type(1) button.usa-button:not(.usa-button--tertiary)',
+        '.actions lg-submit-button:nth-of-type(1) button.usa-button:not(.usa-button--secondary)',
         text: t('nds.webauthn_platform_recommended.cta'),
       )
       expect(rendered).to have_css(
-        '.actions lg-submit-button:nth-of-type(2) button.usa-button--tertiary',
+        '.actions lg-submit-button:nth-of-type(2) button.usa-button--secondary',
         text: t('webauthn_platform_recommended.skip'),
       )
       expect(rendered).to_not have_css(
