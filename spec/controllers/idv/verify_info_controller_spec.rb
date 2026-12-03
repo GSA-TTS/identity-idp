@@ -358,8 +358,9 @@ RSpec.describe Idv::VerifyInfoController do
 
           expect(@analytics).to have_logged_event(
             :idv_threatmetrix_response_body,
-            response_body: hash_including(
-              client: threatmetrix_client_id,
+            hash_including(
+              response_body: hash_including(client: threatmetrix_client_id),
+              smart_learning_policy_score: anything,
             ),
           )
         end
