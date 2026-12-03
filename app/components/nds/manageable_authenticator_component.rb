@@ -9,21 +9,57 @@ module NDS
   #
   # The element opts into `inline-rename`: Manage opens the rename form directly, a saved
   # rename returns to the row, and the element toggles each part's `hidden` attribute.
-  # That keeps the legacy sidecar stylesheet, which styles and toggles the legacy markup,
-  # off NDS pages.
-  class ManageableAuthenticatorComponent < ::ManageableAuthenticatorComponent
-    attr_reader :nickname_label
+  #
+  # A standalone component (no legacy ManageableAuthenticatorComponent inheritance): it
+  # loads only the element's script, never the legacy sidecar stylesheet that styles and
+  # toggles the legacy markup.
+  class ManageableAuthenticatorComponent < BaseComponent
+    attr_reader :configuration,
+                :user_session,
+                :manage_api_url,
+                :manage_url,
+                :custom_strings,
+                :nickname_label,
+                :tag_options
 
-    def self.stylesheets
-      []
+    validate :validate_configuration_methods
+
+    delegate :reauthenticate_at, to: :auth_methods_session
+
+    # The <lg-manageable-authenticator> element, shared with the legacy component
+    # (webpack keys entries by basename, so a same-named NDS sidecar would collide).
+    def self.scripts
+      ::ManageableAuthenticatorComponent.scripts
     end
 
     # @param [String] nickname_label Label for the nickname field.
     # @param [String, nil] details Text after the nickname. Defaults to the created date.
-    def initialize(nickname_label:, details: nil, **options)
-      super(**options)
+    def initialize(
+      configuration:,
+      user_session:,
+      manage_api_url:,
+      manage_url:,
+      nickname_label:,
+      details: nil,
+      custom_strings: {},
+      **tag_options
+    )
+      @configuration = configuration
+      @user_session = user_session
+      @manage_api_url = manage_api_url
+      @manage_url = manage_url
       @nickname_label = nickname_label
       @details = details
+      @custom_strings = custom_strings
+      @tag_options = tag_options
+    end
+
+    def unique_id
+      @unique_id ||= [configuration.class.name.downcase, configuration.id].join('-')
+    end
+
+    def strings
+      default_strings.merge(custom_strings)
     end
 
     # Reauthentication returns to the Security tab, which reopens this authenticator's editor.
@@ -49,6 +85,32 @@ module NDS
 
     def manage_label_id
       "manageable-authenticator-manage-accessible-label-#{unique_id}"
+    end
+
+    private
+
+    def validate_configuration_methods
+      [:name, :id, :created_at].each do |method|
+        next if configuration.respond_to?(method)
+        errors.add(
+          :configuration,
+          :missing_method,
+          message: "`configuration` must respond to `#{method}`",
+        )
+      end
+    end
+
+    def auth_methods_session
+      @auth_methods_session ||= AuthMethodsSession.new(user_session:)
+    end
+
+    def default_strings
+      {
+        renamed: t('components.manageable_authenticator.renamed'),
+        delete_confirm: t('components.manageable_authenticator.delete_confirm'),
+        deleted: t('components.manageable_authenticator.deleted'),
+        manage_accessible_label: t('components.manageable_authenticator.manage_accessible_label'),
+      }
     end
   end
 end
