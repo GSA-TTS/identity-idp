@@ -2137,7 +2137,9 @@ module Test
       )
       user.save!
       user.create_registration_log(registered_at: now)
-      DASHBOARD_PHONES.first(minimal ? 1 : 2).each_with_index do |phone, index|
+      # phones=1: the single phone most Product Flows Account tab frames show.
+      phone_count = minimal || params[:phones] == '1' ? 1 : 2
+      DASHBOARD_PHONES.first(phone_count).each_with_index do |phone, index|
         user.phone_configurations.create!(
           phone:, confirmed_at: now, delivery_preference: :sms, mfa_enabled: true,
           made_default_at: (now if index.zero?)
@@ -2147,11 +2149,13 @@ module Test
       return user if minimal
 
       # emails=2: the two confirmed addresses most Product Flows Account tab frames show.
-      two_emails = params[:emails] == '2'
-      unless two_emails
+      # emails=1: only the sign-in address (the Add email flow's starting frame).
+      email_count = params[:emails].to_i if %w[1 2].include?(params[:emails])
+      unless email_count
         build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
       end
-      DASHBOARD_OTHER_EMAILS.first(two_emails ? 1 : DASHBOARD_OTHER_EMAILS.size).each do |email|
+      other_emails = email_count ? email_count - 1 : DASHBOARD_OTHER_EMAILS.size
+      DASHBOARD_OTHER_EMAILS.first(other_emails).each do |email|
         build_dashboard_email(user, email, confirmed_at: now, confirmation_sent_at: now).save!
       end
       user.auth_app_configurations.create!(
@@ -2292,6 +2296,12 @@ module Test
 
     def setup_dashboard_account
       user = apply_dashboard_identity(build_dashboard_user)
+      # personal_key=1: an unverified user who still has a personal key (e.g. a deactivated
+      # profile), the Personal key section the Product Flows Account tab frames show.
+      if params[:personal_key].present? && !user.has_recovery_code?
+        PersonalKeyGenerator.new(user).generate!
+        user.reload
+      end
       @nds_current_user = user
       decrypted_pii = if user.active_profile.present?
                         Pii::Attributes.new_from_hash(
