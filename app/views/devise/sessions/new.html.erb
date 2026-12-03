@@ -85,9 +85,15 @@
                       nil,
                       id: 'platform_authenticator_available',
                     ) %>
-                <%= render NDS::LinkComponent.new(url: new_user_password_url) do %>
-                  <%= t('account.login.forgot_password') %>
-                <% end %>
+                <%# Wrapped in DS copy so the link gets body line-height and tracking (.link
+                    inherits them), with padding-left-2 for the 16px inset in Figma. %>
+                <div class="copy padding-left-2">
+                  <p>
+                    <%= render NDS::LinkComponent.new(url: new_user_password_url) do %>
+                      <%= t('account.login.forgot_password') %>
+                    <% end %>
+                  </p>
+                </div>
               <% end %>
 
               <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>

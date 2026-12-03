@@ -331,7 +331,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         'form .usa-input-group--floating input[type=email] + label.usa-label',
         text: t('account.index.email_short'),
       )
-      expect(rendered).to have_css('.stack > a.link', text: t('account.login.forgot_password'))
+      expect(rendered).to have_css('.stack > .copy.padding-left-2 a.link', text: t('account.login.forgot_password'))
       expect(rendered).to have_button(t('forms.buttons.continue'))
       expect(rendered).to have_link(t('links.create_account'), href: sign_up_email_path)
       expect(rendered).not_to have_css('.agency-seal')
