@@ -155,6 +155,15 @@ RSpec.describe ModalComponent, type: :component do
         end
       end
 
+      context 'with the header_bar option from flow branches' do
+        it 'accepts it without emitting an attribute' do
+          rendered = render_inline(ModalComponent.new(header_bar: true)) { body_text }
+
+          expect(rendered).to have_css('.modal__heading > .modal__close', visible: false)
+          expect(rendered).not_to have_css('[header_bar]', visible: false)
+        end
+      end
+
       context 'with a dialog_class option' do
         it 'adds the classes to the dialog' do
           rendered = render_inline(ModalComponent.new(dialog_class: 'example')) { body_text }
