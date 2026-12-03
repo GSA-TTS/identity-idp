@@ -163,19 +163,9 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
       end
     end
 
-    it 'renders the remember-device checkbox as a tile' do
-      expect(rendered).to have_css(
-        '.auth__form-page-body .checkbox input[type=checkbox][name=remember_device]' \
-          '.checkbox__input.checkbox__input--tile',
-      )
-      expect(rendered).to have_css(
-        'input[type=hidden][name=remember_device][value="0"]',
-        visible: :all,
-      )
-      expect(rendered).to have_css(
-        '#remember-browser-description',
-        text: t('nds.mfa.remember_device_info'),
-      )
+    it 'omits the remember-device tile for a security key, as in Product Flows' do
+      expect(rendered).to_not have_css('.checkbox input[name=remember_device]', visible: :all)
+      expect(rendered).to_not have_content(t('nds.mfa.remember_device_info'))
     end
 
     it 'renders the choose-another-method tertiary button' do
@@ -185,27 +175,12 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
       )
     end
 
-    it 'renders the security key troubleshooting options' do
-      expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_link(
-        t('instructions.mfa.webauthn.issues_with_security_key'),
-        href: MarketingSite.help_center_article_url(
-          category: 'trouble-signing-in',
-          article: 'authentication/issues-with-security-keys',
-        ),
-      )
-      expect(rendered).to have_link(t('two_factor_authentication.add_or_change_authenticator'))
-      expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
-    end
-
-    it 'provides a cancel button that signs the user out' do
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_path}']",
-        text: t('links.cancel'),
-      )
+    it 'omits the troubleshooting options and cancel button, as in Product Flows' do
+      expect(rendered).to_not have_css('.nds-troubleshooting-options')
+      expect(rendered).to_not have_content(t('components.troubleshooting_options.default_heading'))
+      expect(rendered).to_not have_link(t('instructions.mfa.webauthn.issues_with_security_key'))
+      expect(rendered).to_not have_css('.auth__actions')
+      expect(rendered).to_not have_link(t('links.cancel'))
     end
 
     it 'does not render the legacy heading or instructions' do
@@ -218,28 +193,6 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
 
       it 'adds the auto prompt dataset to the webauthn button element' do
         expect(rendered).to have_css('lg-webauthn-verify-button[data-auto-prompt="true"]')
-      end
-    end
-
-    context 'when the user is reauthenticating' do
-      let(:reauthn) { true }
-
-      it 'cancels back to the account page' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{account_path}']",
-          text: t('links.cancel'),
-        )
-      end
-    end
-
-    context 'when the user is signing up' do
-      before { allow(view).to receive(:user_signing_up?).and_return(true) }
-
-      it 'cancels to the sign-up cancel page' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel'),
-        )
       end
     end
 
@@ -306,17 +259,25 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
         )
       end
 
-      it 'renders the face or touch unlock troubleshooting link' do
-        expect(rendered).to have_link(
-          t('instructions.mfa.webauthn_platform.issues_with_ft_unlock'),
-          href: help_center_redirect_path(
-            category: 'trouble-signing-in',
-            article: 'face-or-touch-unlock',
-            flow: :two_factor_authentication,
-            step: :webauthn_verification,
-          ),
+      it 'renders the remember-device checkbox as a tile' do
+        expect(rendered).to have_css(
+          '.auth__form-page-body .checkbox input[type=checkbox][name=remember_device]' \
+            '.checkbox__input.checkbox__input--tile',
         )
-        expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
+        expect(rendered).to have_css(
+          'input[type=hidden][name=remember_device][value="0"]',
+          visible: :all,
+        )
+        expect(rendered).to have_css(
+          '#remember-browser-description',
+          text: t('nds.mfa.remember_device_info'),
+        )
+      end
+
+      it 'omits the face or touch unlock troubleshooting link, as in Product Flows' do
+        expect(rendered).to_not have_link(
+          t('instructions.mfa.webauthn_platform.issues_with_ft_unlock'),
+        )
       end
 
       context 'when a passkey error flash is present' do

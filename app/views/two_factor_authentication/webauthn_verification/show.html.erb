@@ -4,14 +4,19 @@
   <% self.title = nds_heading %>
   <% webauthn_error = flash[:error].presence %>
   <% flash.delete(:error) if webauthn_error %>
-  <% troubleshooting_options = @presenter.troubleshooting_options
-       .reject { |option| option.url == login_two_factor_options_path }
-       .map { |option| { text: option.content, url: option.url, new_tab: option.new_tab? } } %>
 
+  <%# Product Flows pads the content 80px top and bottom on desktop (DS page shell: 96px) and
+      32px on mobile (DS: 48px top, 96px bottom), with 24px side padding on mobile (DS: 16px).
+      Equal top and bottom margins keep the DS vertical centering on desktop. The wrapper
+      carries the utilities because the DS .auth stack resets its own margins. %>
+  <div class="margin-top-neg-2 margin-bottom-neg-8 padding-x-1 tablet:margin-bottom-neg-2 tablet:padding-x-0">
   <%= render NDS::FormPageComponent.new(
         title: nds_heading,
         intro_gap: 16,
-        subtitle: platform ? t('nds.webauthn_verification.platform_intro') : t('nds.webauthn_verification.roaming_intro'),
+        subtitle: tag.span(
+          platform ? t('nds.webauthn_verification.platform_intro') : t('nds.webauthn_verification.roaming_intro'),
+          class: 'copy--muted',
+        ),
       ) do |page| %>
     <% if webauthn_error %>
       <% page.with_alert do %>
@@ -32,23 +37,26 @@
           ) do |f| %>
         <%= hidden_field_tag :platform, platform %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-          <div class="checkbox-group">
-            <div class="checkbox">
-              <%= f.check_box(
-                    :remember_device,
-                    { class: 'checkbox__input checkbox__input--tile',
-                      checked: @presenter.remember_device_box_checked?,
-                      autocomplete: 'off',
-                      aria: { describedby: 'remember-browser-description' } },
-                    '1',
-                    '0',
-                  ) %>
-              <%= f.label :remember_device, class: 'checkbox__label' do %>
-                <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-              <% end %>
+          <%# Product Flows shows the remember-device tile on the passkey screens only. %>
+          <% if platform %>
+            <div class="checkbox-group">
+              <div class="checkbox">
+                <%= f.check_box(
+                      :remember_device,
+                      { class: 'checkbox__input checkbox__input--tile',
+                        checked: @presenter.remember_device_box_checked?,
+                        autocomplete: 'off',
+                        aria: { describedby: 'remember-browser-description' } },
+                      '1',
+                      '0',
+                    ) %>
+                <%= f.label :remember_device, class: 'checkbox__label' do %>
+                  <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
+                  <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
+                <% end %>
+              </div>
             </div>
-          </div>
+          <% end %>
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
             <%= render NDS::WebauthnVerifyButtonComponent.new(
                   credentials: @presenter.credentials,
@@ -66,21 +74,8 @@
         <% end %>
       <% end %>
     <% end %>
-
-    <% page.with_actions do %>
-      <%= render NDS::TroubleshootingOptionsComponent.new(
-            heading: t('components.troubleshooting_options.default_heading'),
-            options: troubleshooting_options,
-          ) %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch, class: 'margin-top-4') do %>
-        <%= render ButtonComponent.new(
-              url: user_signing_up? ? sign_up_cancel_path : @presenter.cancel_link,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(t('links.cancel')) %>
-      <% end %>
-    <% end %>
   <% end %>
+  </div>
 <% else %>
 <% self.title = @presenter.webauthn_title %>
 
