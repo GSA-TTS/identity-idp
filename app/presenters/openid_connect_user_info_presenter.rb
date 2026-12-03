@@ -235,7 +235,12 @@ class OpenidConnectUserInfoPresenter
   # session. A request that granted the scope but cannot meet both leaves the claims out, so the
   # service provider re-authorizes rather than receiving a key it cannot use.
   def site_key_releasable?
-    @site_key_recipient.present? && site_key_record.present? && site_key_private_key.present?
+    p256_recipient? && site_key_record.present? && site_key_private_key.present?
+  end
+
+  def p256_recipient?
+    @site_key_recipient.is_a?(OpenSSL::PKey::EC) &&
+      @site_key_recipient.group.curve_name == SiteKeys::Sealer::CURVE
   end
 
   def site_key_attributes

@@ -348,14 +348,20 @@ RSpec.describe OpenidConnect::UserInfoController do
         )
       end
 
+      let(:dpop_alg) { 'ES256' }
+
       before do
         allow_site_keys_for(service_provider)
         accessor = OutOfBandSessionAccessor.new(identity.rails_session_id)
         accessor.put_empty_user_session(50)
         accessor.put_site_key(site_key.private_key, 50, user:)
         AccessTokenBinding.store(access_token:, dpop_jkt: dpop_thumbprint, expires_in: 50)
-        request.headers['DPoP'] =
-          build_dpop_proof(http_url: url, http_method: 'POST', access_token:)
+        request.headers['DPoP'] = build_dpop_proof(
+          http_url: url,
+          http_method: 'POST',
+          access_token:,
+          header: { alg: dpop_alg },
+        )
       end
 
       it 'returns the private key sealed to the proof key, openable only by that key' do
@@ -429,6 +435,20 @@ RSpec.describe OpenidConnect::UserInfoController do
           allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
             .and_raise(Encryption::EncryptionError, 'kms down')
         end
+
+        it 'omits the site key claims instead of returning 500' do
+          action
+
+          expect(response).to be_ok
+          expect(json_response).not_to have_key(:site_key)
+          expect(json_response).not_to have_key(:site_key_public)
+          expect(json_response[:sub]).to eq(identity.uuid)
+        end
+      end
+
+      context 'when the DPoP proof uses RS256' do
+        let(:dpop_key) { OpenSSL::PKey::RSA.new(2048) }
+        let(:dpop_alg) { 'RS256' }
 
         it 'omits the site key claims instead of returning 500' do
           action
