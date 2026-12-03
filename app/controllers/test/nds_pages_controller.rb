@@ -1146,7 +1146,8 @@ module Test
           otp_expiration: params[:countdown].present? ? 10.minutes.from_now : nil,
           otp_delivery_preference: delivery,
           otp_make_default_number: false,
-          unconfirmed_phone: false,
+          # Account creation confirms a newly added phone (Figma "Change phone number").
+          unconfirmed_phone: @in_account_creation_flow,
           user_opted_remember_device_cookie: nil,
           reauthn: params[:reauthn].present?,
         },
