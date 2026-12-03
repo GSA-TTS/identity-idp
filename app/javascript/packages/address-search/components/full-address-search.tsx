@@ -68,7 +68,9 @@ function FullAddressSearch({
           <Alert type="error">{t('idv.failure.exceptions.post_office_search_error')}</Alert>
         )}
         <div className="auth__header">
-          <div className="stack stack--align-center auth__intro">
+          {/* stack--gap-16: Figma's 16px heading-to-lead gap (the DS intro gap is 12), as the
+              FormPageComponent intro_gap: 16 option does on server-rendered pages. */}
+          <div className="stack stack--align-center stack--gap-16 auth__intro">
             <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
               {t('nds.post_office.search.heading')}
             </h1>
