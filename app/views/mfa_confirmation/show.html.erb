@@ -1,7 +1,13 @@
 <% if nds_layout? %>
   <% nds_heading = @content.webauthn_platform_set_up_successful? ? @content.heading : t('nds.mfa_confirmation.heading') %>
   <% self.title = nds_heading %>
-  <%= render NDS::FormPageComponent.new(title: nds_heading, subtitle: @content.info) do |page| %>
+  <%= render NDS::FormPageComponent.new(
+        title: nds_heading,
+        subtitle: tag.div(
+          tag.p(@content.info),
+          class: 'copy copy--muted copy--centered padding-top-05',
+        ),
+      ) do |page| %>
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
         <%= render ButtonComponent.new(
