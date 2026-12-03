@@ -144,11 +144,12 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'renders the required acknowledgment checkbox in a card' do
+    it 'renders the required acknowledgment as a flat bordered checkbox' do
       render
 
+      expect(rendered).not_to have_css('.card .checkbox')
       expect(rendered).to have_css(
-        '.card .checkbox input.checkbox__input[type=checkbox][required]' \
+        '.checkbox input.checkbox__input.checkbox__input--bordered[type=checkbox][required]' \
         '[name="backup_code_accepted_form[backup_code_notice_accepted]"]',
         visible: :all,
       )

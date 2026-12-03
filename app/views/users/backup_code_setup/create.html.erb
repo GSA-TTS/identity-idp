@@ -63,21 +63,17 @@
             <% end %>
           <% end %>
 
-          <%= render NDS::CardComponent.new do %>
-            <div class="checkbox-group">
-              <div class="checkbox">
-                <%= f.check_box(
-                      :backup_code_notice_accepted,
-                      { class: 'checkbox__input', required: true, autocomplete: 'off', aria: { invalid: false } },
-                      '1',
-                      '0',
-                    ) %>
-                <%= f.label :backup_code_notice_accepted, class: 'checkbox__label checkbox__label--regular' do %>
-                  <span class="checkbox__label-text"><%= t('nds.backup_codes.acknowledgment') %></span>
-                <% end %>
-              </div>
-            </div>
-          <% end %>
+          <div class="checkbox">
+            <%= f.check_box(
+                  :backup_code_notice_accepted,
+                  { class: 'checkbox__input checkbox__input--bordered', required: true, autocomplete: 'off', aria: { invalid: false } },
+                  '1',
+                  '0',
+                ) %>
+            <%= f.label :backup_code_notice_accepted, class: 'checkbox__label checkbox__label--regular' do %>
+              <span class="checkbox__label-text"><%= t('nds.backup_codes.acknowledgment') %></span>
+            <% end %>
+          </div>
         <% end %>
       <% end %>
 
