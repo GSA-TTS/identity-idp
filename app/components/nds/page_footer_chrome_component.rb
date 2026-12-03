@@ -77,7 +77,7 @@ module NDS
       link_to(
         t('nds.footer.experience_notice_link'),
         NEW_USER_INTERFACE_URL,
-        class: 'usa-link link--nowrap',
+        class: 'link link--nowrap',
       )
     end
 

@@ -38,7 +38,7 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered).to have_link(
       t('nds.footer.experience_notice_link'),
       href: NDS::PageFooterChromeComponent::NEW_USER_INTERFACE_URL,
-      class: 'usa-link link--nowrap',
+      class: 'link link--nowrap',
     )
     expect(rendered).to have_button(
       t('nds.footer.switch_to_legacy'),
