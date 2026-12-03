@@ -34,7 +34,10 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
           date: I18n.l(Time.zone.today, format: I18n.t('time.formats.event_date')),
         ),
       )
-      expect(rendered).to have_css('.card p', text: '0193 - 0039 - 4739 - 9920')
+      expect(rendered).to have_css(
+        '.personal-key-display__code code',
+        text: '0193 - 0039 - 4739 - 9920',
+      )
       expect(rendered).to have_css(
         "lg-clipboard-button[clipboard-text='#{code}'] button",
         text: t('components.clipboard_button.label'),
@@ -51,11 +54,11 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
 
     it 'gates continue on the safe-place acknowledgment' do
       expect(rendered).to have_css(
-        'input.checkbox__input[name="acknowledgment"][required]',
+        'input.usa-checkbox__input--bordered[name="acknowledgment"][required]',
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.checkbox__label-text',
+        '.usa-checkbox__label',
         text: t('nds.personal_key.acknowledgment'),
       )
       expect(rendered).to have_css(
@@ -66,7 +69,7 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
 
     it 'marks the required acknowledgment checkbox valid until it is validated' do
       expect(rendered).to have_css(
-        'input.checkbox__input[name="acknowledgment"][required][aria-invalid="false"]',
+        'input.usa-checkbox__input[name="acknowledgment"][required][aria-invalid="false"]',
         visible: :all,
       )
     end
