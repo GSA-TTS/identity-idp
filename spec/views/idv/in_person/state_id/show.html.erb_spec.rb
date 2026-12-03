@@ -141,7 +141,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         '[name^="identity_doc[identity_doc_"]', visible: :all
       ).map { |field| field[:name] }
       expect(fields).to eq(
-        %w[address1 address2 city address_state zipcode].map do |name|
+        %w[address1 city address_state zipcode].map do |name|
           "identity_doc[identity_doc_#{name}]"
         end,
       )
@@ -163,7 +163,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         visible: :all,
       )
       %w[
-        first_name last_name id_number identity_doc_address1 identity_doc_address2
+        first_name last_name id_number identity_doc_address1
         identity_doc_city identity_doc_zipcode
       ].each do |field|
         expect(rendered).to have_field("identity_doc[#{field}]")
@@ -184,28 +184,59 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       )
       expect(rendered).to have_css('.jurisdiction-state-selector')
       expect(rendered).to have_css('.address-state-selector')
-      expect(rendered).to have_css('.jurisdiction-extras [data-state=default]')
+      expect(rendered).not_to have_field('identity_doc[identity_doc_address2]')
     end
 
-    it 'renders Continue and a cancel link' do
+    it 'renders only Continue, as in Figma' do
       render_template
 
       expect(rendered).to have_button(t('forms.buttons.continue'))
-      expect(rendered).to have_link(
+      expect(rendered).not_to have_link(
         t('links.cancel'),
         href: idv_cancel_path(step: 'state_id'),
+      )
+    end
+
+    it 'omits the hints Figma omits' do
+      render_template
+
+      expect(rendered).not_to have_content(t('in_person_proofing.form.state_id.dob_hint'))
+      expect(rendered).not_to have_content(
+        t('in_person_proofing.form.state_id.expiration_date_hint'),
+      )
+      expect(rendered).not_to have_content(
+        t('in_person_proofing.form.state_id.state_id_jurisdiction_hint'),
+      )
+      expect(rendered).not_to have_css('#identity_doc_id_number_hint')
+      expect(rendered).not_to have_css('.jurisdiction-extras')
+    end
+
+    it 'keeps the address question as the visually hidden radio group legend' do
+      render_template
+
+      expect(rendered).to have_css(
+        'fieldset legend.usa-legend.usa-sr-only',
+        text: t('in_person_proofing.form.state_id.current_address_matches_id'),
+      )
+    end
+
+    it 'puts the ID address heading in the form stack, 32px above the first field' do
+      render_template
+
+      expect(rendered).to have_css(
+        '.form > h2.heading-s + .stack #identity_doc_identity_doc_address1',
       )
     end
 
     context 'when updating the state ID' do
       let(:updating_state_id) { true }
 
-      it 'renders the update heading, Update and Back' do
+      it 'renders the update heading and only Update, as in Figma' do
         render_template
 
         expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.update_state_id'))
         expect(rendered).to have_button(t('forms.buttons.submit.update'))
-        expect(rendered).to have_link(
+        expect(rendered).not_to have_link(
           t('forms.buttons.back'),
           href: idv_in_person_verify_info_path,
         )
@@ -298,8 +329,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
 
         expect(rendered).to have_css(
           'select#identity_doc_state_id_jurisdiction[aria-invalid="true"]' \
-          '[aria-describedby="identity_doc_state_id_jurisdiction_hint ' \
-          'identity_doc_state_id_jurisdiction_error"]',
+          '[aria-describedby="identity_doc_state_id_jurisdiction_error"]',
         )
         expect(rendered).to have_css(
           '#identity_doc_state_id_jurisdiction_error.usa-error-message',
