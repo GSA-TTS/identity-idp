@@ -1451,6 +1451,7 @@ module Test
         title: 'Change the email shared with an agency',
         flow: DASHBOARD_HOME,
         template: 'accounts/connected_services/selected_email/edit',
+        layout: ACCOUNT_SHELL_LAYOUT,
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Email limit reached', params: { max: '1' }),
