@@ -102,4 +102,8 @@ RSpec.describe NDS::ProgressComponent, type: :component do
       )
     end.to raise_error(ActiveModel::ValidationError)
   end
+
+  it 'enqueues the DS progress behavior sidecar script' do
+    expect(NDS::ProgressComponent.scripts).to include('progress_component')
+  end
 end
