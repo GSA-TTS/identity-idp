@@ -105,6 +105,7 @@ RSpec.describe 'users/passwords/edit.html.erb' do
       render
 
       expect(view.content_for(:nds_account_header)).to eq('true')
+      expect(view.content_for(:nds_page_density)).to eq('mobile-compact')
       expect(rendered).to have_css(
         'section.auth.auth--form-page h1',
         text: t('nds.reset_password.heading'),

@@ -25,6 +25,7 @@ RSpec.describe 'accounts/personal_keys/new.html.erb' do
       render
 
       expect(view.content_for(:nds_account_header)).to eq('true')
+      expect(view.content_for(:nds_page_density)).to eq('mobile-compact')
       expect(rendered).to have_css('.auth--form-page h1', text: t('account.personal_key.get_new'))
       expect(rendered).to have_css(
         '.auth__intro-description',

@@ -64,6 +64,7 @@ RSpec.describe 'users/delete/show.html.erb' do
       render
 
       expect(view.content_for(:nds_account_header)).to eq('true')
+      expect(view.content_for(:nds_page_density)).to eq('mobile-compact')
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector('.auth--form-page h1', text: t('users.delete.heading'))
       expect(rendered).to have_selector(

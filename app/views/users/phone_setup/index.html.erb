@@ -6,6 +6,8 @@
   <% account_context = !in_account_creation_flow? && !in_multi_mfa_selection_flow? &&
                        MfaPolicy.new(current_user).two_factor_enabled? %>
   <% content_for(:nds_account_header, 'true') if account_context %>
+  <%# Product Flows mobile frames pad the content 32px top and bottom: the DS mobile-compact density. %>
+  <% content_for(:nds_page_density, 'mobile-compact') if account_context %>
   <% if in_account_creation_flow? %>
     <% content_for(:nds_header_progress) do %>
       <%= nds_account_creation_progress(
