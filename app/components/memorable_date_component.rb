@@ -17,7 +17,7 @@ class MemorableDateComponent < BaseComponent
 
   ##
   # @param [String] name Field name for hash containing month, day, and year
-  # @param [String] hint Additional Hint to show to the user
+  # @param [String] hint Additional Hint to show to the user (optional; omitted when blank)
   # @param [String] label Label for field
   # @param [String] form Form that this field belongs to
   # @param [String] month Starting value for month
@@ -41,7 +41,8 @@ class MemorableDateComponent < BaseComponent
   # @param [Boolean] allow_placeholder_values Permit literal 99/00 month and day
   #   values (for documents that print placeholder expiration dates)
   def initialize(
-    name:, hint:, label:, form:,
+    name:, label:, form:,
+    hint: nil,
     month: nil,
     day: nil,
     year: nil,
@@ -100,7 +101,7 @@ class MemorableDateComponent < BaseComponent
   end
 
   def single_field_describedby
-    [hint_id, (single_field_error_id if has_errors?)].compact.join(' ')
+    [(hint_id if hint.present?), (single_field_error_id if has_errors?)].compact.join(' ').presence
   end
 
   # Whether to lay the fields out with the identity-design-system NDS `.date-fields` grid

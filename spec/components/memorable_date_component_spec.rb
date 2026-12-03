@@ -399,6 +399,17 @@ RSpec.describe MemorableDateComponent, type: :component do
       )
     end
 
+    context 'without a hint' do
+      let(:hint) { nil }
+
+      it 'renders no hint and leaves the single field undescribed' do
+        single = rendered.css('[data-nds-date-single] input').first
+
+        expect(rendered).not_to have_css('.usa-hint', visible: :all)
+        expect(single['aria-describedby']).to be_nil
+      end
+    end
+
     context 'with a backend error' do
       before do
         allow(form_builder.object).to receive(:errors).and_return({ name => ['backend error'] })

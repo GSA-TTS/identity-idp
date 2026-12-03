@@ -4,9 +4,11 @@
 <label class="usa-label" id="memorable-date-label-<%= unique_id %>">
     <%= label %>
 </label>
+<%- if hint.present? -%>
 <div id="validated-field-hint-<%= unique_id %>" class="usa-hint">
     <%= hint %>
 </div>
+<%- end -%>
   <%= content_tag :'lg-memorable-date', min:, max:, 'allow-placeholder-values': allow_placeholder_values?, **tag_options do -%>
     <div class="<%= layout_class %>">
       <%= content_tag(
