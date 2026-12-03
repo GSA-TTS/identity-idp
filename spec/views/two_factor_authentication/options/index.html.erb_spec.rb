@@ -269,11 +269,8 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
     end
 
     context 'with an account still being created' do
-      it 'provides a cancel button to the sign-up cancel page' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel_account_creation'),
-        )
+      it 'omits Cancel, as Figma does' do
+        expect(rendered).not_to have_link(t('links.cancel_account_creation'))
       end
     end
 
@@ -348,11 +345,8 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
         expect(rendered).to have_css("lg-webauthn-input button[value='webauthn']")
       end
 
-      it 'provides a cancel button that signs the user out' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_out_path}']",
-          text: t('links.cancel'),
-        )
+      it 'omits Cancel, as Figma does' do
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
 
@@ -460,19 +454,16 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
         rendered
       end
 
-      it 'renders the reauthentication heading and intro and cancels back to the account' do
+      it 'renders the reauthentication heading and intro without Cancel' do
         expect(rendered).to have_css(
           '.auth--form-page h1',
           text: t('two_factor_authentication.login_options_reauthentication_title'),
         )
         expect(rendered).to have_css(
-          '.auth__intro-description',
+          '.auth__intro-description .copy--muted',
           text: t('two_factor_authentication.login_intro_reauthentication'),
         )
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{account_path}']",
-          text: t('links.cancel'),
-        )
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
 

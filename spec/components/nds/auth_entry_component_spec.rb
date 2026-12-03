@@ -1,18 +1,20 @@
 require 'rails_helper'
 
 RSpec.describe NDS::AuthEntryComponent, type: :component do
-  it 'renders the auth-entry scaffold with blurs, marketing aside, and card content' do
+  it 'renders the auth-entry scaffold with marketing aside and card content, without blurs' do
     rendered = render_inline(NDS::AuthEntryComponent.new) { 'CARD BODY' }
 
     expect(rendered).to have_css('.auth-entry')
-    expect(rendered).to have_css('.auth-entry__blurs[aria-hidden] .auth-entry__blurs-image')
+    expect(rendered).not_to have_css('.auth-entry__blurs')
     expect(rendered).to have_css(
       '.auth-entry__marketing .auth-entry__whats-new .auth-entry__whats-new-intro',
     )
     expect(rendered).to have_css(
-      '.auth-entry__marketing .auth-entry__whats-new-link',
+      '.auth-entry__marketing div.auth-entry__whats-new > ' \
+      'a.usa-button.usa-button--tertiary.usa-button--sm.usa-button--flexible-width',
       text: t('auth_entry.whats_new_link'),
     )
+    expect(rendered).to have_css('.auth-entry__whats-new .usa-button svg.usa-icon')
     expect(rendered).to have_css('.auth-entry__logo .auth-entry__logo-image')
     expect(rendered).to have_css(
       '.auth-entry__copy .auth-entry__headline',

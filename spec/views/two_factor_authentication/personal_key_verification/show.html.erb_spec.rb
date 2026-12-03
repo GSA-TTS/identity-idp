@@ -92,7 +92,7 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
         text: t('two_factor_authentication.personal_key_header_text'),
       )
       expect(rendered).to have_css(
-        '.auth__intro-description',
+        '.auth__intro-description .copy--muted',
         text: t('nds.personal_key_verification.prompt'),
       )
       expect(rendered).to_not have_content(t('two_factor_authentication.personal_key_prompt'))
@@ -123,7 +123,7 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
         .to eq(((RandomPhrase::WORD_LENGTH * word_count) + (word_count - 1)).to_s)
       expect(input.key?('required')).to eq(true)
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input__floating-label',
+        '.auth__form-page-body .usa-input.margin-top-0 .usa-input__floating-label',
         text: t('forms.two_factor.personal_key'),
       )
     end
@@ -135,41 +135,23 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
       expect(rendered).to_not have_button(t('forms.buttons.submit.default'))
     end
 
-    it 'renders the choose-another-method tertiary button' do
+    it 'omits the choose-another-method button, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        ".auth__form-page-body .actions a.usa-button[href='#{login_two_factor_options_path}']",
-        text: t('nds.mfa.choose_another_method'),
-      )
+      expect(rendered).not_to have_link(href: login_two_factor_options_path)
+      expect(rendered).not_to have_content(t('nds.mfa.choose_another_method'))
     end
 
-    it 'renders the remaining troubleshooting options' do
+    it 'omits the troubleshooting options, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions .troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_link(
-        t('two_factor_authentication.learn_more'),
-        href: help_center_redirect_path(
-          category: 'get-started',
-          article: 'authentication-methods',
-          flow: :two_factor_authentication,
-          step: :personal_key_verification,
-        ),
-      )
-      expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
+      expect(rendered).not_to have_css('.troubleshooting-options')
     end
 
-    it 'provides a cancel button that signs the user out' do
+    it 'omits Cancel, as Figma does' do
       render
 
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_path}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     it 'does not render a deprecation warning by default' do
@@ -181,13 +163,10 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
     context 'when the user is signing up' do
       before { allow(view).to receive(:user_signing_up?).and_return(true) }
 
-      it 'cancels account creation' do
+      it 'omits the cancel account creation button, as Figma does' do
         render
 
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel_account_creation'),
-        )
+        expect(rendered).not_to have_link(t('links.cancel_account_creation'))
       end
     end
 

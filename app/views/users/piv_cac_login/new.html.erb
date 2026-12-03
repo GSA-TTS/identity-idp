@@ -6,16 +6,33 @@
           url: new_user_session_url,
           variant: :secondary,
           size: :md,
-          class: 'auth-entry__back usa-button--icon-only',
+          class: 'position-absolute top-3 left-3 z-100 usa-button--icon-only',
           aria: { label: t('forms.buttons.back') },
         ) do %>
       <%= render NDS::IconComponent.new(icon: :chevron_left, size: 20) %>
     <% end %>
 
-    <%= render NDS::FormPageComponent.new(title: @presenter.heading) do |page| %>
+    <%# Product Flows (919:15184) centers the intro and button in a 562px card with 48px top and
+        bottom padding. The DS rule `.auth-entry__card:has(.auth-entry__back) .auth--form-page`
+        adds a 64px top margin that no utility can override, so the back button is pinned with
+        DS position utilities (the same 24px inset as auth-entry__back) instead of that class.
+        minh-mobile-lg (480) plus the card's 48/32 padding then gives Figma's 562px card, and
+        padding-bottom-2 evens the DS 32px bottom padding to 48 so flex-justify-center lands the
+        content where Figma has it. With an agency seal (919:15241) Figma top-aligns the
+        content, so the centering is dropped there. The subtitle nests in DS muted copy for
+        Figma's 65% text/secondary color (the DS intro description is 60%). %>
+    <%= render NDS::FormPageComponent.new(
+          title: @presenter.heading,
+          intro_gap: 8,
+          subtitle: tag.div(tag.p(@presenter.info), class: 'copy copy--muted copy--centered'),
+          class_name: [
+            'minh-mobile-lg padding-bottom-2',
+            ('flex-justify-center' unless current_sp&.logo.present?),
+          ].compact.join(' '),
+        ) do |page| %>
       <% if current_sp&.logo.present? %>
         <% page.with_media do %>
-          <span class="agency-seal agency-seal--100">
+          <span class="agency-seal agency-seal--100 agency-seal--bordered auth-entry__seal">
             <%= image_tag(
                   current_sp.logo_url,
                   alt: decorated_sp_session.sp_name,
@@ -25,12 +42,6 @@
                 ) %>
           </span>
         <% end %>
-      <% end %>
-
-      <% page.with_body do %>
-        <div class="copy copy--muted">
-          <p><%= @presenter.info %></p>
-        </div>
       <% end %>
 
       <% page.with_actions do %>

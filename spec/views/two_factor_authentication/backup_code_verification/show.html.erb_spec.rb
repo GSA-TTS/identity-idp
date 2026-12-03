@@ -85,7 +85,19 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
         '.auth--form-page h1',
         text: t('two_factor_authentication.backup_code_header_text'),
       )
-      expect(rendered).to have_content(t('two_factor_authentication.backup_code_prompt'))
+      expect(rendered).to have_css(
+        '.auth__intro-description .copy--muted',
+        text: t('two_factor_authentication.backup_code_prompt'),
+      )
+    end
+
+    it 'resets the field top margin so the form gap matches Figma' do
+      render
+
+      expect(rendered).to have_css(
+        '.auth__form-page-body .usa-input.margin-top-0 ' \
+        'input#backup_code_verification_form_backup_code',
+      )
     end
 
     it 'renders a gated form posting to the backup code path' do
@@ -116,13 +128,13 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
       )
     end
 
-    it 'renders the remember-device checkbox in a card' do
+    it 'renders the remember-device checkbox as a tile' do
       render
 
       expect(rendered).to have_css(
-        '.auth__form-page-body .card ' \
+        '.auth__form-page-body .checkbox ' \
           'input[type=checkbox][name="backup_code_verification_form[remember_device]"]' \
-          '.checkbox__input',
+          '.checkbox__input.checkbox__input--tile',
       )
       expect(rendered).to have_css(
         'input[type=hidden][name="backup_code_verification_form[remember_device]"][value="0"]',
@@ -164,44 +176,13 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
       )
     end
 
-    it 'renders the backup code troubleshooting options in a new tab' do
+    it 'omits the troubleshooting options and Cancel, as Product Flows does' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions .troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_css(
-        "a[href='#{MarketingSite.help_center_article_url(
-          category: 'trouble-signing-in',
-          article: 'authentication/issues-with-backup-codes',
-        )}'][target=_blank]",
-        text: t('instructions.mfa.backup_code.issues_with_backup_codes'),
-      )
-      expect(rendered).to have_link(t('two_factor_authentication.add_or_change_authenticator'))
-      expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
-    end
-
-    it 'provides a cancel button that signs the user out' do
-      render
-
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_path}']",
-        text: t('links.cancel'),
-      )
-    end
-
-    context 'when the user is signing up' do
-      before { allow(view).to receive(:user_signing_up?).and_return(true) }
-
-      it 'cancels account creation' do
-        render
-
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel'),
-        )
-      end
+      expect(rendered).to_not have_css('.auth__actions')
+      expect(rendered).to_not have_css('.troubleshooting-options')
+      expect(rendered).to_not have_link(t('instructions.mfa.backup_code.issues_with_backup_codes'))
+      expect(rendered).to_not have_link(t('links.cancel'))
     end
 
     context 'when the backup code was invalid' do

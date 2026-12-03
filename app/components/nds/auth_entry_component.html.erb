@@ -1,19 +1,34 @@
-<div class="auth-entry">
-  <div class="auth-entry__blurs" aria-hidden="true">
-    <%= image_tag(
-          asset_url('auth-entry/blurs.svg'),
-          alt: '',
-          class: 'auth-entry__blurs-image',
-          width: 912,
-          height: 1070,
-        ) %>
-  </div>
-  <aside class="auth-entry__marketing">
-    <%= link_to MarketingSite.base_url, class: 'auth-entry__whats-new' do %>
-      <span class="auth-entry__whats-new-intro"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span>
-      <span class="auth-entry__whats-new-link"><%= t('auth_entry.whats_new_link') %></span>
-    <% end %>
-    <%= link_to root_path, class: 'auth-entry__logo', aria: { label: APP_NAME } do %>
+<%# Mobile spacing to Product Flows (919:13986). The DS auth-entry mobile layout runs below 64em;
+    the DS only has tablet: (40em) variants, so each mobile offset resets at tablet:.
+    - root margin-top-neg-2: logo to callout is 32px in Figma (DS chrome + main padding: 48px).
+    - callout wrapper margin-bottom-neg-2: callout to card is 16px in Figma (DS gap: 32px).
+    - card content margin-bottom-neg-1: card bottom padding is 24px in Figma (DS: 32px).
+    - body padding-top-1: headline to body is 16px in Figma at every width (DS stack gap: 8px;
+      the DS sets the body margin to 0, so padding is used). %>
+<div class="auth-entry margin-top-neg-2 tablet:margin-top-0">
+  <%# Desktop offsets to Product Flows (919:14009); on mobile the aside is display: contents and
+      the logo is hidden, so none of these margins apply there.
+      - aside margin-top-neg-2: with the DS callout margin-block-start (40px), puts the callout
+        24px below the card top, as in Figma.
+      - logo margin-top-2: Figma has 56px between the callout and the logo (DS stack gap is 40px).
+      - logo margin-bottom-1: the DS logo image is 20px tall vs Figma's 24px; keeps the headline
+        text where Figma has it. %>
+  <aside class="auth-entry__marketing margin-top-neg-2">
+    <%# Plain wrapper: the DS desktop rule `.auth-entry__whats-new { order: 3 }` sorts the
+        callout after the headline; as the flex item, this wrapper keeps the callout first
+        (above the logo), matching Product Flows. The callout keeps all its DS styling. %>
+    <div class="margin-bottom-neg-2 tablet:margin-bottom-0">
+      <div class="auth-entry__whats-new">
+        <%# Nested copy copy--muted: Product Flows shows the intro as regular muted body text
+            (the DS intro is emphasis-weight black). %>
+        <span class="auth-entry__whats-new-intro"><span class="copy copy--muted"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span></span>
+        <%= link_to MarketingSite.base_url, class: 'usa-button usa-button--tertiary usa-button--sm usa-button--flexible-width' do %>
+          <span><%= t('auth_entry.whats_new_link') %></span>
+          <%= render NDS::IconComponent.new(icon: :arrow_right, size: 20) %>
+        <% end %>
+      </div>
+    </div>
+    <%= link_to root_path, class: 'auth-entry__logo margin-top-2 margin-bottom-1', aria: { label: APP_NAME } do %>
       <%= image_tag(
             asset_url('logo.svg'),
             alt: '',
@@ -25,10 +40,12 @@
     <% end %>
     <div class="auth-entry__copy">
       <p class="auth-entry__headline"><%= t('auth_entry.headline') %></p>
-      <p class="auth-entry__body"><%= t('auth_entry.body') %></p>
+      <p class="auth-entry__body padding-top-1"><%= t('auth_entry.body') %></p>
     </div>
   </aside>
-  <div class="auth-entry__card">
-    <%= content %>
+  <%# `card` adds the DS card hairline border (Product Flows draws a 1px base-lighter border on
+      the sign-in card); auth-entry__card keeps its own padding, radius and elevation. %>
+  <div class="card auth-entry__card">
+    <div class="margin-bottom-neg-1 tablet:margin-bottom-0"><%= content %></div>
   </div>
 </div>

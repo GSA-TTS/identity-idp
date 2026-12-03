@@ -1,15 +1,18 @@
 <% if nds_layout? %>
   <% self.title = t('instructions.account.reactivate.with_key') %>
+  <%# One wrapper keeps the zero-height modal out of the main column's flex gap, so the page stays centered as in Figma. %>
+  <div>
   <%= render NDS::FormPageComponent.new(
         title: t('instructions.account.reactivate.with_key'),
-        subtitle: t('nds.reactivate_account.info'),
+        intro_gap: 16,
+        subtitle: tag.span(t('nds.reactivate_account.info'), class: 'copy--muted'),
       ) do |page| %>
     <% page.with_alert do %>
-      <div class="no-js">
+      <noscript>
         <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-4') do %>
           <%= t('instructions.account.reactivate.modal.copy') %>
         <% end %>
-      </div>
+      </noscript>
     <% end %>
 
     <% page.with_actions do %>
@@ -44,6 +47,7 @@
       <% end %>
     <% end %>
   <% end %>
+  </div>
 <% else %>
 <% self.title = t('titles.reactivate_account') %>
 

@@ -1,32 +1,33 @@
 <% self.title = @presenter.title %>
 
 <% if nds_layout? %>
-  <%= render NDS::FormPageComponent.new(title: @presenter.heading) do |page| %>
-    <% page.with_media do %>
-      <span class="nds-status-icon nds-status-icon--error">
+  <%# The layout's flash slot is an empty stack item that adds a 32px gap above the page.
+      Render any flash inside the status page instead, as NDS::FormPageComponent does. %>
+  <% content_for(:skip_layout_flash, 'true') %>
+  <%# Product Flows pads the content 80px top and bottom on desktop (DS page shell: 96px) and
+      32px on mobile (DS: 48px top, 96px bottom), at 432px wide on desktop (DS: 436px) and with
+      24px side padding on mobile (DS: 16px). Equal top and bottom margins keep the DS vertical
+      centering on desktop. %>
+  <div class="margin-top-neg-2 margin-bottom-neg-8 padding-x-1 tablet:margin-bottom-neg-2 tablet:padding-x-2px">
+    <section class="status-page">
+      <%= render FlashComponent.new(flash: flash) %>
+      <span class="status-page__media nds-status-icon nds-status-icon--error">
         <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
       </span>
-    <% end %>
-
-    <% page.with_body do %>
-      <hr class="divider" />
-
+      <h1 class="status-page__heading"><%= @presenter.heading %></h1>
+      <hr class="status-page__rule divider" />
       <% description = @presenter.description %>
-      <div class="copy copy--muted">
+      <div class="status-page__body copy copy--muted">
         <%= description.include?('<p>') ? description : tag.p(description) %>
       </div>
-    <% end %>
-
-    <% page.with_actions do %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+      <div class="status-page__actions actions">
         <%= render ButtonComponent.new(
               url: new_user_session_url,
-              variant: :secondary,
               full_width: true,
             ).with_content(t('instructions.mfa.piv_cac.back_to_sign_in')) %>
-      <% end %>
-    <% end %>
-  <% end %>
+      </div>
+    </section>
+  </div>
 <% else %>
 <%= render StatusPageComponent.new(status: :error) do |c| %>
   <%= render PageHeadingComponent.new do %>
