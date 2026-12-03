@@ -35,27 +35,28 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       render
     end
 
-    it 'renders the form-page card with the info icon, heading and body' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
+    it 'renders the DS status page with the info icon, heading, rule and body' do
+      expect(rendered).to have_selector('section.status-page')
+      expect(rendered).to_not have_selector('.auth--form-page')
       expect(rendered).to have_css(
-        '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
+        '.status-page__media.nds-status-icon.nds-status-icon--info svg.usa-icon',
       )
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
-        '.auth--form-page h1',
+        'h1.status-page__heading',
         text: t('nds.webauthn_platform_recommended.heading'),
       )
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).to have_css('.status-page > hr.status-page__rule.divider')
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
+        '.status-page__body.copy.copy--muted p',
         text: t('nds.webauthn_platform_recommended.description'),
       )
       info_before, info_after = t(
         'nds.webauthn_platform_recommended.info_html',
         phishing_resistant_html: '|',
       ).split('|')
-      expect(rendered).to have_selector('.auth__form-page-body .copy p', text: info_before.strip)
-      expect(rendered).to have_selector('.auth__form-page-body .copy p', text: info_after.strip)
+      expect(rendered).to have_selector('.status-page__body.copy p', text: info_before.strip)
+      expect(rendered).to have_selector('.status-page__body.copy p', text: info_after.strip)
     end
 
     it 'links phishing-resistant to the authentication methods help article in a new tab' do
@@ -69,14 +70,14 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         ),
       )
       expect(rendered).to have_css(
-        '.auth__form-page-body .copy p a[target=_blank]',
+        '.status-page__body p a.link[target=_blank]',
         text: t('nds.webauthn_platform_recommended.phishing_resistant'),
       )
     end
 
     it 'renders a primary add-passkey submit above a tertiary skip submit' do
       expect(rendered).to have_css(
-        ".auth__actions .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
+        ".status-page__actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
         count: 2,
       )
       expect(rendered).to have_css(
