@@ -18,6 +18,17 @@ RSpec.describe NDS::PageShellComponent, type: :component do
     expect(rendered).to have_css('main.auth-page__main#main-content', text: 'Body')
   end
 
+  it 'insets desktop page content 80px (Product Flows) by pulling the main 16px out' do
+    rendered = render_shell { 'Body' }
+    expect(rendered).to have_css('main.auth-page__main.tablet\\:margin-y-neg-2')
+  end
+
+  it 'does not offset the fullscreen density, which has no padding' do
+    rendered = render_shell(density: :fullscreen) { 'Body' }
+    expect(rendered).to have_css('main.auth-page__main')
+    expect(rendered).not_to have_css('[class*="margin-y-neg"]')
+  end
+
   it 'puts data-nds-page-transition on the .auth-page element (not body) by default' do
     rendered = render_shell { 'Body' }
     expect(rendered).to have_css('div.auth-page[data-nds-page-transition]')
