@@ -39,7 +39,7 @@ RSpec.describe 'openid_connect/authorization/error.html.erb' do
       expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--error')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__intro h1',
+        '.auth__header h1.status-page__heading',
         text: t('titles.openid_connect.authorization'),
       )
     end

@@ -21,7 +21,7 @@
         false,
       ) %>
   <div class="manageable-authenticator__alert-container" hidden>
-    <%= render AlertComponent.new(
+    <%= render NDSAlertComponent.new(
           type: :success,
           class: 'manageable-authenticator__alert',
           tabindex: '-1',
@@ -35,22 +35,23 @@
         <%= details %>
       </p>
       <div class="auth-methods__row-actions">
-        <%= render ButtonComponent.new(
+        <%= render NDSButtonComponent.new(
               url: manage_url,
               variant: :tertiary,
               size: :md,
-              class: 'no-js',
+              class: 'manageable-authenticator__manage-link',
             ) do %>
           <span aria-hidden="true"><%= t('components.manageable_authenticator.manage') %></span>
           <span class="usa-sr-only">
             <%= strings[:manage_accessible_label] %>: <%= tag.span(configuration.name, class: 'manageable-authenticator__name') %>
           </span>
         <% end %>
-        <%= render ButtonComponent.new(
+        <%= render NDSButtonComponent.new(
               type: :button,
               variant: :tertiary,
               size: :md,
-              class: 'js manageable-authenticator__manage-button',
+              class: 'manageable-authenticator__manage-button',
+              hidden: true,
             ) do %>
           <span aria-hidden="true"><%= t('components.manageable_authenticator.manage') %></span>
           <%= tag.span(class: 'usa-sr-only', id: manage_label_id) do %>
@@ -80,7 +81,7 @@
       <% end %>
       <div class="auth-methods__row-actions">
         <%# Delete sits inside the rename form, so it must not spin on the form's submit. The element starts its spinner once the delete is confirmed. %>
-        <%= render SpinnerButtonComponent.new(
+        <%= render NDS::SpinnerButtonComponent.new(
               type: :button,
               variant: :tertiary,
               size: :md,
@@ -90,13 +91,13 @@
               long_wait_duration: Float::INFINITY,
               spin_on_click: false,
             ).with_content(t('components.manageable_authenticator.delete')) %>
-        <%= render ButtonComponent.new(
+        <%= render NDSButtonComponent.new(
               type: :button,
               variant: :tertiary,
               size: :md,
               class: 'manageable-authenticator__cancel-edit-button',
             ).with_content(t('components.manageable_authenticator.cancel')) %>
-        <%= render SpinnerButtonComponent.new(
+        <%= render NDS::SpinnerButtonComponent.new(
               type: :submit,
               size: :md,
               wrapper_options: { class: 'manageable-authenticator__save-rename-button' },

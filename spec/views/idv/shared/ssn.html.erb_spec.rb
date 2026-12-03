@@ -181,7 +181,7 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
 
     it 'sets the verification header progress' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
     end
 

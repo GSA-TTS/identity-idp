@@ -48,7 +48,7 @@ class BadgeComponent < BaseComponent
   end
 
   def nds_delegate
-    nds_variant_class.new(icon:, variant:, on_background:, **tag_options)
+    nds_variant_class.new(icon:, variant:, **tag_options)
   end
 
   # The NDS variant excluded from the render-time flip (see

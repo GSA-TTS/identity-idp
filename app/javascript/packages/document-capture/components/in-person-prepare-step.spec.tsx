@@ -126,7 +126,9 @@ describe('InPersonPrepareStep', () => {
         getByRole('heading', { level: 1, name: 'in_person_proofing.headings.prepare' }),
       ).to.exist();
       expect(
-        getByText('nds.post_office.prepare.intro').classList.contains('auth__intro-description'),
+        getByText('nds.post_office.prepare.intro').parentElement!.classList.contains(
+          'auth__intro-description',
+        ),
       ).to.be.true();
       expect(container.querySelector('hr.divider')).to.exist();
       const steps = Array.from(container.querySelectorAll('ol.list > li')).map(
@@ -172,7 +174,7 @@ describe('InPersonPrepareStep', () => {
         wrapper: ndsWrapper,
       });
 
-      const options = container.querySelector('.nds-troubleshooting-options')!;
+      const options = container.querySelector('div.troubleshooting-options')!;
       expect(options.previousElementSibling!.classList.contains('auth__actions')).to.be.true();
       expect(
         getByRole('heading', {
@@ -190,7 +192,7 @@ describe('InPersonPrepareStep', () => {
         expect(link.target).to.equal('_blank');
         expect(link.href).to.contain('http://example.com/redirect/');
       });
-      expect(container.querySelector('.troubleshooting-options')).not.to.exist();
+      expect(container.querySelector('section.troubleshooting-options')).not.to.exist();
     });
 
     it('renders a primary Continue submit button and a tertiary Back link-button', async () => {

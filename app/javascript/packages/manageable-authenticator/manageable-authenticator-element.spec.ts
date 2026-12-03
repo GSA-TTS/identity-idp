@@ -478,7 +478,8 @@ describe('ManageableAuthenticatorElement', () => {
           </div>
           <div class="manageable-authenticator__summary">
             <p><span class="manageable-authenticator__name">configuration-name</span></p>
-            <button name="button" type="button" class="manageable-authenticator__manage-button">
+            <a href="#manage" class="manageable-authenticator__manage-link">Manage</a>
+            <button name="button" type="button" class="manageable-authenticator__manage-button" hidden>
               <span aria-hidden="true">Manage</span>
               <span class="usa-sr-only" id="manageable-authenticator-manage-accessible-label-configuration-123">
                 Manage <span class="manageable-authenticator__name">configuration-name</span>
@@ -525,6 +526,15 @@ describe('ManageableAuthenticatorElement', () => {
         expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
       );
     }
+
+    it('swaps the no-JavaScript Manage link for the Manage button', () => {
+      const element = createInlineElement();
+
+      expect(element.querySelector('.manageable-authenticator__manage-link')).to.not.exist();
+      expect(
+        element.querySelector<HTMLElement>('.manageable-authenticator__manage-button')!.hidden,
+      ).to.be.false();
+    });
 
     it('shows the summary and hides the editor initially', () => {
       const element = createInlineElement();

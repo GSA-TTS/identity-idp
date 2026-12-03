@@ -105,7 +105,7 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
         ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: :phone_error)}']",
         text: t('links.cancel'),
       )
-      expect(rendered).not_to have_css('.nds-troubleshooting-options h2')
+      expect(rendered).not_to have_css('.troubleshooting-options h2')
     end
 
     it 'does not render the legacy options list' do

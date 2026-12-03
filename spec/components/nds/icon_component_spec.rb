@@ -37,12 +37,12 @@ RSpec.describe NDS::IconComponent, type: :component do
   it 'merges caller classes and attributes' do
     rendered = render_inline(
       NDS::IconComponent.new(
-        icon: :visibility, size: 16, class: 'nds-masked__icon-hide',
+        icon: :visibility, size: 16, class: 'masked-text__icon--revealed',
         hidden: true
       ),
     )
 
-    expect(rendered).to have_css('svg.usa-icon.nds-masked__icon-hide[hidden]', visible: :all)
+    expect(rendered).to have_css('svg.usa-icon.masked-text__icon--revealed[hidden]', visible: :all)
   end
 
   it 'maps idp icon names to design-system catalog keys' do

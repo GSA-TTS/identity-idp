@@ -66,17 +66,7 @@
             <div class="nds-summary__cell">
               <dt class="nds-summary__label"><%= t('idv.form.ssn') %></dt>
               <dd class="nds-summary__value">
-                <span class="nds-masked" data-nds-masked>
-                  <span class="masked-text__text" data-masked="true">
-                    <span class="usa-sr-only"><%= t('idv.accessible_labels.masked_ssn', first_number: @ssn[0], last_number: @ssn[-1]) %></span>
-                    <span aria-hidden="true" class="text-no-wrap"><%= "•••-••-#{@ssn.to_s.delete('-')[-4..]}" %></span>
-                  </span>
-                  <span class="masked-text__text display-none text-no-wrap" data-masked="false"><%= SsnFormatter.format(@ssn) %></span>
-                  <button type="button" class="nds-masked__toggle" data-nds-masked-toggle aria-pressed="false" aria-label="<%= t('forms.ssn.show') %>">
-                    <%= render NDS::IconComponent.new(icon: :visibility_off, size: 16, class: 'nds-masked__icon-show') %>
-                    <%= render NDS::IconComponent.new(icon: :visibility, size: 16, class: 'nds-masked__icon-hide', hidden: true) %>
-                  </button>
-                </span>
+                <%= render NDS::MaskedTextComponent.new(ssn: @ssn) %>
               </dd>
             </div>
             <%= render ButtonComponent.new(
@@ -110,7 +100,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('form-steps-wait', 'nds-masked-text', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('form-steps-wait', preload_links_header: false) %>
 <% else %>
 <%#
 locals:

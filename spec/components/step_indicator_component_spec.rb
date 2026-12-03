@@ -151,7 +151,7 @@ RSpec.describe StepIndicatorComponent, type: :component do
       it 'renders the lg-step-indicator dots' do
         expect(rendered).to have_css('lg-step-indicator.step-indicator')
         expect(rendered).to have_css('.step-indicator__scroller .step-indicator__step')
-        expect(rendered).not_to have_css('nds-progress')
+        expect(rendered).not_to have_css('div.progress')
       end
     end
 
@@ -161,16 +161,16 @@ RSpec.describe StepIndicatorComponent, type: :component do
       end
 
       it 'renders NDS::ProgressComponent in place of the dots' do
-        expect(rendered).to have_css('nds-progress.progress')
+        expect(rendered).to have_css('div.progress')
         expect(rendered).to have_css('.progress__stepper .progress__step', count: 3)
         expect(rendered).not_to have_css('lg-step-indicator')
         expect(rendered).not_to have_css('.step-indicator__scroller')
       end
 
       it 'maps localized step titles to progress pills' do
-        expect(rendered).to have_css('.progress__step-label', text: 'One')
-        expect(rendered).to have_css('.progress__step-label', text: 'Two')
-        expect(rendered).to have_css('.progress__step-label', text: 'Three')
+        expect(rendered).to have_css('.progress__step-surface', text: 'One')
+        expect(rendered).to have_css('.progress__step-surface', text: 'Two')
+        expect(rendered).to have_css('.progress__step-surface', text: 'Three')
       end
 
       it 'maps the current step name to the active pill' do

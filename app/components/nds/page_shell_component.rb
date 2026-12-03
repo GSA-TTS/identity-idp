@@ -58,9 +58,17 @@ module NDS
       ].compact.join(' ')
     end
 
+    # Product Flows pads desktop page content 80px top and bottom (content frame
+    # py-80, centered); the design system's .auth-page__main pads 96px. The DS
+    # offers no density for 80px and its component rule outranks padding
+    # utilities, but it sets only margin-inline on the main, so
+    # tablet:margin-y-neg-2 pulls the main's padding box 16px out on both
+    # ends: content then sits 80px from the top chrome and footer. Skipped
+    # for the fullscreen density, which has no padding to offset.
     def main_options
       {
-        class: 'auth-page__main',
+        class: ['auth-page__main', ('tablet:margin-y-neg-2' unless density == 'fullscreen')]
+          .compact.join(' '),
         id: ('main-content' if main_tag.to_sym == :main),
       }
     end

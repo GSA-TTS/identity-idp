@@ -3,9 +3,11 @@
 module NDS
   # Net-new NDS multi-step header progress (pills + optional substep counter).
   # Renders only in the nds layout (no legacy equivalent — legacy uses
-  # StepIndicatorComponent). Uses unprefixed classes: progress,
-  # progress__scroll/__stepper/__step/__step-surface/__step-check/
-  # __step-counter/__step-label, and sr-only.
+  # StepIndicatorComponent). Emits the design system's documented progress
+  # markup: div.progress > .progress__scroll > ol.progress__stepper >
+  # li > div.progress__step > span.progress__step-surface, with the DS check
+  # (completed), progress ring (current) and optional .progress__step-counter,
+  # and status text in .usa-sr-only.
   class ProgressComponent < BaseComponent
     attr_reader :steps,
                 :current_step,

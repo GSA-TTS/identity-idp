@@ -48,8 +48,8 @@ class ButtonComponent < BaseComponent
   end
 
   # Legacy/control bucket behavior. Byte-identical to origin/main: variant:/size:
-  # are ignored and the boolean API is honored. NDSButtonComponent overrides
-  # css_class/parts for the NDS bucket.
+  # are ignored and the boolean API is honored. NDSButtonComponent renders the
+  # NDS bucket.
   def css_class
     classes = ['usa-button', *tag_options[:class]]
     classes << 'usa-button--big' if big
@@ -88,12 +88,11 @@ class ButtonComponent < BaseComponent
     NDSButtonComponent
   end
 
+  # The NDS button takes only the variant:/size:/icon API; the legacy boolean
+  # API (big:, wide:, full_width:, outline:, unstyled:, danger:) is ignored in
+  # the NDS bucket.
   def nds_delegate
-    NDSButtonComponent.new(
-      url:, method:, icon:, icon_position:, size:, variant:,
-      big:, wide:, full_width:, outline:, unstyled:, danger:,
-      **tag_options
-    )
+    NDSButtonComponent.new(url:, method:, icon:, icon_position:, size:, variant:, **tag_options)
   end
 
   def action

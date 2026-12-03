@@ -168,7 +168,7 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
     it 'sets the header progress at Account substep 2 of 2' do
       progress = Capybara.string(view.content_for(:nds_header_progress))
 
-      expect(progress).to have_selector('nds-progress .progress__step[aria-current="step"]')
+      expect(progress).to have_selector('.progress .progress__step[aria-current="step"]')
       expect(progress).to have_selector(
         '.progress__step[aria-current="step"] .progress__step-counter',
         text: '2 / 2',

@@ -2,11 +2,12 @@
 
 # NDS bucket alert. Honors title:/dismissible:/action: and emits the NDS alert
 # structure (dismiss mount wrapper, heading, action/close buttons) on standard
-# USWDS selectors so the NDS overlay styles them. Rendered by AlertComponent
-# (the caller-facing entry point) when the render resolves to the NDS bucket;
-# not instantiated by call sites directly. Deleting this file + the
-# render_as_nds delegation in AlertComponent removes the experiment.
-class NDSAlertComponent < AlertComponent
+# USWDS selectors so the design system styles them. A standalone component
+# (no legacy AlertComponent inheritance). Rendered by AlertComponent (the
+# caller-facing entry point) when the render resolves to the NDS bucket, and
+# directly by NDS-only components. Deleting this file + the render_as_nds
+# delegation in AlertComponent removes the experiment.
+class NDSAlertComponent < BaseComponent
   # Type -> USWDS modifier map for the NDS bucket. neutral (the NDS default)
   # maps to --info.
   NDS_MODIFIERS = {
@@ -18,7 +19,36 @@ class NDSAlertComponent < AlertComponent
     emergency: 'usa-alert--emergency',
   }.freeze
 
+  attr_reader :type, :title, :message, :dismissible, :action, :text_tag, :tag_options
+
+  validates_inclusion_of :type, in: [nil, *NDS_MODIFIERS.keys]
   validate :validate_action, unless: -> { action.blank? }
+
+  def initialize(
+    type: nil,
+    title: nil,
+    message: nil,
+    dismissible: false,
+    action: nil,
+    text_tag: 'p',
+    **tag_options
+  )
+    @type = type
+    @title = title
+    @message = message
+    @dismissible = dismissible
+    @action = action&.to_h&.symbolize_keys
+    @text_tag = text_tag
+    @tag_options = tag_options
+  end
+
+  def role
+    type == :error ? 'alert' : 'status'
+  end
+
+  def content
+    @message || super
+  end
 
   def css_class
     classes = ['usa-alert', NDS_MODIFIERS.fetch(type || :neutral)]

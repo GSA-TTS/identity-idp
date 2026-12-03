@@ -7,7 +7,7 @@ RSpec.describe NDS::AccountCreationProgressHelper, type: :helper do
 
   it 'renders the progress stepper for the account step with a substep counter' do
     rendered = Capybara.string(helper.nds_account_creation_progress(step: :account, substep: 1))
-    expect(rendered).to have_css('nds-progress.progress')
+    expect(rendered).to have_css('div.progress')
     expect(rendered).to have_css('.progress__step', count: 3)
     expect(rendered).to have_css(
       '.progress__step[aria-current="step"] .progress__step-counter',

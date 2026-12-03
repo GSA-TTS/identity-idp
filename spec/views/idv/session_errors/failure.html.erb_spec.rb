@@ -86,7 +86,7 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
 
     it 'renders the contact-support troubleshooting option as a tertiary new-tab button' do
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a.usa-button--tertiary[target=_blank]',
+        '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
     end
@@ -132,7 +132,7 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
           t('nds.errors.return_home'),
           href: return_to_sp_failure_to_proof_path(step: 'verify_id', location: 'failure'),
         )
-        expect(rendered).not_to have_css('.nds-troubleshooting-options')
+        expect(rendered).not_to have_css('.troubleshooting-options')
         expect(rendered).not_to have_link(
           t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
         )

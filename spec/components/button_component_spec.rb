@@ -225,17 +225,27 @@ RSpec.describe ButtonComponent, type: :component do
         expect(rendered).not_to have_css('.icon')
       end
 
-      it 'emits icon-position and icon-only classes' do
+      it 'orders the icon and a wrapped label in markup, as the design system documents' do
         left = render_inline(ButtonComponent.new(icon: :print).with_content('x'))
-        expect(left).to have_css('.usa-button--icon-left')
+        expect(left).to have_css('button > svg.usa-icon:first-child + span:last-child', text: 'x')
+        expect(left).not_to have_css('.usa-button--icon-left, .usa-button--icon-right')
 
         right = render_inline(
           ButtonComponent.new(icon: :print, icon_position: :right).with_content('x'),
         )
-        expect(right).to have_css('.usa-button--icon-right')
+        expect(right).to have_css('button > span:first-child + svg.usa-icon:last-child')
+        expect(right).not_to have_css('.usa-button--icon-left, .usa-button--icon-right')
 
-        icon_only = render_inline(ButtonComponent.new(icon: :print))
-        expect(icon_only).to have_css('.usa-button--icon-only')
+        icon_only = render_inline(ButtonComponent.new(icon: :print, 'aria-label': 'Print'))
+        expect(icon_only).to have_css(
+          'button.usa-button--icon-only[aria-label="Print"] > svg.usa-icon:only-child',
+        )
+      end
+
+      it 'renders a text-only label without a wrapper' do
+        rendered = render_inline(ButtonComponent.new.with_content('x'))
+        expect(rendered).to have_css('button.usa-button', exact_text: 'x')
+        expect(rendered).not_to have_css('button span')
       end
 
       it 'raises on an unknown variant (fetch guards the map)' do

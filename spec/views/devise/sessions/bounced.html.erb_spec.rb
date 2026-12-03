@@ -45,7 +45,7 @@ RSpec.describe 'devise/sessions/bounced.html.erb' do
       expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--error')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__intro h1',
+        '.auth__header h1.status-page__heading',
         text: t('headings.sp_handoff_bounced', sp_name:),
       )
     end

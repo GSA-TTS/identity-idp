@@ -230,7 +230,7 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       )
       expect(passkeys).to have_link(
         href: edit_webauthn_path(id: platform_configuration.id),
-        class: 'no-js',
+        class: 'manageable-authenticator__manage-link',
       )
       expect(passkeys).to have_field(
         t('nds.dashboard_security.webauthn_platform_nickname'),
@@ -251,7 +251,10 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       apps = section(t('nds.mfa_setup.options.auth_app'))
       configuration = user.auth_app_configurations.first
       expect(apps).to have_css('lg-manageable-authenticator', count: 1)
-      expect(apps).to have_link(href: edit_auth_app_path(id: configuration.id), class: 'no-js')
+      expect(apps).to have_link(
+        href: edit_auth_app_path(id: configuration.id),
+        class: 'manageable-authenticator__manage-link',
+      )
       expect(apps).to have_field(
         t('nds.totp_setup.new.nickname_label'),
         with: configuration.name,
@@ -276,7 +279,7 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       expect(keys).to have_css('.auth-methods__row-text', text: 'YubiKey')
       expect(keys).to have_link(
         href: edit_webauthn_path(id: roaming_configuration.id),
-        class: 'no-js',
+        class: 'manageable-authenticator__manage-link',
       )
       expect(keys).to have_field(
         t('nds.dashboard_security.webauthn_nickname'),
@@ -300,7 +303,10 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
           date: l(configuration.created_at, format: :event_date),
         ),
       )
-      expect(ids).to have_link(href: edit_piv_cac_path(id: configuration.id), class: 'no-js')
+      expect(ids).to have_link(
+        href: edit_piv_cac_path(id: configuration.id),
+        class: 'manageable-authenticator__manage-link',
+      )
       expect(ids).to have_field(t('nds.piv_cac_setup.nickname'), visible: :all)
       expect(ids).to have_link(t('account.index.piv_cac_add'), href: setup_piv_cac_url)
     end

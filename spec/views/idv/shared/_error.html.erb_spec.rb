@@ -124,7 +124,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
       let(:options) { [] }
 
       it 'does not render troubleshooting options' do
-        expect(rendered).not_to have_css('.nds-troubleshooting-options')
+        expect(rendered).not_to have_css('.troubleshooting-options')
       end
     end
 
@@ -351,7 +351,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
         let(:options) { [] }
 
         it 'does not render troubleshooting options' do
-          expect(rendered).not_to have_css('.nds-troubleshooting-options')
+          expect(rendered).not_to have_css('.troubleshooting-options')
         end
       end
 
@@ -360,7 +360,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders it with the requested variant' do
           expect(rendered).to have_css(
-            '.nds-troubleshooting-options a.usa-button--secondary',
+            '.troubleshooting-options a.usa-button--secondary',
             text: 'Status',
           )
         end
@@ -371,11 +371,11 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders each option as a tertiary new-tab button' do
           expect(rendered).to have_css(
-            '.nds-troubleshooting-options a.usa-button--tertiary[target=_blank][href="#example"]',
+            '.troubleshooting-options a.usa-button--tertiary[target=_blank][href="#example"]',
             text: 'Example',
           )
           expect(rendered).to have_css(
-            '.nds-troubleshooting-options .usa-sr-only',
+            '.troubleshooting-options .usa-sr-only',
             text: t('links.new_tab'),
           )
         end
@@ -393,7 +393,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders the verification header progress at the matching substep' do
           progress = view.content_for(:nds_header_progress)
-          expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
+          expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
           expect(progress).to have_css('.progress__step-counter', text: '3 / 12')
         end
 

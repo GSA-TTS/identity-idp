@@ -1,19 +1,39 @@
 require 'rails_helper'
 
 RSpec.describe NDS::FormPageComponent, type: :component do
-  it 'renders section.auth.auth--form-page with the title h1 in a centered stack' do
+  it 'renders section.auth.auth--form-page with the responsive DS heading in a centered stack' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'Sign in'))
     expect(rendered).to have_css('section.auth.auth--form-page')
+    # Product Flows: 36px desktop / 24px mobile heading (DS status-page__heading) and a 16px
+    # heading-to-description gap.
     expect(rendered).to have_css(
-      '.auth__header .stack.stack--align-center.auth__intro > h1', text: 'Sign in'
+      '.auth__header .stack.stack--gap-16.stack--align-center > ' \
+      'h1.status-page__heading.margin-0',
+      text: 'Sign in',
     )
+    expect(rendered).not_to have_css('.auth__intro')
     expect(rendered).not_to have_css('.auth__intro-description')
     expect(rendered).not_to have_css('.auth__header--with-media')
   end
 
-  it 'renders the subtitle as an intro description' do
+  it 'renders the subtitle as an intro description in DS muted copy' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'Sub'))
-    expect(rendered).to have_css('.auth__intro-description', text: 'Sub')
+    expect(rendered).to have_css(
+      '.auth__intro-description > .copy.copy--muted.copy--centered', text: 'Sub'
+    )
+  end
+
+  it 'keeps the DS .auth__intro heading and gap when opted out' do
+    rendered = render_inline(
+      NDS::FormPageComponent.new(title: 'T', intro_gap: nil, responsive_heading: false),
+    )
+    expect(rendered).to have_css('.stack.stack--align-center.auth__intro > h1:not([class])')
+    expect(rendered).not_to have_css('[class*="stack--gap-"]')
+  end
+
+  it 'accepts another intro gap' do
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T', intro_gap: 8))
+    expect(rendered).to have_css('.auth__header .stack.stack--gap-8 > h1')
   end
 
   it 'renders the media slot and flags the header' do
@@ -76,5 +96,40 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__intro-description', text: 'S')
     expect(rendered).to have_css('.auth__form-page-body', text: 'B')
     expect(rendered).to have_css('hr.divider + .auth__actions', text: 'A')
+  end
+
+  describe 'status: (design system status page)' do
+    it 'renders the documented status page structure' do
+      rendered = render_inline(
+        NDS::FormPageComponent.new(title: 'Locked', subtitle: 'Try later', status: :error),
+      ) do |c|
+        c.with_body { 'Body copy' }
+        c.with_actions { 'ACTIONS' }
+      end
+
+      expect(rendered).to have_css(
+        'section.status-page > span.status-page__media.nds-status-icon.nds-status-icon--error ' \
+        '> svg.usa-icon',
+      )
+      expect(rendered).to have_css(
+        '.status-page__media + h1.status-page__heading + hr.status-page__rule.divider + ' \
+        'div.status-page__body.copy.copy--muted + div.status-page__actions.actions',
+      )
+      expect(rendered).to have_css('.status-page__body > p', text: 'Try later')
+      expect(rendered).to have_css('.status-page__body', text: 'Body copy')
+      expect(rendered).to have_css('.status-page__actions', text: 'ACTIONS')
+      expect(rendered).not_to have_css('.auth--form-page, .auth__header')
+    end
+
+    it 'maps success to the check-circle glyph' do
+      rendered = render_inline(NDS::FormPageComponent.new(title: 'Done', status: :success))
+      expect(rendered).to have_css('.nds-status-icon--success svg.usa-icon')
+    end
+
+    it 'validates the status' do
+      expect do
+        render_inline(NDS::FormPageComponent.new(title: 'T', status: :bogus))
+      end.to raise_error(ActiveModel::ValidationError)
+    end
   end
 end

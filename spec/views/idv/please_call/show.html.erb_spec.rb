@@ -49,7 +49,7 @@ RSpec.describe 'idv/please_call/show.html.erb' do
 
     it 'renders the verification header progress instead of the step indicator' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
       expect(view.content_for(:pre_flash_content)).to be_nil
     end

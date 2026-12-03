@@ -58,7 +58,7 @@ RSpec.describe 'destructive_account_reset/confirm_delete_account/show.html.erb' 
       expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--error')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__intro h1',
+        '.auth__header h1.status-page__heading',
         text: t('nds.destructive_account_reset.confirm_delete_account.heading'),
       )
     end
