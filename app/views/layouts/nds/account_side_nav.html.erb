@@ -18,13 +18,16 @@
       </div>
 
       <main class="account-shell__main" id="main-content">
-        <%= yield(:pre_flash_content) if content_for?(:pre_flash_content) %>
-        <% if !content_for?(:skip_layout_flash) && flash_component.alerts.any? %>
-          <div class="account-shell__flash">
-            <%= render flash_component %>
-          </div>
-        <% end %>
-        <%= yield %>
+        <%# Figma insets the main column 80px from the top and 48px from the right on desktop (the DS shell gives 64px and 24px) and 32px from the top on mobile (the DS shell gives 48px). %>
+        <div class="margin-top-neg-2 tablet:margin-top-0 tablet:padding-top-2 tablet:padding-right-3">
+          <%= yield(:pre_flash_content) if content_for?(:pre_flash_content) %>
+          <% if !content_for?(:skip_layout_flash) && flash_component.alerts.any? %>
+            <div class="account-shell__flash">
+              <%= render flash_component %>
+            </div>
+          <% end %>
+          <%= yield %>
+        </div>
       </main>
     </div>
 
