@@ -91,21 +91,23 @@
             </div>
           </lg-nds-input-otp>
           <%= render NDS::CardComponent.new do %>
-            <div class="checkbox-group">
-              <div class="checkbox">
-                <%= f.check_box(
-                      :remember_device,
-                      { class: 'checkbox__input',
-                        checked: @presenter.remember_device_box_checked?,
-                        autocomplete: 'off',
-                        aria: { describedby: 'remember-browser-description' } },
-                      '1',
-                      '0',
-                    ) %>
-                <%= f.label :remember_device, class: 'checkbox__label' do %>
-                  <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                  <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-                <% end %>
+            <div class="margin-neg-1px">
+              <div class="checkbox-group">
+                <div class="checkbox">
+                  <%= f.check_box(
+                        :remember_device,
+                        { class: 'checkbox__input',
+                          checked: @presenter.remember_device_box_checked?,
+                          autocomplete: 'off',
+                          aria: { describedby: 'remember-browser-description' } },
+                        '1',
+                        '0',
+                      ) %>
+                  <%= f.label :remember_device, class: 'checkbox__label' do %>
+                    <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
+                    <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
+                  <% end %>
+                </div>
               </div>
             </div>
           <% end %>
