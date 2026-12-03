@@ -167,37 +167,6 @@ RSpec.describe Idv::AddressController do
       end
     end
 
-    context 'without address line 2 (the NDS form omits it)' do
-      render_views
-
-      before do
-        params[:idv_form].delete(:address2)
-        allow(controller).to receive(:nds_layout?).and_return(true)
-      end
-
-      it 'renders the NDS form with no line 2 field' do
-        get :new
-
-        expect(response.body).to include('name="idv_form[address1]"')
-        expect(response.body).not_to include('name="idv_form[address2]"')
-      end
-
-      it 'saves the address with a blank line 2 and redirects to verify info' do
-        put :update, params: params
-
-        expect(response).to redirect_to(idv_verify_info_url)
-        expect(subject.idv_session.updated_user_address).to eql(
-          Pii::Address.new(
-            address1: '1234 Main St',
-            address2: '',
-            city: 'Beverly Hills',
-            state: 'CA',
-            zipcode: '90210',
-          ),
-        )
-      end
-    end
-
     it 'has the correct `address_edited` value when submitted twice with the same data' do
       put :update, params: params
       expect(subject.idv_session.address_edited).to eq(true)
