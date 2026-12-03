@@ -11,10 +11,10 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
       '.official-banner__content img.official-banner__flag[src*="america-gov-mark"][alt=""]',
     )
     expect(rendered).to have_css('.official-banner__text', text: t('shared.banner.official_site'))
+    how_label = t('shared.banner.how')
     expect(rendered).to have_css(
-      '.official-banner__content > button.official-banner__how[data-nds-modal-open]' \
-      "[aria-controls=\"official-banner-modal\"][aria-label=\"#{t('shared.banner.how')}\"]" \
-      ' > svg.usa-icon',
+      ".official-banner__content > button.official-banner__how[data-nds-modal-open]\
+[aria-controls=\"official-banner-modal\"][aria-label=\"#{how_label}\"] > svg.usa-icon",
     )
   end
 
