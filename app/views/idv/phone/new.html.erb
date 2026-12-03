@@ -45,31 +45,37 @@
                      form: f,
                      failed_phone_numbers: @idv_form.failed_phone_numbers %>
 
-          <fieldset class="usa-fieldset radio-group">
-            <legend class="usa-sr-only">
-              <%= t('two_factor_authentication.otp_delivery_preference.title') %>
-            </legend>
-            <div class="radio">
-              <%= f.radio_button(
-                    :otp_delivery_preference,
-                    :sms,
-                    checked: @idv_form.otp_delivery_preference != 'voice' && !OutageStatus.new.vendor_outage?(:sms),
-                    disabled: OutageStatus.new.vendor_outage?(:sms),
-                    class: 'radio__input usa-sr-only',
-                  ) %>
-              <%= f.label :otp_delivery_preference_sms, t('nds.phone_setup.delivery.sms'), class: 'radio__label' %>
-            </div>
-            <div class="radio">
-              <%= f.radio_button(
-                    :otp_delivery_preference,
-                    :voice,
-                    checked: @idv_form.otp_delivery_preference == 'voice',
-                    disabled: OutageStatus.new.vendor_outage?(:voice),
-                    class: 'radio__input usa-sr-only',
-                  ) %>
-              <%= f.label :otp_delivery_preference_voice, t('nds.phone_setup.delivery.voice'), class: 'radio__label' %>
-            </div>
-          </fieldset>
+          <%# DS .radio-group sets an 8px top margin for a visible legend; Figma has none. A plain
+              wrapper keeps the stack reset off the fieldset so its -8px offset applies. %>
+          <div>
+            <fieldset class="usa-fieldset margin-top-neg-1">
+              <legend class="usa-sr-only">
+                <%= t('two_factor_authentication.otp_delivery_preference.title') %>
+              </legend>
+              <div class="radio-group">
+                <div class="radio">
+                  <%= f.radio_button(
+                        :otp_delivery_preference,
+                        :sms,
+                        checked: @idv_form.otp_delivery_preference != 'voice' && !OutageStatus.new.vendor_outage?(:sms),
+                        disabled: OutageStatus.new.vendor_outage?(:sms),
+                        class: 'radio__input usa-sr-only',
+                      ) %>
+                  <%= f.label :otp_delivery_preference_sms, t('nds.phone_setup.delivery.sms'), class: 'radio__label' %>
+                </div>
+                <div class="radio">
+                  <%= f.radio_button(
+                        :otp_delivery_preference,
+                        :voice,
+                        checked: @idv_form.otp_delivery_preference == 'voice',
+                        disabled: OutageStatus.new.vendor_outage?(:voice),
+                        class: 'radio__input usa-sr-only',
+                      ) %>
+                  <%= f.label :otp_delivery_preference_voice, t('nds.phone_setup.delivery.voice'), class: 'radio__label' %>
+                </div>
+              </div>
+            </fieldset>
+          </div>
         <% end %>
       <% end %>
 
