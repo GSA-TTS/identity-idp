@@ -13,7 +13,7 @@
       - logo margin-top-2: Figma has 56px between the callout and the logo (DS stack gap is 40px).
       - logo margin-bottom-1: the DS logo image is 20px tall vs Figma's 24px; keeps the headline
         text where Figma has it. %>
-  <aside class="auth-entry__marketing margin-top-neg-2">
+  <aside class="<%= marketing_class %>">
     <%# Plain wrapper: the DS desktop rule `.auth-entry__whats-new { order: 3 }` sorts the
         callout after the headline; as the flex item, this wrapper keeps the callout first
         (above the logo), matching Product Flows. The callout keeps all its DS styling. %>

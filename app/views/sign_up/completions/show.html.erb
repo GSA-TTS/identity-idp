@@ -1,14 +1,22 @@
 <% self.title = @presenter.heading %>
 
 <% if nds_layout? %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 12) %>
+  <% if @presenter.idv_requested? %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: 12) %>
+    <% end %>
   <% end %>
 
   <% logo_url = current_sp&.logo.present? ? current_sp.logo_url : nil %>
 
-  <%= simple_form_for(:idv_form, url: sign_up_completed_path, html: { data: { nds_submit_gate: true } }) do |f| %>
+  <%= simple_form_for(
+        :idv_form,
+        url: sign_up_completed_path,
+        html: { class: nil, data: { nds_submit_gate: true } },
+      ) do |f| %>
     <%= render NDS::FormPageComponent.new(
+          intro_gap: 16,
+          class_name: 'nds-totp-setup padding-x-1 tablet:padding-x-0',
           title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
           subtitle: @presenter.idv_requested? ?
             t('nds.completions.intro_html', sp_html: content_tag(:strong, @presenter.sp_name)) :
@@ -16,8 +24,15 @@
         ) do |page| %>
       <% if logo_url.present? %>
         <% page.with_media do %>
-          <span class="agency-seal agency-seal--100">
-            <%= image_tag(logo_url, alt: '', class: 'agency-seal__image', width: 100, height: 100) %>
+          <span class="tablet:display-none">
+            <span class="agency-seal agency-seal--80">
+              <%= image_tag(logo_url, alt: '', class: 'agency-seal__image', width: 80, height: 80) %>
+            </span>
+          </span>
+          <span class="display-none tablet:display-block">
+            <span class="agency-seal agency-seal--100">
+              <%= image_tag(logo_url, alt: '', class: 'agency-seal__image', width: 100, height: 100) %>
+            </span>
           </span>
         <% end %>
       <% end %>
@@ -53,7 +68,8 @@
                         <% end %>
                       </dd>
                     </div>
-                    <% if attribute_key == :email %>
+                    <%# Auth-only hand-off (Figma 499:5833) omits the Change email action. %>
+                    <% if attribute_key == :email && @presenter.idv_requested? %>
                       <%= render ButtonComponent.new(
                             url: sign_up_select_email_path,
                             variant: :tertiary,
@@ -80,13 +96,16 @@
             <% end %>
           <% end %>
 
-          <p class="copy--muted text-center margin-0">
-            <%= t(
-                  'sign_up.information_sharing_html',
-                  app_name: APP_NAME,
-                  link_html: new_tab_link_to(t('notices.privacy.privacy_act_statement'), MarketingSite.privacy_act_statement_url),
-                ) %>
-          </p>
+          <%# Auth-only hand-off (Figma 499:5833) omits the Privacy Act line; the IDV frame keeps it. %>
+          <% if @presenter.idv_requested? %>
+            <p class="copy--muted text-center margin-0">
+              <%= t(
+                    'sign_up.information_sharing_html',
+                    app_name: APP_NAME,
+                    link_html: new_tab_link_to(t('notices.privacy.privacy_act_statement'), MarketingSite.privacy_act_statement_url),
+                  ) %>
+            </p>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

@@ -388,6 +388,12 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         )
       end
 
+      it 'requires the code and gates Continue until it is entered' do
+        render
+
+        expect(rendered).to have_css('form[data-nds-submit-gate] input#code[required]')
+      end
+
       it 'submits the code with a Continue primary button' do
         render
 
@@ -432,6 +438,27 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         end
       end
 
+      context 'when setting up an unconfirmed phone' do
+        before do
+          data = presenter_data.merge(unconfirmed_phone: true)
+          @presenter = TwoFactorAuthCode::PhoneDeliveryPresenter.new(
+            data: data,
+            view: view,
+            service_provider: nil,
+          )
+        end
+
+        it 'offers to change the phone number instead of choosing another method' do
+          render
+
+          expect(rendered).to have_link(
+            t('two_factor_authentication.phone_verification.troubleshooting.change_number'),
+            href: phone_setup_path,
+          )
+          expect(rendered).not_to have_link(t('nds.mfa.choose_another_method'))
+        end
+      end
+
       context 'during account creation' do
         let(:in_account_creation_flow) { true }
 
@@ -447,8 +474,8 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
               text: t('step_indicator.flows.account_creation.security'),
             )
             expect(progress).to have_css(
-              '.progress__step[aria-current="step"] .progress__step-counter',
-              text: '1 / 2',
+              '.progress__step[aria-current="step"] .usa-sr-only',
+              text: t('step_indicator.substep', current: 1, total: 2),
             )
           end
         end
@@ -461,8 +488,8 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
             progress = view.content_for(:nds_header_progress)
 
             expect(progress).to have_css(
-              '.progress__step[aria-current="step"] .progress__step-counter',
-              text: '2 / 2',
+              '.progress__step[aria-current="step"] .usa-sr-only',
+              text: t('step_indicator.substep', current: 2, total: 2),
             )
           end
         end

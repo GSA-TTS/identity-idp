@@ -219,17 +219,70 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       expect(rendered).not_to have_css('.agency-seal')
     end
 
+    it 'uses the DS mobile heading size and no default form top margin' do
+      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
+      expect(rendered).to have_css("form[action='#{sign_up_completed_path}']")
+      expect(rendered).to have_no_css('form.margin-top-4')
+    end
+
     context 'when the SP has a logo' do
       let(:service_provider) { create(:service_provider, logo: 'DOS.svg') }
 
-      it 'renders the 100px agency seal above the heading' do
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
-                        '> img.agency-seal__image'
+      it 'renders the 100px agency seal above the heading on tablet and up' do
+        seal_selector = '.auth__header--with-media .display-none.tablet\\:display-block ' \
+                        '> .agency-seal.agency-seal--100 > img.agency-seal__image'
         expect(rendered).to have_css(
           "#{seal_selector}[alt=''][src='#{service_provider.logo_url}']",
+          visible: :all,
         )
         expect(rendered).not_to have_css('.auth__media')
       end
+
+      it 'renders the 80px agency seal above the heading on mobile' do
+        seal_selector = '.auth__header--with-media .tablet\\:display-none ' \
+                        '> .agency-seal.agency-seal--80 > img.agency-seal__image'
+        expect(rendered).to have_css(
+          "#{seal_selector}[alt=''][src='#{service_provider.logo_url}']",
+          visible: :all,
+        )
+      end
+    end
+
+    it 'sets the header progress to Verification substep 12 / 12' do
+      progress = view.content_for(:nds_header_progress)
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .progress__step-counter',
+        text: '12 / 12',
+      )
+    end
+
+    context 'when identity verification was not requested' do
+      let(:idv_requested) { false }
+      let(:requested_attributes) { %i[email] }
+
+      it 'does not render the header progress' do
+        expect(view.content_for?(:nds_header_progress)).to eq(false)
+      end
+
+      it 'omits the Change email action and the Privacy Act line, as in Figma' do
+        expect(rendered).to have_css(
+          '.card--elevated .nds-summary__label',
+          text: t('help_text.requested_attributes.email'),
+        )
+        expect(rendered).not_to have_link(t('help_text.requested_attributes.change_email_link'))
+        expect(rendered).not_to have_link(t('notices.privacy.privacy_act_statement'))
+      end
+    end
+
+    it 'keeps the Change email action and the Privacy Act line for identity verification' do
+      expect(rendered).to have_link(
+        t('help_text.requested_attributes.change_email_link'),
+        href: sign_up_select_email_path,
+      )
+      expect(rendered).to have_link(
+        t('notices.privacy.privacy_act_statement'),
+        href: MarketingSite.privacy_act_statement_url,
+      )
     end
   end
 

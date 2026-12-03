@@ -1037,6 +1037,7 @@ module Test
       @resend_email_confirmation_form = ResendEmailConfirmationForm.new(
         email:, terms_accepted: true,
       )
+      stub_sp_session_if_requested
       { email: }
     end
 
@@ -1051,6 +1052,7 @@ module Test
       @forbidden_passwords = []
       flash.now[:success] = t('devise.confirmations.confirmed_but_must_set_password') if
         params[:toast].present?
+      stub_sp_session_if_requested
       {}
     end
 
@@ -1086,6 +1088,7 @@ module Test
       @two_factor_options_form = TwoFactorOptionsForm.new(
         user:, phishing_resistant_required:, piv_cac_required:,
       )
+      flash.now[:success] = t('notices.webauthn_platform_configured') if params[:toast].present?
       # dev config enables account-creation device profiling (collect_only), so
       # the view renders the ThreatMetrix partial; supply the inert no-op locals
       # the real controller passes when no session is bootstrapped.
@@ -1093,6 +1096,7 @@ module Test
     end
 
     def setup_piv_cac_recommended
+      session[:sign_in_flow] = :create_account if params[:account_creation].present?
       @recommended_presenter = PivCacRecommendedPresenter.new(
         build_mfa_user(configured: params[:second].present?),
       )
@@ -1129,6 +1133,8 @@ module Test
         analytics:,
         setup_voice_preference: params[:delivery] == 'voice',
       )
+      # ?filled=1 shows the Figma filled state (the form has no phone writer).
+      @new_phone_form.instance_variable_set(:@phone, '+1 602-901-9304') if params[:filled].present?
       if params[:error].present?
         @new_phone_form.errors.add(:phone, t('errors.messages.invalid_phone_number.us'))
       end
@@ -1149,7 +1155,8 @@ module Test
           otp_expiration: params[:countdown].present? ? 10.minutes.from_now : nil,
           otp_delivery_preference: delivery,
           otp_make_default_number: false,
-          unconfirmed_phone: false,
+          # Account creation confirms a newly added phone (Figma "Change phone number").
+          unconfirmed_phone: @in_account_creation_flow,
           user_opted_remember_device_cookie: nil,
           reauthn: params[:reauthn].present?,
         },
@@ -1456,6 +1463,8 @@ module Test
     end
 
     def setup_webauthn_platform_recommended
+      @sign_in_flow = :create_account if params[:account_creation].present?
+      flash.now[:success] = t('notices.phone_confirmed') if params[:toast].present?
       {}
     end
 

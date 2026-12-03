@@ -213,19 +213,6 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       expect(rendered).to have_content(t('forms.webauthn_setup.saving'))
     end
 
-    it 'renders the remember-browser checkbox in a card' do
-      render
-
-      expect(rendered).to have_selector(
-        '.card input#remember_device[type=checkbox]' \
-        '[aria-describedby="remember-browser-description"]',
-      )
-      expect(rendered).to have_selector(
-        '#remember-browser-description',
-        text: t('nds.mfa.remember_device_info'),
-      )
-    end
-
     it 'does not emit the account-creation stepper outside account creation' do
       render
 
@@ -241,7 +228,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
 
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('.progress__step[aria-current="step"]', text: 'Security')
-        expect(progress).to have_content('1 / 2')
+        expect(progress).to have_content('Substep 1 of 2')
       end
     end
 
@@ -252,7 +239,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'emits the Security stepper on the second substep' do
         render
 
-        expect(view.content_for(:nds_header_progress)).to have_content('2 / 2')
+        expect(view.content_for(:nds_header_progress)).to have_content('Substep 2 of 2')
       end
     end
 
@@ -306,20 +293,38 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         render
       end
 
-      it 'renders the Add passkey heading and the platform intro' do
+      it 'renders the Add passkey heading and only the first intro sentence, as in Figma' do
         render
 
         expect(rendered).to have_selector('h1', count: 1)
         expect(rendered).to have_selector('h1', text: t('nds.webauthn_setup.platform_heading'))
-        expect(rendered).to have_link(
-          t('forms.webauthn_platform_setup.intro_link_text'),
-          href: help_center_redirect_path(
-            category: 'trouble-signing-in',
-            article: 'face-or-touch-unlock',
-            flow: :two_factor_authentication,
-            step: :webauthn_setup,
-          ),
+        expect(rendered).to have_selector(
+          '.auth__intro-description .copy.copy--muted.copy--centered p',
+          exact_text: t('nds.webauthn_platform_recommended.description'),
         )
+        expect(rendered).not_to have_link(t('forms.webauthn_platform_setup.intro_link_text'))
+        expect(rendered).not_to have_selector('.auth__intro-description p', count: 2)
+      end
+
+      it 'renders the remember-browser checkbox in a card' do
+        render
+
+        expect(rendered).to have_selector(
+          '.card .margin-neg-1px > .checkbox-group input#remember_device[type=checkbox]' \
+          '[aria-describedby="remember-browser-description"]',
+        )
+        expect(rendered).to have_selector(
+          '#remember-browser-description',
+          text: t('nds.mfa.remember_device_info'),
+        )
+      end
+
+      it 'drops the simple_form top margin and scopes the setup layout' do
+        render
+
+        expect(rendered).to have_selector('form#webauthn-form.margin-top-0')
+        expect(rendered).not_to have_selector('form#webauthn-form.margin-top-4')
+        expect(rendered).to have_selector('section.auth.nds-totp-setup')
       end
 
       it 'posts to the platform setup path' do
@@ -355,13 +360,11 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           assign(:need_to_set_up_additional_mfa, true)
         end
 
-        it 'renders the info alert' do
+        it 'keeps the conditional info alert' do
           render
 
-          expect(rendered).to have_selector(
-            '.auth--form-page .usa-alert--info',
-            text: t('forms.webauthn_platform_setup.info_text'),
-          )
+          expect(rendered).to have_selector('.usa-alert--info')
+          expect(rendered).to have_content(t('forms.webauthn_platform_setup.info_text'))
         end
       end
 
@@ -388,6 +391,13 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           expect(rendered).to have_button(t('webauthn_platform_recommended.cta'))
         end
 
+        it 'keeps the upsell form and page classes unchanged' do
+          render
+
+          expect(rendered).to have_selector('form#webauthn-form.margin-top-4')
+          expect(rendered).not_to have_selector('section.auth.nds-totp-setup')
+        end
+
         it 'keeps the auto-trigger hook and upsell params on the form' do
           render
 
@@ -409,21 +419,20 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         render
       end
 
-      it 'renders the security key heading and learn-more link' do
+      it 'renders the security key heading without the intro or learn-more link Figma omits' do
         render
 
         expect(rendered).to have_selector('h1', text: t('headings.webauthn_setup.new'))
-        expect(rendered).to have_content(t('forms.webauthn_setup.intro', app_name: APP_NAME))
-        expect(rendered).to have_link(
-          t('forms.webauthn_setup.learn_more'),
-          href: help_center_redirect_path(
-            category: 'get-started',
-            article: 'authentication-methods',
-            article_anchor: 'security-key',
-            flow: :two_factor_authentication,
-            step: :security_key_setup,
-          ),
-        )
+        expect(rendered).not_to have_selector('.auth__intro-description')
+        expect(rendered).not_to have_content(t('forms.webauthn_setup.intro', app_name: APP_NAME))
+        expect(rendered).not_to have_link(t('forms.webauthn_setup.learn_more'))
+      end
+
+      it 'does not render the remember-browser card Figma omits' do
+        render
+
+        expect(rendered).not_to have_field('remember_device')
+        expect(rendered).not_to have_content(t('forms.messages.remember_device'))
       end
 
       it 'renders the three numbered steps' do
@@ -433,6 +442,10 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_2'))
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_3'))
         expect(rendered).to have_content(t('forms.webauthn_setup.step_3a'))
+        expect(rendered).to have_selector(
+          '.nds-totp-setup__steps > li.padding-top-05.tablet\\:padding-top-0',
+          count: 2,
+        )
       end
 
       it 'renders the required nickname field' do
@@ -443,10 +456,9 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           id: 'nickname',
           type: 'text',
         )
-        expect(rendered).to have_selector(
-          "input#nickname[name='name'][required][maxlength='20']" \
-          "[aria-describedby~='webauthn-step-1-hint']",
-        )
+        expect(rendered).to have_selector("input#nickname[name='name'][required][maxlength='20']")
+        expect(rendered).not_to have_selector("[aria-describedby~='webauthn-step-1-hint']")
+        expect(rendered).not_to have_content(t('forms.webauthn_setup.step_1a'))
       end
 
       it 'posts without the platform param' do

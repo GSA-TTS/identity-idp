@@ -57,7 +57,7 @@
         <div class="copy copy--muted copy--centered margin-top-neg-2">
           <p><%= safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' ') %></p>
         </div>
-        <%= simple_form_for('') do |f| %>
+        <%= simple_form_for('', html: { data: { nds_submit_gate: true } }) do |f| %>
           <% if @presenter.reauthn %>
             <%= render 'two_factor_authentication/totp_verification/reauthn' %>
           <% end %>
@@ -79,6 +79,7 @@
                         maxlength: otp_length,
                         autocomplete: 'one-time-code',
                         autofocus: true,
+                        required: true,
                         'aria-describedby': 'otp-hint',
                       ) %>
                   <div class="input-otp__slots" aria-hidden="true">
@@ -126,11 +127,19 @@
                     variant: :secondary,
                     full_width: true,
                   ).with_content(t('links.two_factor_authentication.send_another_code')) %>
-              <%= render ButtonComponent.new(
-                    url: @presenter.choose_another_authentication_method_path,
-                    variant: :tertiary,
-                    full_width: true,
-                  ).with_content(t('nds.mfa.choose_another_method')) %>
+              <% if @presenter.unconfirmed_phone? %>
+                <%= render ButtonComponent.new(
+                      url: phone_setup_path,
+                      variant: :tertiary,
+                      full_width: true,
+                    ).with_content(t('two_factor_authentication.phone_verification.troubleshooting.change_number')) %>
+              <% else %>
+                <%= render ButtonComponent.new(
+                      url: @presenter.choose_another_authentication_method_path,
+                      variant: :tertiary,
+                      full_width: true,
+                    ).with_content(t('nds.mfa.choose_another_method')) %>
+              <% end %>
             <% end %>
           <% end %>
         <% end %>
@@ -138,7 +147,7 @@
     <% end %>
   </div>
 
-  <%= javascript_packs_tag_once('nds-input-otp', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds-input-otp', 'nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% if @landline_alert %>
   <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-2') do %>

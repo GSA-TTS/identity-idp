@@ -12,7 +12,11 @@
   <% end %>
 
   <% option_order = %i[webauthn_platform phone auth_app webauthn backup_code piv_cac] %>
-  <% nds_options = @presenter.options.sort_by do |o|
+  <%# Figma omits single-use methods that are already set up (they'd be disabled "added" cards). %>
+  <% nds_options = @presenter.options.reject do |o|
+       !step_up && o.disabled? && o.mfa_configuration_count.positive?
+     end %>
+  <% nds_options = nds_options.sort_by do |o|
        [o.disabled? ? 0 : 1, step_up && o.recommended? ? 0 : 1, option_order.index(o.type) || 99]
      end %>
   <% expandable = !step_up && !personal_key_upsell && !@presenter.two_factor_enabled? %>
@@ -40,6 +44,7 @@
                       url: authentication_methods_setup_path,
                       html: {
                         class: ['margin-top-0', ('tablet:margin-y-neg-2' if nds_status_page)],
+                        data: { mfa_options: '' },
                       } do %>
     <% nds_alerts = capture do %>
       <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
@@ -48,7 +53,9 @@
       <% end %>
     <% end %>
     <% nds_options_list = capture do %>
-      <div class="mfa-options" data-mfa-options>
+      <%# data-mfa-options is on the form so More options can sit outside the list, 32px below
+          the cards (Create Account 250:28108). %>
+      <div class="mfa-options">
         <% nds_options.each_with_index do |option, index| %>
           <div class="mfa-options__item<%= ' mfa-options__item--extra' if collapse_options && index >= 2 %>">
             <%= render(option) do %>
@@ -57,15 +64,15 @@
             <% end %>
           </div>
         <% end %>
-        <% if collapse_options %>
-          <%= render ButtonComponent.new(
-                type: :button,
-                variant: :secondary,
-                class: 'mfa-options__more margin-top-205',
-                data: { mfa_more: '' },
-              ).with_content(t('mfa.more_options')) %>
-        <% end %>
       </div>
+      <% if collapse_options %>
+        <%= render ButtonComponent.new(
+              type: :button,
+              variant: :secondary,
+              class: 'mfa-options__more',
+              data: { mfa_more: '' },
+            ).with_content(t('mfa.more_options')) %>
+      <% end %>
 
       <%= hidden_field_tag :platform_authenticator_available, nil, id: 'platform_authenticator_available' %>
       <% javascript_packs_tag_once('platform-authenticator-available', 'mfa-more-options') %>
@@ -104,7 +111,16 @@
         <div><%= nds_options_list %></div>
       </section>
     <% else %>
-      <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |c| %>
+      <% if (nds_success_message = flash[:success]).present? %>
+        <% flash.now[:success] = nil %>
+        <%= render NDS::ToastComponent.new(message: nds_success_message, icon: false) %>
+      <% end %>
+      <%= render NDS::FormPageComponent.new(
+            title: nds_title,
+            subtitle: nds_subtitle && tag.div(tag.p(nds_subtitle), class: 'copy copy--muted copy--centered'),
+            intro_gap: 16,
+            class_name: 'nds-totp-setup padding-x-1 tablet:padding-x-0',
+          ) do |c| %>
         <% c.with_alert { nds_alerts } %>
 
         <% c.with_body do %>

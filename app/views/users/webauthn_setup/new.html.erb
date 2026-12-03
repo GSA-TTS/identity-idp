@@ -14,10 +14,14 @@
                      @presenter.heading
                    end %>
   <% self.title = nds_heading %>
-  <% nds_intro = if @platform_authenticator
+  <%# Figma: passkey (250:28079) shows only the first intro sentence; security key (250:26669) has no intro. %>
+  <% nds_intro = if @platform_authenticator && !@presenter.passkey_upsell?
+                   tag.div(
+                     tag.p(t('nds.webauthn_platform_recommended.description')),
+                     class: 'copy copy--muted copy--centered',
+                   )
+                 elsif @platform_authenticator
                    tag.div(@presenter.intro_html, class: 'stack stack--gap-12')
-                 else
-                   safe_join([@presenter.intro_html, ' ', @presenter.learn_more_html])
                  end %>
 
   <%= simple_form_for(
@@ -31,6 +35,7 @@
         html: {
           id: 'webauthn-form',
           data: { auto_trigger: @auto_trigger || nil, nds_submit_gate: true },
+          **(@presenter.passkey_upsell? ? {} : { class: 'margin-top-0' }),
         },
       ) do |f| %>
     <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
@@ -44,7 +49,13 @@
     <%= hidden_field_tag :transports, '', id: 'transports' %>
     <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
 
-    <%= render NDS::FormPageComponent.new(title: nds_heading, subtitle: nds_intro) do |page| %>
+    <%= render NDS::FormPageComponent.new(
+          title: nds_heading,
+          subtitle: nds_intro,
+          intro_gap: 16,
+          class_name: @presenter.passkey_upsell? ? nil : 'nds-totp-setup padding-x-1 tablet:padding-x-0',
+        ) do |page| %>
+      <%# Conditional state (a second method is still required): kept per the user's decision. %>
       <% if @need_to_set_up_additional_mfa %>
         <% page.with_alert do %>
           <%= render AlertComponent.new(type: :info, class: 'margin-bottom-4') do %>
@@ -54,15 +65,14 @@
       <% end %>
 
       <% page.with_body do %>
-        <%= render NDS::StackComponent.new(gap: 16, align: :stretch) do %>
+        <%= render NDS::StackComponent.new(gap: 32, align: :stretch) do %>
           <% if !@platform_authenticator %>
-            <%= render NDS::StackComponent.new(tag: :ol, gap: 16, class: 'usa-list--unstyled') do %>
+            <ol class="nds-totp-setup__steps">
               <li>
-                <div class="card stack stack--gap-16">
-                  <ol class="usa-list margin-0" start="1">
+                <div class="card stack stack--gap-24">
+                  <ol class="usa-list nds-totp-setup__step-heading" start="1">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_1') %></li>
                   </ol>
-                  <p class="card__description margin-0" id="webauthn-step-1-hint"><%= t('forms.webauthn_setup.step_1a') %></p>
                   <%= render NDS::InputComponent.new(
                         form: f,
                         attribute: :name,
@@ -71,27 +81,26 @@
                         id: 'nickname',
                         required: true,
                         maxlength: 20,
-                        aria: { describedby: 'webauthn-step-1-hint' },
                       ) %>
                 </div>
               </li>
-              <li>
-                <div class="card stack stack--gap-16">
-                  <ol class="usa-list margin-0" start="2">
+              <li class="padding-top-05 tablet:padding-top-0">
+                <div class="card stack stack--gap-24">
+                  <ol class="usa-list nds-totp-setup__step-heading" start="2">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_2') %></li>
                   </ol>
                   <%= render SecurityKeyImageComponent.new(mobile: mobile?) %>
                 </div>
               </li>
-              <li>
+              <li class="padding-top-05 tablet:padding-top-0">
                 <div class="card stack stack--gap-12">
-                  <ol class="usa-list margin-0" start="3">
+                  <ol class="usa-list nds-totp-setup__step-heading" start="3">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_3') %></li>
                   </ol>
-                  <p class="card__description margin-0"><%= t('forms.webauthn_setup.step_3a') %></p>
+                  <p class="card__description"><%= t('forms.webauthn_setup.step_3a') %></p>
                 </div>
               </li>
-            <% end %>
+            </ol>
           <% end %>
 
           <div class="text-center" id="spinner" hidden>
@@ -106,24 +115,29 @@
             </strong>
           </div>
 
-          <%= render NDS::CardComponent.new do %>
-            <div class="checkbox-group">
-              <div class="checkbox">
-                <%= f.check_box(
-                      :remember_device,
-                      { class: 'checkbox__input',
-                        checked: @presenter.remember_device_box_checked?,
-                        autocomplete: 'off',
-                        aria: { describedby: 'remember-browser-description' } },
-                      '1',
-                      '0',
-                    ) %>
-                <%= f.label :remember_device, class: 'checkbox__label' do %>
-                  <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                  <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-                <% end %>
+          <%# Figma's security key frames (250:26669, 250:26646) omit Remember this browser. %>
+          <% if @platform_authenticator %>
+            <%= render NDS::CardComponent.new do %>
+              <div class="margin-neg-1px">
+                <div class="checkbox-group">
+                  <div class="checkbox">
+                    <%= f.check_box(
+                          :remember_device,
+                          { class: 'checkbox__input',
+                            checked: @presenter.remember_device_box_checked?,
+                            autocomplete: 'off',
+                            aria: { describedby: 'remember-browser-description' } },
+                          '1',
+                          '0',
+                        ) %>
+                    <%= f.label :remember_device, class: 'checkbox__label' do %>
+                      <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
+                      <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
+                    <% end %>
+                  </div>
+                </div>
               </div>
-            </div>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>

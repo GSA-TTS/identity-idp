@@ -98,9 +98,10 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
     end
 
     it 'renders an empty hidden phone error region with no icon' do
-      error = Nokogiri::HTML(rendered).at_css('.usa-error-message[data-nds-phone-error]')
+      region = Nokogiri::HTML(rendered).at_css('[data-nds-phone-error]')
+      error = region.at_css('.usa-error-message')
 
-      expect(error['hidden']).not_to be_nil
+      expect(region['hidden']).not_to be_nil
       expect(error[:class].split).to include('text-left')
       expect(error.children).to be_empty
     end
@@ -144,6 +145,28 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_button(t('forms.buttons.send_one_time_code'))
     end
 
+    it 'gates the send code button until the phone number is entered' do
+      expect(rendered).to have_css("form[action='#{phone_setup_path}'][data-nds-submit-gate]")
+    end
+
+    it 'left-aligns the delivery preference hint under the radios' do
+      expect(rendered).to have_css('#otp_delivery_preference_instruction.usa-hint.text-left')
+    end
+
+    it 'does not render the phishing warning alert Figma omits' do
+      expect(@webauthn_platform_configured).to be_nil
+      expect(rendered).not_to have_link(t('links.scams'))
+      expect(rendered).not_to have_link(t('links.setup_ft_unlock'))
+    end
+
+    it 'keeps the Mobile terms of service link as the reCAPTCHA-off fallback' do
+      expect(FeatureManagement.phone_recaptcha_enabled?).to eq(false)
+      expect(rendered).to have_link(
+        t('two_factor_authentication.mobile_terms_of_service'),
+        href: MarketingSite.messaging_practices_url,
+      )
+    end
+
     it 'renders a link to choose another method' do
       expect(rendered).to have_link(
         t('nds.mfa.choose_another_method'),
@@ -159,8 +182,8 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('div.progress')
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
       end
 
@@ -171,8 +194,8 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
           rendered
           progress = view.content_for(:nds_header_progress)
           expect(progress).to have_css(
-            '.progress__step[aria-current="step"] .progress__step-counter',
-            text: '2 / 2',
+            '.progress__step[aria-current="step"] .usa-sr-only',
+            text: t('step_indicator.substep', current: 2, total: 2),
           )
         end
       end

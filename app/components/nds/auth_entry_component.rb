@@ -6,6 +6,22 @@ module NDS
   # content. Unprefixed classes (auth-entry*). Product Flows has no decorative
   # blur shapes, so the DS auth-entry__blurs layer is not rendered.
   class AuthEntryComponent < BaseComponent
+    attr_reader :marketing_centered
+
+    # marketing_centered: vertically center the marketing column against the
+    # card (DS `flex-align-self-center`), as on the create-account entry. The
+    # DS default top-aligns it, as on sign-in.
+    def initialize(marketing_centered: false)
+      @marketing_centered = marketing_centered
+    end
+
+    # The top-aligned (sign-in) column takes margin-top-neg-2 to sit at the Figma desktop offset
+    # (see the template); the centered column needs no offset.
+    def marketing_class
+      ['auth-entry__marketing', marketing_centered ? 'flex-align-self-center' : 'margin-top-neg-2']
+        .join(' ')
+    end
+
     # Auth-entry cards show the agency seal themselves, so this tells the NDS
     # layout to leave the agency out of the top chrome (Figma shows only the
     # Login.gov logo above the card on mobile, where that chrome is visible).

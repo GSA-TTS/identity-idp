@@ -201,9 +201,12 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
     if (!errorRegion) {
       return;
     }
-    errorRegion.textContent = message;
+    // The region is the hidden wrapper; the message renders into its
+    // `.usa-error-message` child (which sets `display`, so it can't carry `hidden`).
+    const errorText = errorRegion.querySelector<HTMLElement>('.usa-error-message') ?? errorRegion;
+    errorText.textContent = message;
     if (message) {
-      errorRegion.prepend(createErrorIcon());
+      errorText.prepend(createErrorIcon());
     }
     errorRegion.hidden = !message;
   };

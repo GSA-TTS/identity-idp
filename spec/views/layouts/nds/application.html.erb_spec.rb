@@ -64,6 +64,12 @@ RSpec.describe 'layouts/nds/application.html.erb' do
   context 'when the page asks for the signed-in account header' do
     before { view.content_for(:nds_account_header, 'true') }
 
+    it 'keeps the default page density' do
+      render
+
+      expect(rendered).not_to have_css('.auth-page--density-mobile-compact')
+    end
+
     it 'renders the account header in place of the default chrome' do
       render
 

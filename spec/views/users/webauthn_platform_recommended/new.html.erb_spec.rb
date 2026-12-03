@@ -24,7 +24,7 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
     end
   end
 
-  context 'in the NDS layout' do
+  context 'in the NDS layout outside account creation' do
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
@@ -90,6 +90,78 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       )
       expect(rendered).to have_css(
         '.actions lg-submit-button:nth-of-type(2) button.usa-button--tertiary',
+        text: t('webauthn_platform_recommended.skip'),
+      )
+      expect(rendered).to_not have_css(
+        '.actions lg-submit-button:nth-of-type(2) input[name=add_method]',
+        visible: :all,
+      )
+    end
+  end
+
+  context 'in the NDS layout during account creation' do
+    before do
+      allow(view).to receive(:nds_layout?).and_return(true)
+      assign(:sign_in_flow, :create_account)
+    end
+
+    it 'renders the success flash as a text-only toast' do
+      flash[:success] = t('notices.phone_confirmed')
+
+      expect(rendered).to have_css('lg-toast.toast', text: t('notices.phone_confirmed'))
+      expect(rendered).not_to have_css('lg-toast.toast .usa-icon')
+      expect(rendered).not_to have_css('.usa-alert--success')
+    end
+
+    it 'has the NDS localized title' do
+      expect(view).to receive(:title=).with(t('nds.webauthn_platform_recommended.heading'))
+
+      render
+    end
+
+    it 'renders the form-page heading and description without an icon or divider' do
+      expect(rendered).to have_selector('section.auth.auth--form-page')
+      expect(rendered).not_to have_css('.auth__header--with-media')
+      expect(rendered).not_to have_css('.auth--form-page hr.divider')
+      expect(rendered).to have_selector('h1', count: 1)
+      expect(rendered).to have_selector(
+        '.auth--form-page h1',
+        text: t('nds.webauthn_platform_recommended.heading'),
+      )
+      expect(rendered).to have_selector(
+        '.auth__intro-description .copy.copy--muted.copy--centered p',
+        text: t('nds.webauthn_platform_recommended.description'),
+      )
+      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
+    end
+
+    it 'does not render the phishing-resistant paragraph Figma omits' do
+      expect(rendered).not_to have_css('.auth__form-page-body')
+      expect(rendered).not_to have_link(
+        href: help_center_redirect_path(
+          category: 'get-started',
+          article: 'authentication-methods',
+          flow: :two_factor_authentication,
+          step: :webauthn_platform_recommended,
+        ),
+      )
+    end
+
+    it 'renders a primary add-passkey submit above a secondary skip submit' do
+      expect(rendered).to have_css(
+        ".auth__actions .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
+        count: 2,
+      )
+      expect(rendered).to have_css(
+        '.actions lg-submit-button:nth-of-type(1) form input[name=add_method][value=true]',
+        visible: :all,
+      )
+      expect(rendered).to have_css(
+        '.actions lg-submit-button:nth-of-type(1) button.usa-button:not(.usa-button--secondary)',
+        text: t('nds.webauthn_platform_recommended.cta'),
+      )
+      expect(rendered).to have_css(
+        '.actions lg-submit-button:nth-of-type(2) button.usa-button--secondary',
         text: t('webauthn_platform_recommended.skip'),
       )
       expect(rendered).to_not have_css(

@@ -162,6 +162,12 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       )
     end
 
+    it 'vertically centers the marketing column against the card, as in Figma' do
+      render
+
+      expect(rendered).to have_css('.auth-entry__marketing.flex-align-self-center')
+    end
+
     it 'renders no agency seal when the SP has no logo' do
       allow(view).to receive(:current_sp).and_return(sp)
       render
@@ -211,7 +217,7 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.usa-input-group--floating.usa-form-group--error + .usa-error-message',
+        '.usa-input-group--floating + .usa-error-message',
         text: 'Email address is not valid',
       )
       expect(rendered).not_to have_css('.usa-input-group--floating .usa-error-message')
@@ -249,11 +255,12 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       ) { |link| link[:target] == '_blank' }
     end
 
-    it 'renders the Privacy Act Statement link in a new tab' do
+    it 'renders the Privacy Act Statement as a tertiary button in a new tab' do
       render
 
       expect(rendered).to have_link(
         t('notices.privacy.privacy_act_statement'),
+        class: %w[usa-button usa-button--tertiary],
         href: policy_redirect_url(
           policy: :privacy_act_statement,
           flow: :create_account,
@@ -262,11 +269,12 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       ) { |link| link[:target] == '_blank' }
     end
 
-    it 'renders the "I already have an account" link to sign in' do
+    it 'renders the "I already have an account" tertiary button to sign in' do
       render
 
       expect(rendered).to have_link(
         t('links.i_already_have_an_account'),
+        class: %w[usa-button usa-button--tertiary],
         href: new_user_session_path,
       )
     end
