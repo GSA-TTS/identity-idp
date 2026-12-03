@@ -18,6 +18,13 @@
               type: :info,
               title: t('in_person_proofing.body.state_id.alert_message'),
               text_tag: 'div',
+              action: {
+                label: t('nds.otp_verification.learn_more'),
+                url: help_center_redirect_url(
+                  category: 'verify-your-identity',
+                  article: 'accepted-identification-documents',
+                ),
+              },
             ) do %>
           <%# Figma's alert body is text-secondary (65%) under the primary-color heading. %>
           <div class="copy copy--muted">
@@ -205,6 +212,19 @@
                 ) do %>
               <p id="identity_doc_address1_hint" class="usa-hint display-none puerto-rico-extras">
                 <%= t('in_person_proofing.form.state_id.address1_hint') %>
+              </p>
+            <% end %>
+            <%= render NDS::InputComponent.new(
+                  form: f,
+                  attribute: :identity_doc_address2,
+                  label: t('in_person_proofing.form.state_id.address2'),
+                  value: pii[:identity_doc_address2],
+                  maxlength: 255,
+                  aria: { describedby: 'identity_doc_address2_hint' },
+                  error_message: form.errors[:identity_doc_address2].first,
+                ) do %>
+              <p id="identity_doc_address2_hint" class="usa-hint display-none puerto-rico-extras">
+                <%= t('in_person_proofing.form.state_id.address2_hint') %>
               </p>
             <% end %>
             <%= render NDS::InputComponent.new(

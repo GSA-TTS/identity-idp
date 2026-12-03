@@ -141,7 +141,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         '[name^="identity_doc[identity_doc_"]', visible: :all
       ).map { |field| field[:name] }
       expect(fields).to eq(
-        %w[address1 city address_state zipcode].map do |name|
+        %w[address1 address2 city address_state zipcode].map do |name|
           "identity_doc[identity_doc_#{name}]"
         end,
       )
@@ -184,7 +184,20 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       )
       expect(rendered).to have_css('.jurisdiction-state-selector')
       expect(rendered).to have_css('.address-state-selector')
-      expect(rendered).not_to have_field('identity_doc[identity_doc_address2]')
+      expect(rendered).to have_field('identity_doc[identity_doc_address2]')
+    end
+
+    it 'links the accepted ID alert to the help center' do
+      render_template
+
+      expect(rendered).to have_css('.usa-alert--with-action')
+      expect(rendered).to have_link(
+        t('nds.otp_verification.learn_more'),
+        href: help_center_redirect_url(
+          category: 'verify-your-identity',
+          article: 'accepted-identification-documents',
+        ),
+      )
     end
 
     it 'renders only Continue, as in Figma' do
