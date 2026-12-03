@@ -432,6 +432,36 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         end
       end
 
+      context 'when setting up an unconfirmed phone' do
+        before do
+          data = presenter_data.merge(unconfirmed_phone: true)
+          @presenter = TwoFactorAuthCode::PhoneDeliveryPresenter.new(
+            data: data,
+            view: view,
+            service_provider: nil,
+          )
+        end
+
+        it 'offers to change the phone number instead of choosing another method' do
+          render
+
+          expect(rendered).to have_link(
+            t('two_factor_authentication.phone_verification.troubleshooting.change_number'),
+            href: phone_setup_path,
+          )
+          expect(rendered).not_to have_link(t('nds.mfa.choose_another_method'))
+        end
+      end
+
+      it 'renders remember device as a flat checkbox tile' do
+        render
+
+        expect(rendered).to have_css(
+          '.checkbox-group .checkbox .checkbox__input--tile#remember_device',
+        )
+        expect(rendered).not_to have_css('.card .checkbox')
+      end
+
       context 'during account creation' do
         let(:in_account_creation_flow) { true }
 

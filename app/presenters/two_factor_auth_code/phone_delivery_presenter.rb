@@ -59,6 +59,7 @@ module TwoFactorAuthCode
             category: 'fraud-concerns',
             article: 'overview',
           ),
+          class: 'link',
         ),
       )
     end
