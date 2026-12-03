@@ -1219,6 +1219,7 @@ module Test
         )
       end
       @two_factor_options_form = TwoFactorLoginOptionsForm.new(user)
+      stub_sp_session_if_requested
       {}
     end
 

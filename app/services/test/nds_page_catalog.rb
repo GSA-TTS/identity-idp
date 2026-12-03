@@ -494,6 +494,7 @@ module Test
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
           Permutation.new(label: 'Add PIV/CAC after 2FA', params: { add_piv_cac: '1' }),
           Permutation.new(label: 'Pending account deletion', params: { reset_pending: '1' }),
+          Permutation.new(label: 'Partner with agency seal', params: { sp: '1', logo: '1' }),
         ],
       ),
       Page.new(
