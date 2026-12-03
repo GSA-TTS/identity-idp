@@ -29,6 +29,14 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'renders the success flash as a text-only toast' do
+      flash[:success] = t('notices.phone_confirmed')
+
+      expect(rendered).to have_css('lg-toast.toast', text: t('notices.phone_confirmed'))
+      expect(rendered).not_to have_css('lg-toast.toast .usa-icon')
+      expect(rendered).not_to have_css('.usa-alert--success')
+    end
+
     it 'has the NDS localized title' do
       expect(view).to receive(:title=).with(t('nds.webauthn_platform_recommended.heading'))
 

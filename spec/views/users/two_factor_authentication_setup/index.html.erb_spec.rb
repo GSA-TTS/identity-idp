@@ -276,6 +276,19 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       end
     end
 
+    context 'with a success flash from the previous setup step' do
+      before { flash[:success] = t('notices.phone_confirmed') }
+
+      it 'renders a text-only toast instead of a success alert' do
+        expect(rendered).to have_css(
+          'lg-toast.toast',
+          text: t('notices.phone_confirmed'),
+        )
+        expect(rendered).not_to have_css('lg-toast.toast .usa-icon')
+        expect(rendered).not_to have_css('.usa-alert--success')
+      end
+    end
+
     context 'when a method is already configured' do
       let(:user) { build(:user, :with_phone) }
 

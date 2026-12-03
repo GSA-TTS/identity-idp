@@ -6,6 +6,11 @@
     <% end %>
   <% end %>
 
+  <% if (nds_success_message = flash[:success]).present? %>
+    <% flash.now[:success] = nil %>
+    <%= render NDS::ToastComponent.new(message: nds_success_message, icon: false) %>
+  <% end %>
+
   <%= render NDS::FormPageComponent.new(
         title: t('nds.webauthn_platform_recommended.heading'),
         subtitle: t('nds.webauthn_platform_recommended.description'),
