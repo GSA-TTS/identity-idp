@@ -1,10 +1,16 @@
 <% if nds_layout? %>
   <% self.title = t('forms.personal_key_partial.header') %>
-  <%= simple_form_for('', url: manage_personal_key_path, html: { data: { nds_submit_gate: true } }) do |f| %>
+  <%# The page is taller than the viewport, so it starts at the DS page padding (96px on desktop).
+      tablet:margin-top-neg-2 brings it to Figma's 80px. %>
+  <%= simple_form_for(
+        '',
+        url: manage_personal_key_path,
+        html: { class: 'tablet:margin-top-neg-2', data: { nds_submit_gate: true } },
+      ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),
           intro_gap: 16,
-          subtitle: t('nds.personal_key.info'),
+          subtitle: tag.span(t('nds.personal_key.info'), class: 'copy--muted'),
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
@@ -20,7 +26,9 @@
                 <code aria-label="<%= t('forms.personal_key.confirmation_label') %>"><%= @code.split('-').join(' - ') %></code>
               </div>
               <div class="personal-key-display__actions">
-                <lg-clipboard-button clipboard-text="<%= @code %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
+                <%# display-flex flex-column stretches the tooltip wrapper the clipboard script adds, so
+                    the Copy button fills its grid column like Download and Print, as in Figma. %>
+                <lg-clipboard-button class="display-flex flex-column" clipboard-text="<%= @code %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
                   <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md) do %>
                     <%= render NDS::IconComponent.new(icon: :copy, size: 20) %>
                     <%= t('components.clipboard_button.label') %>
