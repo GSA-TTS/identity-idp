@@ -217,7 +217,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       render
 
       expect(rendered).to have_selector(
-        '.card input#remember_device[type=checkbox]' \
+        '.card .margin-neg-1px > .checkbox-group input#remember_device[type=checkbox]' \
         '[aria-describedby="remember-browser-description"]',
       )
       expect(rendered).to have_selector(
@@ -241,7 +241,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
 
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('.progress__step[aria-current="step"]', text: 'Security')
-        expect(progress).to have_content('1 / 2')
+        expect(progress).to have_content('Substep 1 of 2')
       end
     end
 
@@ -252,7 +252,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'emits the Security stepper on the second substep' do
         render
 
-        expect(view.content_for(:nds_header_progress)).to have_content('2 / 2')
+        expect(view.content_for(:nds_header_progress)).to have_content('Substep 2 of 2')
       end
     end
 
@@ -320,6 +320,18 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
             step: :webauthn_setup,
           ),
         )
+        expect(rendered).to have_selector(
+          '.auth__intro-description .copy.copy--muted.copy--centered',
+          text: t('forms.webauthn_platform_setup.intro_link_text'),
+        )
+      end
+
+      it 'drops the simple_form top margin and scopes the setup layout' do
+        render
+
+        expect(rendered).to have_selector('form#webauthn-form.margin-top-0')
+        expect(rendered).not_to have_selector('form#webauthn-form.margin-top-4')
+        expect(rendered).to have_selector('section.auth.nds-totp-setup')
       end
 
       it 'posts to the platform setup path' do
@@ -388,6 +400,13 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           expect(rendered).to have_button(t('webauthn_platform_recommended.cta'))
         end
 
+        it 'keeps the upsell form and page classes unchanged' do
+          render
+
+          expect(rendered).to have_selector('form#webauthn-form.margin-top-4')
+          expect(rendered).not_to have_selector('section.auth.nds-totp-setup')
+        end
+
         it 'keeps the auto-trigger hook and upsell params on the form' do
           render
 
@@ -433,6 +452,10 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_2'))
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_3'))
         expect(rendered).to have_content(t('forms.webauthn_setup.step_3a'))
+        expect(rendered).to have_selector(
+          '.nds-totp-setup__steps > li.padding-top-05.tablet\\:padding-top-0',
+          count: 2,
+        )
       end
 
       it 'renders the required nickname field' do

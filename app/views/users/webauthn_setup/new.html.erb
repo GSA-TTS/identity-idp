@@ -29,36 +29,41 @@
                          ).with_content(t('forms.webauthn_platform_setup.intro_link_text')),
                        ),
                      ),
-                     class: 'stack stack--gap-12',
+                     class: 'copy copy--muted copy--centered',
                    )
                  elsif @platform_authenticator
                    tag.div(@presenter.intro_html, class: 'stack stack--gap-12')
                  else
-                   safe_join(
-                     [
-                       t('forms.webauthn_setup.intro', app_name: APP_NAME),
-                       ' ',
-                       render(
-                         NDS::LinkComponent.new(
-                           url: help_center_redirect_path(
-                             category: 'get-started',
-                             article: 'authentication-methods',
-                             article_anchor: 'security-key',
-                             flow: :two_factor_authentication,
-                             step: :security_key_setup,
+                   tag.div(
+                     tag.p(
+                       safe_join(
+                         [
+                           t('forms.webauthn_setup.intro', app_name: APP_NAME),
+                           ' ',
+                           render(
+                             NDS::LinkComponent.new(
+                               url: help_center_redirect_path(
+                                 category: 'get-started',
+                                 article: 'authentication-methods',
+                                 article_anchor: 'security-key',
+                                 flow: :two_factor_authentication,
+                                 step: :security_key_setup,
+                               ),
+                               target: '_blank',
+                               rel: 'noopener noreferrer',
+                             ).with_content(
+                               safe_join(
+                                 [
+                                   t('forms.webauthn_setup.learn_more'),
+                                   tag.span(" #{t('links.new_tab')}", class: 'sr-only'),
+                                 ],
+                               ),
+                             ),
                            ),
-                           target: '_blank',
-                           rel: 'noopener noreferrer',
-                         ).with_content(
-                           safe_join(
-                             [
-                               t('forms.webauthn_setup.learn_more'),
-                               tag.span(" #{t('links.new_tab')}", class: 'sr-only'),
-                             ],
-                           ),
-                         ),
+                         ],
                        ),
-                     ],
+                     ),
+                     class: 'copy copy--muted copy--centered',
                    )
                  end %>
 
@@ -73,6 +78,7 @@
         html: {
           id: 'webauthn-form',
           data: { auto_trigger: @auto_trigger || nil, nds_submit_gate: true },
+          **(@presenter.passkey_upsell? ? {} : { class: 'margin-top-0' }),
         },
       ) do |f| %>
     <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
@@ -86,7 +92,12 @@
     <%= hidden_field_tag :transports, '', id: 'transports' %>
     <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
 
-    <%= render NDS::FormPageComponent.new(title: nds_heading, subtitle: nds_intro, intro_gap: 16) do |page| %>
+    <%= render NDS::FormPageComponent.new(
+          title: nds_heading,
+          subtitle: nds_intro,
+          intro_gap: 16,
+          class_name: @presenter.passkey_upsell? ? nil : 'nds-totp-setup',
+        ) do |page| %>
       <% if @need_to_set_up_additional_mfa %>
         <% page.with_alert do %>
           <%= render AlertComponent.new(type: :info, class: 'margin-bottom-4') do %>
@@ -117,7 +128,7 @@
                       ) %>
                 </div>
               </li>
-              <li>
+              <li class="padding-top-05 tablet:padding-top-0">
                 <div class="card stack stack--gap-24">
                   <ol class="usa-list nds-totp-setup__step-heading" start="2">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_2') %></li>
@@ -125,7 +136,7 @@
                   <%= render SecurityKeyImageComponent.new(mobile: mobile?) %>
                 </div>
               </li>
-              <li>
+              <li class="padding-top-05 tablet:padding-top-0">
                 <div class="card stack stack--gap-12">
                   <ol class="usa-list nds-totp-setup__step-heading" start="3">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_3') %></li>
@@ -149,21 +160,23 @@
           </div>
 
           <%= render NDS::CardComponent.new do %>
-            <div class="checkbox-group">
-              <div class="checkbox">
-                <%= f.check_box(
-                      :remember_device,
-                      { class: 'checkbox__input',
-                        checked: @presenter.remember_device_box_checked?,
-                        autocomplete: 'off',
-                        aria: { describedby: 'remember-browser-description' } },
-                      '1',
-                      '0',
-                    ) %>
-                <%= f.label :remember_device, class: 'checkbox__label' do %>
-                  <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                  <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-                <% end %>
+            <div class="margin-neg-1px">
+              <div class="checkbox-group">
+                <div class="checkbox">
+                  <%= f.check_box(
+                        :remember_device,
+                        { class: 'checkbox__input',
+                          checked: @presenter.remember_device_box_checked?,
+                          autocomplete: 'off',
+                          aria: { describedby: 'remember-browser-description' } },
+                        '1',
+                        '0',
+                      ) %>
+                  <%= f.label :remember_device, class: 'checkbox__label' do %>
+                    <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
+                    <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
+                  <% end %>
+                </div>
               </div>
             </div>
           <% end %>
