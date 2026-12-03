@@ -118,12 +118,6 @@ RSpec.describe Proofing::DdpResult do
   end
 
   describe '#to_h' do
-    it 'includes the Smart Learning policy score' do
-      result = Proofing::DdpResult.new(smart_learning_policy_score: '-28')
-
-      expect(result.to_h[:smart_learning_policy_score]).to eq('-28')
-    end
-
     context 'when response_body is present' do
       it 'is redacted' do
         response_body = { 'first_name' => 'Jonny Proofs' }

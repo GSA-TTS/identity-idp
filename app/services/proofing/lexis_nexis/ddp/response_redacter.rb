@@ -175,6 +175,7 @@ module Proofing
           service_type
           session_id
           session_id_query_count
+          smart_learning_policy_score
           summary_risk_score
           time_zone
           time_zone_dst_offset

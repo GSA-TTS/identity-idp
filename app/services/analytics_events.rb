@@ -43,7 +43,6 @@ module AnalyticsEvents
   # @param [String] account_lex_id LexID associated with the response.
   # @param [String] session_id Session ID associated with response
   # @param [Hash] response_body total response body for api call
-  # @param [String, nil] smart_learning_policy_score ThreatMetrix Smart Learning policy score
   # Result when threatmetrix is completed for account creation and result
   def account_creation_tmx_result(
     client:,
@@ -56,7 +55,6 @@ module AnalyticsEvents
     account_lex_id:,
     session_id:,
     response_body:,
-    smart_learning_policy_score: nil,
     **extra
   )
     track_event(
@@ -71,7 +69,6 @@ module AnalyticsEvents
       account_lex_id:,
       session_id:,
       response_body:,
-      smart_learning_policy_score:,
       **extra,
     )
   end
@@ -6827,16 +6824,13 @@ module AnalyticsEvents
 
   # The JSON body of the response returned from Threatmetrix. PII has been removed.
   # @param [Hash] response_body The response body returned by ThreatMetrix
-  # @param [String, nil] smart_learning_policy_score ThreatMetrix Smart Learning policy score
   def idv_threatmetrix_response_body(
     response_body: nil,
-    smart_learning_policy_score: nil,
     **extra
   )
     track_event(
       :idv_threatmetrix_response_body,
       response_body: response_body,
-      smart_learning_policy_score:,
       **extra,
     )
   end

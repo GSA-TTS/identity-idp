@@ -137,7 +137,8 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
           let(:response_body) { smart_learning_response_body }
 
           it 'extracts the score' do
-            expect(proofer.proof(proofing_applicant).smart_learning_policy_score).to eq('-28')
+            expect(proofer.proof(proofing_applicant).response_body)
+              .to include('smart_learning_policy_score' => '-28')
           end
         end
       end
@@ -202,7 +203,8 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
           let(:response_body) { smart_learning_response_body }
 
           it 'extracts the score' do
-            expect(proofer.proof(authentication_applicant).smart_learning_policy_score).to eq('-28')
+            expect(proofer.proof(authentication_applicant).response_body)
+              .to include('smart_learning_policy_score' => '-28')
           end
         end
       end

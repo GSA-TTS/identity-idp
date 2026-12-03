@@ -245,10 +245,12 @@ module Idv
         },
       )
 
-      threatmetrix_result = delete_threatmetrix_response_body(form_response)
+      threatmetrix_response_body = delete_threatmetrix_response_body(form_response)
 
-      if threatmetrix_result.present?
-        analytics.idv_threatmetrix_response_body(**threatmetrix_result)
+      if threatmetrix_response_body.present?
+        analytics.idv_threatmetrix_response_body(
+          response_body: threatmetrix_response_body,
+        )
       end
 
       hybrid_mobile_threatmetrix_response_body =
@@ -428,11 +430,7 @@ module Idv
       return if threatmetrix_result.blank?
 
       threatmetrix_result.delete(:device_fingerprint)
-      response_body = threatmetrix_result.delete(:response_body)
-      return if response_body.blank?
-
-      smart_learning_policy_score = threatmetrix_result.delete(:smart_learning_policy_score)
-      { response_body:, smart_learning_policy_score: }
+      threatmetrix_result.delete(:response_body)
     end
 
     def delete_hybrid_mobile_threatmetrix_response_body(form_response)
