@@ -329,23 +329,26 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders the step-up heading with the status icon' do
         expect(rendered).to have_css(
-          '.auth--form-page h1',
+          'section.status-page h1.status-page__heading',
           text: t('nds.mfa_setup.heading_step_up'),
         )
         expect(rendered).to have_css(
-          ".auth__header--with-media .nds-status-icon.nds-status-icon--info " \
+          ".status-page__media.nds-status-icon.nds-status-icon--info " \
           "svg[aria-label='#{t('two_factor_authentication.important_alert_icon')}']",
         )
       end
 
-      it 'renders the phishing-resistant intro and recommendation below a divider' do
+      it 'renders the phishing-resistant intro and recommendation below the DS status page rule' do
         expect(rendered).not_to have_css('.auth__intro-description')
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+        expect(rendered).to have_css('.status-page > hr.status-page__rule.divider')
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy p',
+          '.status-page__body.copy.copy--muted p',
           text: t('two_factor_authentication.two_factor_aal3_choice_intro'),
         )
-        expect(rendered).to have_css('.auth__form-page-body .copy p', text: t('mfa.recommendation'))
+        expect(rendered).to have_css(
+          '.status-page__body.copy.copy--muted p',
+          text: t('mfa.recommendation'),
+        )
       end
 
       it 'offers only phishing-resistant methods, all expanded' do
@@ -357,7 +360,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders cancel back to the partner in the actions region' do
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{return_to_sp_cancel_path}']",
+          ".status-page__actions.actions a.usa-button[href='#{return_to_sp_cancel_path}']",
           text: t('links.cancel'),
         )
         expect(rendered).to have_no_link(t('mfa.skip'))
@@ -433,21 +436,24 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders the step-up heading with the status icon' do
         expect(rendered).to have_css(
-          '.auth--form-page h1',
+          'section.status-page h1.status-page__heading',
           text: t('nds.mfa_setup.heading_step_up'),
         )
         expect(rendered).to have_css(
-          '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg',
+          '.status-page__media.nds-status-icon.nds-status-icon--info svg',
         )
       end
 
-      it 'renders the PIV/CAC intro and recommendation below a divider' do
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      it 'renders the PIV/CAC intro and recommendation below the DS status page rule' do
+        expect(rendered).to have_css('.status-page > hr.status-page__rule.divider')
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy p',
+          '.status-page__body.copy.copy--muted p',
           text: t('two_factor_authentication.two_factor_hspd12_choice_intro'),
         )
-        expect(rendered).to have_css('.auth__form-page-body .copy p', text: t('mfa.recommendation'))
+        expect(rendered).to have_css(
+          '.status-page__body.copy.copy--muted p',
+          text: t('mfa.recommendation'),
+        )
       end
 
       it 'offers only PIV/CAC' do
@@ -457,7 +463,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders cancel back to the partner in the actions region' do
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{return_to_sp_cancel_path}']",
+          ".status-page__actions.actions a.usa-button[href='#{return_to_sp_cancel_path}']",
           text: t('links.cancel'),
         )
       end

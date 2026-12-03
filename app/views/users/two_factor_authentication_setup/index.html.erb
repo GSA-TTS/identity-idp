@@ -31,61 +31,80 @@
   <%= simple_form_for @two_factor_options_form,
                       method: :patch,
                       url: authentication_methods_setup_path do %>
-    <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |c| %>
-      <% c.with_alert do %>
-        <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
-        <% if @presenter.show_personal_key_deprecation_warning? %>
-          <%= render AlertComponent.new(type: :warning).with_content(t('mfa.personal_key_deprecation_warning')) %>
-        <% end %>
+    <% nds_alerts = capture do %>
+      <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
+      <% if @presenter.show_personal_key_deprecation_warning? %>
+        <%= render AlertComponent.new(type: :warning).with_content(t('mfa.personal_key_deprecation_warning')) %>
       <% end %>
-
-      <% if @presenter.icon %>
-        <% c.with_media do %>
-          <span class="nds-status-icon nds-status-icon--info">
-            <%= render NDS::IconComponent.new(icon: :info, size: 24, label: @presenter.icon_alt_text) %>
-          </span>
-        <% end %>
-      <% end %>
-
-      <% c.with_body do %>
-        <% if step_up %>
-          <%= tag.hr(class: 'divider') %>
-          <div class="copy copy--muted">
-            <p><%= @presenter.intro %></p>
-            <p class="padding-top-1"><%= t('mfa.recommendation') %></p>
+    <% end %>
+    <% nds_options_list = capture do %>
+      <div class="mfa-options" data-mfa-options>
+        <% nds_options.each_with_index do |option, index| %>
+          <div class="mfa-options__item<%= ' mfa-options__item--extra' if collapse_options && index >= 2 %>">
+            <%= render(option) do %>
+              <%= render partial: 'partials/multi_factor_authentication/mfa_selection',
+                         locals: { option: option, show_recommended_tag: step_up } %>
+            <% end %>
           </div>
         <% end %>
-        <div class="mfa-options" data-mfa-options>
-          <% nds_options.each_with_index do |option, index| %>
-            <div class="mfa-options__item<%= ' mfa-options__item--extra' if collapse_options && index >= 2 %>">
-              <%= render(option) do %>
-                <%= render partial: 'partials/multi_factor_authentication/mfa_selection',
-                           locals: { option: option, show_recommended_tag: step_up } %>
-              <% end %>
+        <% if collapse_options %>
+          <%= render ButtonComponent.new(
+                type: :button,
+                variant: :secondary,
+                class: 'mfa-options__more margin-top-205',
+                data: { mfa_more: '' },
+              ).with_content(t('mfa.more_options')) %>
+        <% end %>
+      </div>
+
+      <%= hidden_field_tag :platform_authenticator_available, nil, id: 'platform_authenticator_available' %>
+      <% javascript_packs_tag_once('platform-authenticator-available', 'mfa-more-options') %>
+    <% end %>
+    <% nds_skip_button = if @presenter.skip_path
+                           render ButtonComponent.new(
+                             url: @presenter.skip_path,
+                             variant: :secondary,
+                             full_width: true,
+                           ).with_content(@presenter.skip_label)
+                         end %>
+
+    <% if @presenter.icon %>
+      <section class="status-page">
+        <%= nds_alerts %>
+        <span class="status-page__media nds-status-icon nds-status-icon--info">
+          <%= render NDS::IconComponent.new(icon: :info, size: 24, label: @presenter.icon_alt_text) %>
+        </span>
+        <h1 class="status-page__heading"><%= nds_title %></h1>
+        <hr class="status-page__rule divider" />
+        <div class="status-page__body copy copy--muted">
+          <p><%= @presenter.intro %></p>
+          <p class="padding-top-1"><%= t('mfa.recommendation') %></p>
+        </div>
+        <div><%= nds_options_list %></div>
+        <% if nds_skip_button %>
+          <div class="status-page__actions actions"><%= nds_skip_button %></div>
+        <% end %>
+      </section>
+    <% else %>
+      <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |c| %>
+        <% c.with_alert { nds_alerts } %>
+
+        <% c.with_body do %>
+          <% if step_up %>
+            <%= tag.hr(class: 'divider') %>
+            <div class="copy copy--muted">
+              <p><%= @presenter.intro %></p>
+              <p class="padding-top-1"><%= t('mfa.recommendation') %></p>
             </div>
           <% end %>
-          <% if collapse_options %>
-            <%= render ButtonComponent.new(
-                  type: :button,
-                  variant: :secondary,
-                  class: 'mfa-options__more margin-top-205',
-                  data: { mfa_more: '' },
-                ).with_content(t('mfa.more_options')) %>
-          <% end %>
-        </div>
+          <%= nds_options_list %>
+        <% end %>
 
-        <%= hidden_field_tag :platform_authenticator_available, nil, id: 'platform_authenticator_available' %>
-        <% javascript_packs_tag_once('platform-authenticator-available', 'mfa-more-options') %>
-      <% end %>
-
-      <% if @presenter.skip_path %>
-        <% c.with_actions do %>
-          <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-            <%= render ButtonComponent.new(
-                  url: @presenter.skip_path,
-                  variant: :secondary,
-                  full_width: true,
-                ).with_content(@presenter.skip_label) %>
+        <% if nds_skip_button %>
+          <% c.with_actions do %>
+            <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+              <%= nds_skip_button %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>
