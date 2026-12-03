@@ -8,13 +8,17 @@
         url: add_email_path,
         html: { data: { nds_submit_gate: true } },
       ) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: t('headings.add_email')) do |page| %>
+    <%= render NDS::FormPageComponent.new(
+          title: t('headings.add_email'),
+          class: 'padding-x-1 tablet:padding-x-2px',
+        ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::InputComponent.new(
               form: f,
               attribute: :email,
               type: :email,
               label: t('account.index.email_short'),
+              field_class: 'margin-top-0',
               required: true,
               autocomplete: 'email',
               error_message: @add_user_email_form.errors[:email].first,

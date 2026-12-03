@@ -1736,6 +1736,8 @@ nds.duplicate_profiles_detected.step_2.heading: Supprimer le(s) compte(s) en dou
 nds.duplicate_profiles_detected.step_3.body: Retournez sur le site web de %{sp_name} et connectez-vous à l’aide du compte %{app_name} que vous avez conservé.
 nds.duplicate_profiles_detected.step_3.heading: Reconnectez-vous à %{sp_name} avec un seul compte
 nds.duplicate_profiles_please_call.error_details_html: <p>Si vous ne reconnaissez pas un compte ou ne pouvez pas accéder à l’un des comptes que vous avez identifiés sur la page détaillant vos différents comptes, veuillez appeler notre centre de contact au %{contact_number} en fournissant le code d’erreur %{error_code}.</p><p>Vous avez des questions sur les comptes en double ou la marche à suivre ? En savoir plus sur <a href="%{help_url}">la manière de résoudre les problèmes de comptes en double</a>.</p>
+nds.email_language.heading: Langue de préférence pour les e-mails
+nds.email_language.info: Sélectionnez la langue de votre choix pour les e-mails de %{app_name}.
 nds.enter_password.info: Vos informations sont chiffrées avec votre mot de passe. Vous êtes donc la seule personne à pouvoir y accéder ou les modifier.
 nds.errors.cancel_verification: Annuler la vérification
 nds.errors.return_home: Retour à l’accueil

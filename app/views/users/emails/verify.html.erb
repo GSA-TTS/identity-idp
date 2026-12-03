@@ -5,14 +5,17 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('headings.verify_email'),
-        subtitle: safe_join(
-          [
-            t('notices.signed_up_and_confirmed.first_paragraph_start'),
-            tag.strong(@email),
-            t('notices.signed_up_and_confirmed.first_paragraph_end'),
-          ],
-          ' ',
+        subtitle: tag.p(
+          safe_join(
+            [
+              t('notices.signed_up_and_confirmed.first_paragraph_start'),
+              tag.strong(@email),
+              t('notices.signed_up_and_confirmed.first_paragraph_end'),
+            ],
+            ' ',
+          ),
         ),
+        class: 'padding-x-1 tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>

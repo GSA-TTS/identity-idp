@@ -42,11 +42,11 @@ RSpec.describe 'users/email_language/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('account.email_language.edit_title'),
+        text: t('nds.email_language.heading'),
       )
       expect(rendered).to have_selector(
         '.auth__intro-description',
-        text: t('account.email_language.languages_list', app_name: APP_NAME),
+        text: t('nds.email_language.info', app_name: APP_NAME),
       )
     end
 
@@ -62,13 +62,13 @@ RSpec.describe 'users/email_language/show.html.erb' do
         )
       end
       expect(rendered).to have_checked_field('user[email_language]', with: 'es', visible: :all)
-      expect(rendered).to have_css(
-        '.radio__label',
-        text: t('account.email_language.default', language: t('i18n.locale.en')),
+      expect(rendered).to have_css('.radio__label', exact_text: t('i18n.locale.en'))
+      expect(rendered).not_to have_content(
+        t('account.email_language.default', language: t('i18n.locale.en')),
       )
     end
 
-    it 'submits with a primary button and offers a secondary cancel to the account page' do
+    it 'continues with a primary button and offers a tertiary cancel to the account page' do
       render
 
       expect(rendered).to have_css(
@@ -77,10 +77,10 @@ RSpec.describe 'users/email_language/show.html.erb' do
       )
       expect(rendered).to have_css(
         '.auth__actions .actions button.usa-button[type=submit]',
-        text: t('forms.buttons.submit.default'),
+        text: t('forms.buttons.continue'),
       )
       expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button--secondary[href='#{account_path}']",
+        ".auth__actions .actions a.usa-button--tertiary[href='#{account_path}']",
         text: t('links.cancel'),
       )
     end

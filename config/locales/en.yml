@@ -1736,6 +1736,8 @@ nds.duplicate_profiles_detected.step_2.heading: Delete the duplicate account(s)
 nds.duplicate_profiles_detected.step_3.body: Go back to the %{sp_name} website and sign in using the one %{app_name} account you kept.
 nds.duplicate_profiles_detected.step_3.heading: Sign back into %{sp_name} with one account
 nds.duplicate_profiles_please_call.error_details_html: <p>If you don’t recognize or can’t delete one of the duplicate accounts you saw on the multiple accounts page, call our contact center at %{contact_number} and provide them with the error code %{error_code}.</p><p>Having questions about duplicate accounts or how to move forward? Learn more about <a href="%{help_url}">how to resolve duplicate accounts</a>.</p>
+nds.email_language.heading: Email language preference
+nds.email_language.info: Select your preferred language for %{app_name} emails.
 nds.enter_password.info: Your information is encrypted with your password. This means that only you can access or change it.
 nds.errors.cancel_verification: Cancel verification
 nds.errors.return_home: Return home
