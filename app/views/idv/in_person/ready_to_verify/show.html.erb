@@ -16,15 +16,15 @@
     <% end %>
   <% end %>
 
-  <%= render NDS::FormPageComponent.new(title: @presenter.barcode_heading_text) do |page| %>
-    <% page.with_alert do %>
-      <% if @presenter.outage_message_enabled? %>
+  <%= render NDS::FormPageComponent.new(
+        title: @presenter.barcode_heading_text,
+        subtitle: t('in_person_proofing.body.barcode.email_sent'),
+      ) do |page| %>
+    <% if @presenter.outage_message_enabled? %>
+      <% page.with_alert do %>
         <%= render AlertComponent.new(type: :warning, text_tag: 'div') do %>
           <%= render 'shared/outage_alert', date: @presenter.formatted_outage_expected_update_date, email_date: @presenter.formatted_outage_emailed_by_date %>
         <% end %>
-      <% end %>
-      <%= render AlertComponent.new(type: :success) do %>
-        <%= t('in_person_proofing.body.barcode.email_sent') %>
       <% end %>
     <% end %>
 
@@ -52,26 +52,28 @@
           <% end %>
         <% end %>
 
-        <%= render NDS::CardComponent.new(class: 'card--elevated card--spacious') do %>
-          <div class="text-center">
+        <%# Figma barcode card: elevated, centered, 32px top / 24px side and bottom padding, the
+            barcode and its caption, then the deadline alert inside the card. %>
+        <%= render NDS::CardComponent.new(class: 'card--elevated card--centered padding-top-4') do %>
+          <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
             <%# Tag for GSA Enhanced Pilot Barcode %>
             <% if @presenter.enhanced_ipp? %>
-              <p class="margin-top-0">
+              <p class="margin-0">
                 <%= render BadgeComponent.new(variant: :info).with_content(t('in_person_proofing.body.barcode.eipp_tag')) %>
               </p>
             <% end %>
-            <%= render 'idv/shared/mini_logo' %>
-            <%= render BarcodeComponent.new(
-                  barcode_data: @presenter.enrollment_code,
-                  label: t('in_person_proofing.process.barcode.caption_label'),
-                  label_formatter: Idv::InPerson::EnrollmentCodeFormatter.method(:format),
-                ) %>
-          </div>
-        <% end %>
-
-        <%= render AlertComponent.new(type: :info, text_tag: :div) do %>
-          <p class="text-bold margin-top-0"><%= t('in_person_proofing.body.barcode.deadline', deadline: @presenter.formatted_due_date, sp_name: @presenter.sp_name) %></p>
-          <p class="margin-bottom-0"><%= t('in_person_proofing.body.barcode.deadline_restart') %></p>
+            <div class="copy--muted">
+              <%= render BarcodeComponent.new(
+                    barcode_data: @presenter.enrollment_code,
+                    label: t('in_person_proofing.process.barcode.caption_label'),
+                    label_formatter: Idv::InPerson::EnrollmentCodeFormatter.method(:format),
+                  ) %>
+            </div>
+            <%= render AlertComponent.new(type: :info, text_tag: :div) do %>
+              <p class="text-bold margin-top-0"><%= t('in_person_proofing.body.barcode.deadline', deadline: @presenter.formatted_due_date, sp_name: @presenter.sp_name) %></p>
+              <p class="margin-bottom-0"><%= t('in_person_proofing.body.barcode.deadline_restart') %></p>
+            <% end %>
+          <% end %>
         <% end %>
 
         <%# Enhanced IPP Only - What to bring section %>
@@ -170,9 +172,13 @@
           <% end %>
         <% end %>
 
-        <%# What to do at the Post Office %>
-        <%= render NDS::CardComponent.new(class: 'card--spacious text-left') do %>
-          <h2 class="heading-s"><%= t('in_person_proofing.body.barcode.what_to_expect') %></h2>
+        <%# What to do at the Post Office: Figma's "next steps", a centered section heading over a
+            flat process list between rules, not a card. %>
+        <hr class="divider">
+        <%= render NDS::StackComponent.new(gap: 24, align: :stretch, class: 'text-left') do %>
+          <div class="copy copy--centered">
+            <h2 class="heading-s"><%= t('in_person_proofing.body.barcode.what_to_expect') %></h2>
+          </div>
           <%= render ProcessListComponent.new(heading_level: :h3) do |c| %>
             <% c.with_item(heading: t('in_person_proofing.process.what_to_do.heading')) do %>
               <p><%= t('in_person_proofing.process.what_to_do.info', app_name: APP_NAME) %></p>
@@ -186,12 +192,13 @@
           <% end %>
 
           <% if !@presenter.enhanced_ipp? %>
-            <p class="margin-top-3 margin-bottom-0">
+            <p class="margin-0">
               <%= t('in_person_proofing.body.barcode.questions') %>
               <%= help_center_link %>
             </p>
           <% end %>
         <% end %>
+        <hr class="divider">
 
         <% unless @presenter.location_search_skipped? %>
           <div class="copy text-left">
@@ -206,23 +213,27 @@
         <% end %>
 
         <% if @presenter.selected_location_details.present? %>
-          <%= render NDS::CardComponent.new(class: 'card--spacious text-left') do %>
-            <section aria-label="<%= t('in_person_proofing.body.barcode.location_details') %>">
-              <address class="copy">
-                <h2 class="heading-s"><%= @presenter.selected_location_details['name'] %></h2>
-                <p>
+          <%# Figma "location results": the DS location collection with a single selected Post
+              Office and no Select button. %>
+          <section class="location-collection" aria-label="<%= t('in_person_proofing.body.barcode.location_details') %>">
+            <div class="location-collection__item">
+              <address class="location-collection__details">
+                <h2 class="location-collection__distance"><%= @presenter.selected_location_details['name'] %></h2>
+                <p class="location-collection__address">
                   <%= @presenter.selected_location_details['street_address'] %><br>
                   <%= @presenter.selected_location_details['formatted_city_state_zip'] %>
                 </p>
-                <h3 class="text-body-emphasis"><%= t('in_person_proofing.body.barcode.retail_hours') %></h3>
-                <p class="margin-bottom-0">
+              </address>
+              <div class="location-collection__hours">
+                <strong><%= t('in_person_proofing.body.barcode.retail_hours') %></strong>
+                <p class="margin-0">
                   <%= t('date.range', from: t('date.day_names')[1], to: t('date.day_names')[5]) %>: <%= @presenter.selected_location_hours(:weekday) %><br>
                   <%= t('date.day_names')[6] %>: <%= @presenter.selected_location_hours(:saturday) %><br>
                   <%= t('date.day_names')[7] %>: <%= @presenter.selected_location_hours(:sunday) %>
                 </p>
-              </address>
-            </section>
-          <% end %>
+              </div>
+            </div>
+          </section>
         <% end %>
 
         <% unless @presenter.location_search_skipped? || @presenter.enhanced_ipp? %>
