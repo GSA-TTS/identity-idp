@@ -3,17 +3,20 @@
 <% if nds_layout? %>
   <%= render NDS::FormPageComponent.new(
         title: @dupe_profiles_detected_presenter.heading,
-        subtitle: t(
-          'nds.duplicate_profiles_detected.intro_html',
-          app_name: APP_NAME,
-          sp_name: decorated_sp_session.sp_name,
-          link_html: new_tab_link_to(
-            t('nds.duplicate_profiles_detected.learn_more_link'),
-            MarketingSite.help_center_article_url(
-              category: 'manage-your-account',
-              article: 'resolve-duplicate-accounts',
+        subtitle: tag.span(
+          t(
+            'nds.duplicate_profiles_detected.intro_html',
+            app_name: APP_NAME,
+            sp_name: decorated_sp_session.sp_name,
+            link_html: new_tab_link_to(
+              t('nds.duplicate_profiles_detected.learn_more_link'),
+              MarketingSite.help_center_article_url(
+                category: 'manage-your-account',
+                article: 'resolve-duplicate-accounts',
+              ),
             ),
           ),
+          class: 'copy--muted',
         ),
         class_name: 'duplicate-profiles',
       ) do |page| %>
@@ -31,7 +34,8 @@
           <%= t('nds.duplicate_profiles_detected.instructions') %>
         </p>
 
-        <ol class="process-list">
+        <div class="copy copy--muted">
+          <ol class="process-list">
           <li class="process-list__item">
             <span class="process-list__marker" aria-hidden="true"></span>
             <div class="process-list__body">
@@ -92,7 +96,8 @@
               </p>
             </div>
           </li>
-        </ol>
+          </ol>
+        </div>
 
         <div class="duplicate-profiles__accounts">
           <% @dupe_profiles_detected_presenter.associated_profiles.each_with_index do |dupe_profile, index| %>
@@ -152,13 +157,13 @@
             </div>
           <% end %>
 
-          <hr class="duplicate-profiles__account-divider" />
-          <%= render ButtonComponent.new(
-                url: duplicate_profiles_please_call_path(source: 'dont_recognize'),
-                method: :get,
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('nds.duplicate_profiles_detected.dont_recognize_account')) %>
+          <div class="duplicate-profiles__footer">
+            <%= render ButtonComponent.new(
+                  url: duplicate_profiles_please_call_path(source: 'dont_recognize'),
+                  method: :get,
+                  variant: :tertiary,
+                ).with_content(t('nds.duplicate_profiles_detected.dont_recognize_account')) %>
+          </div>
         </div>
       <% end %>
     <% end %>

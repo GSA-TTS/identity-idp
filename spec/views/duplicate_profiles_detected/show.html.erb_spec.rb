@@ -123,6 +123,10 @@ RSpec.describe 'duplicate_profiles_detected/show.html.erb' do
         t('nds.duplicate_profiles_detected.dont_recognize_account'),
         href: duplicate_profiles_please_call_path(source: 'dont_recognize'),
       )
+      expect(rendered).to have_css(
+        '.duplicate-profiles__accounts > .duplicate-profiles__footer a.usa-button--tertiary',
+        text: t('nds.duplicate_profiles_detected.dont_recognize_account'),
+      )
       expect(rendered).to have_link(
         t('nds.duplicate_profiles_detected.cant_access'),
         href: duplicate_profiles_please_call_path(source: 'cant_access'),
