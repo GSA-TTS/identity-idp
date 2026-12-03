@@ -10,11 +10,12 @@ module NDS
     renders_one :body
     renders_one :actions
 
-    attr_reader :title, :subtitle, :alert_position, :divider, :class_name, :html_options
+    attr_reader :title, :subtitle, :intro_gap, :alert_position, :divider, :class_name, :html_options
 
     def initialize(
       title:,
       subtitle: nil,
+      intro_gap: nil,
       alert_position: :above,
       divider: false,
       class_name: nil,
@@ -22,6 +23,7 @@ module NDS
     )
       @title = title
       @subtitle = subtitle
+      @intro_gap = intro_gap
       @alert_position = alert_position.to_sym
       @divider = divider
       @class_name = class_name
