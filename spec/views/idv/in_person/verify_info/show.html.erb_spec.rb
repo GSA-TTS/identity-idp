@@ -270,7 +270,9 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
     end
 
     it 'summarizes the state ID, ID address, residential address and SSN in one card' do
-      expect(rendered).to have_css('.card.card--elevated dl.nds-summary', count: 1)
+      expect(rendered).to have_css(
+        '.card.card--compact.card--elevated .padding-x-1 > dl.nds-summary', count: 1
+      )
       # Every row stacks its label and value in a cell, as in the DS action rows.
       expect(rendered).not_to have_css('.nds-summary__row > dt')
       expect(rendered).to_not have_css('h2')
@@ -301,16 +303,17 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
         "lg-click-observer[event-name='#{ssn_event}'] " \
         "a[href='#{idv_in_person_ssn_url}'][aria-label='#{t('idv.buttons.change_ssn_label')}']",
       )
+      expect(rendered).to have_css('.nds-summary a.usa-button--tertiary.usa-button--md', count: 2)
     end
 
-    it 'puts Continue to the verify info path with the wait polling and a cancel link' do
+    it 'puts Continue to the verify info path with the wait polling and no cancel link' do
       expect(rendered).to have_css(
         "form[action='#{idv_in_person_verify_info_path}'][data-form-steps-wait]" \
         "[data-wait-step-path='#{idv_in_person_verify_info_path}']",
       )
       expect(rendered).to have_button(t('forms.buttons.continue'))
       expect(rendered).to have_css('#form-steps-wait-alert', visible: :all)
-      expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'verify'))
+      expect(rendered).not_to have_link(t('links.cancel'), href: idv_cancel_path(step: 'verify'))
     end
 
     context 'in the passport flow' do
