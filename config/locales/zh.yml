@@ -1700,6 +1700,8 @@ nds.dashboard_home.disconnect_description: 你将无法再使用你的 %{app_nam
 nds.dashboard_home.disconnect_heading: 与 %{sp_name} 切断连接？
 nds.dashboard_home.manage_preferences: 管理偏好
 nds.dashboard_home.preferred_email: 首选电邮地址
+nds.dashboard_home.profile_deactivated: 用户资料已停用
+nds.dashboard_home.reactivate: 重新激活
 nds.dashboard_home.service_options: '%{sp_name}的选项'
 nds.dashboard_security.piv_cac_added_on: 在 %{date}添加
 nds.dashboard_security.webauthn_add: 添加密钥

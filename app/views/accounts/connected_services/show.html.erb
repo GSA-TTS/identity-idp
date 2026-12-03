@@ -7,6 +7,23 @@
   <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row). %>
   <div class="tablet:padding-right-3">
     <div class="dashboard-home connected-services-page padding-top-2">
+      <% if @presenter.show_password_reset_partial? %>
+        <%= render AlertComponent.new(
+              type: :warning,
+              title: t('nds.dashboard_home.profile_deactivated'),
+              text_tag: 'div',
+              action: {
+                label: t('nds.dashboard_home.reactivate'),
+                url: reactivate_account_path,
+                variant: :secondary,
+              },
+            ) do %>
+          <%# Figma's alert body is text-secondary (65%) under the heading. %>
+          <div class="copy copy--muted">
+            <p><%= t('account.index.reactivation.instructions') %></p>
+          </div>
+        <% end %>
+      <% end %>
       <% if updated_identity %>
         <%= render AlertComponent.new(
               type: :success,

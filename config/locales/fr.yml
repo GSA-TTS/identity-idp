@@ -1687,6 +1687,8 @@ nds.dashboard_home.disconnect_description: Vous ne pourrez plus vous connecter �
 nds.dashboard_home.disconnect_heading: Se déconnecter de %{sp_name} ?
 nds.dashboard_home.manage_preferences: Gérer les préférences
 nds.dashboard_home.preferred_email: Adresse e-mail préférée
+nds.dashboard_home.profile_deactivated: Profil désactivé
+nds.dashboard_home.reactivate: Réactiver
 nds.dashboard_home.service_options: Options pour %{sp_name}
 nds.dashboard_security.piv_cac_added_on: Ajouté le %{date}
 nds.dashboard_security.webauthn_add: Ajouter une clé

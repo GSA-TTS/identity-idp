@@ -214,6 +214,38 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
       )
     end
 
+    it 'does not render the profile deactivated alert for an active profile' do
+      render
+
+      expect(rendered).not_to have_css('.usa-alert--warning')
+    end
+
+    context 'with a profile deactivated by a password reset' do
+      let(:user) { create(:user, :fully_registered, :deactivated_password_reset_profile) }
+
+      it 'renders the warning alert with a secondary Reactivate action above the sections' do
+        render
+
+        alert = page.find('.dashboard-home > .usa-alert.usa-alert--warning.usa-alert--with-action')
+        expect(alert).to have_css(
+          '.usa-alert__heading',
+          text: t('nds.dashboard_home.profile_deactivated'),
+        )
+        expect(alert).to have_css(
+          '.usa-alert__text .copy.copy--muted',
+          text: t('account.index.reactivation.instructions'),
+        )
+        expect(alert).to have_link(
+          t('nds.dashboard_home.reactivate'),
+          href: reactivate_account_path,
+          class: %w[usa-button usa-button--secondary usa-button--sm usa-alert__action],
+        )
+        expect(page).to have_css(
+          '.dashboard-home > .usa-alert--warning + .connected-services-page__sections',
+        )
+      end
+    end
+
     it 'renders no agency list without connected agencies' do
       render
 
