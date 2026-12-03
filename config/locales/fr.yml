@@ -1768,6 +1768,10 @@ nds.idv_welcome.what_youll_need: Ce dont vous aurez besoin
 nds.link_sent.heading: Continuez sur votre téléphone
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
 nds.link_sent.keep_open: Gardez cette fenêtre ouverte.
+nds.manage_phone.heading: Gérer les paramètres du téléphone
+nds.manage_phone.info_html: Choisissez comment recevoir votre code pour le <strong>%{phone}</strong>. Si vous utilisez une ligne fixe, sélectionnez « Appel téléphonique ».
+nds.manage_phone.one_number_instruction: Vous devez avoir plus d’un numéro de téléphone pour sélectionner un autre numéro par défaut.
+nds.manage_phone.remove: Supprimer le numéro de téléphone
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
 nds.mfa_confirmation.skip: Ignorer

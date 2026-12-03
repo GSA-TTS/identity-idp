@@ -1781,6 +1781,10 @@ nds.idv_welcome.what_youll_need: 您需要准备的内容
 nds.link_sent.heading: 在您的手机上继续
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此窗口打开。
+nds.manage_phone.heading: 管理电话设置
+nds.manage_phone.info_html: 选择如何为<strong>%{phone}</strong>接收代码。如果你使用座机电话，请选择“接听电话”。
+nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。
+nds.manage_phone.remove: 去掉电话号码
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
 nds.mfa_confirmation.skip: 跳过
