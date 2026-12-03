@@ -24,6 +24,22 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__intro.stack.stack--gap-16 > .auth__intro-description')
   end
 
+  it 'renders a DS responsive status-page heading when requested' do
+    rendered = render_inline(
+      NDS::FormPageComponent.new(title: 'T', subtitle: 'S', responsive_heading: true),
+    )
+    expect(rendered).to have_css(
+      '.auth__header .stack.stack--align-center > h1.status-page__heading', text: 'T'
+    )
+    expect(rendered).not_to have_css('.auth__intro')
+    expect(rendered).to have_css('.auth__intro-description', text: 'S')
+  end
+
+  it 'keeps the auth intro heading by default' do
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T'))
+    expect(rendered).to have_css('.auth__intro > h1:not([class])', text: 'T')
+  end
+
   it 'renders the media slot and flags the header' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'T')) do |c|
       c.with_media { 'MEDIA' }

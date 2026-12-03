@@ -15,6 +15,7 @@ module NDS
                 :alert_position,
                 :divider,
                 :intro_gap,
+                :responsive_heading,
                 :class_name,
                 :html_options
 
@@ -24,6 +25,7 @@ module NDS
       alert_position: :above,
       divider: false,
       intro_gap: nil,
+      responsive_heading: false,
       class_name: nil,
       **html_options
     )
@@ -34,8 +36,20 @@ module NDS
       # Optional DS stack gap (e.g. 16) between the title and subtitle; the
       # form-page default is the DS --nds-intro-gap (12).
       @intro_gap = intro_gap
+      @responsive_heading = responsive_heading
       @class_name = class_name
       @html_options = html_options
+    end
+
+    # responsive_heading: renders the title with the DS `status-page__heading`
+    # (36px desktop, 24px under 768px). `.auth__intro h1` would override it, so
+    # the intro stack drops `auth__intro` and keeps the same centered stack.
+    def intro_class
+      'auth__intro' unless responsive_heading
+    end
+
+    def heading_class
+      'status-page__heading margin-0' if responsive_heading
     end
 
     def alert_below?
