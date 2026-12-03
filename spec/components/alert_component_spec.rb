@@ -178,6 +178,20 @@ RSpec.describe AlertComponent, type: :component do
       expect(rendered).to have_css('a.usa-button--tertiary.usa-alert__action', text: 'Do it')
     end
 
+    it 'renders a secondary action button when the action asks for one' do
+      rendered = render_inline(
+        AlertComponent.new(
+          type: :warning, message: 'x',
+          action: { label: 'Do it', url: '/do', variant: :secondary }
+        ),
+      )
+      expect(rendered).to have_css(
+        'a.usa-button.usa-button--secondary.usa-button--sm.usa-alert__action',
+        text: 'Do it',
+      )
+      expect(rendered).not_to have_css('.usa-button--tertiary')
+    end
+
     it 'validates action requires both label and url' do
       expect do
         render_inline(

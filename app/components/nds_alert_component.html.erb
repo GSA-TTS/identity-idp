@@ -9,7 +9,7 @@
   <% if action? %>
     <%= render NDSButtonComponent.new(
           url: action_url,
-          variant: :tertiary,
+          variant: action_variant,
           size: :sm,
           class: 'usa-alert__action',
         ).with_content(action_label) %>
