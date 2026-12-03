@@ -59,6 +59,14 @@ RSpec.describe 'users/piv_cac_login/error.html.erb' do
       expect(rendered).to have_css('.status-page hr.status-page__rule.divider')
     end
 
+    it 'renders any flash inside the status page instead of the layout flash slot' do
+      flash[:error] = 'Flash message'
+      render
+
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
+      expect(rendered).to have_css('.status-page', text: 'Flash message')
+    end
+
     it 'renders the presenter description with its sign in and create account links' do
       render
 
