@@ -15,6 +15,20 @@ module NDS
       @marketing_centered = marketing_centered
     end
 
+    # The sign-in offsets in the template (919:13986 / 919:14009) apply to the top-aligned layout
+    # only; the centered create-account layout (499:4105) keeps the DS spacing, and its card sits
+    # 16px lower than the page shell's 80px start, as in Figma.
+    def root_class
+      ['auth-entry',
+       marketing_centered ? 'tablet:margin-top-2' : 'margin-top-neg-2 tablet:margin-top-0']
+        .join(' ')
+    end
+
+    def logo_class
+      ['auth-entry__logo',
+       ('margin-top-2 margin-bottom-1' unless marketing_centered)].compact.join(' ')
+    end
+
     # The top-aligned (sign-in) column takes margin-top-neg-2 to sit at the Figma desktop offset
     # (see the template); the centered column needs no offset.
     def marketing_class
