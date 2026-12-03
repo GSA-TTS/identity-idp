@@ -1,6 +1,6 @@
 <%= content_tag(:'lg-modal', **tag_options.except(:data, :id)) do %>
   <% if trigger? %>
-    <%= render ButtonComponent.new(
+    <%= render NDSButtonComponent.new(
           type: :button,
           data: { nds_modal_open: true },
           aria: { controls: dialog_id, haspopup: 'dialog', expanded: false },

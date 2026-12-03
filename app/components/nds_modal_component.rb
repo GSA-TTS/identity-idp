@@ -9,9 +9,41 @@
 # The media variant follows the DS media modal (close first, then
 # .modal__media-scroll > .modal__media + .modal__body-inner). Instantiated by
 # ModalComponent when a render resolves to the NDS bucket; call sites always use
-# ModalComponent directly.
-class NDSModalComponent < ModalComponent
+# ModalComponent directly. A standalone component (no legacy ModalComponent
+# inheritance, so the legacy modal stylesheet never loads in the NDS bucket);
+# it reuses only the lg-modal script.
+class NDSModalComponent < BaseComponent
+  renders_one :trigger
+  renders_one :media
+  renders_one :title
+  renders_one :description
+  renders_one :footer
+
+  attr_reader :dismissible, :wide, :dialog_class, :tag_options
   attr_writer :unique_id
+
+  # The lg-modal custom element, shared with the legacy modal (webpack keys
+  # entries by basename, so a same-named NDS sidecar would collide).
+  def self.scripts
+    ::ModalComponent.scripts
+  end
+
+  def initialize(dismissible: true, wide: false, dialog_class: nil, **tag_options)
+    @dismissible = dismissible
+    @wide = wide
+    @dialog_class = dialog_class
+    @tag_options = tag_options
+  end
+
+  # Match ModalComponent's ids, so block-content sites that set
+  # label_id/description_id on their own heading/description stay wired.
+  def label_id
+    "modal-label-#{unique_id}"
+  end
+
+  def description_id
+    "modal-description-#{unique_id}"
+  end
 
   def dialog_id
     tag_options[:id].presence || "modal-#{unique_id}"
