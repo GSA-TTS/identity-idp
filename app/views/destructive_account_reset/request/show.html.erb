@@ -2,6 +2,7 @@
 <% self.title = t('destructive_account_reset.request.delete_account') %>
 
 <% if nds_layout? %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
   <% request_intro = capture do %>
     <div class="stack stack--gap-24 copy--muted">
       <p><%= t('nds.destructive_account_reset.request.intro') %></p>
@@ -17,53 +18,64 @@
       </p>
     </div>
   <% end %>
-  <%= render NDS::FormPageComponent.new(
-        title: t('destructive_account_reset.request.delete_account'),
-        subtitle: request_intro,
-        intro_gap: 16,
-      ) do |page| %>
-    <% page.with_body do %>
-      <hr class="divider" />
+  <%# Product Flows starts tall desktop pages 80px below the header; the DS shell uses 96px.
+      The wrapper carries the offset because the DS flow container resets its own margin. %>
+  <div class="tablet:margin-top-neg-2">
+    <%= render NDS::FormPageComponent.new(
+          title: t('destructive_account_reset.request.delete_account'),
+          subtitle: request_intro,
+          intro_gap: 16,
+          responsive_heading: true,
+          class: 'padding-x-1 tablet:padding-x-2px',
+        ) do |page| %>
+      <% page.with_body do %>
+        <hr class="divider" />
 
-      <h2 class="text-body-emphasis text-center margin-0">
-        <%= t('nds.destructive_account_reset.request.emails_heading') %>
-      </h2>
+        <h2 class="text-body-emphasis text-center margin-0">
+          <%= t('nds.destructive_account_reset.request.emails_heading') %>
+        </h2>
 
-      <%= render NDS::CardComponent.new(class: 'card--elevated text-left') do %>
-        <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
-          <div class="card__stack">
-            <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email1_heading') %></h3>
-            <p class="card__description"><%= t('nds.destructive_account_reset.request.email1_body') %></p>
+        <%# Figma's card has both the DS card border and the elevated shadow; the DS
+            elevated modifier drops the border, so a bled DS card inside an elevated
+            one draws the border on the same edge. %>
+        <div class="card card--elevated text-left">
+          <div class="card card--bleed margin-y-neg-3">
+            <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
+              <div class="card__stack">
+                <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email1_heading') %></h3>
+                <p class="card__description"><%= t('nds.destructive_account_reset.request.email1_body') %></p>
+              </div>
+              <hr class="divider" />
+              <div class="card__stack">
+                <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email2_heading') %></h3>
+                <p class="card__description">
+                  <%= t(
+                        'nds.destructive_account_reset.request.email2_body',
+                        interval: @account_reset_deletion_period_interval,
+                      ) %>
+                </p>
+              </div>
+            <% end %>
           </div>
-          <hr class="divider" />
-          <div class="card__stack">
-            <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email2_heading') %></h3>
-            <p class="card__description">
-              <%= t(
-                    'nds.destructive_account_reset.request.email2_body',
-                    interval: @account_reset_deletion_period_interval,
-                  ) %>
-            </p>
-          </div>
+        </div>
+      <% end %>
+
+      <% page.with_actions do %>
+        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+          <%= render SpinnerButtonComponent.new(
+                url: account_reset_request_path,
+                method: :post,
+                full_width: true,
+              ).with_content(t('nds.destructive_account_reset.request.continue')) %>
+          <%= render ButtonComponent.new(
+                url: root_url,
+                variant: :tertiary,
+                full_width: true,
+              ).with_content(t('destructive_account_reset.request.no_cancel')) %>
         <% end %>
       <% end %>
     <% end %>
-
-    <% page.with_actions do %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-        <%= render SpinnerButtonComponent.new(
-              url: account_reset_request_path,
-              method: :post,
-              full_width: true,
-            ).with_content(t('nds.destructive_account_reset.request.continue')) %>
-        <%= render ButtonComponent.new(
-              url: root_url,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(t('destructive_account_reset.request.no_cancel')) %>
-      <% end %>
-    <% end %>
-  <% end %>
+  </div>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('destructive_account_reset.request.delete_account')) %>
 <p><%= t(
