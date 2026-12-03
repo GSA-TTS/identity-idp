@@ -36,9 +36,9 @@ describe('nds-select', () => {
               <option value="MD">Maryland</option>
             </select>
           </div>
-          <p class="usa-hint" id="state_hint">Hint</p>
-          ${invalid ? '<p class="usa-error-message" id="state_error">Error</p>' : ''}
         </div>
+        <p class="usa-hint" id="state_hint">Hint</p>
+        ${invalid ? '<p class="usa-error-message" id="state_error">Error</p>' : ''}
       </form>
     `;
     return document.querySelector('select')!;

@@ -44,16 +44,24 @@ module NDS
     end
 
     def call
-      content_tag(:div, class: group_classes, data: { nds_floating_select: '' }) do
+      # The floating label is positioned against the form group, so the hint and error sit after
+      # it (as the select-only behavior places its own validation message), not inside it.
+      content_tag(:div) do
         safe_join(
           [
-            form.label(attribute, label, class: 'usa-label', for: select_id),
-            content_tag(
-              :div,
-              render_select,
-              class: 'usa-combo-box',
-              data: { select_only: '', placeholder: ' ' },
-            ),
+            content_tag(:div, class: group_classes, data: { nds_floating_select: '' }) do
+              safe_join(
+                [
+                  form.label(attribute, label, class: 'usa-label', for: select_id),
+                  content_tag(
+                    :div,
+                    render_select,
+                    class: 'usa-combo-box',
+                    data: { select_only: '', placeholder: ' ' },
+                  ),
+                ],
+              )
+            end,
             (content_tag(:p, hint, id: resolved_hint_id, class: 'usa-hint') if hint.present?),
             if error_message.present?
               content_tag(:p, error_message, id: resolved_error_id, class: 'usa-error-message')
