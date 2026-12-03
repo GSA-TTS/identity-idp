@@ -76,7 +76,7 @@
         <% end %>
       <% end %>
 
-      <%# Figma 250:28053 shows no phishing alert and, with reCAPTCHA off, no Mobile terms link. %>
+      <%# Figma 250:28053 shows no phishing alert; the reCAPTCHA-off fallback link is a conditional state and stays. %>
       <% if FeatureManagement.phone_recaptcha_enabled? %>
         <p class="copy copy--muted copy--centered">
           <%= t(
@@ -87,6 +87,12 @@
                 login_tos_link_html: new_tab_link_to(t('two_factor_authentication.recaptcha.login_tos_link'), MarketingSite.rules_of_use_url),
               ) %>
         </p>
+      <% else %>
+        <%= render NDS::StackComponent.new(kind: :links, align: :center) do %>
+          <%= render NDS::LinkComponent.new(url: MarketingSite.messaging_practices_url) do %>
+            <%= t('two_factor_authentication.mobile_terms_of_service') %>
+          <% end %>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

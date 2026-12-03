@@ -159,9 +159,12 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).not_to have_link(t('links.setup_ft_unlock'))
     end
 
-    it 'does not render the Mobile terms of service link Figma omits' do
+    it 'keeps the Mobile terms of service link as the reCAPTCHA-off fallback' do
       expect(FeatureManagement.phone_recaptcha_enabled?).to eq(false)
-      expect(rendered).not_to have_link(t('two_factor_authentication.mobile_terms_of_service'))
+      expect(rendered).to have_link(
+        t('two_factor_authentication.mobile_terms_of_service'),
+        href: MarketingSite.messaging_practices_url,
+      )
     end
 
     it 'renders a link to choose another method' do
