@@ -1146,9 +1146,11 @@ module Test
       delivery = params[:delivery] == 'voice' ? 'voice' : 'sms'
       @landline_alert = params[:landline].present?
       @in_account_creation_flow = params[:account_creation].present?
+      # add_phone=1: confirming a phone added from the Account tab (no progress stepper).
+      add_phone = params[:add_phone].present?
       @presenter = TwoFactorAuthCode::PhoneDeliveryPresenter.new(
         data: {
-          confirmation_for_add_phone: false,
+          confirmation_for_add_phone: add_phone,
           phone_number: '(202) 555-1212',
           code_value: params[:code].present? ? '123456' : nil,
           in_multi_mfa_selection_flow: false,
@@ -1156,7 +1158,7 @@ module Test
           otp_delivery_preference: delivery,
           otp_make_default_number: false,
           # Account creation confirms a newly added phone (Figma "Change phone number").
-          unconfirmed_phone: @in_account_creation_flow,
+          unconfirmed_phone: @in_account_creation_flow || add_phone,
           user_opted_remember_device_cookie: nil,
           reauthn: params[:reauthn].present?,
         },
