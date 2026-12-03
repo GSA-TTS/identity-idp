@@ -3,9 +3,6 @@
 <% if nds_layout? %>
   <% backup_code_error = flash[:error] if flash[:error].present? && @backup_code_form.errors[:backup_code].include?(flash[:error]) %>
   <% flash.delete(:error) if backup_code_error %>
-  <% troubleshooting_options = @presenter.troubleshooting_options
-       .reject { |option| option.url == login_two_factor_options_path }
-       .map { |option| { text: option.content, url: option.url, new_tab: option.new_tab? } } %>
 
   <%= render NDS::FormPageComponent.new(
         title: t('two_factor_authentication.backup_code_header_text'),
@@ -65,20 +62,6 @@
                 ).with_content(t('nds.mfa.choose_another_method')) %>
           <% end %>
         <% end %>
-      <% end %>
-    <% end %>
-
-    <% page.with_actions do %>
-      <%= render NDS::TroubleshootingOptionsComponent.new(
-            heading: t('components.troubleshooting_options.default_heading'),
-            options: troubleshooting_options,
-          ) %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch, class: 'margin-top-4') do %>
-        <%= render ButtonComponent.new(
-              url: user_signing_up? ? sign_up_cancel_path : sign_out_path,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(t('links.cancel')) %>
       <% end %>
     <% end %>
   <% end %>
