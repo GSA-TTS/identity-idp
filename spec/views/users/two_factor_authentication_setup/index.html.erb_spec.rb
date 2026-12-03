@@ -343,6 +343,16 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       end
     end
 
+    context 'when a single-use method is already configured' do
+      let(:user) { create(:user, :with_piv_or_cac) }
+
+      it 'omits the configured method instead of rendering a disabled card, as in Figma' do
+        expect(rendered).to have_css('.mfa-options .card--mfa')
+        expect(rendered).not_to have_css('.card--mfa[value="piv_cac"]')
+        expect(rendered).not_to have_css('.card--mfa[disabled]')
+      end
+    end
+
     it 'does not render the step-up icon, intro or recommended tags' do
       expect(rendered).not_to have_css('.nds-status-icon')
       expect(rendered).not_to have_content(t('mfa.recommendation'))

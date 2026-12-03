@@ -10,7 +10,11 @@
   <% end %>
 
   <% option_order = %i[webauthn_platform phone auth_app webauthn backup_code piv_cac] %>
-  <% nds_options = @presenter.options.sort_by do |o|
+  <%# Figma omits single-use methods that are already set up (they'd be disabled "added" cards). %>
+  <% nds_options = @presenter.options.reject do |o|
+       !step_up && o.disabled? && o.mfa_configuration_count.positive?
+     end %>
+  <% nds_options = nds_options.sort_by do |o|
        [o.disabled? ? 0 : 1, step_up && o.recommended? ? 0 : 1, option_order.index(o.type) || 99]
      end %>
   <% collapse_options = !step_up && !@presenter.two_factor_enabled? && nds_options.length > 2 %>
