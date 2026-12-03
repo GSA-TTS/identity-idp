@@ -1,44 +1,49 @@
 <% if nds_layout? %>
   <% self.title = t('nds.webauthn_platform_recommended.heading') %>
-  <section class="status-page">
-    <span class="status-page__media nds-status-icon nds-status-icon--info">
-      <%= render NDS::IconComponent.new(icon: :info, size: 24) %>
-    </span>
-    <h1 class="status-page__heading"><%= t('nds.webauthn_platform_recommended.heading') %></h1>
-    <hr class="status-page__rule divider" />
-    <div class="status-page__body copy copy--muted">
-      <p><%= t('nds.webauthn_platform_recommended.description') %></p>
-      <p class="padding-top-1">
-        <%= t(
-              'nds.webauthn_platform_recommended.info_html',
-              phishing_resistant_html: new_tab_link_to(
-                t('nds.webauthn_platform_recommended.phishing_resistant'),
-                help_center_redirect_path(
-                  category: 'get-started',
-                  article: 'authentication-methods',
-                  flow: :two_factor_authentication,
-                  step: :webauthn_platform_recommended,
+  <% content_for(:skip_layout_flash, 'true') %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
+  <div class="tablet:margin-y-neg-2">
+    <section class="status-page padding-x-1 tablet:padding-x-2px">
+      <%= render FlashComponent.new(flash:) %>
+      <span class="status-page__media nds-status-icon nds-status-icon--info">
+        <%= render NDS::IconComponent.new(icon: :info, size: 24) %>
+      </span>
+      <h1 class="status-page__heading"><%= t('nds.webauthn_platform_recommended.heading') %></h1>
+      <hr class="status-page__rule divider" />
+      <div class="status-page__body copy copy--muted">
+        <p><%= t('nds.webauthn_platform_recommended.description') %></p>
+        <p class="padding-top-1">
+          <%= t(
+                'nds.webauthn_platform_recommended.info_html',
+                phishing_resistant_html: new_tab_link_to(
+                  t('nds.webauthn_platform_recommended.phishing_resistant'),
+                  help_center_redirect_path(
+                    category: 'get-started',
+                    article: 'authentication-methods',
+                    flow: :two_factor_authentication,
+                    step: :webauthn_platform_recommended,
+                  ),
+                  class: 'link',
                 ),
-                class: 'link',
-              ),
-            ) %>
-      </p>
-    </div>
-    <div class="status-page__actions actions">
-      <%= render SubmitButtonComponent.new(
-            url: webauthn_platform_recommended_url,
-            method: :post,
-            params: { add_method: true },
-            full_width: true,
-          ).with_content(t('nds.webauthn_platform_recommended.cta')) %>
-      <%= render SubmitButtonComponent.new(
-            url: webauthn_platform_recommended_url,
-            method: :post,
-            variant: :tertiary,
-            full_width: true,
-          ).with_content(t('webauthn_platform_recommended.skip')) %>
-    </div>
-  </section>
+              ) %>
+        </p>
+      </div>
+      <div class="actions actions--align-stretch width-full">
+        <%= render SubmitButtonComponent.new(
+              url: webauthn_platform_recommended_url,
+              method: :post,
+              params: { add_method: true },
+              full_width: true,
+            ).with_content(t('nds.webauthn_platform_recommended.cta')) %>
+        <%= render SubmitButtonComponent.new(
+              url: webauthn_platform_recommended_url,
+              method: :post,
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('webauthn_platform_recommended.skip')) %>
+      </div>
+    </section>
+  </div>
 <% else %>
 <% self.title = t('webauthn_platform_recommended.heading') %>
 

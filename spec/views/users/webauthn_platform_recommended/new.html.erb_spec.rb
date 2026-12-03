@@ -77,7 +77,7 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
 
     it 'renders a primary add-passkey submit above a tertiary skip submit' do
       expect(rendered).to have_css(
-        ".status-page__actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
+        ".status-page > .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
         count: 2,
       )
       expect(rendered).to have_css(
