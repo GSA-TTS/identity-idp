@@ -24,6 +24,15 @@ describe('NDSTextInput', () => {
     expect(input.getAttribute('aria-invalid')).to.equal('false');
   });
 
+  it('adds wrapper classes to the usa-input wrapper only', () => {
+    const { container, getByLabelText } = render(
+      <NDSTextInput label="City" wrapperClassName="margin-top-0" />,
+    );
+
+    expect(container.firstElementChild!.className).to.equal('usa-input margin-top-0');
+    expect(getByLabelText('City').classList.contains('margin-top-0')).to.be.false();
+  });
+
   it('assigns both the forwarded ref and the field ref', () => {
     const ref = createRef<HTMLInputElement>();
     const fieldRef = createRef<HTMLInputElement>();

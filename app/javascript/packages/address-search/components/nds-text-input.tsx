@@ -18,6 +18,11 @@ interface NDSTextInputProps extends InputHTMLAttributes<HTMLInputElement> {
    * Additional ref assigned the input element, alongside the forwarded ref.
    */
   fieldRef?: RefObject<HTMLInputElement>;
+
+  /**
+   * Additional classes for the `.usa-input` wrapper, e.g. a DS layout utility.
+   */
+  wrapperClassName?: string;
 }
 
 /**
@@ -37,6 +42,7 @@ function NDSTextInput(
     label,
     messages = {},
     fieldRef,
+    wrapperClassName,
     id,
     className,
     onBlur,
@@ -81,7 +87,7 @@ function NDSTextInput(
     .join(' ');
 
   return (
-    <div className="usa-input">
+    <div className={['usa-input', wrapperClassName].filter(Boolean).join(' ')}>
       <label className="usa-input__label" htmlFor={inputId}>
         {label}
       </label>
