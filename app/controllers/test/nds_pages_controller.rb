@@ -1942,6 +1942,7 @@ module Test
     end
 
     def setup_idv_enter_password
+      stub_sp_session_if_requested
       @nds_current_user = User.new
       @title = t('titles.idv.enter_password')
       @heading = t('idv.titles.session.enter_password', app_name: APP_NAME)
@@ -1958,6 +1959,7 @@ module Test
     end
 
     def setup_idv_phone
+      stub_sp_session_if_requested
       @idv_form = Idv::PhoneForm.new(previous_params: {}, user: User.new)
       {
         presenter: Idv::PhonePresenter.new(
@@ -1969,6 +1971,7 @@ module Test
     end
 
     def setup_idv_phone_confirmation
+      stub_sp_session_if_requested
       session_stub = Struct.new(:phone, :delivery_method, :code).new(
         '(202) 555-1212', params[:delivery] == 'voice' ? :voice : :sms, nil
       )
@@ -2036,6 +2039,7 @@ module Test
     end
 
     def setup_idv_personal_key
+      stub_sp_session_if_requested
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
       flash.now[:success] = t('idv.messages.confirm') if params[:toast].present?

@@ -143,5 +143,18 @@ RSpec.describe 'idv/phone/new.html.erb', type: :view do
         '.progress .progress__step[aria-current="step"]',
       )
     end
+
+    it 'keeps the empty wait alert target out of the page stack (Figma 1040:17493)' do
+      expect(rendered).to have_css('form.margin-top-0 .auth__form-page-body #form-steps-wait-alert')
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress (Figma 1040:17493)' do
+        rendered
+        expect(view.content_for(:nds_header_progress)).to be_blank
+      end
+    end
   end
 end
