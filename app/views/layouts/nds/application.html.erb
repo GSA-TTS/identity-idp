@@ -8,7 +8,10 @@
 
   <%= render NDS::PageShellComponent.new(
         width: local_assigns.fetch(:page_width, :form),
-        density: local_assigns[:page_density],
+        density: local_assigns.fetch(:page_density) do
+          # Auth flow screens use Figma's mobile 32px content padding.
+          :mobile_compact unless content_for?(:nds_account_header)
+        end,
         align: local_assigns[:page_align],
         surface: local_assigns[:page_surface],
         main_tag: local_assigns[:user_main_tag] == false ? :div : :main,
