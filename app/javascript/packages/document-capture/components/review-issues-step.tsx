@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { useDidUpdateEffect } from '@18f/identity-react-hooks';
 import { FormStepsContext } from '@18f/identity-form-steps';
 import type { FormStepComponentProps } from '@18f/identity-form-steps';
@@ -78,6 +78,7 @@ function ReviewIssuesStep({
   const { isSelfieCaptureEnabled } = useContext(SelfieCaptureContext);
   const [hasDismissed, setHasDismissed] = useState(remainingSubmitAttempts === Infinity);
   const { onPageTransition, changeStepCanComplete } = useContext(FormStepsContext);
+  const [skipWarning, setSkipWarning] = useState(false);
   useDidUpdateEffect(onPageTransition, [hasDismissed]);
 
   const { onFailedSubmissionAttempt, failedSubmissionImageFingerprints } = useContext(
@@ -85,25 +86,35 @@ function ReviewIssuesStep({
   );
   useEffect(() => onFailedSubmissionAttempt(failedImageFingerprints), []);
 
-  // Whether any already-submitted image matches a previously-failed fingerprint. Derived during
-  // render from props/context; it does not change after mount, so there's no need for state.
-  const parseFingerprint = (metadata: string | undefined): string | null => {
-    try {
-      return JSON.parse(typeof metadata === 'undefined' ? '{}' : metadata)?.fingerprint ?? null;
-    } catch {
-      return null;
+  // Snapshot, at mount, whether the images being reviewed already matched a previously-failed
+  // fingerprint. This must be captured once in an effect, not derived during render: the
+  // onFailedSubmissionAttempt effect above repopulates failedSubmissionImageFingerprints on this
+  // same mount, so a render-derived value would flip to true and skip the warning screen. Disable
+  // reason: setState gated on the mount-time snapshot, intentionally not re-derived.
+  useLayoutEffect(() => {
+    const parseFingerprint = (metadata: string | undefined): string | null => {
+      try {
+        return JSON.parse(typeof metadata === 'undefined' ? '{}' : metadata)?.fingerprint ?? null;
+      } catch {
+        return null;
+      }
+    };
+    const anyHasFailed =
+      !!failedSubmissionImageFingerprints?.front?.includes(
+        parseFingerprint(value.front_image_metadata) ?? '',
+      ) ||
+      !!failedSubmissionImageFingerprints?.back?.includes(
+        parseFingerprint(value.back_image_metadata) ?? '',
+      ) ||
+      !!failedSubmissionImageFingerprints?.passport?.includes(
+        parseFingerprint(value.passport_image_metadata) ?? '',
+      );
+
+    if (anyHasFailed) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setSkipWarning(true);
     }
-  };
-  const skipWarning =
-    !!failedSubmissionImageFingerprints?.front?.includes(
-      parseFingerprint(value.front_image_metadata) ?? '',
-    ) ||
-    !!failedSubmissionImageFingerprints?.back?.includes(
-      parseFingerprint(value.back_image_metadata) ?? '',
-    ) ||
-    !!failedSubmissionImageFingerprints?.passport?.includes(
-      parseFingerprint(value.passport_image_metadata) ?? '',
-    );
+  }, []);
 
   function onWarningPageDismissed() {
     trackEvent('IdV: Capture troubleshooting dismissed', {
