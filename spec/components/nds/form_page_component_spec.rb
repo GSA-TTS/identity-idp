@@ -16,6 +16,14 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__intro-description', text: 'Sub')
   end
 
+  it 'keeps the DS intro gap by default and applies an optional intro_gap' do
+    default = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'Sub'))
+    expect(default).not_to have_css('.auth__intro[class*="stack--gap-"]')
+
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'Sub', intro_gap: 16))
+    expect(rendered).to have_css('.auth__intro.stack.stack--gap-16 > .auth__intro-description')
+  end
+
   it 'renders the media slot and flags the header' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'T')) do |c|
       c.with_media { 'MEDIA' }
