@@ -219,16 +219,32 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       expect(rendered).not_to have_css('.agency-seal')
     end
 
+    it 'uses the DS mobile heading size and no default form top margin' do
+      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
+      expect(rendered).to have_css("form[action='#{sign_up_completed_path}']")
+      expect(rendered).to have_no_css('form.margin-top-4')
+    end
+
     context 'when the SP has a logo' do
       let(:service_provider) { create(:service_provider, logo: 'DOS.svg') }
 
-      it 'renders the 100px agency seal above the heading' do
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
-                        '> img.agency-seal__image'
+      it 'renders the 100px agency seal above the heading on tablet and up' do
+        seal_selector = '.auth__header--with-media .display-none.tablet\\:display-block ' \
+                        '> .agency-seal.agency-seal--100 > img.agency-seal__image'
         expect(rendered).to have_css(
           "#{seal_selector}[alt=''][src='#{service_provider.logo_url}']",
+          visible: :all,
         )
         expect(rendered).not_to have_css('.auth__media')
+      end
+
+      it 'renders the 80px agency seal above the heading on mobile' do
+        seal_selector = '.auth__header--with-media .tablet\\:display-none ' \
+                        '> .agency-seal.agency-seal--80 > img.agency-seal__image'
+        expect(rendered).to have_css(
+          "#{seal_selector}[alt=''][src='#{service_provider.logo_url}']",
+          visible: :all,
+        )
       end
     end
 
