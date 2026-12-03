@@ -21,26 +21,31 @@
           ) do |f| %>
         <fieldset class="usa-fieldset margin-0">
           <legend class="usa-sr-only"><%= t('forms.registration.labels.email_language') %></legend>
-          <div class="radio-group">
-            <% I18n.available_locales.each do |locale| %>
-              <% label = t("i18n.locale.#{locale}") %>
-              <div class="radio">
-                <%= f.radio_button(
-                      :email_language,
-                      locale,
-                      class: 'radio__input usa-sr-only',
-                      checked: (current_user.email_language || I18n.locale).to_s == locale.to_s,
-                      lang: locale,
-                    ) %>
-                <%= f.label(
-                      :email_language,
-                      label,
-                      value: locale,
-                      class: 'radio__label',
-                      lang: locale,
-                    ) %>
-              </div>
-            <% end %>
+          <%# The DS radio group keeps an 8px top margin for a visible legend, and its rule outranks
+              utilities on itself. This legend is visually hidden, so a wrapper takes the 8px back
+              and the options sit the page's 32px below the intro, as in Product Flows. %>
+          <div class="margin-top-neg-1">
+            <div class="radio-group">
+              <% I18n.available_locales.each do |locale| %>
+                <% label = t("i18n.locale.#{locale}") %>
+                <div class="radio">
+                  <%= f.radio_button(
+                        :email_language,
+                        locale,
+                        class: 'radio__input usa-sr-only',
+                        checked: (current_user.email_language || I18n.locale).to_s == locale.to_s,
+                        lang: locale,
+                      ) %>
+                  <%= f.label(
+                        :email_language,
+                        label,
+                        value: locale,
+                        class: 'radio__label',
+                        lang: locale,
+                      ) %>
+                </div>
+              <% end %>
+            </div>
           </div>
         </fieldset>
       <% end %>
