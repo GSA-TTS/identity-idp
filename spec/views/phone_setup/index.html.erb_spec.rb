@@ -98,9 +98,10 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
     end
 
     it 'renders an empty hidden phone error region with no icon' do
-      error = Nokogiri::HTML(rendered).at_css('.usa-error-message[data-nds-phone-error]')
+      region = Nokogiri::HTML(rendered).at_css('[data-nds-phone-error]')
+      error = region.at_css('.usa-error-message')
 
-      expect(error['hidden']).not_to be_nil
+      expect(region['hidden']).not_to be_nil
       expect(error[:class].split).to include('text-left')
       expect(error.children).to be_empty
     end

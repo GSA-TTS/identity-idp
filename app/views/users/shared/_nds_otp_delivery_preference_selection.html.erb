@@ -4,11 +4,11 @@
    form_name_tag_voice = form_name + '_otp_delivery_preference_voice' %>
 
 <div class="js-otp-delivery-preferences">
-  <fieldset class="margin-0 padding-0 border-0">
+  <fieldset class="usa-fieldset usa-radio-group">
     <legend class="usa-sr-only">
       <%= t('two_factor_authentication.otp_delivery_preference.title') %>
     </legend>
-    <div class="radio-group">
+    <div class="radio-group margin-top-0">
       <div class="radio">
         <%= radio_button_tag(
               form_name_label,
@@ -34,7 +34,7 @@
         </label>
       </div>
     </div>
-    <p class="margin-top-1 margin-bottom-0" id="otp_delivery_preference_instruction">
+    <p class="usa-hint margin-top-1" id="otp_delivery_preference_instruction">
       <%= t('two_factor_authentication.otp_delivery_preference.instruction') %>
     </p>
   </fieldset>
