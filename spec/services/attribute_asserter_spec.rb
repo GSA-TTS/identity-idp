@@ -194,7 +194,10 @@ RSpec.describe AttributeAsserter do
 
               it 'uses authn request bundle' do
                 expect(user.asserted_attributes.keys)
-                  .to eq(%i[uuid email first_name last_name ssn phone_verified phone verified_at aal ial])
+                  .to eq(
+                    %i[uuid email first_name last_name ssn phone_verified phone verified_at
+                       aal ial],
+                  )
               end
             end
           end
