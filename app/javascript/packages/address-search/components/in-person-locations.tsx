@@ -48,7 +48,7 @@ function InPersonLocations({
         {/* Announced like the default results heading, but kept a real heading (role="status"
             on the heading itself would replace its heading role). */}
         <div role="status">
-          <h2 ref={ndsHeadingRef} tabIndex={-1} className="card__title text-left">
+          <h2 ref={ndsHeadingRef} tabIndex={-1} className="heading-s text-left">
             {t('in_person_proofing.body.location.po_search.results_description', {
               address,
               count: locations?.length,
