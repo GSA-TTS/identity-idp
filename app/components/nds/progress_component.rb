@@ -12,6 +12,7 @@ module NDS
                 :current_substep,
                 :substep_count,
                 :substep_label,
+                :substep_counter,
                 :tag_options
 
     validates :steps, presence: true
@@ -25,6 +26,7 @@ module NDS
       current_substep: nil,
       substep_count: nil,
       substep_label: nil,
+      substep_counter: true,
       **tag_options
     )
       @steps = steps
@@ -33,6 +35,9 @@ module NDS
       @current_substep = current_substep&.to_i
       @substep_count = substep_count&.to_i
       @substep_label = substep_label
+      # When false, the visible "N / M" counter is omitted (the current step
+      # shows only the DS ring); the screen-reader substep text still renders.
+      @substep_counter = substep_counter
       @tag_options = tag_options
     end
 

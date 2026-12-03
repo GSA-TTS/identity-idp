@@ -38,6 +38,7 @@ RSpec.describe NDS::AccountCreationSteps do
         current_step: 0,
         current_substep: 1,
         substep_count: 2,
+        substep_counter: false,
       )
     end
 
@@ -47,6 +48,7 @@ RSpec.describe NDS::AccountCreationSteps do
         current_step: 0,
         current_substep: 2,
         substep_count: 2,
+        substep_counter: false,
       )
     end
 
@@ -56,6 +58,7 @@ RSpec.describe NDS::AccountCreationSteps do
         current_step: 1,
         current_substep: 1,
         substep_count: 2,
+        substep_counter: false,
       )
     end
 
@@ -65,6 +68,7 @@ RSpec.describe NDS::AccountCreationSteps do
         current_step: 1,
         current_substep: 2,
         substep_count: 2,
+        substep_counter: false,
       )
     end
 

@@ -18,7 +18,7 @@
                     ) %>
               <% end %>
               <span class="progress__step-label"><%= step_label %></span>
-              <% if show_substep_counter?(index) %>
+              <% if substep_counter && show_substep_counter?(index) %>
                 <span class="progress__step-counter" aria-hidden="true">
                   <%= current_substep %> / <%= substep_count %>
                 </span>

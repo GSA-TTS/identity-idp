@@ -86,4 +86,21 @@ RSpec.describe NDS::ProgressComponent, type: :component do
   it 'enqueues the DS progress behavior sidecar script' do
     expect(NDS::ProgressComponent.scripts).to include('progress_component')
   end
+
+  it 'omits the visible counter but keeps the SR substep text when substep_counter: false' do
+    rendered = render_inline(
+      NDS::ProgressComponent.new(
+        steps: %w[A B C],
+        current_step: 0,
+        current_substep: 1,
+        substep_count: 2,
+        substep_counter: false,
+      ),
+    )
+    expect(rendered).not_to have_css('.progress__step-counter')
+    expect(rendered).to have_css(
+      '.progress__step[aria-current="step"] .sr-only',
+      text: I18n.t('step_indicator.substep', current: 1, total: 2),
+    )
+  end
 end
