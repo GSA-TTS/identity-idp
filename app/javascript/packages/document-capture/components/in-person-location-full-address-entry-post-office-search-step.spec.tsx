@@ -1,7 +1,6 @@
 import { render } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
-import sinon from 'sinon';
 import { i18n } from '@18f/identity-i18n';
 import { setupServer } from 'msw/node';
 import type { SetupServer } from 'msw/node';
@@ -357,23 +356,15 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
       </InPersonContext.Provider>
     );
 
-    it('renders the NDS address search with a tertiary Back button', async () => {
-      const toPreviousStep = sinon.stub();
-      const { getByRole, container } = render(
-        <InPersonLocationFullAddressEntryPostOfficeSearchStep
-          {...DEFAULT_PROPS}
-          toPreviousStep={toPreviousStep}
-        />,
+    it('renders the NDS address search with only Search, as in Figma', () => {
+      const { getByRole, queryByRole, container } = render(
+        <InPersonLocationFullAddressEntryPostOfficeSearchStep {...DEFAULT_PROPS} />,
         { wrapper: ndsWrapper },
       );
 
       expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
-      const back = getByRole('link', { name: 'forms.buttons.back' });
-      expect(back.classList.contains('usa-button--tertiary')).to.be.true();
+      expect(queryByRole('link', { name: 'forms.buttons.back' })).not.to.exist();
       expect(container.querySelector('.usa-button--outline')).not.to.exist();
-
-      await userEvent.click(back);
-      expect(toPreviousStep).to.have.been.calledOnce();
     });
   });
 });

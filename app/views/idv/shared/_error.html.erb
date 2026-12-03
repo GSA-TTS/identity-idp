@@ -49,7 +49,10 @@ locals:
         <hr class="divider" />
       <% end %>
 
-      <%= body %>
+      <%# DS status-page body: the message copy as `.copy.copy--muted` (start-aligned, muted). %>
+      <% if strip_tags(body).present? %>
+        <div class="copy copy--muted"><%= body %></div>
+      <% end %>
 
       <% if local_assigns[:secondary_action] && local_assigns[:secondary_action_heading] %>
         <h2 class="heading-s"><%= local_assigns[:secondary_action_heading] %></h2>

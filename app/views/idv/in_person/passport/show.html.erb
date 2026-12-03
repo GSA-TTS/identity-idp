@@ -1,8 +1,5 @@
 <% if nds_layout? %>
   <% self.title = t('in_person_proofing.headings.passport') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 4) %>
-  <% end %>
 
   <%= simple_form_for(
         form,
@@ -11,7 +8,8 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('in_person_proofing.headings.passport'),
-          subtitle: t('in_person_proofing.body.passport.info'),
+          subtitle: tag.span(t('in_person_proofing.body.passport.info'), class: 'copy--muted'),
+          intro_gap: 16,
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, class: 'text-left') do %>
@@ -41,6 +39,8 @@
           <div>
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
+                  nds: true,
+                  single_field: true,
                   form: f,
                   hint: t('in_person_proofing.form.passport.dob_hint'),
                   label: t('in_person_proofing.form.passport.dob'),
@@ -88,6 +88,8 @@
           <div>
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
+                  nds: true,
+                  single_field: true,
                   form: f,
                   hint: t('in_person_proofing.form.passport.expiration_date_hint'),
                   label: t('in_person_proofing.form.passport.expiration_date'),

@@ -123,6 +123,10 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
         expect(rendered).not_to have_content(t('idv.failure.sessions.heading'))
       end
 
+      it 'sets the two paragraphs 24px apart as direct children of a DS copy block' do
+        expect(rendered).to have_css('.copy.copy--muted.stack--gap-24 > p', count: 2)
+      end
+
       it 'renders only the return-home action, without troubleshooting options' do
         expect(rendered).to have_css(
           '.auth__actions a.usa-button',

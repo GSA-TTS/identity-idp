@@ -28,6 +28,48 @@ describe('NDSSelectInput', () => {
     expect(error.classList.contains('usa-input__error--visible')).to.be.false();
   });
 
+  it('renders the DS floating-select markup around the select', () => {
+    const { container, getByLabelText } = renderSelect();
+
+    const group = container.querySelector('.usa-form-group[data-nds-floating-select]')!;
+    expect(group.querySelector(':scope > label.usa-label')).to.exist();
+    const combo = group.querySelector(':scope > .usa-combo-box[data-select-only]')!;
+    expect(combo.getAttribute('data-placeholder')).to.equal(' ');
+    expect(combo.querySelector(':scope > select')).to.equal(getByLabelText('State'));
+  });
+
+  it('leaves errors to the combo box once it has taken over the select', () => {
+    const { container, getByLabelText } = renderSelect();
+    const select = getByLabelText('State') as HTMLSelectElement;
+    select.classList.add('usa-combo-box__select');
+
+    select.reportValidity();
+
+    expect(container.querySelector('.usa-input__error--visible')).not.to.exist();
+  });
+
+  it('mirrors the controlled value and disabled state onto the combo box field', () => {
+    const select = (props) => (
+      <NDSSelectInput label="State" required onChange={() => {}} {...props}>
+        <option value="" disabled>
+          Select a state
+        </option>
+        <option value="DE">Delaware</option>
+      </NDSSelectInput>
+    );
+    const { container, rerender } = render(select({ value: '' }));
+    const combo = container.querySelector('.usa-combo-box')!;
+    const input = document.createElement('input');
+    input.className = 'usa-combo-box__input';
+    combo.appendChild(input);
+
+    rerender(select({ value: 'DE', disabled: true }));
+
+    expect(input.value).to.equal('Delaware');
+    expect(input.disabled).to.be.true();
+    expect(combo.classList.contains('usa-combo-box--pristine')).to.be.true();
+  });
+
   it('assigns both the forwarded ref and the field ref', () => {
     const ref = createRef<HTMLSelectElement>();
     const fieldRef = createRef<HTMLSelectElement>();

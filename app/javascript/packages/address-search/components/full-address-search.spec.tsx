@@ -879,11 +879,11 @@ describe('FullAddressSearch', () => {
         level: 2,
         name: 'in_person_proofing.body.location.po_search.results_description',
       });
-      expect(heading.classList.contains('card__title')).to.be.true();
+      expect(heading.classList.contains('heading-s')).to.be.true();
       expect(heading.parentElement!.getAttribute('role')).to.equal('status');
       expect(heading.parentElement!.previousElementSibling!.matches('hr.divider')).to.be.true();
       expect(
-        utils.container.querySelectorAll('.card.card--elevated li.location-collection__item'),
+        utils.container.querySelectorAll('ul.location-collection > li.location-collection__item'),
       ).to.have.lengthOf(2);
       expect(
         utils.queryByText('in_person_proofing.body.location.po_search.results_instructions'),

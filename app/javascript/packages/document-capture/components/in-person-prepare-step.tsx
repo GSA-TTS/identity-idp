@@ -77,19 +77,6 @@ function InPersonPrepareStep({ toPreviousStep }) {
           <li>{t('nds.post_office.prepare.step_details')}</li>
           <li>{t('nds.post_office.prepare.step_phone')}</li>
         </ol>
-        <p className="copy copy--muted text-left">
-          {t('in_person_proofing.body.prepare.privacy_disclaimer', {
-            app_name: getConfigValue('appName'),
-          })}{' '}
-          {securityAndPrivacyHowItWorksURL && (
-            <>
-              {t('in_person_proofing.body.prepare.privacy_disclaimer_questions')}{' '}
-              <Link href={securityAndPrivacyHowItWorksURL}>
-                {t('in_person_proofing.body.prepare.privacy_disclaimer_link')}
-              </Link>
-            </>
-          )}
-        </p>
         <div className="auth__actions">
           <div className="actions actions--align-stretch">
             {/* Like FormStepsButton.Continue (whose legacy markup doesn't fit the NDS actions):
@@ -117,7 +104,6 @@ function InPersonPrepareStep({ toPreviousStep }) {
             </Button>
           </div>
         </div>
-        <InPersonTroubleshootingOptions nds />
       </section>
     );
   }

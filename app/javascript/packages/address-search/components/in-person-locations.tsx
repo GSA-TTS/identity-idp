@@ -48,7 +48,7 @@ function InPersonLocations({
         {/* Announced like the default results heading, but kept a real heading (role="status"
             on the heading itself would replace its heading role). */}
         <div role="status">
-          <h2 ref={ndsHeadingRef} tabIndex={-1} className="card__title text-left">
+          <h2 ref={ndsHeadingRef} tabIndex={-1} className="heading-s text-left">
             {t('in_person_proofing.body.location.po_search.results_description', {
               address,
               count: locations?.length,
@@ -56,24 +56,24 @@ function InPersonLocations({
           </h2>
         </div>
         {HeaderComponent && <HeaderComponent />}
-        <div className="card card--elevated text-left">
-          <ul className="add-list-reset">
-            {(locations || []).map((item, index) => (
-              <LocationCollectionItem
-                key={`${index}-${item.name}`}
-                handleSelect={onSelect}
-                distance={item.distance}
-                streetAddress={item.streetAddress}
-                selectId={item.id}
-                formattedCityStateZip={item.formattedCityStateZip}
-                weekdayHours={item.weekdayHours}
-                saturdayHours={item.saturdayHours}
-                sundayHours={item.sundayHours}
-                nds
-              />
-            ))}
-          </ul>
-        </div>
+        {/* The DS location collection is the elevated list surface itself (Figma "location
+            results"): each item insets 24px, with no card padding around the list. */}
+        <ul className="location-collection">
+          {(locations || []).map((item, index) => (
+            <LocationCollectionItem
+              key={`${index}-${item.name}`}
+              handleSelect={onSelect}
+              distance={item.distance}
+              streetAddress={item.streetAddress}
+              selectId={item.id}
+              formattedCityStateZip={item.formattedCityStateZip}
+              weekdayHours={item.weekdayHours}
+              saturdayHours={item.saturdayHours}
+              sundayHours={item.sundayHours}
+              nds
+            />
+          ))}
+        </ul>
       </>
     );
   }

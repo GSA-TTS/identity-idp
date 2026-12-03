@@ -106,8 +106,7 @@ function InPersonLocationFullAddressEntryPostOfficeSearchStep({
   );
 
   if (ndsLayout) {
-    // The NDS frames have no Back control on this step, but legacy has one and it's the only
-    // in-page way back to the prepare step, so it's kept as a tertiary button below Search.
+    // Product Flows draws no Back control on this step (only Search), so none is passed.
     return (
       <FullAddressSearch
         registerField={registerField}
@@ -118,7 +117,6 @@ function InPersonLocationFullAddressEntryPostOfficeSearchStep({
         usStatesTerritories={usStatesTerritories}
         usesErrorComponent
         nds
-        onBack={toPreviousStep}
       />
     );
   }
