@@ -35,8 +35,14 @@
 
   <%= simple_form_for @two_factor_options_form,
                       method: :patch,
-                      url: authentication_methods_setup_path do %>
-    <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle, intro_gap: 16) do |c| %>
+                      url: authentication_methods_setup_path,
+                      html: { class: nil, data: { mfa_options: '' } } do %>
+    <%= render NDS::FormPageComponent.new(
+          title: nds_title,
+          subtitle: nds_subtitle && tag.div(tag.p(nds_subtitle), class: 'copy copy--muted copy--centered'),
+          intro_gap: 16,
+          class_name: 'nds-totp-setup',
+        ) do |c| %>
       <% c.with_alert do %>
         <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
       <% end %>
@@ -57,7 +63,7 @@
             <p><%= t('mfa.recommendation') %></p>
           </div>
         <% end %>
-        <div class="mfa-options" data-mfa-options>
+        <div class="mfa-options">
           <% nds_options.each_with_index do |option, index| %>
             <div class="mfa-options__item<%= ' mfa-options__item--extra' if collapse_options && index >= 2 %>">
               <%= render(option) do %>
@@ -66,15 +72,15 @@
               <% end %>
             </div>
           <% end %>
-          <% if collapse_options %>
-            <%= render ButtonComponent.new(
-                  type: :button,
-                  variant: :secondary,
-                  class: 'mfa-options__more margin-top-205',
-                  data: { mfa_more: '' },
-                ).with_content(t('mfa.more_options')) %>
-          <% end %>
         </div>
+        <% if collapse_options %>
+          <%= render ButtonComponent.new(
+                type: :button,
+                variant: :secondary,
+                class: 'mfa-options__more',
+                data: { mfa_more: '' },
+              ).with_content(t('mfa.more_options')) %>
+        <% end %>
 
         <%= hidden_field_tag :platform_authenticator_available, nil, id: 'platform_authenticator_available' %>
         <% javascript_packs_tag_once('platform-authenticator-available', 'mfa-more-options') %>

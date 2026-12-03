@@ -194,8 +194,24 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.mfa_setup.heading'))
     end
 
-    it 'renders the mfa options card list container' do
-      expect(rendered).to have_css('.mfa-options[data-mfa-options]')
+    it 'renders the mfa options card list inside the expandable form' do
+      expect(rendered).to have_css('form[data-mfa-options] .mfa-options')
+    end
+
+    it 'does not add the default simple_form top margin to the form' do
+      expect(rendered).to have_css('form[data-mfa-options]')
+      expect(rendered).to have_no_css('form.margin-top-4')
+    end
+
+    it 'renders the subtitle as centered muted DS copy' do
+      expect(rendered).to have_css(
+        '.auth__intro-description .copy.copy--muted.copy--centered p',
+        text: t('nds.mfa_setup.intro'),
+      )
+    end
+
+    it 'uses the DS mobile heading size for the form page' do
+      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
     end
 
     it 'renders each option as a card submit control with a title' do
@@ -222,6 +238,11 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
     it 'renders the more options button when there are more than two options' do
       expect(rendered).to have_css('.mfa-options__more', text: t('mfa.more_options'))
+    end
+
+    it 'renders more options after the card list, not inside it' do
+      expect(rendered).to have_css('.mfa-options + .mfa-options__more[data-mfa-more]')
+      expect(rendered).to have_no_css('.mfa-options .mfa-options__more')
     end
 
     it 'posts the form with :patch to authentication_methods_setup_path' do
@@ -257,9 +278,10 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
           text: t('step_indicator.flows.account_creation.security'),
         )
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
+        expect(progress).to have_no_css('.progress__step-counter')
       end
     end
 
@@ -270,9 +292,10 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         rendered
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '2 / 2',
+          '.progress__step[aria-current="step"] .sr-only',
+          text: t('step_indicator.substep', current: 2, total: 2),
         )
+        expect(progress).to have_no_css('.progress__step-counter')
       end
     end
 
@@ -428,8 +451,8 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       it 'keeps the account creation progress at Security 1 / 2' do
         rendered
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
       end
     end
