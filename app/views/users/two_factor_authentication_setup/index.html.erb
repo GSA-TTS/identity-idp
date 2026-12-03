@@ -13,7 +13,7 @@
   <% nds_options = @presenter.options.sort_by do |o|
        [o.disabled? ? 0 : 1, step_up && o.recommended? ? 0 : 1, option_order.index(o.type) || 99]
      end %>
-  <% collapse_options = !step_up && nds_options.length > 2 %>
+  <% collapse_options = !step_up && !@presenter.two_factor_enabled? && nds_options.length > 2 %>
   <% nds_title = if @presenter.icon
                    t('nds.mfa_setup.heading_step_up')
                  elsif @presenter.two_factor_enabled?
@@ -65,8 +65,7 @@
             <%= render ButtonComponent.new(
                   type: :button,
                   variant: :secondary,
-                  size: :md,
-                  class: 'mfa-options__more',
+                  class: 'mfa-options__more margin-top-205',
                   data: { mfa_more: '' },
                 ).with_content(t('mfa.more_options')) %>
           <% end %>
@@ -74,16 +73,6 @@
 
         <%= hidden_field_tag :platform_authenticator_available, nil, id: 'platform_authenticator_available' %>
         <% javascript_packs_tag_once('platform-authenticator-available', 'mfa-more-options') %>
-        <% if FeatureManagement.account_creation_device_profiling_collecting_enabled? %>
-          <div class="margin-bottom-2">
-            <%= render partial: 'shared/threat_metrix_profiling',
-                       locals: {
-                         threatmetrix_session_id:,
-                         threatmetrix_javascript_urls:,
-                         threatmetrix_iframe_url:,
-                       } %>
-          </div>
-        <% end %>
       <% end %>
 
       <% if @presenter.skip_path %>
@@ -97,6 +86,15 @@
           <% end %>
         <% end %>
       <% end %>
+    <% end %>
+
+    <% if FeatureManagement.account_creation_device_profiling_collecting_enabled? %>
+      <%= render partial: 'shared/threat_metrix_profiling',
+                 locals: {
+                   threatmetrix_session_id:,
+                   threatmetrix_javascript_urls:,
+                   threatmetrix_iframe_url:,
+                 } %>
     <% end %>
   <% end %>
 <% else %>
