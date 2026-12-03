@@ -9,12 +9,17 @@
         ) %>
   </div>
   <aside class="auth-entry__marketing">
-    <div class="auth-entry__whats-new">
-      <span class="auth-entry__whats-new-intro"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span>
-      <%= link_to MarketingSite.base_url, class: 'usa-button usa-button--tertiary usa-button--sm usa-button--flexible-width' do %>
-        <span><%= t('auth_entry.whats_new_link') %></span>
-        <%= render NDS::IconComponent.new(icon: :arrow_right, size: 20) %>
-      <% end %>
+    <%# Plain wrapper: the DS desktop rule `.auth-entry__whats-new { order: 3 }` sorts the
+        callout after the headline; as the flex item, this wrapper keeps the callout first
+        (above the logo), matching Product Flows. The callout keeps all its DS styling. %>
+    <div>
+      <div class="auth-entry__whats-new">
+        <span class="auth-entry__whats-new-intro"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span>
+        <%= link_to MarketingSite.base_url, class: 'usa-button usa-button--tertiary usa-button--sm usa-button--flexible-width' do %>
+          <span><%= t('auth_entry.whats_new_link') %></span>
+          <%= render NDS::IconComponent.new(icon: :arrow_right, size: 20) %>
+        <% end %>
+      </div>
     </div>
     <%= link_to root_path, class: 'auth-entry__logo', aria: { label: APP_NAME } do %>
       <%= image_tag(
