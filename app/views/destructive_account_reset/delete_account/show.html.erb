@@ -4,7 +4,10 @@
   <% content_for(:nds_page_density, 'mobile-compact') %>
   <%= render NDS::FormPageComponent.new(
         title: t('destructive_account_reset.delete_account.title'),
-        subtitle: t('destructive_account_reset.delete_account.info', app_name: APP_NAME),
+        subtitle: tag.div(
+          tag.p(t('destructive_account_reset.delete_account.info', app_name: APP_NAME)),
+          class: 'copy copy--muted copy--centered',
+        ),
         intro_gap: 16,
         responsive_heading: true,
         class: 'padding-x-1 tablet:padding-x-2px',
