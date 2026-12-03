@@ -17,10 +17,10 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(title: t('titles.piv_cac_login.add')) do |page| %>
       <% page.with_body do %>
-        <%= render NDS::StackComponent.new(tag: :ol, gap: 16, class: 'usa-list--unstyled') do %>
+        <ol class="nds-totp-setup__steps">
           <li>
-            <div class="card stack stack--gap-16">
-              <ol class="usa-list margin-0" start="1">
+            <div class="card stack stack--gap-24">
+              <ol class="usa-list nds-totp-setup__step-heading" start="1">
                 <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_1') %></li>
               </ol>
               <div class="usa-form-group usa-input-group--floating">
@@ -38,8 +38,8 @@
             </div>
           </li>
           <li>
-            <div class="card stack stack--gap-16">
-              <ol class="usa-list margin-0" start="2">
+            <div class="card stack stack--gap-24">
+              <ol class="usa-list nds-totp-setup__step-heading" start="2">
                 <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_2') %></li>
               </ol>
               <%= video_tag(
@@ -55,13 +55,13 @@
           </li>
           <li>
             <div class="card stack stack--gap-12">
-              <ol class="usa-list margin-0" start="3">
+              <ol class="usa-list nds-totp-setup__step-heading" start="3">
                 <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_3') %></li>
               </ol>
-              <p class="card__description margin-0"><%= t('nds.piv_cac_setup.step_3_info') %></p>
+              <p class="card__description"><%= t('nds.piv_cac_setup.step_3_info') %></p>
             </div>
           </li>
-        <% end %>
+        </ol>
       <% end %>
 
       <% page.with_actions do %>
