@@ -82,15 +82,8 @@ RSpec.describe 'idv/by_mail/request_letter/index.html.erb' do
         "form[action='#{idv_request_letter_path}'] button",
         text: t('idv.buttons.mail.send'),
       )
-      expect(rendered).to have_link(t('forms.buttons.back'), href: idv_phone_path)
-    end
-
-    context 'when idv is by mail only' do
-      let(:idv_by_mail_only) { true }
-
-      it 'offers cancel instead of back' do
-        expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'gpo'))
-      end
+      expect(rendered).not_to have_link(t('forms.buttons.back'))
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
   end
 end

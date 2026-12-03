@@ -152,7 +152,7 @@ RSpec.describe 'idv/address/new' do
       render
     end
 
-    it 'renders the address card with NDS inputs, a state select and continue' do
+    it 'renders the address card with NDS inputs, a state select, continue and no Cancel' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('doc_auth.headings.address'))
       expect(rendered).to have_css('.auth__intro-description', text: t('doc_auth.info.address'))
       %w[address1 address2 city zipcode].each do |field|
@@ -166,14 +166,12 @@ RSpec.describe 'idv/address/new' do
         '.auth__actions button[type=submit]',
         text: t('forms.buttons.continue'),
       )
-      expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'verify'))
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
-    it 'keeps the hidden Puerto Rico guidance for the state-guidance script' do
-      expect(rendered).to have_css(
-        '#puerto-rico-extra-text.puerto-rico-extras.display-none',
-        visible: :all,
-      )
+    it 'renders no Puerto Rico guidance (Figma has none)' do
+      expect(rendered).not_to have_css('.puerto-rico-extras', visible: :all)
+      expect(rendered).not_to have_css('#puerto-rico-extra-text', visible: :all)
     end
 
     it 'sets the verification header progress' do

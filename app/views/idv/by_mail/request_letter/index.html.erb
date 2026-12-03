@@ -40,19 +40,6 @@
               method: :put,
               full_width: true,
             ).with_content(t('idv.buttons.mail.send')) %>
-        <% if FeatureManagement.idv_by_mail_only? %>
-          <%= render ButtonComponent.new(
-                url: idv_cancel_path(step: 'gpo'),
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('links.cancel')) %>
-        <% else %>
-          <%= render ButtonComponent.new(
-                url: go_back_path || idv_phone_path,
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('forms.buttons.back')) %>
-        <% end %>
       <% end %>
     <% end %>
   <% end %>

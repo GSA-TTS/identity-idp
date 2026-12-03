@@ -171,12 +171,13 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
       )
     end
 
-    it 'keeps the no-SSN copy and the exit off-ramp as a tertiary action' do
-      expect(rendered).to have_css('h2', text: t('doc_auth.headings.no_ssn'))
-      expect(rendered).to have_text(t('doc_auth.info.no_ssn'))
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_url(step: 'ssn_offramp')}']",
+    it 'renders no no-SSN section, exit off-ramp or test-SSN alert (Figma has none)' do
+      expect(rendered).not_to have_text(t('doc_auth.headings.no_ssn'))
+      expect(rendered).not_to have_text(t('doc_auth.info.no_ssn'))
+      expect(rendered).not_to have_css(
+        ".auth__actions a[href='#{idv_cancel_url(step: 'ssn_offramp')}']",
       )
+      expect(rendered).not_to have_text(t('doc_auth.instructions.test_ssn'))
     end
 
     it 'sets the verification header progress' do

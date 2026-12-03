@@ -1,51 +1,34 @@
 <% if nds_layout? %>
-  <%= render(
-        'idv/shared/error',
-        title: t('titles.failure.phone_verification'),
-        heading: t('idv.failure.phone.rate_limited.heading'),
-        current_step: :verify_phone,
-        action: @gpo_letter_available && {
-          text: t('idv.failure.phone.rate_limited.gpo.button'),
-          url: idv_request_letter_path,
-        },
-        secondary_action: {
-          text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
-          url: contact_redirect_url,
-          new_tab: true,
-        },
-        options: [
-          {
-            text: t('links.cancel'),
-            url: idv_cancel_path(step: :phone_error),
-          },
-        ],
-        troubleshooting_heading: '',
-      ) do %>
-    <p>
-      <%= t('idv.failure.phone.rate_limited.body') %>
-    </p>
-    <% if @gpo_letter_available %>
-      <p>
-        <%= t(
-              'idv.failure.phone.rate_limited.option_try_again_later_html',
-              time_left: distance_of_time_in_words(
-                Time.zone.now,
-                [@expires_at, Time.zone.now].compact.max,
-                except: :seconds,
-              ),
-            ) %>
-      </p>
-    <% else %>
-      <p>
-        <%= t(
-              'idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html',
-              time_left: distance_of_time_in_words(
-                Time.zone.now,
-                [@expires_at, Time.zone.now].compact.max,
-                except: :seconds,
-              ),
-            ) %>
-      </p>
+  <%# Figma: a plain form page (heading, intro, one action); no status icon, rule, support link,
+      try-again note or Cancel. Cancel stays only when verify by mail is unavailable, as the exit. %>
+  <% self.title = t('titles.failure.phone_verification') %>
+  <% if defined?(step_indicator_steps) %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(
+            step: :verification,
+            substep: step_indicator_steps.index { |s| s[:name] == :verify_phone }.to_i + 1,
+          ) %>
+    <% end %>
+  <% end %>
+
+  <%= render NDS::FormPageComponent.new(
+        title: t('idv.failure.phone.rate_limited.heading'),
+        subtitle: t('idv.failure.phone.rate_limited.body'),
+        muted_copy_subtitle: true,
+      ) do |page| %>
+    <% page.with_actions do %>
+      <% if @gpo_letter_available %>
+        <%= render ButtonComponent.new(
+              url: idv_request_letter_path,
+              full_width: true,
+            ).with_content(t('idv.failure.phone.rate_limited.gpo.button')) %>
+      <% else %>
+        <%= render ButtonComponent.new(
+              url: idv_cancel_path(step: :phone_error),
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('links.cancel')) %>
+      <% end %>
     <% end %>
   <% end %>
 <% else %>

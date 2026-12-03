@@ -32,13 +32,6 @@
               t('nds.errors.return_home'),
             url: exit_url,
           },
-          options: [
-            {
-              url: contact_redirect_url,
-              text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
-              new_tab: true,
-            },
-          ],
         ) do %>
       <p><%= t('idv.failure.sessions.fail_html', timeout:) %></p>
     <% end %>

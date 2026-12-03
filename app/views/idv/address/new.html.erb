@@ -14,16 +14,6 @@
           subtitle: @presenter.address_info,
           muted_copy_subtitle: true,
         ) do |page| %>
-      <% page.with_alert do %>
-        <%= render AlertComponent.new(
-              type: :info,
-              id: 'puerto-rico-extra-text',
-              class: @presenter.hint_class,
-            ) do
-              t('doc_auth.info.address_guidance_puerto_rico_html')
-            end %>
-      <% end %>
-
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch) do %>
           <%= render NDS::InputComponent.new(
@@ -72,10 +62,6 @@
                 autocomplete: 'postal-code',
                 error_messages: { patternMismatch: t('idv.errors.pattern_mismatch.zipcode') },
               ) %>
-          <p class="puerto-rico-extras display-none copy--muted margin-0">
-            <%= @presenter.address_line1_hint %>, <%= @presenter.address_line2_hint %>,
-            <%= @presenter.city_hint %>, <%= @presenter.zipcode_hint %>
-          </p>
         <% end %>
       <% end %>
 
@@ -97,19 +83,13 @@
                   variant: :tertiary,
                   full_width: true,
                 ).with_content(t('forms.buttons.back')) %>
-          <% else %>
-            <%= render ButtonComponent.new(
-                  url: idv_cancel_path(step: 'verify'),
-                  variant: :tertiary,
-                  full_width: true,
-                ).with_content(t('links.cancel')) %>
           <% end %>
         <% end %>
       <% end %>
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('formatted-fields', 'state-guidance', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('formatted-fields', 'nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

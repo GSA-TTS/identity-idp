@@ -55,11 +55,14 @@
                 full_width: true,
               ).with_content(@mdl_requested ? t('idv.mdl.button') : t('forms.buttons.continue')) %>
         <% end %>
-        <%= render ButtonComponent.new(
-              url: idv_cancel_path(step: 'verify_id'),
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(cancel_link_text) %>
+        <%# Figma's mDL screen has no Cancel; the other ID types keep it. %>
+        <% unless @mdl_requested %>
+          <%= render ButtonComponent.new(
+                url: idv_cancel_path(step: 'verify_id'),
+                variant: :tertiary,
+                full_width: true,
+              ).with_content(cancel_link_text) %>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>
