@@ -1,7 +1,10 @@
 <% self.title = t('users.second_mfa_reminder.heading') %>
 
 <% if nds_layout? %>
-  <section class="status-page">
+  <% content_for(:skip_layout_flash, 'true') %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
+  <section class="status-page padding-x-1 tablet:padding-x-2px">
+    <%= render FlashComponent.new(flash:) %>
     <span class="status-page__media nds-status-icon nds-status-icon--info">
       <%= render NDS::IconComponent.new(icon: :info, size: 24) %>
     </span>
@@ -10,7 +13,7 @@
     <div class="status-page__body copy copy--muted">
       <p><%= t('users.second_mfa_reminder.description') %></p>
     </div>
-    <div class="status-page__actions actions">
+    <div class="actions actions--align-stretch width-full">
       <%= render ButtonComponent.new(
             url: second_mfa_reminder_path,
             method: :post,

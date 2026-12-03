@@ -60,7 +60,7 @@ RSpec.describe 'users/second_mfa_reminder/new.html.erb' do
 
     it 'renders a primary add-method submit above a tertiary skip submit' do
       expect(rendered).to have_css(
-        ".status-page__actions form[action='#{second_mfa_reminder_path}'][method=post]",
+        ".status-page > .actions form[action='#{second_mfa_reminder_path}'][method=post]",
         count: 2,
       )
       expect(rendered).to have_css(
