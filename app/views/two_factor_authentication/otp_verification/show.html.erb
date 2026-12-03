@@ -14,11 +14,6 @@
 
   <%= render NDS::FormPageComponent.new(
         title: @presenter.header,
-        intro_gap: 16,
-        subtitle: tag.span(
-          safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' '),
-          class: 'copy--muted',
-        ),
       ) do |page| %>
     <% if otp_invalid_error || @landline_alert || @presenter.otp_expiration.present? %>
       <% page.with_alert do %>
@@ -51,6 +46,12 @@
     <% end %>
 
     <% page.with_body do %>
+      <%# Rendered as body copy rather than the intro subtitle: the DS intro description
+          un-bolds <strong>, and Product Flows shows the phone number emphasized.
+          margin-top-neg-2 brings it 16px under the heading, as in Figma. %>
+      <div class="copy copy--muted copy--centered margin-top-neg-2">
+        <p><%= safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' ') %></p>
+      </div>
       <%= simple_form_for('') do |f| %>
         <% if @presenter.reauthn %>
           <%= render 'two_factor_authentication/totp_verification/reauthn' %>
