@@ -466,7 +466,7 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
       render
     end
 
-    it 'renders the form-page card with the barcode heading, email-sent lead and stepper' do
+    it 'renders the form-page card with the barcode heading, email-sent lead and no stepper' do
       render
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
@@ -477,8 +477,8 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
       )
       expect(rendered).not_to have_css('.usa-alert--success')
 
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '12 / 12')
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
     it 'renders the barcode, deadline and what to do at the Post Office' do

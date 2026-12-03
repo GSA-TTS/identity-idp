@@ -260,13 +260,13 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the verify heading and stepper' do
+    it 'renders the form-page card with the verify heading and no stepper' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('headings.verify'))
       expect(rendered).to have_css('.auth__intro-description', text: t('idv.messages.verify_info'))
 
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '7 / 12')
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
     it 'summarizes the state ID, ID address, residential address and SSN in one card' do

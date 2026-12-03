@@ -1,9 +1,6 @@
 <% if nds_layout? %>
   <% heading = updating_state_id ? t('in_person_proofing.headings.update_state_id') : t('in_person_proofing.headings.state_id_milestone_2') %>
   <% self.title = heading %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 4) %>
-  <% end %>
 
   <%= simple_form_for form,
                       as: 'identity_doc', # Renaming form as a workaround for aggressive browser autofill assumptions

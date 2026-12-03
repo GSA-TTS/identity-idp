@@ -1,8 +1,5 @@
 <% if nds_layout? %>
   <% self.title = @presenter.barcode_heading_text %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 12) %>
-  <% end %>
 
   <% help_center_link = capture do %>
     <%= render ClickObserverComponent.new(event_name: 'IdV: user clicked what to bring link on ready to verify page') do %>

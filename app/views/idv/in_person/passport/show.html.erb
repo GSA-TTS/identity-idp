@@ -1,8 +1,5 @@
 <% if nds_layout? %>
   <% self.title = t('in_person_proofing.headings.passport') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 4) %>
-  <% end %>
 
   <%= simple_form_for(
         form,

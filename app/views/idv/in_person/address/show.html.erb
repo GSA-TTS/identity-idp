@@ -1,9 +1,6 @@
 <% if nds_layout? %>
   <% heading = updating_address ? t('in_person_proofing.headings.update_address') : t('in_person_proofing.headings.address') %>
   <% self.title = heading %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 5) %>
-  <% end %>
 
   <%= simple_form_for(
         form,

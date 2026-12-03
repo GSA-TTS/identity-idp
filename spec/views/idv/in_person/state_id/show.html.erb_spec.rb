@@ -147,11 +147,11 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       )
     end
 
-    it 'pins the verification stepper' do
+    it 'shows no progress stepper, as in Figma' do
       render_template
 
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
     it 'puts the same fields to the same path under the identity_doc param' do

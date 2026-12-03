@@ -1,8 +1,5 @@
 <% if nds_layout? %>
   <% self.title = t('titles.idv.verify_info') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 7) %>
-  <% end %>
 
   <div id="form-steps-wait-alert"></div>
 
