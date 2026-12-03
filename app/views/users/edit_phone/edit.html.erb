@@ -50,13 +50,17 @@
                 <span class="checkbox__label-text">
                   <%= t('two_factor_authentication.otp_make_default_number.label') %>
                 </span>
-                <span class="checkbox__label-description">
-                  <% if @edit_phone_form.one_phone_configured? %>
+                <%# Product Flows shows the default number of several as a checked tile without
+                    a description (1276:27674). %>
+                <% if @edit_phone_form.one_phone_configured? %>
+                  <span class="checkbox__label-description">
                     <%= t('nds.manage_phone.one_number_instruction') %>
-                  <% else %>
+                  </span>
+                <% elsif !@edit_phone_form.default_phone_configuration? %>
+                  <span class="checkbox__label-description">
                     <%= t('two_factor_authentication.otp_make_default_number.instruction') %>
-                  <% end %>
-                </span>
+                  </span>
+                <% end %>
               </label>
             </div>
           </div>

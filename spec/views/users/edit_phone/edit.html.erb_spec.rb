@@ -84,5 +84,35 @@ RSpec.describe 'users/edit_phone/edit.html.erb' do
         )
       end
     end
+
+    context 'with several phones' do
+      let(:user) { create(:user, :with_phone) }
+      let!(:other_phone) { create(:phone_configuration, user:, phone: '+1 202-555-3434') }
+
+      context 'editing the default phone' do
+        it 'renders the checked default tile without a description' do
+          render
+
+          expect(rendered).to have_css(
+            'input.checkbox__input--tile[checked]:not([disabled])',
+            visible: :all,
+          )
+          expect(rendered).to_not have_css('.checkbox__label-description')
+        end
+      end
+
+      context 'editing another phone' do
+        let(:phone_configuration) { other_phone }
+
+        it 'explains how to make it the default' do
+          render
+
+          expect(rendered).to have_css(
+            '.checkbox__label-description',
+            text: t('two_factor_authentication.otp_make_default_number.instruction'),
+          )
+        end
+      end
+    end
   end
 end
