@@ -1,6 +1,10 @@
 <% if nds_layout? %>
   <% self.title = t('nds.reset_password.email_heading') %>
-  <%# Invalid/expired reset links arrive as the legacy Devise flash; the form page renders it as a DS alert. %>
+  <% token_error_heading = {
+       t('devise.passwords.invalid_token') => t('nds.reset_password.invalid_token_heading'),
+       t('devise.passwords.token_expired') => t('nds.reset_password.token_expired_heading'),
+     }[flash[:error]] %>
+  <% flash.delete(:error) if token_error_heading %>
 
   <%# Figma: 32px above the content on mobile and 80px on desktop; the DS page shell gives 48px
       and 96px. Equal negative top and bottom margins on desktop keep short content centered. %>
@@ -15,6 +19,21 @@
           responsive_heading: true,
           class: 'padding-x-1 tablet:padding-x-2px',
         ) do |page| %>
+      <% if token_error_heading %>
+        <% page.with_alert do %>
+          <%= render AlertComponent.new(
+                type: :error,
+                title: token_error_heading,
+                text_tag: :div,
+                class: 'margin-bottom-4',
+              ) do %>
+            <div class="copy copy--muted">
+              <p><%= t('nds.reset_password.request_new_link') %></p>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <%= render 'shared/sp_alert', section: 'forgot_password' %>

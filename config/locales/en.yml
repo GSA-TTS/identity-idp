@@ -1836,7 +1836,10 @@ nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
 nds.reset_password.email_heading: Enter your email
 nds.reset_password.heading: Enter a new password
+nds.reset_password.invalid_token_heading: The reset password token is invalid.
 nds.reset_password.personal_key_info: If you verified your identity, you’ll need your 16-character personal key to reset your password. Without it, you can still reset your password, but you’ll need to reverify afterward.
+nds.reset_password.request_new_link: Enter your email to get a new link.
+nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
 nds.sign_in.piv_cac: Log in with government employee ID
 nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}
