@@ -1,9 +1,10 @@
 <% self.title = t('titles.select_email') %>
 
 <% if nds_layout? %>
-  <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row). %>
-  <div class="tablet:padding-right-3">
-    <div class="history padding-top-2">
+  <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row);
+      its mobile negative margin trims the shell's 48px top padding to Figma's 32px. %>
+  <div class="margin-top-neg-2 tablet:margin-top-0 tablet:padding-right-3">
+    <div class="history tablet:padding-top-2">
       <div class="history__header">
         <%= link_to(
               account_connected_services_path,
@@ -32,11 +33,11 @@
           </header>
 
           <%# The DS .radio-group keeps an 8px top margin for a legend; the negative margin cancels it
-              so the list sits Figma's 32px below the section header. The plain wrapper keeps the
-              stack's margin reset off the fieldset. %>
+              so the list sits Figma's 32px (mobile: 20px) below the section header. The plain wrapper
+              keeps the stack's margin reset off the fieldset. %>
           <div>
             <fieldset
-              class="usa-fieldset margin-0 margin-top-neg-1"
+              class="usa-fieldset margin-0 margin-top-neg-205 tablet:margin-top-neg-1"
               aria-labelledby="select-email-heading"
               aria-describedby="select-email-intro"
             >
