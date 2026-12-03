@@ -78,7 +78,8 @@
                         <% end %>
                       </dd>
                     </div>
-                    <% if attribute_key == :email %>
+                    <%# Auth-only hand-off (Figma 499:5833) omits the Change email action. %>
+                    <% if attribute_key == :email && @presenter.idv_requested? %>
                       <%= render ButtonComponent.new(
                             url: sign_up_select_email_path,
                             variant: :tertiary,
@@ -105,13 +106,16 @@
             <% end %>
           <% end %>
 
-          <p class="copy--muted text-center margin-0">
-            <%= t(
-                  'sign_up.information_sharing_html',
-                  app_name: APP_NAME,
-                  link_html: new_tab_link_to(t('notices.privacy.privacy_act_statement'), MarketingSite.privacy_act_statement_url),
-                ) %>
-          </p>
+          <%# Auth-only hand-off (Figma 499:5833) omits the Privacy Act line; the IDV frame keeps it. %>
+          <% if @presenter.idv_requested? %>
+            <p class="copy--muted text-center margin-0">
+              <%= t(
+                    'sign_up.information_sharing_html',
+                    app_name: APP_NAME,
+                    link_html: new_tab_link_to(t('notices.privacy.privacy_act_statement'), MarketingSite.privacy_act_statement_url),
+                  ) %>
+            </p>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>

@@ -263,6 +263,26 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       it 'does not render the header progress' do
         expect(view.content_for?(:nds_header_progress)).to eq(false)
       end
+
+      it 'omits the Change email action and the Privacy Act line, as in Figma' do
+        expect(rendered).to have_css(
+          '.card--elevated .nds-summary__label',
+          text: t('help_text.requested_attributes.email'),
+        )
+        expect(rendered).not_to have_link(t('help_text.requested_attributes.change_email_link'))
+        expect(rendered).not_to have_link(t('notices.privacy.privacy_act_statement'))
+      end
+    end
+
+    it 'keeps the Change email action and the Privacy Act line for identity verification' do
+      expect(rendered).to have_link(
+        t('help_text.requested_attributes.change_email_link'),
+        href: sign_up_select_email_path,
+      )
+      expect(rendered).to have_link(
+        t('notices.privacy.privacy_act_statement'),
+        href: MarketingSite.privacy_act_statement_url,
+      )
     end
   end
 
