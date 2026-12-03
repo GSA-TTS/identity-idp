@@ -4,60 +4,65 @@
   <% connected_apps = @presenter.connected_apps.to_a %>
   <% updated_identity = connected_apps.find { |identity| identity.id == flash[:email_updated_identity_id] } %>
 
-  <div class="dashboard-home">
-    <% if updated_identity %>
-      <%= render AlertComponent.new(
-            type: :success,
-            message: t('account.connected_apps.email_update_success_html', sp_name: updated_identity.display_name),
-          ) %>
-    <% end %>
-
-    <section class="connected-services" aria-labelledby="connected-services-heading">
-      <div class="connected-services__header">
-        <h1 id="connected-services-heading" class="connected-services__heading">
-          <%= t('headings.account.connected_services') %>
-        </h1>
-        <p class="connected-services__description">
-          <%= t('nds.dashboard_home.connected_services_description', app_name: APP_NAME) %>
-        </p>
-      </div>
-
-      <% if connected_apps.any? %>
-        <div class="connected-services__list">
-          <ul class="connected-services__rows">
-            <% connected_apps.each do |identity| %>
-              <%= render 'accounts/connected_app', identity: identity %>
-            <% end %>
-          </ul>
-        </div>
+  <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row). %>
+  <div class="tablet:padding-right-3">
+    <div class="dashboard-home connected-services-page padding-top-2">
+      <% if updated_identity %>
+        <%= render AlertComponent.new(
+              type: :success,
+              message: t('account.connected_apps.email_update_success_html', sp_name: updated_identity.display_name),
+            ) %>
       <% end %>
-    </section>
 
-    <% if @presenter.show_connected_delegations? %>
-      <section class="connected-services" aria-labelledby="connected-delegations-heading">
-        <div class="connected-services__header">
-          <h2 id="connected-delegations-heading" class="connected-services__heading">
-            <%= t('nds.dashboard_home.delegations_heading', america_gov_name: AMERICA_GOV_NAME) %>
-          </h2>
-          <p class="connected-services__description">
-            <%# "Your approvals last one year" matches sts_consent_expiration_in_days (365). %>
-            <%= t(
-                  'nds.dashboard_home.delegations_description',
-                  america_gov_name: AMERICA_GOV_NAME,
-                  app_name: APP_NAME,
-                ) %>
-          </p>
-        </div>
+      <div class="connected-services-page__sections">
+        <section class="connected-services" aria-labelledby="connected-services-heading">
+          <header class="connected-services__header">
+            <h1 id="connected-services-heading" class="connected-services__heading">
+              <%= t('headings.account.connected_services') %>
+            </h1>
+            <p class="connected-services__description">
+              <%= t('nds.dashboard_home.connected_services_description', app_name: APP_NAME) %>
+            </p>
+          </header>
 
-        <div class="connected-services__list">
-          <ul class="connected-services__rows">
-            <% @presenter.connected_delegations.each do |delegation| %>
-              <%= render 'accounts/connected_delegation', delegation: delegation %>
-            <% end %>
-          </ul>
-        </div>
-      </section>
-    <% end %>
+          <% if connected_apps.any? %>
+            <div class="card connected-services__panel card--elevated">
+              <ul class="connected-services__rows usa-list--unstyled">
+                <% connected_apps.each do |identity| %>
+                  <%= render 'accounts/connected_app', identity: identity %>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+        </section>
+
+        <% if @presenter.show_connected_delegations? %>
+          <section class="connected-services" aria-labelledby="connected-delegations-heading">
+            <header class="connected-services__header">
+              <h2 id="connected-delegations-heading" class="connected-services__heading">
+                <%= t('nds.dashboard_home.delegations_heading', america_gov_name: AMERICA_GOV_NAME) %>
+              </h2>
+              <p class="connected-services__description">
+                <%# "Your approvals last one year" matches sts_consent_expiration_in_days (365). %>
+                <%= t(
+                      'nds.dashboard_home.delegations_description',
+                      america_gov_name: AMERICA_GOV_NAME,
+                      app_name: APP_NAME,
+                    ) %>
+              </p>
+            </header>
+
+            <div class="card connected-services__panel card--elevated">
+              <ul class="connected-services__rows usa-list--unstyled">
+                <% @presenter.connected_delegations.each do |delegation| %>
+                  <%= render 'accounts/connected_delegation', delegation: delegation %>
+                <% end %>
+              </ul>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    </div>
   </div>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('headings.account.connected_services')) %>

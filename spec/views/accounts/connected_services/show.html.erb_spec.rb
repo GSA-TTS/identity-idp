@@ -204,7 +204,8 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
 
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.dashboard-home .connected-services h1.connected-services__heading',
+        '.dashboard-home.connected-services-page .connected-services-page__sections ' \
+          '.connected-services h1.connected-services__heading',
         text: t('headings.account.connected_services'),
       )
       expect(rendered).to have_css(
@@ -216,31 +217,31 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
     it 'renders no agency list without connected agencies' do
       render
 
-      expect(rendered).not_to have_css('.connected-services__list')
-      expect(rendered).not_to have_css('.discovery-service')
+      expect(rendered).not_to have_css('.connected-services__panel')
+      expect(rendered).not_to have_css('.connected-service')
     end
 
     context 'with a connected agency' do
       let!(:identity) do
         create(:service_provider_identity, user:, verified_attributes: ['email'])
       end
-      let(:row) { page.find('li.discovery-service', text: identity.display_name) }
+      let(:row) { page.find('li.connected-service', text: identity.display_name) }
 
       it 'renders a connected row with the agency seal, name and connection date' do
         render
 
         expect(rendered).to have_css(
-          '.connected-services__list .connected-services__rows ' \
-            'li.discovery-service.discovery-service--connected',
+          '.card.connected-services__panel.card--elevated ' \
+            '.connected-services__rows.usa-list--unstyled li.connected-service',
           count: 1,
         )
         expect(row).to have_css(
-          "span.agency-seal.discovery-service__logo > img.agency-seal__image[alt=''][src='" \
+          ".connected-service__row > img.agency-seal[alt=''][src='" \
             "#{identity.service_provider_record.logo_url}']",
         )
-        expect(row).to have_css('.discovery-service__title', text: identity.display_name)
+        expect(row).to have_css('.connected-service__title', text: identity.display_name)
         expect(row).to have_css(
-          '.discovery-service__description lg-time',
+          '.connected-service__meta lg-time',
           text: identity.created_at.utc.strftime(t('time.formats.event_timestamp')),
         )
       end
@@ -249,7 +250,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
         render
 
         expect(row).to have_css(
-          '.discovery-service__description',
+          '.connected-service__email',
           text: t('account.connected_apps.email_not_selected'),
         )
       end
@@ -257,7 +258,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
       it 'renders a named menu with manage preferences and disconnect links' do
         render
 
-        summary = row.find('details.connected-service__menu > summary')
+        summary = row.find('details.connected-service__menu.popover-menu-disclosure > summary')
         expect(summary[:class].split).to include(
           'usa-button', 'usa-button--secondary', 'usa-button--icon-only'
         )
@@ -300,7 +301,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
         it 'shows the shared email' do
           render
 
-          expect(row).to have_css('.discovery-service__description', text: email_address.email)
+          expect(row).to have_css('.connected-service__email', text: email_address.email)
           expect(row).not_to have_content(t('account.connected_apps.email_not_selected'))
         end
       end
@@ -331,6 +332,9 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
             text: strip_tags(
               t('account.connected_apps.email_update_success_html', sp_name: identity.display_name),
             ),
+          )
+          expect(page).to have_css(
+            '.dashboard-home > .usa-alert--success + .connected-services-page__sections',
           )
         end
       end
@@ -395,15 +399,15 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
         it 'renders a row with the service, its connection date, scope and a disconnect button' do
           render
 
-          row = section.find('li.discovery-service.discovery-service--connected')
-          expect(row).to have_css("span.agency-seal > img.agency-seal__image[alt='']")
-          expect(row).to have_css('.discovery-service__title', text: 'MyTravelGov')
+          row = section.find('.connected-services__panel li.connected-service')
+          expect(row).to have_css(".connected-service__row > img.agency-seal[alt='']")
+          expect(row).to have_css('.connected-service__title', text: 'MyTravelGov')
           expect(row).to have_css(
-            '.discovery-service__description',
+            '.connected-service__meta',
             text: consent.created_at.in_time_zone.utc.strftime(t('time.formats.event_timestamp')),
           )
           expect(row).to have_css(
-            '.discovery-service__description',
+            '.connected-service__meta',
             text: t('nds.dashboard_home.delegation_permission', america_gov_name: AMERICA_GOV_NAME),
           )
           link = row.find_link(
@@ -445,7 +449,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
 
           render
 
-          expect(section).to have_css('li.discovery-service', count: 2)
+          expect(section).to have_css('li.connected-service', count: 2)
         end
       end
     end

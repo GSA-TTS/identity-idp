@@ -19,7 +19,7 @@ RSpec.feature 'NDS connected services' do
   end
 
   def agency_row
-    find('.connected-services li.discovery-service', text: identity.display_name)
+    find('.connected-services li.connected-service', text: identity.display_name)
   end
 
   def open_agency_menu
