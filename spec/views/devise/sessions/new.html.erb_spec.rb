@@ -331,7 +331,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         'form .usa-input-group--floating input[type=email] + label.usa-label',
         text: t('account.index.email_short'),
       )
-      expect(rendered).to have_css('.auth__inline-link a', text: t('account.login.forgot_password'))
+      expect(rendered).to have_css('.stack > a.link', text: t('account.login.forgot_password'))
       expect(rendered).to have_button(t('forms.buttons.continue'))
       expect(rendered).to have_link(t('links.create_account'), href: sign_up_email_path)
       expect(rendered).not_to have_css('.agency-seal')
@@ -341,7 +341,9 @@ RSpec.describe 'devise/sessions/new.html.erb' do
     it 'links to PIV/CAC sign-in below the divider on desktop' do
       render
 
-      expect(rendered).to have_css('.auth__actions a', text: t('nds.sign_in.piv_cac'))
+      expect(rendered).to have_css(
+        '.auth__actions a.usa-button.usa-button--tertiary.usa-button--lg', text: t('nds.sign_in.piv_cac')
+      )
       expect(rendered).to have_link(t('nds.sign_in.piv_cac'), href: login_piv_cac_url)
     end
 
@@ -417,7 +419,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
                         '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{sp.logo_url}']")
         expect(rendered).to have_css(
-          '.auth__header--with-media p.text-body-emphasis',
+          '.auth__header--with-media .copy.copy--centered strong',
           text: 'Department of State',
         )
         expect(rendered).to have_css(

@@ -12,10 +12,13 @@
       <%= render NDS::IconComponent.new(icon: :chevron_left, size: 20) %>
     <% end %>
 
-    <%= render NDS::FormPageComponent.new(title: @presenter.heading) do |page| %>
+    <%= render NDS::FormPageComponent.new(
+          title: @presenter.heading,
+          subtitle: @presenter.info,
+        ) do |page| %>
       <% if current_sp&.logo.present? %>
         <% page.with_media do %>
-          <span class="agency-seal agency-seal--100">
+          <span class="agency-seal agency-seal--100 agency-seal--bordered auth-entry__seal">
             <%= image_tag(
                   current_sp.logo_url,
                   alt: decorated_sp_session.sp_name,
@@ -25,12 +28,6 @@
                 ) %>
           </span>
         <% end %>
-      <% end %>
-
-      <% page.with_body do %>
-        <div class="copy copy--muted">
-          <p><%= @presenter.info %></p>
-        </div>
       <% end %>
 
       <% page.with_actions do %>
