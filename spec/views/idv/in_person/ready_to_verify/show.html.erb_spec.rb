@@ -481,10 +481,13 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
       expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
-    it 'renders the barcode, deadline and what to do at the Post Office' do
+    it 'renders the barcode and deadline in the barcode card' do
       render
 
-      expect(rendered).to have_css('.card.card--elevated.card--centered [role=figure]')
+      expect(rendered).to have_css(
+        '.card.card--elevated.card--centered .padding-top-1 ' \
+        '.copy.copy--muted.copy--centered > [role=figure].stack.stack--gap-12',
+      )
       expect(rendered).to have_css('.card .usa-alert--info')
       expect(rendered).to have_content(t('in_person_proofing.process.barcode.caption_label'))
       expect(rendered).to have_content(
@@ -494,13 +497,23 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
           sp_name: presenter.sp_name,
         ),
       )
-      expect(rendered).to have_css('h2', text: t('in_person_proofing.body.barcode.what_to_expect'))
-      expect(rendered).to have_content(t('in_person_proofing.process.state_id.heading'))
-      expect(rendered).to have_css("lg-click-observer[event-name='#{help_event_name}']", count: 1)
-      expect(rendered).to have_content(t('in_person_proofing.body.expect.heading'))
     end
 
-    it 'renders the selected location and change location help' do
+    it 'omits the sections Figma omits' do
+      render
+
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).not_to have_content(t('in_person_proofing.body.barcode.what_to_expect'))
+      expect(rendered).not_to have_content(t('in_person_proofing.process.state_id.heading'))
+      expect(rendered).not_to have_css("lg-click-observer[event-name='#{help_event_name}']")
+      expect(rendered).not_to have_content(t('in_person_proofing.body.location.heading'))
+      expect(rendered).not_to have_content(
+        t('in_person_proofing.body.location.change_location_heading'),
+      )
+      expect(rendered).not_to have_content(t('in_person_proofing.body.expect.heading'))
+    end
+
+    it 'renders the selected location' do
       render
 
       expect(rendered).to have_css(
@@ -508,9 +521,6 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
         text: selected_location_details['name'],
       )
       expect(rendered).to have_content(t('in_person_proofing.body.barcode.retail_hours'))
-      expect(rendered).to have_link(
-        t('in_person_proofing.body.location.change_location_find_other_locations'),
-      )
     end
 
     it 'renders the return to partner button and the cancel link' do

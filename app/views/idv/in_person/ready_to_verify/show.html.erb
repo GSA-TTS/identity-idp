@@ -50,27 +50,32 @@
         <% end %>
 
         <%# Figma barcode card: elevated, centered, 32px top / 24px side and bottom padding, the
-            barcode and its caption, then the deadline alert inside the card. %>
-        <%= render NDS::CardComponent.new(class: 'card--elevated card--centered padding-top-4') do %>
-          <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
-            <%# Tag for GSA Enhanced Pilot Barcode %>
-            <% if @presenter.enhanced_ipp? %>
-              <p class="margin-0">
-                <%= render BadgeComponent.new(variant: :info).with_content(t('in_person_proofing.body.barcode.eipp_tag')) %>
-              </p>
+            barcode with its caption 12px below, then the deadline alert inside the card. The
+            DS card's 24px padding beats padding-top utilities, so an inner padding-top-1 (8)
+            makes the top 32. %>
+        <%= render NDS::CardComponent.new(class: 'card--elevated card--centered') do %>
+          <div class="padding-top-1">
+            <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
+              <%# Tag for GSA Enhanced Pilot Barcode %>
+              <% if @presenter.enhanced_ipp? %>
+                <p class="margin-0">
+                  <%= render BadgeComponent.new(variant: :info).with_content(t('in_person_proofing.body.barcode.eipp_tag')) %>
+                </p>
+              <% end %>
+              <div class="copy copy--muted copy--centered">
+                <%= render BarcodeComponent.new(
+                      barcode_data: @presenter.enrollment_code,
+                      label: t('in_person_proofing.process.barcode.caption_label'),
+                      label_formatter: Idv::InPerson::EnrollmentCodeFormatter.method(:format),
+                      class: 'stack stack--gap-12 stack--align-center',
+                    ) %>
+              </div>
+              <%= render AlertComponent.new(type: :info, text_tag: :div) do %>
+                <p class="text-bold margin-top-0"><%= t('in_person_proofing.body.barcode.deadline', deadline: @presenter.formatted_due_date, sp_name: @presenter.sp_name) %></p>
+                <p class="margin-bottom-0"><%= t('in_person_proofing.body.barcode.deadline_restart') %></p>
+              <% end %>
             <% end %>
-            <div class="copy--muted">
-              <%= render BarcodeComponent.new(
-                    barcode_data: @presenter.enrollment_code,
-                    label: t('in_person_proofing.process.barcode.caption_label'),
-                    label_formatter: Idv::InPerson::EnrollmentCodeFormatter.method(:format),
-                  ) %>
-            </div>
-            <%= render AlertComponent.new(type: :info, text_tag: :div) do %>
-              <p class="text-bold margin-top-0"><%= t('in_person_proofing.body.barcode.deadline', deadline: @presenter.formatted_due_date, sp_name: @presenter.sp_name) %></p>
-              <p class="margin-bottom-0"><%= t('in_person_proofing.body.barcode.deadline_restart') %></p>
-            <% end %>
-          <% end %>
+          </div>
         <% end %>
 
         <%# Enhanced IPP Only - What to bring section %>
@@ -169,46 +174,9 @@
           <% end %>
         <% end %>
 
-        <%# What to do at the Post Office: Figma's "next steps", a centered section heading over a
-            flat process list between rules, not a card. %>
-        <hr class="divider">
-        <%= render NDS::StackComponent.new(gap: 24, align: :stretch, class: 'text-left') do %>
-          <div class="copy copy--centered">
-            <h2 class="heading-s"><%= t('in_person_proofing.body.barcode.what_to_expect') %></h2>
-          </div>
-          <%= render ProcessListComponent.new(heading_level: :h3) do |c| %>
-            <% c.with_item(heading: t('in_person_proofing.process.what_to_do.heading')) do %>
-              <p><%= t('in_person_proofing.process.what_to_do.info', app_name: APP_NAME) %></p>
-            <% end %>
-            <% c.with_item(heading: t('in_person_proofing.process.barcode.heading', app_name: APP_NAME)) do %>
-              <p><%= t('in_person_proofing.process.barcode.info') %></p>
-            <% end %>
-            <% c.with_item(heading: @presenter.state_id_heading_text) do %>
-              <p><%= @presenter.state_id_info %></p>
-            <% end %>
-          <% end %>
-
-          <% if !@presenter.enhanced_ipp? %>
-            <p class="margin-0">
-              <%= t('in_person_proofing.body.barcode.questions') %>
-              <%= help_center_link %>
-            </p>
-          <% end %>
-        <% end %>
-        <hr class="divider">
-
-        <% unless @presenter.location_search_skipped? %>
-          <div class="copy text-left">
-            <h2 class="heading-s"><%= t('in_person_proofing.body.location.heading') %></h2>
-            <p>
-              <%= t('in_person_proofing.body.location.info') %>
-              <% if @presenter.selected_location_details.present? %>
-                <%= t('in_person_proofing.body.location.selection') %>
-              <% end %>
-            </p>
-          </div>
-        <% end %>
-
+        <%# Product Flows 1046:19453 shows only the barcode card and the selected Post Office
+            card here: no dividers, "What to do at the Post Office" steps, Post Office
+            information intro, change-location help or "What to expect after your visit". %>
         <% if @presenter.selected_location_details.present? %>
           <%# Figma "location results": the selected Post Office's DS location-collection details
               and hours (no Select button) on a flat hairline card, not the collection's elevated
@@ -234,31 +202,13 @@
           </section>
         <% end %>
 
-        <% unless @presenter.location_search_skipped? || @presenter.enhanced_ipp? %>
+        <%# Without a partner there's no return button; keep telling the user they can close the
+            window (a state Figma doesn't draw). %>
+        <% if @presenter.service_provider_homepage_url.blank? %>
           <div class="copy text-left">
-            <h3 class="text-body-emphasis"><%= t('in_person_proofing.body.location.change_location_heading') %></h3>
-            <p>
-              <%= t(
-                    'in_person_proofing.body.location.change_location_info_html',
-                    find_other_locations_link_html: link_to(
-                      t('in_person_proofing.body.location.change_location_find_other_locations'),
-                      help_center_redirect_url(
-                        category: 'verify-your-identity',
-                        article: 'verify-your-identity-in-person/find-a-participating-post-office',
-                      ),
-                    ),
-                  ) %>
-            </p>
+            <p><%= t('in_person_proofing.body.barcode.close_window') %></p>
           </div>
         <% end %>
-
-        <div class="copy text-left">
-          <h2 class="heading-s"><%= t('in_person_proofing.body.expect.heading') %></h2>
-          <p><%= t('in_person_proofing.body.expect.info') %></p>
-          <% if @presenter.service_provider_homepage_url.blank? %>
-            <p><%= t('in_person_proofing.body.barcode.close_window') %></p>
-          <% end %>
-        </div>
       <% end %>
     <% end %>
 
