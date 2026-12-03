@@ -1083,6 +1083,7 @@ module Test
       @two_factor_options_form = TwoFactorOptionsForm.new(
         user:, phishing_resistant_required:, piv_cac_required:,
       )
+      flash.now[:success] = t('notices.webauthn_platform_configured') if params[:toast].present?
       # dev config enables account-creation device profiling (collect_only), so
       # the view renders the ThreatMetrix partial; supply the inert no-op locals
       # the real controller passes when no session is bootstrapped.
@@ -1090,6 +1091,7 @@ module Test
     end
 
     def setup_piv_cac_recommended
+      session[:sign_in_flow] = :create_account if params[:account_creation].present?
       @recommended_presenter = PivCacRecommendedPresenter.new(
         build_mfa_user(configured: params[:second].present?),
       )
@@ -1456,6 +1458,8 @@ module Test
     end
 
     def setup_webauthn_platform_recommended
+      @sign_in_flow = :create_account if params[:account_creation].present?
+      flash.now[:success] = t('notices.phone_confirmed') if params[:toast].present?
       {}
     end
 
