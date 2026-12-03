@@ -39,7 +39,6 @@ class AttributeAsserter
     add_locale(attrs) if bundle.include? :locale
     add_bundle(attrs) if should_add_proofed_attributes?
     add_verified_at(attrs) if bundle.include?(:verified_at) && ial2_service_provider?
-    add_phone_verified(attrs) if bundle.include?(:phone) && ial2_service_provider?
     add_aal(attrs)
     add_ial(attrs)
 
