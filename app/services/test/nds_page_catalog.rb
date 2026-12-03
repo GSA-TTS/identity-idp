@@ -1420,10 +1420,8 @@ module Test
           Permutation.new(label: 'Account needs a new key', params: { needs_new: '1' }),
         ],
       ),
-      # NOTE: scaffold-only — the nds_layout? branch on this template currently
-      # renders byte-identical legacy markup (no NDS:: components yet), so this
-      # page will look the same in both buckets in the explorer until the real
-      # NDS redesign lands.
+      # The NDS branch renders the design system's single-service consent layout
+      # (Product Flows "America.gov Consent Screen", Iteration 3a).
       Page.new(
         key: 'sts-consent',
         title: 'STS consent (MyTravelGov delegation)',
