@@ -130,11 +130,12 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
       )
     end
 
-    it 'renders the remember-device checkbox in a card' do
+    it 'renders the remember-device checkbox as a tile' do
       render
 
       expect(rendered).to have_css(
-        '.auth__form-page-body .card input[type=checkbox][name=remember_device].checkbox__input',
+        '.auth__form-page-body .checkbox input[type=checkbox][name=remember_device]' \
+          '.checkbox__input.checkbox__input--tile',
       )
       expect(rendered).to have_css(
         '#remember-browser-description',

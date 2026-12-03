@@ -163,9 +163,10 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
       end
     end
 
-    it 'renders the remember-device checkbox in a card' do
+    it 'renders the remember-device checkbox as a tile' do
       expect(rendered).to have_css(
-        '.auth__form-page-body .card input[type=checkbox][name=remember_device].checkbox__input',
+        '.auth__form-page-body .checkbox input[type=checkbox][name=remember_device]' \
+          '.checkbox__input.checkbox__input--tile',
       )
       expect(rendered).to have_css(
         'input[type=hidden][name=remember_device][value="0"]',
