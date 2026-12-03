@@ -30,7 +30,7 @@ class NDSButtonComponent < ButtonComponent
       *tag_options[:class],
     ].compact
 
-    classes << (icon_only? ? 'usa-button--icon-only' : icon_position_class) if icon
+    classes << 'usa-button--icon-only' if icon_only?
 
     classes
   end
@@ -41,19 +41,21 @@ class NDSButtonComponent < ButtonComponent
     render NDS::IconComponent.new(icon:, size: 20) if icon
   end
 
+  # Design-system icon buttons place the icon before or after a wrapped
+  # <span> label in markup order; the DS keys the icon-edge padding off
+  # `> .usa-icon:first-child:not(:last-child)` (and the mirror), so the label
+  # must be an element. Icon-only buttons render just the icon.
   def parts
+    return [content] unless icon
     return [icon_content] if icon_only?
 
-    icon_position == :right ? [content, icon_content] : [icon_content, content]
+    label = tag.span(content)
+    icon_position == :right ? [label, icon_content] : [icon_content, label]
   end
 
   private
 
   def icon_only?
     icon.present? && content.blank?
-  end
-
-  def icon_position_class
-    icon_position == :right ? 'usa-button--icon-right' : 'usa-button--icon-left'
   end
 end
