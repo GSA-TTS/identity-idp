@@ -77,4 +77,32 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
   it 'does not render legacy native select controls' do
     expect(rendered).not_to have_css('select.page-footer__select')
   end
+
+  it 'marks the current language with aria-current and a trailing checkmark' do
+    current = rendered.css('.popover-menu__item[aria-current="true"]')
+    expect(current.size).to eq(1)
+    expect(current.first['lang']).to eq(I18n.locale.to_s)
+    expect(current.first).to have_css('.display-flex.flex-justify svg.usa-icon[aria-hidden="true"]')
+    expect(rendered.css('.popover-menu__item:not([aria-current]) svg')).to be_empty
+  end
+
+  it 'lets the language and More menus share the stacked footer row' do
+    expect(rendered).to have_css(
+      '.page-footer__actions > details.page-footer__menu.flex-1',
+      count: 2,
+    )
+    expect(rendered).to have_css('details.page-footer__menu > summary.usa-button.flex-1', count: 2)
+  end
+
+  it 'repeats Help inside More as the design-system overflow item' do
+    expect(rendered).to have_css(
+      '.page-footer__popover a.popover-menu__item.page-footer__overflow-help',
+      text: t('links.help'),
+      visible: :all,
+    )
+    expect(rendered).to have_css(
+      '.page-footer__actions > a.page-footer__help',
+      text: t('links.help'),
+    )
+  end
 end
