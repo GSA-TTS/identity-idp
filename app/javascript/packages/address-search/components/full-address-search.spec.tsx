@@ -619,7 +619,7 @@ describe('FullAddressSearch', () => {
       expect(container.querySelector('section.auth.auth--form-page')).to.exist();
       expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
       expect(
-        getByText('nds.post_office.search.subtitle').classList.contains('auth__intro-description'),
+        getByText('nds.post_office.search.subtitle').closest('.auth__intro-description') !== null,
       ).to.be.true();
       expect(queryByText('in_person_proofing.headings.po_search.location')).not.to.exist();
       expect(
@@ -881,7 +881,7 @@ describe('FullAddressSearch', () => {
       expect(heading.parentElement!.getAttribute('role')).to.equal('status');
       expect(heading.parentElement!.previousElementSibling!.matches('hr.divider')).to.be.true();
       expect(
-        utils.container.querySelectorAll('.card.card--elevated li.location-collection__item'),
+        utils.container.querySelectorAll('ul.location-collection > li.location-collection__item'),
       ).to.have.lengthOf(2);
       expect(
         utils.queryByText('in_person_proofing.body.location.po_search.results_instructions'),

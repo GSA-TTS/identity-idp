@@ -72,7 +72,10 @@ function FullAddressSearch({
             <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
               {t('nds.post_office.search.heading')}
             </h1>
-            <div className="auth__intro-description">{t('nds.post_office.search.subtitle')}</div>
+            <div className="auth__intro-description">
+              {/* `copy--muted` gives the lead Figma's text-secondary (65%), not the intro's 60%. */}
+              <span className="copy--muted">{t('nds.post_office.search.subtitle')}</span>
+            </div>
           </div>
         </div>
         {searchInput}

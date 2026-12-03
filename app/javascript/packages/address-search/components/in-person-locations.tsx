@@ -56,24 +56,24 @@ function InPersonLocations({
           </h2>
         </div>
         {HeaderComponent && <HeaderComponent />}
-        <div className="card card--elevated text-left">
-          <ul className="add-list-reset">
-            {(locations || []).map((item, index) => (
-              <LocationCollectionItem
-                key={`${index}-${item.name}`}
-                handleSelect={onSelect}
-                distance={item.distance}
-                streetAddress={item.streetAddress}
-                selectId={item.id}
-                formattedCityStateZip={item.formattedCityStateZip}
-                weekdayHours={item.weekdayHours}
-                saturdayHours={item.saturdayHours}
-                sundayHours={item.sundayHours}
-                nds
-              />
-            ))}
-          </ul>
-        </div>
+        {/* The DS location collection is the elevated list surface itself (Figma "location
+            results"): each item insets 24px, with no card padding around the list. */}
+        <ul className="location-collection">
+          {(locations || []).map((item, index) => (
+            <LocationCollectionItem
+              key={`${index}-${item.name}`}
+              handleSelect={onSelect}
+              distance={item.distance}
+              streetAddress={item.streetAddress}
+              selectId={item.id}
+              formattedCityStateZip={item.formattedCityStateZip}
+              weekdayHours={item.weekdayHours}
+              saturdayHours={item.saturdayHours}
+              sundayHours={item.sundayHours}
+              nds
+            />
+          ))}
+        </ul>
       </>
     );
   }

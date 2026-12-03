@@ -126,7 +126,7 @@ describe('InPersonPrepareStep', () => {
         getByRole('heading', { level: 1, name: 'in_person_proofing.headings.prepare' }),
       ).to.exist();
       expect(
-        getByText('nds.post_office.prepare.intro').classList.contains('auth__intro-description'),
+        getByText('nds.post_office.prepare.intro').closest('.auth__intro-description') !== null,
       ).to.be.true();
       expect(container.querySelector('hr.divider')).to.exist();
       const steps = Array.from(container.querySelectorAll('ol.list > li')).map(

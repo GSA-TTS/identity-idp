@@ -60,7 +60,10 @@ function InPersonPrepareStep({ toPreviousStep }) {
             <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
               {t('in_person_proofing.headings.prepare')}
             </h1>
-            <div className="auth__intro-description">{t('nds.post_office.prepare.intro')}</div>
+            <div className="auth__intro-description">
+              {/* `copy--muted` gives the lead Figma's text-secondary (65%), not the intro's 60%. */}
+              <span className="copy--muted">{t('nds.post_office.prepare.intro')}</span>
+            </div>
           </div>
         </div>
         <hr className="divider" />
