@@ -519,14 +519,17 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
       context 'when the invalid one-time code flash is present' do
         before { flash[:error] = t('two_factor_authentication.invalid_otp') }
 
-        it 'renders an error alert with the same wording as the legacy page' do
+        it 'renders a titled error alert with the NDS heading and body copy' do
           render
 
           expect(rendered).to have_css(
-            '.auth--form-page .usa-alert--error .usa-alert__text',
-            text: t('two_factor_authentication.invalid_otp'),
+            '.auth--form-page .usa-alert--error .usa-alert__heading',
+            text: t('nds.otp_verification.invalid_otp_heading'),
           )
-          expect(rendered).not_to have_css('.auth--form-page .usa-alert--error .usa-alert__heading')
+          expect(rendered).to have_css(
+            '.auth--form-page .usa-alert--error .usa-alert__text',
+            text: t('nds.otp_verification.invalid_otp_body'),
+          )
         end
 
         it 'does not also render the generic layout flash for the same message' do
