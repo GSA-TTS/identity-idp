@@ -201,7 +201,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
         text: t('help_text.requested_attributes.full_name'),
       )
       expect(rendered).to have_css(
-        '.card--elevated [data-nds-masked] [data-masked="true"]',
+        '.card--elevated .masked-text .masked-text__concealed',
         text: /•••-••-\d{4}/,
       )
       expect(rendered).to have_css(

@@ -34,12 +34,14 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
     end
 
     it 'masks the SSN to the last four digits with a reveal toggle' do
-      expect(rendered).to have_css('[data-nds-masked] [data-masked="true"]', text: '•••-••-1234')
+      expect(rendered).to have_css('.masked-text .masked-text__concealed', text: '•••-••-1234')
       expect(rendered).to have_css(
-        '[data-nds-masked] [data-masked="false"]', text: ssn,
-                                                   visible: :all
+        '.masked-text .masked-text__revealed', text: ssn,
+                                               visible: :all
       )
-      expect(rendered).to have_css('button[data-nds-masked-toggle][aria-pressed="false"]')
+      expect(rendered).to have_css(
+        '.masked-text input.masked-text__toggle[type=checkbox]:not([checked])',
+      )
     end
 
     it 'keeps the form-steps-wait continue button' do
