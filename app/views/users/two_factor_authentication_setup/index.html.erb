@@ -30,7 +30,10 @@
 
   <%= simple_form_for @two_factor_options_form,
                       method: :patch,
-                      url: authentication_methods_setup_path do %>
+                      url: authentication_methods_setup_path,
+                      html: {
+                        class: ['margin-top-0', ('tablet:margin-y-neg-2' if @presenter.icon)],
+                      } do %>
     <% nds_alerts = capture do %>
       <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
       <% if @presenter.show_personal_key_deprecation_warning? %>
@@ -69,7 +72,10 @@
                          end %>
 
     <% if @presenter.icon %>
-      <section class="status-page">
+      <% content_for(:skip_layout_flash, 'true') %>
+      <% content_for(:nds_page_density, 'mobile-compact') %>
+      <section class="status-page padding-x-1 tablet:padding-x-2px">
+        <%= render FlashComponent.new(flash:) %>
         <%= nds_alerts %>
         <span class="status-page__media nds-status-icon nds-status-icon--info">
           <%= render NDS::IconComponent.new(icon: :info, size: 24, label: @presenter.icon_alt_text) %>
@@ -82,7 +88,7 @@
         </div>
         <div><%= nds_options_list %></div>
         <% if nds_skip_button %>
-          <div class="status-page__actions actions"><%= nds_skip_button %></div>
+          <div class="actions actions--align-stretch width-full"><%= nds_skip_button %></div>
         <% end %>
       </section>
     <% else %>

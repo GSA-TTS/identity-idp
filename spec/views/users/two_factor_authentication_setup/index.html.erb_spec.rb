@@ -360,7 +360,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders cancel back to the partner in the actions region' do
         expect(rendered).to have_css(
-          ".status-page__actions.actions a.usa-button[href='#{return_to_sp_cancel_path}']",
+          ".status-page > .actions a.usa-button[href='#{return_to_sp_cancel_path}']",
           text: t('links.cancel'),
         )
         expect(rendered).to have_no_link(t('mfa.skip'))
@@ -463,7 +463,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders cancel back to the partner in the actions region' do
         expect(rendered).to have_css(
-          ".status-page__actions.actions a.usa-button[href='#{return_to_sp_cancel_path}']",
+          ".status-page > .actions a.usa-button[href='#{return_to_sp_cancel_path}']",
           text: t('links.cancel'),
         )
       end
