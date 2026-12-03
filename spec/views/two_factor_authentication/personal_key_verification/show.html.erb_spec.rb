@@ -193,14 +193,17 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
     context 'when the invalid personal key flash is present' do
       before { flash[:error] = t('two_factor_authentication.invalid_personal_key') }
 
-      it 'renders the legacy error wording in a DS error alert' do
+      it 'renders a titled error alert with the NDS heading and body copy' do
         render
 
         expect(rendered).to have_css(
-          '.auth--form-page .usa-alert--error .usa-alert__text',
-          text: t('two_factor_authentication.invalid_personal_key'),
+          '.auth--form-page .usa-alert--error .usa-alert__heading',
+          text: t('nds.personal_key_verification.invalid_heading'),
         )
-        expect(rendered).not_to have_css('.usa-alert--error .usa-alert__heading')
+        expect(rendered).to have_css(
+          '.auth--form-page .usa-alert--error .usa-alert__text',
+          text: t('nds.personal_key_verification.invalid_body'),
+        )
         expect(rendered).to have_css('.usa-alert--error', count: 1)
       end
     end

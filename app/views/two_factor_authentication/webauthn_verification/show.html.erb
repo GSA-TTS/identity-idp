@@ -20,8 +20,11 @@
       ) do |page| %>
     <% if webauthn_error %>
       <% page.with_alert do %>
-        <%# Same wording as the legacy page's flash (two_factor_authentication.webauthn_error.*). %>
-        <%= render AlertComponent.new(type: :error, message: webauthn_error.html_safe, class: 'margin-bottom-4') %>
+        <%= render AlertComponent.new(
+              type: :error,
+              title: platform ? t('nds.webauthn_verification.platform_error_heading') : t('nds.webauthn_verification.roaming_error_heading'),
+              class: 'margin-bottom-4',
+            ).with_content(tag.span(webauthn_error.html_safe, class: 'copy--muted')) %>
       <% end %>
     <% end %>
 

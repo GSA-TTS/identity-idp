@@ -207,8 +207,11 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
         )
       end
 
-      it 'renders one error alert with the legacy message and no NDS heading' do
-        expect(rendered).to_not have_css('.usa-alert--error .usa-alert__heading')
+      it 'renders one titled error alert with the legacy message' do
+        expect(rendered).to have_css(
+          '.auth--form-page .usa-alert--error .usa-alert__heading',
+          text: t('nds.webauthn_verification.roaming_error_heading'),
+        )
         expect(rendered).to have_css(
           '.auth--form-page .usa-alert--error .usa-alert__text',
           text: t(
@@ -288,8 +291,11 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
           )
         end
 
-        it 'renders the passkey error alert with the legacy message' do
-          expect(rendered).to_not have_css('.usa-alert--error .usa-alert__heading')
+        it 'renders a titled passkey error alert' do
+          expect(rendered).to have_css(
+            '.auth--form-page .usa-alert--error .usa-alert__heading',
+            text: t('nds.webauthn_verification.platform_error_heading'),
+          )
           expect(rendered).to have_css(
             ".usa-alert--error a[href='#{login_two_factor_options_path}']",
             text: t('two_factor_authentication.webauthn_error.additional_methods_link'),

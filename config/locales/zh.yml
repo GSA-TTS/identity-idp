@@ -1810,6 +1810,8 @@ nds.otp_verification.sms.code_sent_html: '我们已将一次性代码发送至%{
 nds.otp_verification.voice.code_sent_html: '我们已通过电话向%{number_html}提供一次性代码。'
 nds.passwords.new.heading: 创建您的密码
 nds.passwords.new.info: 创建一个强密码来保护您的账户并确保个人信息安全。
+nds.personal_key_verification.invalid_body: 该个人密钥无效。请检查您的密钥，然后重试。
+nds.personal_key_verification.invalid_heading: 个人密钥无效
 nds.personal_key_verification.prompt: 输入您为账户保存的 16 个字符的个人密钥。
 nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
 nds.personal_key.generated_on: 生成于 %{date}
@@ -1867,6 +1869,7 @@ nds.totp_setup.new.setup_code_label: 设置代码
 nds.totp_setup.new.step_1: 输入一个昵称
 nds.totp_setup.new.step_2: 打开您首选的身份验证应用程序
 nds.totp_setup.new.step_3: 扫描二维码或在身份验证应用程序中手动输入设置代码
+nds.totp_verification.invalid_code_body: 该代码无效。请输入身份验证应用程序中的当前代码。
 nds.verify_info.address: 地址
 nds.verify_password.heading: 输入您的密码
 nds.verify_personal_key.info: 输入后，您将获得一个新的密钥。
@@ -1877,8 +1880,10 @@ nds.webauthn_platform_recommended.info_html: 通行密钥%{phishing_resistant_ht
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
 nds.webauthn_setup.platform_heading: 添加通行密钥
 nds.webauthn_verification.platform_button: 使用通行密钥
+nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功
 nds.webauthn_verification.platform_heading: 使用您的通行密钥
 nds.webauthn_verification.platform_intro: 以解锁设备的相同方式进行身份验证，无论是使用您的面容或指纹、密码还是其他方法。
+nds.webauthn_verification.roaming_error_heading: 检测安全密钥时出现问题
 nds.webauthn_verification.roaming_intro: 使用与您账户关联的安全密钥。
 notices.account_reactivation: 好！你有个人密钥。
 notices.authenticated_successfully: 成功验证。

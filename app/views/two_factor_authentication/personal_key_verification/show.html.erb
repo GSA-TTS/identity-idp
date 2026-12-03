@@ -1,7 +1,6 @@
 <% if nds_layout? %>
   <% self.title = t('two_factor_authentication.personal_key_header_text') %>
-  <% personal_key_invalid_error = flash[:error] if flash[:error] == t('two_factor_authentication.invalid_personal_key') %>
-  <% flash.delete(:error) if personal_key_invalid_error %>
+  <% personal_key_invalid_error = flash[:error] == t('two_factor_authentication.invalid_personal_key') ? flash.delete(:error) : nil %>
   <% personal_key_word_count = IdentityConfig.store.recovery_code_length %>
 
   <%# Product Flows pads the content 80px top and bottom on desktop (DS page shell: 96px) and
@@ -17,8 +16,11 @@
       <% if personal_key_invalid_error || @show_deprecation_warning %>
         <% page.with_alert do %>
           <% if personal_key_invalid_error %>
-            <%# Same wording as the legacy page's flash (two_factor_authentication.invalid_personal_key). %>
-            <%= render AlertComponent.new(type: :error, message: personal_key_invalid_error, class: 'margin-bottom-4') %>
+            <%= render AlertComponent.new(
+                  type: :error,
+                  title: t('nds.personal_key_verification.invalid_heading'),
+                  class: 'margin-bottom-4',
+                ).with_content(tag.span(t('nds.personal_key_verification.invalid_body'), class: 'copy--muted')) %>
           <% end %>
           <% if @show_deprecation_warning %>
             <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-4') do %>
