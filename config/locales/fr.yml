@@ -1808,6 +1808,7 @@ nds.personal_key_verification.prompt: Saisissez la clé personnelle de 16 caract
 nds.personal_key.acknowledgment: J’ai enregistré ma clé personnelle dans un endroit sûr
 nds.personal_key.generated_on: Générée le %{date}
 nds.personal_key.info: Votre clé personnelle est le seul moyen d’accéder à votre compte vérifié si vous réinitialisez votre mot de passe. Si vous perdez cette clé et oubliez votre mot de passe, vous devrez vérifier à nouveau votre identité.
+nds.personal_key.secured: Informations vérifiées sécurisées
 nds.phone_required.heading: Un numéro de téléphone américain est requis
 nds.phone_required.info: Actuellement, la vérification de votre identité nécessite un numéro de téléphone américain. Nous travaillons à ajouter d’autres options et mettrons cette page à jour lorsqu’elles seront disponibles.
 nds.phone_setup.delivery.sms: Message texte

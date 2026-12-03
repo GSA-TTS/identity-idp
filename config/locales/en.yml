@@ -1808,6 +1808,7 @@ nds.personal_key_verification.prompt: Enter the 16-character personal key you sa
 nds.personal_key.acknowledgment: I’ve saved my personal key in a safe place
 nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
+nds.personal_key.secured: Verified information secured
 nds.phone_required.heading: A U.S. phone number is required
 nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
 nds.phone_setup.delivery.sms: Text message

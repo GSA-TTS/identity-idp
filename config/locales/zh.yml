@@ -1821,6 +1821,7 @@ nds.personal_key_verification.prompt: 输入您为账户保存的 16 个字符�
 nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
 nds.personal_key.generated_on: 生成于 %{date}
 nds.personal_key.info: 如果您重置密码，个人密钥是访问已验证账户的唯一方式。如果您丢失此密钥并忘记密码，则需要重新验证身份。
+nds.personal_key.secured: 验证过的信息已做安全处理
 nds.phone_required.heading: 需要美国电话号码
 nds.phone_required.info: 目前，验证身份需要美国电话号码。我们正在努力增加其他选项，并会在可用时更新此页面。
 nds.phone_setup.delivery.sms: 短信
