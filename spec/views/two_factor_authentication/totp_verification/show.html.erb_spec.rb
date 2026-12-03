@@ -130,6 +130,12 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
       )
     end
 
+    it 'resets the field top margin so the form gap matches Figma' do
+      render
+
+      expect(rendered).to have_css('.auth__form-page-body .usa-input.margin-top-0 input#code')
+    end
+
     it 'renders the remember-device checkbox as a tile' do
       render
 

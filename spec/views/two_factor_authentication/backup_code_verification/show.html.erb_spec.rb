@@ -85,7 +85,19 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
         '.auth--form-page h1',
         text: t('two_factor_authentication.backup_code_header_text'),
       )
-      expect(rendered).to have_content(t('two_factor_authentication.backup_code_prompt'))
+      expect(rendered).to have_css(
+        '.auth__intro-description .copy--muted',
+        text: t('two_factor_authentication.backup_code_prompt'),
+      )
+    end
+
+    it 'resets the field top margin so the form gap matches Figma' do
+      render
+
+      expect(rendered).to have_css(
+        '.auth__form-page-body .usa-input.margin-top-0 ' \
+        'input#backup_code_verification_form_backup_code',
+      )
     end
 
     it 'renders a gated form posting to the backup code path' do

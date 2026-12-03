@@ -10,7 +10,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('two_factor_authentication.backup_code_header_text'),
         intro_gap: 16,
-        subtitle: t('two_factor_authentication.backup_code_prompt'),
+        subtitle: tag.span(t('two_factor_authentication.backup_code_prompt'), class: 'copy--muted'),
       ) do |page| %>
     <% page.with_body do %>
       <%= simple_form_for(
@@ -23,6 +23,7 @@
                 form: f,
                 attribute: :backup_code,
                 label: t('forms.two_factor.backup_code'),
+                field_class: 'margin-top-0',
                 error_message: backup_code_error,
                 error_messages: {
                   valueMissing: t('simple_form.required.text'),
