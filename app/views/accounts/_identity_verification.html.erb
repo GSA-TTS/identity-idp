@@ -18,8 +18,11 @@
         <% accordion.with_header do %>
           <span class="display-block padding-y-05 margin-y-1px"><%= t('nds.dashboard_account.identity_verified') %></span>
         <% end %>
-        <%= render NDS::StackComponent.new(align: :stretch) do %>
-          <div class="copy">
+        <%# Figma's open row stays 84px and its content pads 24px between the copy and the table;
+            the DS open button drops to 12px bottom padding and the panel adds 4px, so the stack
+            and the copy add the missing 9px. %>
+        <%= render NDS::StackComponent.new(align: :stretch, gap: 24, class: 'padding-top-1') do %>
+          <div class="copy padding-top-1px">
             <p>
               <% if @presenter.identity_verified_with_facial_match? %>
                 <%= t('account.index.verification.you_verified_your_facial_match_identity', app_name: APP_NAME) %>
@@ -28,44 +31,61 @@
               <% end %>
             </p>
           </div>
+          <%# Figma's verified-information table pads its rows 16px by 24px, insets the hairlines
+              24px and puts the lock notice 16px under a hairline. The compact card pads 16px, so
+              one plain wrapper (the card body's only child, out of its 24px stack gap) adds the
+              remaining 8px and spaces the notice. %>
           <%= render NDS::CardComponent.new(padding: :compact) do %>
-            <dl class="nds-summary">
-              <div class="nds-summary__row">
-                <dt class="nds-summary__label"><%= t('account.verified_information.full_name') %></dt>
-                <dd class="nds-summary__value"><%= @presenter.pii.full_name %></dd>
+            <div class="padding-x-1">
+              <dl class="nds-summary">
+                <div class="nds-summary__row">
+                  <div class="nds-summary__cell">
+                    <dt class="nds-summary__label"><%= t('account.verified_information.full_name') %></dt>
+                    <dd class="nds-summary__value"><%= @presenter.pii.full_name %></dd>
+                  </div>
+                </div>
+                <div class="nds-summary__row">
+                  <div class="nds-summary__cell">
+                    <dt class="nds-summary__label"><%= t('account.verified_information.address') %></dt>
+                    <dd class="nds-summary__value"><%= render 'shared/address', address: @presenter.pii %></dd>
+                  </div>
+                </div>
+                <div class="nds-summary__row">
+                  <div class="nds-summary__cell">
+                    <dt class="nds-summary__label"><%= t('account.verified_information.dob') %></dt>
+                    <dd class="nds-summary__value"><%= @presenter.pii.dob %></dd>
+                  </div>
+                </div>
+                <div class="nds-summary__row">
+                  <div class="nds-summary__cell">
+                    <dt class="nds-summary__label"><%= t('account.verified_information.ssn') %></dt>
+                    <dd class="nds-summary__value">***-**-****</dd>
+                  </div>
+                </div>
+                <div class="nds-summary__row">
+                  <div class="nds-summary__cell">
+                    <dt class="nds-summary__label"><%= t('account.verified_information.phone_number') %></dt>
+                    <dd class="nds-summary__value"><%= PhoneFormatter.format(@presenter.pii.phone) %></dd>
+                  </div>
+                </div>
+              </dl>
+              <div class="padding-top-2"><hr class="card__divider" /></div>
+              <div class="copy copy--muted padding-top-2">
+                <% if @presenter.locked_for_session %>
+                  <p><%= t('account.re_verify.banner') %></p>
+                  <%= render ButtonComponent.new(
+                        url: account_reauthentication_path,
+                        method: :post,
+                        variant: :tertiary,
+                        size: :md,
+                      ).with_content(t('account.re_verify.footer')) %>
+                <% else %>
+                  <p>
+                    <%= t('account.security.text') %>
+                    <%= link_to(t('nds.dashboard_account.learn_more'), help_center_redirect_url) %>
+                  </p>
+                <% end %>
               </div>
-              <div class="nds-summary__row">
-                <dt class="nds-summary__label"><%= t('account.verified_information.address') %></dt>
-                <dd class="nds-summary__value"><%= render 'shared/address', address: @presenter.pii %></dd>
-              </div>
-              <div class="nds-summary__row">
-                <dt class="nds-summary__label"><%= t('account.verified_information.dob') %></dt>
-                <dd class="nds-summary__value"><%= @presenter.pii.dob %></dd>
-              </div>
-              <div class="nds-summary__row">
-                <dt class="nds-summary__label"><%= t('account.verified_information.ssn') %></dt>
-                <dd class="nds-summary__value">***-**-****</dd>
-              </div>
-              <div class="nds-summary__row">
-                <dt class="nds-summary__label"><%= t('account.verified_information.phone_number') %></dt>
-                <dd class="nds-summary__value"><%= PhoneFormatter.format(@presenter.pii.phone) %></dd>
-              </div>
-            </dl>
-            <div class="copy copy--muted">
-              <% if @presenter.locked_for_session %>
-                <p><%= t('account.re_verify.banner') %></p>
-                <%= render ButtonComponent.new(
-                      url: account_reauthentication_path,
-                      method: :post,
-                      variant: :tertiary,
-                      size: :md,
-                    ).with_content(t('account.re_verify.footer')) %>
-              <% else %>
-                <p>
-                  <%= t('account.security.text') %>
-                  <%= link_to(t('nds.dashboard_account.learn_more'), help_center_redirect_url) %>
-                </p>
-              <% end %>
             </div>
           <% end %>
         <% end %>
