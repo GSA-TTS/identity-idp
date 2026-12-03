@@ -3,9 +3,10 @@
 module NDS
   # NDS variant of ManageableAuthenticatorComponent, for the dashboard Security tab (NDS
   # layout only). It drives the same <lg-manageable-authenticator> element and APIs, laid
-  # out as a DS .auth-methods__row: the method's nickname and details with a Manage
-  # button. Manage swaps the row for the nickname field with Delete and Save, as in the
-  # Figma Security tab.
+  # out as a DS .auth-methods__row (the element itself, a direct child of .auth-methods__rows):
+  # the method's nickname and details with a Manage button. Manage swaps the row for the
+  # nickname field with Delete and Save, as in the Figma Security tab (no Cancel; Escape
+  # closes the editor).
   #
   # The element opts into `inline-rename`: Manage opens the rename form directly, a saved
   # rename returns to the row, and the element toggles each part's `hidden` attribute.
@@ -51,7 +52,8 @@ module NDS
       @nickname_label = nickname_label
       @details = details
       @custom_strings = custom_strings
-      @tag_options = tag_options
+      @tag_options = tag_options.except(:class)
+      @element_class = tag_options[:class]
     end
 
     def unique_id
@@ -81,6 +83,13 @@ module NDS
     # on one page keep their ids unique.
     def field_scope
       "manageable_authenticator_#{unique_id.underscore}"
+    end
+
+    # The element is the list's DS row, so that it is a direct child of .auth-methods__rows and
+    # gets the row padding and the rule between rows. It stacks its plain-wrapper parts (alert,
+    # summary, edit), whose own .auth-methods__row lays out the text and actions.
+    def element_classes
+      ['auth-methods__row', 'flex-column', *@element_class]
     end
 
     def manage_label_id
