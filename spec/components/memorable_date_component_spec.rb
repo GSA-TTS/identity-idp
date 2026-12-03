@@ -330,4 +330,24 @@ RSpec.describe MemorableDateComponent, type: :component do
       expect(rendered.css('.usa-error-message')).to have_text(backend_error)
     end
   end
+
+  it 'lays out the fields as a USWDS memorable date by default' do
+    expect(rendered).to have_css('.usa-memorable-date .usa-form-group--month')
+    expect(rendered).not_to have_css('.date-fields')
+    expect(rendered).to have_css('input.usa-input--big', count: 3)
+  end
+
+  context 'with nds: true' do
+    let(:tag_options) { { nds: true } }
+
+    it 'lays out the fields as DS date fields with NDS text inputs' do
+      expect(rendered).to have_css('.date-fields > lg-validated-field > .usa-form-group', count: 3)
+      expect(rendered).not_to have_css('.usa-memorable-date')
+      expect(rendered).not_to have_css('.usa-form-group--month, .usa-form-group--day')
+      expect(rendered).to have_css('input.usa-input.memorable-date__month')
+      expect(rendered).to have_css('input.usa-input.memorable-date__day')
+      expect(rendered).to have_css('input.usa-input.memorable-date__year')
+      expect(rendered).not_to have_css('.usa-input--big')
+    end
+  end
 end

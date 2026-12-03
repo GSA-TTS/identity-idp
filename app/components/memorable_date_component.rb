@@ -51,6 +51,7 @@ class MemorableDateComponent < BaseComponent
     error_messages: {},
     range_errors: [],
     allow_placeholder_values: false,
+    nds: false,
     **tag_options
   )
     @name = name
@@ -67,6 +68,33 @@ class MemorableDateComponent < BaseComponent
     @error_messages = error_messages
     @range_errors = range_errors
     @allow_placeholder_values = allow_placeholder_values
+    @nds = nds
+  end
+
+  # Whether to lay the fields out with the identity-design-system NDS `.date-fields` grid
+  # (three even text-field columns) instead of the USWDS `.usa-memorable-date` row, whose NDS
+  # styles expect a month select and size the text fields for day and year only.
+  def nds?
+    @nds
+  end
+
+  def layout_class
+    nds? ? 'date-fields' : 'usa-memorable-date'
+  end
+
+  # Wrapper classes for the month, day, or year form group.
+  def form_group_class(part)
+    nds? ? 'usa-form-group margin-y-0' : "usa-form-group usa-form-group--#{part} margin-bottom-0"
+  end
+
+  # The NDS fields skip the default text-input wrapper, whose `usa-input--big` modifier unsets
+  # the NDS control height, and its bottom margin.
+  def wrapper
+    nds? ? :vertical_form : nil
+  end
+
+  def input_class(part)
+    ['validated-field__input', "memorable-date__#{part}", ('usa-input' if nds?)].compact.join(' ')
   end
 
   # HTML pattern for the month input, optionally allowing placeholder values.
