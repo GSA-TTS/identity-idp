@@ -125,7 +125,12 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
     it 'lays out the dates, radios and ID address like the DS' do
       render_template
 
-      expect(rendered).to have_css('.date-fields', count: 2)
+      expect(rendered).to have_css('lg-nds-date-field .date-fields', count: 2)
+      expect(rendered).to have_css('lg-nds-date-field [data-nds-date-single]', count: 2)
+      expect(rendered).to have_css(
+        '[data-nds-floating-select] .usa-combo-box[data-select-only] select',
+        count: 2,
+      )
       expect(rendered).not_to have_css('.usa-memorable-date')
       expect(rendered).to have_css(
         'fieldset.usa-radio-group .radio-group .radio input.radio__input',

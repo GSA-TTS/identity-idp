@@ -42,6 +42,7 @@
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
                   nds: true,
+                  single_field: true,
                   form: f,
                   hint: t('in_person_proofing.form.passport.dob_hint'),
                   label: t('in_person_proofing.form.passport.dob'),
@@ -90,6 +91,7 @@
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
                   nds: true,
+                  single_field: true,
                   form: f,
                   hint: t('in_person_proofing.form.passport.expiration_date_hint'),
                   label: t('in_person_proofing.form.passport.expiration_date'),

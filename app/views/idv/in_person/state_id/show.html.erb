@@ -49,6 +49,7 @@
               <%= render MemorableDateComponent.new(
                     content_tag: 'memorable-date',
                     nds: true,
+                    single_field: true,
                     name: :dob,
                     day: parsed_dob&.day,
                     month: parsed_dob&.month,
@@ -165,6 +166,7 @@
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
                   nds: true,
+                  single_field: true,
                   name: :id_expiration,
                   day: parsed_expiration&.day,
                   month: parsed_expiration&.month,
