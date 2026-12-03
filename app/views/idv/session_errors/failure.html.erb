@@ -18,8 +18,8 @@
             url: exit_url,
           },
         ) do %>
-      <%# Product Flows 1238:34948 sets the two paragraphs a blank line (24px) apart. %>
-      <div class="stack stack--gap-24">
+      <%# Product Flows 1238:34948 sets the two paragraphs 24px apart; as children of the DS copy block they lose their margins. %>
+      <div class="copy copy--muted stack--gap-24">
         <p><%= t('nds.idv_errors.passport_fail') %></p>
         <p><%= t('nds.idv_errors.try_again_in_html', timeout:) %></p>
       </div>
