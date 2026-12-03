@@ -1814,6 +1814,7 @@ nds.phone_required.heading: A U.S. phone number is required
 nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
 nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
+nds.phone_setup.delivery_question: How would you like to receive your code?
 nds.phone_setup.heading: Enter your phone number
 nds.phone_setup.info: We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
 nds.piv_cac_setup.nickname: ID nickname

@@ -1,6 +1,11 @@
 <% self.title = t('titles.add_info.phone') %>
 
 <% if nds_layout? %>
+  <%# Adding a phone from the Account tab (Product Flows 1276:27894) titles the page "Add a phone
+      number", asks the delivery question above the options and submits with Continue. %>
+  <% account_context = !in_account_creation_flow? && !in_multi_mfa_selection_flow? &&
+                       MfaPolicy.new(current_user).two_factor_enabled? %>
+  <% content_for(:nds_account_header, 'true') if account_context %>
   <% if in_account_creation_flow? %>
     <% content_for(:nds_header_progress) do %>
       <%= nds_account_creation_progress(
@@ -13,7 +18,7 @@
   <%= render NDS::FormPageComponent.new(
         class_name: 'nds-totp-setup padding-x-1 tablet:padding-x-0',
         intro_gap: 16,
-        title: t('nds.phone_setup.heading'),
+        title: account_context ? t('headings.add_info.phone') : t('nds.phone_setup.heading'),
         subtitle: tag.div(
           tag.p(t('nds.phone_setup.info')),
           class: 'copy copy--muted copy--centered',
@@ -32,10 +37,35 @@
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <%= render 'users/shared/nds_phone_input', form: f %>
 
-          <%= render 'users/shared/nds_otp_delivery_preference_selection',
-                     form_obj: @new_phone_form %>
+          <% if account_context %>
+            <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
+              <%= render 'users/shared/nds_otp_delivery_preference_selection',
+                         form_obj: @new_phone_form,
+                         legend: t('nds.phone_setup.delivery_question'),
+                         hint: false %>
+              <% if TwoFactorAuthentication::PhonePolicy.new(current_user).enabled? %>
+                <%# Product Flows shows the default number as a full-width tile with no question. %>
+                <div class="checkbox-group">
+                  <div class="checkbox">
+                    <%= check_box_tag(
+                          'new_phone_form[otp_make_default_number]',
+                          :otp_make_default_number,
+                          @new_phone_form.otp_make_default_number,
+                          class: 'checkbox__input checkbox__input--tile',
+                        ) %>
+                    <label class="checkbox__label" for="new_phone_form_otp_make_default_number">
+                      <%= t('two_factor_authentication.otp_make_default_number.label') %>
+                    </label>
+                  </div>
+                </div>
+              <% end %>
+            <% end %>
+          <% else %>
+            <%= render 'users/shared/nds_otp_delivery_preference_selection',
+                       form_obj: @new_phone_form %>
+          <% end %>
 
-          <% if TwoFactorAuthentication::PhonePolicy.new(current_user).enabled? %>
+          <% if !account_context && TwoFactorAuthentication::PhonePolicy.new(current_user).enabled? %>
             <fieldset class="usa-fieldset text-left" aria-describedby="otp_make_default_number_instruction">
               <legend class="usa-legend usa-legend--label">
                 <%= t('two_factor_authentication.otp_make_default_number.title') %>
@@ -61,7 +91,7 @@
             <%= render CaptchaSubmitButtonComponent.new(
                   form: f,
                   action: PhoneRecaptchaForm::RECAPTCHA_ACTION,
-                ).with_content(t('forms.buttons.send_one_time_code')) %>
+                ).with_content(account_context ? t('forms.buttons.continue') : t('forms.buttons.send_one_time_code')) %>
             <% if MfaPolicy.new(current_user).two_factor_enabled? && !in_multi_mfa_selection_flow? %>
               <%= render ButtonComponent.new(
                     url: account_path,

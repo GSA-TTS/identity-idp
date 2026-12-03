@@ -1825,6 +1825,7 @@ nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.
 nds.phone_required.info: Actualmente, para verificar su identidad se requiere un número de teléfono de EE. UU. Estamos trabajando para agregar otras opciones y actualizaremos esta página cuando estén disponibles.
 nds.phone_setup.delivery.sms: Mensaje de texto
 nds.phone_setup.delivery.voice: Llamada telefónica
+nds.phone_setup.delivery_question: ¿Cómo le gustaría recibir su código?
 nds.phone_setup.heading: Ingrese su número de teléfono
 nds.phone_setup.info: Le enviaremos un código de 6 dígitos por mensaje de texto o llamada. Solo líneas telefónicas estándar. Nada de VoIP ni números premium. Pueden aplicarse tarifas de mensajes y datos.
 nds.piv_cac_setup.nickname: Alias de la identificación

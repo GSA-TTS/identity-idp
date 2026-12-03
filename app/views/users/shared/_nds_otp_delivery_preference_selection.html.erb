@@ -1,15 +1,23 @@
-<% form_name = form_obj.class.name.underscore.to_s
+<%# legend: visible legend text (Product Flows' account Add phone shows one, centered); omitted keeps
+    the sr-only legend. hint: false drops the "You can change this anytime" hint. %>
+<% legend = local_assigns[:legend]
+   hint = local_assigns.fetch(:hint, true)
+   form_name = form_obj.class.name.underscore.to_s
    form_name_label = form_name + '[otp_delivery_preference]'
    form_name_tag_sms = form_name + '_otp_delivery_preference_sms'
    form_name_tag_voice = form_name + '_otp_delivery_preference_voice' %>
 
 <div class="js-otp-delivery-preferences">
-  <%# The legend is visually hidden, so pull the group up over the DS 8px
-      legend-to-group gap that .radio-group adds. %>
-  <fieldset class="usa-fieldset usa-radio-group margin-top-neg-1">
-    <legend class="usa-sr-only">
-      <%= t('two_factor_authentication.otp_delivery_preference.title') %>
-    </legend>
+  <%# A hidden legend pulls the group up over the DS 8px legend-to-group gap that .radio-group adds;
+      Product Flows puts a visible question 16px above the options. %>
+  <fieldset class="usa-fieldset usa-radio-group<%= ' margin-top-neg-1' unless legend %>">
+    <% if legend %>
+      <legend class="usa-legend text-center margin-bottom-1"><%= legend %></legend>
+    <% else %>
+      <legend class="usa-sr-only">
+        <%= t('two_factor_authentication.otp_delivery_preference.title') %>
+      </legend>
+    <% end %>
     <div class="radio-group">
       <div class="radio">
         <%= radio_button_tag(
@@ -36,9 +44,11 @@
         </label>
       </div>
     </div>
-    <p class="usa-hint margin-top-1 text-left" id="otp_delivery_preference_instruction">
-      <%= t('two_factor_authentication.otp_delivery_preference.instruction') %>
-    </p>
+    <% if hint %>
+      <p class="usa-hint margin-top-1 text-left" id="otp_delivery_preference_instruction">
+        <%= t('two_factor_authentication.otp_delivery_preference.instruction') %>
+      </p>
+    <% end %>
   </fieldset>
 </div>
 <%= javascript_packs_tag_once('otp-delivery-preference') %>

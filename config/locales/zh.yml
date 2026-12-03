@@ -1827,6 +1827,7 @@ nds.phone_required.heading: 需要美国电话号码
 nds.phone_required.info: 目前，验证身份需要美国电话号码。我们正在努力增加其他选项，并会在可用时更新此页面。
 nds.phone_setup.delivery.sms: 短信
 nds.phone_setup.delivery.voice: 电话
+nds.phone_setup.delivery_question: 你想如何接收代码？
 nds.phone_setup.heading: 输入您的电话号码
 nds.phone_setup.info: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路。不支持VoIP或付费号码。可能会产生消息和数据费用。
 nds.piv_cac_setup.nickname: 身份证件昵称
