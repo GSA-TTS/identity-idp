@@ -4,8 +4,10 @@
   <% connected_apps = @presenter.connected_apps.to_a %>
   <% updated_identity = connected_apps.find { |identity| identity.id == flash[:email_updated_identity_id] } %>
 
-  <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row). %>
-  <div class="tablet:padding-right-3">
+  <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row).
+      On mobile, .connected-services-page brings its own 32px/24px padding inside the shell's, so the
+      negative margins cancel the shell's to land on Figma's 32px top / 24px side insets. %>
+  <div class="margin-x-neg-3 margin-top-neg-6 tablet:margin-x-0 tablet:margin-top-0 tablet:padding-right-3">
     <div class="dashboard-home connected-services-page padding-top-2">
       <% if @presenter.show_password_reset_partial? %>
         <%= render AlertComponent.new(
