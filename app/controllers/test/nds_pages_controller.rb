@@ -2071,6 +2071,10 @@ module Test
     end
 
     def setup_manage_personal_key
+      # The page shows the signed-in account header, which reads the user's sign-in email.
+      @nds_current_user = User.new.tap do |user|
+        user.email_addresses.build(email: DASHBOARD_EMAIL, confirmed_at: Time.zone.now)
+      end
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
       if params[:regenerated].present?

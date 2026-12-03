@@ -1,5 +1,7 @@
 <% if nds_layout? %>
   <% self.title = t('forms.personal_key_partial.header') %>
+  <%# Signed-in account page: Product Flows 1276:30183 shows the account header. %>
+  <% content_for(:nds_account_header, 'true') %>
   <%# margin-top-0 drops simple_form's default margin-top-4; the page shell supplies Figma's 80px. %>
   <%= simple_form_for(
         '',

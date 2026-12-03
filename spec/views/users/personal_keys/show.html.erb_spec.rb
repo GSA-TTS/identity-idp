@@ -38,6 +38,12 @@ RSpec.describe 'users/personal_keys/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'shows the signed-in account header' do
+      render
+
+      expect(view.content_for(:nds_account_header)).to eq('true')
+    end
+
     it 'has a title matching the personal key heading' do
       expect(view).to receive(:title=).with(t('forms.personal_key_partial.header'))
 
