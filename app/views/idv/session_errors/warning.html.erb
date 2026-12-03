@@ -20,8 +20,11 @@
       <hr class="divider" />
 
       <% if @passport %>
-        <p><%= t('nds.idv_errors.passport_warning') %></p>
-        <p><%= t('nds.idv_errors.passport_attempts_html', count: @remaining_submit_attempts) %></p>
+        <%# Product Flows 1238:34975: the message is the DS status-page body (muted copy). %>
+        <div class="copy copy--muted">
+          <p><%= t('nds.idv_errors.passport_warning') %></p>
+          <p><%= t('nds.idv_errors.passport_attempts_html', count: @remaining_submit_attempts) %></p>
+        </div>
       <% else %>
         <p><%= t('idv.failure.sessions.warning') %></p>
         <p><%= t('idv.failure.attempts_html', count: @remaining_submit_attempts) %></p>
