@@ -56,7 +56,9 @@ function InPersonPrepareStep({ toPreviousStep }) {
           <InPersonOutageAlert />
         )}
         <div className="auth__header">
-          <div className="stack stack--align-center auth__intro">
+          {/* stack--gap-16: Figma's 16px heading-to-lead gap (the DS intro gap is 12), as the
+              FormPageComponent intro_gap: 16 option does on server-rendered pages. */}
+          <div className="stack stack--align-center stack--gap-16 auth__intro">
             <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
               {t('in_person_proofing.headings.prepare')}
             </h1>
@@ -72,19 +74,6 @@ function InPersonPrepareStep({ toPreviousStep }) {
           <li>{t('nds.post_office.prepare.step_details')}</li>
           <li>{t('nds.post_office.prepare.step_phone')}</li>
         </ol>
-        <p className="copy copy--muted text-left">
-          {t('in_person_proofing.body.prepare.privacy_disclaimer', {
-            app_name: getConfigValue('appName'),
-          })}{' '}
-          {securityAndPrivacyHowItWorksURL && (
-            <>
-              {t('in_person_proofing.body.prepare.privacy_disclaimer_questions')}{' '}
-              <Link href={securityAndPrivacyHowItWorksURL}>
-                {t('in_person_proofing.body.prepare.privacy_disclaimer_link')}
-              </Link>
-            </>
-          )}
-        </p>
         <div className="auth__actions">
           <div className="actions actions--align-stretch">
             {/* Like FormStepsButton.Continue (whose legacy markup doesn't fit the NDS actions):
@@ -112,7 +101,6 @@ function InPersonPrepareStep({ toPreviousStep }) {
             </Button>
           </div>
         </div>
-        <InPersonTroubleshootingOptions nds />
       </section>
     );
   }

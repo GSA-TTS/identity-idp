@@ -147,50 +147,32 @@ describe('InPersonPrepareStep', () => {
       expect(queryByText('in_person_proofing.body.prepare.verify_step_about')).not.to.exist();
     });
 
-    it('keeps the privacy disclaimer and its link', () => {
-      const { getByRole, container } = render(<InPersonPrepareStep {...DEFAULT_PROPS} />, {
-        wrapper: ndsWrapper,
-      });
+    it('omits the privacy disclaimer and troubleshooting options Figma omits', () => {
+      const { queryByText, queryByRole, container } = render(
+        <InPersonPrepareStep {...DEFAULT_PROPS} />,
+        { wrapper: ndsWrapper },
+      );
 
-      const disclaimer = container.querySelector('p.copy.copy--muted')!;
-      expect(disclaimer.textContent).to.contain(
-        'in_person_proofing.body.prepare.privacy_disclaimer',
-      );
-      expect(disclaimer.textContent).to.contain(
-        'in_person_proofing.body.prepare.privacy_disclaimer_questions',
-      );
-      const link = getByRole('link', {
-        name: /in_person_proofing\.body\.prepare\.privacy_disclaimer_link/,
-      }) as HTMLAnchorElement;
-      expect(link.href).to.equal('http://example.com/security-and-privacy-how-it-works');
-      expect(disclaimer.contains(link)).to.be.true();
-      expect(disclaimer.nextElementSibling!.classList.contains('auth__actions')).to.be.true();
+      expect(
+        queryByText('in_person_proofing.body.prepare.privacy_disclaimer', { exact: false }),
+      ).not.to.exist();
+      expect(
+        queryByRole('link', { name: /in_person_proofing\.body\.prepare\.privacy_disclaimer_link/ }),
+      ).not.to.exist();
+      expect(container.querySelector('.nds-troubleshooting-options')).not.to.exist();
+      expect(container.querySelector('.troubleshooting-options')).not.to.exist();
+      expect(
+        container.querySelector('ol.list')!.nextElementSibling!.matches('.auth__actions'),
+      ).to.be.true();
+      expect(container.querySelector('section.auth > .auth__actions:last-child')).to.exist();
     });
 
-    it('keeps the troubleshooting options as NDS tertiary buttons below the actions', () => {
-      const { getByRole, container } = render(<InPersonPrepareStep {...DEFAULT_PROPS} />, {
+    it('spaces the heading and lead 16px apart, as in Figma', () => {
+      const { container } = render(<InPersonPrepareStep {...DEFAULT_PROPS} />, {
         wrapper: ndsWrapper,
       });
 
-      const options = container.querySelector('.nds-troubleshooting-options')!;
-      expect(options.previousElementSibling!.classList.contains('auth__actions')).to.be.true();
-      expect(
-        getByRole('heading', {
-          level: 2,
-          name: 'components.troubleshooting_options.default_heading',
-        }),
-      ).to.exist();
-      [
-        'idv.troubleshooting.options.learn_more_verify_in_person',
-        'idv.troubleshooting.options.learn_more_verify_by_phone_in_person',
-      ].forEach((text) => {
-        const link = getByRole('link', { name: `${text} links.new_tab` }) as HTMLAnchorElement;
-        expect(options.contains(link)).to.be.true();
-        expect(link.classList.contains('usa-button--tertiary')).to.be.true();
-        expect(link.target).to.equal('_blank');
-        expect(link.href).to.contain('http://example.com/redirect/');
-      });
-      expect(container.querySelector('.troubleshooting-options')).not.to.exist();
+      expect(container.querySelector('.auth__intro.stack.stack--gap-16')).to.exist();
     });
 
     it('renders a primary Continue submit button and a tertiary Back link-button', async () => {
