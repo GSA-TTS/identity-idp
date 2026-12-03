@@ -32,23 +32,8 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
     )
   end
 
-  it 'restores the legacy Delete account and Forget all browsers links as child items' do
-    children = rendered.css('a.account-nav__link.account-nav__link--child')
-
-    expect(children.map { |link| [link.text.squish, link[:href]] }).to eq(
-      [
-        [t('account.navigation.delete_account'), routes.account_delete_path],
-        [t('account.navigation.forget_browsers'), routes.forget_all_browsers_path],
-      ],
-    )
-    expect(rendered).to have_css(
-      '.account-nav__item:nth-child(2) .account-nav__list a.account-nav__link--child',
-      text: t('account.navigation.delete_account'),
-    )
-    expect(rendered).to have_css(
-      '.account-nav__item:nth-child(4) .account-nav__list a.account-nav__link--child',
-      text: t('account.navigation.forget_browsers'),
-    )
+  it 'renders no child links, as in Product Flows' do
+    expect(rendered).not_to have_css('a.account-nav__link--child')
   end
 
   it 'renders an icon in every item' do
@@ -82,16 +67,13 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
       end
     end
 
-    it 'marks a child link as the current page on its own page' do
+    it 'marks the section item on a sub-page without a nav link of its own' do
       with_request_url(routes.forget_all_browsers_path) do
         expect(rendered).to have_css(
-          '.account-nav__link--child.account-nav__link--current[aria-current="page"]',
-          text: t('account.navigation.forget_browsers'),
-        )
-        expect(rendered).to have_css(
-          '.account-nav__link:not(.account-nav__link--child)[aria-current="true"]',
+          '.account-nav__link--current[aria-current="true"]',
           text: t('account.navigation.history'),
         )
+        expect(rendered).to have_css('[aria-current]', count: 1)
       end
     end
 

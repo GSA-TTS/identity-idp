@@ -18,13 +18,19 @@
       </div>
 
       <main class="account-shell__main" id="main-content">
-        <%= yield(:pre_flash_content) if content_for?(:pre_flash_content) %>
-        <% if !content_for?(:skip_layout_flash) && flash_component.alerts.any? %>
-          <div class="account-shell__flash">
-            <%= render flash_component %>
-          </div>
-        <% end %>
-        <%= yield %>
+        <%# Product Flows' dashboard column has 80px above and below the content and 48px to its
+            right; the DS shell main pads 64px, 96px and 24px and outranks utilities on itself, so
+            this wrapper adds 16px on top and 24px on the right and takes back 16px at the bottom.
+            The 660px column then centers at x=504 as in Figma. %>
+        <div class="tablet:padding-top-2 tablet:padding-right-3 tablet:margin-bottom-neg-2">
+          <%= yield(:pre_flash_content) if content_for?(:pre_flash_content) %>
+          <% if !content_for?(:skip_layout_flash) && flash_component.alerts.any? %>
+            <div class="account-shell__flash">
+              <%= render flash_component %>
+            </div>
+          <% end %>
+          <%= yield %>
+        </div>
       </main>
     </div>
 
