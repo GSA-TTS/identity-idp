@@ -33,7 +33,10 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__header h1.status-page__heading', text: t('headings.verify_email'))
+      expect(rendered).to have_css(
+        '.auth__header h1.status-page__heading',
+        text: t('headings.verify_email'),
+      )
       expect(rendered).to have_css('.auth__intro-description strong', text: email)
     end
 
@@ -70,25 +73,12 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
       expect(rendered).not_to have_css('.card a')
     end
 
-    it 'renders the SMS security note' do
+    it 'omits the SMS security note, which Product Flows does not show' do
       render
 
-      expect(rendered).to have_css(
-        '.card p',
-        text: t('destructive_account_reset.confirm_request.security_note'),
+      expect(rendered).not_to have_content(
+        t('destructive_account_reset.confirm_request.security_note'),
       )
-    end
-
-    context 'without a phone configured' do
-      let(:sms_phone) { false }
-
-      it 'omits the SMS security note' do
-        render
-
-        expect(rendered).not_to have_content(
-          t('destructive_account_reset.confirm_request.security_note'),
-        )
-      end
     end
   end
 end
