@@ -74,41 +74,44 @@ function NDSSelectInput(
   const classes = ['usa-select', className].filter(Boolean).join(' ');
 
   return (
-    <div className="usa-form-group margin-0" data-nds-floating-select="">
-      <label className="usa-label" htmlFor={selectId}>
-        {label}
-      </label>
-      <div className="usa-combo-box" data-select-only="" data-placeholder=" ">
-        <select
-          {...selectProps}
-          ref={setRefs}
-          id={selectId}
-          className={classes}
-          aria-invalid={!!error}
-          aria-describedby={error ? errorId : undefined}
-          onInvalid={(event) => {
-            event.preventDefault();
-            const select = event.currentTarget;
-            if (select.classList.contains('usa-combo-box__select')) {
-              return;
-            }
-            setError(
-              select.validity.valueMissing
-                ? t('simple_form.required.text')
-                : select.validationMessage,
-            );
-          }}
-          onChange={(event) => {
-            // A custom error (such as the search's "required" check) only describes the value it was
-            // set for, so a new selection clears it. Without this the field stays invalid and the
-            // NDS Search gate never reopens.
-            event.currentTarget.setCustomValidity('');
-            setError('');
-            onChange?.(event);
-          }}
-        >
-          {children}
-        </select>
+    <div>
+      {/* The floating label is positioned against the form group, so the error sits after it. */}
+      <div className="usa-form-group margin-0" data-nds-floating-select="">
+        <label className="usa-label" htmlFor={selectId}>
+          {label}
+        </label>
+        <div className="usa-combo-box" data-select-only="" data-placeholder=" ">
+          <select
+            {...selectProps}
+            ref={setRefs}
+            id={selectId}
+            className={classes}
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
+            onInvalid={(event) => {
+              event.preventDefault();
+              const select = event.currentTarget;
+              if (select.classList.contains('usa-combo-box__select')) {
+                return;
+              }
+              setError(
+                select.validity.valueMissing
+                  ? t('simple_form.required.text')
+                  : select.validationMessage,
+              );
+            }}
+            onChange={(event) => {
+              // A custom error (such as the search's "required" check) only describes the value it was
+              // set for, so a new selection clears it. Without this the field stays invalid and the
+              // NDS Search gate never reopens.
+              event.currentTarget.setCustomValidity('');
+              setError('');
+              onChange?.(event);
+            }}
+          >
+            {children}
+          </select>
+        </div>
       </div>
       <p
         id={errorId}
