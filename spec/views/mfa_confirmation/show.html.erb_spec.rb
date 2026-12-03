@@ -104,7 +104,7 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
         text: t('nds.mfa_confirmation.heading'),
       )
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
+        '.auth__intro .auth__intro-description',
         text: t('mfa.account_info'),
       )
     end
@@ -160,7 +160,7 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
           text: t('titles.mfa_setup.face_touch_unlock_confirmation'),
         )
         expect(rendered).to have_selector(
-          '.auth__form-page-body .copy p',
+          '.auth__intro .auth__intro-description',
           text: t('mfa.webauthn_platform_message'),
         )
       end
