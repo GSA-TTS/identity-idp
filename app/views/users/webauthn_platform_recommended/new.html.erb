@@ -1,18 +1,18 @@
 <% if nds_layout? %>
   <% self.title = t('nds.webauthn_platform_recommended.heading') %>
-  <%= render NDS::FormPageComponent.new(title: t('nds.webauthn_platform_recommended.heading')) do |page| %>
-    <% page.with_media do %>
-      <span class="nds-status-icon nds-status-icon--info">
+  <% content_for(:skip_layout_flash, 'true') %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
+  <div class="tablet:margin-y-neg-2">
+    <section class="status-page padding-x-1 tablet:padding-x-2px">
+      <%= render FlashComponent.new(flash:) %>
+      <span class="status-page__media nds-status-icon nds-status-icon--info">
         <%= render NDS::IconComponent.new(icon: :info, size: 24) %>
       </span>
-    <% end %>
-
-    <% page.with_body do %>
-      <hr class="divider" />
-
-      <div class="copy copy--muted">
+      <h1 class="status-page__heading"><%= t('nds.webauthn_platform_recommended.heading') %></h1>
+      <hr class="status-page__rule divider" />
+      <div class="status-page__body copy copy--muted">
         <p><%= t('nds.webauthn_platform_recommended.description') %></p>
-        <p>
+        <p class="padding-top-1">
           <%= t(
                 'nds.webauthn_platform_recommended.info_html',
                 phishing_resistant_html: new_tab_link_to(
@@ -23,14 +23,12 @@
                     flow: :two_factor_authentication,
                     step: :webauthn_platform_recommended,
                   ),
+                  class: 'link',
                 ),
               ) %>
         </p>
       </div>
-    <% end %>
-
-    <% page.with_actions do %>
-      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+      <div class="actions actions--align-stretch width-full">
         <%= render SubmitButtonComponent.new(
               url: webauthn_platform_recommended_url,
               method: :post,
@@ -43,9 +41,9 @@
               variant: :tertiary,
               full_width: true,
             ).with_content(t('webauthn_platform_recommended.skip')) %>
-      <% end %>
-    <% end %>
-  <% end %>
+      </div>
+    </section>
+  </div>
 <% else %>
 <% self.title = t('webauthn_platform_recommended.heading') %>
 

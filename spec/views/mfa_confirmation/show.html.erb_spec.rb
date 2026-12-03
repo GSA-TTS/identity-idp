@@ -94,17 +94,18 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
       render
     end
 
-    it 'renders the form-page card with the backup method heading and copy' do
+    it 'renders the DS status page with the backup method heading and copy' do
       render
 
-      expect(rendered).to have_selector('section.auth.auth--form-page')
+      expect(rendered).to have_selector('section.status-page')
+      expect(rendered).to_not have_selector('.auth--form-page')
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
-        '.auth--form-page h1',
+        '.status-page .stack h1.status-page__heading',
         text: t('nds.mfa_confirmation.heading'),
       )
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
+        '.status-page .stack h1 + .copy.copy--muted.copy--centered p',
         text: t('mfa.account_info'),
       )
     end
@@ -113,14 +114,14 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
       render
 
       expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button[href='#{authentication_methods_setup_path}']",
+        ".status-page > .actions a.usa-button[href='#{authentication_methods_setup_path}']",
         text: t('nds.mfa_confirmation.add_method'),
       )
       expect(rendered).to have_css(
-        ".auth__actions .actions form[action='#{auth_method_confirmation_skip_path}'][method=post]",
+        ".status-page > .actions form[action='#{auth_method_confirmation_skip_path}'][method=post]",
       )
       expect(rendered).to have_css(
-        '.auth__actions .actions form button.usa-button.usa-button--tertiary',
+        '.status-page > .actions form button.usa-button.usa-button--tertiary',
         text: t('nds.mfa_confirmation.skip'),
       )
       expect(rendered).to have_css('.actions > a + form')
@@ -156,11 +157,11 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
         render
 
         expect(rendered).to have_selector(
-          '.auth--form-page h1',
+          '.status-page .stack h1.status-page__heading',
           text: t('titles.mfa_setup.face_touch_unlock_confirmation'),
         )
         expect(rendered).to have_selector(
-          '.auth__form-page-body .copy p',
+          '.status-page .stack h1 + .copy.copy--muted.copy--centered p',
           text: t('mfa.webauthn_platform_message'),
         )
       end
@@ -169,7 +170,7 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
         render
 
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{authentication_methods_setup_path}']",
+          ".status-page > .actions a.usa-button[href='#{authentication_methods_setup_path}']",
           text: t('nds.mfa_confirmation.add_method'),
         )
         expect(rendered).to_not have_css("form[action='#{auth_method_confirmation_skip_path}']")

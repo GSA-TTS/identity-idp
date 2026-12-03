@@ -1078,6 +1078,11 @@ module Test
         after_mfa_setup_path: account_path,
         return_to_sp_cancel_path: root_path,
       )
+      if params[:personal_key].present?
+        # The Phase 1 personal key deprecation warning is feature-flagged off in
+        # dev; force it on so the NDS alert state can be previewed.
+        @presenter.define_singleton_method(:show_personal_key_deprecation_warning?) { true }
+      end
       @two_factor_options_form = TwoFactorOptionsForm.new(
         user:, phishing_resistant_required:, piv_cac_required:,
       )

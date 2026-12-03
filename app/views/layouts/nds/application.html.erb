@@ -9,7 +9,7 @@
   <%# Product Flows mobile frames pad page content 32px top and bottom: the DS mobile-compact density. %>
   <%= render NDS::PageShellComponent.new(
         width: local_assigns.fetch(:page_width, :form),
-        density: local_assigns[:page_density] || :mobile_compact,
+        density: local_assigns[:page_density] || content_for(:nds_page_density).presence || :mobile_compact,
         align: local_assigns[:page_align],
         surface: local_assigns[:page_surface],
         main_tag: local_assigns[:user_main_tag] == false ? :div : :main,
