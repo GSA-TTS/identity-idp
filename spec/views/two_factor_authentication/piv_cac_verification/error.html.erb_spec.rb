@@ -150,19 +150,19 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/error.html.erb' d
       render
 
       expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
+        '.auth__actions .troubleshooting-options h2',
         text: t('components.troubleshooting_options.default_heading'),
       )
       expect(rendered).to have_css(
-        ".nds-troubleshooting-options a[href='#{login_two_factor_options_path}']",
+        ".troubleshooting-options a[href='#{login_two_factor_options_path}']",
         text: t('two_factor_authentication.login_options_link_text'),
       )
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a[target=_blank]',
+        '.troubleshooting-options a[target=_blank]',
         text: t('instructions.mfa.piv_cac.issues_with_piv_cac'),
       )
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a[target=_blank]',
+        '.troubleshooting-options a[target=_blank]',
         text: t('two_factor_authentication.add_or_change_authenticator'),
       )
     end

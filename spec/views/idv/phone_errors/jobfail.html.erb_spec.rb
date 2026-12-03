@@ -87,7 +87,7 @@ RSpec.describe 'idv/phone_errors/jobfail.html.erb' do
         ".auth__actions a.usa-button--tertiary[target=_blank][href='#{contact_redirect_url}']",
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
-      expect(rendered).to_not have_css('.nds-troubleshooting-options h2')
+      expect(rendered).to_not have_css('.troubleshooting-options h2')
       expect(rendered).to_not have_link(t('idv.troubleshooting.options.learn_more_verify_by_phone'))
     end
 

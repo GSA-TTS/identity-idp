@@ -172,7 +172,7 @@ describe('InPersonPrepareStep', () => {
         wrapper: ndsWrapper,
       });
 
-      const options = container.querySelector('.nds-troubleshooting-options')!;
+      const options = container.querySelector('div.troubleshooting-options')!;
       expect(options.previousElementSibling!.classList.contains('auth__actions')).to.be.true();
       expect(
         getByRole('heading', {
@@ -190,7 +190,7 @@ describe('InPersonPrepareStep', () => {
         expect(link.target).to.equal('_blank');
         expect(link.href).to.contain('http://example.com/redirect/');
       });
-      expect(container.querySelector('.troubleshooting-options')).not.to.exist();
+      expect(container.querySelector('section.troubleshooting-options')).not.to.exist();
     });
 
     it('renders a primary Continue submit button and a tertiary Back link-button', async () => {
