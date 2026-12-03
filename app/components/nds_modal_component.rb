@@ -4,6 +4,10 @@
 # lg-modal wrapper so the same JS drives it) with optional trigger/media/
 # title/description/footer slots. Instantiated by ModalComponent when a render
 # resolves to the NDS bucket; call sites always use ModalComponent directly.
+#
+# header_bar: true emits the design system's documented modal structure
+# (docs/_components/modal.md): .modal__heading holds the compact title and the
+# Close button, and the description, content and actions sit in .modal__content.
 class NDSModalComponent < ModalComponent
   attr_writer :unique_id
 
@@ -21,14 +25,6 @@ class NDSModalComponent < ModalComponent
 
   def nds_css_class
     ['modal', ('modal--wide' if wide)].compact
-  end
-
-  # Centers the title and description with design-system utilities (the
-  # design system has no centered modal variant). padding-left-6 mirrors the
-  # 48px .modal__heading reserves on the right for the close control, so the
-  # text centers on the dialog rather than beside the close button.
-  def heading_css_class
-    ['modal__heading', ('text-center' if centered), ('padding-left-6' if centered && dismissible)]
   end
 
   def body_css_class

@@ -11,14 +11,14 @@ class ModalComponent < BaseComponent
   renders_one :description
   renders_one :footer
 
-  attr_reader :dismissible, :wide, :centered, :tag_options
+  attr_reader :dismissible, :wide, :header_bar, :tag_options
 
-  # dismissible:/wide:/centered: are part of the NDS look and feel; the legacy
+  # dismissible:/wide:/header_bar: are part of the NDS look and feel; the legacy
   # bucket accepts them for API compatibility but never emits anything from them.
-  def initialize(dismissible: true, wide: false, centered: false, **tag_options)
+  def initialize(dismissible: true, wide: false, header_bar: false, **tag_options)
     @dismissible = dismissible
     @wide = wide
-    @centered = centered
+    @header_bar = header_bar
     @tag_options = tag_options
   end
 
@@ -49,7 +49,7 @@ class ModalComponent < BaseComponent
   end
 
   def nds_delegate
-    delegate = NDSModalComponent.new(dismissible:, wide:, centered:, **tag_options)
+    delegate = NDSModalComponent.new(dismissible:, wide:, header_bar:, **tag_options)
     # Share this component's id so the label_id/description_id the caller set on
     # its own block content still match the delegate's aria references.
     delegate.unique_id = unique_id

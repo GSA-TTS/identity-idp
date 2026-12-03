@@ -135,22 +135,52 @@ RSpec.describe ModalComponent, type: :component do
         end
       end
 
-      context 'when centered: true' do
-        it 'centers the heading and balances the close-button padding' do
-          rendered = render_inline(ModalComponent.new(centered: true)) do |c|
-            c.with_title { 'Title' }
+      context 'when header_bar: true' do
+        it 'puts the title and close button in .modal__heading and the rest in .modal__content' do
+          rendered = render_inline(ModalComponent.new(header_bar: true)) do |c|
+            c.with_title { title_text }
+            c.with_description { description_text }
+            c.with_footer { footer_text }
             body_text
           end
-          expect(rendered).to have_css('.modal__heading.text-center.padding-left-6', visible: false)
+
+          expect(rendered).to have_css(
+            '.modal__body > .modal__heading > h2.modal__title', text: title_text, visible: false
+          )
+          expect(rendered).to have_css(
+            '.modal__body > .modal__heading > button.modal__close[data-nds-modal-close]',
+            visible: false,
+          )
+          expect(rendered).not_to have_css('dialog.modal > button.modal__close', visible: false)
+          expect(rendered).to have_css(
+            '.modal__body > .modal__content > .modal__description',
+            text: description_text,
+            visible: false,
+          )
+          expect(rendered).to have_css(
+            '.modal__body > .modal__content > .modal__actions', text: footer_text, visible: false
+          )
+          expect(rendered).to have_css('.modal__content', text: body_text, visible: false)
         end
 
-        it 'skips the balancing padding when not dismissible' do
-          rendered = render_inline(ModalComponent.new(centered: true, dismissible: false)) do |c|
-            c.with_title { 'Title' }
+        it 'renders a close-only header bar for block-content sites' do
+          rendered = render_inline(ModalComponent.new(header_bar: true)) do |c|
+            content_tag(:h2, heading_text, id: c.label_id)
+          end
+
+          expect(rendered).to have_css('.modal__heading > .modal__close', visible: false)
+          expect(rendered).not_to have_css('.modal__title', visible: false)
+          expect(rendered.css('dialog').first['aria-labelledby'])
+            .to eq(rendered.css('.modal__content h2').first['id'])
+        end
+
+        it 'omits the header bar when there is no title and it is not dismissible' do
+          rendered = render_inline(ModalComponent.new(header_bar: true, dismissible: false)) do
             body_text
           end
-          expect(rendered).to have_css('.modal__heading.text-center', visible: false)
-          expect(rendered).not_to have_css('.modal__heading.padding-left-6', visible: false)
+
+          expect(rendered).not_to have_css('.modal__heading', visible: false)
+          expect(rendered).to have_css('.modal__body > .modal__content', visible: false)
         end
       end
 
