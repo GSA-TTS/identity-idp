@@ -75,33 +75,18 @@
                     ],
                   ) %>
             </div>
-            <% jurisdiction_error = form.errors[:state_id_jurisdiction].first %>
-            <div class="usa-form-group margin-0">
-              <%= f.label :state_id_jurisdiction, t('in_person_proofing.form.state_id.state_id_jurisdiction'), class: 'usa-label' %>
-              <%= f.select(
-                    :state_id_jurisdiction,
-                    @presenter.usps_states_territories,
-                    {
-                      include_blank: t('in_person_proofing.form.state_id.state_id_jurisdiction_prompt'),
-                      selected: pii[:state_id_jurisdiction],
-                    },
-                    class: 'usa-select jurisdiction-state-selector',
-                    required: true,
-                    aria: {
-                      describedby: [
-                        'identity_doc_state_id_jurisdiction_hint',
-                        ('identity_doc_state_id_jurisdiction_error' if jurisdiction_error),
-                      ].compact.join(' '),
-                      invalid: (true if jurisdiction_error),
-                    },
-                  ) %>
-              <p id="identity_doc_state_id_jurisdiction_hint" class="usa-hint">
-                <%= t('in_person_proofing.form.state_id.state_id_jurisdiction_hint') %>
-              </p>
-              <% if jurisdiction_error %>
-                <p id="identity_doc_state_id_jurisdiction_error" class="usa-error-message"><%= jurisdiction_error %></p>
-              <% end %>
-            </div>
+            <%= render NDS::SelectComponent.new(
+                  form: f,
+                  attribute: :state_id_jurisdiction,
+                  label: t('in_person_proofing.form.state_id.state_id_jurisdiction'),
+                  choices: @presenter.usps_states_territories,
+                  prompt: t('in_person_proofing.form.state_id.state_id_jurisdiction_prompt'),
+                  selected: pii[:state_id_jurisdiction],
+                  hint: t('in_person_proofing.form.state_id.state_id_jurisdiction_hint'),
+                  error_message: form.errors[:state_id_jurisdiction].first,
+                  class: 'jurisdiction-state-selector',
+                  required: true,
+                ) %>
             <% id_number_default_hint = capture do %>
               <%= t('in_person_proofing.form.state_id.state_id_number_hint') %>
               <% [
@@ -269,27 +254,17 @@
                   required: true,
                   error_message: form.errors[:identity_doc_city].first,
                 ) %>
-            <% address_state_error = form.errors[:identity_doc_address_state].first %>
-            <div class="usa-form-group margin-0">
-              <%= f.label :identity_doc_address_state, t('in_person_proofing.form.state_id.identity_doc_address_state'), class: 'usa-label' %>
-              <%= f.select(
-                    :identity_doc_address_state,
-                    @presenter.usps_states_territories,
-                    {
-                      include_blank: t('in_person_proofing.form.state_id.identity_doc_address_state_prompt'),
-                      selected: pii[:identity_doc_address_state],
-                    },
-                    class: 'usa-select address-state-selector',
-                    required: true,
-                    aria: {
-                      describedby: ('identity_doc_identity_doc_address_state_error' if address_state_error),
-                      invalid: (true if address_state_error),
-                    },
-                  ) %>
-              <% if address_state_error %>
-                <p id="identity_doc_identity_doc_address_state_error" class="usa-error-message"><%= address_state_error %></p>
-              <% end %>
-            </div>
+            <%= render NDS::SelectComponent.new(
+                  form: f,
+                  attribute: :identity_doc_address_state,
+                  label: t('in_person_proofing.form.state_id.identity_doc_address_state'),
+                  choices: @presenter.usps_states_territories,
+                  prompt: t('in_person_proofing.form.state_id.identity_doc_address_state_prompt'),
+                  selected: pii[:identity_doc_address_state],
+                  error_message: form.errors[:identity_doc_address_state].first,
+                  class: 'address-state-selector',
+                  required: true,
+                ) %>
             <%# numeric inputmode for the mobile numeric keypad %>
             <%= render NDS::InputComponent.new(
                   form: f,
