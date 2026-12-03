@@ -277,7 +277,12 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       expect(rendered).not_to have_css('.nds-summary__row > dt')
       expect(rendered).to_not have_css('h2')
       expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.first_name'))
-      expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
+      # Product Flows shows no Issuing state or Expiration date rows.
+      expect(rendered).not_to have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
+      expect(rendered).not_to have_css(
+        '.nds-summary__label',
+        text: t('in_person_proofing.form.state_id.expiration_date'),
+      )
       expect(rendered).to have_content(state_id_pii[:state_id_number])
       expect(rendered).to have_content(state_id_pii[:identity_doc_address1])
       expect(rendered).to have_css('.nds-summary__label', text: t('headings.residential_address'))
