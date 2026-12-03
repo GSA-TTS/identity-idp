@@ -27,13 +27,6 @@
               ) %>
           <%= render NDS::InputComponent.new(
                 form: f,
-                attribute: :address2,
-                label: t('idv.form.address2'),
-                maxlength: 255,
-                autocomplete: 'address-line2',
-              ) %>
-          <%= render NDS::InputComponent.new(
-                form: f,
                 attribute: :city,
                 label: t('idv.form.city'),
                 required: true,

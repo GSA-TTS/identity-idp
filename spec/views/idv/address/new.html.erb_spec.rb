@@ -155,7 +155,7 @@ RSpec.describe 'idv/address/new' do
     it 'renders the address card with NDS inputs, a state select, continue and no Cancel' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('doc_auth.headings.address'))
       expect(rendered).to have_css('.auth__intro-description', text: t('doc_auth.info.address'))
-      %w[address1 address2 city zipcode].each do |field|
+      %w[address1 city zipcode].each do |field|
         expect(rendered).to have_css(".usa-input__control[name='idv_form[#{field}]']")
       end
       expect(rendered).to have_css(
@@ -167,6 +167,11 @@ RSpec.describe 'idv/address/new' do
         text: t('forms.buttons.continue'),
       )
       expect(rendered).not_to have_link(t('links.cancel'))
+    end
+
+    it 'renders no address line 2 field (Figma has none)' do
+      expect(rendered).not_to have_css("[name='idv_form[address2]']", visible: :all)
+      expect(rendered).not_to have_content(t('idv.form.address2'))
     end
 
     it 'renders no Puerto Rico guidance (Figma has none)' do
