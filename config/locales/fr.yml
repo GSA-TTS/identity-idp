@@ -1683,6 +1683,8 @@ nds.dashboard_home.delegations_description: '%{america_gov_name} ne peut pas voi
 nds.dashboard_home.delegations_heading: 'Services que %{america_gov_name} peut utiliser pour vous'
 nds.dashboard_home.disconnect_delegation: Se déconnecter de %{sp_name}
 nds.dashboard_home.disconnect_delegation_generic: Déconnecter ce service %{america_gov_name}
+nds.dashboard_home.disconnect_description: Vous ne pourrez plus vous connecter à %{sp_name} avec votre compte %{app_name}. Les informations que vous avez partagées restent auprès de l’agence, et vous pouvez vous reconnecter en vous connectant de nouveau avec %{app_name}.
+nds.dashboard_home.disconnect_heading: Se déconnecter de %{sp_name} ?
 nds.dashboard_home.manage_preferences: Gérer les préférences
 nds.dashboard_home.preferred_email: Adresse e-mail préférée
 nds.dashboard_home.service_options: Options pour %{sp_name}
