@@ -98,10 +98,8 @@
             <div class="copy copy--muted copy--centered"><p><%= nds_subtitle %></p></div>
           </div>
         <% end %>
+        <%# Figma's step-up and personal key upsell frames have no Cancel/Skip action. %>
         <div><%= nds_options_list %></div>
-        <% if nds_skip_button %>
-          <div class="actions actions--align-stretch width-full"><%= nds_skip_button %></div>
-        <% end %>
       </section>
     <% else %>
       <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |c| %>

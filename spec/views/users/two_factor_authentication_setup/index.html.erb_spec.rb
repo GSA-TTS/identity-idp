@@ -358,12 +358,10 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(rendered).not_to have_css('.mfa-options__more')
       end
 
-      it 'renders cancel back to the partner in the actions region' do
-        expect(rendered).to have_css(
-          ".status-page > .actions a.usa-button[href='#{return_to_sp_cancel_path}']",
-          text: t('links.cancel'),
-        )
+      it 'does not render a cancel or skip action, as in Figma' do
+        expect(rendered).to have_no_link(t('links.cancel'))
         expect(rendered).to have_no_link(t('mfa.skip'))
+        expect(rendered).not_to have_css('.status-page > .actions')
       end
 
       it 'does not render the account creation progress' do
@@ -461,11 +459,10 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(values).to eq(%w[piv_cac])
       end
 
-      it 'renders cancel back to the partner in the actions region' do
-        expect(rendered).to have_css(
-          ".status-page > .actions a.usa-button[href='#{return_to_sp_cancel_path}']",
-          text: t('links.cancel'),
-        )
+      it 'does not render a cancel or skip action, as in Figma' do
+        expect(rendered).to have_no_link(t('links.cancel'))
+        expect(rendered).to have_no_link(t('mfa.skip'))
+        expect(rendered).not_to have_css('.status-page > .actions')
       end
     end
 
