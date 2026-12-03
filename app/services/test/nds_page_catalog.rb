@@ -247,6 +247,10 @@ module Test
           Permutation.new(label: 'First MFA', params: {}),
           Permutation.new(label: 'Second MFA (configured)', params: { second: '1' }),
           Permutation.new(label: 'Skip link', params: { second: '1', skip: '1' }),
+          Permutation.new(
+            label: 'Personal key deprecation warning',
+            params: { personal_key: '1' },
+          ),
           Permutation.new(label: 'Phishing resistant required', params: { phishing: '1' }),
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
           Permutation.new(

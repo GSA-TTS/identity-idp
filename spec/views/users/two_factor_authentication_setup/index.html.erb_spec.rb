@@ -480,11 +480,25 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders a DS warning alert above the heading' do
         expect(rendered).to have_css(
-          '.auth--form-page .usa-alert.usa-alert--warning',
+          'section.status-page .usa-alert.usa-alert--warning',
           text: t('mfa.personal_key_deprecation_warning'),
         )
         expect(rendered.index(t('mfa.personal_key_deprecation_warning'))).to be <
                                                                              rendered.index('<h1')
+      end
+
+      it 'renders the DS status page heading group with every option and no progress' do
+        expect(rendered).to have_css(
+          'section.status-page .stack.stack--gap-16 h1.status-page__heading',
+          text: t('nds.mfa_setup.heading'),
+        )
+        expect(rendered).to have_css(
+          'section.status-page .stack h1 + .copy.copy--muted.copy--centered p',
+          text: t('nds.mfa_setup.intro'),
+        )
+        expect(rendered).not_to have_css('.mfa-options__item--extra')
+        expect(rendered).not_to have_css('.mfa-options__more')
+        expect(view.content_for(:nds_header_progress)).to be_blank
       end
     end
   end
