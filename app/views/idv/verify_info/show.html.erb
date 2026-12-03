@@ -26,25 +26,33 @@
     <% end %>
 
     <% page.with_body do %>
-      <%= render NDS::CardComponent.new(class: 'card--elevated card--spacious text-left') do %>
+      <%= render NDS::CardComponent.new(class: 'card--elevated text-left') do %>
         <dl class="nds-summary">
           <div class="nds-summary__row">
-            <dt class="nds-summary__label"><%= t('idv.form.first_name') %></dt>
-            <dd class="nds-summary__value"><%= @pii[:first_name] %></dd>
+            <div class="nds-summary__cell">
+              <dt class="nds-summary__label"><%= t('idv.form.first_name') %></dt>
+              <dd class="nds-summary__value"><%= @pii[:first_name] %></dd>
+            </div>
           </div>
           <div class="nds-summary__row">
-            <dt class="nds-summary__label"><%= t('idv.form.last_name') %></dt>
-            <dd class="nds-summary__value"><%= @pii[:last_name] %></dd>
+            <div class="nds-summary__cell">
+              <dt class="nds-summary__label"><%= t('idv.form.last_name') %></dt>
+              <dd class="nds-summary__value"><%= @pii[:last_name] %></dd>
+            </div>
           </div>
           <div class="nds-summary__row">
-            <dt class="nds-summary__label"><%= t('idv.form.dob') %></dt>
-            <dd class="nds-summary__value">
-              <%= I18n.l(Date.parse(@pii[:dob]), format: I18n.t('time.formats.event_date')) %>
-            </dd>
+            <div class="nds-summary__cell">
+              <dt class="nds-summary__label"><%= t('idv.form.dob') %></dt>
+              <dd class="nds-summary__value">
+                <%= I18n.l(Date.parse(@pii[:dob]), format: I18n.t('time.formats.event_date')) %>
+              </dd>
+            </div>
           </div>
           <div class="nds-summary__row">
-            <dt class="nds-summary__label"><%= t('idv.form.id_number') %></dt>
-            <dd class="nds-summary__value"><%= @pii[:state_id_number] || @pii[:document_number] %></dd>
+            <div class="nds-summary__cell">
+              <dt class="nds-summary__label"><%= t('idv.form.id_number') %></dt>
+              <dd class="nds-summary__value"><%= @pii[:state_id_number] || @pii[:document_number] %></dd>
+            </div>
           </div>
           <div class="nds-summary__row">
             <div class="nds-summary__cell">

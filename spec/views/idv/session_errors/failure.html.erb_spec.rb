@@ -84,10 +84,10 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
       )
     end
 
-    it 'renders the contact-support troubleshooting option as a tertiary new-tab button' do
-      expect(rendered).to have_css(
-        '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
-        text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
+    it 'renders no troubleshooting options (Figma has none)' do
+      expect(rendered).not_to have_css('.troubleshooting-options')
+      expect(rendered).not_to have_content(
+        t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
     end
 

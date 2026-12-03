@@ -1,26 +1,46 @@
 <% if nds_layout? %>
   <% self.title = t('nds.link_sent.heading') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 4) %>
-  <% end %>
+  <%# Figma 84:14918 draws only the dialog over the scrim: no header, progress or footer. %>
+  <% content_for(:hide_page_chrome, 'true') %>
+  <% content_for(:hide_page_footer, 'true') %>
+  <%# Flash messages render inside the dialog so the modal does not make them inert. %>
+  <% content_for(:skip_layout_flash, 'true') %>
 
-  <%= render NDS::CardComponent.new(class: 'card--elevated card--centered') do %>
-    <%= render NDS::StackComponent.new(align: :center, gap: 24) do %>
-      <h1 class="heading-s"><%= t('nds.link_sent.heading') %></h1>
-      <%= image_tag('nds/illustrations/devices.svg', alt: '', width: 87, height: 65) %>
-      <%= render NDS::StackComponent.new(align: :center, gap: 16, class: 'copy copy--muted text-center') do %>
-        <p class="margin-0"><%= t('nds.link_sent.instructions') %></p>
-        <p class="margin-0"><%= t('nds.link_sent.keep_open') %></p>
+  <%#
+    DS modal, rendered open (and visible via is-open) so the page works without
+    JavaScript. nds-link-sent-dialog upgrades it to a modal dialog for the scrim.
+    It is not dismissible: there is no close button and Escape does not close it.
+    No autofocus attribute: without JavaScript it would only draw a focus ring on
+    load; the pack focuses the dialog when it opens it as a modal.
+    modal__body--media drops the body's 64/32/32 padding so the inner padding-6
+    gives Figma's 48px inset.
+  %>
+  <dialog
+    id="link-sent-dialog"
+    class="modal is-open"
+    aria-labelledby="link-sent-dialog-title"
+    open
+    data-nds-link-sent-dialog
+  >
+    <div class="modal__body modal__body--media">
+      <%= render NDS::StackComponent.new(align: :center, gap: 40, class: 'padding-6') do %>
+        <%= render FlashComponent.new(flash: flash) %>
+        <h1 id="link-sent-dialog-title" class="heading-s"><%= t('nds.link_sent.heading') %></h1>
+        <%= image_tag('nds/illustrations/devices.svg', alt: '', width: 87, height: 65) %>
+        <div class="copy copy--centered copy--muted stack--gap-24">
+          <p><%= t('nds.link_sent.instructions') %></p>
+          <p><%= t('nds.link_sent.keep_open') %></p>
+        </div>
+        <%= button_to(
+              idv_link_sent_url,
+              method: :put,
+              class: 'usa-button usa-button--tertiary usa-button--full-width',
+              form_class: 'link-sent-continue-button-form width-full',
+            ) { t('forms.buttons.continue') } %>
       <% end %>
-    <% end %>
-  <% end %>
-
-  <%= button_to(
-        idv_link_sent_url,
-        method: :put,
-        class: 'usa-button usa-button--tertiary usa-button--full-width margin-top-4',
-        form_class: 'link-sent-continue-button-form',
-      ) { t('forms.buttons.continue') } %>
+    </div>
+  </dialog>
+  <%= javascript_packs_tag_once('nds-link-sent-dialog', preload_links_header: false) %>
 
   <% if FeatureManagement.doc_capture_polling_enabled? %>
     <%= content_tag 'script', '', data: { status_endpoint: idv_link_sent_poll_url } %>

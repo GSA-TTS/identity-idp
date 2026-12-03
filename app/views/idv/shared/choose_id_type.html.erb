@@ -46,29 +46,35 @@
       <% end %>
 
       <% page.with_body do %>
-        <fieldset class="usa-fieldset radio-group">
-          <legend class="usa-sr-only"><%= t('doc_auth.headings.choose_id_type') %></legend>
-          <% id_type_options.each do |label, value, disabled| %>
-            <div class="radio">
-              <%= f.radio_button(
-                    :choose_id_type_preference,
-                    value,
-                    class: 'radio__input usa-sr-only',
-                    checked: auto_check_value == value,
-                    disabled: disabled,
-                    required: true,
-                    aria: { invalid: false },
-                  ) %>
-              <%= f.label "choose_id_type_preference_#{value}", class: 'radio__label' do %>
-                <%= label %>
+        <%# DS .radio-group sets an 8px top margin for a visible legend; Figma has none. A plain
+            wrapper keeps the stack reset off the fieldset so its -8px offset applies. %>
+        <div>
+          <fieldset class="usa-fieldset margin-top-neg-1">
+            <legend class="usa-sr-only"><%= t('doc_auth.headings.choose_id_type') %></legend>
+            <div class="radio-group">
+              <% id_type_options.each do |label, value, disabled| %>
+                <div class="radio">
+                  <%= f.radio_button(
+                        :choose_id_type_preference,
+                        value,
+                        class: 'radio__input usa-sr-only',
+                        checked: auto_check_value == value,
+                        disabled: disabled,
+                        required: true,
+                        aria: { invalid: false },
+                      ) %>
+                  <%= f.label "choose_id_type_preference_#{value}", class: 'radio__label' do %>
+                    <%= label %>
+                  <% end %>
+                </div>
               <% end %>
             </div>
-          <% end %>
-        </fieldset>
+          </fieldset>
+        </div>
       <% end %>
 
       <% page.with_actions do %>
-        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render NDS::StackComponent.new(kind: :actions, gap: 32, align: :stretch) do %>
           <%= render ButtonComponent.new(
                 type: :submit,
                 full_width: true,

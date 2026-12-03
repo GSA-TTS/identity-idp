@@ -132,19 +132,9 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
     let(:secondary_submit) { '.auth__actions button.usa-button--secondary[formnovalidate]' }
     let(:country_radio) { "input[type=radio][name='doc_auth[international_code]']" }
 
-    def help_link_url(article:, step:)
-      help_center_redirect_path(
-        category: 'verify-your-identity',
-        article:,
-        flow: :idv,
-        step:,
-        location: 'troubleshooting_options',
-      )
-    end
-
     before { @selfie_required = false }
 
-    it 'renders the phone card with send-link primary and cancel tertiary actions' do
+    it 'renders the phone card with a send-link primary action and no Cancel' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.hybrid_handoff.heading'))
       expect(rendered).to have_css(
@@ -160,10 +150,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
         '.auth__actions button[type=submit]:not(.usa-button--secondary)',
         text: t('forms.buttons.send_link'),
       )
-      expect(rendered).to have_link(
-        t('links.cancel'),
-        href: idv_cancel_path(step: 'hybrid_handoff'),
-      )
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     it 'sets the verification header progress to the hybrid handoff substep' do
@@ -184,14 +171,9 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
       expect(rendered).not_to have_content(t('doc_auth.headings.upload_from_phone'))
     end
 
-    it 'links to online verification help in a new tab' do
-      url = help_link_url(article: 'overview', step: :how_to_verify)
-      expect(rendered).to have_css(
-        ".troubleshooting-options a[target=_blank][href='#{url}']",
-        text: t('doc_auth.info.verify_online_link_text'),
-      )
-      expect(rendered).not_to have_link(t('doc_auth.info.verify_at_post_office_link_text'))
-      expect(rendered).not_to have_link(t('doc_auth.info.verify_with_clear1_link_text'))
+    it 'renders no help links (Figma has none)' do
+      expect(rendered).not_to have_css('.troubleshooting-options')
+      expect(rendered).not_to have_link(t('doc_auth.info.verify_online_link_text'))
     end
 
     describe 'country picker' do
@@ -226,14 +208,6 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
         )
         expect(rendered).to have_button(t('forms.buttons.verify_with_clear1'))
       end
-
-      it 'links to CLEAR help in a new tab' do
-        url = help_link_url(article: 'overview', step: :hybrid_handoff)
-        expect(rendered).to have_css(
-          ".troubleshooting-options a[target=_blank][href='#{url}']",
-          text: t('doc_auth.info.verify_with_clear1_link_text'),
-        )
-      end
     end
 
     context 'when in-person proofing is available' do
@@ -244,14 +218,6 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
         expect(rendered).to have_css(
           "#{secondary_submit}[name='#{selection_name}'][value='#{Idv::HowToVerifyForm::IPP}']",
           text: t('nds.choose_id_type.verify_in_person'),
-        )
-      end
-
-      it 'links to in-person verification help in a new tab' do
-        url = help_link_url(article: 'verify-your-identity-in-person', step: :how_to_verify)
-        expect(rendered).to have_css(
-          ".troubleshooting-options a[target=_blank][href='#{url}']",
-          text: t('doc_auth.info.verify_at_post_office_link_text'),
         )
       end
     end

@@ -193,9 +193,10 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     it 'renders the identity-verified card with summary rows, actions and NIST seal' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.completions.heading_idv'))
       expect(rendered).to have_css(
-        '.auth__intro-description strong',
+        '.auth__intro-description .copy--muted',
         text: service_provider.friendly_name,
       )
+      expect(rendered).not_to have_css('.auth__intro-description strong')
       expect(rendered).to have_css(
         '.card--elevated .nds-summary__label',
         text: t('help_text.requested_attributes.full_name'),
@@ -274,15 +275,12 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       end
     end
 
-    it 'keeps the Change email action and the Privacy Act line for identity verification' do
+    it 'keeps the Change email action and omits the Privacy Act line Figma omits' do
       expect(rendered).to have_link(
         t('help_text.requested_attributes.change_email_link'),
         href: sign_up_select_email_path,
       )
-      expect(rendered).to have_link(
-        t('notices.privacy.privacy_act_statement'),
-        href: MarketingSite.privacy_act_statement_url,
-      )
+      expect(rendered).not_to have_link(t('notices.privacy.privacy_act_statement'))
     end
   end
 

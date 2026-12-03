@@ -10,7 +10,7 @@
         subtitle: t('nds.request_letter.info'),
       ) do |page| %>
     <% page.with_body do %>
-      <%= render NDS::CardComponent.new(class: 'card--elevated card--spacious text-left') do %>
+      <%= render NDS::CardComponent.new(class: 'card--elevated text-left') do %>
         <dl class="nds-summary">
           <div class="nds-summary__row">
             <div class="nds-summary__cell">
@@ -39,19 +39,6 @@
               method: :put,
               full_width: true,
             ).with_content(t('idv.buttons.mail.send')) %>
-        <% if FeatureManagement.idv_by_mail_only? %>
-          <%= render ButtonComponent.new(
-                url: idv_cancel_path(step: 'gpo'),
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('links.cancel')) %>
-        <% else %>
-          <%= render ButtonComponent.new(
-                url: go_back_path || idv_phone_path,
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('forms.buttons.back')) %>
-        <% end %>
       <% end %>
     <% end %>
   <% end %>

@@ -18,10 +18,10 @@ RSpec.describe 'idv/hybrid_mobile/capture_complete/show.html.erb' do
 
     it 'renders the heading and success copy without the legacy illustration' do
       expect(rendered).to have_css(
-        '.auth--form-page h1',
+        '.copy--centered h1.heading-s',
         text: t('titles.doc_auth.switch_back'),
       )
-      expect(rendered).to have_css('.auth__intro-description', text: t('nds.capture_complete.info'))
+      expect(rendered).to have_css('.copy--muted p', text: t('nds.capture_complete.info'))
       expect(rendered).not_to have_css('img')
     end
 

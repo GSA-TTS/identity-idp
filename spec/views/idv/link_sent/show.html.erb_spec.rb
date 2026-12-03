@@ -18,23 +18,39 @@ RSpec.describe 'idv/link_sent/show.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders the connected-phone card with instructions' do
-      expect(rendered).to have_css('.card.card--elevated h1', text: t('nds.link_sent.heading'))
-      expect(rendered).to have_css("img[src*='devices'][width='87'][height='65']")
-      expect(rendered).to have_text(t('nds.link_sent.instructions'))
-      expect(rendered).to have_text(t('nds.link_sent.keep_open'))
+    it 'renders the instructions as an open, labelled DS modal' do
+      expect(rendered).to have_css(
+        'dialog#link-sent-dialog.modal.is-open[open][data-nds-link-sent-dialog]' \
+          '[aria-labelledby="link-sent-dialog-title"]',
+      )
+      expect(rendered).to have_css(
+        'dialog .modal__body h1#link-sent-dialog-title',
+        text: t('nds.link_sent.heading'),
+      )
+      expect(rendered).to have_css("dialog img[src*='devices'][width='87'][height='65']")
+      expect(rendered).to have_css('dialog .copy', text: t('nds.link_sent.instructions'))
+      expect(rendered).to have_css('dialog .copy', text: t('nds.link_sent.keep_open'))
       expect(rendered).not_to have_text(t('doc_auth.info.you_entered'))
     end
 
-    it 'sets the verification header progress' do
-      expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress .progress__step[aria-current="step"]',
-      )
+    it 'is not dismissible' do
+      expect(rendered).not_to have_css('dialog .modal__close')
+      expect(rendered).not_to have_css('dialog [data-close-modal], dialog [data-nds-modal-close]')
     end
 
-    it 'keeps the continue form and polling hook' do
+    it 'hides the page chrome, footer and header progress, as in Figma' do
+      expect(view.content_for?(:hide_page_chrome)).to eq(true)
+      expect(view.content_for?(:hide_page_footer)).to eq(true)
+      expect(view.content_for?(:nds_header_progress)).to eq(false)
+    end
+
+    it 'renders flash messages inside the dialog' do
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
+    end
+
+    it 'keeps the continue form inside the dialog and the polling hook' do
       expect(rendered).to have_css(
-        "form.link-sent-continue-button-form[action='#{idv_link_sent_url}']",
+        "dialog form.link-sent-continue-button-form[action='#{idv_link_sent_url}']",
       )
       expect(rendered).to have_css(
         "script[data-status-endpoint='#{idv_link_sent_poll_url}']",

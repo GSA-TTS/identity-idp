@@ -23,31 +23,16 @@
           title: @ssn_presenter.updating_ssn? ? t('doc_auth.headings.ssn_update') : t('doc_auth.headings.ssn'),
           subtitle: t('nds.ssn.info', app_name: APP_NAME),
         ) do |page| %>
-      <% if IdentityConfig.store.proofer_mock_fallback %>
-        <% page.with_alert do %>
-          <%= render AlertComponent.new(type: :info) do %>
-            <%= t('doc_auth.instructions.test_ssn') %>
-          <% end %>
-        <% end %>
-      <% end %>
-
       <% page.with_body do %>
-        <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-          <%= render NDS::InputComponent.new(
-                form: f,
-                attribute: :ssn,
-                type: :ssn,
-                label: t('idv.form.ssn_label'),
-                required: true,
-                password_toggle_label: t('forms.ssn.show'),
-                error_messages: { customError: t('idv.errors.pattern_mismatch.ssn') },
-              ) %>
-
-          <div class="copy text-center">
-            <h2 class="heading-s"><%= t('doc_auth.headings.no_ssn') %></h2>
-            <p class="copy--muted margin-0"><%= t('doc_auth.info.no_ssn') %></p>
-          </div>
-        <% end %>
+        <%= render NDS::InputComponent.new(
+              form: f,
+              attribute: :ssn,
+              type: :ssn,
+              label: t('idv.form.ssn_label'),
+              required: true,
+              password_toggle_label: t('forms.ssn.show'),
+              error_messages: { customError: t('idv.errors.pattern_mismatch.ssn') },
+            ) %>
       <% end %>
 
       <% page.with_actions do %>
@@ -61,12 +46,6 @@
                   variant: :tertiary,
                   full_width: true,
                 ).with_content(t('forms.buttons.back')) %>
-          <% else %>
-            <%= render ButtonComponent.new(
-                  url: idv_cancel_url(step: 'ssn_offramp'),
-                  variant: :tertiary,
-                  full_width: true,
-                ).with_content(@ssn_presenter.exit_text) %>
           <% end %>
         <% end %>
       <% end %>

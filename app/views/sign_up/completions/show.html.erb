@@ -19,7 +19,7 @@
           class_name: 'nds-totp-setup padding-x-1 tablet:padding-x-0',
           title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
           subtitle: @presenter.idv_requested? ?
-            t('nds.completions.intro_html', sp_html: content_tag(:strong, @presenter.sp_name)) :
+            t('nds.completions.intro_html', sp_html: @presenter.sp_name) :
             @presenter.intro,
         ) do |page| %>
       <% if logo_url.present? %>
@@ -94,17 +94,6 @@
                     ).with_content(t('links.cancel')) %>
               <% end %>
             <% end %>
-          <% end %>
-
-          <%# Auth-only hand-off (Figma 499:5833) omits the Privacy Act line; the IDV frame keeps it. %>
-          <% if @presenter.idv_requested? %>
-            <p class="copy--muted text-center margin-0">
-              <%= t(
-                    'sign_up.information_sharing_html',
-                    app_name: APP_NAME,
-                    link_html: new_tab_link_to(t('notices.privacy.privacy_act_statement'), MarketingSite.privacy_act_statement_url),
-                  ) %>
-            </p>
           <% end %>
         <% end %>
       <% end %>

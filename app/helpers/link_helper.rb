@@ -5,8 +5,11 @@ module LinkHelper
     html_options, options, name = options, name, capture(&block) if block
 
     html_options ||= {}
+    # NDS: the DS marks new-tab links itself (`.link[target='_blank']`) and ships no
+    # `usa-link--external` icon asset, so that class only leaves an empty gap there.
+    nds = html_options.key?(:nds_layout) ? html_options.delete(:nds_layout) : try(:nds_layout?)
     html_options[:target] = '_blank'
-    html_options[:class] = [*html_options[:class], 'usa-link--external']
+    html_options[:class] = [*html_options[:class], 'usa-link--external'] unless nds
 
     name = ERB::Util.unwrapped_html_escape(name).rstrip.html_safe # rubocop:disable Rails/OutputSafety
     name << content_tag('span', t('links.new_tab'), class: 'usa-sr-only')
