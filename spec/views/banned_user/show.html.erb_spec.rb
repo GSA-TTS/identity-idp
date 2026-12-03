@@ -26,22 +26,25 @@ RSpec.describe 'banned_user/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the heading' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_selector('.auth--form-page h1', text: t('banned_user.title'))
+    it 'renders the design-system status page with the heading' do
+      expect(rendered).to have_selector('section.status-page')
+      expect(rendered).to have_selector('h1.status-page__heading', text: t('banned_user.title'))
     end
 
     it 'renders the error status-icon badge above the heading' do
-      expect(rendered).to have_selector('.auth__header--with-media .nds-status-icon--error')
+      expect(rendered).to have_selector('.status-page__media.nds-status-icon--error')
       expect(rendered).to have_selector('.nds-status-icon--error .usa-icon')
     end
 
     it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).to have_selector('hr.status-page__rule.divider')
     end
 
     it 'renders the details body copy' do
-      expect(rendered).to have_selector('.auth__form-page-body', text: t('banned_user.details'))
+      expect(rendered).to have_selector(
+        '.status-page__body.copy--muted',
+        text: t('banned_user.details'),
+      )
     end
 
     it 'does not render any l13n markers' do
