@@ -71,7 +71,7 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       expect(rendered).to have_css('.auth__intro-description', text: t('nds.passwords.new.info'))
       expect(rendered).to have_css('.auth__intro-description', text: t('users.edit_info.warning'))
       expect(rendered).to have_css(
-        ".auth__intro-description a[target='_blank'][href='#{help_center_redirect_path(
+        ".auth__intro-description a.link[target='_blank'][href='#{help_center_redirect_path(
           category: 'fraud-concerns', article: 'overview',
         )}']",
         text: t('users.edit_info.link'),
@@ -136,7 +136,7 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.usa-alert--info#password-description',
+        '.usa-alert--info.usa-alert--slim#password-description',
         text: t('nds.reset_password.personal_key_info'),
       )
       expect(rendered).to_not have_content(t('instructions.password.password_key'))

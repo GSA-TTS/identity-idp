@@ -9,6 +9,7 @@
             new_tab_link_to(
               t('users.edit_info.link'),
               help_center_redirect_path(category: 'fraud-concerns', article: 'overview'),
+              class: 'link',
             ),
           ],
           ' ',
@@ -58,7 +59,7 @@
             <%= render ButtonComponent.new(type: :submit, full_width: true)
                   .with_content(t('forms.buttons.continue')) %>
           <% end %>
-          <%= render AlertComponent.new(type: :info, id: 'password-description') do %>
+          <%= render AlertComponent.new(type: :info, id: 'password-description', class: 'usa-alert--slim') do %>
             <%= t('nds.reset_password.personal_key_info') %>
           <% end %>
         <% end %>
