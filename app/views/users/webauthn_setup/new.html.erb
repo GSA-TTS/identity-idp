@@ -14,10 +14,52 @@
                      @presenter.heading
                    end %>
   <% self.title = nds_heading %>
-  <% nds_intro = if @platform_authenticator
+  <% nds_intro = if @platform_authenticator && !@presenter.passkey_upsell?
+                   tag.div(
+                     t(
+                       'forms.webauthn_platform_setup.intro_html',
+                       link: render(
+                         NDS::LinkComponent.new(
+                           url: help_center_redirect_path(
+                             category: 'trouble-signing-in',
+                             article: 'face-or-touch-unlock',
+                             flow: :two_factor_authentication,
+                             step: :webauthn_setup,
+                           ),
+                         ).with_content(t('forms.webauthn_platform_setup.intro_link_text')),
+                       ),
+                     ),
+                     class: 'stack stack--gap-12',
+                   )
+                 elsif @platform_authenticator
                    tag.div(@presenter.intro_html, class: 'stack stack--gap-12')
                  else
-                   safe_join([@presenter.intro_html, ' ', @presenter.learn_more_html])
+                   safe_join(
+                     [
+                       t('forms.webauthn_setup.intro', app_name: APP_NAME),
+                       ' ',
+                       render(
+                         NDS::LinkComponent.new(
+                           url: help_center_redirect_path(
+                             category: 'get-started',
+                             article: 'authentication-methods',
+                             article_anchor: 'security-key',
+                             flow: :two_factor_authentication,
+                             step: :security_key_setup,
+                           ),
+                           target: '_blank',
+                           rel: 'noopener noreferrer',
+                         ).with_content(
+                           safe_join(
+                             [
+                               t('forms.webauthn_setup.learn_more'),
+                               tag.span(" #{t('links.new_tab')}", class: 'sr-only'),
+                             ],
+                           ),
+                         ),
+                       ),
+                     ],
+                   )
                  end %>
 
   <%= simple_form_for(
@@ -54,15 +96,15 @@
       <% end %>
 
       <% page.with_body do %>
-        <%= render NDS::StackComponent.new(gap: 16, align: :stretch) do %>
+        <%= render NDS::StackComponent.new(gap: 32, align: :stretch) do %>
           <% if !@platform_authenticator %>
-            <%= render NDS::StackComponent.new(tag: :ol, gap: 16, class: 'usa-list--unstyled') do %>
+            <ol class="nds-totp-setup__steps">
               <li>
-                <div class="card stack stack--gap-16">
-                  <ol class="usa-list margin-0" start="1">
+                <div class="card stack stack--gap-24">
+                  <ol class="usa-list nds-totp-setup__step-heading" start="1">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_1') %></li>
                   </ol>
-                  <p class="card__description margin-0" id="webauthn-step-1-hint"><%= t('forms.webauthn_setup.step_1a') %></p>
+                  <p class="card__description" id="webauthn-step-1-hint"><%= t('forms.webauthn_setup.step_1a') %></p>
                   <%= render NDS::InputComponent.new(
                         form: f,
                         attribute: :name,
@@ -76,8 +118,8 @@
                 </div>
               </li>
               <li>
-                <div class="card stack stack--gap-16">
-                  <ol class="usa-list margin-0" start="2">
+                <div class="card stack stack--gap-24">
+                  <ol class="usa-list nds-totp-setup__step-heading" start="2">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_2') %></li>
                   </ol>
                   <%= render SecurityKeyImageComponent.new(mobile: mobile?) %>
@@ -85,13 +127,13 @@
               </li>
               <li>
                 <div class="card stack stack--gap-12">
-                  <ol class="usa-list margin-0" start="3">
+                  <ol class="usa-list nds-totp-setup__step-heading" start="3">
                     <li class="text-body-emphasis"><%= t('forms.webauthn_setup.step_3') %></li>
                   </ol>
-                  <p class="card__description margin-0"><%= t('forms.webauthn_setup.step_3a') %></p>
+                  <p class="card__description"><%= t('forms.webauthn_setup.step_3a') %></p>
                 </div>
               </li>
-            <% end %>
+            </ol>
           <% end %>
 
           <div class="text-center" id="spinner" hidden>
