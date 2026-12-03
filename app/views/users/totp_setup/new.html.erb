@@ -14,7 +14,7 @@
   <% content_for(:form_page_flash, 'true') %>
 
   <%= simple_form_for('', method: :patch, html: { class: 'nds-totp-setup', data: { nds_submit_gate: true } }) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: t('nds.totp_setup.new.heading')) do |page| %>
+    <%= render NDS::FormPageComponent.new(title: t('nds.totp_setup.new.heading'), class_name: 'padding-x-1 tablet:padding-x-0') do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(gap: 32, align: :stretch) do %>
           <ol class="nds-totp-setup__steps">
