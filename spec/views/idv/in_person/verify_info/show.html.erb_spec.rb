@@ -263,16 +263,16 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
     it 'renders the form-page card with the verify heading and stepper' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('headings.verify'))
-      expect(rendered).to_not have_content(
-        t('in_person_proofing.form.verify_info.passport_intro_text'),
-      )
+      expect(rendered).to have_css('.auth__intro-description', text: t('idv.messages.verify_info'))
 
       progress = Capybara.string(view.content_for(:nds_header_progress))
       expect(progress).to have_css('.progress__step-counter', text: '7 / 12')
     end
 
-    it 'summarizes the state ID, ID address, residential address and SSN' do
-      expect(rendered).to have_css('h2', text: t('headings.state_id'))
+    it 'summarizes the state ID, ID address, residential address and SSN in one card' do
+      expect(rendered).to have_css('.card.card--elevated dl.nds-summary', count: 1)
+      expect(rendered).to_not have_css('h2')
+      expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.first_name'))
       expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
       expect(rendered).to have_content(state_id_pii[:state_id_number])
       expect(rendered).to have_content(state_id_pii[:identity_doc_address1])
@@ -334,9 +334,12 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
         expect(rendered).to have_content(
           t('in_person_proofing.form.verify_info.passport_intro_text'),
         )
-        expect(rendered).to have_css('h2', text: t('in_person_proofing.form.verify_info.passport'))
+        expect(rendered).to have_css(
+          '.nds-summary__label',
+          text: t('in_person_proofing.form.passport.surname'),
+        )
         expect(rendered).to have_content(passport_pii[:passport_surname])
-        expect(rendered).to_not have_css('h2', text: t('headings.state_id'))
+        expect(rendered).to_not have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
       end
     end
   end
