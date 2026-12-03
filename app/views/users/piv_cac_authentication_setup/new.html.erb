@@ -13,9 +13,12 @@
   <%= simple_form_for(
         '',
         url: submit_new_piv_cac_url,
-        html: { data: { nds_submit_gate: true } },
+        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
       ) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: t('titles.piv_cac_login.add')) do |page| %>
+    <%= render NDS::FormPageComponent.new(
+          title: t('titles.piv_cac_login.add'),
+          class_name: 'nds-totp-setup',
+        ) do |page| %>
       <% page.with_body do %>
         <ol class="nds-totp-setup__steps">
           <li>
@@ -37,7 +40,7 @@
               </div>
             </div>
           </li>
-          <li>
+          <li class="padding-top-05 tablet:padding-top-0">
             <div class="card stack stack--gap-24">
               <ol class="usa-list nds-totp-setup__step-heading" start="2">
                 <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_2') %></li>
@@ -53,7 +56,7 @@
                   ) %>
             </div>
           </li>
-          <li>
+          <li class="padding-top-05 tablet:padding-top-0">
             <div class="card stack stack--gap-12">
               <ol class="usa-list nds-totp-setup__step-heading" start="3">
                 <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_3') %></li>

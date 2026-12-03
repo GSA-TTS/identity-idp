@@ -87,8 +87,17 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
     end
 
     it 'renders the NDS form-page card with the setup heading' do
-      expect(rendered).to have_css('section.auth.auth--form-page')
+      expect(rendered).to have_css('section.auth.auth--form-page.nds-totp-setup')
       expect(rendered).to have_css('h1', text: t('titles.piv_cac_login.add'))
+    end
+
+    it 'drops the simple_form top margin and keeps 16px mobile step gaps' do
+      expect(rendered).to have_css('form.simple_form.margin-top-0')
+      expect(rendered).not_to have_css('form.margin-top-4')
+      expect(rendered).to have_css(
+        '.nds-totp-setup__steps > li.padding-top-05.tablet\\:padding-top-0',
+        count: 2,
+      )
     end
 
     it 'preserves the nickname field and setup form action' do
@@ -156,7 +165,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
         rendered
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('.progress__step[aria-current="step"]', text: 'Security')
-        expect(progress).to have_content('1 / 2')
+        expect(progress).to have_content('Substep 1 of 2')
       end
     end
 
@@ -166,7 +175,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
 
       it 'emits the Security stepper on the second substep' do
         rendered
-        expect(view.content_for(:nds_header_progress)).to have_content('2 / 2')
+        expect(view.content_for(:nds_header_progress)).to have_content('Substep 2 of 2')
       end
     end
 
