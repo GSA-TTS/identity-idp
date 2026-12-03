@@ -1803,10 +1803,12 @@ nds.mfa_setup.options.webauthn_platform: 通行密钥
 nds.mfa_setup.options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。无需记忆，也没有可供黑客窃取的东西。
 nds.mfa.choose_another_method: 选择另一种方法
 nds.mfa.remember_device_info: 选择此项可在支持的网站上跳过身份验证。如果您使用的是公共或共享设备，请勿选择此项。
+nds.otp_verification.change_phone_number: 更改电话号码
 nds.otp_verification.do_not_share_html: '请勿分享此代码。如果有人致电、发短信或发电子邮件索要此代码，则可能是诈骗。%{link_html}'
 nds.otp_verification.invalid_otp_body: 该代码无效。请重试或请求新代码。
 nds.otp_verification.invalid_otp_heading: 一次性代码无效
 nds.otp_verification.learn_more: 了解更多
+nds.otp_verification.resend_code: 重新发送代码
 nds.otp_verification.sms.code_sent_html: '我们已将一次性代码发送至%{number_html}。'
 nds.otp_verification.voice.code_sent_html: '我们已通过电话向%{number_html}提供一次性代码。'
 nds.passwords.new.heading: 创建您的密码
