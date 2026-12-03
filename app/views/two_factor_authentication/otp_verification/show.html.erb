@@ -18,7 +18,7 @@
     <%= render NDS::FormPageComponent.new(
           title: @presenter.header,
         ) do |page| %>
-      <% if otp_invalid_error || @landline_alert || @presenter.otp_expiration.present? %>
+      <% if otp_invalid_error || @landline_alert %>
         <% page.with_alert do %>
           <% if otp_invalid_error %>
             <%= render AlertComponent.new(
@@ -32,23 +32,27 @@
               <%= @presenter.landline_warning %>
             <% end %>
           <% end %>
-          <% if @presenter.otp_expiration.present? %>
-            <div id="otp-live-phase" class="usa-sr-only" aria-live="polite" aria-atomic="true"></div>
-            <div id="otp-live-expiry" class="usa-sr-only" role="alert" aria-atomic="true"></div>
+        <% end %>
+      <% end %>
 
+      <% page.with_body do %>
+        <% if @presenter.otp_expiration.present? %>
+          <%# Product Flows shows no expiry countdown on this page (user: follow Figma). The
+              countdown still runs for screen readers: the live regions announce each phase, and
+              the alert itself is visually hidden. %>
+          <div id="otp-live-phase" class="usa-sr-only" aria-live="polite" aria-atomic="true"></div>
+          <div id="otp-live-expiry" class="usa-sr-only" role="alert" aria-atomic="true"></div>
+          <div class="usa-sr-only">
             <%= render CountdownPhaseAlertComponent.new(
                   expiration: @presenter.otp_expiration,
                   phases: @presenter.alert_countdown_phases,
                   sr_phase_region_id: 'otp-live-phase',
                   sr_expiry_region_id: 'otp-live-expiry',
-                  alert_options: { class: 'margin-bottom-4', role: 'presentation' },
+                  alert_options: { role: 'presentation' },
                   countdown_options: { update_interval: 1.second },
                 ) %>
-          <% end %>
+          </div>
         <% end %>
-      <% end %>
-
-      <% page.with_body do %>
         <%# Rendered as body copy rather than the intro subtitle: the DS intro description
             un-bolds <strong>, and Product Flows shows the phone number emphasized.
             margin-top-neg-2 brings it 16px under the heading, as in Figma. %>

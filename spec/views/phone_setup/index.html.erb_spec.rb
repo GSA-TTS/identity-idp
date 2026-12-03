@@ -149,8 +149,13 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_css("form[action='#{phone_setup_path}'][data-nds-submit-gate]")
     end
 
-    it 'left-aligns the delivery preference hint under the radios' do
-      expect(rendered).to have_css('#otp_delivery_preference_instruction.usa-hint.text-left')
+    it 'hides the default delivery hint Figma omits, keeping it for unsupported methods' do
+      hint = Capybara.string(rendered).find(
+        '#otp_delivery_preference_instruction.usa-hint.text-left[data-hide-default-instruction]',
+        visible: :all,
+      )
+      expect(hint[:hidden]).not_to be_nil
+      expect(hint.text(:all).strip).to be_empty
     end
 
     it 'does not render the phishing warning alert Figma omits' do
