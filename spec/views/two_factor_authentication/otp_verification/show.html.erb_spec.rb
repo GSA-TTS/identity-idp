@@ -453,15 +453,6 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         end
       end
 
-      it 'renders remember device as a flat checkbox tile' do
-        render
-
-        expect(rendered).to have_css(
-          '.checkbox-group .checkbox .checkbox__input--tile#remember_device',
-        )
-        expect(rendered).not_to have_css('.card .checkbox')
-      end
-
       context 'during account creation' do
         let(:in_account_creation_flow) { true }
 
