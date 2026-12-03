@@ -1,18 +1,23 @@
 <% if nds_layout? %>
   <% self.title = t('titles.idv.verify_info') %>
 
-  <div id="form-steps-wait-alert"></div>
-
   <%= render NDS::FormPageComponent.new(
         title: t('headings.verify'),
-        subtitle: if @presenter.passport_flow?
-                    t('in_person_proofing.form.verify_info.passport_intro_text')
-                  else
-                    t('idv.messages.verify_info')
-                  end,
+        # `copy--muted` gives the lead Figma's text-secondary (65%) instead of the intro's 60%.
+        subtitle: tag.span(
+          if @presenter.passport_flow?
+            t('in_person_proofing.form.verify_info.passport_intro_text')
+          else
+            t('idv.messages.verify_info')
+          end,
+          class: 'copy--muted',
+        ),
       ) do |page| %>
     <% page.with_body do %>
-      <%= render NDS::StackComponent.new(align: :stretch) do %>
+      <%# The wait alert target sits with the card in one plain wrapper, so while it's empty it
+          adds no stack gap above the heading or card (Figma 1040:16189 spacing). %>
+      <div>
+        <div id="form-steps-wait-alert"></div>
         <%# Product Flows 1040:16189: one elevated summary card, a row per field (label over
             value) with hairlines between rows, Edit on the residential address and SSN rows. %>
         <%= render NDS::CardComponent.new(class: 'card--elevated text-left') do %>
@@ -134,7 +139,7 @@
             </div>
           </dl>
         <% end %>
-      <% end %>
+      </div>
     <% end %>
 
     <% page.with_actions do %>

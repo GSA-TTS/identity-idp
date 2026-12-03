@@ -8,7 +8,7 @@
                       method: 'put' do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: heading,
-          subtitle: t('in_person_proofing.body.state_id.info_html'),
+          subtitle: tag.span(t('in_person_proofing.body.state_id.info_html'), class: 'copy--muted'),
           alert_position: :below,
         ) do |page| %>
       <% page.with_alert do %>
@@ -17,7 +17,10 @@
               title: t('in_person_proofing.body.state_id.alert_message'),
               text_tag: 'div',
             ) do %>
-          <%= simple_format(t('in_person_proofing.body.state_id.alert_text'), {}, sanitize: true) %>
+          <%# Figma's alert body is text-secondary (65%) under the primary-color heading. %>
+          <div class="copy--muted">
+            <%= simple_format(t('in_person_proofing.body.state_id.alert_text'), {}, sanitize: true) %>
+          </div>
         <% end %>
       <% end %>
 

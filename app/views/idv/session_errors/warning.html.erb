@@ -21,7 +21,7 @@
 
       <% if @passport %>
         <%# Product Flows 1238:34975: the message is the DS status-page body (muted copy). %>
-        <div class="copy copy--muted">
+        <div class="copy copy--muted stack--gap-24">
           <p><%= t('nds.idv_errors.passport_warning') %></p>
           <p><%= t('nds.idv_errors.passport_attempts_html', count: @remaining_submit_attempts) %></p>
         </div>
