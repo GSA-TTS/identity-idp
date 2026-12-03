@@ -112,7 +112,6 @@ module Idv
         itin_enabled: itin_enabled?,
       )
 
-      flash.now[:error] = form_response.first_error_message unless form_response.success?
       render 'idv/shared/ssn', locals: threatmetrix_view_variables(ssn_presenter.updating_ssn?)
 
       analytics.idv_doc_auth_ssn_submitted(
