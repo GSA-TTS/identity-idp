@@ -260,11 +260,19 @@ class SamlIdpController < ApplicationController
   end
 
   def asserted_ial_acr
-    @asserted_ial_acr ||= AuthnContextResolver.new(
+    resolved_authn_context.asserted_ial_acr
+  end
+
+  def asserted_aal_acr
+    resolved_authn_context.asserted_aal_acr
+  end
+
+  def resolved_authn_context
+    @resolved_authn_context ||= AuthnContextResolver.new(
       user: current_user,
       service_provider: saml_request_service_provider,
       acr_values: sp_session[:acr_values],
-    ).asserted_ial_acr
+    )
   end
 
   def resolved_authn_context_int_ial
