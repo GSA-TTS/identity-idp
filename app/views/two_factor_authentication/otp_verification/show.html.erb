@@ -14,6 +14,7 @@
 
   <%= render NDS::FormPageComponent.new(
         title: @presenter.header,
+        intro_gap: 16,
         subtitle: tag.span(
           safe_join([@presenter.nds_code_sent_message, @presenter.nds_do_not_share_message], ' '),
           class: 'copy--muted',
@@ -26,7 +27,7 @@
                 type: :error,
                 title: t('nds.otp_verification.invalid_otp_heading'),
                 class: 'margin-bottom-4',
-              ).with_content(t('nds.otp_verification.invalid_otp_body')) %>
+              ).with_content(tag.span(t('nds.otp_verification.invalid_otp_body'), class: 'copy--muted')) %>
         <% end %>
         <% if @landline_alert %>
           <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-2') do %>

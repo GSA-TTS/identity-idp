@@ -9,6 +9,7 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('two_factor_authentication.backup_code_header_text'),
+        intro_gap: 16,
         subtitle: t('two_factor_authentication.backup_code_prompt'),
       ) do |page| %>
     <% page.with_body do %>

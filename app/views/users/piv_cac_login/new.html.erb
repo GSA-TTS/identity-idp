@@ -14,6 +14,7 @@
 
     <%= render NDS::FormPageComponent.new(
           title: @presenter.heading,
+          intro_gap: 8,
           subtitle: @presenter.info,
         ) do |page| %>
       <% if current_sp&.logo.present? %>

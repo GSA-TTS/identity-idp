@@ -3,6 +3,7 @@
 <% if nds_layout? %>
   <%= render NDS::FormPageComponent.new(
         title: t('forms.personal_key.title'),
+        intro_gap: 16,
         subtitle: t('nds.verify_personal_key.info'),
       ) do |page| %>
     <% page.with_body do %>

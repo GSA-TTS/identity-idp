@@ -3,6 +3,7 @@
   <%= simple_form_for('', url: manage_personal_key_path, html: { data: { nds_submit_gate: true } }) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),
+          intro_gap: 16,
           subtitle: t('nds.personal_key.info'),
         ) do |page| %>
       <% page.with_body do %>
@@ -47,7 +48,9 @@
           </div>
 
           <%= render ClickObserverComponent.new(event_name: 'IdV: personal key acknowledgment toggled') do %>
-            <div class="checkbox-group">
+            <%# margin-y-neg-1 offsets the 8px block margins the DS gives a bordered label,
+                so the row sits 16px below the key card, as in Figma. %>
+            <div class="checkbox-group margin-y-neg-1">
               <div class="checkbox">
                 <%= f.check_box(
                       :acknowledgment,

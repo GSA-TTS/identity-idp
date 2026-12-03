@@ -6,6 +6,7 @@
 
   <%= render NDS::FormPageComponent.new(
         title: @presenter.header,
+        intro_gap: 16,
         subtitle: t('instructions.mfa.piv_cac.sign_in', app_name: APP_NAME),
       ) do |page| %>
 

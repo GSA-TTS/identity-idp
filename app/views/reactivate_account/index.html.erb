@@ -2,6 +2,7 @@
   <% self.title = t('instructions.account.reactivate.with_key') %>
   <%= render NDS::FormPageComponent.new(
         title: t('instructions.account.reactivate.with_key'),
+        intro_gap: 16,
         subtitle: t('nds.reactivate_account.info'),
       ) do |page| %>
     <% page.with_alert do %>

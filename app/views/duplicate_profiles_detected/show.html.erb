@@ -3,6 +3,7 @@
 <% if nds_layout? %>
   <%= render NDS::FormPageComponent.new(
         title: @dupe_profiles_detected_presenter.heading,
+        intro_gap: 16,
         subtitle: tag.span(
           t(
             'nds.duplicate_profiles_detected.intro_html',
@@ -14,6 +15,7 @@
                 category: 'manage-your-account',
                 article: 'resolve-duplicate-accounts',
               ),
+              class: 'link',
             ),
           ),
           class: 'copy--muted',
@@ -66,6 +68,7 @@
                       login_link_html: new_tab_link_to(
                         'https://secure.login.gov',
                         'https://secure.login.gov',
+                        class: 'link',
                       ),
                       delete_link_html: new_tab_link_to(
                         t('nds.duplicate_profiles_detected.step_2.delete_link'),
@@ -73,6 +76,7 @@
                           category: 'manage-your-account',
                           article: 'delete-your-account',
                         ),
+                        class: 'link',
                       ),
                     ) %>
               </p>

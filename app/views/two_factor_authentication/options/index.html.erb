@@ -2,6 +2,7 @@
   <% self.title = @presenter.heading %>
   <%= render NDS::FormPageComponent.new(
         title: @presenter.heading,
+        intro_gap: 16,
         subtitle: @presenter.reauthentication_context? ? @presenter.info : nil,
       ) do |page| %>
     <% page.with_alert do %>
