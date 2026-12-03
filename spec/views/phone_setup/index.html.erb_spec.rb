@@ -153,6 +153,17 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_css('#otp_delivery_preference_instruction.usa-hint.text-left')
     end
 
+    it 'does not render the phishing warning alert Figma omits' do
+      expect(@webauthn_platform_configured).to be_nil
+      expect(rendered).not_to have_link(t('links.scams'))
+      expect(rendered).not_to have_link(t('links.setup_ft_unlock'))
+    end
+
+    it 'does not render the Mobile terms of service link Figma omits' do
+      expect(FeatureManagement.phone_recaptcha_enabled?).to eq(false)
+      expect(rendered).not_to have_link(t('two_factor_authentication.mobile_terms_of_service'))
+    end
+
     it 'renders a link to choose another method' do
       expect(rendered).to have_link(
         t('nds.mfa.choose_another_method'),
