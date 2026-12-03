@@ -10,13 +10,20 @@ module NDS
     renders_one :body
     renders_one :actions
 
-    attr_reader :title, :subtitle, :alert_position, :divider, :class_name, :html_options
+    attr_reader :title,
+                :subtitle,
+                :alert_position,
+                :divider,
+                :intro_gap,
+                :class_name,
+                :html_options
 
     def initialize(
       title:,
       subtitle: nil,
       alert_position: :above,
       divider: false,
+      intro_gap: nil,
       class_name: nil,
       **html_options
     )
@@ -24,6 +31,9 @@ module NDS
       @subtitle = subtitle
       @alert_position = alert_position.to_sym
       @divider = divider
+      # Optional DS stack gap (e.g. 16) between the title and subtitle; the
+      # form-page default is the DS --nds-intro-gap (12).
+      @intro_gap = intro_gap
       @class_name = class_name
       @html_options = html_options
     end
