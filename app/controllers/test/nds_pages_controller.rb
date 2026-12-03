@@ -855,6 +855,10 @@ module Test
 
       @issuer_forced_reauthentication = params[:reauth].present?
       @desktop_device = params[:device] != 'mobile'
+      # ?password_updated=1: the flash Users::ResetPasswordsController sets after a reset.
+      if params[:password_updated].present?
+        flash.now[:info] = t('devise.passwords.updated_not_active')
+      end
 
       if params[:sp].present?
         @decorated_sp_session = SpSessionStub.new(
