@@ -543,6 +543,7 @@ RSpec.describe Idv::PhoneController do
           phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
           country_code: proofing_phone.country,
           area_code: proofing_phone.area_code,
+          idv_resolution_stepdown: false,
           vendor: {
             vendor_name: 'AddressMock',
             exception: nil,
@@ -620,6 +621,7 @@ RSpec.describe Idv::PhoneController do
               phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
               country_code: proofing_phone.country,
               area_code: proofing_phone.area_code,
+              idv_resolution_stepdown: false,
               vendor: {
                 exception: nil,
                 reference: 'some-reference-id',
@@ -674,6 +676,7 @@ RSpec.describe Idv::PhoneController do
                 phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
                 country_code: proofing_phone.country,
                 area_code: proofing_phone.area_code,
+                idv_resolution_stepdown: false,
                 vendor: {
                   exception: nil,
                   reference: 'some-reference-id',
@@ -735,6 +738,7 @@ RSpec.describe Idv::PhoneController do
               country_code: proofing_phone.country,
               area_code: proofing_phone.area_code,
               manual_review: false,
+              idv_resolution_stepdown: false,
               vendor: {
                 exception: nil,
                 reference: 'some-reference-id',
@@ -974,6 +978,7 @@ RSpec.describe Idv::PhoneController do
           phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
           country_code: proofing_phone.country,
           area_code: proofing_phone.area_code,
+          idv_resolution_stepdown: false,
           errors: {
             phone: ['The phone number could not be verified.'],
           },
@@ -1172,6 +1177,7 @@ RSpec.describe Idv::PhoneController do
             phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
             country_code: proofing_phone.country,
             area_code: proofing_phone.area_code,
+            idv_resolution_stepdown: false,
             vendor: {
               exception: nil,
               reference: 'some-reference-id',

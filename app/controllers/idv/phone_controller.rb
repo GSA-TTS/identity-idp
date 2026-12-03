@@ -226,6 +226,7 @@ module Idv
         **opt_in_analytics_properties,
         alternate_result: alternate_result&.to_h,
         manual_review: idv_session.phone_confirmation_manually_reviewed,
+        idv_resolution_stepdown: request_has_stepped_down?,
       )
 
       attempts_api_tracker.idv_phone_verified(
