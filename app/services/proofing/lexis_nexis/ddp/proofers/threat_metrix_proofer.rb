@@ -25,6 +25,9 @@ module Proofing
             result.add_error(:review_status, review_status) unless review_status == 'pass'
             result.account_lex_id = body['account_lex_id']
             result.session_id = body['session_id']
+            policy_paths = body.dig('policy_details_api', 'policy_detail_api') || []
+            smart_learning = policy_paths.find { |path| path['smartlearning'].present? }
+            result.smart_learning_policy_score = smart_learning&.dig('smartlearning', 'score')
 
             result.success = !result.errors?
             result.client = 'lexisnexis'
