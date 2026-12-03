@@ -21,6 +21,8 @@
   <% nds_status_page = @presenter.icon.present? || personal_key_upsell %>
   <% nds_title = if @presenter.icon
                    t('nds.mfa_setup.heading_step_up')
+                 elsif personal_key_upsell
+                   t('users.second_mfa_reminder.heading')
                  elsif @presenter.two_factor_enabled?
                    t('nds.mfa_setup.heading_second')
                  else

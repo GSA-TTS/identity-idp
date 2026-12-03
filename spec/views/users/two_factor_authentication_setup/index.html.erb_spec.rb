@@ -484,11 +484,18 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
                                                                              rendered.index('<h1')
       end
 
+      it 'has a title matching the Figma upsell heading' do
+        expect(view).to receive(:title=).with(t('users.second_mfa_reminder.heading'))
+
+        render
+      end
+
       it 'renders the DS status page heading group with every option and no progress' do
         expect(rendered).to have_css(
           'section.status-page .stack.stack--gap-16 h1.status-page__heading',
-          text: t('nds.mfa_setup.heading'),
+          text: t('users.second_mfa_reminder.heading'),
         )
+        expect(rendered).not_to have_content(t('nds.mfa_setup.heading'))
         expect(rendered).to have_css(
           'section.status-page .stack h1 + .copy.copy--muted.copy--centered p',
           text: t('nds.mfa_setup.intro'),
