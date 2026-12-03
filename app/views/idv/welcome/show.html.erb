@@ -76,36 +76,40 @@
           <%= render ClickObserverComponent.new(
                 event_name: 'IdV: consent checkbox toggled',
               ) do %>
-            <div class="usa-checkbox tablet:margin-x-neg-3 text-left">
-              <%= f.check_box(
-                    :idv_consent_given,
-                    {
-                      class: 'usa-checkbox__input usa-checkbox__input--bordered',
-                      required: true,
-                      aria: { describedby: 'consent-learn-more', invalid: false },
-                    },
-                    '1',
-                    '0',
-                  ) %>
-              <%= f.label :idv_consent_given,
-                          class: 'usa-checkbox__label usa-checkbox__label--regular' do %>
-                <span id="consent-learn-more">
-                  <%= t(
-                        'nds.idv_welcome.consent_html',
-                        app_name: APP_NAME,
-                        link_html: new_tab_link_to(
-                          t('nds.idv_welcome.consent_link'),
-                          policy_redirect_url(
-                            policy: :privacy_act_statement,
-                            flow: :idv,
-                            step: :agreement,
-                            location: :consent,
-                          ),
-                          class: 'link',
-                        ),
+            <%# `.copy` gives the inline privacy link Figma's ink underline (`.auth .link` is blue). %>
+            <div class="tablet:margin-x-neg-3">
+              <div class="copy">
+                <div class="usa-checkbox text-left">
+                  <%= f.check_box(
+                        :idv_consent_given,
+                        {
+                          class: 'usa-checkbox__input usa-checkbox__input--bordered',
+                          required: true,
+                          aria: { describedby: 'consent-learn-more', invalid: false },
+                        },
+                        '1',
+                        '0',
                       ) %>
-                </span>
-              <% end %>
+                  <%= f.label :idv_consent_given,
+                              class: 'usa-checkbox__label usa-checkbox__label--regular' do %>
+                    <span id="consent-learn-more">
+                      <%= t(
+                            'nds.idv_welcome.consent_html',
+                            app_name: APP_NAME,
+                            link_html: new_tab_link_to(
+                              t('nds.idv_welcome.consent_link'),
+                              policy_redirect_url(
+                                policy: :privacy_act_statement,
+                                flow: :idv,
+                                step: :agreement,
+                                location: :consent,
+                              ),
+                            ),
+                          ) %>
+                    </span>
+                  <% end %>
+                </div>
+              </div>
             </div>
           <% end %>
         <% end %>
