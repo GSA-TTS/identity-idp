@@ -73,7 +73,10 @@ RSpec.describe 'sign_up/select_email/show.html.erb' do
     it 'renders the form-page card with the heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__intro h1', text: t('titles.select_email'))
+      expect(rendered).to have_css(
+        '.auth__header h1.status-page__heading',
+        text: t('titles.select_email'),
+      )
       expect(rendered).to have_css(
         '.auth__intro-description #select-email-intro strong',
         text: @sp_name,

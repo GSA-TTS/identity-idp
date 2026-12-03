@@ -619,7 +619,9 @@ describe('FullAddressSearch', () => {
       expect(container.querySelector('section.auth.auth--form-page')).to.exist();
       expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
       expect(
-        getByText('nds.post_office.search.subtitle').classList.contains('auth__intro-description'),
+        getByText('nds.post_office.search.subtitle').parentElement!.classList.contains(
+          'auth__intro-description',
+        ),
       ).to.be.true();
       expect(queryByText('in_person_proofing.headings.po_search.location')).not.to.exist();
       expect(

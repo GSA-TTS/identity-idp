@@ -1,19 +1,39 @@
 require 'rails_helper'
 
 RSpec.describe NDS::FormPageComponent, type: :component do
-  it 'renders section.auth.auth--form-page with the title h1 in a centered stack' do
+  it 'renders section.auth.auth--form-page with the responsive DS heading in a centered stack' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'Sign in'))
     expect(rendered).to have_css('section.auth.auth--form-page')
+    # Product Flows: 36px desktop / 24px mobile heading (DS status-page__heading) and a 16px
+    # heading-to-description gap.
     expect(rendered).to have_css(
-      '.auth__header .stack.stack--align-center.auth__intro > h1', text: 'Sign in'
+      '.auth__header .stack.stack--gap-16.stack--align-center > ' \
+      'h1.status-page__heading.margin-0',
+      text: 'Sign in',
     )
+    expect(rendered).not_to have_css('.auth__intro')
     expect(rendered).not_to have_css('.auth__intro-description')
     expect(rendered).not_to have_css('.auth__header--with-media')
   end
 
-  it 'renders the subtitle as an intro description' do
+  it 'renders the subtitle as an intro description in DS muted copy' do
     rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'Sub'))
-    expect(rendered).to have_css('.auth__intro-description', text: 'Sub')
+    expect(rendered).to have_css(
+      '.auth__intro-description > .copy.copy--muted.copy--centered', text: 'Sub'
+    )
+  end
+
+  it 'keeps the DS .auth__intro heading and gap when opted out' do
+    rendered = render_inline(
+      NDS::FormPageComponent.new(title: 'T', intro_gap: nil, responsive_heading: false),
+    )
+    expect(rendered).to have_css('.stack.stack--align-center.auth__intro > h1:not([class])')
+    expect(rendered).not_to have_css('[class*="stack--gap-"]')
+  end
+
+  it 'accepts another intro gap' do
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T', intro_gap: 8))
+    expect(rendered).to have_css('.auth__header .stack.stack--gap-8 > h1')
   end
 
   it 'renders the media slot and flags the header' do

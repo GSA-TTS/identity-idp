@@ -10,11 +10,23 @@ module NDS
     renders_one :body
     renders_one :actions
 
-    attr_reader :title, :subtitle, :alert_position, :divider, :class_name, :html_options
+    # Product Flows form pages put 16px between the heading and the description
+    # (the DS intro stack uses 12px) on every screen checked across flows.
+    DEFAULT_INTRO_GAP = 16
 
+    attr_reader :title, :subtitle, :intro_gap, :responsive_heading, :alert_position, :divider,
+                :class_name, :html_options
+
+    # @param [Integer, nil] intro_gap Heading-to-description gap (a DS stack--gap-N); nil keeps
+    #   the DS intro default (12px).
+    # @param [Boolean] responsive_heading Product Flows headings are 36px on desktop and 24px on
+    #   mobile, which the DS status-page__heading gives; false keeps the DS .auth__intro h1 (36px
+    #   at every width).
     def initialize(
       title:,
       subtitle: nil,
+      intro_gap: DEFAULT_INTRO_GAP,
+      responsive_heading: true,
       alert_position: :above,
       divider: false,
       class_name: nil,
@@ -22,10 +34,22 @@ module NDS
     )
       @title = title
       @subtitle = subtitle
+      @intro_gap = intro_gap
+      @responsive_heading = responsive_heading
       @alert_position = alert_position.to_sym
       @divider = divider
       @class_name = class_name
       @html_options = html_options
+    end
+
+    # `.auth__intro h1` outranks `.status-page__heading`, so the responsive heading keeps the same
+    # centered stack without `auth__intro`.
+    def intro_class
+      'auth__intro' unless responsive_heading
+    end
+
+    def heading_class
+      'status-page__heading margin-0' if responsive_heading
     end
 
     def alert_below?

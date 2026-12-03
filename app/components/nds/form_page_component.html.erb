@@ -4,10 +4,13 @@
 
   <div class="auth__header<%= ' auth__header--with-media' if media? %>">
     <%= media if media? %>
-    <%= render NDS::StackComponent.new(align: :center, class: 'auth__intro') do %>
-      <h1><%= title %></h1>
+    <%= render NDS::StackComponent.new(align: :center, gap: intro_gap, class: intro_class) do %>
+      <%= tag.h1(title, class: heading_class) %>
       <% if subtitle.present? %>
-        <div class="auth__intro-description"><%= subtitle %></div>
+        <div class="auth__intro-description">
+          <%# The DS muted copy is Figma's 65% ink (the intro description is 60%). %>
+          <div class="copy copy--muted copy--centered"><%= subtitle %></div>
+        </div>
       <% end %>
     <% end %>
   </div>

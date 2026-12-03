@@ -36,7 +36,7 @@ RSpec.describe 'destructive_account_reset/delete_account/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__intro h1',
+        '.auth__header h1.status-page__heading',
         text: t('destructive_account_reset.delete_account.title'),
       )
     end
