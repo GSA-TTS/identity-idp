@@ -34,6 +34,9 @@
     <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |c| %>
       <% c.with_alert do %>
         <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice], context: :voice, only_if_all: true)) %>
+        <% if @presenter.show_personal_key_deprecation_warning? %>
+          <%= render AlertComponent.new(type: :warning).with_content(t('mfa.personal_key_deprecation_warning')) %>
+        <% end %>
       <% end %>
 
       <% if @presenter.icon %>

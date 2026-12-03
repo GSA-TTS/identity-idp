@@ -462,5 +462,24 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         )
       end
     end
+
+    it 'does not render the personal key deprecation warning by default' do
+      expect(rendered).to_not have_content(t('mfa.personal_key_deprecation_warning'))
+    end
+
+    context 'when the personal key deprecation warning applies' do
+      before do
+        allow(@presenter).to receive(:show_personal_key_deprecation_warning?).and_return(true)
+      end
+
+      it 'renders a DS warning alert above the heading' do
+        expect(rendered).to have_css(
+          '.auth--form-page .usa-alert.usa-alert--warning',
+          text: t('mfa.personal_key_deprecation_warning'),
+        )
+        expect(rendered.index(t('mfa.personal_key_deprecation_warning'))).to be <
+                                                                             rendered.index('<h1')
+      end
+    end
   end
 end
