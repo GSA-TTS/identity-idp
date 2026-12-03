@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useDidUpdateEffect } from '@18f/identity-react-hooks';
 import { FormStepsContext } from '@18f/identity-form-steps';
 import type { FormStepComponentProps } from '@18f/identity-form-steps';
@@ -78,7 +78,6 @@ function ReviewIssuesStep({
   const { isSelfieCaptureEnabled } = useContext(SelfieCaptureContext);
   const [hasDismissed, setHasDismissed] = useState(remainingSubmitAttempts === Infinity);
   const { onPageTransition, changeStepCanComplete } = useContext(FormStepsContext);
-  const [skipWarning, setSkipWarning] = useState(false);
   useDidUpdateEffect(onPageTransition, [hasDismissed]);
 
   const { onFailedSubmissionAttempt, failedSubmissionImageFingerprints } = useContext(
@@ -86,41 +85,25 @@ function ReviewIssuesStep({
   );
   useEffect(() => onFailedSubmissionAttempt(failedImageFingerprints), []);
 
-  useLayoutEffect(() => {
-    let frontMetaData: { fingerprint: string | null } = { fingerprint: null };
+  // Whether any already-submitted image matches a previously-failed fingerprint. Derived during
+  // render from props/context; it does not change after mount, so there's no need for state.
+  const parseFingerprint = (metadata: string | undefined): string | null => {
     try {
-      frontMetaData = JSON.parse(
-        typeof value.front_image_metadata === 'undefined' ? '{}' : value.front_image_metadata,
-      );
-    } catch {}
-    const frontHasFailed = !!failedSubmissionImageFingerprints?.front?.includes(
-      frontMetaData?.fingerprint ?? '',
-    );
-
-    let backMetaData: { fingerprint: string | null } = { fingerprint: null };
-    try {
-      backMetaData = JSON.parse(
-        typeof value.back_image_metadata === 'undefined' ? '{}' : value.back_image_metadata,
-      );
-    } catch {}
-    const backHasFailed = !!failedSubmissionImageFingerprints?.back?.includes(
-      backMetaData?.fingerprint ?? '',
-    );
-
-    let passportMetaData: { fingerprint: string | null } = { fingerprint: null };
-    try {
-      passportMetaData = JSON.parse(
-        typeof value.passport_image_metadata === 'undefined' ? '{}' : value.passport_image_metadata,
-      );
-    } catch {}
-    const passportHasFailed = !!failedSubmissionImageFingerprints?.passport?.includes(
-      passportMetaData?.fingerprint ?? '',
-    );
-
-    if (frontHasFailed || backHasFailed || passportHasFailed) {
-      setSkipWarning(true);
+      return JSON.parse(typeof metadata === 'undefined' ? '{}' : metadata)?.fingerprint ?? null;
+    } catch {
+      return null;
     }
-  }, []);
+  };
+  const skipWarning =
+    !!failedSubmissionImageFingerprints?.front?.includes(
+      parseFingerprint(value.front_image_metadata) ?? '',
+    ) ||
+    !!failedSubmissionImageFingerprints?.back?.includes(
+      parseFingerprint(value.back_image_metadata) ?? '',
+    ) ||
+    !!failedSubmissionImageFingerprints?.passport?.includes(
+      parseFingerprint(value.passport_image_metadata) ?? '',
+    );
 
   function onWarningPageDismissed() {
     trackEvent('IdV: Capture troubleshooting dismissed', {
