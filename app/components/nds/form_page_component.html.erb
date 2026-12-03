@@ -4,7 +4,7 @@
 
   <div class="auth__header<%= ' auth__header--with-media' if media? %>">
     <%= media if media? %>
-    <%= render NDS::StackComponent.new(align: :center, class: 'auth__intro') do %>
+    <%= render NDS::StackComponent.new(align: :center, gap: intro_gap, class: 'auth__intro') do %>
       <h1><%= title %></h1>
       <% if subtitle.present? %>
         <div class="auth__intro-description"><%= subtitle %></div>

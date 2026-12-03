@@ -77,4 +77,14 @@ RSpec.describe NDS::FormPageComponent, type: :component do
     expect(rendered).to have_css('.auth__form-page-body', text: 'B')
     expect(rendered).to have_css('hr.divider + .auth__actions', text: 'A')
   end
+
+  it 'applies an optional DS stack gap to the intro' do
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'S', intro_gap: 16))
+    expect(rendered).to have_css('.auth__intro.stack.stack--gap-16 > h1', text: 'T')
+  end
+
+  it 'omits the intro gap modifier by default' do
+    rendered = render_inline(NDS::FormPageComponent.new(title: 'T', subtitle: 'S'))
+    expect(rendered).not_to have_css('.auth__intro[class*="stack--gap-"]')
+  end
 end
