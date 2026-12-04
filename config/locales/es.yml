@@ -1679,6 +1679,11 @@ nds.dashboard_account.change: Cambiar
 nds.dashboard_account.delete_account_info: Se borrarán todos los datos, la configuración y la actividad asociados.
 nds.dashboard_account.delete_email_heading: ¿Eliminar %{email}?
 nds.dashboard_account.delete_email_info: Una vez que elimine esta dirección de correo electrónico, no podrá usarla para iniciar sesión en %{app_name} ni en ninguna de las aplicaciones gubernamentales vinculadas a su cuenta, y dejará de recibir notificaciones de la cuenta en esta dirección.
+nds.dashboard_account.flash.email_confirmed: Dirección de correo electrónico confirmada
+nds.dashboard_account.flash.email_deleted: Dirección de correo electrónico eliminada
+nds.dashboard_account.flash.email_language_updated: Preferencia de idioma del correo electrónico actualizada
+nds.dashboard_account.flash.password_changed: Contraseña cambiada correctamente
+nds.dashboard_account.flash.phone_added: Número de teléfono agregado a su cuenta
 nds.dashboard_account.identity_not_verified: Cuenta no verificada
 nds.dashboard_account.identity_verified: Cuenta verificada
 nds.dashboard_account.learn_more: Más información
@@ -1747,6 +1752,8 @@ nds.duplicate_profiles_detected.step_2.heading: Elimine las cuentas duplicadas
 nds.duplicate_profiles_detected.step_3.body: Vuelva al sitio web de %{sp_name} e inicie sesión usando la cuenta de %{app_name} que conservó.
 nds.duplicate_profiles_detected.step_3.heading: Vuelva a iniciar sesión en %{sp_name} con una cuenta
 nds.duplicate_profiles_please_call.error_details_html: <p>Si no reconoce o no puede eliminar una de las cuentas duplicadas que vio en la página que muestra varias cuentas, llame a nuestro centro de contacto al %{contact_number} y mencione el código de error %{error_code}.</p><p>¿Tiene preguntas acerca de las cuentas duplicadas o de lo que debe hacer? Obtenga más información acerca <a href="%{help_url}">de cómo resolver las cuentas duplicadas</a>.</p>
+nds.email_language.heading: Preferencia de idioma del correo electrónico
+nds.email_language.info: Seleccione su idioma preferido para los mensajes de correo electrónico de %{app_name}.
 nds.enter_password.info: Su información está cifrada con su contraseña. Esto significa que solo usted puede acceder a ella o modificarla.
 nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
@@ -1783,6 +1790,10 @@ nds.in_person_state_id.intro: Ingrésela exactamente como aparece en su identifi
 nds.link_sent.heading: Su teléfono está conectado
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta ventana abierta.
+nds.manage_phone.heading: Administre la configuración del teléfono
+nds.manage_phone.info_html: Elija cómo recibir su código para <strong>%{phone}</strong>. Si usa un teléfono fijo, seleccione “Llamada telefónica”.
+nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.
+nds.manage_phone.remove: Eliminar número de teléfono
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.skip: Omitir
@@ -1831,6 +1842,7 @@ nds.phone_errors.gpo_body: Por su seguridad, limitamos el número de veces que p
 nds.phone_errors.gpo_button: Verifique por correo postal
 nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.
 nds.phone_required.info: Actualmente, para verificar su identidad se requiere un número de teléfono de EE. UU. Estamos trabajando para agregar otras opciones y actualizaremos esta página cuando estén disponibles.
+nds.phone_setup.delivery_question: ¿Cómo le gustaría recibir su código?
 nds.phone_setup.delivery.sms: Mensaje de texto
 nds.phone_setup.delivery.voice: Llamada telefónica
 nds.phone_setup.heading: Ingrese su número de teléfono

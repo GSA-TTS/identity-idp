@@ -1668,6 +1668,11 @@ nds.dashboard_account.change: Modifier
 nds.dashboard_account.delete_account_info: Toutes les données, tous les paramètres et toute l’activité associés seront effacés.
 nds.dashboard_account.delete_email_heading: Supprimer %{email} ?
 nds.dashboard_account.delete_email_info: Une fois cette adresse e-mail supprimée, vous ne pourrez plus l’utiliser pour vous connecter à %{app_name} ni à aucune des applications de l’administration associées à votre compte, et vous ne recevrez plus de notifications concernant votre compte à cette adresse.
+nds.dashboard_account.flash.email_confirmed: Adresse e-mail confirmée
+nds.dashboard_account.flash.email_deleted: Adresse e-mail supprimée
+nds.dashboard_account.flash.email_language_updated: Langue de préférence pour les e-mails mise à jour
+nds.dashboard_account.flash.password_changed: Mot de passe changé avec succès
+nds.dashboard_account.flash.phone_added: Numéro de téléphone ajouté à votre compte
 nds.dashboard_account.identity_not_verified: Compte non vérifié
 nds.dashboard_account.identity_verified: Compte vérifié
 nds.dashboard_account.learn_more: En savoir plus
@@ -1736,6 +1741,8 @@ nds.duplicate_profiles_detected.step_2.heading: Supprimer le(s) compte(s) en dou
 nds.duplicate_profiles_detected.step_3.body: Retournez sur le site web de %{sp_name} et connectez-vous à l’aide du compte %{app_name} que vous avez conservé.
 nds.duplicate_profiles_detected.step_3.heading: Reconnectez-vous à %{sp_name} avec un seul compte
 nds.duplicate_profiles_please_call.error_details_html: <p>Si vous ne reconnaissez pas un compte ou ne pouvez pas accéder à l’un des comptes que vous avez identifiés sur la page détaillant vos différents comptes, veuillez appeler notre centre de contact au %{contact_number} en fournissant le code d’erreur %{error_code}.</p><p>Vous avez des questions sur les comptes en double ou la marche à suivre ? En savoir plus sur <a href="%{help_url}">la manière de résoudre les problèmes de comptes en double</a>.</p>
+nds.email_language.heading: Langue de préférence pour les e-mails
+nds.email_language.info: Sélectionnez la langue de votre choix pour les e-mails de %{app_name}.
 nds.enter_password.info: Vos informations sont chiffrées avec votre mot de passe. Vous êtes donc la seule personne à pouvoir y accéder ou les modifier.
 nds.errors.cancel_verification: Annuler la vérification
 nds.errors.return_home: Retour à l’accueil
@@ -1772,6 +1779,10 @@ nds.in_person_state_id.intro: Saisissez-les exactement comme elles figurent sur 
 nds.link_sent.heading: Votre téléphone est connecté
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
 nds.link_sent.keep_open: Gardez cette fenêtre ouverte.
+nds.manage_phone.heading: Gérer les paramètres du téléphone
+nds.manage_phone.info_html: Choisissez comment recevoir votre code pour le <strong>%{phone}</strong>. Si vous utilisez une ligne fixe, sélectionnez « Appel téléphonique ».
+nds.manage_phone.one_number_instruction: Vous devez avoir plus d’un numéro de téléphone pour sélectionner un autre numéro par défaut.
+nds.manage_phone.remove: Supprimer le numéro de téléphone
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
 nds.mfa_confirmation.skip: Ignorer
@@ -1820,6 +1831,7 @@ nds.phone_errors.gpo_body: Pour votre sécurité, nous limitons le nombre de foi
 nds.phone_errors.gpo_button: Vérifiez plutôt par courrier
 nds.phone_required.heading: Un numéro de téléphone américain est requis
 nds.phone_required.info: Actuellement, la vérification de votre identité nécessite un numéro de téléphone américain. Nous travaillons à ajouter d’autres options et mettrons cette page à jour lorsqu’elles seront disponibles.
+nds.phone_setup.delivery_question: Comment souhaitez-vous recevoir votre code ?
 nds.phone_setup.delivery.sms: Message texte
 nds.phone_setup.delivery.voice: Appel téléphonique
 nds.phone_setup.heading: Saisissez votre numéro de téléphone

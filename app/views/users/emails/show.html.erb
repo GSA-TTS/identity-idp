@@ -2,19 +2,28 @@
 
 <% if nds_layout? %>
   <% content_for(:nds_account_header, 'true') %>
+  <%# Product Flows mobile frames pad the content 32px top and bottom: the DS mobile-compact density. %>
+  <% content_for(:nds_page_density, 'mobile-compact') %>
 
+  <%# The form wraps the whole page, so simple_form's default margin-top-4 sits above the heading.
+      Below tablet it is dropped so the heading starts the page's 32px under the header, as in the
+      Product Flows mobile frame; the desktop layout keeps it. %>
   <%= simple_form_for(
         @add_user_email_form,
         url: add_email_path,
-        html: { data: { nds_submit_gate: true } },
+        html: { class: 'margin-top-0 tablet:margin-top-4', data: { nds_submit_gate: true } },
       ) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: t('headings.add_email')) do |page| %>
+    <%= render NDS::FormPageComponent.new(
+          title: t('headings.add_email'),
+          class: 'padding-x-1 tablet:padding-x-2px',
+        ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::InputComponent.new(
               form: f,
               attribute: :email,
               type: :email,
               label: t('account.index.email_short'),
+              field_class: 'margin-top-0',
               required: true,
               autocomplete: 'email',
               error_message: @add_user_email_form.errors[:email].first,

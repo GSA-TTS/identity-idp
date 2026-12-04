@@ -1681,6 +1681,11 @@ nds.dashboard_account.change: 更改
 nds.dashboard_account.delete_account_info: 所有相关数据、设置和活动都将被清除。
 nds.dashboard_account.delete_email_heading: 删除 %{email}？
 nds.dashboard_account.delete_email_info: 删除这一电邮地址后，你将无法使用它登录 %{app_name} 或任何与你账户关联的政府应用程序，也不会再在这一地址收到账户通知。
+nds.dashboard_account.flash.email_confirmed: 电邮地址已确认
+nds.dashboard_account.flash.email_deleted: 电邮地址已删除
+nds.dashboard_account.flash.email_language_updated: 电邮语言选择已更新
+nds.dashboard_account.flash.password_changed: 密码已成功更改
+nds.dashboard_account.flash.phone_added: 电话号码已添加到你的账户
 nds.dashboard_account.identity_not_verified: 账户未验证
 nds.dashboard_account.identity_verified: 账户已验证
 nds.dashboard_account.learn_more: 了解更多
@@ -1749,6 +1754,8 @@ nds.duplicate_profiles_detected.step_2.heading: 删除重复帐户
 nds.duplicate_profiles_detected.step_3.body: 返回 %{sp_name} 网站，使用您保留的那个 %{app_name} 账户登录。
 nds.duplicate_profiles_detected.step_3.heading: 使用一个帐户重新登录 %{sp_name}
 nds.duplicate_profiles_please_call.error_details_html: <p>如果你不认识或无法删除在列出多个帐户的那一页面上看到的某个重复帐户，请拨打 %{contact_number} 致电我们的联系中心并提供出错代码 %{error_code}。</p><p>对重复帐户或该怎么办有疑问？了解更多关于<a href="%{help_url}">如何解决重复帐户的信息。</a></p>
+nds.email_language.heading: 电邮语言选择
+nds.email_language.info: 选择您希望%{app_name}电子邮件使用的语言。
 nds.enter_password.info: 您的信息使用您的密码加密。这意味着只有您可以访问或更改这些信息。
 nds.errors.cancel_verification: 取消验证
 nds.errors.return_home: 返回主页
@@ -1785,6 +1792,10 @@ nds.in_person_state_id.intro: 请按照身份证件上的内容准确输入。�
 nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此窗口打开。
+nds.manage_phone.heading: 管理电话设置
+nds.manage_phone.info_html: 选择如何为<strong>%{phone}</strong>接收代码。如果你使用座机电话，请选择“接听电话”。
+nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。
+nds.manage_phone.remove: 去掉电话号码
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
 nds.mfa_confirmation.skip: 跳过
@@ -1833,6 +1844,7 @@ nds.phone_errors.gpo_body: 出于安全考虑，我们限制你在网上尝试�
 nds.phone_errors.gpo_button: 改为通过邮寄验证
 nds.phone_required.heading: 需要美国电话号码
 nds.phone_required.info: 目前，验证身份需要美国电话号码。我们正在努力增加其他选项，并会在可用时更新此页面。
+nds.phone_setup.delivery_question: 你想如何接收代码？
 nds.phone_setup.delivery.sms: 短信
 nds.phone_setup.delivery.voice: 电话
 nds.phone_setup.heading: 输入您的电话号码

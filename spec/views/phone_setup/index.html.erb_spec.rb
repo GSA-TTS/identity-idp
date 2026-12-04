@@ -214,5 +214,31 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
         expect(view.content_for(:nds_header_progress)).to be_blank
       end
     end
+
+    context 'adding a phone from the Account tab' do
+      let(:in_account_creation_flow) { false }
+      let(:user) { create(:user, :fully_registered) }
+
+      it 'renders Product Flows account Add phone copy, legend, tile and Continue' do
+        expect(view.content_for(:nds_account_header)).to eq('true')
+        expect(rendered).to have_css('.auth--form-page h1', text: t('headings.add_info.phone'))
+        expect(rendered).to have_css(
+          'fieldset legend.usa-legend.text-center',
+          text: t('nds.phone_setup.delivery_question'),
+        )
+        expect(rendered).not_to have_content(
+          t('two_factor_authentication.otp_delivery_preference.instruction'),
+        )
+        expect(rendered).to have_css(
+          '.checkbox-group input.checkbox__input--tile' \
+          '[name="new_phone_form[otp_make_default_number]"]',
+          visible: :all,
+        )
+        expect(rendered).not_to have_content(
+          t('two_factor_authentication.otp_make_default_number.title'),
+        )
+        expect(rendered).to have_button(t('forms.buttons.continue'))
+      end
+    end
   end
 end

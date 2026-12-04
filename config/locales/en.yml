@@ -1668,6 +1668,11 @@ nds.dashboard_account.change: Change
 nds.dashboard_account.delete_account_info: All associated data, settings, and activity will be erased.
 nds.dashboard_account.delete_email_heading: Delete %{email}?
 nds.dashboard_account.delete_email_info: Once you delete this email address, you won’t be able to use it to sign in to %{app_name} or any government applications linked to your account, and you’ll stop receiving account notifications at this address.
+nds.dashboard_account.flash.email_confirmed: Email address confirmed
+nds.dashboard_account.flash.email_deleted: Email address deleted
+nds.dashboard_account.flash.email_language_updated: Email language preference updated
+nds.dashboard_account.flash.password_changed: Password successfully changed
+nds.dashboard_account.flash.phone_added: Phone number added to your account
 nds.dashboard_account.identity_not_verified: Account not verified
 nds.dashboard_account.identity_verified: Account verified
 nds.dashboard_account.learn_more: Learn more
@@ -1736,6 +1741,8 @@ nds.duplicate_profiles_detected.step_2.heading: Delete the duplicate account(s)
 nds.duplicate_profiles_detected.step_3.body: Go back to the %{sp_name} website and sign in using the one %{app_name} account you kept.
 nds.duplicate_profiles_detected.step_3.heading: Sign back into %{sp_name} with one account
 nds.duplicate_profiles_please_call.error_details_html: <p>If you don’t recognize or can’t delete one of the duplicate accounts you saw on the multiple accounts page, call our contact center at %{contact_number} and provide them with the error code %{error_code}.</p><p>Having questions about duplicate accounts or how to move forward? Learn more about <a href="%{help_url}">how to resolve duplicate accounts</a>.</p>
+nds.email_language.heading: Email language preference
+nds.email_language.info: Select your preferred language for %{app_name} emails.
 nds.enter_password.info: Your information is encrypted with your password. This means that only you can access or change it.
 nds.errors.cancel_verification: Cancel verification
 nds.errors.return_home: Return home
@@ -1772,6 +1779,10 @@ nds.in_person_state_id.intro: Enter it exactly as it appears on your ID. We’ll
 nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this window open.
+nds.manage_phone.heading: Manage phone settings
+nds.manage_phone.info_html: Choose how to receive your code for <strong>%{phone}</strong>. If you’re using a landline, please select ‘phone call’.
+nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
+nds.manage_phone.remove: Remove phone number
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
@@ -1820,6 +1831,7 @@ nds.phone_errors.gpo_body: For your security, we limit the number of times you c
 nds.phone_errors.gpo_button: Verify by mail instead
 nds.phone_required.heading: A U.S. phone number is required
 nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
+nds.phone_setup.delivery_question: How would you like to receive your code?
 nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
 nds.phone_setup.heading: Enter your phone number

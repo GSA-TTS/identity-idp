@@ -1,15 +1,23 @@
-<% form_name = form_obj.class.name.underscore.to_s
+<%# legend: visible legend text (Product Flows' account Add phone shows one, centered); omitted keeps
+    the sr-only legend. The default instruction hint is never shown (Product Flows omits it); the
+    hint element only carries the "unsupported in this country" message. %>
+<% legend = local_assigns[:legend]
+   form_name = form_obj.class.name.underscore.to_s
    form_name_label = form_name + '[otp_delivery_preference]'
    form_name_tag_sms = form_name + '_otp_delivery_preference_sms'
    form_name_tag_voice = form_name + '_otp_delivery_preference_voice' %>
 
 <div class="js-otp-delivery-preferences">
-  <%# The legend is visually hidden, so pull the group up over the DS 8px
-      legend-to-group gap that .radio-group adds. %>
-  <fieldset class="usa-fieldset usa-radio-group margin-top-neg-1">
-    <legend class="usa-sr-only">
-      <%= t('two_factor_authentication.otp_delivery_preference.title') %>
-    </legend>
+  <%# A hidden legend pulls the group up over the DS 8px legend-to-group gap that .radio-group adds;
+      Product Flows puts a visible question 16px above the options. %>
+  <fieldset class="usa-fieldset usa-radio-group<%= ' margin-top-neg-1' unless legend %>">
+    <% if legend %>
+      <legend class="usa-legend text-center margin-bottom-1"><%= legend %></legend>
+    <% else %>
+      <legend class="usa-sr-only">
+        <%= t('two_factor_authentication.otp_delivery_preference.title') %>
+      </legend>
+    <% end %>
     <div class="radio-group">
       <div class="radio">
         <%= radio_button_tag(

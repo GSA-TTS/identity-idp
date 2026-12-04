@@ -1169,9 +1169,11 @@ module Test
       delivery = params[:delivery] == 'voice' ? 'voice' : 'sms'
       @landline_alert = params[:landline].present?
       @in_account_creation_flow = params[:account_creation].present?
+      # add_phone=1: confirming a phone added from the Account tab (no progress stepper).
+      add_phone = params[:add_phone].present?
       @presenter = TwoFactorAuthCode::PhoneDeliveryPresenter.new(
         data: {
-          confirmation_for_add_phone: false,
+          confirmation_for_add_phone: add_phone,
           phone_number: '(202) 555-1212',
           code_value: params[:code].present? ? '123456' : nil,
           in_multi_mfa_selection_flow: false,
@@ -1179,7 +1181,7 @@ module Test
           otp_delivery_preference: delivery,
           otp_make_default_number: false,
           # Account creation confirms a newly added phone (Figma "Change phone number").
-          unconfirmed_phone: @in_account_creation_flow,
+          unconfirmed_phone: @in_account_creation_flow || add_phone,
           user_opted_remember_device_cookie: nil,
           reauthn: params[:reauthn].present?,
         },
@@ -2094,6 +2096,10 @@ module Test
     end
 
     def setup_manage_personal_key
+      # The page shows the signed-in account header, which reads the user's sign-in email.
+      @nds_current_user = User.new.tap do |user|
+        user.email_addresses.build(email: DASHBOARD_EMAIL, confirmed_at: Time.zone.now)
+      end
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
       if params[:regenerated].present?
@@ -2156,7 +2162,9 @@ module Test
       )
       user.save!
       user.create_registration_log(registered_at: now)
-      DASHBOARD_PHONES.first(minimal ? 1 : 2).each_with_index do |phone, index|
+      # phones=1: the single phone most Product Flows Account tab frames show.
+      phone_count = minimal || params[:phones] == '1' ? 1 : 2
+      DASHBOARD_PHONES.first(phone_count).each_with_index do |phone, index|
         user.phone_configurations.create!(
           phone:, confirmed_at: now, delivery_preference: :sms, mfa_enabled: true,
           made_default_at: (now if index.zero?)
@@ -2165,8 +2173,14 @@ module Test
       seed_dashboard_history(user, devices: minimal ? 1 : 3)
       return user if minimal
 
-      build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
-      DASHBOARD_OTHER_EMAILS.each do |email|
+      # emails=2: the two confirmed addresses most Product Flows Account tab frames show.
+      # emails=1: only the sign-in address (the Add email flow's starting frame).
+      email_count = params[:emails].to_i if %w[1 2].include?(params[:emails])
+      unless email_count
+        build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
+      end
+      other_emails = email_count ? email_count - 1 : DASHBOARD_OTHER_EMAILS.size
+      DASHBOARD_OTHER_EMAILS.first(other_emails).each do |email|
         build_dashboard_email(user, email, confirmed_at: now, confirmation_sent_at: now).save!
       end
       user.auth_app_configurations.create!(
@@ -2307,6 +2321,12 @@ module Test
 
     def setup_dashboard_account
       user = apply_dashboard_identity(build_dashboard_user)
+      # personal_key=1: an unverified user who still has a personal key (e.g. a deactivated
+      # profile), the Personal key section the Product Flows Account tab frames show.
+      if params[:personal_key].present? && !user.has_recovery_code?
+        PersonalKeyGenerator.new(user).generate!
+        user.reload
+      end
       @nds_current_user = user
       decrypted_pii = if user.active_profile.present?
                         Pii::Attributes.new_from_hash(
@@ -2319,9 +2339,21 @@ module Test
           'account.emails.confirmed_html',
           url: account_connected_services_url,
         )
+      elsif (key = DASHBOARD_ACCOUNT_SUCCESS_FLASHES[params[:flash]])
+        flash.now[:success] = t(key)
       end
       {}
     end
+
+    # Success flashes the Account tab shows after the account pages redirect back to it.
+    DASHBOARD_ACCOUNT_SUCCESS_FLASHES = {
+      'personal_key_reset' => 'account.personal_key.reset_success',
+      'password_changed' => 'notices.password_changed',
+      'phone_confirmed' => 'notices.phone_confirmed',
+      'phone_deleted' => 'two_factor_authentication.phone.delete.success',
+      'email_deleted' => 'email_addresses.delete.success',
+      'email_language_updated' => 'account.email_language.updated',
+    }.freeze
 
     # The Account tab's identity verification panel also depends on what the agency in session
     # requires (identity verification, facial match) and on whether the verified information is
@@ -2389,7 +2421,13 @@ module Test
 
     def setup_dashboard_manage_phone
       # The minimal user's single phone is its only MFA method, so it cannot be removed.
+      # backup_codes=1 gives that user a second method, so Remove shows next to the one phone
+      # (the Product Flows mobile Manage phone frame).
       user = build_dashboard_user(minimal: params[:only].present?)
+      if params[:backup_codes].present?
+        BackupCodeGenerator.new(user).delete_and_regenerate
+        user.reload
+      end
       @nds_current_user = user
       phones = user.phone_configurations.order(:id)
       @phone_configuration = params[:other].present? ? phones.last : phones.first

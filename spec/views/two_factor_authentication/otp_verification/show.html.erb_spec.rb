@@ -563,6 +563,7 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
           expect(rendered).to include('countdown-phase-alert')
           expect(rendered).to have_css('#otp-live-phase[aria-live="polite"]', visible: :all)
           expect(rendered).to have_css('#otp-live-expiry[role="alert"]', visible: :all)
+          expect(rendered).to have_css('.usa-alert.usa-alert--slim')
         end
       end
     end
