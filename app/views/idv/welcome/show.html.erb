@@ -52,7 +52,7 @@
 
           <div class="stack stack--gap-20 text-left">
             <h2 class="heading-s"><%= t('nds.idv_welcome.what_youll_need') %></h2>
-            <% @presenter.bullet_points.each do |point| %>
+            <% @presenter.bullet_points(nds: true).each do |point| %>
               <div class="stack stack--gap-4">
                 <div class="copy">
                   <p class="text-body-emphasis"><%= point.bullet %></p>

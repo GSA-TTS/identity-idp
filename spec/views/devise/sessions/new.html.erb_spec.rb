@@ -344,6 +344,69 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       expect(rendered).not_to include('ads-')
     end
 
+    describe 'alerts above the card' do
+      it 'shows the password-updated flash as a success alert with a heading' do
+        flash[:info] = t('devise.passwords.updated_not_active')
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry > div > div > div > .usa-alert.usa-alert--success ' \
+          '.usa-alert__heading',
+          text: t('nds.sign_in.password_updated_heading'),
+        )
+        expect(rendered).to have_css(
+          '.usa-alert--success .usa-alert__text',
+          text: t('nds.sign_in.password_updated_body'),
+        )
+        expect(rendered).not_to have_css('.auth-entry__card .usa-alert--success')
+      end
+
+      it 'shows the inactivity sign-out flash as an info alert' do
+        flash[:session_timed_out] = 'Timed out.'
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry .usa-alert.usa-alert--info .usa-alert__heading',
+          text: t('nds.sign_in.signed_out_heading'),
+        )
+        expect(rendered).to have_css(
+          '.usa-alert--info .usa-alert__text',
+          text: t(
+            'nds.sign_in.signed_out_timeout_body',
+            app_name: APP_NAME,
+            minutes: IdentityConfig.store.session_timeout_in_seconds.seconds.in_minutes.to_i,
+          ),
+        )
+        expect(rendered).not_to have_content('Timed out.')
+      end
+
+      it 'shows the signed-in-elsewhere flash as an error alert' do
+        flash[:alert] = t('devise.failure.session_limited')
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry .usa-alert.usa-alert--error .usa-alert__heading',
+          text: t('nds.sign_in.signed_out_heading'),
+        )
+        expect(rendered).to have_css(
+          '.usa-alert--error .usa-alert__text',
+          text: t('nds.sign_in.signed_out_session_limited_body'),
+        )
+        expect(rendered).not_to have_css('.auth-entry__card .usa-alert--error')
+      end
+
+      it 'keeps other flashes in the card' do
+        flash[:error] = 'Something went wrong.'
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry__card .usa-alert--error',
+          text: 'Something went wrong.',
+        )
+        expect(rendered).not_to have_css('.usa-alert__heading')
+      end
+    end
+
     it 'links to PIV/CAC sign-in below the divider on desktop' do
       render
 
@@ -431,7 +494,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         )
         expect(rendered).to have_css(
           'h1',
-          text: t('headings.sign_in_to_sp', sp: 'Passport Online'),
+          text: t('nds.sign_in.heading_sp', sp: 'Passport Online'),
         )
       end
 
@@ -450,7 +513,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
           expect(rendered).not_to have_css('.agency-seal')
           expect(rendered).to have_css(
             'h1',
-            text: t('headings.sign_in_to_sp', sp: 'Passport Online'),
+            text: t('nds.sign_in.heading_sp', sp: 'Passport Online'),
           )
         end
       end

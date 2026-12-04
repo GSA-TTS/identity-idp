@@ -45,6 +45,20 @@ RSpec.describe 'layouts/nds/application.html.erb' do
     expect(rendered).not_to have_css('.auth-page__flash')
   end
 
+  it 'gives page content the 24px Product Flows mobile gutter' do
+    render
+
+    expect(rendered).to have_css('.padding-x-1.tablet\\:padding-x-0 > main.auth-page__main')
+  end
+
+  it 'leaves the mobile gutter to the DS on auth-entry pages' do
+    view.content_for(:nds_auth_entry, 'true')
+    render
+
+    expect(rendered).to have_css('main.auth-page__main')
+    expect(rendered).not_to have_css('.padding-x-1')
+  end
+
   it 'uses the DS mobile-compact density by default (Product Flows mobile insets)' do
     render
 
@@ -58,6 +72,29 @@ RSpec.describe 'layouts/nds/application.html.erb' do
       render
 
       expect(rendered).to have_css('.auth-page.auth-page--density-spacious')
+    end
+  end
+
+  context 'when a signed-in auth-flow page asks for the signed-in header' do
+    before { view.content_for(:nds_signed_in_header, 'true') }
+
+    it 'renders the account email menu and keeps the auth-flow density' do
+      render
+
+      expect(rendered).to have_css(
+        'header.account-header .account-header__menu-email',
+        text: 'form-page@example.com',
+      )
+      expect(rendered).not_to have_css('header.auth-page__top-chrome')
+      expect(rendered).to have_css('.auth-page.auth-page--density-mobile-compact')
+    end
+
+    it 'keeps the default chrome without a signed-in user' do
+      allow(view).to receive(:current_user).and_return(nil)
+      render
+
+      expect(rendered).to have_css('header.auth-page__top-chrome')
+      expect(rendered).not_to have_css('header.account-header')
     end
   end
 

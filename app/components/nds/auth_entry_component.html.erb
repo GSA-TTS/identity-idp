@@ -26,8 +26,8 @@
       </div>
     <% end %>
     <% if marketing_centered %>
-      <%# Create account (499:4105): the DS order puts the callout after the copy, as in Figma. %>
-      <%= callout %>
+      <%# Create account (499:4105): Figma shows a secondary "Learn more about Login.gov" button
+          after the copy instead of the sign-in callout. %>
     <% else %>
       <%# Sign in (919:14009): plain wrapper. The DS desktop rule `.auth-entry__whats-new { order: 3 }`
           sorts the callout after the headline; as the flex item, this wrapper keeps the callout
@@ -48,10 +48,39 @@
       <p class="auth-entry__headline"><%= t('auth_entry.headline') %></p>
       <p class="auth-entry__body padding-top-1"><%= t('auth_entry.body') %></p>
     </div>
+    <% if marketing_centered %>
+      <%# order-last + margin-top-5: the DS column orders logo (1) and copy (2), and Figma puts the
+          button 40px below the copy, where the DS places the sign-in callout. %>
+      <div class="order-last margin-top-5">
+        <%= link_to(
+              t('nds.auth_entry.learn_more_about', app_name: APP_NAME),
+              MarketingSite.base_url,
+              class: 'usa-button usa-button--secondary usa-button--lg',
+            ) %>
+      </div>
+    <% end %>
   </aside>
   <%# `card` adds the DS card hairline border (Product Flows draws a 1px base-lighter border on
       the sign-in card); auth-entry__card keeps its own padding, radius and elevation. %>
-  <div class="card auth-entry__card">
-    <%= tag.div(content, class: ('margin-bottom-neg-1 tablet:margin-bottom-0' unless marketing_centered)) %>
-  </div>
+  <% card = capture do %>
+    <div class="card auth-entry__card">
+      <%= tag.div(content, class: card_content_class) %>
+    </div>
+  <% end %>
+  <% if alert? %>
+    <%# Alert slot: Product Flows (180:25301, 230:26110) puts the alert 16px above the card, in the
+        card's column. The plain wrapper becomes the flex item in the card's place and takes its
+        width from its content, which is the card's DS max-width (27rem): the card content's
+        width-mobile-lg maxw-full (see #card_content_class) gives the card an intrinsic width past
+        that cap while it still renders at the card's width, and the alert sits in a width-0
+        flex-1 item, so its text adds nothing to the column width and wraps at the card's width.
+        The marketing column then grows to its DS max-width as without an alert. On mobile, where
+        the DS stacks the columns, maxw-full keeps that intrinsic width inside the screen. %>
+    <div class="maxw-full">
+      <div class="display-flex margin-bottom-2"><div class="flex-1 width-0"><%= alert %></div></div>
+      <%= card %>
+    </div>
+  <% else %>
+    <%= card %>
+  <% end %>
 </div>

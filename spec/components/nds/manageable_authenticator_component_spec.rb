@@ -188,20 +188,22 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     )
   end
 
-  it 'renders a tertiary Cancel button between Delete and Save' do
+  it 'renders Delete and Save without a Cancel button, Save first when stacked on mobile' do
     actions = rendered.css('.manageable-authenticator__rename .auth-methods__row-actions > *')
-    cancel = rendered.at_css('button.manageable-authenticator__cancel-edit-button')
 
-    expect(cancel['type']).to eq('button')
-    expect(cancel['class'].split).to include('usa-button--tertiary')
-    expect(cancel.text.strip).to eq(t('components.manageable_authenticator.cancel'))
+    expect(rendered).not_to have_css('.manageable-authenticator__cancel-edit-button', visible: :all)
     expect(actions.map { |node| node['class'].split.first }).to eq(
-      %w[
-        manageable-authenticator__delete-button
-        usa-button
-        manageable-authenticator__save-rename-button
-      ],
+      %w[manageable-authenticator__delete-button manageable-authenticator__save-rename-button],
     )
+    expect(actions.last['class'].split).to include('order-first', 'tablet:order-0')
+  end
+
+  it 'is the DS row itself, so that it sits directly in .auth-methods__rows' do
+    element = rendered.at_css('lg-manageable-authenticator')
+
+    expect(element['class'].split).to include('auth-methods__row', 'flex-column')
+    expect(element.at_css('.manageable-authenticator__summary')['class'].split)
+      .to include('width-full')
   end
 
   it 'renders a hidden success alert for the element messages' do

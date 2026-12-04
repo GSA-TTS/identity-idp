@@ -138,6 +138,7 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
     let(:updating_ssn) { false }
+    let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
 
     before do
       assign(
@@ -145,7 +146,7 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
         Idv::SsnPresenter.new(
           sp_name: sp_name,
           ssn_form: Idv::SsnFormatForm.new(updating_ssn ? '900-12-3456' : nil),
-          step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS,
+          step_indicator_steps:,
         ),
       )
       render template: 'idv/shared/ssn', locals: {
@@ -184,6 +185,25 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
       expect(view.content_for(:nds_header_progress)).to have_css(
         '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    it 'puts the form directly under the layout, without the default form top margin' do
+      expect(rendered).to have_css('form.margin-top-0 .auth--form-page')
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress and uses the in-person description (Figma 1040:16077)' do
+        # The file-level before block already rendered once with the remote steps; the in-person
+        # render must not add a second stepper.
+        expect(Capybara.string(view.content_for(:nds_header_progress))).to have_css(
+          '.progress',
+          count: 1,
+        )
+        expect(rendered).to have_css('.auth__intro-description', text: t('doc_auth.info.ssn'))
+        expect(rendered).not_to have_text(t('nds.ssn.info', app_name: APP_NAME))
+      end
     end
 
     context 'when updating the SSN' do

@@ -315,6 +315,68 @@ RSpec.describe 'accounts/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'renders the flash as a slim alert in the account alerts slot instead of the shell' do
+      flash[:success] = t('account.personal_key.reset_success')
+
+      render
+
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
+      expect(rendered).to have_css(
+        '.account > .account__alerts > .usa-alert.usa-alert--success.usa-alert--slim',
+        text: t('account.personal_key.reset_success'),
+      )
+    end
+
+    {
+      'notices.password_changed' => 'nds.dashboard_account.flash.password_changed',
+      'notices.phone_confirmed' => 'nds.dashboard_account.flash.phone_added',
+      'email_addresses.delete.success' => 'nds.dashboard_account.flash.email_deleted',
+      'account.email_language.updated' => 'nds.dashboard_account.flash.email_language_updated',
+    }.each do |legacy_key, nds_key|
+      it "words the #{legacy_key} success flash as Product Flows does" do
+        flash[:success] = t(legacy_key)
+
+        render
+
+        expect(rendered).to have_css('.account__alerts .usa-alert--success', text: t(nds_key))
+        expect(rendered).to_not have_content(t(legacy_key))
+      end
+    end
+
+    it 'words the email confirmed success flash as Product Flows does' do
+      flash[:success] = t('account.emails.confirmed_html', url: account_connected_services_url)
+
+      render
+
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--success',
+        text: t('nds.dashboard_account.flash.email_confirmed'),
+      )
+      expect(rendered).to_not have_link(href: account_connected_services_url)
+    end
+
+    it 'keeps the wording of other flashes' do
+      flash[:success] = t('two_factor_authentication.phone.delete.success')
+      flash[:error] = t('notices.password_changed')
+
+      render
+
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--success',
+        text: t('two_factor_authentication.phone.delete.success'),
+      )
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--error',
+        text: t('notices.password_changed'),
+      )
+    end
+
+    it 'renders no alerts slot without a flash' do
+      render
+
+      expect(rendered).to_not have_css('.account__alerts')
+    end
+
     it 'renders one visually hidden page heading and the Figma sections in order' do
       render
 
@@ -326,6 +388,7 @@ RSpec.describe 'accounts/show.html.erb' do
       headings = rendered.scan(%r{<h2 class="account__heading">([^<]+)</h2>}).flatten.map(&:strip)
       expect(headings).to eq(
         [
+          t('account.index.verification.identity_verification'),
           t('account.index.email_preferences'),
           t('account.index.password'),
           t('account.verified_information.phone_number'),
@@ -469,10 +532,42 @@ RSpec.describe 'accounts/show.html.erb' do
       end
     end
 
-    it 'does not render the identity verification section for an unverified user' do
+    it 'shows Account not verified with a Verify action to an unverified user' do
       render
 
-      expect(rendered).to_not have_content(t('account.index.verification.identity_verification'))
+      expect(rendered).to have_css(
+        '.account__section .account__row',
+        text: t('nds.dashboard_account.identity_not_verified'),
+      )
+      expect(rendered).to have_link(
+        t('nds.dashboard_account.verify'),
+        href: idv_path,
+        class: 'usa-button--tertiary',
+      )
+    end
+
+    context 'when identity verification requires an agency' do
+      before do
+        allow(IdentityConfig.store).to receive(:idv_sp_required).and_return(true)
+      end
+
+      it 'leaves the section out for a user who has never had a profile' do
+        render
+
+        expect(rendered).to_not have_content(t('account.index.verification.identity_verification'))
+      end
+
+      context 'when the user had a profile before' do
+        before do
+          create(:profile, :verification_cancelled, user:)
+        end
+
+        it 'shows Account not verified with a Verify action' do
+          render
+
+          expect(rendered).to have_link(t('nds.dashboard_account.verify'), href: idv_path)
+        end
+      end
     end
 
     context 'when current user has a verified account' do

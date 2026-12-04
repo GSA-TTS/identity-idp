@@ -116,13 +116,13 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     )
   end
 
-  it 'lists only Contact and Accessibility in More, as in Product Flows' do
+  it 'lists only Contact and Accessibility Statement in More, as in Product Flows' do
     items = '.page-footer__popover .popover-menu__item:not(.page-footer__overflow-help)'
     labels = rendered.css(items)
       .map do |item|
       item.text.strip
     end
-    expect(labels).to eq([t('links.contact'), t('links.accessibility_and_languages')])
+    expect(labels).to eq([t('links.contact'), t('nds.footer.accessibility_statement')])
     expect(rendered).not_to have_text(t('notices.privacy.privacy_act_statement'))
   end
 end

@@ -4,9 +4,6 @@
   <%# The layout's flash slot is an empty stack item that adds a 32px gap above the page.
       Render any flash inside the status page instead, as NDS::FormPageComponent does. %>
   <% content_for(:skip_layout_flash, 'true') %>
-  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper adds Figma's 24px
-      mobile gutter (DS: 16px). %>
-  <div class="padding-x-1 tablet:padding-x-0">
   <section class="status-page">
     <%= render FlashComponent.new(flash: flash) %>
     <span class="status-page__media nds-status-icon nds-status-icon--warning">
@@ -18,7 +15,7 @@
         <p>
           <%= t('security_check_failed.details') %>
           <%= new_tab_link_to(
-                t('security_check_failed.learn_more', app_name: APP_NAME),
+                t('nds.security_check_failed.learn_more'),
                 help_center_redirect_path(
                   category: 'trouble-signing-in',
                   article: 'security-check-failed',
@@ -36,7 +33,6 @@
       </ul>
     </div>
   </section>
-  </div>
 <% else %>
 <%= render StatusPageComponent.new(status: :warning) do |c| %>
   <% c.with_header { t('security_check_failed.title') } %>

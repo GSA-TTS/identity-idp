@@ -52,6 +52,7 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
 
       expect(rendered).to have_css('ul li', count: 4)
       expect(rendered).not_to have_css('ul.stack')
+      expect(rendered).to have_content('Rules of Use:')
     end
 
     it 'renders a cancel link to the service provider cancel url' do
@@ -101,6 +102,7 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
 
       expect(rendered).to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_css('.auth__form-page-body .copy ul.stack li', count: 4)
+      expect(rendered).not_to have_content('Rules of Use:')
     end
 
     it 'posts the required terms as a design-system bordered checkbox' do

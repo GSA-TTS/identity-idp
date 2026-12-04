@@ -149,8 +149,13 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_css("form[action='#{phone_setup_path}'][data-nds-submit-gate]")
     end
 
-    it 'left-aligns the delivery preference hint under the radios' do
-      expect(rendered).to have_css('#otp_delivery_preference_instruction.usa-hint.text-left')
+    it 'hides the default delivery hint Figma omits, keeping it for unsupported methods' do
+      hint = Capybara.string(rendered).find(
+        '#otp_delivery_preference_instruction.usa-hint.text-left[data-hide-default-instruction]',
+        visible: :all,
+      )
+      expect(hint[:hidden]).not_to be_nil
+      expect(hint.text(:all).strip).to be_empty
     end
 
     it 'does not render the phishing warning alert Figma omits' do
@@ -207,6 +212,32 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       it 'does not render the header progress stepper' do
         rendered
         expect(view.content_for(:nds_header_progress)).to be_blank
+      end
+    end
+
+    context 'adding a phone from the Account tab' do
+      let(:in_account_creation_flow) { false }
+      let(:user) { create(:user, :fully_registered) }
+
+      it 'renders Product Flows account Add phone copy, legend, tile and Continue' do
+        expect(view.content_for(:nds_account_header)).to eq('true')
+        expect(rendered).to have_css('.auth--form-page h1', text: t('headings.add_info.phone'))
+        expect(rendered).to have_css(
+          'fieldset legend.usa-legend.text-center',
+          text: t('nds.phone_setup.delivery_question'),
+        )
+        expect(rendered).not_to have_content(
+          t('two_factor_authentication.otp_delivery_preference.instruction'),
+        )
+        expect(rendered).to have_css(
+          '.checkbox-group input.checkbox__input--tile' \
+          '[name="new_phone_form[otp_make_default_number]"]',
+          visible: :all,
+        )
+        expect(rendered).not_to have_content(
+          t('two_factor_authentication.otp_make_default_number.title'),
+        )
+        expect(rendered).to have_button(t('forms.buttons.continue'))
       end
     end
   end

@@ -42,7 +42,7 @@ describe('nds-link-sent-dialog', () => {
   const buildPage = () => {
     document.body.innerHTML = `
       <dialog id="link-sent-dialog" class="modal is-open" open data-nds-link-sent-dialog>
-        <h1>Continue on your phone</h1>
+        <h1>Your phone is connected</h1>
       </dialog>
     `;
     return document.querySelector<HTMLDialogElement>('dialog')!;

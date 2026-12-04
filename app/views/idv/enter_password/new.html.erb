@@ -1,22 +1,26 @@
 <% self.title = @title %>
 
 <% if nds_layout? %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 10) %>
+  <% unless nds_in_person_proofing_steps? %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: 10) %>
+    <% end %>
   <% end %>
 
   <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:form_page_flash, 'true') %>
 
   <% if flash[:success].present? %>
-    <%= render NDS::ToastComponent.new(message: flash[:success]) %>
+    <%# Product Flows 1040:17409 words the phone-verified toast "Phone number verified". %>
+    <% toast_message = flash[:success] == t('idv.messages.enter_password.phone_verified') ? t('nds.enter_password.phone_verified') : flash[:success] %>
+    <%= render NDS::ToastComponent.new(message: toast_message) %>
   <% end %>
 
   <%= simple_form_for(
         current_user,
         url: idv_enter_password_path,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
+        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: @heading,
@@ -51,7 +55,7 @@
                 url: idv_forgot_password_url,
                 variant: :tertiary,
                 full_width: true,
-              ).with_content(t('idv.forgot_password.link_text')) %>
+              ).with_content(t('nds.enter_password.forgot_password')) %>
         <% end %>
       <% end %>
     <% end %>

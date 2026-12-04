@@ -4,60 +4,97 @@
   <% connected_apps = @presenter.connected_apps.to_a %>
   <% updated_identity = connected_apps.find { |identity| identity.id == flash[:email_updated_identity_id] } %>
 
-  <div class="dashboard-home">
-    <% if updated_identity %>
-      <%= render AlertComponent.new(
-            type: :success,
-            message: t('account.connected_apps.email_update_success_html', sp_name: updated_identity.display_name),
-          ) %>
-    <% end %>
-
-    <section class="connected-services" aria-labelledby="connected-services-heading">
-      <div class="connected-services__header">
-        <h1 id="connected-services-heading" class="connected-services__heading">
-          <%= t('headings.account.connected_services') %>
-        </h1>
-        <p class="connected-services__description">
-          <%= t('nds.dashboard_home.connected_services_description', app_name: APP_NAME) %>
-        </p>
-      </div>
-
-      <% if connected_apps.any? %>
-        <div class="connected-services__list">
-          <ul class="connected-services__rows">
-            <% connected_apps.each do |identity| %>
-              <%= render 'accounts/connected_app', identity: identity %>
-            <% end %>
-          </ul>
-        </div>
+  <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row).
+      On mobile, .connected-services-page brings its own 32px/24px padding inside the shell's, so the
+      negative margins cancel the shell's to land on Figma's 32px top / 24px side insets. %>
+  <div class="margin-x-neg-3 margin-top-neg-6 tablet:margin-x-0 tablet:margin-top-0 tablet:padding-right-3">
+    <div class="dashboard-home connected-services-page padding-top-2">
+      <% if @presenter.show_password_reset_partial? %>
+        <%= render AlertComponent.new(
+              type: :warning,
+              title: t('nds.dashboard_home.profile_deactivated'),
+              text_tag: 'div',
+              action: {
+                label: t('nds.dashboard_home.reactivate'),
+                url: reactivate_account_path,
+                variant: :secondary,
+              },
+            ) do %>
+          <%# Figma's alert body is text-secondary (65%) under the heading. %>
+          <div class="copy copy--muted">
+            <p><%= t('account.index.reactivation.instructions') %></p>
+          </div>
+        <% end %>
       <% end %>
-    </section>
+      <% if updated_identity %>
+        <%= render AlertComponent.new(
+              type: :success,
+              message: t('account.connected_apps.email_update_success_html', sp_name: updated_identity.display_name),
+            ) %>
+      <% end %>
 
-    <% if @presenter.show_connected_delegations? %>
-      <section class="connected-services" aria-labelledby="connected-delegations-heading">
-        <div class="connected-services__header">
-          <h2 id="connected-delegations-heading" class="connected-services__heading">
-            <%= t('nds.dashboard_home.delegations_heading', america_gov_name: AMERICA_GOV_NAME) %>
-          </h2>
-          <p class="connected-services__description">
-            <%# "Your approvals last one year" matches sts_consent_expiration_in_days (365). %>
-            <%= t(
-                  'nds.dashboard_home.delegations_description',
-                  america_gov_name: AMERICA_GOV_NAME,
-                  app_name: APP_NAME,
-                ) %>
-          </p>
-        </div>
+      <%# Figma's time-of-day greeting. The server can't know the user's local time, so it renders a
+          neutral greeting for no-JS; nds-dashboard-greeting swaps in the local-time variant. %>
+      <h1
+        class="dashboard-home__greeting"
+        data-greeting
+        data-greeting-morning="<%= t('nds.dashboard_home.greeting_morning') %>"
+        data-greeting-afternoon="<%= t('nds.dashboard_home.greeting_afternoon') %>"
+        data-greeting-evening="<%= t('nds.dashboard_home.greeting_evening') %>"
+      >
+        <%= t('nds.dashboard_home.greeting') %>
+      </h1>
+      <%= javascript_packs_tag_once('nds-dashboard-greeting', preload_links_header: false) %>
 
-        <div class="connected-services__list">
-          <ul class="connected-services__rows">
-            <% @presenter.connected_delegations.each do |delegation| %>
-              <%= render 'accounts/connected_delegation', delegation: delegation %>
-            <% end %>
-          </ul>
-        </div>
-      </section>
-    <% end %>
+      <div class="connected-services-page__sections">
+        <section class="connected-services" aria-labelledby="connected-services-heading">
+          <header class="connected-services__header">
+            <h2 id="connected-services-heading" class="connected-services__heading">
+              <%= t('headings.account.connected_services') %>
+            </h2>
+            <p class="connected-services__description">
+              <%= t('nds.dashboard_home.connected_services_description', app_name: APP_NAME) %>
+            </p>
+          </header>
+
+          <% if connected_apps.any? %>
+            <div class="card connected-services__panel card--elevated">
+              <ul class="connected-services__rows usa-list--unstyled">
+                <% connected_apps.each do |identity| %>
+                  <%= render 'accounts/connected_app', identity: identity %>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+        </section>
+
+        <% if @presenter.show_connected_delegations? %>
+          <section class="connected-services" aria-labelledby="connected-delegations-heading">
+            <header class="connected-services__header">
+              <h2 id="connected-delegations-heading" class="connected-services__heading">
+                <%= t('nds.dashboard_home.delegations_heading', america_gov_name: AMERICA_GOV_NAME) %>
+              </h2>
+              <p class="connected-services__description">
+                <%# "Your approvals last one year" matches sts_consent_expiration_in_days (365). %>
+                <%= t(
+                      'nds.dashboard_home.delegations_description',
+                      america_gov_name: AMERICA_GOV_NAME,
+                      app_name: APP_NAME,
+                    ) %>
+              </p>
+            </header>
+
+            <div class="card connected-services__panel card--elevated">
+              <ul class="connected-services__rows usa-list--unstyled">
+                <% @presenter.connected_delegations.each do |delegation| %>
+                  <%= render 'accounts/connected_delegation', delegation: delegation %>
+                <% end %>
+              </ul>
+            </div>
+          </section>
+        <% end %>
+      </div>
+    </div>
   </div>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('headings.account.connected_services')) %>

@@ -71,6 +71,14 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     end
   end
 
+  # Product Flows (1223:31913, 1309:56806) title the sign-in options page "Select authentication
+  # method"; the reauthentication heading keeps its own copy.
+  def nds_heading
+    return heading if reauthentication_context?
+
+    t('nds.mfa_options.heading')
+  end
+
   def info
     if reauthentication_context?
       t('two_factor_authentication.login_intro_reauthentication')
@@ -119,6 +127,20 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     return unless AccountRecovery::EligibilityPolicy.new(user: user).legacy_reset_allowed?
 
     account_reset_link
+  end
+
+  # Product Flows (1223:31913) account reset copy; the link is unchanged.
+  def nds_account_reset_or_cancel_link
+    return account_reset_cancel_link if account_reset_token_valid?
+    return unless AccountRecovery::EligibilityPolicy.new(user: user).legacy_reset_allowed?
+
+    t(
+      'nds.mfa_options.account_reset_html',
+      link_html: @view.link_to(
+        t('two_factor_authentication.account_reset.link'),
+        account_reset_url(locale: LinkLocaleResolver.locale),
+      ),
+    )
   end
 
   def account_recovery_pending?
@@ -189,10 +211,20 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
 
   def nds_description(option, kind)
     case kind
+    when 'webauthn' then t('nds.mfa_options.webauthn_info')
     when 'webauthn_platform' then t('nds.mfa_options.webauthn_platform_info')
     when 'piv_cac' then t('nds.mfa_setup.options.piv_cac_info')
+    when 'sms', 'voice' then nds_phone_description(option, kind)
     else option.info
     end
+  end
+
+  # Product Flows (1223:31913, 1309:56806) phone card copy.
+  def nds_phone_description(option, kind)
+    phone = option.configuration&.masked_phone
+    return option.info if phone.blank?
+
+    t("nds.mfa_options.#{kind}_info_html", phone:)
   end
 
   def show_all_options?

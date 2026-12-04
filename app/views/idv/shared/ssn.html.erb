@@ -1,7 +1,10 @@
 <% if nds_layout? %>
   <% self.title = t('titles.doc_auth.ssn') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 5) %>
+  <% in_person = nds_in_person_proofing_steps?(@ssn_presenter.step_indicator_steps) %>
+  <% unless in_person %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: 5) %>
+    <% end %>
   <% end %>
 
   <% if FeatureManagement.proofing_device_profiling_collecting_enabled? %>
@@ -17,11 +20,11 @@
         @ssn_presenter.ssn_form,
         url: url_for,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
+        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: @ssn_presenter.updating_ssn? ? t('doc_auth.headings.ssn_update') : t('doc_auth.headings.ssn'),
-          subtitle: t('nds.ssn.info', app_name: APP_NAME),
+          subtitle: in_person ? t('doc_auth.info.ssn') : t('nds.ssn.info', app_name: APP_NAME),
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::InputComponent.new(

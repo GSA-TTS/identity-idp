@@ -242,7 +242,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
     end
 
     it 'has a title matching the select-method heading' do
-      expect(view).to receive(:title=).with(t('two_factor_authentication.login_options_title'))
+      expect(view).to receive(:title=).with(t('nds.mfa_options.heading'))
 
       rendered
     end
@@ -251,7 +251,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('two_factor_authentication.login_options_title'),
+        text: t('nds.mfa_options.heading'),
       )
       expect(rendered).to_not have_content(t('two_factor_authentication.login_intro'))
     end
@@ -262,7 +262,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
       )
       expect(rendered).to have_css(
         ".mfa-options[role='group']" \
-          "[aria-label='#{t('two_factor_authentication.login_options_title')}']",
+          "[aria-label='#{t('nds.mfa_options.heading')}']",
       )
       expect(rendered).to_not have_field(selection_field, type: :radio)
       expect(rendered).to_not have_button(t('forms.buttons.continue'))

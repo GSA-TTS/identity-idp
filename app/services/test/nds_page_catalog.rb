@@ -35,6 +35,10 @@ module Test
 
     ACCOUNT_SHELL_LAYOUT = 'nds/account_side_nav'
 
+    # Non-dashboard pages whose explorer setups also persist a throwaway signed-in user (for the
+    # signed-in header's account email), rendered inside a rolled-back transaction as well.
+    SIGNED_IN_PAGES = %w[sts-consent].freeze
+
     PAGES = [
       Page.new(
         key: 'sign-in',
@@ -55,6 +59,12 @@ module Test
           Permutation.new(label: 'Password error', params: { error: 'password' }),
           Permutation.new(label: 'Both errors', params: { error: 'both' }),
           Permutation.new(label: 'Mobile device', params: { device: 'mobile' }),
+          Permutation.new(label: 'Password updated', params: { password_updated: '1' }),
+          Permutation.new(label: 'Signed out (timeout)', params: { signed_out: 'timeout' }),
+          Permutation.new(
+            label: 'Signed out (signed in elsewhere)',
+            params: { signed_out: 'session_limited' },
+          ),
         ],
       ),
       Page.new(
@@ -494,6 +504,7 @@ module Test
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
           Permutation.new(label: 'Add PIV/CAC after 2FA', params: { add_piv_cac: '1' }),
           Permutation.new(label: 'Pending account deletion', params: { reset_pending: '1' }),
+          Permutation.new(label: 'Partner with agency seal', params: { sp: '1', logo: '1' }),
         ],
       ),
       Page.new(
@@ -1420,10 +1431,8 @@ module Test
           Permutation.new(label: 'Account needs a new key', params: { needs_new: '1' }),
         ],
       ),
-      # NOTE: scaffold-only — the nds_layout? branch on this template currently
-      # renders byte-identical legacy markup (no NDS:: components yet), so this
-      # page will look the same in both buckets in the explorer until the real
-      # NDS redesign lands.
+      # The NDS branch renders the design system's single-service consent layout
+      # (Product Flows "America.gov Consent Screen", Iteration 3a).
       Page.new(
         key: 'sts-consent',
         title: 'STS consent (MyTravelGov delegation)',
@@ -1443,6 +1452,10 @@ module Test
           Permutation.new(label: 'Connected agencies', params: {}),
           Permutation.new(label: 'With America.gov services', params: { delegation: '1' }),
           Permutation.new(label: 'Email updated (flash)', params: { flash: 'email_updated' }),
+          Permutation.new(
+            label: 'Profile deactivated (password reset)',
+            params: { identity: 'password_reset' },
+          ),
           Permutation.new(label: 'No connected agencies', params: { minimal: '1' }),
         ],
       ),
@@ -1451,6 +1464,7 @@ module Test
         title: 'Change the email shared with an agency',
         flow: DASHBOARD_HOME,
         template: 'accounts/connected_services/selected_email/edit',
+        layout: ACCOUNT_SHELL_LAYOUT,
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Email limit reached', params: { max: '1' }),
@@ -1581,6 +1595,8 @@ module Test
             label: 'Backup codes deleted (flash)',
             params: { flash: 'backup_codes_deleted' },
           ),
+          Permutation.new(label: 'Two passkeys, no phone', params: { passkeys: '2', phones: '0' }),
+          Permutation.new(label: 'Two passkeys, one phone', params: { passkeys: '2', phones: '1' }),
         ],
       ),
       Page.new(

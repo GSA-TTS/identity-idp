@@ -13,14 +13,16 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('idv.failure.phone.rate_limited.heading'),
-        subtitle: t('idv.failure.phone.rate_limited.body'),
+        subtitle: @gpo_letter_available ?
+          t('nds.phone_errors.gpo_body') :
+          t('idv.failure.phone.rate_limited.body'),
       ) do |page| %>
     <% page.with_actions do %>
       <% if @gpo_letter_available %>
         <%= render ButtonComponent.new(
               url: idv_request_letter_path,
               full_width: true,
-            ).with_content(t('idv.failure.phone.rate_limited.gpo.button')) %>
+            ).with_content(t('nds.phone_errors.gpo_button')) %>
       <% else %>
         <%= render ButtonComponent.new(
               url: idv_cancel_path(step: :phone_error),

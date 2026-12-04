@@ -132,7 +132,7 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         '.auth__intro-description .copy.copy--muted.copy--centered p',
         text: t('nds.webauthn_platform_recommended.description'),
       )
-      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
+      expect(rendered).to have_css('.auth--form-page h1.status-page__heading')
     end
 
     it 'does not render the phishing-resistant paragraph Figma omits' do

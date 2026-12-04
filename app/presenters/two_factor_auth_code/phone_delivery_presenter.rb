@@ -112,6 +112,15 @@ module TwoFactorAuthCode
       ]
     end
 
+    # NDS: the expired phase names the NDS "Resend code" button.
+    def nds_alert_countdown_phases
+      alert_countdown_phases.map do |phase|
+        next phase unless phase[:at_s].zero?
+
+        phase.merge(label: t('nds.otp_verification.code_expired_html'))
+      end
+    end
+
     def phone_call_text
       t('two_factor_authentication.otp_delivery_preference.phone_call')
     end

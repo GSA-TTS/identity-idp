@@ -1,24 +1,20 @@
 <% self.title = t('idv.titles.activated') %>
 
 <% if nds_layout? %>
-  <%= render NDS::FormPageComponent.new(title: t('idv.titles.activated')) do |page| %>
-    <% page.with_media do %>
-      <span class="nds-status-icon nds-status-icon--info">
-        <%= render NDS::IconComponent.new(icon: :check_circle, size: 24) %>
-      </span>
-    <% end %>
-
+  <%# Product Flows "fullscreen message - success" (868:20660): the DS status page with the
+      success well, 432px wide (padding-x-2px offsets the page shell's 2px inline overhang). %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('idv.titles.activated'),
+        status: :success,
+        class: 'tablet:padding-x-2px',
+      ) do |page| %>
     <% page.with_body do %>
-      <hr class="divider" />
-
-      <div class="copy copy--muted">
-        <p>
-          <%= t(
-                'idv.messages.activated_html',
-                link_html: link_to(t('idv.messages.activated_link'), contact_redirect_url),
-              ) %>
-        </p>
-      </div>
+      <p>
+        <%= t(
+              'idv.messages.activated_html',
+              link_html: link_to(t('idv.messages.activated_link'), contact_redirect_url),
+            ) %>
+      </p>
     <% end %>
   <% end %>
 <% else %>

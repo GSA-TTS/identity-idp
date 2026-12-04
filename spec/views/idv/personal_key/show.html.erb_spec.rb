@@ -3,11 +3,13 @@ require 'rails_helper'
 RSpec.describe 'idv/personal_key/show.html.erb' do
   let(:nds_layout) { false }
   let(:code) { '0193-0039-4739-9920' }
+  let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
+  let(:success_flash) { nil }
 
   before do
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
-    allow(view).to receive(:step_indicator_steps)
-      .and_return(Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS)
+    allow(view).to receive(:step_indicator_steps).and_return(step_indicator_steps)
+    flash[:success] = success_flash if success_flash
     allow(view).to receive(:step_indicator_step).and_return(:secure_account)
     @code = code
     @personal_key_generated_at = Time.zone.today
@@ -78,6 +80,22 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
       expect(view.content_for(:nds_header_progress)).to have_css(
         '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress (Figma 1040:17326)' do
+        expect(view.content_for(:nds_header_progress)).to be_blank
+      end
+    end
+
+    context 'with the secured-information flash' do
+      let(:success_flash) { t('idv.messages.confirm') }
+
+      it 'renders it as a toast in the Figma wording (1040:17348)' do
+        expect(rendered).to have_css('lg-toast.toast', text: t('nds.personal_key.secured'))
+      end
     end
   end
 end

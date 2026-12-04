@@ -550,9 +550,10 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
           ),
         )
         expect(rendered).to have_css(
-          '.usa-accordion__content .card dl.nds-summary .nds-summary__label',
+          '.usa-accordion__content .card dl.nds-summary .nds-summary__cell > .nds-summary__label',
           count: 5,
         )
+        expect(rendered).to have_css('.card dl.nds-summary + div > hr.card__divider')
         expect(rendered).to have_css('.nds-summary__value', text: decrypted_pii.first_name)
         expect(rendered).to have_css('.nds-summary__value', text: '***-**-****')
         expect(rendered).to_not have_content(decrypted_pii.ssn)

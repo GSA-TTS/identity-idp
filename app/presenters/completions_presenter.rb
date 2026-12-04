@@ -101,6 +101,14 @@ class CompletionsPresenter
     end
   end
 
+  # Product Flows (124:20147, 499:5833) use one intro for IdV and sign-in sharing; an expired
+  # sign-in consent keeps its reminder.
+  def nds_intro
+    return intro if !idv_requested? && consent_has_expired?
+
+    t('nds.completions.intro_html', sp_html: sp_name)
+  end
+
   def pii
     displayable_attribute_keys.index_with do |attribute_name|
       displayable_pii[attribute_name]

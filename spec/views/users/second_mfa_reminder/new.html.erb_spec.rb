@@ -69,7 +69,7 @@ RSpec.describe 'users/second_mfa_reminder/new.html.erb' do
       )
       expect(rendered).to have_css(
         '.actions form:nth-of-type(1) button.usa-button:not(.usa-button--tertiary)',
-        text: t('users.second_mfa_reminder.add_method'),
+        text: t('nds.mfa_confirmation.add_method'),
       )
       expect(rendered).to have_css(
         '.actions form:nth-of-type(2) button.usa-button--tertiary',

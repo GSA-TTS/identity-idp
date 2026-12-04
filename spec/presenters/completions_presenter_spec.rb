@@ -152,6 +152,31 @@ RSpec.describe CompletionsPresenter do
     end
   end
 
+  describe '#nds_intro' do
+    it 'renders the Product Flows sharing intro' do
+      expect(presenter.nds_intro).to eq(
+        t('nds.completions.intro_html', sp_html: current_sp.friendly_name),
+      )
+    end
+
+    context 'consent has expired since the last sign in' do
+      let(:identities) do
+        [
+          build(
+            :service_provider_identity,
+            service_provider: current_sp.issuer,
+            last_consented_at: 2.years.ago,
+          ),
+        ]
+      end
+      let(:completion_context) { :consent_expired }
+
+      it 'keeps the expired consent reminder' do
+        expect(presenter.nds_intro).to eq(presenter.intro)
+      end
+    end
+  end
+
   describe '#intro' do
     it 'renders the standard intro message' do
       expect(presenter.intro).to eq(

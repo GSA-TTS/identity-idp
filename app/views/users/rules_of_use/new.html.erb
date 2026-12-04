@@ -24,10 +24,14 @@
           <div class="copy copy--muted">
             <%# Product Flows (868:20555) spaces the rules 12px apart. The list %>
             <%# markup lives in the locale string shared with the legacy page, %>
-            <%# so the design-system stack class is added here, NDS-only. %>
+            <%# so the design-system stack class is added here, NDS-only. Figma omits %>
+            <%# the string's "Rules of Use:" label, so it is dropped here too. %>
             <%= Nokogiri::HTML5.fragment(
                   t('users.rules_of_use.details_html', app_name: APP_NAME),
-                ).tap { |doc| doc.css('ul').add_class('stack padding-left-3') }.to_html.html_safe %>
+                ).tap do |doc|
+                  doc.css('div').remove
+                  doc.css('ul').add_class('stack padding-left-3')
+                end.to_html.html_safe %>
           </div>
           <%# Product Flows (868:20555) uses the design-system bordered checkbox, %>
           <%# widened 24px past the column on each side on desktop (480px); %>
