@@ -39,6 +39,7 @@
         <%= render NDS::PageChromeComponent.new(
               agency_name: agency_sp && decorated_sp_session.sp_name,
               agency_logo_url: agency_sp&.logo_url,
+              auth_entry: content_for?(:nds_auth_entry),
             ) do |chrome| %>
           <% if content_for?(:nds_header_progress) %>
             <% chrome.with_progress do %>
