@@ -235,7 +235,8 @@ module Test
       @page = NDSPageCatalog.find(params[:page])
       return render_not_found if @page.nil?
 
-      if NDSPageCatalog::DASHBOARD_FLOWS.key?(@page.flow)
+      if NDSPageCatalog::DASHBOARD_FLOWS.key?(@page.flow) ||
+         NDSPageCatalog::SIGNED_IN_PAGES.include?(@page.key)
         render_dashboard_page
       else
         locals = send(:"setup_#{@page.key.tr('-', '_')}")
@@ -2103,8 +2104,10 @@ module Test
       {}
     end
 
+    # A persisted signed-in user (see NDSPageCatalog::SIGNED_IN_PAGES), so the header's account
+    # email menu shows the email, as in Product Flows.
     def setup_sts_consent
-      user = User.new
+      user = build_dashboard_user(minimal: true)
       @nds_current_user = user
       @sts_consent_form = StsConsentForm.new(
         user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,

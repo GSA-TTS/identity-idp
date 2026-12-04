@@ -1,6 +1,8 @@
 <% self.title = t('titles.sts_consent', america_gov_name: AMERICA_GOV_NAME) %>
 
 <% if nds_layout? %>
+  <%# Product Flows (2133:603, 2133:623) shows the signed-in email menu in the header. %>
+  <% content_for(:nds_signed_in_header, 'true') %>
 
   <%= render NDS::StackComponent.new(align: :stretch, gap: 24, class: 'text-center') do %>
   <div class="stack stack--align-center">

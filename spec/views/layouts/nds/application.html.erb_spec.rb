@@ -75,6 +75,29 @@ RSpec.describe 'layouts/nds/application.html.erb' do
     end
   end
 
+  context 'when a signed-in auth-flow page asks for the signed-in header' do
+    before { view.content_for(:nds_signed_in_header, 'true') }
+
+    it 'renders the account email menu and keeps the auth-flow density' do
+      render
+
+      expect(rendered).to have_css(
+        'header.account-header .account-header__menu-email',
+        text: 'form-page@example.com',
+      )
+      expect(rendered).not_to have_css('header.auth-page__top-chrome')
+      expect(rendered).to have_css('.auth-page.auth-page--density-mobile-compact')
+    end
+
+    it 'keeps the default chrome without a signed-in user' do
+      allow(view).to receive(:current_user).and_return(nil)
+      render
+
+      expect(rendered).to have_css('header.auth-page__top-chrome')
+      expect(rendered).not_to have_css('header.account-header')
+    end
+  end
+
   context 'when the page asks for the signed-in account header' do
     before { view.content_for(:nds_account_header, 'true') }
 

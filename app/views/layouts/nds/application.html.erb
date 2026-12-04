@@ -22,7 +22,10 @@
         # The DS auth-entry layout sets its own page insets.
         auth_entry: content_for?(:nds_auth_entry),
       ) do |shell| %>
-    <% if content_for?(:nds_account_header) %>
+    <%# Signed-in header: account pages (nds_account_header), and signed-in auth-flow pages whose
+        Product Flows frames show the account email menu (nds_signed_in_header, e.g. the
+        America.gov consent page 2133:603), which keep the auth-flow density. %>
+    <% if content_for?(:nds_account_header) || (content_for?(:nds_signed_in_header) && current_user) %>
       <% shell.with_chrome do %>
         <%= render NDS::AccountHeaderComponent.new(
               user: current_user,

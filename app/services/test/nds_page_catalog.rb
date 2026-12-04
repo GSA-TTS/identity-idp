@@ -35,6 +35,10 @@ module Test
 
     ACCOUNT_SHELL_LAYOUT = 'nds/account_side_nav'
 
+    # Non-dashboard pages whose explorer setups also persist a throwaway signed-in user (for the
+    # signed-in header's account email), rendered inside a rolled-back transaction as well.
+    SIGNED_IN_PAGES = %w[sts-consent].freeze
+
     PAGES = [
       Page.new(
         key: 'sign-in',
