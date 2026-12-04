@@ -340,6 +340,7 @@ class ProofingAgentJob < ApplicationJob
             proofing_agent:,
             proofing_components: proofing_components.dup,
             alternate_result: alternate_result&.to_h,
+            idv_resolution_stepdown: false,
           }.to_h.merge(
             pii_like_keypaths: [
               [:errors, :phone],
