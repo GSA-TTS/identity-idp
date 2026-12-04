@@ -2678,6 +2678,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
+      idv_resolution_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
