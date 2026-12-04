@@ -29,12 +29,16 @@ RSpec.feature 'NDS account Security tab' do
     expect(page).to have_current_path(edit_webauthn_path(id: configuration.id))
   end
 
-  scenario 'deleting backup codes returns to the account with the flash in the shell' do
+  scenario 'deleting backup codes returns to the Security tab with the flash atop the list' do
     visit_security_tab
     click_link t('forms.buttons.delete'), href: backup_code_delete_path
     click_button t('account.index.backup_code_confirm_delete')
 
-    expect(page).to have_css('.account-shell__flash', text: t('notices.backup_codes_deleted'))
+    expect(page).to have_css(
+      '.auth-methods > .usa-alert--slim',
+      text: t('notices.backup_codes_deleted'),
+    )
+    expect(page).not_to have_css('.account-shell__flash')
     expect(user.reload.backup_code_configurations).to be_empty
   end
 
@@ -81,14 +85,14 @@ RSpec.feature 'NDS account Security tab' do
     expect(page).to have_css('.account-shell .auth-methods')
   end
 
-  scenario 'a user with no phone can add one from the Security tab' do
+  scenario 'phone numbers are managed from the Account tab, not the Security tab' do
     sign_in_and_2fa_user(user)
-    user.phone_configurations.destroy_all
     visit account_two_factor_authentication_path(ui_test_bucket: 'nds')
     expect(page).to have_css('.account-shell .auth-methods')
-    click_link t('account.index.phone_add')
+    expect(page).not_to have_link(t('account.index.phone_add'))
 
-    expect(page).to have_current_path(phone_setup_path)
+    visit account_path(ui_test_bucket: 'nds')
+    expect(page).to have_link(t('account.index.phone_add'), href: phone_setup_path)
   end
 
   scenario 'deleting on the manage page' do
@@ -128,7 +132,7 @@ RSpec.feature 'NDS account Security tab' do
       expect(configuration.reload.name).to eq('new name')
     end
 
-    scenario 'cancelling the in-place editor returns to the row' do
+    scenario 'Escape closes the in-place editor and returns to the row' do
       configuration = create(:auth_app_configuration, user:)
       manage = manage_label(
         'two_factor_authentication.auth_app.manage_accessible_label',
@@ -138,7 +142,7 @@ RSpec.feature 'NDS account Security tab' do
       visit_security_tab
       click_button manage
       fill_in t('nds.totp_setup.new.nickname_label'), with: 'not saved'
-      click_button t('components.manageable_authenticator.cancel')
+      find_field(t('nds.totp_setup.new.nickname_label')).send_keys(:escape)
 
       expect(page).not_to have_field(t('nds.totp_setup.new.nickname_label'))
       expect(page).to have_css('.auth-methods__row-text', text: configuration.name)

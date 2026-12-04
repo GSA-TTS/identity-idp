@@ -89,6 +89,30 @@ RSpec.describe 'accounts/history/show.html.erb' do
       )
     end
 
+    it 'opens a confirmation modal from the Devices header button' do
+      render
+
+      expect(rendered).to have_css(
+        '.history__header-action[data-nds-modal-open][aria-controls="forget-all-browsers-modal"]',
+      )
+      modal = Capybara.string(rendered).find('#forget-all-browsers-modal', visible: :all)
+      expect(modal).to have_css(
+        '.modal__title',
+        text: t('titles.forget_all_browsers'),
+        visible: :all,
+      )
+      expect(modal).to have_css(
+        "form[action='#{forget_all_browsers_path}'] button.usa-button--danger",
+        text: t('forms.buttons.continue'),
+        visible: :all,
+      )
+      expect(modal).to have_css(
+        'button.usa-button--secondary[data-dismiss]',
+        text: t('links.cancel'),
+        visible: :all,
+      )
+    end
+
     it 'renders each device as a row that links to its details' do
       render
 

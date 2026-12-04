@@ -1591,6 +1591,8 @@ module Test
             label: 'Backup codes deleted (flash)',
             params: { flash: 'backup_codes_deleted' },
           ),
+          Permutation.new(label: 'Two passkeys, no phone', params: { passkeys: '2', phones: '0' }),
+          Permutation.new(label: 'Two passkeys, one phone', params: { passkeys: '2', phones: '1' }),
         ],
       ),
       Page.new(
