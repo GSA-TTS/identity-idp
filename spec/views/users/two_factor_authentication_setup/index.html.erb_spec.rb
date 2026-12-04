@@ -211,7 +211,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
     end
 
     it 'uses the DS mobile heading size for the form page' do
-      expect(rendered).to have_css('.auth--form-page.nds-totp-setup')
+      expect(rendered).to have_css('.auth--form-page h1.status-page__heading')
     end
 
     it 'renders each option as a card submit control with a title' do
@@ -544,7 +544,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(rendered).not_to have_content(t('nds.mfa_setup.heading'))
         expect(rendered).to have_css(
           'section.status-page .stack h1 + .copy.copy--muted.copy--centered p',
-          text: t('nds.mfa_setup.intro'),
+          text: t('nds.mfa_setup.intro_personal_key'),
         )
         expect(rendered).not_to have_css('.mfa-options__item--extra')
         expect(rendered).not_to have_css('.mfa-options__more')

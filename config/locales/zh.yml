@@ -142,7 +142,7 @@ anonymous_mailer.password_reset_missing_user.info_request_different: 你可以�
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
-auth_entry.body: 登录一次即可访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
+auth_entry.body: 使用同一个账户访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
 auth_entry.headline: 一个账户，畅享所有政府服务
 auth_entry.whats_new_intro: 欢迎使用全新改进的%{app_name}
 auth_entry.whats_new_link: 查看新功能
@@ -1110,7 +1110,6 @@ headings.redirecting: 重定向
 headings.residential_address: 目前住宅地址
 headings.session_timeout_warning: 需要更多时间？
 headings.sign_in_existing_users: 现有用户登录
-headings.sign_in_to_sp: 登录到 %{sp}
 headings.sign_in_with_sp: 登录以继续到 %{sp}
 headings.sign_in_without_sp: 登录
 headings.sp_handoff_bounced: 连接 %{sp_name} 出了问题
@@ -1662,6 +1661,7 @@ nds.account_nav.account: 账户
 nds.account_nav.account_menu: 账户菜单
 nds.account_nav.home: 首页
 nds.account_nav.security: 安全
+nds.auth_entry.learn_more_about: 详细了解 %{app_name}
 nds.backup_codes.acknowledgment: 我已将备用代码保存在安全的地方
 nds.backup_codes.info: 如果您失去对手机或其他登录方式的访问权限，备用代码可让您登录。每个代码只能使用一次。请勿分享这些代码。
 nds.backup_codes.title: 保存您的备用代码
@@ -1753,6 +1753,7 @@ nds.enter_password.info: 您的信息使用您的密码加密。这意味着只�
 nds.errors.cancel_verification: 取消验证
 nds.errors.return_home: 返回主页
 nds.errors.start_over_warning: 您需要从头开始验证您的身份
+nds.footer.accessibility_statement: 可访问性说明
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
@@ -1762,6 +1763,7 @@ nds.forgot_password.body_html: 我们向 <strong>%{email}</strong> 发送了一�
 nds.forgot_password.resend: 重新发送链接
 nds.hybrid_handoff.heading: 输入您的电话号码
 nds.hybrid_handoff.subtitle: 我们将向您发送一个链接，以便通过可信的服务提供商验证您的身份证件。
+nds.idv_errors.limit_heading: 您暂时已达到尝试次数上限
 nds.idv_errors.passport_attempts_html.one: 出于安全考虑，你还可以尝试<strong>1次</strong>。
 nds.idv_errors.passport_attempts_html.other: 出于安全考虑，你还可以尝试<strong>%{count}次</strong>。
 nds.idv_errors.passport_fail: 出于安全考虑，我们限制你在网上尝试验证护照信息的次数。
@@ -1773,21 +1775,28 @@ nds.idv_welcome.consent_html: 勾选此框即表示您允许%{app_name}索取、
 nds.idv_welcome.consent_link: 隐私和安全
 nds.idv_welcome.how_we_protect_heading: 我们如何保护您的数据
 nds.idv_welcome.how_we_protect_info: 我们仅使用您输入的信息向社会保障局验证您的身份。您的信息绝不会在政府之外被共享或出售。
+nds.idv_welcome.id_types_mdl_and_passport_card: 持有美国护照本或护照卡、驾驶执照、移动驾驶执照或州身份证
 nds.idv_welcome.intro: '%{sp_name}需要先验证您的身份，然后您才能继续。大多数人大约在 7 分钟内完成。'
 nds.idv_welcome.title: 让我们验证您的身份以访问%{sp_name}
 nds.idv_welcome.what_youll_need: 您需要准备的内容
-nds.link_sent.heading: 在您的手机上继续
+nds.in_person_state_id.alert_heading: 需要驾驶执照或州身份证
+nds.in_person_state_id.alert_text: 现场验证不接受护照。您的驾驶执照或州政府颁发的身份证件不得过期。
+nds.in_person_state_id.intro: 请按照身份证件上的内容准确输入。我们将使用这些信息来亲身确认您的身份。
+nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此窗口打开。
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
 nds.mfa_confirmation.skip: 跳过
+nds.mfa_options.account_reset_html: 无法使用上述任何方法？您可以%{link_html}并创建一个新帐户。您存储在政府机构中的信息不会丢失。
+nds.mfa_options.webauthn_info: 连接您的实体安全密钥以登录。
 nds.mfa_options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。
 nds.mfa_setup.badge_passkey: 快速又安全
 nds.mfa_setup.heading: 保护您的账户
 nds.mfa_setup.heading_second: 选择第二种身份验证方法
 nds.mfa_setup.heading_step_up: 需要另外一种身份验证方法
 nds.mfa_setup.intro: 您的账户保护着个人信息。通过选择一种多因素身份验证方法来增加一层保护。您可以随时在账户设置中更新您的方法。
+nds.mfa_setup.intro_personal_key: 添加另一种身份证实方法，以防您丢失个人密钥。
 nds.mfa_setup.intro_second: 设置第二种方法，这样即使您的主要方法不可用，您也能始终访问自己的账户。
 nds.mfa_setup.options.auth_app: 身份验证应用程序
 nds.mfa_setup.options.auth_app_info: 从您手机上的应用程序获取一次性代码。即使没有信号也能使用。
@@ -1803,10 +1812,13 @@ nds.mfa_setup.options.webauthn_platform: 通行密钥
 nds.mfa_setup.options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。无需记忆，也没有可供黑客窃取的东西。
 nds.mfa.choose_another_method: 选择另一种方法
 nds.mfa.remember_device_info: 选择此项可在支持的网站上跳过身份验证。如果您使用的是公共或共享设备，请勿选择此项。
+nds.otp_verification.change_phone_number: 更改电话号码
+nds.otp_verification.code_expired_html: '<strong>你的一次性代码已经失效。</strong>点击下方的“重新发送代码”来获取新代码。'
 nds.otp_verification.do_not_share_html: '请勿分享此代码。如果有人致电、发短信或发电子邮件索要此代码，则可能是诈骗。%{link_html}'
 nds.otp_verification.invalid_otp_body: 该代码无效。请重试或请求新代码。
 nds.otp_verification.invalid_otp_heading: 一次性代码无效
 nds.otp_verification.learn_more: 了解更多
+nds.otp_verification.resend_code: 重新发送代码
 nds.otp_verification.sms.code_sent_html: '我们已将一次性代码发送至%{number_html}。'
 nds.otp_verification.voice.code_sent_html: '我们已通过电话向%{number_html}提供一次性代码。'
 nds.passwords.new.heading: 创建您的密码
@@ -1817,6 +1829,8 @@ nds.personal_key_verification.prompt: 输入您为账户保存的 16 个字符�
 nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
 nds.personal_key.generated_on: 生成于 %{date}
 nds.personal_key.info: 如果您重置密码，个人密钥是访问已验证账户的唯一方式。如果您丢失此密钥并忘记密码，则需要重新验证身份。
+nds.phone_errors.gpo_body: 出于安全考虑，我们限制你在网上尝试验证个人信息的次数。请改为通过邮寄验证，需要 5 到 10 天。
+nds.phone_errors.gpo_button: 改为通过邮寄验证
 nds.phone_required.heading: 需要美国电话号码
 nds.phone_required.info: 目前，验证身份需要美国电话号码。我们正在努力增加其他选项，并会在可用时更新此页面。
 nds.phone_setup.delivery.sms: 短信
@@ -1845,7 +1859,7 @@ nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美�
 nds.post_office.search.zipcode_label: 邮编
 nds.protocol_errors.sign_in_heading: 我们无法让您登录
 nds.protocol_errors.sign_out_heading: 我们无法让您退出登录
-nds.reactivate_account.info: 您在创建账户并验证身份时，收到了一个由 16 个字符组成的唯一代码。
+nds.reactivate_account.info: 您在创建并验证身份时，收到了一个 16 位的唯一代码。
 nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 为验证您的身份，我们会向您的地址邮寄一封包含验证码和说明的信件，预计 5 到 10 天内送达。请按照信中的说明完成身份验证。
 nds.reset_password.email_heading: 输入您的电子邮件
@@ -1855,6 +1869,8 @@ nds.reset_password.personal_key_info: 如果您验证过身份，则需要使用
 nds.reset_password.request_new_link: 输入您的电子邮件以获取新链接。
 nds.reset_password.token_expired_heading: 您的重置密码链接已过期。
 nds.second_mfa_reminder.skip: 跳过
+nds.security_check_failed.learn_more: 了解安全检查的更多信息
+nds.sign_in.heading_sp: 登录到 %{sp}
 nds.sign_in.password_updated_body: 请用你的新密码登录。
 nds.sign_in.password_updated_heading: 你的密码已更改。
 nds.sign_in.piv_cac: 使用政府雇员身份证件登录
@@ -1884,6 +1900,10 @@ nds.webauthn_platform_recommended.description: 以解锁设备的相同方式进
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 通行密钥%{phishing_resistant_html}，而且我们不会存储任何面容或指纹记录，因此您的信息会保持私密。
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
+nds.webauthn_setup.heading: 设置您的安全密钥
+nds.webauthn_setup.insert_step: 插入您的安全密钥
+nds.webauthn_setup.nickname_label: 密钥昵称
+nds.webauthn_setup.nickname_step: 输入昵称
 nds.webauthn_setup.platform_heading: 添加通行密钥
 nds.webauthn_verification.platform_button: 使用通行密钥
 nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功

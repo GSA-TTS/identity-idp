@@ -142,7 +142,7 @@ anonymous_mailer.password_reset_missing_user.info_request_different: Puedes soli
 anonymous_mailer.password_reset_missing_user.subject: El correo electrónico no encontrado
 anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una dirección de correo electrónico diferente
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
-auth_entry.body: Inicie sesión una vez para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
+auth_entry.body: Use la misma cuenta para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
 auth_entry.headline: Una cuenta para todos sus servicios gubernamentales
 auth_entry.whats_new_intro: Bienvenido al nuevo y mejorado %{app_name}
 auth_entry.whats_new_link: Vea las novedades
@@ -1108,7 +1108,6 @@ headings.redirecting: Redirigiendo
 headings.residential_address: Domicilio actual
 headings.session_timeout_warning: '¿Necesita más tiempo?'
 headings.sign_in_existing_users: Iniciar sesión para usuarios existentes
-headings.sign_in_to_sp: Inicie sesión en %{sp}
 headings.sign_in_with_sp: Iniciar sesión para continuar con %{sp}
 headings.sign_in_without_sp: Iniciar sesión
 headings.sp_handoff_bounced: Hubo un problema al conectarse a %{sp_name}
@@ -1660,6 +1659,7 @@ nds.account_nav.account: Cuenta
 nds.account_nav.account_menu: Menú de la cuenta
 nds.account_nav.home: Inicio
 nds.account_nav.security: Seguridad
+nds.auth_entry.learn_more_about: Más información sobre %{app_name}
 nds.backup_codes.acknowledgment: Guardé mis códigos de recuperación en un lugar seguro
 nds.backup_codes.info: Los códigos de recuperación le permiten iniciar sesión si alguna vez pierde el acceso a su teléfono u otros métodos de inicio de sesión. Cada código funciona solo una vez. No comparta estos códigos.
 nds.backup_codes.title: Guarde sus códigos de recuperación
@@ -1751,6 +1751,7 @@ nds.enter_password.info: Su información está cifrada con su contraseña. Esto 
 nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
 nds.errors.start_over_warning: Deberá verificar su identidad desde el principio
+nds.footer.accessibility_statement: Declaración de accesibilidad
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
@@ -1760,6 +1761,7 @@ nds.forgot_password.body_html: Le enviamos un vínculo a <strong>%{email}</stron
 nds.forgot_password.resend: Volver a enviar el vínculo
 nds.hybrid_handoff.heading: Ingrese su número de teléfono
 nds.hybrid_handoff.subtitle: Le enviaremos un enlace para verificar su identificación con un proveedor de servicios de confianza.
+nds.idv_errors.limit_heading: Ha alcanzado el límite por ahora
 nds.idv_errors.passport_attempts_html.one: Por motivos de seguridad, le queda <strong>1 intento</strong>.
 nds.idv_errors.passport_attempts_html.other: Por motivos de seguridad, le quedan <strong>%{count} intentos</strong>.
 nds.idv_errors.passport_fail: Por su seguridad, limitamos el número de veces que puede intentar verificar la información del pasaporte en línea.
@@ -1771,21 +1773,28 @@ nds.idv_welcome.consent_html: Al marcar esta casilla, usted permite que %{app_na
 nds.idv_welcome.consent_link: privacidad y seguridad
 nds.idv_welcome.how_we_protect_heading: Cómo protegemos sus datos
 nds.idv_welcome.how_we_protect_info: Solo usamos lo que usted ingresa para verificar su identidad con la Administración del Seguro Social. Su información nunca se compartirá ni se venderá fuera del Gobierno.
+nds.idv_welcome.id_types_mdl_and_passport_card: Debe tener una libreta or tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil o una tarjeta de identificación estatal.
 nds.idv_welcome.intro: '%{sp_name} necesita verificar su identidad antes de que continúe. La mayoría de las personas terminan en unos 7 minutos.'
 nds.idv_welcome.title: Verifiquemos su identidad para acceder a %{sp_name}
 nds.idv_welcome.what_youll_need: Lo que necesitará
-nds.link_sent.heading: Continúe en su teléfono
+nds.in_person_state_id.alert_heading: Se requiere una licencia de conducir o una identificación estatal
+nds.in_person_state_id.alert_text: No se aceptan pasaportes en persona. Su licencia de conducir o identificación emitida por el estado no debe estar vencida.
+nds.in_person_state_id.intro: Ingrésela exactamente como aparece en su identificación. La usaremos para confirmar su identidad en persona.
+nds.link_sent.heading: Su teléfono está conectado
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta ventana abierta.
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.skip: Omitir
+nds.mfa_options.account_reset_html: ¿No puede usar ninguno de los métodos anteriores? Puede %{link_html} y crear una nueva. No perderá la información que tenga almacenada en las agencias gubernamentales.
+nds.mfa_options.webauthn_info: Conecte su clave de seguridad física para iniciar sesión.
 nds.mfa_options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión.
 nds.mfa_setup.badge_passkey: Rápido y seguro
 nds.mfa_setup.heading: Proteja su cuenta
 nds.mfa_setup.heading_second: Elija un segundo método de autenticación
 nds.mfa_setup.heading_step_up: Se requiere un método de autenticación adicional
 nds.mfa_setup.intro: Su cuenta protege su información personal. Agregue una capa de protección eligiendo un método de autenticación de múltiples factores. Actualice sus métodos en cualquier momento en la configuración de su cuenta.
+nds.mfa_setup.intro_personal_key: Agregue otro método de autenticación en caso de que pierda su clave personal.
 nds.mfa_setup.intro_second: Configure un segundo método para que siempre pueda acceder a su cuenta, incluso si su método principal no está disponible.
 nds.mfa_setup.options.auth_app: Aplicación de autenticación
 nds.mfa_setup.options.auth_app_info: Obtenga un código de un solo uso desde una aplicación en su teléfono. Funciona incluso sin señal.
@@ -1801,10 +1810,13 @@ nds.mfa_setup.options.webauthn_platform: Clave de acceso
 nds.mfa_setup.options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión. Nada que recordar, nada que los piratas informáticos puedan robar.
 nds.mfa.choose_another_method: Elija otro método
 nds.mfa.remember_device_info: Seleccione esto para omitir la autenticación en los sitios compatibles. No seleccione esto si se encuentra en un dispositivo público o compartido.
+nds.otp_verification.change_phone_number: Cambiar número de teléfono
+nds.otp_verification.code_expired_html: '<strong>Su código de un solo uso venció.</strong> Haga clic abajo en “Volver a enviar el código” para recibir un código nuevo.'
 nds.otp_verification.do_not_share_html: 'No comparta este código. Si alguien lo llama, le envía mensajes de texto o correos electrónicos para pedirle este código, podría ser una estafa. %{link_html}'
 nds.otp_verification.invalid_otp_body: Ese código no es válido. Inténtelo de nuevo o solicite un nuevo código.
 nds.otp_verification.invalid_otp_heading: Código de un solo uso no válido
 nds.otp_verification.learn_more: Más información
+nds.otp_verification.resend_code: Volver a enviar el código
 nds.otp_verification.sms.code_sent_html: 'Le enviamos un código de un solo uso al %{number_html}.'
 nds.otp_verification.voice.code_sent_html: 'Lo llamamos con un código de un solo uso al %{number_html}.'
 nds.passwords.new.heading: Cree su contraseña
@@ -1815,6 +1827,8 @@ nds.personal_key_verification.prompt: Ingrese la clave personal de 16 caracteres
 nds.personal_key.acknowledgment: Guardé mi clave personal en un lugar seguro
 nds.personal_key.generated_on: Generada el %{date}
 nds.personal_key.info: Su clave personal es la única forma de acceder a su cuenta verificada si restablece su contraseña. Si pierde esta clave y olvida su contraseña, tendrá que verificar su identidad de nuevo.
+nds.phone_errors.gpo_body: Por su seguridad, limitamos el número de veces que puede intentar verificar la información personal en línea. Verifique por correo postal, lo que tarda de 5 a 10 días.
+nds.phone_errors.gpo_button: Verifique por correo postal
 nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.
 nds.phone_required.info: Actualmente, para verificar su identidad se requiere un número de teléfono de EE. UU. Estamos trabajando para agregar otras opciones y actualizaremos esta página cuando estén disponibles.
 nds.phone_setup.delivery.sms: Mensaje de texto
@@ -1843,7 +1857,7 @@ nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de
 nds.post_office.search.zipcode_label: Código postal
 nds.protocol_errors.sign_in_heading: No pudimos iniciar su sesión
 nds.protocol_errors.sign_out_heading: No pudimos cerrar su sesión
-nds.reactivate_account.info: Cuando creó su cuenta y verificó su identidad, recibió un código único de 16 caracteres.
+nds.reactivate_account.info: Cuando creó y verificó su identidad, recibió un código único de 16 dígitos.
 nds.request_letter.heading: Verifique por correo postal
 nds.request_letter.info: Para verificar su identidad, le enviaremos por correo una carta con un código de verificación e instrucciones a su dirección. Debería llegar en 5 a 10 días. Siga las instrucciones de la carta para terminar de verificar su identidad.
 nds.reset_password.email_heading: Ingrese su correo electrónico
@@ -1853,6 +1867,8 @@ nds.reset_password.personal_key_info: Si verificó su identidad, necesitará su 
 nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir un nuevo vínculo.
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
+nds.security_check_failed.learn_more: Obtenga más información sobre las comprobaciones de seguridad
+nds.sign_in.heading_sp: Inicie sesión en %{sp}
 nds.sign_in.password_updated_body: Inicie sesión con su contraseña nueva.
 nds.sign_in.password_updated_heading: Su contraseña cambió.
 nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
@@ -1882,6 +1898,10 @@ nds.webauthn_platform_recommended.description: Autentíquese de la misma forma q
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Las claves de acceso están %{phishing_resistant_html} y no almacenamos ninguna grabación de su rostro ni de su huella dactilar, así que su información se mantiene privada.
 nds.webauthn_platform_recommended.phishing_resistant: protegidas contra el phishing
+nds.webauthn_setup.heading: Configure su clave de seguridad
+nds.webauthn_setup.insert_step: Inserte su clave de seguridad
+nds.webauthn_setup.nickname_label: Alias de la clave
+nds.webauthn_setup.nickname_step: Ingrese un apodo
 nds.webauthn_setup.platform_heading: Agregar clave de acceso
 nds.webauthn_verification.platform_button: Usar clave de acceso
 nds.webauthn_verification.platform_error_heading: No se pudo usar la clave de acceso

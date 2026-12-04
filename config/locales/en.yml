@@ -142,7 +142,7 @@ anonymous_mailer.password_reset_missing_user.info_request_different: You can req
 anonymous_mailer.password_reset_missing_user.subject: Email not found
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
-auth_entry.body: Sign in once to reach benefits, records and applications across participating agencies. No separate passwords for every government website.
+auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
 auth_entry.whats_new_intro: Welcome to the new and improved %{app_name}
 auth_entry.whats_new_link: See what’s new
@@ -1097,7 +1097,6 @@ headings.redirecting: Redirecting
 headings.residential_address: Current residential address
 headings.session_timeout_warning: Need more time?
 headings.sign_in_existing_users: Sign in for existing users
-headings.sign_in_to_sp: Log in to %{sp}
 headings.sign_in_with_sp: Sign in to continue to %{sp}
 headings.sign_in_without_sp: Sign in
 headings.sp_handoff_bounced: There was a problem connecting to %{sp_name}
@@ -1649,6 +1648,7 @@ nds.account_nav.account: Account
 nds.account_nav.account_menu: Account menu
 nds.account_nav.home: Home
 nds.account_nav.security: Security
+nds.auth_entry.learn_more_about: Learn more about %{app_name}
 nds.backup_codes.acknowledgment: I’ve saved my backup codes in a safe place
 nds.backup_codes.info: Backup codes let you sign in if you ever lose access to your phone or other sign-in methods. Each code works only once. Do not share these codes.
 nds.backup_codes.title: Save your backup codes
@@ -1740,6 +1740,7 @@ nds.enter_password.info: Your information is encrypted with your password. This 
 nds.errors.cancel_verification: Cancel verification
 nds.errors.return_home: Return home
 nds.errors.start_over_warning: You will need to verify your identity from the beginning
+nds.footer.accessibility_statement: Accessibility Statement
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
@@ -1749,6 +1750,7 @@ nds.forgot_password.body_html: We sent a link to <strong>%{email}</strong> with 
 nds.forgot_password.resend: Resend link
 nds.hybrid_handoff.heading: Enter your phone number
 nds.hybrid_handoff.subtitle: We’ll send you a link to verify your ID using a trusted service provider.
+nds.idv_errors.limit_heading: You’ve reached the limit for now
 nds.idv_errors.passport_attempts_html.one: For security reasons, you have <strong>1 attempt remaining</strong>.
 nds.idv_errors.passport_attempts_html.other: For security reasons, you have <strong>%{count} attempts remaining</strong>.
 nds.idv_errors.passport_fail: For your security, we limit the number of times you can attempt to verify passport information online.
@@ -1760,21 +1762,28 @@ nds.idv_welcome.consent_html: By checking this box, you are letting %{app_name} 
 nds.idv_welcome.consent_link: privacy and security
 nds.idv_welcome.how_we_protect_heading: How we protect your data
 nds.idv_welcome.how_we_protect_info: We only use what you enter to verify your identity with the Social Security Administration. Your information will never be shared or sold outside the government.
+nds.idv_welcome.id_types_mdl_and_passport_card: Have a U.S. passport book or card, driver’s license, mobile driver’s license or state ID card
 nds.idv_welcome.intro: '%{sp_name} needs to verify your identity before you continue. Most people finish in about 7 minutes.'
 nds.idv_welcome.title: Let’s verify your identity to access %{sp_name}
 nds.idv_welcome.what_youll_need: What you’ll need
-nds.link_sent.heading: Continue on your phone
+nds.in_person_state_id.alert_heading: Driver’s license or state ID required
+nds.in_person_state_id.alert_text: Passports are not accepted in person. Your driver’s license or state-issued ID must not be expired.
+nds.in_person_state_id.intro: Enter it exactly as it appears on your ID. We’ll use it to confirm your identity in person.
+nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this window open.
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
+nds.mfa_options.account_reset_html: Can’t use any of the methods above? You can %{link_html} and create a new one. Your information stored with government agencies won’t be lost.
+nds.mfa_options.webauthn_info: Plug in your physical security key to sign in.
 nds.mfa_options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in.
 nds.mfa_setup.badge_passkey: Fast and secure
 nds.mfa_setup.heading: Secure your account
 nds.mfa_setup.heading_second: Choose a second authentication method
 nds.mfa_setup.heading_step_up: Additional authentication method required
 nds.mfa_setup.intro: Your account safeguards personal information. Add a layer of protection by choosing a multi-factor authentication method. Update your methods any time in your account settings.
+nds.mfa_setup.intro_personal_key: Add another authentication method in case you lose your personal key.
 nds.mfa_setup.intro_second: Set up a second method so you can always access your account even if your primary method is unavailable.
 nds.mfa_setup.options.auth_app: Authentication app
 nds.mfa_setup.options.auth_app_info: Get a one-time code from an app on your phone. It works even without a signal.
@@ -1790,10 +1799,13 @@ nds.mfa_setup.options.webauthn_platform: Passkey
 nds.mfa_setup.options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in. Nothing to remember, nothing for hackers to steal.
 nds.mfa.choose_another_method: Choose another method
 nds.mfa.remember_device_info: Select this to skip authentication on supported sites. Do not select this if you are on a public or shared device.
+nds.otp_verification.change_phone_number: Change phone number
+nds.otp_verification.code_expired_html: '<strong>Your one-time code has expired.</strong> Click “Resend code” below to get a new code.'
 nds.otp_verification.do_not_share_html: 'Do not share this code. If someone calls, texts or emails asking for this code, it may be a scam. %{link_html}'
 nds.otp_verification.invalid_otp_body: That code is invalid. Try again or request a new code.
 nds.otp_verification.invalid_otp_heading: Invalid one-time code
 nds.otp_verification.learn_more: Learn more
+nds.otp_verification.resend_code: Resend code
 nds.otp_verification.sms.code_sent_html: 'We sent a one-time code to %{number_html}.'
 nds.otp_verification.voice.code_sent_html: 'We called you with a one-time code at %{number_html}.'
 nds.passwords.new.heading: Create your password
@@ -1804,6 +1816,8 @@ nds.personal_key_verification.prompt: Enter the 16-character personal key you sa
 nds.personal_key.acknowledgment: I’ve saved my personal key in a safe place
 nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
+nds.phone_errors.gpo_body: For your security, we limit the number of times you can attempt to verify personal information online. Verify by mail instead, which takes 5 to 10 days.
+nds.phone_errors.gpo_button: Verify by mail instead
 nds.phone_required.heading: A U.S. phone number is required
 nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
 nds.phone_setup.delivery.sms: Text message
@@ -1832,7 +1846,7 @@ nds.post_office.search.subtitle: We’ll find nearby participating United States
 nds.post_office.search.zipcode_label: Zip code
 nds.protocol_errors.sign_in_heading: We couldn’t sign you in
 nds.protocol_errors.sign_out_heading: We couldn’t sign you out
-nds.reactivate_account.info: When you created your account and verified your identity, you received a unique 16-character code.
+nds.reactivate_account.info: When you created and verified your identity, you received a unique 16-digit code.
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
 nds.reset_password.email_heading: Enter your email
@@ -1842,9 +1856,11 @@ nds.reset_password.personal_key_info: If you verified your identity, you’ll ne
 nds.reset_password.request_new_link: Enter your email to get a new link.
 nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
+nds.security_check_failed.learn_more: Learn more about security checks
+nds.sign_in.heading_sp: Sign in to %{sp}
 nds.sign_in.password_updated_body: Please sign in with your new password.
 nds.sign_in.password_updated_heading: Your password has been changed.
-nds.sign_in.piv_cac: Log in with government employee ID
+nds.sign_in.piv_cac: Sign in with government employee ID
 nds.sign_in.signed_out_heading: You’ve been signed out
 nds.sign_in.signed_out_session_limited_body: Your credentials were used in another browser. Please log in again to continue.
 nds.sign_in.signed_out_timeout_body: For your security, %{app_name} ends your session after %{minutes} minutes of inactivity.
@@ -1871,6 +1887,10 @@ nds.webauthn_platform_recommended.description: Authenticate the same way you unl
 nds.webauthn_platform_recommended.heading: Set up a passkey for a more secure sign in
 nds.webauthn_platform_recommended.info_html: Passkeys are %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.
 nds.webauthn_platform_recommended.phishing_resistant: phishing-resistant
+nds.webauthn_setup.heading: Set up your security key
+nds.webauthn_setup.insert_step: Insert your security key
+nds.webauthn_setup.nickname_label: Key nickname
+nds.webauthn_setup.nickname_step: Enter a nickname
 nds.webauthn_setup.platform_heading: Add passkey
 nds.webauthn_verification.platform_button: Use passkey
 nds.webauthn_verification.platform_error_heading: Passkey unsuccessful

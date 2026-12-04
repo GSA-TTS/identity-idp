@@ -56,14 +56,14 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
     it 'submits resend through its own ungated form and offers another number' do
       expect(rendered).to have_css(
         '.auth__actions button[form="idv-resend-otp-form"][formnovalidate]',
-        text: t('links.two_factor_authentication.send_another_code'),
+        text: t('nds.otp_verification.resend_code'),
       )
       expect(rendered).to have_css(
         "form#idv-resend-otp-form[action='#{idv_resend_otp_path}']",
         visible: :all,
       )
       expect(rendered).to have_link(
-        t('forms.two_factor.try_again'),
+        t('nds.otp_verification.change_phone_number'),
         href: idv_phone_path(step: 'phone_otp_verification'),
       )
     end

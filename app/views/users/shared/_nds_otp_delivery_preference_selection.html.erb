@@ -36,9 +36,9 @@
         </label>
       </div>
     </div>
-    <p class="usa-hint margin-top-1 text-left" id="otp_delivery_preference_instruction">
-      <%= t('two_factor_authentication.otp_delivery_preference.instruction') %>
-    </p>
+    <%# Product Flows shows no default instruction here; the hint only appears (via
+        otp-delivery-preference.ts) when the selected country doesn't support a method. %>
+    <p class="usa-hint margin-top-1 text-left" id="otp_delivery_preference_instruction" data-hide-default-instruction hidden></p>
   </fieldset>
 </div>
 <%= javascript_packs_tag_once('otp-delivery-preference') %>

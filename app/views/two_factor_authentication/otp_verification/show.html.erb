@@ -18,7 +18,7 @@
     <%= render NDS::FormPageComponent.new(
           title: @presenter.header,
         ) do |page| %>
-      <% if otp_invalid_error || @landline_alert || @presenter.otp_expiration.present? %>
+      <% if otp_invalid_error || @landline_alert %>
         <% page.with_alert do %>
           <% if otp_invalid_error %>
             <%= render AlertComponent.new(
@@ -32,23 +32,27 @@
               <%= @presenter.landline_warning %>
             <% end %>
           <% end %>
-          <% if @presenter.otp_expiration.present? %>
-            <div id="otp-live-phase" class="usa-sr-only" aria-live="polite" aria-atomic="true"></div>
-            <div id="otp-live-expiry" class="usa-sr-only" role="alert" aria-atomic="true"></div>
-
-            <%= render CountdownPhaseAlertComponent.new(
-                  expiration: @presenter.otp_expiration,
-                  phases: @presenter.alert_countdown_phases,
-                  sr_phase_region_id: 'otp-live-phase',
-                  sr_expiry_region_id: 'otp-live-expiry',
-                  alert_options: { class: 'margin-bottom-4', role: 'presentation' },
-                  countdown_options: { update_interval: 1.second },
-                ) %>
-          <% end %>
         <% end %>
       <% end %>
 
       <% page.with_body do %>
+        <% if @presenter.otp_expiration.present? %>
+          <%# Product Flows shows no expiry countdown on this page (user: follow Figma). The
+              countdown still runs for screen readers: the live regions announce each phase, and
+              the alert itself is visually hidden. %>
+          <div id="otp-live-phase" class="usa-sr-only" aria-live="polite" aria-atomic="true"></div>
+          <div id="otp-live-expiry" class="usa-sr-only" role="alert" aria-atomic="true"></div>
+          <div class="usa-sr-only">
+            <%= render CountdownPhaseAlertComponent.new(
+                  expiration: @presenter.otp_expiration,
+                  phases: @presenter.nds_alert_countdown_phases,
+                  sr_phase_region_id: 'otp-live-phase',
+                  sr_expiry_region_id: 'otp-live-expiry',
+                  alert_options: { role: 'presentation' },
+                  countdown_options: { update_interval: 1.second },
+                ) %>
+          </div>
+        <% end %>
         <%# Rendered as body copy rather than the intro subtitle: the DS intro description
             un-bolds <strong>, and Product Flows shows the phone number emphasized.
             margin-top-neg-2 brings it 16px under the heading, as in Figma. %>
@@ -124,13 +128,13 @@
                     ),
                     variant: :secondary,
                     full_width: true,
-                  ).with_content(t('links.two_factor_authentication.send_another_code')) %>
+                  ).with_content(t('nds.otp_verification.resend_code')) %>
               <% if @presenter.unconfirmed_phone? %>
                 <%= render ButtonComponent.new(
                       url: phone_setup_path,
                       variant: :tertiary,
                       full_width: true,
-                    ).with_content(t('two_factor_authentication.phone_verification.troubleshooting.change_number')) %>
+                    ).with_content(t('nds.otp_verification.change_phone_number')) %>
               <% else %>
                 <%= render ButtonComponent.new(
                       url: @presenter.choose_another_authentication_method_path,

@@ -494,7 +494,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         )
         expect(rendered).to have_css(
           'h1',
-          text: t('headings.sign_in_to_sp', sp: 'Passport Online'),
+          text: t('nds.sign_in.heading_sp', sp: 'Passport Online'),
         )
       end
 
@@ -513,7 +513,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
           expect(rendered).not_to have_css('.agency-seal')
           expect(rendered).to have_css(
             'h1',
-            text: t('headings.sign_in_to_sp', sp: 'Passport Online'),
+            text: t('nds.sign_in.heading_sp', sp: 'Passport Online'),
           )
         end
       end

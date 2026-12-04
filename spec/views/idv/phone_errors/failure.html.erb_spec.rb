@@ -98,13 +98,13 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
       )
       expect(rendered).to have_css(
         '.auth__intro-description .copy--muted',
-        text: t('idv.failure.phone.rate_limited.body'),
+        text: t('nds.phone_errors.gpo_body'),
       )
       expect(rendered).not_to have_css('.nds-status-icon')
       expect(rendered).to have_css(
         ".auth__actions a.usa-button:not(.usa-button--secondary):not(.usa-button--tertiary)" \
         "[href='#{idv_request_letter_path}']",
-        text: t('idv.failure.phone.rate_limited.gpo.button'),
+        text: t('nds.phone_errors.gpo_button'),
       )
       expect(rendered).not_to have_link(
         t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),

@@ -87,7 +87,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
     end
 
     it 'renders the NDS form-page card with the setup heading' do
-      expect(rendered).to have_css('section.auth.auth--form-page.nds-totp-setup')
+      expect(rendered).to have_css('section.auth.auth--form-page h1.status-page__heading')
       expect(rendered).to have_css('h1', text: t('titles.piv_cac_login.add'))
     end
 

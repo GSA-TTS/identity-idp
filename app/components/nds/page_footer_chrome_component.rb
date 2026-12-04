@@ -40,12 +40,12 @@ module NDS
       end
     end
 
-    # Product Flows' More menu (443:6296) lists Contact and Accessibility only.
+    # Product Flows' More menu (443:6296) lists Contact and Accessibility Statement only.
     def destination_options
       @destination_options || [
         { label: t('links.contact'), value: helpers.contact_redirect_url },
         {
-          label: t('links.accessibility_and_languages'),
+          label: t('nds.footer.accessibility_statement'),
           value: MarketingSite.accessibility_statement_url,
         },
       ]
