@@ -79,7 +79,26 @@ RSpec.feature 'Analytics Regression', :js do
       vendor_id: nil,
       vendor_name: 'ResolutionMock',
       vendor_workflow: nil,
-      verified_attributes: nil }
+      verified_attributes: nil,
+      attempts: {
+        mock: { success: true,
+                errors: {},
+                exception: nil,
+                source_attribution: [],
+                timed_out: false,
+                transaction_id: 'resolution-mock-transaction-id-123',
+                reference: 'aaa-bbb-ccc',
+                reason_codes: {},
+                can_pass_with_additional_verification: false,
+                attributes_requiring_additional_verification: [],
+                vendor_id: nil,
+                vendor_name: 'ResolutionMock',
+                vendor_workflow: nil,
+                verified_attributes: nil },
+      },
+      attempted_vendors: ['mock'],
+      failover_available: false,
+      failover_used: false }
   end
 
   let(:base_proofing_results) do
@@ -127,7 +146,11 @@ RSpec.feature 'Analytics Regression', :js do
                                  vendor_id: nil,
                                  vendor_name: 'ResidentialAddressNotRequired',
                                  vendor_workflow: nil,
-                                 verified_attributes: nil },
+                                 verified_attributes: nil,
+                                 attempts: {},
+                                 attempted_vendors: [],
+                                 failover_available: false,
+                                 failover_used: false },
           threatmetrix: threatmetrix_response,
           hybrid_mobile_threatmetrix: {},
           phone_precheck: idv_phone_precheck_enabled ?
@@ -140,6 +163,7 @@ RSpec.feature 'Analytics Regression', :js do
                             timed_out: false,
                             transaction_id: 'address-mock-transaction-id-123',
                             vendor_name: 'AddressMock',
+                            phone_verified: true,
                           } : {},
         },
       },
@@ -175,7 +199,26 @@ RSpec.feature 'Analytics Regression', :js do
                                  vendor_id: nil,
                                  vendor_name: 'ResolutionMock',
                                  vendor_workflow: nil,
-                                 verified_attributes: nil },
+                                 verified_attributes: nil,
+                                 attempts: {
+                                   mock: { errors: {},
+                                           exception: nil,
+                                           reference: 'aaa-bbb-ccc',
+                                           reason_codes: {},
+                                           source_attribution: [],
+                                           success: true,
+                                           timed_out: false,
+                                           transaction_id: 'resolution-mock-transaction-id-123',
+                                           can_pass_with_additional_verification: false,
+                                           attributes_requiring_additional_verification: [],
+                                           vendor_id: nil,
+                                           vendor_name: 'ResolutionMock',
+                                           vendor_workflow: nil,
+                                           verified_attributes: nil },
+                                 },
+                                 attempted_vendors: ['mock'],
+                                 failover_available: false,
+                                 failover_used: false },
           threatmetrix: threatmetrix_response,
           hybrid_mobile_threatmetrix: {},
           phone_precheck: {},
@@ -278,7 +321,7 @@ RSpec.feature 'Analytics Regression', :js do
         proofing_components: base_proofing_components
       },
       'IdV: phone confirmation vendor' => {
-        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
+        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: address_proofing_components
       },
       'IdV: phone confirmation otp sent' => {
@@ -409,7 +452,7 @@ RSpec.feature 'Analytics Regression', :js do
         proofing_components: base_proofing_components
       },
       'IdV: phone confirmation vendor' => {
-        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: true, area_code: '202', country_code: 'US', phone_fingerprint: anything,
+        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: true, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: address_proofing_components
       },
       'IdV: phone confirmation otp sent' => {
@@ -661,7 +704,7 @@ RSpec.feature 'Analytics Regression', :js do
         opted_in_to_in_person_proofing: boolean
       },
       'IdV: phone confirmation vendor' => {
-        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
+        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: { address_check: 'lexis_nexis_address', document_check: 'usps', resolution_check: 'ResolutionMock', residential_resolution_check: 'ResolutionMock', threatmetrix: threatmetrix, threatmetrix_review_status: 'pass', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
         opted_in_to_in_person_proofing: boolean
       },
@@ -801,7 +844,7 @@ RSpec.feature 'Analytics Regression', :js do
         proofing_components: base_proofing_components
       },
       'IdV: phone confirmation vendor' => {
-        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
+        success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: address_proofing_components
       },
       'IdV: phone confirmation otp sent' => {

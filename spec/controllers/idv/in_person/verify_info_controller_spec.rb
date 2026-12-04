@@ -367,6 +367,7 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
             errors: {},
             exception: nil,
             vendor_name: 'test-phone-vendor',
+            phone_verified: true,
           ).to_h
         end
 
@@ -394,12 +395,14 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
               errors: {},
               exception: nil,
               vendor_name: 'failed-phone-vendor',
+              phone_verified: false,
             ).to_h
             Proofing::AddressResult.new(
               success: true,
               errors: {},
               exception: nil,
               vendor_name: 'succesful-phone-vendor',
+              phone_verified: true,
             ).to_h.merge(alternate_result:)
           end
 
@@ -416,12 +419,14 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
                 errors: {},
                 exception: nil,
                 vendor_name: 'failed-phone-vendor',
+                phone_verified: false,
               ).to_h
               Proofing::AddressResult.new(
                 success: false,
                 errors: {},
                 exception: nil,
                 vendor_name: 'also-failed-phone-vendor',
+                phone_verified: false,
               ).to_h.merge(alternate_result:)
             end
 

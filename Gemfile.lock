@@ -49,10 +49,10 @@ GIT
 
 GIT
   remote: https://github.com/18F/saml_idp.git
-  revision: 944d7bea0974094b0cfe8e2e4b2cfd519abeec2a
-  tag: v0.25.3-18f
+  revision: 4fe3303a5cb7ff98bd4c4b1fd9c8604f040e2791
+  tag: v0.26.1-18f
   specs:
-    saml_idp (0.25.3.pre.18f)
+    saml_idp (0.26.1.pre.18f)
       activesupport (>= 7.2.3)
       builder
       faraday (>= 2.14.1)
@@ -578,7 +578,7 @@ GEM
       net-ssh (>= 5.0.0, < 9.0.0)
     net-smtp (0.5.1)
       net-protocol
-    net-ssh (8.0.4)
+    net-ssh (8.1.2)
       logger
       openssl (>= 3.2.0)
     newrelic_rpm (9.24.0)
@@ -606,7 +606,7 @@ GEM
       i18n (<= 2)
     openapi3_parser (0.10.1)
       commonmarker (>= 1.0)
-    openssl (4.0.1)
+    openssl (4.0.2)
     openssl-signature_algorithm (1.3.0)
       openssl (> 2.0)
     orm_adapter (0.5.0)
@@ -659,7 +659,7 @@ GEM
       date
       stringio
     public_suffix (7.0.5)
-    puma (7.2.2)
+    puma (7.2.3)
       nio4r (~> 2.0)
     raabro (1.4.0)
     racc (1.8.1)
@@ -922,10 +922,10 @@ GEM
       hashdiff (>= 0.4.0, < 2.0.0)
     webrick (1.9.2)
     websocket (1.2.11)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.1)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     xmldsig (0.7.0)
       nokogiri (>= 1.6.8, < 2.0.0)
     xmlenc (0.8.0)
