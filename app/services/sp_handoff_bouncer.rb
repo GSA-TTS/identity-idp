@@ -11,9 +11,20 @@ class SpHandoffBouncer
     sp_session[:sp_handoff_start_time] = now
   end
 
-  def bounced?(now = Time.zone.now)
+  # A bounce is the service provider we just handed off to immediately sending
+  # the user back to us. It is only a bounce when the incoming request is for
+  # that *same* service provider: the session still holds the handed-off SP's
+  # issuer (the new request's SP has not been stored yet), so a matching issuer
+  # means the same SP bounced the user straight back. A user
+  # starting a request for a *different* SP, for example returning to an
+  # IALMAX SP after visiting another SP, carries a different issuer and must
+  # not be treated as a bounce, which would otherwise drop its SP Return log
+  # and mislabel analytics with the prior SP.
+  def bounced?(now = Time.zone.now, issuer: nil)
     start_time = sp_session[:sp_handoff_start_time]
     return false if start_time.blank?
+    return false if issuer.present? && issuer != sp_session[:issuer]
+
     start_time = Time.zone.parse(start_time) if start_time.instance_of?(String)
     now <= (start_time + IdentityConfig.store.sp_handoff_bounce_max_seconds.seconds)
   end
