@@ -1377,7 +1377,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
         stub_sign_in user
         allow(controller).to receive(:auth_count).and_return(2)
         allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+        allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
           .and_return([actor_issuer])
         allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
           .and_return([{ issuer: 'passport-issuer', scope: 'passport', resource: 'https://passport.gov' }])
@@ -1397,15 +1397,15 @@ RSpec.describe OpenidConnect::AuthorizationController do
           action
 
           expect(response).to redirect_to(sts_consent_url)
-          expect(controller.session[:sp][:sts_target_app]).to eq('passport-issuer')
-          expect(controller.session[:sp][:sts_actor_app]).to eq(actor_issuer)
+          expect(controller.session[:sp][:sts_target_issuer]).to eq('passport-issuer')
+          expect(controller.session[:sp][:sts_actor_issuer]).to eq(actor_issuer)
         end
       end
 
       context 'when the user has already consented to STS for this target app' do
         before do
           UserConsentSts.create!(
-            user: user, target_app: 'passport-issuer', actor_app: actor_issuer,
+            user: user, target_issuer: 'passport-issuer', actor_issuer: actor_issuer,
           )
         end
 
@@ -1439,7 +1439,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
       context 'when the user previously consented but the consent has expired' do
         before do
           consent = UserConsentSts.create!(
-            user: user, target_app: 'passport-issuer', actor_app: actor_issuer,
+            user: user, target_issuer: 'passport-issuer', actor_issuer: actor_issuer,
           )
           consent.update!(created_at: 366.days.ago)
         end
@@ -1475,7 +1475,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
         context 'because the service provider is not approved for delegation' do
           before do
-            allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+            allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
               .and_return([])
           end
 
@@ -1504,7 +1504,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
       context 'when the service provider is not an approved actor' do
         before do
-          allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+          allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
             .and_return([])
           allow(IdentityConfig.store).to receive(:unauthorized_scope_enabled).and_return(false)
         end
