@@ -14,8 +14,8 @@
   <%# Product Flows draws the expiry countdown (DS slim alert) only on the Account tab add-phone
       frames (1276:28611); the sign-in and account-creation frames show none, so there it runs for
       screen readers only. %>
-  <% visible_countdown = @presenter.otp_expiration.present? &&
-       @presenter.unconfirmed_phone? && !in_account_creation_flow? %>
+  <% visible_countdown = @presenter.otp_expiration.present? && @presenter.unconfirmed_phone? &&
+                         !in_account_creation_flow? %>
 
   <%# The page shell gives Figma's 80px / 32px block insets; this wrapper trims
       the desktop column to Figma's 432px (DS: 436px). %>
