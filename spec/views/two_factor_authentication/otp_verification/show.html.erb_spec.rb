@@ -557,13 +557,29 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
           allow(@presenter).to receive(:otp_expiration).and_return(otp_expiration)
         end
 
-        it 'renders the countdown alert with screen-reader live regions' do
+        it 'renders the countdown for screen readers only (Figma shows none here)' do
           render
 
           expect(rendered).to include('countdown-phase-alert')
           expect(rendered).to have_css('#otp-live-phase[aria-live="polite"]', visible: :all)
           expect(rendered).to have_css('#otp-live-expiry[role="alert"]', visible: :all)
-          expect(rendered).to have_css('.usa-alert.usa-alert--slim')
+          expect(rendered).to have_css('.usa-sr-only lg-countdown-phase-alert', visible: :all)
+          expect(rendered).not_to have_css('.usa-alert.usa-alert--slim')
+        end
+
+        context 'when adding a phone outside account creation (Account tab, Figma 1276:28611)' do
+          before do
+            allow(@presenter).to receive(:unconfirmed_phone?).and_return(true)
+            allow(view).to receive(:in_account_creation_flow?).and_return(false)
+          end
+
+          it 'shows the countdown as a visible DS slim alert' do
+            render
+
+            expect(rendered).to have_css('.usa-alert.usa-alert--slim')
+            expect(rendered).to have_css('#otp-live-phase[aria-live="polite"]', visible: :all)
+            expect(rendered).not_to have_css('.usa-sr-only lg-countdown-phase-alert', visible: :all)
+          end
         end
       end
     end
