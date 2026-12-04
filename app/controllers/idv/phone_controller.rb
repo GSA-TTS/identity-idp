@@ -158,7 +158,6 @@ module Idv
 
     def handle_proofing_failure
       if identity_resolution_stepdown_eligible?
-        increment_stepdown_counter
         return handle_identity_resolution_stepdown unless retry_stepdown?
       end
 
@@ -209,6 +208,14 @@ module Idv
       form_result = results[:final_result]
       alternate_result = results[:alternate_result]
 
+      idv_resolution_stepdown = false
+      if identity_resolution_stepdown_eligible?
+        increment_stepdown_counter
+        unless form_result.success? && retry_stepdown?
+          idv_resolution_stepdown = true
+        end
+      end
+
       analytics.idv_phone_confirmation_vendor_submitted(
         **form_result.to_h.merge(
           pii_like_keypaths: [
@@ -226,7 +233,7 @@ module Idv
         **opt_in_analytics_properties,
         alternate_result: alternate_result&.to_h,
         manual_review: idv_session.phone_confirmation_manually_reviewed,
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_resolution_stepdown:,
       )
 
       attempts_api_tracker.idv_phone_verified(

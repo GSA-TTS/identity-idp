@@ -870,11 +870,11 @@ RSpec.describe Idv::PhoneController do
       context 'with an identity resolution stepdown request' do
         before do
           stub_idv_resolution_stepdown_request
+          put :create, params: { idv_phone_form: { phone: bad_phone } }
         end
 
         context 'before it has maxed out retries' do
           it 'uses the normal warning redirect ' do
-            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(response).to redirect_to(idv_phone_errors_warning_path)
@@ -896,7 +896,6 @@ RSpec.describe Idv::PhoneController do
             end
 
             it 'uses the normal phone warning redirect' do
-              put :create, params: { idv_phone_form: { phone: bad_phone } }
               get :new
 
               expect(response).to redirect_to(idv_phone_errors_warning_path)
@@ -904,7 +903,6 @@ RSpec.describe Idv::PhoneController do
             end
           end
           it 'stores encrypted stepdown PII after retries are exhausted' do
-            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             stepdown = controller.user_session[:idv_resolution_stepdown]
@@ -926,17 +924,42 @@ RSpec.describe Idv::PhoneController do
           end
 
           it 'redirects back to authorize after retries are exhausted' do
-            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(response).to redirect_to(idv_resolution_stepdown_request_url)
           end
 
           it 'clears the in-progress IdV session after retries are exhausted' do
-            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(controller.idv_session.pii_from_doc).to be_nil
+          end
+
+          it 'tracks event with invalid phone and stepdown as true' do
+            get :new
+            expect(@analytics).to have_logged_event(
+              'IdV: phone confirmation vendor',
+              success: false,
+              new_phone_added: true,
+              hybrid_handoff_phone_used: false,
+              phone_fingerprint: Pii::Fingerprinter.fingerprint(Phonelib.parse(bad_phone).e164),
+              country_code: 'US',
+              area_code: '703',
+              idv_resolution_stepdown: true,
+              errors: {
+                phone: ['The phone number could not be verified.'],
+              },
+              vendor: {
+                vendor_name: 'AddressMock',
+                exception: nil,
+                timed_out: false,
+                transaction_id: 'address-mock-transaction-id-123',
+                reference: '',
+                result: nil,
+                phone_verified: false,
+              },
+              manual_review: false,
+            )
           end
         end
       end
