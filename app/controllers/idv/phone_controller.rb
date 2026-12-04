@@ -209,9 +209,9 @@ module Idv
       alternate_result = results[:alternate_result]
 
       idv_resolution_stepdown = false
-      if identity_resolution_stepdown_eligible?
+      if identity_resolution_stepdown_eligible? && !form_result.success?
         increment_stepdown_counter
-        unless form_result.success? && retry_stepdown?
+        unless retry_stepdown?
           idv_resolution_stepdown = true
         end
       end

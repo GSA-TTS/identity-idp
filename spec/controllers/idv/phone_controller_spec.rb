@@ -880,6 +880,15 @@ RSpec.describe Idv::PhoneController do
             expect(response).to redirect_to(idv_phone_errors_warning_path)
             expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
           end
+
+          it 'tracks the phone vendor event as not stepped down' do
+            get :new
+
+            expect(@analytics).to have_logged_event(
+              'IdV: phone confirmation vendor',
+              hash_including(idv_resolution_stepdown: false),
+            )
+          end
         end
 
         context 'when retries are maxed out' do
@@ -901,6 +910,15 @@ RSpec.describe Idv::PhoneController do
               expect(response).to redirect_to(idv_phone_errors_warning_path)
               expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
             end
+
+            it 'tracks the phone vendor event as not stepped down' do
+              get :new
+
+              expect(@analytics).to have_logged_event(
+                'IdV: phone confirmation vendor',
+                hash_including(idv_resolution_stepdown: false),
+              )
+            end
           end
           it 'stores encrypted stepdown PII after retries are exhausted' do
             get :new
@@ -921,6 +939,15 @@ RSpec.describe Idv::PhoneController do
                 ssn: Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn],
               )
             end
+          end
+
+          it 'tracks the phone vendor event as stepped down' do
+            get :new
+
+            expect(@analytics).to have_logged_event(
+              'IdV: phone confirmation vendor',
+              hash_including(idv_resolution_stepdown: true),
+            )
           end
 
           it 'redirects back to authorize after retries are exhausted' do
