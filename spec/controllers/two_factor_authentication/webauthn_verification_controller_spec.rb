@@ -372,6 +372,43 @@ RSpec.describe TwoFactorAuthentication::WebauthnVerificationController do
         )
       end
 
+      context 'with multiple passkeys when the failed credential is identified' do
+        # The submitted credential_id matches the OLDER passkey, while a newer
+        # passkey also exists. The failure must be attributed to the matched
+        # (older) passkey, not defaulted to the most recently added one.
+        let!(:older_matched_configuration) do
+          create(
+            :webauthn_configuration,
+            user: controller.current_user,
+            credential_id: credential_id,
+            credential_public_key: credential_public_key,
+            created_at: 2.days.ago,
+          )
+        end
+        let!(:newer_unmatched_configuration) do
+          create(
+            :webauthn_configuration,
+            user: controller.current_user,
+            credential_id: 'some-other-credential-id',
+            created_at: 1.day.ago,
+          )
+        end
+
+        it 'attributes the failure to the matched passkey' do
+          patch :confirm, params: params
+
+          expect(@analytics).to have_logged_event(
+            'Multi-Factor Authentication',
+            hash_including(
+              success: false,
+              webauthn_configuration_id: older_matched_configuration.id,
+              multi_factor_auth_method_created_at:
+                older_matched_configuration.created_at.strftime('%s%L'),
+            ),
+          )
+        end
+      end
+
       context 'webauthn_platform returns an error from frontend API' do
         let(:webauthn_error) { 'NotAllowedError' }
         let(:params) do
@@ -445,14 +482,27 @@ RSpec.describe TwoFactorAuthentication::WebauthnVerificationController do
             context: UserSessionContext::AUTHENTICATION_CONTEXT,
             enabled_mfa_methods_count: 2,
             multi_factor_auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN_PLATFORM,
-            multi_factor_auth_method_created_at:
-              second_webauthn_platform_configuration.created_at.strftime('%s%L'),
             new_device: true,
             available_webauthn_platform_config: true,
             frontend_error: webauthn_error,
             attempts: 1,
             webauthn_auth_duration: a_value_within(0.5).of(2),
           )
+        end
+
+        it 'does not attribute the failure to any specific passkey' do
+          # The browser could not identify which credential was used (empty
+          # credential_id / NotAllowedError), so the failure must not be
+          # attributed to a specific passkey. Previously this defaulted to the
+          # most recently added passkey, overstating newer passkeys' failures.
+          # FakeAnalytics compacts nil attributes, so a correct non-attribution
+          # means these keys are absent from the logged event entirely.
+          patch :confirm, params: params
+
+          logged_event = @analytics.events['Multi-Factor Authentication'].first
+          expect(logged_event[:success]).to eq(false)
+          expect(logged_event).not_to have_key(:webauthn_configuration_id)
+          expect(logged_event).not_to have_key(:multi_factor_auth_method_created_at)
         end
       end
     end
