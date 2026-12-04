@@ -11,7 +11,7 @@
           safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' '),
           id: 'password-description',
         ),
-        class: 'padding-x-1 tablet:padding-x-2px',
+        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% if @update_password_presenter.required_password_change? %>
       <% page.with_alert do %>

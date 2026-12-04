@@ -7,9 +7,9 @@
 <% end %>
 
 <% if nds_layout? %>
-  <%# Product Flows pads the mobile column 24px at the sides and 40px at the bottom; the page %>
-  <%# shell gives 16px and 32px, so add 8px below tablet. %>
-  <div class="padding-x-1 padding-bottom-1 tablet:padding-x-0 tablet:padding-bottom-0">
+  <%# Product Flows pads the mobile column 40px at the bottom; the page shell gives 32px, so add %>
+  <%# 8px below tablet (the shell already gives the 24px side gutter). %>
+  <div class="padding-bottom-1 tablet:padding-bottom-0">
   <div class="consent consent--single">
     <header class="consent__header">
       <h1 class="consent__heading">

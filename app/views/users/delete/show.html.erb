@@ -8,7 +8,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('users.delete.heading'),
         subtitle: tag.p(safe_join([t('users.delete.instructions'), t('users.delete.subheading')], ' ')),
-        class: 'padding-x-1 tablet:padding-x-2px',
+        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_body do %>
       <%# The form sits in the body (Delete account submits it through form=) so simple_form's default

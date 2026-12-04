@@ -8,7 +8,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('nds.dashboard_account.delete_email_heading', email: @presenter.email_address.email),
         subtitle: t('nds.dashboard_account.delete_email_info', app_name: APP_NAME),
-        class: 'padding-x-1 tablet:padding-x-2px',
+        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>

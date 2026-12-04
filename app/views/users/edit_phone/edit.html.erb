@@ -7,7 +7,7 @@
   <%= render NDS::FormPageComponent.new(
         title: t('nds.manage_phone.heading'),
         subtitle: tag.p(t('nds.manage_phone.info_html', phone: @edit_phone_form.masked_phone)),
-        class: 'padding-x-1 tablet:padding-x-2px',
+        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_body do %>
       <%= simple_form_for(
