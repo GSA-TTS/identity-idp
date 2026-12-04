@@ -280,6 +280,7 @@ RSpec.describe ProofingAgentJob, type: :job do
                     transaction_id: Proofing::Mock::AddressMockClient::TRANSACTION_ID,
                     reference: '',
                     vendor_name: 'AddressMock',
+                    phone_verified: true,
                     result: nil } } },
               biographical_info:
               { birth_year: 1938,
@@ -787,6 +788,7 @@ RSpec.describe ProofingAgentJob, type: :job do
             timed_out: false,
             transaction_id: an_instance_of(String),
             vendor_name: 'AddressMock',
+            phone_verified: true,
           },
           area_code: '202',
           country_code: 'US',
@@ -818,6 +820,7 @@ RSpec.describe ProofingAgentJob, type: :job do
             exception: nil,
             vendor_name: 'failed-phone-vendor',
             transaction_id: 'alternate-transaction-id',
+            phone_verified: false,
           ).to_h
         end
         let(:phone_result) do
@@ -827,6 +830,7 @@ RSpec.describe ProofingAgentJob, type: :job do
             exception: nil,
             vendor_name: 'successful-phone-vendor',
             transaction_id: 'primary-transaction-id',
+            phone_verified: true,
           ).to_h.merge(alternate_result:)
         end
 

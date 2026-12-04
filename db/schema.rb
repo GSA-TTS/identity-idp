@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_09_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_145439) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -691,6 +691,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_09_150100) do
     t.bigint "profile_id", comment: "sensitive=false"
     t.datetime "profile_verified_at", comment: "sensitive=false"
     t.string "profile_requested_issuer", comment: "sensitive=false"
+    t.string "asserted_ial_acr", comment: "sensitive=false"
+    t.string "asserted_aal_acr", comment: "sensitive=false"
+    t.integer "profile_idv_level", comment: "sensitive=false"
     t.index "((returned_at)::date), issuer", name: "index_sp_return_logs_on_returned_at_date_issuer", where: "((billable = true) AND (returned_at IS NOT NULL))"
     t.index ["request_id"], name: "index_sp_return_logs_on_request_id", unique: true
   end
