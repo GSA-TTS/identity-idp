@@ -11,9 +11,9 @@
   <% content_for(:form_page_flash, 'true') %>
 
   <% if flash[:success].present? %>
-    <%# Product Flows 1040:17409 words the phone-verified toast "Phone number verified". %>
+    <%# Product Flows 1040:17409 words the phone-verified toast "Phone number verified" and draws it text-only. %>
     <% toast_message = flash[:success] == t('idv.messages.enter_password.phone_verified') ? t('nds.enter_password.phone_verified') : flash[:success] %>
-    <%= render NDS::ToastComponent.new(message: toast_message) %>
+    <%= render NDS::ToastComponent.new(message: toast_message, icon: false) %>
   <% end %>
 
   <%= simple_form_for(

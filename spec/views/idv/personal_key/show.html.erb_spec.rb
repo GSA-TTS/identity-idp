@@ -93,8 +93,9 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
     context 'with the secured-information flash' do
       let(:success_flash) { t('idv.messages.confirm') }
 
-      it 'renders it as a toast in the Figma wording (1040:17348)' do
+      it 'renders it as a text-only toast in the Figma wording (1040:17348)' do
         expect(rendered).to have_css('lg-toast.toast', text: t('nds.personal_key.secured'))
+        expect(rendered).not_to have_css('lg-toast .toast__icon')
       end
     end
   end

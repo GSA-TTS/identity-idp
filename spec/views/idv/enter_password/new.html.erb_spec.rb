@@ -117,11 +117,12 @@ RSpec.describe 'idv/enter_password/new.html.erb' do
         render
       end
 
-      it 'renders it as a toast in the Figma wording (1040:17409)' do
+      it 'renders it as a text-only toast in the Figma wording (1040:17409)' do
         expect(rendered).to have_css(
           'lg-toast.toast',
           text: t('nds.enter_password.phone_verified'),
         )
+        expect(rendered).not_to have_css('lg-toast .toast__icon')
       end
     end
 

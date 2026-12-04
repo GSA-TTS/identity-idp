@@ -1,0 +1,243 @@
+// Product Flows overrides: typography.
+//
+// TEMPORARY. Each rule below overrides an identity-design-system (DS) component value that differs
+// from Figma Product Flows (8CjsqmkG81SpspByBn9tru), at the user's request (2026-12-04), until the
+// DS ships the Figma value. Every rule must cite: the Figma node(s) and value, and the DS rule it
+// overrides (file and selector). Use DS tokens (`@use 'tokens/nds' as nds;`) where one exists.
+// Delete a rule as soon as the DS matches Figma.
+
+@use 'tokens/nds' as nds;
+
+// ---------------------------------------------------------------------------------------------
+// Font weight: SemiBold 600 where the DS uses Medium 500.
+//
+// Product Flows draws every emphasized Inter text as `font-['Inter:Semi_Bold'] font-semibold`
+// (600); it has no Medium (500) text at all. The DS maps that emphasis to `nds.$font-medium`
+// (packages-nds/tokens/nds/_typography.scss: "NDS uses Medium for emphasis, including when older
+// Figma frames show 600"). Only the DS rules below were matched to a Product Flows text that is
+// SemiBold (Figma node ids per rule, DS path relative to packages-nds/nds/components/). DS Medium
+// rules with no Product Flows counterpart on an NDS page (e.g. `.usa-button--unstyled`,
+// `.card__title` outside compact/MFA cards, `.usa-checkbox__label`, `.usa-label`,
+// `.usa-legend--label`, discovery rows, sr-only menu labels) are intentionally left at 500.
+// ---------------------------------------------------------------------------------------------
+
+// Buttons. Figma TextButtonPrimary 2801:11897, TextButtonSecondary 2801:10164, TextButtonTertiary
+// 2801:10766, TextButtonDestructive 2801:9983, phone country "+1" I2801:10239;4014:18835: SemiBold
+// 16px. DS _btn.scss `.usa-button` (font-weight: $text-weight-label-m-emphasis).
+.usa-button {
+  font-weight: nds.$font-semibold;
+}
+
+// Footer actions. Figma Footer "English" I2801:11988;4014:18594, "Privacy & Security"
+// I2801:11989;4014:18592, "Help" I2801:11990;4014:18592, "More" I2801:11991;4014:18594: SemiBold.
+// DS layout/_page-footer.scss `.page-footer__actions .usa-button`.
+.page-footer__actions .usa-button {
+  font-weight: nds.$font-semibold;
+}
+
+// Progress steps. Figma header steps "Account" I1006:19244;5953:586;4001:11897;4001:11884 (and
+// "Security", "Verification"): SemiBold. DS _progress.scss `.progress__step-surface`.
+.progress__step-surface {
+  font-weight: nds.$font-semibold;
+}
+
+// Page headings. Figma 105:16705 "Enter your Social Security number", 1353:14634 "Account
+// deleted", 1305:53232 "A U.S. phone number is required": SemiBold. DS _status-page.scss
+// `.status-page__heading`.
+.status-page__heading {
+  font-weight: nds.$font-semibold;
+}
+
+// Sign-in / create-account intro. Figma 250:28224 "Create an account" (h1), 919:14018 "One account
+// for all your government services" (headline), 250:26615 "Add your PIV or CAC" (emphasis): SemiBold.
+// DS layout/_primitives.scss `.auth__intro h1`, `.text-body-emphasis`; layout/_auth-entry.scss
+// `.auth-entry__headline`.
+.auth__intro h1,
+.text-body-emphasis,
+.auth-entry__headline {
+  font-weight: nds.$font-semibold;
+}
+
+// Copy emphasis and small headings. Figma 1353:12624 "23 hours and 42 minutes" (strong in copy),
+// 1040:11098 "Address on your ID" (heading-s), 230:26020 "Need more time?" (copy h2): SemiBold.
+// DS layout/_primitives.scss `.copy strong, .copy b` and `.heading-s, .copy h2`.
+.copy strong,
+.copy b,
+.heading-s,
+.copy h2 {
+  font-weight: nds.$font-semibold;
+}
+
+// Floated input label. Figma TextInput filled label 2801:10643, DateInput label 2801:10095,
+// PhoneNumberInput label 2801:10257: `font-['Inter:Semi_Bold'] font-semibold` 12px. DS
+// input/_floating-label.scss floated-state selector list (`font-weight: nds.$font-medium`). The
+// resting label is already Regular 400 like Figma 2801:10627.
+.usa-input-group--floating:has(.usa-combo-box__input:not(:placeholder-shown)) > .usa-label,
+.usa-input-group--floating:has(.usa-combo-box:not([data-select-only]) > .usa-combo-box__input:focus)
+  > .usa-label,
+.usa-input-group--floating .usa-search__input:is(:focus, :not(:placeholder-shown)) + .usa-label,
+.usa-input-group--floating .usa-input:is(:focus, .usa-focus) + .usa-label,
+.usa-input-group--floating .usa-input:not(:placeholder-shown) + .usa-label,
+.usa-input__control--floating:is(:focus, .usa-focus, :not(:placeholder-shown), :-webkit-autofill)
+  ~ .usa-input__floating-label,
+.usa-phone-input__input:is(:focus, :not(:placeholder-shown), :-webkit-autofill)
+  + .usa-phone-input__label {
+  font-weight: nds.$font-semibold;
+}
+
+// The DS list's bare `:-webkit-autofill` item, kept in its own rule (as the compiled DS rule is) so
+// a browser that rejects it drops only this rule.
+.usa-input-group--floating .usa-input:-webkit-autofill + .usa-label {
+  font-weight: nds.$font-semibold;
+}
+
+// Field error. Figma I1214:24850;667:8445;665:699 "Enter your entire one-time code…": SemiBold.
+// DS input/_base.scss `.usa-error-message, .usa-input__error`.
+.usa-error-message,
+.usa-input__error {
+  font-weight: nds.$font-semibold;
+}
+
+// One-time code slots. Figma 2801:11280 / 2801:11409 digits: SemiBold. DS _input-otp.scss
+// `.input-otp__slot`.
+.input-otp__slot {
+  font-weight: nds.$font-semibold;
+}
+
+// Checkbox with description. Figma I1214:26449;5731:353 "Remember this browser",
+// I1276:27766;5731:373 "Default phone number": SemiBold. DS _checkbox-flat.scss
+// `.checkbox__label:has(.checkbox__label-description):not(.checkbox__label--regular)`.
+.checkbox__label:has(.checkbox__label-description):not(.checkbox__label--regular) {
+  font-weight: nds.$font-semibold;
+}
+
+// Option cards. Figma I1223:31924;5830:689 "Authentication app" (MFA option card): SemiBold. DS
+// _card.scss `:is(.card--compact, .card--interactive, .card--mfa) .card__title`.
+:is(.card--compact, .card--interactive, .card--mfa) .card__title {
+  font-weight: nds.$font-semibold;
+}
+
+// Badges. Figma Badge label 2801:10556, "Fast and secure" I802:13727;5830:723;1400:607, "Primary"
+// I729:24102;729:24225;1400:607: SemiBold 12px. DS _badge.scss `.badge, .usa-tag`.
+.badge,
+.usa-tag {
+  font-weight: nds.$font-semibold;
+}
+
+// Alerts. Figma AlertDefault headline 2801:11516, "Driver’s license or state ID required"
+// I1040:15378;5804:2550: SemiBold. DS _alert.scss `.usa-alert .usa-alert__heading`.
+.usa-alert .usa-alert__heading {
+  font-weight: nds.$font-semibold;
+}
+
+// Toast. Figma "Phone number verified" I1040:17399;4044:25466: SemiBold. DS _toast.scss `.toast`.
+.toast {
+  font-weight: nds.$font-semibold;
+}
+
+// Process lists. Figma "Try your authentication method again" I1353:12575;5720:3546, "Choose an
+// account to keep" I1325:60114;5720:3546: SemiBold. DS _process-list.scss
+// `:is(.process-list__heading, .usa-process-list__heading)` under `.process-list,
+// .usa-process-list, .usa-process-list.usa-process-list--big` (font shorthand weight).
+.process-list :is(.process-list__heading, .usa-process-list__heading),
+.usa-process-list :is(.process-list__heading, .usa-process-list__heading),
+.usa-process-list.usa-process-list--big :is(.process-list__heading, .usa-process-list__heading) {
+  font-weight: nds.$font-semibold;
+}
+
+// Duplicate-profile email. Figma 1325:60374 "john@email.com": SemiBold. DS
+// _duplicate-profiles.scss `.duplicate-profiles__email`.
+.duplicate-profiles__email {
+  font-weight: nds.$font-semibold;
+}
+
+// Official banner. Figma 443:7392 / 443:4023 "Official websites use .gov": SemiBold. DS
+// _official-banner.scss `.official-banner-modal__heading`.
+.official-banner-modal__heading {
+  font-weight: nds.$font-semibold;
+}
+
+// Modal title. Figma modal header label SubComponentsHeader 2801:9646 ("U.S. Government Websites",
+// 443:7192) and Modal/Header 154:21123: SemiBold. DS _modal.scss `.modal__title`.
+.modal__title {
+  font-weight: nds.$font-semibold;
+}
+
+// Account navigation. Figma "Account" nav item I1271:14512;5871:644: SemiBold. DS
+// layout/_account-navigation.scss `.account-nav__link` (@mixin nav-link-base).
+.account-nav__link {
+  font-weight: nds.$font-semibold;
+}
+
+// Dashboard headings and rows. Figma 1271:15330 "Delete account" (account__heading),
+// I1276:29166;5871:644 "Account verified" (accordion), 1289:42549 "Authentication app"
+// (auth-methods__heading), 1289:45495 "Good morning" (greeting), 1289:45498 "Your connected
+// services" (connected-services__heading), I1289:45626;449:10351 "MyTravelGov"
+// (connected-service__title), 729:24645 "Activity" (history__heading), 729:24725 /
+// I729:24647;729:24731 "Signed in with second factor" (history-row__title): SemiBold. DS
+// layout/_account.scss `.account__heading`; _accordion.scss `.usa-accordion__button`;
+// layout/_authentication-methods.scss `.auth-methods__heading`; layout/_dashboard-home.scss
+// `.dashboard-home__greeting`; layout/_connected-services.scss `.connected-services__heading`,
+// `.connected-service__title`; layout/_history.scss `.history__heading`, `.history-row__title`
+// (service-list section-heading / title mixins).
+.account__heading,
+.usa-accordion__button,
+.auth-methods__heading,
+.dashboard-home__greeting,
+.connected-services__heading,
+.connected-service__title,
+.history__heading,
+.history-row__title {
+  font-weight: nds.$font-semibold;
+}
+
+// Consent. Figma 2133:609 "Connect to America.gov" (heading), I2133:615;1897:6802 "Department of
+// State" (service title), 2137:6270 "About" (service label): SemiBold. DS layout/_consent.scss
+// `.consent__heading` (and its `width < $breakpoint-small` repeat), `.consent-service__title`,
+// `.consent-service__label`.
+.consent__heading,
+.consent-service__title,
+.consent-service__label {
+  font-weight: nds.$font-semibold;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Fieldset legend: body-m text, not heading-s.
+//
+// Figma 1276:28365 / 1276:28371 / 1276:28410 / 1276:28430 "How would you like to receive your
+// code?" (account Add phone): `font-['Inter:Semi_Bold'] font-semibold leading-[1.5]
+// text-[length:var(--body-\&-label\/m,16px)] tracking-[-0.16px]`. DS _fieldset.scss `.usa-legend`
+// sets $text-heading-s (18px), $font-medium, $text-letter-spacing-heading-section (-0.02em) and
+// $text-line-height-heading-section (1.2). Scoped with `:where()` (same 0,1,0 specificity as the DS
+// selector) to the default legend: `.usa-legend--label` (in-person "ID type", phone "make default")
+// has no Product Flows frame and keeps the DS style.
+// ---------------------------------------------------------------------------------------------
+.usa-legend:where(:not(.usa-legend--label)) {
+  font-size: nds.$text-body-m;
+  font-weight: nds.$font-semibold;
+  letter-spacing: nds.$text-letter-spacing-label;
+  line-height: nds.$text-line-height-body;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Footer "Powered by the U.S. General Services Administration".
+//
+// Desktop: Figma 2801:11986 (1440 frames) `font-['Inter:Regular'] font-normal leading-[1.5]
+// text-[16px] tracking-[-0.16px]`. DS layout/_page-footer.scss `.page-footer__agency-name` sets
+// 16px / regular / 1.5 but no letter-spacing (computes `normal`).
+// Mobile: Figma 2801:12002 (402 frames) `font-['Inter:Semi_Bold'] font-semibold leading-[1.5]
+// text-[length:var(--body-\&-label\/s,12px)]`, no tracking. The DS keeps the desktop 16px regular
+// below its footer breakpoint (`width < nds.$breakpoint-medium`, the DS file's
+// $nds-footer-breakpoint-m).
+// ---------------------------------------------------------------------------------------------
+.page-footer__agency-name {
+  letter-spacing: nds.$text-letter-spacing-label;
+}
+
+@media (width < #{nds.$breakpoint-medium}) {
+  .page-footer__agency-name {
+    font-size: nds.$text-body-s;
+    font-weight: nds.$font-semibold;
+    letter-spacing: normal;
+  }
+}

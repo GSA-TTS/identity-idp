@@ -1,0 +1,302 @@
+// Product Flows overrides: surfaces.
+//
+// TEMPORARY. Each rule below overrides an identity-design-system (DS) component value that differs
+// from Figma Product Flows (8CjsqmkG81SpspByBn9tru), at the user's request (2026-12-04), until the
+// DS ships the Figma value. Every rule must cite: the Figma node(s) and value, and the DS rule it
+// overrides (file and selector). Use DS tokens (`@use 'tokens/nds' as nds;`) where one exists.
+// Delete a rule as soon as the DS matches Figma.
+
+@use 'tokens/nds' as nds;
+
+// Modal scrim.
+// Figma: every modal overlay in Product Flows fills `base/base-lighter` rgba(0,28,72,0.1) — the
+// timeout frames 230:25990 (root) and 230:25915, the official-banner explainer 443:4016 (in
+// 443:7191) and 443:7192, and the History "Log out of all devices?" frames 1355:33041 (root) and
+// 1355:33030 "Overlay" (in 1355:33029).
+// DS: packages-nds/nds/components/_modal.scss `.modal::backdrop` uses `$background-overlay`
+// (alpha($base, 30%)). Same selector, later in the bundle; only the colour changes, so the DS
+// opacity transition (`.modal[open].is-open::backdrop`) is kept.
+.modal::backdrop {
+  background: nds.$base-lighter;
+}
+
+// Dashboard side-nav items: 24px corners.
+// Figma: every desktop "nested/nav items" instance is `rounded-[var(--radius-28,24px)]` (Account
+// 1374:33804–33807, Security 1281:40639–40642, History 1355:32373–32376, Home 916:22804–22807).
+// The mobile menu (880:23624) draws its links as plain text, so the mobile nav keeps the DS shape.
+// DS: packages-nds/nds/components/layout/_account-navigation.scss `.account-nav .account-nav__link`
+// (nav-link-states mixin) sets `border-radius: radius(pill)`. Same selector, narrowed to the
+// non-mobile nav.
+.account-nav:not(.account-nav--mobile) .account-nav__link {
+  border-radius: nds.radius(24);
+}
+
+// Account tab "verified information" table: 16px corners.
+// Figma: the table frame inside the opened Identity verification row is
+// `rounded-[var(--radius-24,16px)]` (desktop 1374:34174 in 1374:33989; mobile in 1374:34547).
+// DS: packages-nds/nds/components/_card.scss `.lg-card, .card` sets `border-radius: radius(24)`
+// (24px). Scoped to the card inside an account section; other cards keep the DS radius.
+.account__section .card {
+  border-radius: nds.radius(16);
+}
+
+// Dashboard row lists: each row carries its own padding (Figma) instead of the panel.
+// Figma: the "items" frames have `p-0`; every "dashboard/account row" spans the full panel width
+// with `px-24 py-20` and `rounded-[var(--radius-28,24px)]` on desktop and `p-20` on mobile; the
+// "rule" between rows is a 1px row of its own, inset `px-24` (mobile `px-20`); the trailing
+// "button" frame pads `px-24 pb-24`. Account tab 1374:33817–33827 (desktop), 1374:34410–34420
+// (mobile); Security tab 1281:40648–40654 (desktop), 729:24407–899:6304 (mobile).
+// DS: packages-nds/nds/components/layout/_account.scss `.account__panel:has(> .account__rows)`
+// (padding 0 24 / mobile 0 20), `.account__panel .account__rows > .account__row` (padding-block 20,
+// `+ .account__row` border-top) and `> .account__panel-action` (padding-bottom 24 / mobile
+// padding-inline 4); _authentication-methods.scss `.auth-methods__panel` (padding-inline 24 /
+// mobile 20), `.auth-methods__rows > .auth-methods__row` (padding-block 20, `+ row` border-top),
+// `.auth-methods__footer` (padding-bottom 24). Same selectors. The DS rule (the following row's
+// 1px border-top) stays a real border, but a border-image keeps its paint inside the rule's inset,
+// so the hairline starts and ends 24px (mobile 20px) from the panel edge as in Figma.
+$row-list-rule-inset: nds.space(24);
+$row-list-rule-inset-mobile: nds.space(20);
+
+@mixin row-list-row($inset) {
+  border-radius: nds.radius(24);
+  padding-inline: $inset;
+
+  + .account__row,
+  + .auth-methods__row {
+    border-image: linear-gradient(
+        to right,
+        transparent $inset,
+        nds.$border-tertiary $inset,
+        nds.$border-tertiary calc(100% - #{$inset}),
+        transparent calc(100% - #{$inset})
+      )
+      1;
+  }
+}
+
+.account__panel:has(> .account__rows),
+.auth-methods__panel {
+  padding-inline: 0;
+}
+
+.account__panel .account__rows > .account__row,
+.auth-methods__rows > .auth-methods__row {
+  @include row-list-row($row-list-rule-inset);
+}
+
+.account__panel:has(> .account__rows) > .account__panel-action,
+.auth-methods__footer {
+  padding-inline: nds.space(24);
+}
+
+@media (width < #{nds.$breakpoint-medium}) {
+  .account__panel:has(> .account__rows),
+  .auth-methods__panel {
+    padding-inline: 0;
+  }
+
+  .account__panel .account__rows > .account__row,
+  .auth-methods__rows > .auth-methods__row {
+    @include row-list-row($row-list-rule-inset-mobile);
+  }
+
+  .account__panel:has(> .account__rows) > .account__panel-action {
+    padding-inline: nds.space(24);
+  }
+
+  // Mobile section gap: Figma 20 between the section header and its panel on the Security
+  // (729:24404 `gap-[var(--spacing/20,20px)]`) and History (729:24633, header 29 → items y 49)
+  // tabs. DS: _authentication-methods.scss `.auth-methods__section` and _history.scss
+  // `.history__section` keep gap space(32) at every width (the Account tab's
+  // `.account__section` already drops to 20).
+  .auth-methods__section,
+  .history__section {
+    gap: nds.space(20);
+  }
+}
+
+// Hairlines as real borders.
+// Figma draws these surfaces with a 1px `border` (inside stroke): the Account/Security row-list
+// "items" frames and standalone "dashboard/account row" instances use
+// `border border-[var(--base/base-lighter,rgba(0,28,72,0.1))]` (1374:33817, 1374:33828,
+// 1281:40648, 1374:34410), and every alert ("alert - slim", "alert - default") uses
+// `border border-[var(--base/base-lightest,rgba(0,28,72,0.05))]` (1271:14662, 1276:28611,
+// 1289:45511). The DS paints the same hairline as `box-shadow: inset 0 0 0 1px` with `border: 0`:
+// packages-nds/nds/components/layout/_account.scss `.account__panel:has(> .account__rows)` and
+// `.account__panel.account__row`, _authentication-methods.scss `.auth-methods__panel`,
+// _alert.scss `.usa-alert` (and `.usa-alert:has(.usa-alert__close)`). A Figma inside stroke takes
+// no layout space and a CSS border does, so each surface gives the 1px back: row-list panels pull
+// their children 1px under the border (rows keep Figma's full width and y), and padded surfaces
+// pad 1px less (content stays at Figma's 20/24px from the outer edge, outer size unchanged).
+.account__panel:has(> .account__rows),
+.auth-methods__panel {
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  box-shadow: none;
+
+  > * {
+    margin-inline: -(nds.$stroke-hairline);
+    width: calc(100% + #{nds.$stroke-hairline} * 2);
+  }
+
+  > :first-child {
+    margin-top: -(nds.$stroke-hairline);
+  }
+
+  > :last-child {
+    margin-bottom: -(nds.$stroke-hairline);
+  }
+}
+
+.account__panel.account__row {
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  box-shadow: none;
+  padding: (nds.space(20) - nds.$stroke-hairline) (nds.space(24) - nds.$stroke-hairline);
+}
+
+.usa-alert {
+  border: nds.$stroke-hairline solid nds.$border-quaternary;
+  box-shadow: none;
+  padding: nds.space(20) - nds.$stroke-hairline;
+}
+
+.usa-alert:has(.usa-alert__close) {
+  padding-inline-end: calc(
+    #{nds.space(12)} + #{nds.$control-height-small} + #{nds.space(8)} - #{nds.$stroke-hairline}
+  );
+}
+
+// The close control is positioned against the padding box, which the border moved in by 1px.
+.usa-alert .usa-alert__close {
+  right: nds.space(12) - nds.$stroke-hairline;
+}
+
+.usa-alert:not(.usa-alert--single-line) .usa-alert__close {
+  top: nds.space(12) - nds.$stroke-hairline;
+}
+
+@media (width < #{nds.$breakpoint-medium}) {
+  .account__panel.account__row {
+    padding-inline: nds.space(20) - nds.$stroke-hairline;
+  }
+}
+
+// Cards that Figma draws with a border and a drop shadow together.
+// Figma: `bg-white border border-[var(--base/base-lighter,rgba(0,28,72,0.1))] rounded-[24px]
+// drop-shadow-[0px_10px_20px_rgba(1,14,36,0.08)]` on the Home connected-services panels ("items"
+// 449:10046 / 760:10926 desktop, 721:23471 mobile), the delete-account (account reset) card
+// ("location results" 1353:12591, 1353:12612, 1353:12662, 1353:12684) and the Account tab's
+// opened Identity verification row ("summary card" 1374:34170, mobile 1374:34685). No DS token
+// holds this shadow ($shadow-large is 0 10px 40px), so it is the literal Figma value.
+// MFA option cards (802:19997…) are border-only in Figma, as in the DS, so they are untouched.
+$figma-card-shadow: 0 10px 20px nds.alpha(#010e24, 8%); // rgba(1,14,36,0.08), the $shadow-large ink
+
+// Home: DS packages-nds/nds/components/_card.scss `.card--elevated` (card-elevation(): 1px ring +
+// $shadow-large, border 0) on `.connected-services__panel`. A real border takes 1px of layout,
+// so the panel pads 1px less (content stays 24px / mobile 20px from the outer edge, outer size
+// unchanged; DS mobile padding: layout/_connected-services.scss `.connected-services__panel`).
+.connected-services__panel.card--elevated {
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  box-shadow: $figma-card-shadow;
+  padding: nds.space(24) - nds.$stroke-hairline;
+}
+
+@media (width < #{nds.$breakpoint-medium}) {
+  .connected-services__panel.card--elevated {
+    padding: nds.space(20) - nds.$stroke-hairline;
+  }
+}
+
+// Delete account: the page nests the DS bordered `.card.card--bleed` inside a `.card--elevated`
+// of the same box (destructive_account_reset/request and confirm_request). The shadow moves to
+// the bordered card, so one surface carries Figma's border and shadow; DS `.card` (box-shadow
+// none) and `.card--elevated` (card-elevation()).
+.card--elevated:has(> .card--bleed) {
+  box-shadow: none;
+}
+
+.card--elevated > .card--bleed {
+  box-shadow: $figma-card-shadow;
+}
+
+// Account tab Identity verification row: DS _accordion.scss `.usa-accordion--bordered` draws the
+// border on its button and content, so the accordion itself becomes the bordered, shadowed card.
+// Its children are pulled 1px under the new border, so their own DS borders (and hover colour)
+// land on the same edge and every box keeps its size and position.
+.account__section .usa-accordion--bordered {
+  background: nds.$white;
+  border: nds.$stroke-hairline solid nds.$border-tertiary;
+  border-radius: nds.radius(24);
+  box-shadow: $figma-card-shadow;
+
+  > .usa-accordion__heading,
+  > .usa-accordion__content {
+    margin-inline: -(nds.$stroke-hairline);
+  }
+
+  > .usa-accordion__heading {
+    margin-top: -(nds.$stroke-hairline);
+  }
+
+  > .usa-accordion__heading:has(> .usa-accordion__button[aria-expanded='false']),
+  > .usa-accordion__content {
+    margin-bottom: -(nds.$stroke-hairline);
+  }
+}
+
+// History "Forget all browsers" confirmation: the title sits in the content at 24px.
+// Figma: 1355:33041 (desktop) keeps a 76px header with only the close button (`p-16`, 44px
+// button), then the content frame 1355:33044 `pt-12 px-24 pb-24 gap-24` with the title 1355:33045
+// `text-[24px] leading-[1.2] tracking-[-0.48px] text-center` and the copy 1355:33046 `text-center`. Mobile 1355:33029: header 76, then
+// frame 1355:33033 `px-24` with the title at its top, `gap-12` to the copy and `gap-48` to the
+// buttons. The banner explainer (443:4018 header label) keeps its title in the header bar and the
+// timeout modal (230:26020) already renders its heading in the content, so only this dialog
+// changes.
+// DS: packages-nds/nds/components/_modal.scss `.modal__body:has(> .modal__heading > .modal__close)`
+// lays the heading out as one 44px / 1fr / 44px row with a 16px label title (`.modal__title`
+// font-size $text-label-m) and pads `> .modal__content` with
+// `var(--modal-content-padding, 24px var(--modal-content-inset) …)` (inset 40px desktop, 24px
+// mobile). The same DS selector adds a second grid row for the title (CSS only, so the title
+// stays the dialog's labelled heading) and restores the DS `.modal__title` heading type.
+#forget-all-browsers-modal .modal__body:has(> .modal__heading > .modal__close) {
+  > .modal__heading {
+    grid-template-rows: nds.space(44) auto;
+    padding: nds.space(16) nds.space(16) 0;
+    row-gap: nds.space(16) + nds.space(12);
+  }
+
+  .modal__title {
+    font-size: nds.$text-heading-section;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    letter-spacing: nds.$text-letter-spacing-heading-section;
+    line-height: 1.2;
+    margin-inline: nds.space(24) - nds.space(16);
+  }
+
+  .modal__close {
+    grid-column: 3;
+    grid-row: 1;
+    margin-block: 0;
+  }
+
+  // Figma centers the copy under the title (1355:33046 / 1355:33036 `text-center`).
+  .modal__description {
+    text-align: center;
+  }
+
+  > .modal__content {
+    --modal-content-padding: #{nds.space(24)};
+  }
+
+  @media (width <= #{nds.$breakpoint-small}) {
+    > .modal__heading {
+      row-gap: nds.space(16);
+    }
+
+    > .modal__content {
+      --modal-content-padding: #{nds.space(12)} #{nds.space(24)} #{nds.space(24)};
+
+      gap: nds.space(48);
+    }
+  }
+}

@@ -9,9 +9,9 @@
   <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:form_page_flash, 'true') %>
   <% if flash[:success].present? %>
-    <%# Product Flows 1040:17348 words the secured-information toast "Verified information secured". %>
+    <%# Product Flows 1040:17348 words the secured-information toast "Verified information secured" and draws it text-only. %>
     <% toast_message = flash[:success] == t('idv.messages.confirm') ? t('nds.personal_key.secured') : flash[:success] %>
-    <%= render NDS::ToastComponent.new(message: toast_message) %>
+    <%= render NDS::ToastComponent.new(message: toast_message, icon: false) %>
   <% end %>
 
   <%= simple_form_for('', url: idv_personal_key_path, html: { class: 'margin-top-0', data: { nds_submit_gate: true } }) do |f| %>

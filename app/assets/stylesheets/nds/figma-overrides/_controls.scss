@@ -1,0 +1,68 @@
+// Product Flows overrides: controls.
+//
+// TEMPORARY. Each rule below overrides an identity-design-system (DS) component value that differs
+// from Figma Product Flows (8CjsqmkG81SpspByBn9tru), at the user's request (2026-12-04), until the
+// DS ships the Figma value. Every rule must cite: the Figma node(s) and value, and the DS rule it
+// overrides (file and selector). Use DS tokens (`@use 'tokens/nds' as nds;`) where one exists.
+// Delete a rule as soon as the DS matches Figma.
+
+@use 'tokens/nds' as nds;
+
+// Destructive tertiary label: Figma `error/error` #e21d3e (DS `$text-destructive` #d80007).
+// Figma: "text button/tertiary" label `text-[color:var(--error\/error,#e21d3e)]` on
+//   - Manage phone "Remove phone number": I1276:26206;4014:18512, I1276:27690;4014:18512,
+//     I1276:27769;4014:18512 (frames 1276:26193, 1276:27674, 1276:26179);
+//   - Security inline rename "Delete": I1284:41232;4014:18552, I1285:41962;4014:18552,
+//     I1289:43076;4014:18552, I1289:43400;4014:18552, I1289:44407;4014:18552, I1289:44849;4014:18552.
+// Overrides packages-nds/nds/components/layout/_account.scss
+//   `.usa-button.account__danger-action:not(:disabled, [aria-disabled='true'], .usa-button--disabled)`
+// scoped to the form-page actions (`.auth__actions`, DS layout) and the authenticator rename row
+// (`.auth-methods__row-actions`, DS _authentication-methods.scss). The account "Delete account" row
+// (`.account__row-actions`, Figma `--red-600,#d80007`, I1271:16204;449:12790) and the connected-service
+// "Disconnect" item (Figma `--red-600,#d80007`) already match the DS and are left alone.
+.auth__actions,
+.auth-methods__row-actions {
+  .usa-button.account__danger-action:not(:disabled, [aria-disabled='true'], .usa-button--disabled) {
+    color: nds.$error;
+  }
+}
+
+// Flat radio option rows: Figma rounds every "radio button" row, not only the group.
+// Figma: RadioButton `rounded-[var(--radius-28,24px)]` on every row (178 instances; all 24px), e.g.
+//   phone setup 1276:28373 / 1276:28412, IdV phone 886:29213 / 1040:17535, email language 1274:22853,
+//   choose ID type 613:15211, select email 1289:45544.
+// Overrides packages-nds/nds/components/_radio-option.scss `.radio__input[type='radio'] + .radio__label`
+// (emitted by _radio-flat.scss; no radius) and the `.radio` row wrapper from _radio-flat.scss (no
+// radius; it holds the row's hairline and label). The `.radio-group` container already has radius(24).
+.radio-group .radio,
+.radio__input[type='radio'] + .radio__label {
+  border-radius: nds.radius(24);
+}
+
+// Medium primary button elevation: Figma `text button/primary` size=Medium (44px) uses
+// `shadow-[0px_10px_20px_rgba(1,14,36,0.08)]` (component default) / the same `drop-shadow-[…]` on its
+// instances: security rename "Save" (1284:41083, 1285:41812, 1289:42941, 1289:43271, 1289:44261,
+// 1289:44632), select email "Save" (1289:45533, 1289:45551), post office "Select" (1040:10857,
+// 1040:10867). Large (56px) primaries keep `0px_10px_40px_0px_rgba(1,14,36,0.08)` = DS $shadow-large.
+// Overrides packages-nds/nds/components/_btn.scss `.usa-button { box-shadow: nds.$shadow-large }` for
+// `.usa-button--md` primaries only. No DS token holds 0 10px 20px. Excludes the other variants (they set
+// their own shadow), disabled (DS `box-shadow: none`), the focus ring (DS
+// `.usa-button:not(:disabled):is(:focus-visible, .usa-focus)`) and `.auth__actions`, where the DS
+// upsizes buttons to the large height.
+.usa-button--md:not(
+    .usa-button--secondary,
+    .usa-button--tertiary,
+    .usa-button--quaternary,
+    .usa-button--outline,
+    .usa-button--ghost,
+    .usa-button--danger,
+    .usa-button--unstyled,
+    :disabled,
+    [aria-disabled='true'],
+    .usa-button--disabled,
+    :focus-visible,
+    .usa-focus,
+    .auth__actions *
+  ) {
+  box-shadow: 0 10px 20px nds.alpha(#010e24, 8%);
+}

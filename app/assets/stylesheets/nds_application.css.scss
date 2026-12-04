@@ -1,7 +1,7 @@
 // NDS bundle: identity-design-system's NDS entry, consumed 1:1.
 //
-// Do not add idp overrides, theme settings, or legacy idp stylesheets here.
-// If something looks wrong in the NDS bucket, fix it in identity-design-system.
+// Do not add theme settings or legacy idp stylesheets here. The only idp overrides allowed are
+// the documented, temporary Product Flows overrides in nds/_figma-overrides.scss (last below).
 //
 // build:css:nds compiles this with ONLY the packages-nds load path so every
 // bare `@use 'uswds-core'` / `@forward 'uswds'` inside the design system resolves
@@ -15,3 +15,7 @@
 // these are the faces the browser uses. Typography styles still come from the
 // design system.
 @forward 'nds/fonts';
+
+// TEMPORARY Product Flows overrides of DS component values (user decision, 2026-12-04). Must stay
+// last so they win over the DS rules they document.
+@forward 'nds/figma-overrides';
