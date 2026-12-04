@@ -1,6 +1,10 @@
 ---
 account_recovery.confirm_request.header: We received your account recovery request
+account_recovery.confirm_request.how_it_works: How account recovery works
 account_recovery.confirm_request.notification_html: We sent an email to <strong>%{email}</strong> with instructions to recover your account.
+account_recovery.confirm_request.resend_email: Resend the recovery email
+account_recovery.confirm_request.resend_error: We couldn’t resend the recovery email. Please try again later.
+account_recovery.confirm_request.resend_success: We sent the recovery email again.
 account_recovery.mfa_methods.auth_app: Authentication application
 account_recovery.mfa_methods.backup_codes: Backup codes
 account_recovery.mfa_methods.phone: Phone number

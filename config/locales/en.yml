@@ -1,6 +1,10 @@
 ---
 account_recovery.confirm_request.header: We received your account recovery request
+account_recovery.confirm_request.how_it_works: How account recovery works
 account_recovery.confirm_request.notification_html: We sent an email to <strong>%{email}</strong> with instructions to recover your account.
+account_recovery.confirm_request.resend_email: Resend the recovery email
+account_recovery.confirm_request.resend_error: We couldn’t resend the recovery email. Please try again later.
+account_recovery.confirm_request.resend_success: We sent the recovery email again.
 account_recovery.mfa_methods.auth_app: Authentication application
 account_recovery.mfa_methods.backup_codes: Backup codes
 account_recovery.mfa_methods.phone: Phone number
@@ -2134,8 +2138,8 @@ titles.webauthn_setup: Add your security key
 two_factor_authentication.aal2_request.phishing_resistant_html: '<strong>%{sp_name}</strong> requires a high-security authentication method, such as face or touch unlock, a security key or a government employee ID.'
 two_factor_authentication.aal2_request.piv_cac_only_html: '<strong>%{sp_name}</strong> requires your government employee ID, a high-security authentication method.'
 two_factor_authentication.account_recovery.recover_link: recover your account
-two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above, you can recover your account.
-two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above, you can %{link_html}.
+two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above to access your account, you can recover your account.
+two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above to access your account, you can %{link_html} to reset your authentication methods.
 two_factor_authentication.account_reset.cancel_link: Cancel your request
 two_factor_authentication.account_reset.link: delete your account
 two_factor_authentication.account_reset.pending: You currently have a pending request to delete your account. It takes %{interval} from the time you made the request to complete the process. Please check back later.
