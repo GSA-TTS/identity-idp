@@ -5,7 +5,7 @@ class CompletionsPresenter
   include ActionView::Helpers::TagHelper
 
   attr_reader :current_user, :current_sp, :decrypted_pii, :requested_attributes,
-              :completion_context, :selected_email_id
+              :completion_context, :selected_email_id, :request_has_stepped_down
 
   SORTED_IDV_ATTRIBUTE_MAPPING = [
     [[:email], :email],
@@ -37,7 +37,8 @@ class CompletionsPresenter
     requested_attributes:,
     idv_requested:,
     completion_context:,
-    selected_email_id:
+    selected_email_id:,
+    request_has_stepped_down:
   )
     @current_user = current_user
     @current_sp = current_sp
@@ -46,6 +47,7 @@ class CompletionsPresenter
     @idv_requested = idv_requested
     @completion_context = completion_context
     @selected_email_id = selected_email_id
+    @request_has_stepped_down = request_has_stepped_down
   end
 
   def idv_requested?
@@ -65,6 +67,8 @@ class CompletionsPresenter
           'titles.sign_up.completion_reverified_consent',
           sp: sp_name,
         )
+      elsif request_has_stepped_down
+        I18n.t('titles.sign_up.completion_stepped_down', sp: sp_name)
       else
         I18n.t('titles.sign_up.completion_idv', sp: sp_name)
       end
@@ -74,6 +78,8 @@ class CompletionsPresenter
       I18n.t('titles.sign_up.completion_consent_expired_auth_only')
     elsif completion_context == :new_attributes
       I18n.t('titles.sign_up.completion_new_attributes', sp: sp_name)
+    elsif request_has_stepped_down
+      I18n.t('titles.sign_up.completion_stepped_down', sp: sp_name)
     else
       I18n.t('titles.sign_up.completion_new_sp')
     end
@@ -95,6 +101,17 @@ class CompletionsPresenter
       t(
         'help_text.requested_attributes.ial2_reverified_consent_info_html',
         sp_html: content_tag(:strong, sp_name),
+      )
+    elsif request_has_stepped_down
+      safe_join(
+        [
+          t(
+            'help_text.requested_attributes.stepped_down_html',
+            sp_html: content_tag(:strong, sp_name),
+          ),
+          t('help_text.requested_attributes.intro_html', sp_html: content_tag(:strong, sp_name)),
+        ],
+        ' ',
       )
     else
       t('help_text.requested_attributes.intro_html', sp_html: content_tag(:strong, sp_name))
