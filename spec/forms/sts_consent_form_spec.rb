@@ -52,7 +52,7 @@ RSpec.describe StsConsentForm do
 
         expect(revoked.reload.is_revoked).to eq(true)
         new_consent = UserConsentSts.active.find_by(
-          user:, target_issuer:, actor_issuer:
+          user:, target_issuer:, actor_issuer:,
         )
         expect(new_consent).to be_present
         expect(new_consent.id).not_to eq(revoked.id)
