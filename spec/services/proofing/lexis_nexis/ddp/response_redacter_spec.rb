@@ -14,7 +14,7 @@ RSpec.describe Proofing::LexisNexis::Ddp::ResponseRedacter do
         'unknown_key' => 'unknown',
         'agent_type' => 'browser_computer',
         'device_id' => 'exact-device-id',
-        'fuzzy_device_id' => 'smart-device-id',
+        'fuzzy_device_id' => 'must not be logged',
         'input_ip_address' => '192.0.2.2',
         'input_ip_region' => Faker::Address.city,
         'input_ip_geo' => 'US',
@@ -74,7 +74,6 @@ RSpec.describe Proofing::LexisNexis::Ddp::ResponseRedacter do
           'input_ip_isp',
           'input_ip_organization',
           'input_ip_region',
-          'fuzzy_device_id',
           'proxy_ip',
           'proxy_ip_city',
           'proxy_ip_isp',
@@ -87,6 +86,10 @@ RSpec.describe Proofing::LexisNexis::Ddp::ResponseRedacter do
           'true_ip_organization',
           'true_ip_region',
         )
+      end
+
+      it 'does not include the ThreatMetrix SmartID' do
+        expect(subject.redact(response_json)).not_to have_key('fuzzy_device_id')
       end
     end
 
