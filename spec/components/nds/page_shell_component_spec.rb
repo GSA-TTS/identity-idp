@@ -29,6 +29,24 @@ RSpec.describe NDS::PageShellComponent, type: :component do
     expect(rendered).not_to have_css('[class*="margin-y-neg"]')
   end
 
+  it 'pads page content to the 24px Product Flows mobile gutter around the main' do
+    rendered = render_shell { 'Body' }
+    expect(rendered).to have_css(
+      'div.auth-page > div.flex-1.padding-x-1.tablet\\:padding-x-0 > main.auth-page__main',
+    )
+  end
+
+  it 'skips the mobile gutter on auth-entry pages and for the fullscreen density' do
+    expect(render_shell(auth_entry: true) { 'x' }).to have_css('div.auth-page > div > main')
+    expect(render_shell(auth_entry: true) { 'x' }).not_to have_css('.padding-x-1')
+    expect(render_shell(density: :fullscreen) { 'x' }).not_to have_css('.padding-x-1')
+  end
+
+  it 'puts data-nds-page-transition on the parent of the main, as the DS view transition needs' do
+    rendered = render_shell { 'Body' }
+    expect(rendered).to have_css('[data-nds-page-transition] > main.auth-page__main')
+  end
+
   it 'puts data-nds-page-transition on the .auth-page element (not body) by default' do
     rendered = render_shell { 'Body' }
     expect(rendered).to have_css('div.auth-page[data-nds-page-transition]')

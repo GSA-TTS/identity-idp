@@ -19,6 +19,8 @@
           content_for?(:hide_page_chrome),
         hide_footer: local_assigns.fetch(:hide_page_footer, false) ||
           content_for?(:hide_page_footer),
+        # The DS auth-entry layout sets its own page insets.
+        auth_entry: content_for?(:nds_auth_entry),
       ) do |shell| %>
     <% if content_for?(:nds_account_header) %>
       <% shell.with_chrome do %>

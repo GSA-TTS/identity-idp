@@ -12,9 +12,9 @@
 
   <% otp_invalid_error = flash[:error] == t('two_factor_authentication.invalid_otp') ? flash.delete(:error) : nil %>
 
-  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper adds Figma's 24px
-      mobile gutter (DS: 16px) and its 432px desktop column (DS: 436px). %>
-  <div class="padding-x-1 tablet:padding-x-2px">
+  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper trims
+      the desktop column to Figma's 432px (DS: 436px). %>
+  <div class="tablet:padding-x-2px">
     <%= render NDS::FormPageComponent.new(
           title: @presenter.header,
         ) do |page| %>

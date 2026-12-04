@@ -3,7 +3,7 @@
 <% if nds_layout? %>
   <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:nds_page_density, 'mobile-compact') %>
-  <section class="status-page padding-x-1 tablet:padding-x-2px">
+  <section class="status-page tablet:padding-x-2px">
     <%= render FlashComponent.new(flash:) %>
     <span class="status-page__media nds-status-icon nds-status-icon--info">
       <%= render NDS::IconComponent.new(icon: :info, size: 24) %>

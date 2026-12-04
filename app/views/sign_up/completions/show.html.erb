@@ -16,7 +16,7 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           intro_gap: 16,
-          class_name: 'nds-totp-setup padding-x-1 tablet:padding-x-0',
+          class_name: 'nds-totp-setup',
           title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
           subtitle: @presenter.idv_requested? ?
             t('nds.completions.intro_html', sp_html: @presenter.sp_name) :
