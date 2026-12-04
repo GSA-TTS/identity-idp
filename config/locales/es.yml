@@ -1751,6 +1751,7 @@ nds.enter_password.info: Su información está cifrada con su contraseña. Esto 
 nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
 nds.errors.start_over_warning: Deberá verificar su identidad desde el principio
+nds.footer.accessibility_statement: Declaración de accesibilidad
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface

@@ -1740,6 +1740,7 @@ nds.enter_password.info: Vos informations sont chiffrées avec votre mot de pass
 nds.errors.cancel_verification: Annuler la vérification
 nds.errors.return_home: Retour à l’accueil
 nds.errors.start_over_warning: Vous devrez vérifier votre identité depuis le début
+nds.footer.accessibility_statement: Déclaration d’accessibilité
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface

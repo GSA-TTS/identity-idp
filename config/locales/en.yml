@@ -1740,6 +1740,7 @@ nds.enter_password.info: Your information is encrypted with your password. This 
 nds.errors.cancel_verification: Cancel verification
 nds.errors.return_home: Return home
 nds.errors.start_over_warning: You will need to verify your identity from the beginning
+nds.footer.accessibility_statement: Accessibility Statement
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
