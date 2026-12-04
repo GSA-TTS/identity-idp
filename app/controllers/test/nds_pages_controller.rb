@@ -2277,6 +2277,7 @@ module Test
     def setup_dashboard_connected_services
       user = build_dashboard_user
       create_dashboard_delegation(user) if params[:delegation].present?
+      apply_dashboard_identity(user) if params[:identity] == 'password_reset'
       # The minimal user has no connected apps, so there is no row to flash.
       if params[:flash] == 'email_updated' && (identity = user.connected_apps.first)
         flash.now[:email_updated_identity_id] = identity.id

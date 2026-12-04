@@ -1453,6 +1453,10 @@ module Test
           Permutation.new(label: 'Connected agencies', params: {}),
           Permutation.new(label: 'With America.gov services', params: { delegation: '1' }),
           Permutation.new(label: 'Email updated (flash)', params: { flash: 'email_updated' }),
+          Permutation.new(
+            label: 'Profile deactivated (password reset)',
+            params: { identity: 'password_reset' },
+          ),
           Permutation.new(label: 'No connected agencies', params: { minimal: '1' }),
         ],
       ),
@@ -1461,6 +1465,7 @@ module Test
         title: 'Change the email shared with an agency',
         flow: DASHBOARD_HOME,
         template: 'accounts/connected_services/selected_email/edit',
+        layout: ACCOUNT_SHELL_LAYOUT,
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Email limit reached', params: { max: '1' }),
