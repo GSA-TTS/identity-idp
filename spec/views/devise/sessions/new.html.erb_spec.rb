@@ -369,8 +369,15 @@ RSpec.describe 'devise/sessions/new.html.erb' do
           '.auth-entry .usa-alert.usa-alert--info .usa-alert__heading',
           text: t('nds.sign_in.signed_out_heading'),
         )
-        expect(rendered).to have_css('.usa-alert--info .usa-alert__text', text: 'Timed out.')
-        expect(rendered).not_to have_css('.auth-entry__card .usa-alert', text: 'Timed out.')
+        expect(rendered).to have_css(
+          '.usa-alert--info .usa-alert__text',
+          text: t(
+            'nds.sign_in.signed_out_timeout_body',
+            app_name: APP_NAME,
+            minutes: IdentityConfig.store.session_timeout_in_seconds.seconds.in_minutes.to_i,
+          ),
+        )
+        expect(rendered).not_to have_content('Timed out.')
       end
 
       it 'shows the signed-in-elsewhere flash as an error alert' do
@@ -383,7 +390,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         )
         expect(rendered).to have_css(
           '.usa-alert--error .usa-alert__text',
-          text: t('devise.failure.session_limited'),
+          text: t('nds.sign_in.signed_out_session_limited_body'),
         )
         expect(rendered).not_to have_css('.auth-entry__card .usa-alert--error')
       end

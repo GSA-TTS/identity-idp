@@ -1846,6 +1846,8 @@ nds.sign_in.password_updated_body: Please sign in with your new password.
 nds.sign_in.password_updated_heading: Your password has been changed.
 nds.sign_in.piv_cac: Log in with government employee ID
 nds.sign_in.signed_out_heading: You’ve been signed out
+nds.sign_in.signed_out_session_limited_body: Your credentials were used in another browser. Please log in again to continue.
+nds.sign_in.signed_out_timeout_body: For your security, %{app_name} ends your session after %{minutes} minutes of inactivity.
 nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}
 nds.socure_errors.in_person_heading: Or, try verifying your ID in person
 nds.socure_errors.rate_limit_html.one: You can try <strong>1 more time.</strong> Then, you must wait 6 hours before trying again.

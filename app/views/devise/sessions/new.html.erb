@@ -11,8 +11,9 @@
 
   <%# Product Flows draws these flashes as a headed alert above the sign-in card: password updated
       (180:25301 success), signed out after the inactivity timeout (230:26110 info) or because the
-      account signed in elsewhere (230:26237 error). The view sets their type and heading; the
-      flashes themselves are unchanged. Other flashes stay in the card. %>
+      account signed in elsewhere (230:26237 error). The view sets their type, heading and
+      Product Flows' shorter body copy; the legacy flashes themselves are unchanged. Other flashes
+      stay in the card. %>
   <% entry_alert_flash, entry_alert =
        if flash[:info] == t('devise.passwords.updated_not_active')
          [:info, { type: :success,
@@ -21,11 +22,15 @@
        elsif flash[:session_timed_out].present?
          [:session_timed_out, { type: :info,
                                 title: t('nds.sign_in.signed_out_heading'),
-                                message: flash[:session_timed_out] }]
+                                message: t(
+                                  'nds.sign_in.signed_out_timeout_body',
+                                  app_name: APP_NAME,
+                                  minutes: IdentityConfig.store.session_timeout_in_seconds.seconds.in_minutes.to_i,
+                                ) }]
        elsif flash[:alert] == t('devise.failure.session_limited')
          [:alert, { type: :error,
                     title: t('nds.sign_in.signed_out_heading'),
-                    message: flash[:alert] }]
+                    message: t('nds.sign_in.signed_out_session_limited_body') }]
        end %>
   <% flash.delete(entry_alert_flash) if entry_alert_flash %>
 
