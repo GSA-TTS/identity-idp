@@ -6,6 +6,10 @@ module NDS
   # content. Unprefixed classes (auth-entry*). Product Flows has no decorative
   # blur shapes, so the DS auth-entry__blurs layer is not rendered.
   class AuthEntryComponent < BaseComponent
+    # An alert drawn above the card, in the card's column (e.g. the sign-in flashes Product Flows
+    # shows there). Pass a DS alert (AlertComponent).
+    renders_one :alert
+
     attr_reader :marketing_centered
 
     # marketing_centered: vertically center the marketing column against the
@@ -34,6 +38,14 @@ module NDS
     def marketing_class
       ['auth-entry__marketing', marketing_centered ? 'flex-align-self-center' : 'margin-top-neg-2']
         .join(' ')
+    end
+
+    def card_content_class
+      [
+        ('margin-bottom-neg-1 tablet:margin-bottom-0' unless marketing_centered),
+        # With an alert, the card's column is sized from its content (see the template).
+        ('width-mobile-lg maxw-full' if alert?),
+      ].compact.join(' ').presence
     end
 
     # Auth-entry cards show the agency seal themselves, so this tells the NDS

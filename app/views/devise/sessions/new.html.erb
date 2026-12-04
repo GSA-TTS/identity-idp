@@ -9,7 +9,32 @@
   <% logo_url = current_sp&.logo.present? ? current_sp.logo_url : nil %>
   <% agency_name = current_sp&.agency&.name %>
 
-  <%= render NDS::AuthEntryComponent.new do %>
+  <%# Product Flows draws these flashes as a headed alert above the sign-in card: password updated
+      (180:25301 success), signed out after the inactivity timeout (230:26110 info) or because the
+      account signed in elsewhere (230:26237 error). The view sets their type and heading; the
+      flashes themselves are unchanged. Other flashes stay in the card. %>
+  <% entry_alert_flash, entry_alert =
+       if flash[:info] == t('devise.passwords.updated_not_active')
+         [:info, { type: :success,
+                   title: t('nds.sign_in.password_updated_heading'),
+                   message: t('nds.sign_in.password_updated_body') }]
+       elsif flash[:session_timed_out].present?
+         [:session_timed_out, { type: :info,
+                                title: t('nds.sign_in.signed_out_heading'),
+                                message: flash[:session_timed_out] }]
+       elsif flash[:alert] == t('devise.failure.session_limited')
+         [:alert, { type: :error,
+                    title: t('nds.sign_in.signed_out_heading'),
+                    message: flash[:alert] }]
+       end %>
+  <% flash.delete(entry_alert_flash) if entry_alert_flash %>
+
+  <%= render NDS::AuthEntryComponent.new do |entry| %>
+    <% if entry_alert %>
+      <% entry.with_alert do %>
+        <%= render AlertComponent.new(**entry_alert) %>
+      <% end %>
+    <% end %>
     <%# Auth-entry card: the DS .auth__intro heading (24px) and gap, not the page-level defaults. %>
     <%= render NDS::FormPageComponent.new(
           title: page_title,

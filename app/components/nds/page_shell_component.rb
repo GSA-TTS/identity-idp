@@ -66,11 +66,16 @@ module NDS
     # utilities, but it sets only margin-inline on the main, so
     # tablet:margin-y-neg-2 pulls the main's padding box 16px out on both
     # ends: content then sits 80px from the top chrome and footer. Skipped
-    # for the fullscreen density, which has no padding to offset.
+    # for the fullscreen density, which has no padding to offset, and for
+    # auth_entry: pages, where the DS auth-entry layout drops the main's
+    # padding on desktop and pads the entry 80px itself (so content taller
+    # than the screen, such as sign-in with an alert, starts 80px down).
     def main_options
       {
-        class: ['auth-page__main', ('tablet:margin-y-neg-2' unless density == 'fullscreen')]
-          .compact.join(' '),
+        class: [
+          'auth-page__main',
+          ('tablet:margin-y-neg-2' unless auth_entry || density == 'fullscreen'),
+        ].compact.join(' '),
         id: ('main-content' if main_tag.to_sym == :main),
       }
     end

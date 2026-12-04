@@ -24,6 +24,29 @@ RSpec.describe NDS::AuthEntryComponent, type: :component do
     expect(rendered).to have_css('.auth-entry__card', text: 'CARD BODY')
   end
 
+  it 'renders no alert column by default' do
+    rendered = render_inline(NDS::AuthEntryComponent.new) { 'x' }
+
+    expect(rendered).to have_css('.auth-entry > .auth-entry__card')
+    expect(rendered).not_to have_css('.width-mobile-lg')
+  end
+
+  it 'puts the alert slot above the card, in the card column' do
+    rendered = render_inline(NDS::AuthEntryComponent.new) do |entry|
+      entry.with_alert { 'ALERT' }
+      'CARD BODY'
+    end
+
+    expect(rendered).to have_css(
+      '.auth-entry > div.maxw-full > div.display-flex.margin-bottom-2 > div.flex-1.width-0',
+      text: 'ALERT',
+    )
+    expect(rendered).to have_css(
+      '.auth-entry > div.maxw-full > .auth-entry__card > div.width-mobile-lg.maxw-full',
+      text: 'CARD BODY',
+    )
+  end
+
   it 'top-aligns the marketing column by default' do
     rendered = render_inline(NDS::AuthEntryComponent.new) { 'x' }
 

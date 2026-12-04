@@ -855,6 +855,11 @@ module Test
 
       @issuer_forced_reauthentication = params[:reauth].present?
       @desktop_device = params[:device] != 'mobile'
+      # ?password_updated=1: the flash Users::ResetPasswordsController sets after a reset.
+      if params[:password_updated].present?
+        flash.now[:info] = t('devise.passwords.updated_not_active')
+      end
+      stub_signed_out_flash_if_requested
 
       if params[:sp].present?
         @decorated_sp_session = SpSessionStub.new(
@@ -865,6 +870,23 @@ module Test
       end
       stub_sp_logo_if_requested
       {}
+    end
+
+    # ?signed_out=timeout|session_limited: the flash the sign-in page shows after the
+    # inactivity timeout (ApplicationController#show_flash_with_redirect_if_session_timeout) or
+    # when the account signed in elsewhere (Devise session_limited failure). Product Flows
+    # Additional States 230:26110 / 230:26237.
+    def stub_signed_out_flash_if_requested
+      case params[:signed_out]
+      when 'timeout'
+        flash.now[:session_timed_out] = t(
+          'notices.session_timedout',
+          app_name: APP_NAME,
+          minutes: IdentityConfig.store.session_timeout_in_seconds.seconds.in_minutes.to_i,
+        )
+      when 'session_limited'
+        flash.now[:alert] = t('devise.failure.session_limited')
+      end
     end
 
     # ?logo=1 puts a service provider with a logo and an agency in session: the
