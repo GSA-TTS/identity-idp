@@ -404,7 +404,7 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         render
 
         expect(rendered).to have_link(
-          t('links.two_factor_authentication.send_another_code'),
+          t('nds.otp_verification.resend_code'),
           href: resend_path,
         )
       end
@@ -452,7 +452,7 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
           render
 
           expect(rendered).to have_link(
-            t('two_factor_authentication.phone_verification.troubleshooting.change_number'),
+            t('nds.otp_verification.change_phone_number'),
             href: phone_setup_path,
           )
           expect(rendered).not_to have_link(t('nds.mfa.choose_another_method'))

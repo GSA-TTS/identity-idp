@@ -64,12 +64,12 @@
                 formnovalidate: true,
                 variant: :secondary,
                 full_width: true,
-              ).with_content(t('links.two_factor_authentication.send_another_code')) %>
+              ).with_content(t('nds.otp_verification.resend_code')) %>
           <%= render ButtonComponent.new(
                 url: idv_phone_path(step: 'phone_otp_verification'),
                 variant: :tertiary,
                 full_width: true,
-              ).with_content(t('forms.two_factor.try_again')) %>
+              ).with_content(t('nds.otp_verification.change_phone_number')) %>
         <% end %>
       <% end %>
     <% end %>

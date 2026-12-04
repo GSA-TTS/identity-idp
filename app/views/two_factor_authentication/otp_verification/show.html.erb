@@ -45,7 +45,7 @@
           <div class="usa-sr-only">
             <%= render CountdownPhaseAlertComponent.new(
                   expiration: @presenter.otp_expiration,
-                  phases: @presenter.alert_countdown_phases,
+                  phases: @presenter.nds_alert_countdown_phases,
                   sr_phase_region_id: 'otp-live-phase',
                   sr_expiry_region_id: 'otp-live-expiry',
                   alert_options: { role: 'presentation' },
@@ -128,13 +128,13 @@
                     ),
                     variant: :secondary,
                     full_width: true,
-                  ).with_content(t('links.two_factor_authentication.send_another_code')) %>
+                  ).with_content(t('nds.otp_verification.resend_code')) %>
               <% if @presenter.unconfirmed_phone? %>
                 <%= render ButtonComponent.new(
                       url: phone_setup_path,
                       variant: :tertiary,
                       full_width: true,
-                    ).with_content(t('two_factor_authentication.phone_verification.troubleshooting.change_number')) %>
+                    ).with_content(t('nds.otp_verification.change_phone_number')) %>
               <% else %>
                 <%= render ButtonComponent.new(
                       url: @presenter.choose_another_authentication_method_path,
