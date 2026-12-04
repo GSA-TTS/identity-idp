@@ -7,11 +7,6 @@ class UserConsentSts < ApplicationRecord
 
   belongs_to :user, inverse_of: :sts_consents
 
-  # The underlying DB columns remain target_app/actor_app; STS flows standardize
-  # on the "issuer" terminology, so expose target_issuer/actor_issuer aliases.
-  alias_attribute :target_issuer, :target_app
-  alias_attribute :actor_issuer, :actor_app
-
   validates :user, presence: true
   validates :target_issuer, presence: true
   validates :actor_issuer, presence: true
@@ -22,7 +17,7 @@ class UserConsentSts < ApplicationRecord
   # Returns true when an unexpired, non-revoked consent exists for the given
   # user, target_issuer, and actor_issuer.
   def self.consent_valid?(user:, target_issuer:, actor_issuer:)
-    consent = active.find_by(user: user, target_app: target_issuer, actor_app: actor_issuer)
+    consent = active.find_by(user:, target_issuer:, actor_issuer:)
     return false if consent.blank?
 
     consent.unexpired?
