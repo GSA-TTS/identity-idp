@@ -1790,6 +1790,7 @@ nds.mfa_setup.heading: 保护您的账户
 nds.mfa_setup.heading_second: 选择第二种身份验证方法
 nds.mfa_setup.heading_step_up: 需要另外一种身份验证方法
 nds.mfa_setup.intro: 您的账户保护着个人信息。通过选择一种多因素身份验证方法来增加一层保护。您可以随时在账户设置中更新您的方法。
+nds.mfa_setup.intro_personal_key: 添加另一种身份证实方法，以防您丢失个人密钥。
 nds.mfa_setup.intro_second: 设置第二种方法，这样即使您的主要方法不可用，您也能始终访问自己的账户。
 nds.mfa_setup.options.auth_app: 身份验证应用程序
 nds.mfa_setup.options.auth_app_info: 从您手机上的应用程序获取一次性代码。即使没有信号也能使用。
@@ -1885,6 +1886,10 @@ nds.webauthn_platform_recommended.description: 以解锁设备的相同方式进
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 通行密钥%{phishing_resistant_html}，而且我们不会存储任何面容或指纹记录，因此您的信息会保持私密。
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
+nds.webauthn_setup.heading: 设置您的安全密钥
+nds.webauthn_setup.insert_step: 插入您的安全密钥
+nds.webauthn_setup.nickname_label: 密钥昵称
+nds.webauthn_setup.nickname_step: 输入昵称
 nds.webauthn_setup.platform_heading: 添加通行密钥
 nds.webauthn_verification.platform_button: 使用通行密钥
 nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功

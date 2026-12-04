@@ -19,7 +19,7 @@
             method: :post,
             params: { add_method: true },
             full_width: true,
-          ).with_content(t('users.second_mfa_reminder.add_method')) %>
+          ).with_content(t('nds.mfa_confirmation.add_method')) %>
       <%= render ButtonComponent.new(
             url: second_mfa_reminder_path,
             method: :post,

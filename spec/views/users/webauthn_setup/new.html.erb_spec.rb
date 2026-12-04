@@ -340,7 +340,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         render
 
         expect(rendered).to_not have_field('nickname')
-        expect(rendered).to_not have_content(t('forms.webauthn_setup.step_1'))
+        expect(rendered).to_not have_content(t('nds.webauthn_setup.nickname_step'))
       end
 
       it 'renders the Continue button' do
@@ -414,7 +414,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       let(:platform_authenticator) { false }
 
       it 'has a title matching the security key heading' do
-        expect(view).to receive(:title=).with(t('headings.webauthn_setup.new'))
+        expect(view).to receive(:title=).with(t('nds.webauthn_setup.heading'))
 
         render
       end
@@ -422,7 +422,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'renders the security key heading without the intro or learn-more link Figma omits' do
         render
 
-        expect(rendered).to have_selector('h1', text: t('headings.webauthn_setup.new'))
+        expect(rendered).to have_selector('h1', text: t('nds.webauthn_setup.heading'))
         expect(rendered).not_to have_selector('.auth__intro-description')
         expect(rendered).not_to have_content(t('forms.webauthn_setup.intro', app_name: APP_NAME))
         expect(rendered).not_to have_link(t('forms.webauthn_setup.learn_more'))
@@ -438,8 +438,8 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'renders the three numbered steps' do
         render
 
-        expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_1'))
-        expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_2'))
+        expect(rendered).to have_selector('ol li', text: t('nds.webauthn_setup.nickname_step'))
+        expect(rendered).to have_selector('ol li', text: t('nds.webauthn_setup.insert_step'))
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_3'))
         expect(rendered).to have_content(t('forms.webauthn_setup.step_3a'))
         expect(rendered).to have_selector(
@@ -452,7 +452,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         render
 
         expect(rendered).to have_field(
-          t('forms.webauthn_setup.nickname'),
+          t('nds.webauthn_setup.nickname_label'),
           id: 'nickname',
           type: 'text',
         )

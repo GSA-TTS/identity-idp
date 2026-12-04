@@ -33,7 +33,9 @@
                    t('nds.mfa_setup.heading')
                  end %>
   <% self.title = nds_title %>
-  <% nds_subtitle = unless step_up
+  <% nds_subtitle = if personal_key_upsell
+                      t('nds.mfa_setup.intro_personal_key')
+                    elsif !step_up
                       @presenter.two_factor_enabled? ?
                         t('nds.mfa_setup.intro_second') :
                         t('nds.mfa_setup.intro')
