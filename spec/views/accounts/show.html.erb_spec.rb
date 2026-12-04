@@ -327,6 +327,50 @@ RSpec.describe 'accounts/show.html.erb' do
       )
     end
 
+    {
+      'notices.password_changed' => 'nds.dashboard_account.flash.password_changed',
+      'notices.phone_confirmed' => 'nds.dashboard_account.flash.phone_added',
+      'email_addresses.delete.success' => 'nds.dashboard_account.flash.email_deleted',
+      'account.email_language.updated' => 'nds.dashboard_account.flash.email_language_updated',
+    }.each do |legacy_key, nds_key|
+      it "words the #{legacy_key} success flash as Product Flows does" do
+        flash[:success] = t(legacy_key)
+
+        render
+
+        expect(rendered).to have_css('.account__alerts .usa-alert--success', text: t(nds_key))
+        expect(rendered).to_not have_content(t(legacy_key))
+      end
+    end
+
+    it 'words the email confirmed success flash as Product Flows does' do
+      flash[:success] = t('account.emails.confirmed_html', url: account_connected_services_url)
+
+      render
+
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--success',
+        text: t('nds.dashboard_account.flash.email_confirmed'),
+      )
+      expect(rendered).to_not have_link(href: account_connected_services_url)
+    end
+
+    it 'keeps the wording of other flashes' do
+      flash[:success] = t('two_factor_authentication.phone.delete.success')
+      flash[:error] = t('notices.password_changed')
+
+      render
+
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--success',
+        text: t('two_factor_authentication.phone.delete.success'),
+      )
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--error',
+        text: t('notices.password_changed'),
+      )
+    end
+
     it 'renders no alerts slot without a flash' do
       render
 

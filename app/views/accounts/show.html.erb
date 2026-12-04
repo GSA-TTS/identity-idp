@@ -4,7 +4,20 @@
   <%# Product Flows puts the Account tab's flash in the 660px content column as a slim alert,
       56px above the first section: the DS `account__alerts` slot, not the shell's flash row. %>
   <% content_for(:skip_layout_flash, 'true') %>
-  <% flash_alerts = FlashComponent.new(flash: flash).alerts %>
+  <%# Product Flows words the Account tab's success flashes more briefly. The controllers set the
+      legacy copy (shared with the legacy page and other redirect targets), so the NDS tab swaps
+      the known messages for the Figma wording and leaves any other flash as it is. %>
+  <% nds_success_copy = {
+       t('account.emails.confirmed_html', url: account_connected_services_url).to_str =>
+         t('nds.dashboard_account.flash.email_confirmed'),
+       t('email_addresses.delete.success') => t('nds.dashboard_account.flash.email_deleted'),
+       t('account.email_language.updated') => t('nds.dashboard_account.flash.email_language_updated'),
+       t('notices.password_changed') => t('nds.dashboard_account.flash.password_changed'),
+       t('notices.phone_confirmed') => t('nds.dashboard_account.flash.phone_added'),
+     } %>
+  <% flash_alerts = FlashComponent.new(flash: flash).alerts.map do |type, message|
+       [type, (type == :success && nds_success_copy[message.to_str]) || message]
+     end %>
   <div class="account">
     <h1 class="usa-sr-only"><%= t('headings.account.login_info') %></h1>
 

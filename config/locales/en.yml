@@ -1668,6 +1668,11 @@ nds.dashboard_account.change: Change
 nds.dashboard_account.delete_account_info: All associated data, settings, and activity will be erased.
 nds.dashboard_account.delete_email_heading: Delete %{email}?
 nds.dashboard_account.delete_email_info: Once you delete this email address, you won’t be able to use it to sign in to %{app_name} or any government applications linked to your account, and you’ll stop receiving account notifications at this address.
+nds.dashboard_account.flash.email_confirmed: Email address confirmed
+nds.dashboard_account.flash.email_deleted: Email address deleted
+nds.dashboard_account.flash.email_language_updated: Email language preference updated
+nds.dashboard_account.flash.password_changed: Password successfully changed
+nds.dashboard_account.flash.phone_added: Phone number added to your account
 nds.dashboard_account.identity_not_verified: Account not verified
 nds.dashboard_account.identity_verified: Account verified
 nds.dashboard_account.learn_more: Learn more

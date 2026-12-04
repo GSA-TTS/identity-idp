@@ -1679,6 +1679,11 @@ nds.dashboard_account.change: Cambiar
 nds.dashboard_account.delete_account_info: Se borrarán todos los datos, la configuración y la actividad asociados.
 nds.dashboard_account.delete_email_heading: ¿Eliminar %{email}?
 nds.dashboard_account.delete_email_info: Una vez que elimine esta dirección de correo electrónico, no podrá usarla para iniciar sesión en %{app_name} ni en ninguna de las aplicaciones gubernamentales vinculadas a su cuenta, y dejará de recibir notificaciones de la cuenta en esta dirección.
+nds.dashboard_account.flash.email_confirmed: Dirección de correo electrónico confirmada
+nds.dashboard_account.flash.email_deleted: Dirección de correo electrónico eliminada
+nds.dashboard_account.flash.email_language_updated: Preferencia de idioma del correo electrónico actualizada
+nds.dashboard_account.flash.password_changed: Contraseña cambiada correctamente
+nds.dashboard_account.flash.phone_added: Número de teléfono agregado a su cuenta
 nds.dashboard_account.identity_not_verified: Cuenta no verificada
 nds.dashboard_account.identity_verified: Cuenta verificada
 nds.dashboard_account.learn_more: Más información

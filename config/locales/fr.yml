@@ -1668,6 +1668,11 @@ nds.dashboard_account.change: Modifier
 nds.dashboard_account.delete_account_info: Toutes les données, tous les paramètres et toute l’activité associés seront effacés.
 nds.dashboard_account.delete_email_heading: Supprimer %{email} ?
 nds.dashboard_account.delete_email_info: Une fois cette adresse e-mail supprimée, vous ne pourrez plus l’utiliser pour vous connecter à %{app_name} ni à aucune des applications de l’administration associées à votre compte, et vous ne recevrez plus de notifications concernant votre compte à cette adresse.
+nds.dashboard_account.flash.email_confirmed: Adresse e-mail confirmée
+nds.dashboard_account.flash.email_deleted: Adresse e-mail supprimée
+nds.dashboard_account.flash.email_language_updated: Langue de préférence pour les e-mails mise à jour
+nds.dashboard_account.flash.password_changed: Mot de passe changé avec succès
+nds.dashboard_account.flash.phone_added: Numéro de téléphone ajouté à votre compte
 nds.dashboard_account.identity_not_verified: Compte non vérifié
 nds.dashboard_account.identity_verified: Compte vérifié
 nds.dashboard_account.learn_more: En savoir plus
