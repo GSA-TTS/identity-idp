@@ -253,15 +253,6 @@ module AbTests
     user&.uuid
   end.freeze
 
-  NDS_LOOK_AND_FEEL = AbTest.new(
-    experiment_name: 'NDS Look and Feel Phase 1',
-    should_log: AbTest::ALL_EVENTS,
-    buckets: { nds: IdentityConfig.store.nds_look_and_feel_percent },
-    persist: true,
-  ) do |request:, **|
-    request&.cookie_jar&.[](:nds_experiment_uuid) || 'anon'
-  end.freeze
-
   CLEAR1_ALLOWED = AbTest.new(
     experiment_name: 'Clear1 Inherited Proofing Allowed',
     should_log: /^idv/i,
