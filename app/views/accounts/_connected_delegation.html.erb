@@ -1,6 +1,6 @@
 <% if nds_layout? %>
   <%# The consent stores only the target's issuer, so name it from its service provider record. %>
-  <% target_name = ServiceProvider.find_by(issuer: delegation.target_app)&.friendly_name.presence %>
+  <% target_name = ServiceProvider.find_by(issuer: delegation.target_issuer)&.friendly_name.presence %>
   <li class="discovery-service discovery-service--connected">
     <span class="agency-seal agency-seal--bordered discovery-service__logo">
       <%= image_tag('sp-logos/DOS.svg', alt: '', class: 'agency-seal__image', width: 48, height: 48) %>
