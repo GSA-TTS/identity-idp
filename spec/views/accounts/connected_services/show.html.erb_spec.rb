@@ -426,7 +426,10 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
 
         context 'when the target service provider is registered' do
           before do
-            create(:service_provider, issuer: consent.target_app, friendly_name: 'Passport Renewal')
+            create(
+              :service_provider, issuer: consent.target_issuer,
+                                 friendly_name: 'Passport Renewal'
+            )
           end
 
           it 'names the target service in the disconnect button for screen readers' do

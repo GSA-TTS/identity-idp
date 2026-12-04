@@ -122,12 +122,12 @@ module OpenidConnect
       return false unless IdentityConfig.store.token_exchange_enabled
       return false unless token_exchange_scope_requested?
 
-      !UserConsentSts.consent_valid?(user: current_user, target_app:, actor_app: issuer)
+      !UserConsentSts.consent_valid?(user: current_user, target_issuer:, actor_issuer: issuer)
     end
 
     def redirect_to_sts_consent
-      sp_session[:sts_target_app] = target_app
-      sp_session[:sts_actor_app] = issuer
+      sp_session[:sts_target_issuer] = target_issuer
+      sp_session[:sts_actor_issuer] = issuer
       redirect_to sts_consent_url
     end
 
@@ -135,7 +135,7 @@ module OpenidConnect
       @authorize_form.scope.include?('token_exchange')
     end
 
-    def target_app
+    def target_issuer
       IdentityConfig.store.token_exchange_allowed_targets
         .find { |target| target[:resource] == token_exchange_resource }[:issuer]
     end
