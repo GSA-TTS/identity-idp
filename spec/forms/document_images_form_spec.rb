@@ -165,11 +165,6 @@ RSpec.describe DocumentImagesForm do
           document_capture_session_uuid: document_capture_session.uuid,
           expiration: 5.minutes.in_seconds,
         )
-        # Consent is valid only when it is at or after the stepdown time. The
-        # identity's default `biometric_sharing_consent_at` and the stepdown's
-        # `stepped_down_at` are each taken from a separate `Time.zone.now`, so
-        # their ordering is otherwise a wall-clock race. Pin consent to just
-        # after the recorded stepdown so the comparison is deterministic.
         identity.update!(biometric_sharing_consent_at: Time.zone.now)
       end
 
