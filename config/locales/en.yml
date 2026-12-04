@@ -1762,6 +1762,7 @@ nds.idv_welcome.consent_html: By checking this box, you are letting %{app_name} 
 nds.idv_welcome.consent_link: privacy and security
 nds.idv_welcome.how_we_protect_heading: How we protect your data
 nds.idv_welcome.how_we_protect_info: We only use what you enter to verify your identity with the Social Security Administration. Your information will never be shared or sold outside the government.
+nds.idv_welcome.id_types_mdl_and_passport_card: Have a U.S. passport book or card, driver’s license, mobile driver’s license or state ID card
 nds.idv_welcome.intro: '%{sp_name} needs to verify your identity before you continue. Most people finish in about 7 minutes.'
 nds.idv_welcome.title: Let’s verify your identity to access %{sp_name}
 nds.idv_welcome.what_youll_need: What you’ll need

@@ -1762,6 +1762,7 @@ nds.idv_welcome.consent_html: En cochant cette case, vous autorisez %{app_name} 
 nds.idv_welcome.consent_link: confidentialité et de sécurité
 nds.idv_welcome.how_we_protect_heading: Comment nous protégeons vos données
 nds.idv_welcome.how_we_protect_info: Nous n’utilisons que ce que vous saisissez pour vérifier votre identité auprès de la Social Security Administration. Vos renseignements ne seront jamais partagés ni vendus en dehors du gouvernement.
+nds.idv_welcome.id_types_mdl_and_passport_card: Posséder un passeport ou une carte d’identité américaine, un permis de conduire, un permis de conduire mobile ou une carte d’identité d’État.
 nds.idv_welcome.intro: '%{sp_name} doit vérifier votre identité avant que vous continuiez. La plupart des gens terminent en environ 7 minutes.'
 nds.idv_welcome.title: Vérifions votre identité pour accéder à %{sp_name}
 nds.idv_welcome.what_youll_need: Ce dont vous aurez besoin
