@@ -1698,6 +1698,10 @@ nds.dashboard_home.disconnect_delegation: 与 %{sp_name} 切断连接
 nds.dashboard_home.disconnect_delegation_generic: 切断这项 %{america_gov_name} 服务的连接
 nds.dashboard_home.disconnect_description: 你将无法再使用你的 %{app_name} 账户登录 %{sp_name}。你已分享的任何信息仍会保留在该机构，你可以再次使用 %{app_name} 登录来重新连接。
 nds.dashboard_home.disconnect_heading: 与 %{sp_name} 切断连接？
+nds.dashboard_home.greeting: 你好
+nds.dashboard_home.greeting_afternoon: 下午好
+nds.dashboard_home.greeting_evening: 晚上好
+nds.dashboard_home.greeting_morning: 早上好
 nds.dashboard_home.manage_preferences: 管理偏好
 nds.dashboard_home.preferred_email: 首选电邮地址
 nds.dashboard_home.profile_deactivated: 用户资料已停用

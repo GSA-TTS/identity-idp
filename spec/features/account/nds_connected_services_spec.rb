@@ -27,8 +27,9 @@ RSpec.feature 'NDS connected services' do
   end
 
   scenario 'the connected agencies render in the account shell' do
+    expect(page).to have_css('.account-shell main h1.dashboard-home__greeting')
     expect(page).to have_css(
-      '.account-shell main h1',
+      '.account-shell main h2',
       text: t('headings.account.connected_services'),
     )
     expect(page).to have_css(

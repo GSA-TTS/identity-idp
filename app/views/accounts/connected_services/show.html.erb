@@ -33,12 +33,25 @@
             ) %>
       <% end %>
 
+      <%# Figma's time-of-day greeting. The server can't know the user's local time, so it renders a
+          neutral greeting for no-JS; nds-dashboard-greeting swaps in the local-time variant. %>
+      <h1
+        class="dashboard-home__greeting"
+        data-greeting
+        data-greeting-morning="<%= t('nds.dashboard_home.greeting_morning') %>"
+        data-greeting-afternoon="<%= t('nds.dashboard_home.greeting_afternoon') %>"
+        data-greeting-evening="<%= t('nds.dashboard_home.greeting_evening') %>"
+      >
+        <%= t('nds.dashboard_home.greeting') %>
+      </h1>
+      <%= javascript_packs_tag_once('nds-dashboard-greeting', preload_links_header: false) %>
+
       <div class="connected-services-page__sections">
         <section class="connected-services" aria-labelledby="connected-services-heading">
           <header class="connected-services__header">
-            <h1 id="connected-services-heading" class="connected-services__heading">
+            <h2 id="connected-services-heading" class="connected-services__heading">
               <%= t('headings.account.connected_services') %>
-            </h1>
+            </h2>
             <p class="connected-services__description">
               <%= t('nds.dashboard_home.connected_services_description', app_name: APP_NAME) %>
             </p>

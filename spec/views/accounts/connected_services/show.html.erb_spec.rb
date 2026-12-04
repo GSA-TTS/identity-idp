@@ -199,13 +199,29 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
 
     let(:page) { Capybara.string(rendered) }
 
-    it 'renders the connected services heading and description' do
+    it 'renders the time-of-day greeting as the page heading' do
       render
 
       expect(rendered).to have_css('h1', count: 1)
+      greeting = page.find(
+        '.dashboard-home.connected-services-page > h1.dashboard-home__greeting[data-greeting]',
+      )
+      # The server renders the neutral greeting; nds-dashboard-greeting picks the local-time one.
+      expect(greeting.text.strip).to eq(t('nds.dashboard_home.greeting'))
+      expect(greeting['data-greeting-morning']).to eq(t('nds.dashboard_home.greeting_morning'))
+      expect(greeting['data-greeting-afternoon']).to eq(t('nds.dashboard_home.greeting_afternoon'))
+      expect(greeting['data-greeting-evening']).to eq(t('nds.dashboard_home.greeting_evening'))
+      expect(rendered).to have_css(
+        '.dashboard-home__greeting + .connected-services-page__sections',
+      )
+    end
+
+    it 'renders the connected services heading and description' do
+      render
+
       expect(rendered).to have_css(
         '.dashboard-home.connected-services-page .connected-services-page__sections ' \
-          '.connected-services h1.connected-services__heading',
+          '.connected-services h2.connected-services__heading',
         text: t('headings.account.connected_services'),
       )
       expect(rendered).to have_css(
@@ -223,7 +239,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
     context 'with a profile deactivated by a password reset' do
       let(:user) { create(:user, :fully_registered, :deactivated_password_reset_profile) }
 
-      it 'renders the warning alert with a secondary Reactivate action above the sections' do
+      it 'renders the warning alert with a secondary Reactivate action above the greeting' do
         render
 
         alert = page.find('.dashboard-home > .usa-alert.usa-alert--warning.usa-alert--with-action')
@@ -241,7 +257,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           class: %w[usa-button usa-button--secondary usa-button--sm usa-alert__action],
         )
         expect(page).to have_css(
-          '.dashboard-home > .usa-alert--warning + .connected-services-page__sections',
+          '.dashboard-home > .usa-alert--warning + .dashboard-home__greeting',
         )
       end
     end
@@ -356,7 +372,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
       context 'after the shared email was updated' do
         before { flash[:email_updated_identity_id] = identity.id }
 
-        it 'renders the success alert above the heading' do
+        it 'renders the success alert above the greeting' do
           render
 
           expect(page).to have_css(
@@ -366,7 +382,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
             ),
           )
           expect(page).to have_css(
-            '.dashboard-home > .usa-alert--success + .connected-services-page__sections',
+            '.dashboard-home > .usa-alert--success + .dashboard-home__greeting',
           )
         end
       end
