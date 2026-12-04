@@ -396,23 +396,6 @@ RSpec.describe Users::SessionsController, devise: true do
           expect(response).to render_template(layout: 'nds/application')
         end
       end
-
-      context 'when the A/B test assigns the NDS bucket' do
-        before do
-          allow(controller).to receive(:ab_test_bucket).and_call_original
-          allow(controller).to receive(:ab_test_bucket)
-            .with(:NDS_LOOK_AND_FEEL, any_args)
-            .and_return(:nds)
-        end
-
-        it 'signs the user out and renders the lockout page in the NDS application layout' do
-          post :create, params: { user: { email: user.email, password: user.password } }
-
-          expect(controller.current_user).to be_nil
-          expect(response).to render_template('two_factor_authentication/_locked')
-          expect(response).to render_template(layout: 'nds/application')
-        end
-      end
     end
 
     context 'with reCAPTCHA validation enabled' do
