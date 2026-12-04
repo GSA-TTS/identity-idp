@@ -1062,6 +1062,7 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
 
   describe '#state_id_address_plugin' do
     let(:proofing_vendor) { nil }
+    let(:applicant_pii) { { uuid: user.uuid }.merge(Idp::Constants::MOCK_IDV_APPLICANT_WITH_PHONE) }
 
     before do
       allow(progressive_proofer).to receive(:proofing_vendor).and_return(proofing_vendor)
@@ -1070,28 +1071,174 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
     context 'when proofing_vendor is :instant_verify' do
       let(:proofing_vendor) { :instant_verify }
 
-      it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
-        expect(progressive_proofer.state_id_address_plugin).to be_an_instance_of(
-          Proofing::Resolution::Plugins::StateIdAddressPlugin,
-        )
+      context 'when mdl bypasses are enabled' do
+        before do
+          allow(IdentityConfig.store)
+            .to receive(:idv_lexis_nexis_instant_verify_mdl_bypass_error_codes)
+            .and_return({ 'InstantVerifyCheck' => ['Unverified'] })
+        end
 
-        expect(progressive_proofer.state_id_address_plugin.proofer).to be_an_instance_of(
-          Proofing::LexisNexis::InstantVerify::Proofer,
-        )
+        context 'when the document type received is not mDL' do
+          let(:document_type_received) { Idp::Constants::DocumentTypes::DRIVERS_LICENSE }
+          let(:address_edited) { false }
+          let(:applicant_pii) do
+            super().merge(address_edited:, document_type_received:)
+          end
+
+          it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+              .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+              .to be_an_instance_of(Proofing::LexisNexis::InstantVerify::Proofer)
+          end
+        end
+
+        context 'when the document type received is mDL' do
+          let(:document_type_received) { Idp::Constants::DocumentTypes::MDL }
+
+          context 'when the user has edited their address' do
+            let(:address_edited) { true }
+            let(:applicant_pii) do
+              super().merge(address_edited:, document_type_received:)
+            end
+
+            it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+                .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+                .to be_an_instance_of(Proofing::LexisNexis::InstantVerify::Proofer)
+            end
+          end
+
+          context 'when the user has not edited their address' do
+            let(:address_edited) { false }
+            let(:applicant_pii) do
+              super().merge(address_edited:, document_type_received:)
+            end
+
+            it 'returns StateIdAddressPlugin with a mdl overridden InstantVerify proofer' do
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+                .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+                .to be_an_instance_of(
+                  Proofing::LexisNexis::Decorators::InstantVerify::WithMdlBypasses,
+                )
+            end
+          end
+        end
+      end
+
+      context 'when mdl bypasses are disabled' do
+        before do
+          allow(IdentityConfig.store)
+            .to receive(:idv_lexis_nexis_instant_verify_mdl_bypass_error_codes).and_return({})
+        end
+
+        context 'when the document type received is mDL and address was not edited' do
+          let(:document_type_received) { Idp::Constants::DocumentTypes::MDL }
+          let(:address_edited) { false }
+          let(:applicant_pii) do
+            super().merge(address_edited:, document_type_received:)
+          end
+
+          it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+              .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+              .to be_an_instance_of(Proofing::LexisNexis::InstantVerify::Proofer)
+          end
+        end
       end
     end
 
     context 'when proofing_vendor is :instant_verify_ddp' do
       let(:proofing_vendor) { :instant_verify_ddp }
 
-      it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
-        expect(progressive_proofer.state_id_address_plugin).to be_an_instance_of(
-          Proofing::Resolution::Plugins::StateIdAddressPlugin,
-        )
+      context 'when mdl bypasses are enabled' do
+        before do
+          allow(IdentityConfig.store)
+            .to receive(:idv_lexis_nexis_instant_verify_mdl_bypass_error_codes)
+            .and_return({ 'InstantVerifyCheck' => ['Unverified'] })
+        end
 
-        expect(progressive_proofer.state_id_address_plugin.proofer).to be_an_instance_of(
-          Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer,
-        )
+        context 'when the document type received is not mDL' do
+          let(:document_type_received) { Idp::Constants::DocumentTypes::DRIVERS_LICENSE }
+          let(:address_edited) { false }
+          let(:applicant_pii) do
+            super().merge(address_edited:, document_type_received:)
+          end
+
+          it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+              .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+              .to be_an_instance_of(Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer)
+          end
+        end
+
+        context 'when the document type received is mDL' do
+          let(:document_type_received) { Idp::Constants::DocumentTypes::MDL }
+
+          context 'when the user has edited their address' do
+            let(:address_edited) { true }
+            let(:applicant_pii) do
+              super().merge(address_edited:, document_type_received:)
+            end
+
+            it 'returns StateIdAddressPlugin with an InstantVerify proofer' do
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+                .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+                .to be_an_instance_of(Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer)
+            end
+          end
+
+          context 'when the user has not edited their address' do
+            let(:address_edited) { false }
+            let(:applicant_pii) do
+              super().merge(address_edited:, document_type_received:)
+            end
+
+            it 'returns StateIdAddressPlugin with a mdl overridden InstantVerify proofer' do
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+                .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+              expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+                .to be_an_instance_of(
+                  Proofing::LexisNexis::Decorators::InstantVerify::WithMdlBypasses,
+                )
+            end
+          end
+        end
+      end
+
+      context 'when mdl bypasses are disabled' do
+        before do
+          allow(IdentityConfig.store)
+            .to receive(:idv_lexis_nexis_instant_verify_mdl_bypass_error_codes).and_return({})
+        end
+
+        context 'when the document type received is mDL' do
+          let(:document_type_received) { Idp::Constants::DocumentTypes::MDL }
+          let(:address_edited) { false }
+          let(:applicant_pii) do
+            super().merge(address_edited:, document_type_received:)
+          end
+
+          it 'returns StateIdAddressPlugin with a mdl overriden InstantVerify proofer' do
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:))
+              .to be_an_instance_of(Proofing::Resolution::Plugins::StateIdAddressPlugin)
+
+            expect(progressive_proofer.state_id_address_plugin(applicant_pii:).proofer)
+              .to be_an_instance_of(Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer)
+          end
+        end
       end
     end
 
