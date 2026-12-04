@@ -91,19 +91,6 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
   end
 
   describe '#proof' do
-    let(:smart_learning_response_body) do
-      JSON.parse(LexisNexisFixtures.threatmetrix_success_response_json).merge(
-        'policy_details_api' => {
-          'policy_detail_api' => [
-            {
-              'type' => 'champion',
-              'smartlearning' => { 'score' => '-28' },
-            },
-          ],
-        },
-      ).to_json
-    end
-
     before do
       ServiceProvider.create(
         issuer: issuer,
@@ -133,13 +120,9 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
           expect(result.account_lex_id).to eq('super-cool-test-lex-id')
         end
 
-        context 'when the response includes a Smart Learning policy score' do
-          let(:response_body) { smart_learning_response_body }
-
-          it 'extracts the score' do
-            expect(proofer.proof(proofing_applicant).response_body)
-              .to include('smart_learning_policy_score' => '-28')
-          end
+        it 'extracts the Smart Learning policy score' do
+          expect(proofer.proof(proofing_applicant).response_body)
+            .to include('smart_learning_policy_score' => '-28')
         end
       end
 
@@ -199,13 +182,9 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
           expect(result.review_status).to eq('pass')
         end
 
-        context 'when the response includes a Smart Learning policy score' do
-          let(:response_body) { smart_learning_response_body }
-
-          it 'extracts the score' do
-            expect(proofer.proof(authentication_applicant).response_body)
-              .to include('smart_learning_policy_score' => '-28')
-          end
+        it 'extracts the Smart Learning policy score' do
+          expect(proofer.proof(authentication_applicant).response_body)
+            .to include('smart_learning_policy_score' => '-28')
         end
       end
 
