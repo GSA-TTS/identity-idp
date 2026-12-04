@@ -62,10 +62,8 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
     allow(proofer.threatmetrix_plugin).to receive(:call).and_return(device_result)
     allow(proofer.phone_plugin).to receive(:call).and_return({})
     proofers.each do |vendor, vendor_proofer|
-      allow(proofer).to receive(:create_proofer).with(
-        vendor,
-        document_type: applicant_pii[:document_type_received],
-      ).and_return(vendor_proofer)
+      allow(proofer).to receive(:create_proofer).with(vendor, applicant_pii:)
+        .and_return(vendor_proofer)
       allow(proofer).to receive(:create_proofer).with(vendor).and_return(vendor_proofer)
     end
     allow(primary_proofer).to receive(:proof).and_return(primary_result)
@@ -296,10 +294,8 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
         instance_double(Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer)
       allow(proofer).to receive(:create_proofer).with(fallback_vendor)
         .and_return(instant_verify_ddp_residential_proofer)
-      allow(proofer).to receive(:create_proofer).with(
-        fallback_vendor,
-        document_type: applicant_pii[:document_type_received],
-      ).and_return(instant_verify_ddp_state_id_proofer)
+      allow(proofer).to receive(:create_proofer).with(fallback_vendor, applicant_pii:)
+        .and_return(instant_verify_ddp_state_id_proofer)
       expect(primary_proofer).to receive(:proof).once.with(applicant_pii).and_return(primary_result)
       expect(instant_verify_ddp_residential_proofer).to receive(:proof).with(applicant_pii)
         .ordered.and_return(fallback_result)
@@ -427,10 +423,8 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
       instant_verify_proofer = instance_double(Proofing::LexisNexis::InstantVerify::Proofer)
       allow(proofer).to receive(:create_proofer).with(:instant_verify)
         .and_return(instant_verify_proofer)
-      allow(proofer).to receive(:create_proofer).with(
-        :instant_verify,
-        document_type: applicant_pii[:document_type_received],
-      ).and_return(instant_verify_proofer)
+      allow(proofer).to receive(:create_proofer).with(:instant_verify, applicant_pii:)
+        .and_return(instant_verify_proofer)
       expect(primary_proofer).to receive(:proof).ordered.and_return(primary_result)
       expect(instant_verify_proofer).to receive(:proof).ordered.and_return(primary_result)
       expect(fallback_proofer).to receive(:proof).ordered.and_return(fallback_result)
@@ -528,6 +522,7 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
       Idp::Constants::MOCK_IDV_APPLICANT_WITH_PHONE.merge(
         uuid: user.uuid,
         document_type_received: 'mobile_drivers_license',
+        address_edited: false,
       )
     end
     let(:ddp_result) do
@@ -563,9 +558,8 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
         'IdentityOccupancyVerified' => ['occupancy_not_verified_fail'],
         'DriversLicense' => ['unable_to_find_dl_fail'],
       })
-      allow(proofer).to receive(:create_proofer).with(
-        :instant_verify_ddp, document_type: 'mobile_drivers_license'
-      ).and_call_original
+      allow(proofer).to receive(:create_proofer).with(:instant_verify_ddp, applicant_pii:)
+        .and_call_original
       allow(Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer).to receive(:new).and_return(
         instant_verify_ddp_proofer,
       )

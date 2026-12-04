@@ -92,33 +92,62 @@ RSpec.feature 'verify info with instant verify bypasses', :js, driver: :headless
         )
       end
 
-      it 'allows the user to bypass resolution failures' do
-        perform_in_browser(:mobile) do
-          complete_verify_info_with_mdl(user, @docv_transaction_token)
+      context 'when the address is not updated' do
+        let(:edit_address) { false }
 
-          expect(fake_analytics).to have_logged_event(
-            'IdV: doc auth verify proofing results',
-            hash_including(
-              proofing_results: hash_including(
-                context: hash_including(
-                  stages: hash_including(
-                    resolution: hash_including(
-                      success: true,
-                      bypassed_reason_codes: [{
-                        name: 'id_resolution_check_bypassed',
-                        reason: 'mdl',
-                        bypassed_checks: [
-                          { IdentityOccupancyVerified: 'occupancy_not_verified_fail' },
-                        ],
-                      }],
+        it 'allows the user to bypass resolution failures' do
+          perform_in_browser(:mobile) do
+            complete_verify_info_with_mdl(user, @docv_transaction_token, edit_address:)
+
+            expect(fake_analytics).to have_logged_event(
+              'IdV: doc auth verify proofing results',
+              hash_including(
+                proofing_results: hash_including(
+                  context: hash_including(
+                    stages: hash_including(
+                      resolution: hash_including(
+                        success: true,
+                        bypassed_reason_codes: [{
+                          name: 'id_resolution_check_bypassed',
+                          reason: 'mdl',
+                          bypassed_checks: [
+                            { IdentityOccupancyVerified: 'occupancy_not_verified_fail' },
+                          ],
+                        }],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          )
+            )
 
-          expect(page).to have_current_path(idv_phone_url)
+            expect(page).to have_current_path(idv_phone_url)
+          end
+        end
+      end
+
+      context 'when the address is updated' do
+        let(:edit_address) { true }
+
+        it 'redirects the user to the errors page' do
+          perform_in_browser(:mobile) do
+            complete_verify_info_with_mdl(user, @docv_transaction_token, edit_address:)
+
+            expect(fake_analytics).to have_logged_event(
+              'IdV: doc auth verify proofing results',
+              hash_including(
+                proofing_results: hash_including(
+                  context: hash_including(
+                    stages: hash_including(
+                      resolution: hash_including(success: false),
+                    ),
+                  ),
+                ),
+              ),
+            )
+
+            expect(page).to have_current_path(idv_session_errors_warning_path)
+          end
         end
       end
     end
@@ -331,7 +360,7 @@ RSpec.feature 'verify info with instant verify bypasses', :js, driver: :headless
     end
   end
 
-  def complete_verify_info_with_mdl(user, docv_transaction_token)
+  def complete_verify_info_with_mdl(user, docv_transaction_token, edit_address: false)
     visit_idp_from_oidc_sp_with_basic
     sign_in_and_2fa_user(user)
     complete_doc_auth_steps_before_hybrid_handoff_step
@@ -347,11 +376,21 @@ RSpec.feature 'verify info with instant verify bypasses', :js, driver: :headless
 
     expect(page).to have_current_path(idv_ssn_url)
     fill_out_ssn_form_ok
+
     click_idv_continue
+
+    if edit_address
+      click_link t('idv.buttons.change_address_label')
+      fill_in 'idv_form_zipcode', with: '55555'
+      fill_in 'idv_form_address2', with: 'Edited 300'
+
+      click_button t('forms.buttons.submit.update')
+    end
+
     complete_verify_step
   end
 
-  def complete_verify_info_with_drivers_license(user, docv_transaction_token)
+  def complete_verify_info_with_drivers_license(user, docv_transaction_token, edit_address: false)
     visit_idp_from_oidc_sp_with_basic
     sign_in_and_2fa_user(user)
     complete_doc_auth_steps_before_hybrid_handoff_step
@@ -367,6 +406,15 @@ RSpec.feature 'verify info with instant verify bypasses', :js, driver: :headless
     expect(page).to have_current_path(idv_ssn_url)
     fill_out_ssn_form_ok
     click_idv_continue
+
+    if edit_address
+      click_link t('idv.buttons.change_address_label')
+      fill_in 'idv_form_zipcode', with: '55555'
+      fill_in 'idv_form_address2', with: 'Edited 300'
+
+      click_button t('forms.buttons.submit.update')
+    end
+
     complete_verify_step
   end
 end
