@@ -29,6 +29,7 @@ import FileInput from './file-input';
 import UploadContext from '../context/upload';
 import useCookie from '../hooks/use-cookie';
 import useCounter from '../hooks/use-counter';
+import usePrevious from '../hooks/use-previous';
 import { useLogCameraInfo } from '../hooks/use-log-camera-info';
 
 type AcuantImageAssessment = 'success' | 'glare' | 'blurry' | 'unsupported';
@@ -467,18 +468,15 @@ function AcuantCapture(
     () => !isError && (isReady ? isCameraSupported : isMobile),
     [isError, isReady, isCameraSupported, isMobile],
   );
-  useEffect(() => {
-    // If capture had started before Acuant was ready, stop capture if readiness reveals that no
-    // capture is supported. This takes advantage of the fact that state setter is noop if value of
-    // `isCapturing` is already false.
-    if (!hasCapture) {
-      setIsCapturingEnvironment(false);
-    }
-  }, [hasCapture]);
-  useEffect(() => {
-    setOwnErrorMessage(null);
-  }, [value]);
-  useDidUpdateEffect(() => setHasStartedCropping(false), [isCapturingEnvironment]);
+  // If capture had started before Acuant was ready, readiness can reveal that no capture is
+  // supported. Rather than flip state from an effect (which cascades a render), derive the
+  // effective value during render: capture is only active when it is also supported.
+  const isCapturingEnvironmentActive = isCapturingEnvironment && hasCapture;
+  // Reset the locally-tracked error whenever `value` changes. Derived during render rather than
+  // via an effect, so it doesn't trigger a cascading render.
+  const previousValue = usePrevious(value);
+  const ownErrorMessageForValue = previousValue !== value ? null : ownErrorMessage;
+  useDidUpdateEffect(() => setHasStartedCropping(false), [isCapturingEnvironmentActive]);
   useImperativeHandle(ref, () => inputRef.current);
 
   useEffect(
@@ -878,7 +876,7 @@ function AcuantCapture(
 
   return (
     <div className={[className, 'document-capture-acuant-capture'].filter(Boolean).join(' ')}>
-      {isCapturingEnvironment && !startSelfieCapture && (
+      {isCapturingEnvironmentActive && !startSelfieCapture && (
         <AcuantCamera
           onCropStart={() => setHasStartedCropping(true)}
           onImageCaptureSuccess={onAcuantImageCaptureSuccess}
@@ -895,7 +893,7 @@ function AcuantCapture(
           )}
         </AcuantCamera>
       )}
-      {isCapturingEnvironment && startSelfieCapture && (
+      {isCapturingEnvironmentActive && startSelfieCapture && (
         <AcuantSelfieCamera
           onImageCaptureSuccess={onSelfieCaptureSuccess}
           onImageCaptureFailure={onSelfieCaptureFailure}
@@ -929,7 +927,7 @@ function AcuantCapture(
         fileLoadedText={t('doc_auth.info.image_loaded')}
         accept={isMockClient ? undefined : ['image/jpeg', 'image/png']}
         value={value}
-        errorMessage={ownErrorMessage ?? errorMessage}
+        errorMessage={ownErrorMessageForValue ?? errorMessage}
         isValuePending={hasStartedCropping}
         onClick={withLoggedClick('placeholder')(startCaptureOrTriggerUpload)}
         onDrop={withLoggedClick('placeholder', { isDrop: true })(startDragDropUpload)}
