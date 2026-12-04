@@ -74,6 +74,7 @@ RSpec.describe Proofing::LexisNexis::InstantVerify::Proofer do
         )
         expect(result.transaction_id).to eq('123456')
         expect(result.reference).to eq('0987:1234-abcd')
+        expect(result.response_description).to be_nil
         expect(result.vendor_workflow).to(
           eq(LexisNexisFixtures.example_config.instant_verify_workflow),
         )
@@ -152,6 +153,11 @@ RSpec.describe Proofing::LexisNexis::InstantVerify::Proofer do
 
           expect(result.failed_result_can_pass_with_additional_verification?).to eq(false)
           expect(result.attributes_requiring_additional_verification).to be_empty
+          expect(result.response_description).to eq('Error: Invalid Transaction Initiate')
+          expect(analytics).to have_logged_event(
+            :idv_instant_verify_results,
+            include(response_description: 'Error: Invalid Transaction Initiate'),
+          )
           expect(result.vendor_workflow).to eq(
             LexisNexisFixtures.example_config.instant_verify_workflow,
           )

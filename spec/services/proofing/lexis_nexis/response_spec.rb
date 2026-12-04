@@ -120,6 +120,22 @@ RSpec.describe Proofing::LexisNexis::Response do
     end
   end
 
+  describe '#response_description' do
+    context 'when the response has error information' do
+      let(:response_body) { LexisNexisFixtures.instant_verify_error_response_json }
+
+      it 'returns the information description' do
+        expect(subject.response_description).to eq('Error: Invalid Transaction Initiate')
+      end
+    end
+
+    context 'when the response has no error information' do
+      it 'returns nil' do
+        expect(subject.response_description).to be_nil
+      end
+    end
+  end
+
   describe '#response_body' do
     context 'the result includes invalid JSON' do
       let(:response_body) { '$":^&' }

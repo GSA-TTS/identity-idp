@@ -4644,6 +4644,7 @@ module AnalyticsEvents
   # @param [String] vendor_workflow ID of workflow or configuration the vendor used for this
   # transaction
   # @param [Array[String], nil] verified_attributes The attributes verified during proofing
+  # @param [String, nil] response_description Vendor transaction response description
   def idv_instant_verify_results(
     success:,
     errors:,
@@ -4659,6 +4660,7 @@ module AnalyticsEvents
     vendor_id:,
     vendor_workflow:,
     verified_attributes:,
+    response_description: nil,
     **extra
   )
     track_event(
@@ -4677,6 +4679,7 @@ module AnalyticsEvents
       vendor_id:,
       vendor_workflow:,
       verified_attributes:,
+      response_description:,
       **extra,
     )
   end
