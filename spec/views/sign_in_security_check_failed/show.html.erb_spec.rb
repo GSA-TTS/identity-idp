@@ -49,7 +49,7 @@ RSpec.describe 'sign_in_security_check_failed/show.html.erb' do
       )
       expect(rendered).to have_selector(
         '.copy--centered a[target=_blank]',
-        text: t('security_check_failed.learn_more', app_name: APP_NAME),
+        text: t('nds.security_check_failed.learn_more'),
       )
       expect(rendered).to have_selector('.status-page__body.copy--muted ul li', count: 3)
     end

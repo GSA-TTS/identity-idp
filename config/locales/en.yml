@@ -1844,7 +1844,7 @@ nds.post_office.search.subtitle: We’ll find nearby participating United States
 nds.post_office.search.zipcode_label: Zip code
 nds.protocol_errors.sign_in_heading: We couldn’t sign you in
 nds.protocol_errors.sign_out_heading: We couldn’t sign you out
-nds.reactivate_account.info: When you created your account and verified your identity, you received a unique 16-character code.
+nds.reactivate_account.info: When you created and verified your identity, you received a unique 16-digit code.
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
 nds.reset_password.email_heading: Enter your email
@@ -1854,6 +1854,7 @@ nds.reset_password.personal_key_info: If you verified your identity, you’ll ne
 nds.reset_password.request_new_link: Enter your email to get a new link.
 nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
+nds.security_check_failed.learn_more: Learn more about security checks
 nds.sign_in.heading_sp: Sign in to %{sp}
 nds.sign_in.piv_cac: Sign in with government employee ID
 nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}

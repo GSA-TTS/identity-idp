@@ -1844,7 +1844,7 @@ nds.post_office.search.subtitle: Nous trouverons des bureaux de poste américain
 nds.post_office.search.zipcode_label: Code postal
 nds.protocol_errors.sign_in_heading: Nous n’avons pas pu vous connecter
 nds.protocol_errors.sign_out_heading: Nous n’avons pas pu vous déconnecter
-nds.reactivate_account.info: Lorsque vous avez créé votre compte et vérifié votre identité, vous avez reçu un code unique de 16 caractères.
+nds.reactivate_account.info: Lorsque vous avez créé et vérifié votre identité, vous avez reçu un code unique de 16 chiffres.
 nds.request_letter.heading: Vérifiez plutôt par courrier
 nds.request_letter.info: Pour vérifier votre identité, nous enverrons à votre adresse une lettre contenant un code de vérification et des instructions. Elle devrait arriver sous 5 à 10 jours. Suivez les instructions de la lettre pour terminer la vérification de votre identité.
 nds.reset_password.email_heading: Saisissez votre adresse e-mail
@@ -1854,6 +1854,7 @@ nds.reset_password.personal_key_info: Si vous avez vérifié votre identité, vo
 nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoir un nouveau lien.
 nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
+nds.security_check_failed.learn_more: En savoir plus sur les tests de sécurité
 nds.sign_in.heading_sp: Connectez-vous à %{sp}
 nds.sign_in.piv_cac: Connectez-vous avec votre identifiant d’employé fédéral
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}

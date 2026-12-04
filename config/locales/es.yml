@@ -1855,7 +1855,7 @@ nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de
 nds.post_office.search.zipcode_label: Código postal
 nds.protocol_errors.sign_in_heading: No pudimos iniciar su sesión
 nds.protocol_errors.sign_out_heading: No pudimos cerrar su sesión
-nds.reactivate_account.info: Cuando creó su cuenta y verificó su identidad, recibió un código único de 16 caracteres.
+nds.reactivate_account.info: Cuando creó y verificó su identidad, recibió un código único de 16 dígitos.
 nds.request_letter.heading: Verifique por correo postal
 nds.request_letter.info: Para verificar su identidad, le enviaremos por correo una carta con un código de verificación e instrucciones a su dirección. Debería llegar en 5 a 10 días. Siga las instrucciones de la carta para terminar de verificar su identidad.
 nds.reset_password.email_heading: Ingrese su correo electrónico
@@ -1865,6 +1865,7 @@ nds.reset_password.personal_key_info: Si verificó su identidad, necesitará su 
 nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir un nuevo vínculo.
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
+nds.security_check_failed.learn_more: Obtenga más información sobre las comprobaciones de seguridad
 nds.sign_in.heading_sp: Inicie sesión en %{sp}
 nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 nds.sign_up.create_account_with_sp: Cree su cuenta de %{app_name} para %{sp}
