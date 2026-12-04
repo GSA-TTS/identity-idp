@@ -1769,6 +1769,8 @@ nds.link_sent.keep_open: Gardez cette fenêtre ouverte.
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
 nds.mfa_confirmation.skip: Ignorer
+nds.mfa_options.account_reset_html: Vous ne pouvez utiliser aucune des méthodes ci-dessus ? Vous pouvez %{link_html} puis en créer un nouveau. Vous ne perdrez aucune des informations que vous avez stockées auprès d’organismes publics.
+nds.mfa_options.webauthn_info: Connectez votre clé de sécurité physique pour vous connecter.
 nds.mfa_options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter.
 nds.mfa_setup.badge_passkey: Rapide et sécurisé
 nds.mfa_setup.heading: Sécurisez votre compte

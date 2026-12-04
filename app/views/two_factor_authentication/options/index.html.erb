@@ -66,9 +66,9 @@
             <div class="copy copy--centered copy--muted">
               <p><%= @presenter.account_recovery_link %></p>
             </div>
-          <% elsif @presenter.account_reset_or_cancel_link.present? %>
+          <% elsif @presenter.nds_account_reset_or_cancel_link.present? %>
             <div class="copy copy--centered copy--muted">
-              <p><%= @presenter.account_reset_or_cancel_link %></p>
+              <p><%= @presenter.nds_account_reset_or_cancel_link %></p>
             </div>
           <% end %>
         <% end %>

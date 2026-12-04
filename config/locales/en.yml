@@ -1769,6 +1769,8 @@ nds.link_sent.keep_open: Keep this window open.
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
+nds.mfa_options.account_reset_html: Can’t use any of the methods above? You can %{link_html} and create a new one. Your information stored with government agencies won’t be lost.
+nds.mfa_options.webauthn_info: Plug in your physical security key to sign in.
 nds.mfa_options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in.
 nds.mfa_setup.badge_passkey: Fast and secure
 nds.mfa_setup.heading: Secure your account

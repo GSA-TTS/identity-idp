@@ -94,6 +94,36 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
       )
   end
 
+  it 'supplies the Product Flows reset copy with the same link for NDS' do
+    allow_any_instance_of(TwoFactorLoginOptionsPresenter).to \
+      receive(:account_reset_token_valid?).and_return(false)
+
+    expect(presenter.nds_account_reset_or_cancel_link).to eq \
+      t(
+        'nds.mfa_options.account_reset_html',
+        link_html: view.link_to(
+          t('two_factor_authentication.account_reset.link'),
+          account_reset_recovery_options_path(locale: LinkLocaleResolver.locale),
+        ),
+      )
+  end
+
+  it 'supplies the same cancel link for NDS when the token is valid' do
+    allow(presenter).to receive(:account_reset_token_valid?).and_return(true)
+
+    expect(presenter.nds_account_reset_or_cancel_link).to eq(presenter.account_reset_or_cancel_link)
+  end
+
+  context 'with a security key' do
+    let(:user) { create(:user, :fully_registered, :with_webauthn) }
+
+    it 'describes the security key card with the Product Flows copy' do
+      webauthn = presenter.nds_options.find { |nds_option| nds_option.option.type == :webauthn }
+
+      expect(webauthn.description).to eq(t('nds.mfa_options.webauthn_info'))
+    end
+  end
+
   describe 'account recovery entry point' do
     let(:user) { create(:user, :fully_registered) }
 
