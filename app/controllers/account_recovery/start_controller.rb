@@ -3,7 +3,6 @@
 module AccountRecovery
   class StartController < ApplicationController
     include TwoFactorAuthenticatable
-    include AccountRecoveryConcern
 
     before_action :reconcile_lapsed_request
     before_action :redirect_pending_request
@@ -15,18 +14,19 @@ module AccountRecovery
     end
 
     def create
-      return handle_rate_limited if rate_limiter.limited?
+      return handle_rate_limited if account_recovery_rate_limiter.limited?
 
-      rate_limiter.increment!
+      account_recovery_rate_limiter.increment!
 
-      result = AccountRecovery::CreateRequest.new(
-        user: current_user,
-      ).call
+      request_creator = AccountRecovery::CreateRequest.new(user: current_user)
+      result = request_creator.call
 
       analytics.account_recovery_request(**result.to_h)
 
       if result.success?
         flash[:email] = current_user.last_sign_in_email_address.email
+        flash[:account_recovery_resend_token] =
+          AccountRecovery::ResendRequestNotice.signed_id_for(request_creator.account_recovery_request)
         redirect_to account_recovery_confirm_request_url
       else
         flash[:error] = t('errors.general')

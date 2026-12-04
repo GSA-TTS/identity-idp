@@ -68,9 +68,7 @@ module AccountRecovery
     end
 
     def create_request
-      user.with_lock do
-        next unless EligibilityPolicy.new(user: user).eligible?
-
+      AccountRecoveryRequest.transaction do
         request = AccountRecoveryRequest.create!(
           user: user,
           state: AccountRecoveryRequest::REQUESTED,

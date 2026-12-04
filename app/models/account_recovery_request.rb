@@ -26,7 +26,6 @@ class AccountRecoveryRequest < ApplicationRecord
 
   STATES = (ACTIVE_STATES + TERMINAL_STATES).freeze
 
-  # Bounded cancellation and failure reasons, safe for analytics.
   CANCEL_REASON_USER_CANCELLED = 'user_cancelled'
   CANCEL_REASON_MFA_USED = 'mfa_used'
   CANCEL_REASON_INELIGIBLE = 'ineligible'
@@ -37,8 +36,8 @@ class AccountRecoveryRequest < ApplicationRecord
     WAITING => [GRANTED, CANCELLED, EXPIRED],
     GRANTED => [LINK_VERIFIED, CANCELLED, EXPIRED],
     LINK_VERIFIED => [PASSWORD_VERIFIED, CANCELLED, EXPIRED],
-    PASSWORD_VERIFIED => [REPLACEMENT_MFA_PENDING, CANCELLED, EXPIRED],
-    REPLACEMENT_MFA_PENDING => [COMPLETED, CANCELLED, EXPIRED],
+    PASSWORD_VERIFIED => [REPLACEMENT_MFA_PENDING],
+    REPLACEMENT_MFA_PENDING => [COMPLETED],
   }.freeze
 
   STATE_TIMESTAMPS = {
@@ -72,14 +71,12 @@ class AccountRecoveryRequest < ApplicationRecord
     active.find_by(token_fingerprint: fingerprint)
   end
 
-  # The request a user may continue after redeeming their recovery link and
-  # confirming their password.
-  def self.password_verified_for_user(user)
-    active.find_by(user: user, state: PASSWORD_VERIFIED)
-  end
-
   def active?
     ACTIVE_STATES.include?(state)
+  end
+
+  def replacement_mfa_pending?
+    active? && state == REPLACEMENT_MFA_PENDING
   end
 
   def terminal?
@@ -129,8 +126,6 @@ class AccountRecoveryRequest < ApplicationRecord
     token_expires_at.blank? || token_expires_at <= Time.zone.now
   end
 
-  # User cancellation and automatic cancellation on MFA use stop at link
-  # verification. Token expiration still applies until password verification.
   def awaiting_link_redemption?
     [REQUESTED, WAITING, GRANTED].include?(state)
   end

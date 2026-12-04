@@ -6,6 +6,8 @@ module Users
     include ApplicationHelper
     include ActionView::Helpers::DateHelper
 
+    self.allow_account_recovery_enrollment = true
+
     before_action :check_remember_device_preference
     before_action :handle_suspended_user
     before_action :redirect_to_vendor_outage_if_phone_only, only: [:show]

@@ -57,7 +57,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
     end
 
     context 'with configured mfa methods' do
-      let(:user) { build(:user, :with_phone) }
+      let(:user) { create(:user, :with_phone) }
 
       it 'lists currently configured mfa methods' do
         expect(rendered).to have_content(t('headings.account.two_factor'))
@@ -277,7 +277,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
     end
 
     context 'when a method is already configured' do
-      let(:user) { build(:user, :with_phone) }
+      let(:user) { create(:user, :with_phone) }
 
       it 'has a title matching the second-method heading' do
         expect(view).to receive(:title=).with(t('nds.mfa_setup.heading_second'))

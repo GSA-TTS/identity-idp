@@ -3,3 +3,29 @@
 <%= render PageHeadingComponent.new.with_content(t('account_recovery.confirm_request.header')) %>
 
 <p><%= t('account_recovery.confirm_request.notification_html', email: email) %></p>
+
+<% if flash[:success].present? %>
+  <%= render AlertComponent.new(type: :success, message: flash[:success]) %>
+<% end %>
+
+<% if flash[:error].present? %>
+  <%= render AlertComponent.new(type: :error, message: flash[:error]) %>
+<% end %>
+
+<%= render TroubleshootingOptionsComponent.new do |c| %>
+  <% c.with_header { t('components.troubleshooting_options.default_heading') } %>
+  <% if @resend_token.present? %>
+    <% c.with_option(component: FormLinkComponent) do %>
+      <%= t('account_recovery.confirm_request.resend_email').upcase_first %>
+      <%= simple_form_for :account_recovery,
+                          url: account_recovery_resend_request_path,
+                          html: { class: 'display-none' } do |f| %>
+        <%= f.input :signed_id, as: :hidden, input_html: { value: @resend_token } %>
+        <%= f.button :button, t('account_recovery.confirm_request.resend_email') %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% c.with_option(
+       url: '#',
+     ).with_content(t('account_recovery.confirm_request.how_it_works')) %>
+<% end %>
