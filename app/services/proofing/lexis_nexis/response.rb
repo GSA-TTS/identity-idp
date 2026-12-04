@@ -33,7 +33,9 @@ module Proofing
       end
 
       def response_description
-        response_body.fetch('Information', []).filter_map { |information| information['Description'] }
+        response_body.fetch('Information', []).filter_map do |information|
+          information['Description']
+        end
           .first
       end
 
