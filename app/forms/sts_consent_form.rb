@@ -48,13 +48,13 @@ class StsConsentForm
 
   def process_successful_submission
     consent = UserConsentSts.active.find_by(
-      user: user, target_app: target_issuer, actor_app: actor_issuer,
+      user:, target_issuer:, actor_issuer:,
     )
     if consent
       # Refresh the consent timestamp so a previously expired consent becomes valid again.
       consent.update!(created_at: Time.zone.now)
     else
-      UserConsentSts.create!(user: user, target_app: target_issuer, actor_app: actor_issuer)
+      UserConsentSts.create!(user:, target_issuer:, actor_issuer:)
     end
   end
 end
