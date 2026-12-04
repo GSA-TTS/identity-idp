@@ -7,16 +7,14 @@
         method: :post,
         html: { data: { nds_submit_gate: true } },
       ) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: t('idv.proofing_agent_expired.heading')) do |page| %>
-      <% page.with_media do %>
-        <span class="nds-status-icon nds-status-icon--warning">
-          <%= render NDS::IconComponent.new(icon: :warning, size: 24) %>
-        </span>
-      <% end %>
-
+    <%# Product Flows "fullscreen message - warning" (868:20736): the DS status page, 432px wide
+        (padding-x-2px offsets the page shell's 2px inline overhang). %>
+    <%= render NDS::FormPageComponent.new(
+          title: t('idv.proofing_agent_expired.heading'),
+          status: :warning,
+          class: 'padding-x-1 tablet:padding-x-2px',
+        ) do |page| %>
       <% page.with_body do %>
-        <hr class="divider" />
-
         <p>
           <%= t('idv.proofing_agent_expired.body', validity_hours: @validity_hours) %>
         </p>

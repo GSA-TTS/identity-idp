@@ -66,6 +66,13 @@ RSpec.describe 'Test::NdsPages', type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it 'renders the partner agency seal in the header for mfa-options with a logo' do
+        get test_nds_page_path(page: 'mfa-options', sp: '1', logo: '1', ui_test_bucket: 'nds')
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('auth-page__logo-banner-agency')
+      end
+
       it 'renders the passport copy for the passport session error permutations' do
         get test_nds_page_path(page: 'session-error-warning', passport: '1')
         expect(response.body).to include(CGI.escapeHTML(t('nds.idv_errors.passport_heading')))

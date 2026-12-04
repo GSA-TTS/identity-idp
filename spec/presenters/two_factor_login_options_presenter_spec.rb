@@ -541,6 +541,18 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
     end
   end
 
+  describe '#nds_heading' do
+    subject(:nds_heading) { presenter.nds_heading }
+
+    it { is_expected.to eq(t('nds.mfa_options.heading')) }
+
+    context 'when reauthenticating' do
+      let(:reauthentication_context) { true }
+
+      it { is_expected.to eq(presenter.heading) }
+    end
+  end
+
   describe '#nds_options' do
     subject(:nds_options) { presenter.nds_options }
 
@@ -597,6 +609,13 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
         )
         expect(by_type[:auth_app].description).to eq(
           t('two_factor_authentication.login_options.auth_app_info'),
+        )
+        masked_phone = user.phone_configurations.first.masked_phone
+        expect(by_type[:sms].description).to eq(
+          t('nds.mfa_options.sms_info_html', phone: masked_phone),
+        )
+        expect(by_type[:voice].description).to eq(
+          t('nds.mfa_options.voice_info_html', phone: masked_phone),
         )
       end
     end

@@ -16,7 +16,8 @@
                      @presenter.heading
                    end %>
   <% self.title = nds_heading %>
-  <%# Figma: passkey (250:28079) shows only the first intro sentence; security key (250:26669) has no intro. %>
+  <%# Figma: passkey (250:28079, 1305:53312) shows only the first intro sentence; security key
+      (250:26669) has no intro. padding-x-2px gives Figma's 432px desktop column (DS: 436px). %>
   <% nds_intro = if @platform_authenticator && !@presenter.passkey_upsell?
                    tag.div(
                      tag.p(t('nds.webauthn_platform_recommended.description')),
@@ -55,6 +56,7 @@
           title: nds_heading,
           subtitle: nds_intro,
           intro_gap: 16,
+          class_name: @presenter.passkey_upsell? ? nil : 'tablet:padding-x-2px',
         ) do |page| %>
       <%# Conditional state (a second method is still required): kept per the user's decision. %>
       <% if @need_to_set_up_additional_mfa %>

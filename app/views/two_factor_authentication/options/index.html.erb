@@ -1,10 +1,10 @@
 <% if nds_layout? %>
-  <% self.title = @presenter.heading %>
+  <% self.title = @presenter.nds_heading %>
   <%# The page shell gives Figma's 80px / 32px block insets; this wrapper trims
       the desktop column to Figma's 432px (DS: 436px). %>
   <div class="tablet:padding-x-2px">
     <%= render NDS::FormPageComponent.new(
-          title: @presenter.heading,
+          title: @presenter.nds_heading,
           intro_gap: 16,
           subtitle: (tag.span(@presenter.info, class: 'copy--muted') if @presenter.reauthentication_context?),
         ) do |page| %>
@@ -25,7 +25,7 @@
 
       <% page.with_body do %>
         <%= simple_form_for(@two_factor_options_form, url: login_two_factor_options_path) do %>
-          <div class="mfa-options" role="group" aria-label="<%= @presenter.heading %>">
+          <div class="mfa-options" role="group" aria-label="<%= @presenter.nds_heading %>">
             <% @presenter.nds_options.each do |nds_option| %>
               <% option = nds_option.option %>
               <div class="mfa-options__item">

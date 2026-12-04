@@ -1808,6 +1808,9 @@ nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.skip: Omitir
 nds.mfa_options.account_reset_html: ¿No puede usar ninguno de los métodos anteriores? Puede %{link_html} y crear una nueva. No perderá la información que tenga almacenada en las agencias gubernamentales.
+nds.mfa_options.heading: Seleccione un método de autenticación
+nds.mfa_options.sms_info_html: Obtenga un código de un solo uso a través de un mensaje de texto enviado al <strong>%{phone}</strong>.
+nds.mfa_options.voice_info_html: Obtenga un código de un solo uso a través de una llamada telefónica hecha al <strong>%{phone}</strong> (solo números de Norteamérica).
 nds.mfa_options.webauthn_info: Conecte su clave de seguridad física para iniciar sesión.
 nds.mfa_options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión.
 nds.mfa_setup.badge_passkey: Rápido y seguro

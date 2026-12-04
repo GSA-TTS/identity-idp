@@ -71,6 +71,14 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     end
   end
 
+  # Product Flows (1223:31913, 1309:56806) title the sign-in options page "Select authentication
+  # method"; the reauthentication heading keeps its own copy.
+  def nds_heading
+    return heading if reauthentication_context?
+
+    t('nds.mfa_options.heading')
+  end
+
   def info
     if reauthentication_context?
       t('two_factor_authentication.login_intro_reauthentication')
@@ -206,8 +214,17 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     when 'webauthn' then t('nds.mfa_options.webauthn_info')
     when 'webauthn_platform' then t('nds.mfa_options.webauthn_platform_info')
     when 'piv_cac' then t('nds.mfa_setup.options.piv_cac_info')
+    when 'sms', 'voice' then nds_phone_description(option, kind)
     else option.info
     end
+  end
+
+  # Product Flows (1223:31913, 1309:56806) phone card copy.
+  def nds_phone_description(option, kind)
+    phone = option.configuration&.masked_phone
+    return option.info if phone.blank?
+
+    t("nds.mfa_options.#{kind}_info_html", phone:)
   end
 
   def show_all_options?
