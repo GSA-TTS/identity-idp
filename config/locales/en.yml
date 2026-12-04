@@ -1769,7 +1769,7 @@ nds.link_sent.heading: Continue on your phone
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this window open.
 nds.manage_phone.heading: Manage phone settings
-nds.manage_phone.info_html: Choose how to receive your code for <strong>%{phone}</strong>. If you’re using a landline, please select 'phone call'.
+nds.manage_phone.info_html: Choose how to receive your code for <strong>%{phone}</strong>. If you’re using a landline, please select ‘phone call’.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
 nds.manage_phone.remove: Remove phone number
 nds.mfa_confirmation.add_method: Add authentication method
@@ -1814,9 +1814,9 @@ nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
 nds.phone_required.heading: A U.S. phone number is required
 nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
+nds.phone_setup.delivery_question: How would you like to receive your code?
 nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
-nds.phone_setup.delivery_question: How would you like to receive your code?
 nds.phone_setup.heading: Enter your phone number
 nds.phone_setup.info: We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
 nds.piv_cac_setup.nickname: ID nickname
