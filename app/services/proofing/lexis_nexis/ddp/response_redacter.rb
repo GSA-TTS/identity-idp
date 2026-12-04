@@ -121,7 +121,6 @@ module Proofing
           event_datetime
           event_type
           fuzzy_device_first_seen
-          fuzzy_device_id
           fuzzy_device_id_confidence
           fuzzy_device_last_event
           fuzzy_device_last_update

@@ -7,7 +7,6 @@
   "tmx_risk_rating": "neutral",
   "agent_type": "browser_computer",
   "device_id": "redacted-exact-device-id",
-  "fuzzy_device_id": "redacted-smart-device-id",
   "input_ip_address": "192.0.2.1",
   "proxy_ip": "192.0.2.2",
   "proxy_ip_city": "example city",
