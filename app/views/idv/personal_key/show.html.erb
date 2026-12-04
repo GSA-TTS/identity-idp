@@ -1,16 +1,20 @@
 <% if nds_layout? %>
   <% self.title = t('titles.idv.personal_key') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 11) %>
+  <% unless nds_in_person_proofing_steps? %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: 11) %>
+    <% end %>
   <% end %>
 
   <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:form_page_flash, 'true') %>
   <% if flash[:success].present? %>
-    <%= render NDS::ToastComponent.new(message: flash[:success]) %>
+    <%# Product Flows 1040:17348 words the secured-information toast "Verified information secured". %>
+    <% toast_message = flash[:success] == t('idv.messages.confirm') ? t('nds.personal_key.secured') : flash[:success] %>
+    <%= render NDS::ToastComponent.new(message: toast_message) %>
   <% end %>
 
-  <%= simple_form_for('', url: idv_personal_key_path, html: { data: { nds_submit_gate: true } }) do |f| %>
+  <%= simple_form_for('', url: idv_personal_key_path, html: { class: 'margin-top-0', data: { nds_submit_gate: true } }) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),
           subtitle: t('nds.personal_key.info'),

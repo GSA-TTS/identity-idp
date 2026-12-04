@@ -1762,7 +1762,9 @@ nds.duplicate_profiles_detected.step_3.heading: Vuelva a iniciar sesión en %{sp
 nds.duplicate_profiles_please_call.error_details_html: <p>Si no reconoce o no puede eliminar una de las cuentas duplicadas que vio en la página que muestra varias cuentas, llame a nuestro centro de contacto al %{contact_number} y mencione el código de error %{error_code}.</p><p>¿Tiene preguntas acerca de las cuentas duplicadas o de lo que debe hacer? Obtenga más información acerca <a href="%{help_url}">de cómo resolver las cuentas duplicadas</a>.</p>
 nds.email_language.heading: Preferencia de idioma del correo electrónico
 nds.email_language.info: Seleccione su idioma preferido para los mensajes de correo electrónico de %{app_name}.
+nds.enter_password.forgot_password: Olvidé mi contraseña
 nds.enter_password.info: Su información está cifrada con su contraseña. Esto significa que solo usted puede acceder a ella o modificarla.
+nds.enter_password.phone_verified: Número de teléfono verificado
 nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
 nds.errors.start_over_warning: Deberá verificar su identidad desde el principio
@@ -1846,6 +1848,7 @@ nds.personal_key_verification.prompt: Ingrese la clave personal de 16 caracteres
 nds.personal_key.acknowledgment: Guardé mi clave personal en un lugar seguro
 nds.personal_key.generated_on: Generada el %{date}
 nds.personal_key.info: Su clave personal es la única forma de acceder a su cuenta verificada si restablece su contraseña. Si pierde esta clave y olvida su contraseña, tendrá que verificar su identidad de nuevo.
+nds.personal_key.secured: Información verificada protegida
 nds.phone_errors.gpo_body: Por su seguridad, limitamos el número de veces que puede intentar verificar la información personal en línea. Verifique por correo postal, lo que tarda de 5 a 10 días.
 nds.phone_errors.gpo_button: Verifique por correo postal
 nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.

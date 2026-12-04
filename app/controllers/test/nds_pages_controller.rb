@@ -223,6 +223,7 @@ module Test
                   :record_kind_for, :deletable_record_kind?,
                   :identity_levels, :current_identity_level, :password_header
     helper_method :mobile?
+    helper_method :step_indicator_steps
 
     def index
       @grouped_pages = NDSPageCatalog.grouped
@@ -1917,11 +1918,22 @@ module Test
       params[:phone].present? ? { progress_substep: 8 } : {}
     end
 
+    # ?ipp=1 previews the shared IdV steps (SSN, phone, OTP, password,
+    # personal key) as the in-person flow, which has its own step list.
+    def step_indicator_steps
+      if params[:ipp].present?
+        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP
+      else
+        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
+      end
+    end
+
     def setup_idv_ssn
+      stub_sp_session_if_requested
       @ssn_presenter = Idv::SsnPresenter.new(
         sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
         ssn_form: Idv::SsnFormatForm.new(params[:update].present? ? '900-12-3456' : nil),
-        step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS,
+        step_indicator_steps:,
       )
       ThreatMetrixHelper::NO_THREAT_METRIX_VARIABLES.dup
     end
@@ -1955,6 +1967,7 @@ module Test
     end
 
     def setup_idv_enter_password
+      stub_sp_session_if_requested
       @nds_current_user = User.new
       @title = t('titles.idv.enter_password')
       @heading = t('idv.titles.session.enter_password', app_name: APP_NAME)
@@ -1971,6 +1984,7 @@ module Test
     end
 
     def setup_idv_phone
+      stub_sp_session_if_requested
       @idv_form = Idv::PhoneForm.new(previous_params: {}, user: User.new)
       {
         presenter: Idv::PhonePresenter.new(
@@ -1982,6 +1996,7 @@ module Test
     end
 
     def setup_idv_phone_confirmation
+      stub_sp_session_if_requested
       session_stub = Struct.new(:phone, :delivery_method, :code).new(
         '(202) 555-1212', params[:delivery] == 'voice' ? :voice : :sms, nil
       )
@@ -2049,6 +2064,7 @@ module Test
     end
 
     def setup_idv_personal_key
+      stub_sp_session_if_requested
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
       flash.now[:success] = t('idv.messages.confirm') if params[:toast].present?

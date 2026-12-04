@@ -4,6 +4,7 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
   include Devise::Test::ControllerHelpers
 
   let(:nds_layout) { false }
+  let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
   let(:delivery_method) { :sms }
   let(:phone_session) do
     Struct.new(:phone, :delivery_method, :code).new('(202) 555-1212', delivery_method, nil)
@@ -13,8 +14,7 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
   before do
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
     allow(view).to receive(:user_signing_up?).and_return(false)
-    allow(view).to receive(:step_indicator_steps)
-      .and_return(Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS)
+    allow(view).to receive(:step_indicator_steps).and_return(step_indicator_steps)
     @presenter = Idv::OtpVerificationPresenter.new(idv_session:)
     @otp_code_length = TwoFactorAuthenticatable::DIRECT_OTP_LENGTH
     render
@@ -33,7 +33,7 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
         '.auth--form-page h1',
         text: t('two_factor_authentication.header_text'),
       )
-      expect(rendered).to have_css('.auth__intro-description strong', text: '(202) 555-1212')
+      expect(rendered).to have_css('.auth__intro-description p strong', text: '(202) 555-1212')
       expect(rendered).to have_text(
         strip_tags(
           t('nds.otp_verification.sms.code_sent_html', number_html: '(202) 555-1212'),
@@ -96,6 +96,14 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
       expect(view.content_for(:nds_header_progress)).to have_css(
         '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress (Figma 1040:17436)' do
+        expect(view.content_for(:nds_header_progress)).to be_blank
+      end
     end
 
     context 'with an invalid code flash' do
