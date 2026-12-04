@@ -1760,6 +1760,7 @@ nds.forgot_password.body_html: Le enviamos un vínculo a <strong>%{email}</stron
 nds.forgot_password.resend: Volver a enviar el vínculo
 nds.hybrid_handoff.heading: Ingrese su número de teléfono
 nds.hybrid_handoff.subtitle: Le enviaremos un enlace para verificar su identificación con un proveedor de servicios de confianza.
+nds.idv_errors.limit_heading: Ha alcanzado el límite por ahora
 nds.idv_errors.passport_attempts_html.one: Por motivos de seguridad, le queda <strong>1 intento</strong>.
 nds.idv_errors.passport_attempts_html.other: Por motivos de seguridad, le quedan <strong>%{count} intentos</strong>.
 nds.idv_errors.passport_fail: Por su seguridad, limitamos el número de veces que puede intentar verificar la información del pasaporte en línea.
@@ -1774,7 +1775,10 @@ nds.idv_welcome.how_we_protect_info: Solo usamos lo que usted ingresa para verif
 nds.idv_welcome.intro: '%{sp_name} necesita verificar su identidad antes de que continúe. La mayoría de las personas terminan en unos 7 minutos.'
 nds.idv_welcome.title: Verifiquemos su identidad para acceder a %{sp_name}
 nds.idv_welcome.what_youll_need: Lo que necesitará
-nds.link_sent.heading: Continúe en su teléfono
+nds.in_person_state_id.alert_heading: Se requiere una licencia de conducir o una identificación estatal
+nds.in_person_state_id.alert_text: No se aceptan pasaportes en persona. Su licencia de conducir o identificación emitida por el estado no debe estar vencida.
+nds.in_person_state_id.intro: Ingrésela exactamente como aparece en su identificación. La usaremos para confirmar su identidad en persona.
+nds.link_sent.heading: Su teléfono está conectado
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta ventana abierta.
 nds.mfa_confirmation.add_method: Agregar método de autenticación
@@ -1821,6 +1825,8 @@ nds.personal_key_verification.prompt: Ingrese la clave personal de 16 caracteres
 nds.personal_key.acknowledgment: Guardé mi clave personal en un lugar seguro
 nds.personal_key.generated_on: Generada el %{date}
 nds.personal_key.info: Su clave personal es la única forma de acceder a su cuenta verificada si restablece su contraseña. Si pierde esta clave y olvida su contraseña, tendrá que verificar su identidad de nuevo.
+nds.phone_errors.gpo_body: Por su seguridad, limitamos el número de veces que puede intentar verificar la información personal en línea. Verifique por correo postal, lo que tarda de 5 a 10 días.
+nds.phone_errors.gpo_button: Verifique por correo postal
 nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.
 nds.phone_required.info: Actualmente, para verificar su identidad se requiere un número de teléfono de EE. UU. Estamos trabajando para agregar otras opciones y actualizaremos esta página cuando estén disponibles.
 nds.phone_setup.delivery.sms: Mensaje de texto

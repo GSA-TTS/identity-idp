@@ -1749,6 +1749,7 @@ nds.forgot_password.body_html: Nous avons envoyé un lien à <strong>%{email}</s
 nds.forgot_password.resend: Renvoyer le lien
 nds.hybrid_handoff.heading: Saisissez votre numéro de téléphone
 nds.hybrid_handoff.subtitle: Nous vous enverrons un lien pour vérifier votre pièce d’identité auprès d’un prestataire de confiance.
+nds.idv_errors.limit_heading: Vous avez atteint la limite pour le moment
 nds.idv_errors.passport_attempts_html.one: Pour des raisons de sécurité, il vous reste <strong>1 essai</strong>.
 nds.idv_errors.passport_attempts_html.other: Pour des raisons de sécurité, il vous reste <strong>%{count} essais</strong>.
 nds.idv_errors.passport_fail: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier les informations de votre passeport en ligne.
@@ -1763,7 +1764,10 @@ nds.idv_welcome.how_we_protect_info: Nous n’utilisons que ce que vous saisisse
 nds.idv_welcome.intro: '%{sp_name} doit vérifier votre identité avant que vous continuiez. La plupart des gens terminent en environ 7 minutes.'
 nds.idv_welcome.title: Vérifions votre identité pour accéder à %{sp_name}
 nds.idv_welcome.what_youll_need: Ce dont vous aurez besoin
-nds.link_sent.heading: Continuez sur votre téléphone
+nds.in_person_state_id.alert_heading: Permis de conduire ou carte d’identité délivrée par un État requis
+nds.in_person_state_id.alert_text: Les passeports ne sont pas acceptés en personne. Votre permis de conduire ou votre carte d’identité délivrée par un État ne doit pas être expiré.
+nds.in_person_state_id.intro: Saisissez-les exactement comme elles figurent sur votre pièce d’identité. Nous les utiliserons pour confirmer votre identité en personne.
+nds.link_sent.heading: Votre téléphone est connecté
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
 nds.link_sent.keep_open: Gardez cette fenêtre ouverte.
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
@@ -1810,6 +1814,8 @@ nds.personal_key_verification.prompt: Saisissez la clé personnelle de 16 caract
 nds.personal_key.acknowledgment: J’ai enregistré ma clé personnelle dans un endroit sûr
 nds.personal_key.generated_on: Générée le %{date}
 nds.personal_key.info: Votre clé personnelle est le seul moyen d’accéder à votre compte vérifié si vous réinitialisez votre mot de passe. Si vous perdez cette clé et oubliez votre mot de passe, vous devrez vérifier à nouveau votre identité.
+nds.phone_errors.gpo_body: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier des renseignements personnels en ligne. Vérifiez plutôt par courrier, ce qui prend de 5 à 10 jours.
+nds.phone_errors.gpo_button: Vérifiez plutôt par courrier
 nds.phone_required.heading: Un numéro de téléphone américain est requis
 nds.phone_required.info: Actuellement, la vérification de votre identité nécessite un numéro de téléphone américain. Nous travaillons à ajouter d’autres options et mettrons cette page à jour lorsqu’elles seront disponibles.
 nds.phone_setup.delivery.sms: Message texte

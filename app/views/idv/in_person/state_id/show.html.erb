@@ -9,14 +9,14 @@
                       html: { class: 'margin-top-0' } do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: heading,
-          subtitle: tag.span(t('in_person_proofing.body.state_id.info_html'), class: 'copy--muted'),
+          subtitle: tag.span(t('nds.in_person_state_id.intro'), class: 'copy--muted'),
           alert_position: :below,
           intro_gap: 16,
         ) do |page| %>
       <% page.with_alert do %>
         <%= render AlertComponent.new(
               type: :info,
-              title: t('in_person_proofing.body.state_id.alert_message'),
+              title: t('nds.in_person_state_id.alert_heading'),
               text_tag: 'div',
               action: {
                 label: t('nds.otp_verification.learn_more'),
@@ -28,7 +28,7 @@
             ) do %>
           <%# Figma's alert body is text-secondary (65%) under the primary-color heading. %>
           <div class="copy copy--muted">
-            <%= simple_format(t('in_person_proofing.body.state_id.alert_text'), {}, sanitize: true) %>
+            <p><%= t('nds.in_person_state_id.alert_text') %></p>
           </div>
         <% end %>
       <% end %>

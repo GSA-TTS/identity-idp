@@ -18,9 +18,7 @@
           intro_gap: 16,
           class_name: 'padding-x-1 tablet:padding-x-0',
           title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
-          subtitle: @presenter.idv_requested? ?
-            t('nds.completions.intro_html', sp_html: @presenter.sp_name) :
-            @presenter.intro,
+          subtitle: @presenter.nds_intro,
         ) do |page| %>
       <% if logo_url.present? %>
         <% page.with_media do %>

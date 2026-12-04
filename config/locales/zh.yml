@@ -1762,6 +1762,7 @@ nds.forgot_password.body_html: 我们向 <strong>%{email}</strong> 发送了一�
 nds.forgot_password.resend: 重新发送链接
 nds.hybrid_handoff.heading: 输入您的电话号码
 nds.hybrid_handoff.subtitle: 我们将向您发送一个链接，以便通过可信的服务提供商验证您的身份证件。
+nds.idv_errors.limit_heading: 您暂时已达到尝试次数上限
 nds.idv_errors.passport_attempts_html.one: 出于安全考虑，你还可以尝试<strong>1次</strong>。
 nds.idv_errors.passport_attempts_html.other: 出于安全考虑，你还可以尝试<strong>%{count}次</strong>。
 nds.idv_errors.passport_fail: 出于安全考虑，我们限制你在网上尝试验证护照信息的次数。
@@ -1776,7 +1777,10 @@ nds.idv_welcome.how_we_protect_info: 我们仅使用您输入的信息向社会�
 nds.idv_welcome.intro: '%{sp_name}需要先验证您的身份，然后您才能继续。大多数人大约在 7 分钟内完成。'
 nds.idv_welcome.title: 让我们验证您的身份以访问%{sp_name}
 nds.idv_welcome.what_youll_need: 您需要准备的内容
-nds.link_sent.heading: 在您的手机上继续
+nds.in_person_state_id.alert_heading: 需要驾驶执照或州身份证
+nds.in_person_state_id.alert_text: 现场验证不接受护照。您的驾驶执照或州政府颁发的身份证件不得过期。
+nds.in_person_state_id.intro: 请按照身份证件上的内容准确输入。我们将使用这些信息来亲身确认您的身份。
+nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此窗口打开。
 nds.mfa_confirmation.add_method: 添加身份验证方法
@@ -1823,6 +1827,8 @@ nds.personal_key_verification.prompt: 输入您为账户保存的 16 个字符�
 nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
 nds.personal_key.generated_on: 生成于 %{date}
 nds.personal_key.info: 如果您重置密码，个人密钥是访问已验证账户的唯一方式。如果您丢失此密钥并忘记密码，则需要重新验证身份。
+nds.phone_errors.gpo_body: 出于安全考虑，我们限制你在网上尝试验证个人信息的次数。请改为通过邮寄验证，需要 5 到 10 天。
+nds.phone_errors.gpo_button: 改为通过邮寄验证
 nds.phone_required.heading: 需要美国电话号码
 nds.phone_required.info: 目前，验证身份需要美国电话号码。我们正在努力增加其他选项，并会在可用时更新此页面。
 nds.phone_setup.delivery.sms: 短信

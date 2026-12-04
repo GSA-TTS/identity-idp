@@ -115,11 +115,12 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         'h1',
         text: t('in_person_proofing.headings.state_id_milestone_2'),
       )
-      expect(rendered).to have_content(strip_tags(t('in_person_proofing.body.state_id.info_html')))
+      expect(rendered).to have_content(t('nds.in_person_state_id.intro'))
       expect(rendered).to have_css(
         '.usa-alert--info .usa-alert__heading',
-        text: t('in_person_proofing.body.state_id.alert_message'),
+        text: t('nds.in_person_state_id.alert_heading'),
       )
+      expect(rendered).to have_content(t('nds.in_person_state_id.alert_text'))
     end
 
     it 'lays out the dates, radios and ID address like the DS' do
