@@ -142,7 +142,7 @@ anonymous_mailer.password_reset_missing_user.info_request_different: Puedes soli
 anonymous_mailer.password_reset_missing_user.subject: El correo electrónico no encontrado
 anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una dirección de correo electrónico diferente
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
-auth_entry.body: Inicie sesión una vez para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
+auth_entry.body: Use la misma cuenta para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
 auth_entry.headline: Una cuenta para todos sus servicios gubernamentales
 auth_entry.whats_new_intro: Bienvenido al nuevo y mejorado %{app_name}
 auth_entry.whats_new_link: Vea las novedades
@@ -1108,7 +1108,6 @@ headings.redirecting: Redirigiendo
 headings.residential_address: Domicilio actual
 headings.session_timeout_warning: '¿Necesita más tiempo?'
 headings.sign_in_existing_users: Iniciar sesión para usuarios existentes
-headings.sign_in_to_sp: Inicie sesión en %{sp}
 headings.sign_in_with_sp: Iniciar sesión para continuar con %{sp}
 headings.sign_in_without_sp: Iniciar sesión
 headings.sp_handoff_bounced: Hubo un problema al conectarse a %{sp_name}
@@ -1854,6 +1853,7 @@ nds.reset_password.personal_key_info: Si verificó su identidad, necesitará su 
 nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir un nuevo vínculo.
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
+nds.sign_in.heading_sp: Inicie sesión en %{sp}
 nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 nds.sign_up.create_account_with_sp: Cree su cuenta de %{app_name} para %{sp}
 nds.socure_errors.in_person_heading: O, intente verificar su identidad en persona

@@ -142,7 +142,7 @@ anonymous_mailer.password_reset_missing_user.info_request_different: 你可以�
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
-auth_entry.body: 登录一次即可访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
+auth_entry.body: 使用同一个账户访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
 auth_entry.headline: 一个账户，畅享所有政府服务
 auth_entry.whats_new_intro: 欢迎使用全新改进的%{app_name}
 auth_entry.whats_new_link: 查看新功能
@@ -1110,7 +1110,6 @@ headings.redirecting: 重定向
 headings.residential_address: 目前住宅地址
 headings.session_timeout_warning: 需要更多时间？
 headings.sign_in_existing_users: 现有用户登录
-headings.sign_in_to_sp: 登录到 %{sp}
 headings.sign_in_with_sp: 登录以继续到 %{sp}
 headings.sign_in_without_sp: 登录
 headings.sp_handoff_bounced: 连接 %{sp_name} 出了问题
@@ -1856,6 +1855,7 @@ nds.reset_password.personal_key_info: 如果您验证过身份，则需要使用
 nds.reset_password.request_new_link: 输入您的电子邮件以获取新链接。
 nds.reset_password.token_expired_heading: 您的重置密码链接已过期。
 nds.second_mfa_reminder.skip: 跳过
+nds.sign_in.heading_sp: 登录到 %{sp}
 nds.sign_in.piv_cac: 使用政府雇员身份证件登录
 nds.sign_up.create_account_with_sp: 为 %{sp} 设立你的 %{app_name} 账户
 nds.socure_errors.in_person_heading: 或者，尝试亲身去验证身份证件

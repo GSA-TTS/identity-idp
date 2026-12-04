@@ -2,7 +2,7 @@
 
 <% if nds_layout? %>
   <% page_title = if decorated_sp_session.sp_name
-                    t('headings.sign_in_to_sp', sp: decorated_sp_session.sp_name)
+                    t('nds.sign_in.heading_sp', sp: decorated_sp_session.sp_name)
                   else
                     t('titles.sign_in')
                   end %>

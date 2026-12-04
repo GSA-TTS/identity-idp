@@ -142,7 +142,7 @@ anonymous_mailer.password_reset_missing_user.info_request_different: You can req
 anonymous_mailer.password_reset_missing_user.subject: Email not found
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
-auth_entry.body: Sign in once to reach benefits, records and applications across participating agencies. No separate passwords for every government website.
+auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
 auth_entry.whats_new_intro: Welcome to the new and improved %{app_name}
 auth_entry.whats_new_link: See what’s new
@@ -1097,7 +1097,6 @@ headings.redirecting: Redirecting
 headings.residential_address: Current residential address
 headings.session_timeout_warning: Need more time?
 headings.sign_in_existing_users: Sign in for existing users
-headings.sign_in_to_sp: Log in to %{sp}
 headings.sign_in_with_sp: Sign in to continue to %{sp}
 headings.sign_in_without_sp: Sign in
 headings.sp_handoff_bounced: There was a problem connecting to %{sp_name}
@@ -1843,7 +1842,8 @@ nds.reset_password.personal_key_info: If you verified your identity, you’ll ne
 nds.reset_password.request_new_link: Enter your email to get a new link.
 nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
-nds.sign_in.piv_cac: Log in with government employee ID
+nds.sign_in.heading_sp: Sign in to %{sp}
+nds.sign_in.piv_cac: Sign in with government employee ID
 nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}
 nds.socure_errors.in_person_heading: Or, try verifying your ID in person
 nds.socure_errors.rate_limit_html.one: You can try <strong>1 more time.</strong> Then, you must wait 6 hours before trying again.
