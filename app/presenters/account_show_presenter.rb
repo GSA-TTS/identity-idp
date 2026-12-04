@@ -87,6 +87,18 @@ class AccountShowPresenter
     active_profile? || pending_idv? || pending_ipp? || pending_gpo?
   end
 
+  # Whether the identity verification flow lets this user start from the account page. When
+  # IdV requires an agency, it sends a user who has never had a profile back to the account page
+  # unless an agency asked for verification
+  # (IdvSessionConcern#redirect_unless_sp_requested_verification), so a Verify action would go
+  # nowhere for that user.
+  def can_start_idv_from_account?
+    !IdentityConfig.store.idv_sp_required ||
+      user.profiles.any? ||
+      user.proofing_agent_user_awaiting_binding? ||
+      authn_context.identity_proofing?
+  end
+
   def formatted_ipp_due_date
     due_date = user.pending_in_person_enrollment&.due_date
     return nil if due_date.blank?

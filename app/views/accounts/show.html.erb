@@ -19,7 +19,11 @@
       </div>
     <% end %>
 
-    <% if @presenter.show_idv_partial? || @presenter.show_password_reset_partial? %>
+    <%# Product Flows shows "Account not verified · Verify" to every unverified user, not only
+        when an agency asks for verification; it is left out only when the IdV flow would send
+        the user straight back here. %>
+    <% if @presenter.show_idv_partial? || @presenter.show_password_reset_partial? ||
+          @presenter.can_start_idv_from_account? %>
       <%= render 'accounts/identity_verification' %>
     <% end %>
 
