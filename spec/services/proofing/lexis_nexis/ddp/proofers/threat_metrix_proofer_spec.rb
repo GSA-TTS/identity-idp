@@ -119,6 +119,11 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
           expect(result.session_id).to eq('super-cool-test-session-id')
           expect(result.account_lex_id).to eq('super-cool-test-lex-id')
         end
+
+        it 'extracts the Smart Learning policy score' do
+          expect(proofer.proof(proofing_applicant).response_body)
+            .to include('smart_learning_policy_score' => '-28')
+        end
       end
 
       context 'when the response raises an exception' do
@@ -175,6 +180,11 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
           expect(result.success?).to eq(true)
           expect(result.errors).to be_empty
           expect(result.review_status).to eq('pass')
+        end
+
+        it 'extracts the Smart Learning policy score' do
+          expect(proofer.proof(authentication_applicant).response_body)
+            .to include('smart_learning_policy_score' => '-28')
         end
       end
 

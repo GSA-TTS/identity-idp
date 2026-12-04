@@ -13,7 +13,6 @@ module Proofing
             result = Proofing::DdpResult.new
             body = verification_response.response_body
 
-            result.response_body = body
             result.transaction_id = body['request_id']
             request_result = body['request_result']
             review_status = body['review_status']
@@ -24,6 +23,11 @@ module Proofing
             result.add_error(:request_result, request_result) unless request_result == 'success'
             result.add_error(:review_status, review_status) unless review_status == 'pass'
             result.account_lex_id = body['account_lex_id']
+            policy_paths = body.dig('policy_details_api', 'policy_detail_api') || []
+            smart_learning = policy_paths.find { |path| path['smartlearning'].present? }
+            result.response_body = body.merge(
+              'smart_learning_policy_score' => smart_learning&.dig('smartlearning', 'score'),
+            ).compact
             result.session_id = body['session_id']
 
             result.success = !result.errors?
