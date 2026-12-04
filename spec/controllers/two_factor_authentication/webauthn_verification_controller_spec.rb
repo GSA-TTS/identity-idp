@@ -373,9 +373,6 @@ RSpec.describe TwoFactorAuthentication::WebauthnVerificationController do
       end
 
       context 'with multiple passkeys when the failed credential is identified' do
-        # The submitted credential_id matches the OLDER passkey, while a newer
-        # passkey also exists. The failure must be attributed to the matched
-        # (older) passkey, not defaulted to the most recently added one.
         let!(:older_matched_configuration) do
           create(
             :webauthn_configuration,
@@ -491,12 +488,6 @@ RSpec.describe TwoFactorAuthentication::WebauthnVerificationController do
         end
 
         it 'does not attribute the failure to any specific passkey' do
-          # The browser could not identify which credential was used (empty
-          # credential_id / NotAllowedError), so the failure must not be
-          # attributed to a specific passkey. Previously this defaulted to the
-          # most recently added passkey, overstating newer passkeys' failures.
-          # FakeAnalytics compacts nil attributes, so a correct non-attribution
-          # means these keys are absent from the logged event entirely.
           patch :confirm, params: params
 
           logged_event = @analytics.events['Multi-Factor Authentication'].first
