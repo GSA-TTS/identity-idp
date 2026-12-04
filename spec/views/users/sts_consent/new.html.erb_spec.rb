@@ -71,6 +71,12 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
       render
     end
 
+    it 'asks the layout for the signed-in header with the account email menu' do
+      render
+
+      expect(view.content_for(:nds_signed_in_header)).to eq('true')
+    end
+
     it 'displays the heading and content' do
       render
 

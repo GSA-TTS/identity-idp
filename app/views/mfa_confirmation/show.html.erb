@@ -3,7 +3,7 @@
   <% self.title = nds_heading %>
   <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:nds_page_density, 'mobile-compact') %>
-  <section class="status-page padding-x-1 tablet:padding-x-2px">
+  <section class="status-page tablet:padding-x-2px">
     <%= render FlashComponent.new(flash:) %>
     <div class="stack stack--gap-16">
       <h1 class="status-page__heading margin-0"><%= nds_heading %></h1>

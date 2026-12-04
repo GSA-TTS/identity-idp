@@ -5,11 +5,11 @@
 <header class="auth-page__top-chrome">
   <% unless hide_logo %>
     <div class="auth-page__logo-banner">
-      <%= link_to root_path, class: 'auth-page__logo-banner-link', aria: { label: APP_NAME } do %>
+      <%= link_to root_path, class: logo_link_class, aria: { label: APP_NAME } do %>
         <%= image_tag(
               asset_url('logo.svg'),
               alt: '',
-              class: 'auth-page__logo-banner-image',
+              class: logo_image_class,
               aria: { hidden: true },
               width: 155,
               height: 21,

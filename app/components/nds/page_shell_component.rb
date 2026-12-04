@@ -21,7 +21,7 @@ module NDS
     renders_one :body
 
     attr_reader :page_class, :density, :align, :surface, :width, :hide_chrome, :hide_footer,
-                :main_tag, :transition
+                :main_tag, :transition, :auth_entry
 
     MODIFIERS.each do |name, values|
       validates name, inclusion: { in: values }, allow_nil: true
@@ -36,7 +36,8 @@ module NDS
       main_tag: :main,
       transition: true,
       hide_chrome: false,
-      hide_footer: false
+      hide_footer: false,
+      auth_entry: false
     )
       @page_class = page_class.to_s.squish
       @width = normalize(width)
@@ -47,6 +48,7 @@ module NDS
       @transition = transition
       @hide_chrome = hide_chrome
       @hide_footer = hide_footer
+      @auth_entry = auth_entry
     end
 
     def body_class
@@ -64,13 +66,35 @@ module NDS
     # utilities, but it sets only margin-inline on the main, so
     # tablet:margin-y-neg-2 pulls the main's padding box 16px out on both
     # ends: content then sits 80px from the top chrome and footer. Skipped
-    # for the fullscreen density, which has no padding to offset.
+    # for the fullscreen density, which has no padding to offset, and for
+    # auth_entry: pages, where the DS auth-entry layout drops the main's
+    # padding on desktop and pads the entry 80px itself (so content taller
+    # than the screen, such as sign-in with an alert, starts 80px down).
     def main_options
       {
-        class: ['auth-page__main', ('tablet:margin-y-neg-2' unless density == 'fullscreen')]
-          .compact.join(' '),
+        class: [
+          'auth-page__main',
+          ('tablet:margin-y-neg-2' unless auth_entry || density == 'fullscreen'),
+        ].compact.join(' '),
         id: ('main-content' if main_tag.to_sym == :main),
       }
+    end
+
+    # Product Flows pads page content 24px on mobile everywhere; the DS page shell's mobile
+    # --nds-screen-inline-padding is 16px, and the main's padding outranks padding utilities. The
+    # main is wrapped in a flex column that adds padding-x-1 (8px) below the tablet breakpoint, so
+    # every page gets 24px here instead of in a per-page wrapper.
+    # Skipped for auth_entry: pages (NDS::AuthEntryComponent), where the DS auth-entry layout sets
+    # the page insets itself (--nds-screen-inline-padding: 24px on mobile), and for the fullscreen
+    # density, which has no inline padding.
+    def main_wrapper_options
+      {
+        class: [
+          'display-flex flex-column flex-1',
+          ('padding-x-1 tablet:padding-x-0' unless auth_entry || density == 'fullscreen'),
+        ].compact.join(' '),
+        data: ({ nds_page_transition: '' } if transition),
+      }.compact
     end
 
     private

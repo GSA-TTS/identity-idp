@@ -35,6 +35,10 @@ module Test
 
     ACCOUNT_SHELL_LAYOUT = 'nds/account_side_nav'
 
+    # Non-dashboard pages whose explorer setups also persist a throwaway signed-in user (for the
+    # signed-in header's account email), rendered inside a rolled-back transaction as well.
+    SIGNED_IN_PAGES = %w[sts-consent].freeze
+
     PAGES = [
       Page.new(
         key: 'sign-in',
@@ -55,6 +59,12 @@ module Test
           Permutation.new(label: 'Password error', params: { error: 'password' }),
           Permutation.new(label: 'Both errors', params: { error: 'both' }),
           Permutation.new(label: 'Mobile device', params: { device: 'mobile' }),
+          Permutation.new(label: 'Password updated', params: { password_updated: '1' }),
+          Permutation.new(label: 'Signed out (timeout)', params: { signed_out: 'timeout' }),
+          Permutation.new(
+            label: 'Signed out (signed in elsewhere)',
+            params: { signed_out: 'session_limited' },
+          ),
         ],
       ),
       Page.new(

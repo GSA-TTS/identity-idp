@@ -6,28 +6,24 @@
       empty stack item that adds a 32px gap above the page, so any flash renders inside
       the status page instead, as NDS::FormPageComponent does. %>
   <% content_for(:skip_layout_flash, 'true') %>
-  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper adds Figma's 24px
-      mobile gutter (DS: 16px). %>
-  <div class="padding-x-1 tablet:padding-x-0">
-    <section class="status-page">
-      <%= render FlashComponent.new(flash: flash) %>
-      <span class="status-page__media nds-status-icon nds-status-icon--error">
-        <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
-      </span>
-      <h1 class="status-page__heading margin-0"><%= t('users.duplicate_profiles_please_call.heading') %></h1>
-      <hr class="status-page__rule divider" />
-      <%# Product Flows separates the two paragraphs with a blank line (24px); the DS copy
-          stack gap is 16px. %>
-      <div class="status-page__body copy copy--muted stack stack--gap-24">
-        <%= t(
-              'nds.duplicate_profiles_please_call.error_details_html',
-              contact_number: link_to(contact_number, "tel:#{contact_number.gsub(/\D/, '')}", class: 'link text-no-wrap'),
-              error_code: content_tag(:strong, 'LG33'),
-              help_url: MarketingSite.help_url,
-            ) %>
-      </div>
-    </section>
-  </div>
+  <section class="status-page">
+    <%= render FlashComponent.new(flash: flash) %>
+    <span class="status-page__media nds-status-icon nds-status-icon--error">
+      <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
+    </span>
+    <h1 class="status-page__heading margin-0"><%= t('users.duplicate_profiles_please_call.heading') %></h1>
+    <hr class="status-page__rule divider" />
+    <%# Product Flows separates the two paragraphs with a blank line (24px); the DS copy
+        stack gap is 16px. %>
+    <div class="status-page__body copy copy--muted stack stack--gap-24">
+      <%= t(
+            'nds.duplicate_profiles_please_call.error_details_html',
+            contact_number: link_to(contact_number, "tel:#{contact_number.gsub(/\D/, '')}", class: 'link text-no-wrap'),
+            error_code: content_tag(:strong, 'LG33'),
+            help_url: MarketingSite.help_url,
+          ) %>
+    </div>
+  </section>
 <% else %>
 <%= render(
       'idv/shared/error',

@@ -7,11 +7,16 @@
     <% end %>
   <% end %>
 
-  <%= content_tag(main_tag, **main_options) do %>
-    <% if body? %>
-      <%= body %>
-    <% else %>
-      <%= content %>
+  <%# Mobile gutter wrapper (see #main_wrapper_options): a flex item of .auth-page in place of the
+      main, so the main keeps every DS rule. It carries the transition attribute too, because the
+      DS view transition matches `[data-nds-page-transition] > .auth-page__main`. %>
+  <%= tag.div(**main_wrapper_options) do %>
+    <%= content_tag(main_tag, **main_options) do %>
+      <% if body? %>
+        <%= body %>
+      <% else %>
+        <%= content %>
+      <% end %>
     <% end %>
   <% end %>
 

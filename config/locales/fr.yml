@@ -1842,7 +1842,12 @@ nds.reset_password.personal_key_info: Si vous avez vérifié votre identité, vo
 nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoir un nouveau lien.
 nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
+nds.sign_in.password_updated_body: Veuillez vous connecter avec votre nouveau mot de passe.
+nds.sign_in.password_updated_heading: Votre mot de passe a été modifié.
 nds.sign_in.piv_cac: Connectez-vous avec votre identifiant d’employé fédéral
+nds.sign_in.signed_out_heading: Nous vous avons déconnecté
+nds.sign_in.signed_out_session_limited_body: Vos identifiants ont été utilisés dans un autre navigateur. Veuillez vous reconnecter pour continuer.
+nds.sign_in.signed_out_timeout_body: Pour votre sécurité, %{app_name} met fin à votre session après %{minutes} minutes d’inactivité.
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}
 nds.socure_errors.in_person_heading: Ou, essayez de confirmer votre identité en personne
 nds.socure_errors.rate_limit_html.one: Vous avez encore <strong>un essai.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.

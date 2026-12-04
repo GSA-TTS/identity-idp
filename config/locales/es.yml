@@ -1853,7 +1853,12 @@ nds.reset_password.personal_key_info: Si verificó su identidad, necesitará su 
 nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir un nuevo vínculo.
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
+nds.sign_in.password_updated_body: Inicie sesión con su contraseña nueva.
+nds.sign_in.password_updated_heading: Su contraseña cambió.
 nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
+nds.sign_in.signed_out_heading: Cerramos su sesión
+nds.sign_in.signed_out_session_limited_body: Sus credenciales se usaron en otro navegador. Vuelva a iniciar sesión para continuar.
+nds.sign_in.signed_out_timeout_body: Por su seguridad, %{app_name} cierra su sesión después de %{minutes} minutos de inactividad.
 nds.sign_up.create_account_with_sp: Cree su cuenta de %{app_name} para %{sp}
 nds.socure_errors.in_person_heading: O, intente verificar su identidad en persona
 nds.socure_errors.rate_limit_html.one: Puede intentarlo <strong>una vez más.</strong> Luego, debe esperar 6 horas antes de volver a intentarlo.
