@@ -1216,6 +1216,7 @@ idv.failure.phone.warning.gpo.how_long_it_takes_html: This takes <strong>5 to 10
 idv.failure.phone.warning.heading: We couldn’t match you to this number
 idv.failure.phone.warning.learn_more_link: Learn more about what phone number to use
 idv.failure.phone.warning.next_steps_html: Try <strong>another</strong> number that you use often and have used for a long time. This can be a work or home number.
+idv.failure.phone.warning.stepdown_attempts_html: You can try <strong>1 more time.</strong> If we still can’t match you, you can continue to %{sp_name}, but your identity won’t be verified.
 idv.failure.phone.warning.try_again_button: Try another number
 idv.failure.phone.warning.you_entered_html: "We couldn’t find a record of you using this number: <strong class='text-no-wrap'>%{formatted_phone}</strong>"
 idv.failure.sessions.exception: There was an internal error processing your request.
