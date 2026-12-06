@@ -373,8 +373,9 @@ module Test
       DELETABLE_RECORD_KINDS.include?(kind)
     end
 
+    # ?legacy=1 renders the same page state in the legacy layout, for comparison.
     def nds_layout?
-      true
+      params[:legacy].blank?
     end
 
     # Fills the layout's :pre_flash_content slot from @nds_pre_flash_content (a view lambda),
@@ -1760,6 +1761,15 @@ module Test
       @phone = '2025551212'
       @formatted_phone = '(202) 555-1212'
       @gpo_letter_available = params[:gpo].present?
+      if params[:stepdown].present?
+        @stepdown_attempts_remaining = 1
+        @decorated_sp_session = ServiceProviderSession.new(
+          sp: ServiceProvider.new(issuer: DEV_SP_ISSUER, friendly_name: 'Veterans Affairs'),
+          view_context:,
+          sp_session: {},
+          service_provider_request: ServiceProviderRequestProxy.new,
+        )
+      end
       { step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
     end
 
@@ -2519,6 +2529,7 @@ module Test
         idv_requested: idv,
         completion_context: :new_sp,
         selected_email_id: nil,
+        idv_resolution_stepdown: idv && params[:stepdown].present?,
       )
       {}
     end
