@@ -37,7 +37,8 @@ class CompletionsPresenter
     requested_attributes:,
     idv_requested:,
     completion_context:,
-    selected_email_id:
+    selected_email_id:,
+    idv_resolution_stepdown: false
   )
     @current_user = current_user
     @current_sp = current_sp
@@ -46,10 +47,16 @@ class CompletionsPresenter
     @idv_requested = idv_requested
     @completion_context = completion_context
     @selected_email_id = selected_email_id
+    @idv_resolution_stepdown = idv_resolution_stepdown
   end
 
   def idv_requested?
     @idv_requested
+  end
+
+  # A person who stepped down shares unverified information, so they are not told they verified.
+  def identity_verified?
+    idv_requested? && !@idv_resolution_stepdown
   end
 
   def sp_name

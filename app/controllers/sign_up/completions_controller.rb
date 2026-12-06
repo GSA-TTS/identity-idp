@@ -75,6 +75,7 @@ module SignUp
         idv_requested: idv_requested?,
         completion_context: needs_completion_screen_reason,
         selected_email_id: sp_email_id_for_display,
+        idv_resolution_stepdown: request_has_stepped_down?,
       )
     end
 

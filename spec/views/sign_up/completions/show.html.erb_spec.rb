@@ -9,6 +9,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
   let(:decrypted_pii) { {} }
   let(:requested_attributes) { [:email] }
   let(:idv_requested) { false }
+  let(:idv_resolution_stepdown) { false }
   let(:completion_context) { :new_sp }
   let(:nds_layout) { false }
 
@@ -31,6 +32,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       idv_requested:,
       completion_context:,
       selected_email_id:,
+      idv_resolution_stepdown:,
     )
   end
 
@@ -209,6 +211,15 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
         text: t('forms.buttons.continue'),
       )
       expect(rendered).to have_link(t('links.cancel'), href: sign_up_completed_cancel_path)
+    end
+
+    context 'when the person stepped down after identity resolution failed' do
+      let(:idv_resolution_stepdown) { true }
+
+      it 'does not say their identity was verified' do
+        expect(rendered).not_to have_css('h1', text: t('nds.completions.heading_idv'))
+        expect(rendered).to have_css('.auth--form-page h1', text: presenter.heading)
+      end
     end
 
     it 'does not render the NIST seal' do

@@ -39,6 +39,7 @@ RSpec.describe CompletionsPresenter do
     ]
   end
   let(:idv_requested) { false }
+  let(:idv_resolution_stepdown) { false }
   let(:completion_context) { :new_sp }
 
   subject(:presenter) do
@@ -50,7 +51,30 @@ RSpec.describe CompletionsPresenter do
       idv_requested:,
       completion_context:,
       selected_email_id:,
+      idv_resolution_stepdown:,
     )
+  end
+
+  describe '#identity_verified?' do
+    it 'is false when identity verification was not requested' do
+      expect(presenter.identity_verified?).to eq(false)
+    end
+
+    context 'when identity verification was requested' do
+      let(:idv_requested) { true }
+
+      it 'is true' do
+        expect(presenter.identity_verified?).to eq(true)
+      end
+
+      context 'when the person stepped down after identity resolution failed' do
+        let(:idv_resolution_stepdown) { true }
+
+        it 'is false' do
+          expect(presenter.identity_verified?).to eq(false)
+        end
+      end
+    end
   end
 
   describe '#heading' do

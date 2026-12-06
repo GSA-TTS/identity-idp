@@ -164,6 +164,10 @@ RSpec.describe SignUp::CompletionsController do
               expect(assigns(:presenter).idv_requested?).to eq true
             end
 
+            it 'creates a presenter object that does not say the identity was verified' do
+              expect(assigns(:presenter).identity_verified?).to eq false
+            end
+
             it 'uses the stepdown PII in the presenter' do
               expect(assigns(:presenter).decrypted_pii.first_name).to eq('Jane')
             end
