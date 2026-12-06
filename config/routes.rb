@@ -497,6 +497,7 @@ Rails.application.routes.draw do
       get '/phone/errors/jobfail' => 'phone_errors#jobfail'
       get '/phone/errors/timeout' => 'phone_errors#timeout'
       get '/phone/errors/warning' => 'phone_errors#warning'
+      post '/phone/stepdown' => 'phone_stepdown#create'
       post '/phone/resend_code' => 'resend_otp#create', as: :resend_otp
       get '/phone_confirmation' => 'otp_verification#show', as: :otp_verification
       put '/phone_confirmation' => 'otp_verification#update', as: :nil

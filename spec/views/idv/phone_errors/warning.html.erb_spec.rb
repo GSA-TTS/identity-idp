@@ -72,6 +72,10 @@ RSpec.describe 'idv/phone_errors/warning.html.erb' do
     )
   end
 
+  it 'does not offer to continue without verifying' do
+    expect(rendered).not_to have_css("form[action='#{idv_phone_stepdown_path}']")
+  end
+
   context 'gpo verification disabled' do
     it 'does not render link to gpo flow' do
       expect(rendered).not_to have_link(
@@ -183,6 +187,16 @@ RSpec.describe 'idv/phone_errors/warning.html.erb' do
       expect(rendered).not_to have_link(t('idv.failure.phone.warning.try_again_button'))
     end
 
+    it 'offers to continue to the service provider without verifying' do
+      expect(rendered).to have_button(
+        t('idv.failure.phone.warning.continue_unverified_button'),
+      )
+      expect(rendered).to have_css(
+        "form[action='#{idv_phone_stepdown_path}'][method='post'] button",
+        text: t('idv.failure.phone.warning.continue_unverified_button'),
+      )
+    end
+
     context 'in the NDS layout' do
       let(:nds_layout) { true }
 
@@ -201,6 +215,13 @@ RSpec.describe 'idv/phone_errors/warning.html.erb' do
           text: t('idv.failure.button.warning'),
         )
         expect(rendered).not_to have_link(t('idv.failure.phone.warning.try_again_button'))
+      end
+
+      it 'offers to continue to the service provider without verifying' do
+        expect(rendered).to have_css(
+          "form[action='#{idv_phone_stepdown_path}'][method='post'] button",
+          text: t('idv.failure.phone.warning.continue_unverified_button'),
+        )
       end
     end
   end

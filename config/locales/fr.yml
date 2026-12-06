@@ -1208,6 +1208,7 @@ idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html: Vous pourrez 
 idv.failure.phone.rate_limited.option_verify_by_mail_html: Vérifier par courrier, ce qui prend <strong>5 à 10 jours</strong>.
 idv.failure.phone.rate_limited.options_header: 'Vous pouvez :'
 idv.failure.phone.timeout: Notre demande de vérification de vos renseignements a expiré. Veuillez réessayer.
+idv.failure.phone.warning.continue_unverified_button: Continuer sans vérification
 idv.failure.phone.warning.gpo.button: Vérifier par courrier
 idv.failure.phone.warning.gpo.explanation: Si vous n’avez pas d’autre numéro de téléphone à essayer, vérifiez plutôt par courrier.
 idv.failure.phone.warning.gpo.heading: Vérifier par courrier

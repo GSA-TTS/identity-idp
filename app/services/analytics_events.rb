@@ -5598,6 +5598,13 @@ module AnalyticsEvents
     track_event(:idv_phone_required_visited, **extra)
   end
 
+  # @param [Integer] stepdown_attempts Failed attempts counted toward stepping down
+  # The user failed phone matching at a stepdown-eligible service provider and chose to continue
+  # to it without verifying their identity
+  def idv_phone_stepdown_submitted(stepdown_attempts:, **extra)
+    track_event(:idv_phone_stepdown_submitted, stepdown_attempts:, **extra)
+  end
+
   # @param [Hash,nil] proofing_components User's current proofing components
   # @option proofing_components [String,nil] 'document_check' Vendor that verified the user's ID
   # @option proofing_components [String,nil] 'document_type_received' Type of ID detected by vendor

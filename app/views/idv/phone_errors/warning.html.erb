@@ -1,6 +1,7 @@
 <% stepdown = @stepdown_attempts_remaining.to_i.positive? %>
 <% try_again_text = t('idv.failure.phone.warning.try_again_button') %>
 <% try_again_text = t('idv.failure.button.warning') if stepdown %>
+<% continue_unverified_text = t('idv.failure.phone.warning.continue_unverified_button') %>
 <% if nds_layout? %>
   <%= render(
         'idv/shared/error',
@@ -62,6 +63,17 @@
             variant: :secondary,
             full_width: true,
           ).with_content(t('idv.failure.phone.warning.gpo.button')) %>
+    <% end %>
+  <% end %>
+
+  <% if stepdown %>
+    <%= render NDS::StackComponent.new(kind: :actions, align: :stretch, class: 'margin-top-4') do %>
+      <%= render ButtonComponent.new(
+            url: idv_phone_stepdown_path,
+            method: :post,
+            variant: :secondary,
+            full_width: true,
+          ).with_content(continue_unverified_text) %>
     <% end %>
   <% end %>
 <% else %>
@@ -130,6 +142,18 @@
                 wide: true,
                 outline: true,
               ).with_content(t('idv.failure.phone.warning.gpo.button')) %>
+        </div>
+      <% end %>
+
+      <% if stepdown %>
+        <div class="margin-y-5">
+          <%= render ButtonComponent.new(
+                url: idv_phone_stepdown_path,
+                method: :post,
+                big: true,
+                wide: true,
+                outline: true,
+              ).with_content(continue_unverified_text) %>
         </div>
       <% end %>
 <% end %>

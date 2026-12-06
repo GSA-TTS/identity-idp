@@ -1208,6 +1208,7 @@ idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html: You can try a
 idv.failure.phone.rate_limited.option_verify_by_mail_html: Verify by mail, which takes <strong>5 to 10 days</strong>
 idv.failure.phone.rate_limited.options_header: 'You can:'
 idv.failure.phone.timeout: Our request to verify your information timed out. Please try again.
+idv.failure.phone.warning.continue_unverified_button: Continue unverified
 idv.failure.phone.warning.gpo.button: Verify by mail
 idv.failure.phone.warning.gpo.explanation: If you don’t have another phone number to try, verify by mail instead.
 idv.failure.phone.warning.gpo.heading: Verify by mail
