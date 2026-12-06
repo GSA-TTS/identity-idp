@@ -156,6 +156,55 @@ RSpec.describe Idv::PhoneErrorsController do
           remaining_submit_attempts: 4,
         )
       end
+
+      it 'does not assign stepdown attempts' do
+        get action
+
+        expect(assigns(:stepdown_attempts_remaining)).to be_nil
+      end
+
+      context 'with an identity resolution stepdown request' do
+        let(:stepdown_sp) { create(:service_provider, :idv) }
+
+        before do
+          allow(subject).to receive(:sp_session).and_return(
+            issuer: stepdown_sp.issuer,
+            acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+          )
+          allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+            .and_return([stepdown_sp.issuer])
+          allow(IdentityConfig.store).to receive(:idv_stepdown_max_attempts).and_return(2)
+          subject.idv_session.stepdown_attempts = 1
+        end
+
+        it 'assigns the attempts left before stepping down' do
+          get action
+
+          expect(assigns(:stepdown_attempts_remaining)).to eq(1)
+        end
+
+        it 'still logs the rate limit count' do
+          get action
+
+          expect(@analytics).to have_logged_event(
+            'IdV: phone error visited',
+            type: action,
+            remaining_submit_attempts: 4,
+          )
+        end
+
+        context 'when fewer rate limit attempts remain than stepdown attempts' do
+          before do
+            allow(IdentityConfig.store).to receive(:idv_stepdown_max_attempts).and_return(10)
+          end
+
+          it 'assigns the rate limit count' do
+            get action
+
+            expect(assigns(:stepdown_attempts_remaining)).to eq(4)
+          end
+        end
+      end
     end
   end
 

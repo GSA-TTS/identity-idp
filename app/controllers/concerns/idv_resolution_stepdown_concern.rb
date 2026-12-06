@@ -55,6 +55,11 @@ module IdvResolutionStepdownConcern
     idv_session.stepdown_attempts.to_i < IdentityConfig.store.idv_stepdown_max_attempts
   end
 
+  # @return [Integer] attempts the person has left; if the last of them fails, they step down
+  def stepdown_attempts_remaining
+    [IdentityConfig.store.idv_stepdown_max_attempts - idv_session.stepdown_attempts.to_i, 0].max
+  end
+
   def increment_stepdown_counter
     idv_session.stepdown_attempts = idv_session.stepdown_attempts.to_i + 1
   end

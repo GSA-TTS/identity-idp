@@ -1215,6 +1215,8 @@ idv.failure.phone.warning.gpo.how_long_it_takes_html: Cela prend <strong>5 à 10
 idv.failure.phone.warning.heading: Nous n’avons pas pu vous associer à ce numéro
 idv.failure.phone.warning.learn_more_link: En savoir plus sur quel numéro de téléphone utiliser
 idv.failure.phone.warning.next_steps_html: Essayez <strong>un autre</strong> numéro que vous utilisez souvent et depuis longtemps. Il peut s’agir d’un numéro professionnel ou personnel.
+idv.failure.phone.warning.stepdown_attempts_html.one: Vous avez encore <strong>un essai.</strong> Si nous ne parvenons toujours pas à établir la correspondance, vous pourrez continuer vers %{sp_name}, mais votre identité ne sera pas vérifiée.
+idv.failure.phone.warning.stepdown_attempts_html.other: Vous pouvez encore essayer <strong>%{count} fois de plus.</strong> Si nous ne parvenons toujours pas à établir la correspondance, vous pourrez continuer vers %{sp_name}, mais votre identité ne sera pas vérifiée.
 idv.failure.phone.warning.try_again_button: Essayez un autre numéro
 idv.failure.phone.warning.you_entered_html: "Nous n’avons pas trouvé de données vous associant au numéro suivant: <strong class='text-no-wrap'>%{formatted_phone}</strong>"
 idv.failure.sessions.exception: Une erreur interne s’est produite lors du traitement de votre demande.

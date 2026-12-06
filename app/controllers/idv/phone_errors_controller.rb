@@ -8,6 +8,7 @@ module Idv
     include Idv::AbTestAnalyticsConcern
     include Idv::VerifyByMailConcern
     include PhoneFormatter
+    include IdvResolutionStepdownConcern
 
     before_action :confirm_step_allowed, except: [:failure]
     before_action :set_gpo_letter_available
@@ -15,6 +16,13 @@ module Idv
 
     def warning
       @remaining_submit_attempts = rate_limiter.remaining_count
+      if identity_resolution_stepdown_eligible?
+        # Shown instead of the rate limit count, since stepping down comes first.
+        @stepdown_attempts_remaining = [
+          stepdown_attempts_remaining,
+          @remaining_submit_attempts,
+        ].min
+      end
 
       if idv_session.previous_phone_step_params
         @phone = idv_session.previous_phone_step_params[:phone]
