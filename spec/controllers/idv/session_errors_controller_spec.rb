@@ -246,6 +246,33 @@ RSpec.describe Idv::SessionErrorsController do
         )
       end
 
+      it 'is not a stepdown retry' do
+        response
+
+        expect(assigns(:stepdown_retry)).to eq(false)
+      end
+
+      context 'after a failure counted toward stepping down' do
+        before { controller.idv_session.stepdown_attempts = 1 }
+
+        it 'is a stepdown retry with 1 attempt remaining' do
+          response
+
+          expect(assigns(:stepdown_retry)).to eq(true)
+          expect(assigns(:remaining_submit_attempts)).to eq(1)
+        end
+
+        it 'still logs the rate limit count' do
+          response
+
+          expect(@analytics).to have_logged_event(
+            'IdV: session error visited',
+            type: action.to_s,
+            remaining_submit_attempts: IdentityConfig.store.idv_max_attempts - 1,
+          )
+        end
+      end
+
       context 'in in-person proofing flow' do
         let(:params) { { flow: 'in_person' } }
 
