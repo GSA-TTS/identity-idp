@@ -117,6 +117,27 @@ RSpec.describe Idv::DocAuthVendorConcern, :controller do
         end
       end
 
+      context 'passport card requested' do
+        let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT_CARD }
+
+        before do
+          allow(controller).to receive(:ab_test_bucket)
+            .with(:DOC_AUTH_PASSPORT_VENDOR, user:)
+            .and_return(bucket)
+        end
+
+        context 'bucket is Incode' do
+          let(:bucket) { :incode }
+
+          it 'returns incode as the vendor' do
+            controller.update_doc_auth_vendor
+
+            expect(document_capture_session.doc_auth_vendor)
+              .to eq(Idp::Constants::Vendors::INCODE)
+          end
+        end
+      end
+
       context 'mDL requested' do
         let(:document_type_requested) { Idp::Constants::DocumentTypes::MDL }
         context 'bucket is Socure' do
@@ -191,6 +212,27 @@ RSpec.describe Idv::DocAuthVendorConcern, :controller do
 
           expect(document_capture_session.doc_auth_vendor)
             .to eq(Idp::Constants::Vendors::SOCURE)
+        end
+      end
+
+      context 'passport card requested' do
+        let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT_CARD }
+
+        before do
+          allow(controller).to receive(:ab_test_bucket)
+            .with(:DOC_AUTH_PASSPORT_SELFIE_VENDOR, user:)
+            .and_return(bucket)
+        end
+
+        context 'bucket is Incode' do
+          let(:bucket) { :incode }
+
+          it 'returns Incode as the vendor' do
+            controller.update_doc_auth_vendor
+
+            expect(document_capture_session.doc_auth_vendor)
+              .to eq(Idp::Constants::Vendors::INCODE)
+          end
         end
       end
 
