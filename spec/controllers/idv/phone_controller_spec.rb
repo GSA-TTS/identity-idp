@@ -988,6 +988,74 @@ RSpec.describe Idv::PhoneController do
               manual_review: false,
             )
           end
+
+          context 'when the user has been manually reviewed' do
+            let(:reviewed_users) { Idv::ManuallyReviewedPhoneUserSet.new }
+            before do
+              reviewed_users.add_user!(user_uuid: user.uuid)
+              allow(IdentityConfig.store)
+                .to receive(:idv_phone_confirmation_manual_review_validity_hours).and_return(1)
+            end
+
+            after do
+              reviewed_users.remove_user!(user_uuid: user.uuid)
+            end
+
+            it 'redirects the user to the verification path' do
+              get :new
+
+              expect(response).to redirect_to idv_otp_verification_path
+
+              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+            end
+
+            it 'tracks the phone vendor event as not stepped down' do
+              get :new
+
+              expect(@analytics).to have_logged_event(
+                'IdV: phone confirmation vendor',
+                hash_including(
+                  idv_resolution_stepdown: false,
+                  success: false,
+                ),
+              )
+            end
+          end
+
+          context 'when the user is proofing with superior evidence' do
+            let(:document_type) { Idp::Constants::DocumentTypes::MDL }
+            before do
+              subject.idv_session.pii_from_doc = Pii::StateId.new(
+                **Idp::Constants::MOCK_IDV_APPLICANT,
+                document_type_received: document_type,
+              )
+              allow(IdentityConfig.store).to receive(
+                :idv_superior_evidence_skip_phone_verification_enabled_percent,
+              ).and_return(100)
+
+              reload_ab_tests
+            end
+            it 'redirects the user to the verification path' do
+              get :new
+
+              expect(response).to redirect_to idv_otp_verification_path
+
+              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+            end
+
+            it 'tracks the phone vendor event as not stepped down' do
+              get :new
+
+              expect(@analytics).to have_logged_event(
+                'IdV: phone confirmation vendor',
+                hash_including(
+                  idv_resolution_stepdown: false,
+                  success: false,
+                  manual_review: false,
+                ),
+              )
+            end
+          end
         end
       end
 

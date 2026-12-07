@@ -209,7 +209,9 @@ module Idv
       alternate_result = results[:alternate_result]
 
       idv_resolution_stepdown = false
-      if identity_resolution_stepdown_eligible? && !form_result.success?
+      if identity_resolution_stepdown_eligible? &&
+         # if there is superior evidence or a passing manual review, the user does not step down
+         !form_result.success? && !bypass_phone_check_result?
         increment_stepdown_counter
         unless retry_stepdown?
           idv_resolution_stepdown = true
