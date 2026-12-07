@@ -74,6 +74,15 @@ RSpec.describe Proofing::Mock::DdpMockClient do
       it 'does not have an error on result' do
         expect(result.errors).to eql({})
       end
+
+      it 'returns the ThreatMetrix analytics response fields' do
+        expect(result.response_body).to include(
+          'agent_type' => 'browser_computer',
+          'smart_learning_policy_score' => '-28',
+          'true_ip_geo' => 'US',
+        )
+        expect(result.response_body).not_to have_key('fuzzy_device_id')
+      end
     end
 
     context 'with failed request' do
