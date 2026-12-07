@@ -150,6 +150,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
           view_context.strip_tags(
             t(
               'help_text.requested_attributes.stepped_down_html',
+              app_name: APP_NAME,
               sp_html: service_provider.friendly_name,
             ),
           ),
