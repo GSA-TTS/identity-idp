@@ -1129,6 +1129,7 @@ help_text.requested_attributes.intro_html: 'Nous partagerons ces informations av
 help_text.requested_attributes.phone: Numéro de téléphone
 help_text.requested_attributes.select_email_link: Sélectionner l’adresse e-mail
 help_text.requested_attributes.social_security_number: Numéro de sécurité sociale
+help_text.requested_attributes.stepped_down_html: 'Nous n’avons pas pu vérifier votre identité. Cela signifie que votre compte %{app_name} restera non vérifié. Vous pouvez poursuivre votre demande auprès de %{sp_html}.'
 help_text.requested_attributes.verified_at: Mis à jour le
 help_text.requested_attributes.x509_issuer: Émetteur PIV/CAC
 help_text.requested_attributes.x509_subject: Identité PIV/CAC
@@ -2121,6 +2122,7 @@ titles.sign_up.completion_idv: Connecter vos informations à %{sp}
 titles.sign_up.completion_new_attributes: '%{sp} demande de nouvelles informations'
 titles.sign_up.completion_new_sp: Vous vous connectez pour la première fois
 titles.sign_up.completion_reverified_consent: Partager vos informations mises à jour avec %{sp}
+titles.sign_up.completion_stepped_down: Partagez vos informations avec %{sp}
 titles.sign_up.confirmation: Continuer à vous connecter
 titles.sts_consent: Let %{america_gov_name} act for you
 titles.totp_setup.new: Ajouter une appli d’authentification
