@@ -276,8 +276,7 @@ RSpec.describe CompletionsPresenter do
                 'help_text.requested_attributes.intro_html',
                 sp_html: content_tag(:strong, current_sp.friendly_name),
               ),
-            ],
-            ' ',
+            ].map { |text| content_tag(:p, text) },
           )
         end
 
