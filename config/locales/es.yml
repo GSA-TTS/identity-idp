@@ -1140,7 +1140,7 @@ help_text.requested_attributes.intro_html: 'Divulgaremos esta información a %{s
 help_text.requested_attributes.phone: Número de teléfono
 help_text.requested_attributes.select_email_link: Seleccionar correo electrónico
 help_text.requested_attributes.social_security_number: Número de Seguro Social
-help_text.requested_attributes.stepped_down_html: 'No pudimos verificar su identidad. Esto significa que su cuenta de Login.gov permanecerá sin verificar. Puede continuar con su solicitud en %{sp_html}.'
+help_text.requested_attributes.stepped_down_html: 'No pudimos verificar su identidad. Esto significa que su cuenta de %{app_name} permanecerá sin verificar. Puede continuar con su solicitud en %{sp_html}.'
 help_text.requested_attributes.verified_at: Actualizado en
 help_text.requested_attributes.x509_issuer: Emisor de la tarjeta PIV o CAC
 help_text.requested_attributes.x509_subject: Identidad de la tarjeta PIV o CAC

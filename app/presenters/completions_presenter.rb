@@ -89,9 +89,13 @@ class CompletionsPresenter
         [
           t(
             'help_text.requested_attributes.stepped_down_html',
+            app_name: APP_NAME,
             sp_html: content_tag(:strong, sp_name),
           ),
-          t('help_text.requested_attributes.intro_html', sp_html: content_tag(:strong, sp_name)),
+          t(
+            'help_text.requested_attributes.intro_html',
+            sp_html: content_tag(:strong, sp_name),
+          ),
         ].map { |text| content_tag(:p, text) },
       )
     elsif consent_has_expired?

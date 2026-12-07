@@ -1129,7 +1129,7 @@ help_text.requested_attributes.intro_html: 'We’ll share this information with 
 help_text.requested_attributes.phone: Phone number
 help_text.requested_attributes.select_email_link: Select email
 help_text.requested_attributes.social_security_number: Social Security number
-help_text.requested_attributes.stepped_down_html: 'We couldn’t verify your identity. This means your Login.gov account will stay unverified. You can continue your application with %{sp_html}.'
+help_text.requested_attributes.stepped_down_html: 'We couldn’t verify your identity. This means your %{app_name} account will stay unverified. You can continue your application with %{sp_html}.'
 help_text.requested_attributes.verified_at: Updated on
 help_text.requested_attributes.x509_issuer: PIV/CAC Issuer
 help_text.requested_attributes.x509_subject: PIV/CAC Identity

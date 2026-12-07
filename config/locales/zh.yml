@@ -1142,7 +1142,7 @@ help_text.requested_attributes.intro_html: 我们会与 %{sp_html} 分享这些�
 help_text.requested_attributes.phone: 电话号码
 help_text.requested_attributes.select_email_link: 选择电邮
 help_text.requested_attributes.social_security_number: 社会保障号码
-help_text.requested_attributes.stepped_down_html: '我们无法验证您的身份。这意味着您的 Login.gov 账户将保持未验证状态。您可以继续在 %{sp_html} 进行申请。'
+help_text.requested_attributes.stepped_down_html: '我们无法验证您的身份。这意味着您的 %{app_name} 账户将保持未验证状态。您可以继续在 %{sp_html} 进行申请。'
 help_text.requested_attributes.verified_at: 更新是在
 help_text.requested_attributes.x509_issuer: PIV/CAC 发放方
 help_text.requested_attributes.x509_subject: PIV/CAC 身份

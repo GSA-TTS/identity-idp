@@ -1129,7 +1129,7 @@ help_text.requested_attributes.intro_html: 'Nous partagerons ces informations av
 help_text.requested_attributes.phone: Numéro de téléphone
 help_text.requested_attributes.select_email_link: Sélectionner l’adresse e-mail
 help_text.requested_attributes.social_security_number: Numéro de sécurité sociale
-help_text.requested_attributes.stepped_down_html: 'Nous n’avons pas pu vérifier votre identité. Cela signifie que votre compte Login.gov restera non vérifié. Vous pouvez poursuivre votre demande auprès de %{sp_html}.'
+help_text.requested_attributes.stepped_down_html: 'Nous n’avons pas pu vérifier votre identité. Cela signifie que votre compte %{app_name} restera non vérifié. Vous pouvez poursuivre votre demande auprès de %{sp_html}.'
 help_text.requested_attributes.verified_at: Mis à jour le
 help_text.requested_attributes.x509_issuer: Émetteur PIV/CAC
 help_text.requested_attributes.x509_subject: Identité PIV/CAC

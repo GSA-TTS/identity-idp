@@ -270,6 +270,7 @@ RSpec.describe CompletionsPresenter do
             [
               t(
                 'help_text.requested_attributes.stepped_down_html',
+                app_name: APP_NAME,
                 sp_html: content_tag(:strong, current_sp.friendly_name),
               ),
               t(
