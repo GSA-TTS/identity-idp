@@ -162,7 +162,7 @@ RSpec.describe BillableEventTrackable do
 
       before do
         allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+        allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
           .and_return([current_sp.issuer])
       end
 
@@ -224,7 +224,7 @@ RSpec.describe BillableEventTrackable do
 
         before do
           allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
-          allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+          allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
             .and_return([current_sp.issuer])
         end
 

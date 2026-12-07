@@ -8,7 +8,7 @@ module Idv
 
     before_action :confirm_step_allowed
     before_action :confirm_not_rate_limited
-    before_action :cancel_previous_in_person_enrollments, only: :show
+    before_action :cancel_previous_in_person_enrollments, only: :update
     before_action :check_for_pending_agent_proofed_user, only: :show
 
     def show
