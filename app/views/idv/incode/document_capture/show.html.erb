@@ -1,4 +1,5 @@
 <% self.title = t('titles.doc_auth.doc_capture') %>
+<% content_for :hide_page_footer, 'true' %>
 <% if incode_sdk_url.present? %>
   <% content_for :head do %>
     <%= javascript_include_tag incode_sdk_url, nonce: true %>

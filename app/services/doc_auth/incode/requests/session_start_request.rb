@@ -101,7 +101,7 @@ module DocAuth
         end
 
         def timeout
-          10
+          IdentityConfig.store.incode_request_timeout_in_seconds
         end
       end
     end
