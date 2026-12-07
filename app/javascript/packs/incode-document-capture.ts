@@ -1,3 +1,5 @@
+export type IncodeIdType = 'state_id_card' | 'passport' | 'passport_card';
+
 export interface IncodeSession {
   token: string;
 }
@@ -84,15 +86,17 @@ export async function initialize({
     return;
   }
 
-  incode.renderCamera('front', cameraContainer, {
-    token: session,
-    onSuccess: () => {
-      incode.renderCamera('back', cameraContainer, {
-        token: session,
-        onSuccess: completeSubmission,
-      });
-    },
-  });
+  if (idType === 'state_id_card' || idType === 'passport_card') {
+    incode.renderCamera('front', cameraContainer, {
+      token: session,
+      onSuccess: () => {
+        incode.renderCamera('back', cameraContainer, {
+          token: session,
+          onSuccess: completeSubmission,
+        });
+      },
+    });
+  }
 }
 
 if (typeof window !== 'undefined') {

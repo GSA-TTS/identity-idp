@@ -227,6 +227,31 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
       end
     end
 
+    context 'when passport card is requested' do
+      let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT_CARD }
+
+      before do
+        allow(IdentityConfig.store).to receive_messages(
+          doc_auth_passport_vendor_default: idv_vendor,
+          doc_auth_passport_vendor_switching_enabled: vendor_switching_enabled,
+        )
+      end
+
+      it 'renders the show template with passport_card id_type and session token' do
+        expect(subject).to receive(:render).with(
+          :show,
+          locals: hash_including(
+            id_type: Idp::Constants::DocumentTypes::PASSPORT_CARD,
+            incode_session_token: incode_session_token,
+          ),
+        ).and_call_original
+
+        get :show
+
+        expect(response).to render_template(:show)
+      end
+    end
+
     context 'when the server-side Incode session request fails' do
       before do
         stub_request(:post, "#{incode_api_url}/omni/start").to_return(status: 500, body: '')
@@ -282,6 +307,34 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           expect(response).to redirect_to(idv_ssn_url)
           expect(subject.idv_session.pii_from_doc.document_type_received).to eq(
             Idp::Constants::DocumentTypes::PASSPORT,
+          )
+        end
+      end
+
+      context 'when passport card is requested and stored result passes MRZ validation' do
+        let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT_CARD }
+        let(:stored_result) do
+          DocumentCaptureSessionResult.new(
+            id: SecureRandom.uuid,
+            success: true,
+            doc_auth_success: true,
+            selfie_status: :none,
+            pii: {
+              first_name: 'Testy',
+              last_name: 'Testerson',
+              document_type_received: Idp::Constants::DocumentTypes::PASSPORT_CARD,
+            },
+            attention_with_barcode: false,
+            mrz_status: :pass,
+          )
+        end
+
+        it 'extracts pii and redirects to ssn' do
+          get :update
+
+          expect(response).to redirect_to(idv_ssn_url)
+          expect(subject.idv_session.pii_from_doc.document_type_received).to eq(
+            Idp::Constants::DocumentTypes::PASSPORT_CARD,
           )
         end
       end
