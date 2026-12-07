@@ -23,10 +23,8 @@ module Proofing
             result.add_error(:request_result, request_result) unless request_result == 'success'
             result.add_error(:review_status, review_status) unless review_status == 'pass'
             result.account_lex_id = body['account_lex_id']
-            policy_paths = body.dig('policy_details_api', 'policy_detail_api') || []
-            smart_learning = policy_paths.find { |path| path['smartlearning'].present? }
             result.response_body = body.merge(
-              'smart_learning_policy_score' => smart_learning&.dig('smartlearning', 'score'),
+              'smart_learning_policy_score' => smart_learning_policy_score(body),
             ).compact
             result.session_id = body['session_id']
 
@@ -38,6 +36,19 @@ module Proofing
 
           def build_result_from_exception(exception)
             Proofing::DdpResult.new(success: false, exception: exception)
+          end
+
+          def smart_learning_policy_score(body)
+            policy_paths = body.dig('policy_details_api', 'policy_detail_api')
+            return unless policy_paths.is_a?(Array)
+
+            evaluated_policy = policy_paths.find do |path|
+              path.is_a?(Hash) && path['type'] == 'champion'
+            end
+            smart_learning = evaluated_policy&.[]('smartlearning')
+            return unless smart_learning.is_a?(Hash)
+
+            smart_learning['score']
           end
 
           def verification_request(applicant)
