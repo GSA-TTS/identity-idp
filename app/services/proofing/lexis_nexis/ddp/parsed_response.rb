@@ -37,11 +37,11 @@ module Proofing
 
         def phone_finder_lexids
           phone_finder_product = product_list.find do |product|
-            product['ProductType'] == 'PhoneFinder'
+            product.is_a?(Hash) && product['ProductType'] == 'PhoneFinder'
           end
 
           lexid_detail = phone_finder_product&.fetch('ParameterDetails', [])&.find do |detail|
-            detail['Name'] == 'Consumer_LexIDs'
+            detail.is_a?(Hash) && detail['Name'] == 'Consumer_LexIDs'
           end
 
           lexid_detail&.fetch('Values', [])&.pluck('Value')
