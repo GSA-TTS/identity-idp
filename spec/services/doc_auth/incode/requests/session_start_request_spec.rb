@@ -4,8 +4,9 @@ require 'rails_helper'
 
 RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
   let(:incode_api_key) { 'test-incode-api-key' }
-  let(:incode_api_url) { 'https://demo-api.incodesmile.com/0' }
+  let(:incode_api_url) { 'https://fake-incode-api.test/0' }
   let(:incode_flow_id) { 'test-flow-id' }
+  let(:incode_request_timeout_in_seconds) { 10 }
   let(:document_capture_session_uuid) { 'dcs-uuid-1234' }
   let(:user_uuid) { 'user-uuid-5678' }
   let(:endpoint) { "#{incode_api_url}/omni/start" }
@@ -22,6 +23,7 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
       incode_api_key:,
       incode_api_url:,
       incode_flow_id:,
+      incode_request_timeout_in_seconds:,
     )
   end
 
@@ -76,7 +78,7 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
         )
       end
 
-      it 'notices the error and returns a failure hash' do
+      it 'returns a failure hash' do
         expect(NewRelic::Agent).to receive(:notice_error).with(an_instance_of(DocAuth::RequestError))
 
         result = request.fetch
@@ -91,7 +93,7 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
         stub_request(:post, endpoint).to_return(status: 500, body: 'Internal Server Error')
       end
 
-      it 'notices the error and returns a failure hash' do
+      it 'returns a failure hash' do
         expect(NewRelic::Agent).to receive(:notice_error).with(an_instance_of(DocAuth::RequestError))
 
         result = request.fetch
@@ -106,7 +108,7 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
         stub_request(:post, endpoint).to_timeout
       end
 
-      it 'notices the error and returns a failure hash' do
+      it 'returns a failure hash' do
         expect(NewRelic::Agent).to receive(:notice_error)
 
         result = request.fetch

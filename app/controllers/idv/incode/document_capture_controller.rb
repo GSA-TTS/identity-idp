@@ -107,21 +107,23 @@ module Idv
         }.merge(ab_test_analytics_buckets)
       end
 
-      INCODE_CSP_CONNECT_SOURCES = %w[
-        blob:
-        data:
-        https://*.cloudfront.net
-        https://*.incode.com
-        https://*.incodesmile.com
-        https://api.ipify.org
-        https://cdn.i18nexus.com
-        https://featureassets.org
-        https://prodregistryv2.org
+      INCODE_WASM_CDN_URL = 'https://d3vv997wtl2myz.cloudfront.net'
+
+      INCODE_CSP_CONNECT_SOURCES = [
+        'blob:',
+        'data:',
+        INCODE_WASM_CDN_URL,
+        'https://*.incode.com',
+        'https://*.incodesmile.com',
+        'https://api.ipify.org',
+        'https://cdn.i18nexus.com',
+        'https://featureassets.org',
+        'https://prodregistryv2.org',
       ].freeze
 
-      INCODE_CSP_SCRIPT_SOURCES = %w[
-        https://*.cloudfront.net
-        https://static.opentok.com
+      INCODE_CSP_SCRIPT_SOURCES = [
+        INCODE_WASM_CDN_URL,
+        'https://static.opentok.com',
       ].freeze
 
       def override_csp_to_allow_incode
@@ -140,7 +142,7 @@ module Idv
         )
         policy.style_src(*[policy.style_src, :unsafe_inline].flatten.compact.uniq)
         policy.img_src(
-          *[policy.img_src, 'blob:', 'data:', sdk_origin, 'https://*.cloudfront.net']
+          *[policy.img_src, 'blob:', 'data:', sdk_origin, INCODE_WASM_CDN_URL]
             .flatten.compact.uniq,
         )
         policy.media_src(*[policy.media_src, 'blob:', 'mediastream:'].flatten.compact.uniq)

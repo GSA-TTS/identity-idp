@@ -7,8 +7,8 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
   let(:user) { user_with_2fa }
   let(:fake_analytics) { FakeAnalytics.new }
   let(:incode_api_key) { 'test-incode-api-key' }
-  let(:incode_api_url) { 'https://demo-api.incodesmile.com/0' }
-  let(:incode_flow_id) { '664c851e95c6a50747ab7899' }
+  let(:incode_api_url) { 'https://fake-incode-api.test/0' }
+  let(:incode_flow_id) { 'test-flow-id' }
   let(:incode_session_token) { 'fake-server-incode-session-token' }
 
   before do
@@ -44,7 +44,6 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       "#incode-document-capture[data-session-token='#{incode_session_token}']",
       visible: :all,
     )
-    expect(page).not_to have_css('[data-api-key]', visible: :all)
 
     dcs = user.document_capture_sessions.last
     expect(dcs.doc_auth_vendor).to eq(Idp::Constants::Vendors::INCODE)

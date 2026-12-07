@@ -7,9 +7,9 @@ import {
 } from '../../../app/javascript/packs/incode-document-capture';
 
 describe('incode-document-capture', () => {
-  const apiUrl = 'https://demo-api.incodesmile.com/0';
+  const apiUrl = 'https://fake-incode-api.test/0';
   const sessionToken = 'incode-session-token';
-  const updateUrl = 'https://example.com/verify/incode/document_capture_update';
+  const updateUrl = 'https://example.test/verify/incode/document_capture_update';
 
   afterEach(() => {
     document.body.innerHTML = '';

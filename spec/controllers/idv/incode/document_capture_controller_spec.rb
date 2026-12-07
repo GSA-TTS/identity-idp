@@ -7,8 +7,8 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
   let(:vendor_switching_enabled) { true }
   let(:incode_enabled) { true }
   let(:incode_api_key) { 'test-api-key' }
-  let(:incode_api_url) { 'https://demo-api.incodesmile.com/0' }
-  let(:incode_sdk_url) { 'https://sdk.incode.com/sdk/onBoarding-1.85.0.js' }
+  let(:incode_api_url) { 'https://fake-incode-api.test/0' }
+  let(:incode_sdk_url) { 'https://fake-incode-sdk.test/sdk/onBoarding.js' }
   let(:incode_flow_id) { 'test-flow-id' }
   let(:incode_session_token) { 'incode-jwt-session-token' }
   let(:user) { create(:user) }
@@ -184,6 +184,13 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
       get :show
 
       expect(response).to render_template(:show)
+      csp_directives = response.request.content_security_policy.directives
+      expect(csp_directives['connect-src']).to include(described_class::INCODE_WASM_CDN_URL)
+      expect(csp_directives['connect-src']).not_to include('https://*.cloudfront.net')
+      expect(csp_directives['script-src']).to include(described_class::INCODE_WASM_CDN_URL)
+      expect(csp_directives['script-src']).not_to include('https://*.cloudfront.net')
+      expect(csp_directives['img-src']).to include(described_class::INCODE_WASM_CDN_URL)
+      expect(csp_directives['img-src']).not_to include('https://*.cloudfront.net')
       expect(@analytics).to have_logged_event(
         'IdV: doc auth document_capture visited',
         hash_including(

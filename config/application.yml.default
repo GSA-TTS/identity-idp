@@ -338,6 +338,7 @@ incode_api_key: ''
 incode_api_url: ''
 incode_enabled: false
 incode_flow_id: ''
+incode_request_timeout_in_seconds: 10
 incode_sdk_url: ''
 invalid_gpo_confirmation_zipcode: '00001'
 key_metrics_external_emails: '[]'
