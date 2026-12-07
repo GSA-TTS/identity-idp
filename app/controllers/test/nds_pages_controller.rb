@@ -2519,6 +2519,7 @@ module Test
         idv_requested: idv,
         completion_context: :new_sp,
         selected_email_id: nil,
+        request_has_stepped_down: false,
       )
       {}
     end

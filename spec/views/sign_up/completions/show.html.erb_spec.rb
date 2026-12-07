@@ -11,6 +11,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
   let(:idv_requested) { false }
   let(:completion_context) { :new_sp }
   let(:nds_layout) { false }
+  let(:request_has_stepped_down) { false }
 
   let(:view_context) { ActionController::Base.new.view_context }
   let(:decorated_sp_session) do
@@ -31,6 +32,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       idv_requested:,
       completion_context:,
       selected_email_id:,
+      request_has_stepped_down:,
     )
   end
 
@@ -126,6 +128,39 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     it 'masks the SSN' do
       render
       expect(rendered).to include('9**-**-***6')
+    end
+
+    it 'renders the attribute icons in the success color' do
+      render
+      expect(rendered).to have_css('.usa-icon-list__icon.text-success')
+      expect(rendered).not_to have_css('.usa-icon-list__icon.text-base')
+    end
+
+    context 'when the request has stepped down' do
+      let(:request_has_stepped_down) { true }
+
+      it 'renders the stepped down heading and intro' do
+        render
+
+        text = view_context.strip_tags(rendered)
+        expect(text).to include(
+          t('titles.sign_up.completion_stepped_down', sp: service_provider.friendly_name),
+        )
+        expect(text).to include(
+          view_context.strip_tags(
+            t(
+              'help_text.requested_attributes.stepped_down_html',
+              sp_html: service_provider.friendly_name,
+            ),
+          ),
+        )
+      end
+
+      it 'renders the attribute icons in the base color' do
+        render
+        expect(rendered).to have_css('.usa-icon-list__icon.text-base')
+        expect(rendered).not_to have_css('.usa-icon-list__icon.text-success')
+      end
     end
 
     it 'renders verified_at in the local timezone' do

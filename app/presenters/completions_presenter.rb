@@ -60,15 +60,15 @@ class CompletionsPresenter
 
   def heading
     if idv_requested?
-      if consent_has_expired?
+      if request_has_stepped_down
+        I18n.t('titles.sign_up.completion_stepped_down', sp: sp_name)
+      elsif consent_has_expired?
         I18n.t('titles.sign_up.completion_consent_expired_idv')
       elsif reverified_after_consent?
         I18n.t(
           'titles.sign_up.completion_reverified_consent',
           sp: sp_name,
         )
-      elsif request_has_stepped_down
-        I18n.t('titles.sign_up.completion_stepped_down', sp: sp_name)
       else
         I18n.t('titles.sign_up.completion_idv', sp: sp_name)
       end
@@ -78,15 +78,24 @@ class CompletionsPresenter
       I18n.t('titles.sign_up.completion_consent_expired_auth_only')
     elsif completion_context == :new_attributes
       I18n.t('titles.sign_up.completion_new_attributes', sp: sp_name)
-    elsif request_has_stepped_down
-      I18n.t('titles.sign_up.completion_stepped_down', sp: sp_name)
     else
       I18n.t('titles.sign_up.completion_new_sp')
     end
   end
 
   def intro
-    if consent_has_expired?
+    if request_has_stepped_down
+      safe_join(
+        [
+          t(
+            'help_text.requested_attributes.stepped_down_html',
+            sp_html: content_tag(:strong, sp_name),
+          ),
+          t('help_text.requested_attributes.intro_html', sp_html: content_tag(:strong, sp_name)),
+        ],
+        ' ',
+      )
+    elsif consent_has_expired?
       safe_join(
         [
           t(
@@ -101,17 +110,6 @@ class CompletionsPresenter
       t(
         'help_text.requested_attributes.ial2_reverified_consent_info_html',
         sp_html: content_tag(:strong, sp_name),
-      )
-    elsif request_has_stepped_down
-      safe_join(
-        [
-          t(
-            'help_text.requested_attributes.stepped_down_html',
-            sp_html: content_tag(:strong, sp_name),
-          ),
-          t('help_text.requested_attributes.intro_html', sp_html: content_tag(:strong, sp_name)),
-        ],
-        ' ',
       )
     else
       t('help_text.requested_attributes.intro_html', sp_html: content_tag(:strong, sp_name))
