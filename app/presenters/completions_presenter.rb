@@ -118,6 +118,10 @@ class CompletionsPresenter
     end
   end
 
+  def icon_color
+    request_has_stepped_down ? :base : :success
+  end
+
   def pii
     displayable_attribute_keys.index_with do |attribute_name|
       displayable_pii[attribute_name]
