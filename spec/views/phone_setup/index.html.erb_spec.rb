@@ -102,7 +102,7 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       error = region.at_css('.usa-error-message')
 
       expect(region['hidden']).not_to be_nil
-      expect(error[:class].split).to include('text-left')
+      expect(error[:class].split).not_to include('text-left')
       expect(error.children).to be_empty
     end
 
@@ -151,7 +151,7 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
 
     it 'hides the default delivery hint Figma omits, keeping it for unsupported methods' do
       hint = Capybara.string(rendered).find(
-        '#otp_delivery_preference_instruction.usa-hint.text-left[data-hide-default-instruction]',
+        '#otp_delivery_preference_instruction.usa-hint[data-hide-default-instruction]',
         visible: :all,
       )
       expect(hint[:hidden]).not_to be_nil
@@ -164,11 +164,15 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).not_to have_link(t('links.setup_ft_unlock'))
     end
 
-    it 'keeps the Mobile terms of service link as the reCAPTCHA-off fallback' do
-      expect(FeatureManagement.phone_recaptcha_enabled?).to eq(false)
+    it 'links Mobile terms of service from the description' do
+      expect(rendered).to have_css(
+        '.auth__intro-description a.link',
+        text: t('two_factor_authentication.mobile_terms_of_service'),
+      )
       expect(rendered).to have_link(
         t('two_factor_authentication.mobile_terms_of_service'),
         href: MarketingSite.messaging_practices_url,
+        count: 1,
       )
     end
 
@@ -223,7 +227,7 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
         expect(view.content_for(:nds_account_header)).to eq('true')
         expect(rendered).to have_css('.auth--form-page h1', text: t('headings.add_info.phone'))
         expect(rendered).to have_css(
-          'fieldset legend.usa-legend.text-center',
+          'fieldset legend.usa-legend.usa-legend--centered',
           text: t('nds.phone_setup.delivery_question'),
         )
         expect(rendered).not_to have_content(

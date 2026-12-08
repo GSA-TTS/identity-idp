@@ -24,8 +24,8 @@ RSpec.describe NDS::AccountCreationProgressHelper, type: :helper do
       ),
     )
     expect(rendered).to have_css(
-      '.progress__step[aria-current="step"] .progress__step-counter',
-      text: '3 / 12',
+      '.progress__step[aria-current="step"] .usa-sr-only',
+      text: t('step_indicator.substep', current: 3, total: 12),
     )
   end
 

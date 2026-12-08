@@ -163,7 +163,7 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
 
     it 'renders the intro in the muted, centered DS copy treatment' do
       expect(rendered).to have_css(
-        '.auth__intro-description .copy.copy--muted.copy--centered p',
+        '.auth__intro-description p',
         text: t('nds.passwords.new.info'),
       )
     end

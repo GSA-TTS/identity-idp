@@ -932,6 +932,7 @@ errors.webauthn_platform_setup.unique_name: Ese nombre ya fue seleccionado. Elij
 errors.webauthn_setup.additional_methods_link: elija otro método de autenticación
 errors.webauthn_setup.already_registered: Ya vinculó esta clave de seguridad a su cuenta. Pruebe con otra clave de seguridad.
 errors.webauthn_setup.general_error_html: No pudimos agregar la clave de seguridad. Revise si su clave de seguridad se ingresó adecuadamente e inténtelo de nuevo, o bien %{link_html}.
+errors.webauthn_setup.nds_general_error: No pudimos agregar su clave de seguridad. Revise si su clave se ingresó adecuadamente e inténtelo de nuevo.
 errors.webauthn_setup.not_supported: Su navegador no es compatible con claves de seguridad. Actualice a la última versión de Google Chrome, Microsoft Edge, Mozilla Firefox o Safari. Después, inténtelo de nuevo.
 errors.webauthn_setup.unique_name: Este apodo de dispositivo ya está en uso. Elija otro apodo de dispositivo.
 event_disavowals.errors.event_already_disavowed: Ya usó ese vínculo para cambiar su contraseña. Inicie sesión para cambiar su contraseña.
@@ -1661,7 +1662,10 @@ nds.account_nav.security: Seguridad
 nds.animated_media.pause: Pausar animación
 nds.animated_media.play: Reproducir animación
 nds.backup_codes.acknowledgment: Guardé mis códigos de recuperación en un lugar seguro
+nds.backup_codes.copied: Códigos de recuperación copiados
 nds.backup_codes.info: Los códigos de recuperación le permiten iniciar sesión si alguna vez pierde el acceso a su teléfono u otros métodos de inicio de sesión. Cada código funciona solo una vez. No comparta estos códigos.
+nds.backup_codes.only_method_body: Si tiene un teléfono u otro dispositivo, agregue un segundo método para proteger su cuenta. Si no lo tiene, guarde sus códigos de recuperación en un lugar seguro. Si los pierde, no podrá iniciar sesión en %{app_name}.
+nds.backup_codes.only_method_title: Los códigos de recuperación son su único método de inicio de sesión
 nds.backup_codes.title: Guarde sus códigos de recuperación
 nds.capture_complete.info: Su documento de identidad se verificó correctamente. Vuelva a su computadora para terminar el proceso de verificación de identidad.
 nds.choose_id_type.option_drivers_license: Licencia de conducir o identificación estatal de los EE. UU.
@@ -1673,6 +1677,7 @@ nds.choose_id_type.subtitle: Tome una foto de su identificación y una selfie r�
 nds.choose_id_type.title: Elija un tipo de identificación válido para verificar
 nds.choose_id_type.verify_in_person: Verificar en persona
 nds.clipboard_button.copied: Copiado
+nds.completions.edit_email_label: Editar correo electrónico
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
@@ -1806,8 +1811,16 @@ nds.manage_phone.heading: Administre la configuración del teléfono
 nds.manage_phone.info_html: Elija cómo recibir su código para <strong>%{phone}</strong>. Si usa un teléfono fijo, seleccione “Llamada telefónica”.
 nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.
 nds.manage_phone.remove: Eliminar número de teléfono
+nds.mfa_added.auth_app: Su aplicación de autenticación se agregó correctamente a su cuenta.
+nds.mfa_added.backup_codes: Sus códigos de recuperación se agregaron correctamente a su cuenta.
+nds.mfa_added.phone: Su número de teléfono se agregó correctamente a su cuenta.
+nds.mfa_added.piv_cac: Su identificación de empleado del gobierno se agregó correctamente a su cuenta.
+nds.mfa_added.title: Método de autenticación agregado
+nds.mfa_added.webauthn: Su clave de seguridad se agregó correctamente a su cuenta.
+nds.mfa_added.webauthn_platform: Su llave de acceso se agregó correctamente a su cuenta.
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
+nds.mfa_confirmation.passkey_heading: Clave de acceso agregada
 nds.mfa_confirmation.skip: Omitir
 nds.mfa_locked.get_help_html: '%{read_link_html} o %{support_link_html}.'
 nds.mfa_options.account_reset_html: ¿No puede usar ninguno de los métodos anteriores? Puede %{link_html} y crear una nueva. No perderá la información que tenga almacenada en las agencias gubernamentales.
@@ -1822,6 +1835,8 @@ nds.mfa_setup.heading_second: Elija un segundo método de autenticación
 nds.mfa_setup.heading_step_up: Se requiere un método de autenticación adicional
 nds.mfa_setup.intro: Su cuenta protege su información personal. Agregue una capa de protección eligiendo un método de autenticación de múltiples factores. Actualice sus métodos en cualquier momento en la configuración de su cuenta.
 nds.mfa_setup.intro_personal_key: Agregue otro método de autenticación en caso de que pierda su clave personal.
+nds.mfa_setup.intro_phishing_resistant: Esta aplicación requiere una llave de seguridad o una identificación del gobierno (PIV o CAC). Agregue dos opciones por si pierde una.
+nds.mfa_setup.intro_piv_cac: Esta aplicación requiere una identificación del gobierno (PIV o CAC).
 nds.mfa_setup.intro_second: Configure un segundo método para que siempre pueda acceder a su cuenta, incluso si su método principal no está disponible.
 nds.mfa_setup.options.auth_app: Aplicación de autenticación
 nds.mfa_setup.options.auth_app_info: Obtenga un código de un solo uso desde una aplicación en su teléfono. Funciona incluso sin señal.
@@ -1837,6 +1852,7 @@ nds.mfa_setup.options.webauthn_platform: Clave de acceso
 nds.mfa_setup.options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión. Nada que recordar, nada que los piratas informáticos puedan robar.
 nds.mfa.choose_another_method: Elija otro método
 nds.mfa.remember_device_info: Seleccione esto para omitir la autenticación en los sitios compatibles. No seleccione esto si se encuentra en un dispositivo público o compartido.
+nds.mfa.second_method_warning: Si pierde su único método de autenticación, tendrá que eliminar su cuenta y empezar de nuevo.
 nds.nist_badge.subtitle: Instituto Nacional de Estándares y Tecnología
 nds.nist_badge.title: Cifrado. Protegido. Comprobado.
 nds.otp_verification.change_phone_number: Cambiar número de teléfono
@@ -1866,7 +1882,6 @@ nds.phone_setup.delivery_question: ¿Cómo le gustaría recibir su código?
 nds.phone_setup.delivery.sms: Mensaje de texto
 nds.phone_setup.delivery.voice: Llamada telefónica
 nds.phone_setup.heading: Ingrese su número de teléfono
-nds.phone_setup.info: Le enviaremos un código de 6 dígitos por mensaje de texto o llamada. Solo líneas telefónicas estándar. Nada de VoIP ni números premium. Pueden aplicarse tarifas de mensajes y datos.
 nds.phone_setup.info_html: Le enviaremos un código de 6 dígitos por mensaje de texto o llamada. Solo líneas telefónicas estándar (sin VoIP). Pueden aplicarse tarifas de mensajes y datos. %{terms_link_html}
 nds.piv_cac_setup.animation_alt: Una tarjeta PIV/CAC insertada en un lector de tarjetas
 nds.piv_cac_setup.nickname: Alias de la identificación
@@ -1933,6 +1948,7 @@ nds.sts_consent.service_description: Solicitud de su pasaporte
 nds.sts_consent.service_name: Departamento de Estado
 nds.sts_consent.shared_information_description: Nombre completo, fecha de nacimiento, número de Seguro Social y dirección postal.
 nds.sts_consent.shared_information_heading: Información que MyTravelGov comparte con %{america_gov_name}
+nds.totp_setup.new.code_copied: Código de configuración copiado
 nds.totp_setup.new.code_label: Código
 nds.totp_setup.new.heading: Configure una aplicación de autenticación
 nds.totp_setup.new.nickname_label: Sobrenombre de la aplicación
@@ -1946,15 +1962,18 @@ nds.verify_info.address: Dirección
 nds.verify_password.heading: Ingrese su contraseña
 nds.verify_personal_key.info: Después de ingresarla, recibirá una nueva clave.
 nds.webauthn_platform_recommended.cta: Agregar clave de acceso
-nds.webauthn_platform_recommended.description: Autentíquese de la misma forma que desbloquea su dispositivo, sea con su rostro o huella dactilar, contraseña u otro método.
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Use su rostro, su huella dactilar o el bloqueo de pantalla para iniciar sesión, tal como desbloquea su dispositivo. Las claves de acceso están %{phishing_resistant_html} y nunca almacenamos su rostro ni su huella dactilar.
 nds.webauthn_platform_recommended.phishing_resistant: protegidas contra el phishing
+nds.webauthn_setup_mismatch.platform_description: Sabemos que está usando una clave de acceso, no una clave de seguridad. Seleccione “Continuar” para iniciar sesión con su clave de acceso de aquí en adelante, o “Deshacer” para eliminarla.
+nds.webauthn_setup_mismatch.platform_heading: Clave de acceso detectada
+nds.webauthn_setup_mismatch.roaming_description: Sabemos que está usando una clave de seguridad, no una clave de acceso. Seleccione “Continuar” para iniciar sesión con su clave de seguridad de aquí en adelante, o “Deshacer” para eliminarla.
 nds.webauthn_setup.heading: Configure su clave de seguridad
 nds.webauthn_setup.insert_step: Inserte su clave de seguridad
 nds.webauthn_setup.nickname_label: Alias de la clave
 nds.webauthn_setup.nickname_step: Ingrese un apodo
 nds.webauthn_setup.platform_heading: Agregar clave de acceso
+nds.webauthn_setup.platform_info: Tendrá que configurar un método de autenticación adicional después de agregar una clave de acceso.
 nds.webauthn_verification.platform_button: Usar clave de acceso
 nds.webauthn_verification.platform_error_heading: No se pudo usar la clave de acceso
 nds.webauthn_verification.platform_heading: Use su clave de acceso

@@ -54,18 +54,15 @@ RSpec.describe 'completions_cancellation/show.html.erb' do
       expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--warning')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__header h1.status-page__heading',
+        '.auth__intro h1',
         text: t('headings.cancellations.login_cancel_prompt', app_name: APP_NAME),
       )
     end
 
-    it 'renders the divider and both consequences with the SP name and account link' do
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css(
-        '.auth__form-page-body p',
-        text: t('login_cancel.header', app_name: APP_NAME),
-      )
-      expect(rendered).to have_css('.auth__form-page-body ul.list.copy--muted li', count: 2)
+    it 'renders both consequences with the SP name and account link, without a divider or header' do
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).not_to have_content(t('login_cancel.header', app_name: APP_NAME))
+      expect(rendered).to have_css('.auth__form-page-body .copy--muted ul.list li', count: 2)
       expect(rendered).to_not have_css('.auth__form-page-body ul.usa-list')
       expect(rendered).to have_css('.auth__form-page-body li strong', text: sp_name)
       expect(rendered).to have_css(

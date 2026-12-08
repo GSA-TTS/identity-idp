@@ -15,10 +15,6 @@ module NDS
 
     SUBSTEP_COUNTS = { account: 2, security: 2, verification: 12 }.freeze
 
-    # Figma Product Flows (Create Account) show only the ring on the Account
-    # and Security steps, without the visible "N / M" counter.
-    VISIBLE_COUNTER_STEPS = %i[verification].freeze
-
     module_function
 
     def steps
@@ -42,7 +38,6 @@ module NDS
       if substep && count
         args[:current_substep] = substep
         args[:substep_count] = count
-        args[:substep_counter] = false unless VISIBLE_COUNTER_STEPS.include?(name)
       end
       args
     end

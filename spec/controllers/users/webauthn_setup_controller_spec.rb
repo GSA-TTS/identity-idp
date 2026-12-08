@@ -162,6 +162,17 @@ RSpec.describe Users::WebauthnSetupController do
         expect(flash[:success]).to eq(t('notices.webauthn_configured'))
       end
 
+      context 'in the NDS layout' do
+        before { allow(controller).to receive(:nds_layout?).and_return(true) }
+
+        it 'flashes the titled authentication-method-added message' do
+          response
+
+          expect(flash[:success]).to eq(t('nds.mfa_added.webauthn'))
+          expect(flash[:success_title]).to eq(t('nds.mfa_added.title'))
+        end
+      end
+
       it 'redirects to next setup path' do
         expect(response).to redirect_to(account_url)
       end

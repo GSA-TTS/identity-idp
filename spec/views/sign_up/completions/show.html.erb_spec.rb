@@ -184,6 +184,21 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
 
   context 'in the NDS layout' do
     let(:nds_layout) { true }
+
+    context 'with multiple factors disabled' do
+      before { @multiple_factors_enabled = false }
+
+      it 'shows the second-method warning with an add-method action' do
+        render
+
+        expect(rendered).to have_css(
+          '.usa-alert--warning.usa-alert--with-action .usa-alert__text',
+          text: t('nds.mfa.second_method_warning'),
+        )
+        expect(rendered).to have_link(t('mfa.add'), href: authentication_methods_setup_path)
+        expect(rendered).not_to have_content(t('mfa.second_method_warning.link'))
+      end
+    end
     let(:idv_requested) { true }
     let(:requested_attributes) { %i[email given_name family_name address social_security_number] }
     let(:decrypted_pii) { Pii::Attributes.new_from_hash(Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN) }
@@ -193,7 +208,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     it 'renders the identity-verified card with summary rows, actions and NIST seal' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.completions.heading_idv'))
       expect(rendered).to have_css(
-        '.auth__intro-description .copy--muted',
+        '.auth__intro-description',
         text: service_provider.friendly_name,
       )
       expect(rendered).not_to have_css('.auth__intro-description strong')
@@ -212,8 +227,11 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: sign_up_completed_cancel_path)
     end
 
-    it 'does not render the NIST seal' do
-      expect(rendered).not_to have_css("img[src*='nist']")
+    it 'renders the NIST badge below the summary card' do
+      expect(rendered).to have_css(
+        '.card--elevated + .nist-badge .nist-badge__title',
+        text: t('nds.nist_badge.title'),
+      )
     end
 
     it 'renders no agency seal when the SP has no logo' do
@@ -221,7 +239,7 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     end
 
     it 'uses the DS mobile heading size and no default form top margin' do
-      expect(rendered).to have_css('.auth--form-page h1.status-page__heading')
+      expect(rendered).to have_css('.auth--form-page .auth__intro h1')
       expect(rendered).to have_css("form[action='#{sign_up_completed_path}']")
       expect(rendered).to have_no_css('form.margin-top-4')
     end
@@ -229,31 +247,20 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
     context 'when the SP has a logo' do
       let(:service_provider) { create(:service_provider, logo: 'DOS.svg') }
 
-      it 'renders the 100px agency seal above the heading on tablet and up' do
-        seal_selector = '.auth__header--with-media .display-none.tablet\\:display-block ' \
-                        '> .agency-seal.agency-seal--100 > img.agency-seal__image'
-        expect(rendered).to have_css(
-          "#{seal_selector}[alt=''][src='#{service_provider.logo_url}']",
-          visible: :all,
-        )
+      it 'renders the hero agency seal above the heading' do
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--hero ' \
+                        '> img.agency-seal__image'
+        expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{service_provider.logo_url}']")
+        expect(rendered).to have_css('.auth__header--with-media .agency-seal', count: 1)
         expect(rendered).not_to have_css('.auth__media')
-      end
-
-      it 'renders the 80px agency seal above the heading on mobile' do
-        seal_selector = '.auth__header--with-media .tablet\\:display-none ' \
-                        '> .agency-seal.agency-seal--80 > img.agency-seal__image'
-        expect(rendered).to have_css(
-          "#{seal_selector}[alt=''][src='#{service_provider.logo_url}']",
-          visible: :all,
-        )
       end
     end
 
     it 'sets the header progress to Verification substep 12 / 12' do
       progress = view.content_for(:nds_header_progress)
       expect(progress).to have_css(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '12 / 12',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 12, total: 12),
       )
     end
 
@@ -265,19 +272,54 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
         expect(view.content_for?(:nds_header_progress)).to eq(false)
       end
 
-      it 'omits the Change email action and the Privacy Act line, as in Figma' do
+      it 'omits the Edit email action and the Privacy Act line, as in Figma' do
         expect(rendered).to have_css(
           '.card--elevated .nds-summary__label',
           text: t('help_text.requested_attributes.email'),
         )
-        expect(rendered).not_to have_link(t('help_text.requested_attributes.change_email_link'))
+        expect(rendered).not_to have_link(t('forms.buttons.edit'))
         expect(rendered).not_to have_link(t('notices.privacy.privacy_act_statement'))
+      end
+
+      it 'renders the NIST badge below the summary card' do
+        expect(rendered).to have_css(
+          '.card--elevated ~ .nist-badge .nist-badge__title',
+          text: t('nds.nist_badge.title'),
+        )
+      end
+
+      context 'with multiple factors disabled' do
+        before do
+          @multiple_factors_enabled = false
+          render
+        end
+
+        it 'shows the second-method warning between the intro and the summary card' do
+          expect(rendered).to have_css('.usa-alert--warning', count: 1)
+          expect(rendered).to have_css(
+            '.auth__header + .usa-alert--warning + .auth__form-page-body .card--elevated',
+          )
+          expect(rendered).not_to have_css('.card--elevated .usa-alert--warning')
+        end
+      end
+
+      context 'with multiple factors disabled during account creation' do
+        before do
+          @multiple_factors_enabled = false
+          @in_account_creation_flow = true
+          render
+        end
+
+        it 'does not show the second-method warning' do
+          expect(rendered).not_to have_css('.usa-alert--warning')
+          expect(rendered).not_to have_content(t('nds.mfa.second_method_warning'))
+        end
       end
     end
 
-    it 'keeps the Change email action and omits the Privacy Act line Figma omits' do
+    it 'keeps the Edit email action and omits the Privacy Act line Figma omits' do
       expect(rendered).to have_link(
-        t('help_text.requested_attributes.change_email_link'),
+        t('nds.completions.edit_email_label'),
         href: sign_up_select_email_path,
       )
       expect(rendered).not_to have_link(t('notices.privacy.privacy_act_statement'))

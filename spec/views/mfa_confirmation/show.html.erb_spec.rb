@@ -5,6 +5,7 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
 
   before do
     allow(view).to receive(:nds_layout?).and_return(false)
+    allow(view).to receive(:in_account_creation_flow?).and_return(false)
     allow(view).to receive(:current_user).and_return(user)
     allow(view).to receive(:enforce_second_mfa?).and_return(true)
     @content = MfaConfirmationPresenter.new
@@ -94,18 +95,34 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
       render
     end
 
-    it 'renders the DS status page with the backup method heading and copy' do
+    it 'renders the authentication-method-added flash with its title' do
+      flash[:success] = t('nds.mfa_added.phone')
+      flash[:success_title] = t('nds.mfa_added.title')
+
       render
 
-      expect(rendered).to have_selector('section.status-page')
-      expect(rendered).to_not have_selector('.auth--form-page')
+      expect(rendered).to have_css(
+        '.usa-alert--success .usa-alert__heading',
+        text: t('nds.mfa_added.title'),
+      )
+      expect(rendered).to have_css(
+        '.usa-alert--success .usa-alert__text',
+        text: t('nds.mfa_added.phone'),
+      )
+    end
+
+    it 'renders the form page with the backup method heading and copy' do
+      render
+
+      expect(rendered).to have_selector('section.auth.auth--form-page')
+      expect(rendered).to_not have_selector('.status-page')
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
-        '.status-page .stack h1.status-page__heading',
+        '.auth--form-page .auth__intro h1',
         text: t('nds.mfa_confirmation.heading'),
       )
       expect(rendered).to have_selector(
-        '.status-page .stack h1 + .copy.copy--muted.copy--centered p',
+        '.auth--form-page .auth__intro h1 + .auth__intro-description p',
         text: t('mfa.account_info'),
       )
     end
@@ -114,14 +131,14 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
       render
 
       expect(rendered).to have_css(
-        ".status-page > .actions a.usa-button[href='#{authentication_methods_setup_path}']",
-        text: t('nds.mfa_confirmation.add_method'),
+        ".auth__actions .actions a.usa-button[href='#{authentication_methods_setup_path}']",
+        text: t('mfa.add'),
       )
       expect(rendered).to have_css(
-        ".status-page > .actions form[action='#{auth_method_confirmation_skip_path}'][method=post]",
+        ".auth__actions .actions form[action='#{auth_method_confirmation_skip_path}'][method=post]",
       )
       expect(rendered).to have_css(
-        '.status-page > .actions form button.usa-button.usa-button--tertiary',
+        '.auth__actions .actions form button.usa-button.usa-button--tertiary',
         text: t('nds.mfa_confirmation.skip'),
       )
       expect(rendered).to have_css('.actions > a + form')
@@ -145,23 +162,21 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
         )
       end
 
-      it 'has a title matching the face or touch unlock heading' do
-        expect(view).to receive(:title=).with(
-          t('titles.mfa_setup.face_touch_unlock_confirmation'),
-        )
+      it 'has a title matching the passkey heading' do
+        expect(view).to receive(:title=).with(t('nds.mfa_confirmation.passkey_heading'))
 
         render
       end
 
-      it 'keeps the face or touch unlock heading and copy' do
+      it 'renders the passkey heading and copy' do
         render
 
         expect(rendered).to have_selector(
-          '.status-page .stack h1.status-page__heading',
-          text: t('titles.mfa_setup.face_touch_unlock_confirmation'),
+          '.auth--form-page .auth__intro h1',
+          text: t('nds.mfa_confirmation.passkey_heading'),
         )
         expect(rendered).to have_selector(
-          '.status-page .stack h1 + .copy.copy--muted.copy--centered p',
+          '.auth--form-page .auth__intro h1 + .auth__intro-description p',
           text: t('mfa.webauthn_platform_message'),
         )
       end
@@ -170,12 +185,46 @@ RSpec.describe 'mfa_confirmation/show.html.erb' do
         render
 
         expect(rendered).to have_css(
-          ".status-page > .actions a.usa-button[href='#{authentication_methods_setup_path}']",
-          text: t('nds.mfa_confirmation.add_method'),
+          ".auth__actions .actions a.usa-button[href='#{authentication_methods_setup_path}']",
+          text: t('mfa.add'),
         )
         expect(rendered).to_not have_css("form[action='#{auth_method_confirmation_skip_path}']")
         expect(rendered).to_not have_button(t('nds.mfa_confirmation.skip'))
       end
+    end
+  end
+
+  context 'in the NDS layout during account creation' do
+    before do
+      allow(view).to receive(:nds_layout?).and_return(true)
+      allow(view).to receive(:in_account_creation_flow?).and_return(true)
+    end
+
+    it 'sets the header progress to the second Security substep' do
+      render
+
+      progress = view.content_for(:nds_header_progress)
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"]',
+        text: t('step_indicator.flows.account_creation.security'),
+      )
+      expect(progress).to have_css(
+        '.usa-sr-only',
+        text: t('step_indicator.substep', current: 2, total: 2),
+      )
+    end
+  end
+
+  context 'in the NDS layout outside account creation' do
+    before do
+      allow(view).to receive(:nds_layout?).and_return(true)
+      allow(view).to receive(:in_account_creation_flow?).and_return(false)
+    end
+
+    it 'does not set the header progress' do
+      render
+
+      expect(view.content_for?(:nds_header_progress)).to eq(false)
     end
   end
 end

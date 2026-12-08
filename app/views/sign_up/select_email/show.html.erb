@@ -7,7 +7,7 @@
           subtitle: tag.span(t('help_text.select_preferred_email_html', sp: @sp_name), id: 'select-email-intro'),
         ) do |page| %>
       <% page.with_body do %>
-        <fieldset class="usa-fieldset margin-0" aria-describedby="select-email-intro">
+        <fieldset class="usa-fieldset" aria-describedby="select-email-intro">
           <legend class="usa-sr-only"><%= t('titles.select_email') %></legend>
           <div class="radio-group">
             <% @user_emails.each do |email| %>

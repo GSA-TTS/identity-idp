@@ -1,31 +1,29 @@
 <% if nds_layout? %>
-  <% nds_heading = @content.webauthn_platform_set_up_successful? ? @content.heading : t('nds.mfa_confirmation.heading') %>
+  <% if in_account_creation_flow? %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :security, substep: 2) %>
+    <% end %>
+  <% end %>
+  <% nds_heading = @content.webauthn_platform_set_up_successful? ? t('nds.mfa_confirmation.passkey_heading') : t('nds.mfa_confirmation.heading') %>
   <% self.title = nds_heading %>
-  <% content_for(:skip_layout_flash, 'true') %>
-  <% content_for(:nds_page_density, 'mobile-compact') %>
-  <section class="status-page tablet:padding-x-2px">
-    <%= render FlashComponent.new(flash:) %>
-    <div class="stack stack--gap-16">
-      <h1 class="status-page__heading margin-0"><%= nds_heading %></h1>
-      <div class="copy copy--muted copy--centered">
-        <p><%= @content.info %></p>
-      </div>
-    </div>
-    <div class="actions actions--align-stretch width-full">
-      <%= render ButtonComponent.new(
-            url: authentication_methods_setup_path,
-            full_width: true,
-          ).with_content(t('nds.mfa_confirmation.add_method')) %>
-      <% if @content.show_skip_additional_mfa_link? %>
+  <%= render NDS::FormPageComponent.new(title: nds_heading, subtitle: tag.p(@content.info)) do |page| %>
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
         <%= render ButtonComponent.new(
-              url: auth_method_confirmation_skip_path,
-              method: :post,
-              variant: :tertiary,
+              url: authentication_methods_setup_path,
               full_width: true,
-            ).with_content(t('nds.mfa_confirmation.skip')) %>
+            ).with_content(t('mfa.add')) %>
+        <% if @content.show_skip_additional_mfa_link? %>
+          <%= render ButtonComponent.new(
+                url: auth_method_confirmation_skip_path,
+                method: :post,
+                variant: :tertiary,
+                full_width: true,
+              ).with_content(t('nds.mfa_confirmation.skip')) %>
+        <% end %>
       <% end %>
-    </div>
-  </section>
+    <% end %>
+  <% end %>
 <% else %>
 <% self.title = @content.heading %>
 
