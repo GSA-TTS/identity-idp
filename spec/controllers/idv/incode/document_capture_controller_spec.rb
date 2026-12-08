@@ -252,6 +252,18 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
       end
     end
 
+    context 'when user is rate limited' do
+      before do
+        RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+      end
+
+      it 'redirects to the rate limited page' do
+        get :show
+
+        expect(response).to redirect_to(idv_session_errors_rate_limited_url)
+      end
+    end
+
     context 'when the server-side Incode session request fails' do
       before do
         stub_request(:post, "#{incode_api_url}/omni/start").to_return(status: 500, body: '')
@@ -343,10 +355,12 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
     context 'when stored result fails' do
       let(:doc_auth_success) { false }
 
-      it 'logs failed submission event and redirects back to incode document_capture' do
-        get :update
+      it 'increments the rate limiter, logs failed submission, and redirects to incode errors' do
+        expect { get :update }.to change {
+          RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).attempts
+        }.by(1)
 
-        expect(response).to redirect_to(idv_incode_document_capture_url)
+        expect(response).to redirect_to(idv_incode_document_capture_errors_url)
         expect(@analytics).to have_logged_event(
           'IdV: doc auth document_capture submitted',
           hash_including(
@@ -355,6 +369,50 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
             flow_path: 'standard',
           ),
         )
+      end
+
+      context 'when the user reaches the rate limit on this submission' do
+        before do
+          rate_limiter = RateLimiter.new(user:, rate_limit_type: :idv_doc_auth)
+          (RateLimiter.max_attempts(:idv_doc_auth) - 1).times { rate_limiter.increment! }
+        end
+
+        it 'logs rate limit reached and redirects to the rate limited page' do
+          get :update
+
+          expect(response).to redirect_to(idv_session_errors_rate_limited_url)
+          expect(@analytics).to have_logged_event(
+            'Rate Limit Reached',
+            limiter_type: :idv_doc_auth,
+            step_name: 'incode_document_capture',
+          )
+        end
+      end
+
+      context 'when the user is already rate limited' do
+        before do
+          RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+        end
+
+        it 'redirects to the rate limited page without incrementing again' do
+          expect { get :update }.not_to change {
+            RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).attempts
+          }
+          expect(response).to redirect_to(idv_session_errors_rate_limited_url)
+        end
+      end
+    end
+
+    context 'when the user succeeds on their final allowed attempt' do
+      before do
+        rate_limiter = RateLimiter.new(user:, rate_limit_type: :idv_doc_auth)
+        (RateLimiter.max_attempts(:idv_doc_auth) - 1).times { rate_limiter.increment! }
+      end
+
+      it 'increments the rate limiter and redirects to ssn' do
+        get :update
+
+        expect(response).to redirect_to(idv_ssn_url)
       end
     end
   end
