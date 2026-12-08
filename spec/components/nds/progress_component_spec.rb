@@ -31,6 +31,17 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     expect(rendered).to have_css('svg.progress__ring', count: 1)
   end
 
+  it 'fills the active ring by substep progress' do
+    rendered = render_progress(current_substep: 3, substep_count: 12)
+    expect(rendered).to have_css('circle.progress__ring-fill[stroke-dasharray="25.0 100"]')
+  end
+
+  it 'leaves the ring at the design system default fill without substeps' do
+    rendered = render_progress
+    expect(rendered).to have_css('circle.progress__ring-fill')
+    expect(rendered).not_to have_css('circle.progress__ring-fill[stroke-dasharray]')
+  end
+
   it 'marks the active step with aria-current=step' do
     rendered = render_progress(current_step: 1)
     active = rendered.css('.progress__step[aria-current="step"]')

@@ -4,8 +4,9 @@ module NDS
   # The design system's flat radio group (radio-buttons docs): a fieldset whose
   # `.radio-group` card holds one `.radio` row per option. Pass `form:` and
   # `attribute:` for a form-builder field, or `name:` for a standalone field.
-  # `legend_hidden:` keeps the legend for screen readers only. Other options go
-  # to every input.
+  # `legend_hidden:` keeps the legend for screen readers only. `error_message:`
+  # renders the error below the group and ties it to every input. Other options
+  # go to every input.
   #
   #   render NDS::RadioGroupComponent.new(form: f, attribute: :choice, legend: 'Pick') do |group|
   #     group.with_option(value: :a, label: 'A', checked: true)
@@ -27,15 +28,16 @@ module NDS
 
     renders_many :options, OptionComponent
 
-    attr_reader :legend, :form, :attribute, :name, :legend_hidden, :input_options
+    attr_reader :legend, :form, :attribute, :name, :legend_hidden, :error_message, :input_options
 
     def initialize(legend:, form: nil, attribute: nil, name: nil, legend_hidden: false,
-                   **input_options)
+                   error_message: nil, **input_options)
       @legend = legend
       @form = form
       @attribute = attribute
       @name = name
       @legend_hidden = legend_hidden
+      @error_message = error_message
       @input_options = input_options
     end
 
@@ -56,12 +58,22 @@ module NDS
                 end,
               )
             end,
-          ],
+            (if error_message.present?
+               tag.p(
+                 error_message, id: error_id,
+                                class: 'usa-error-message'
+               )
+             end),
+          ].compact,
         )
       end
     end
 
     private
+
+    def error_id
+      "#{form ? form.field_id(attribute) : sanitize_to_id(name)}_error"
+    end
 
     def option_contents(option)
       input_attrs = input_options.merge(
@@ -69,6 +81,10 @@ module NDS
         checked: option.checked,
         disabled: option.disabled,
       )
+      if error_message.present?
+        input_attrs[:aria] =
+          input_options.fetch(:aria, {}).merge(invalid: true, describedby: error_id)
+      end
 
       if form
         safe_join(

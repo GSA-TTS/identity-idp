@@ -34,4 +34,19 @@ RSpec.describe NDS::RadioGroupComponent, type: :component do
     expect(page).to have_css('legend.usa-sr-only', text: 'Pick one')
     expect(page).to have_css('input.radio__input[required]', count: 2)
   end
+
+  it 'ties an error message to every option' do
+    render_inline(
+      described_class.new(name: 'id_type', legend: 'Pick one', error_message: 'Choose one'),
+    ) do |group|
+      group.with_option(value: :a, label: 'A')
+      group.with_option(value: :b, label: 'B')
+    end
+
+    expect(page).to have_css('.radio-group + p.usa-error-message#id_type_error', text: 'Choose one')
+    expect(page).to have_css(
+      'input.radio__input[aria-invalid="true"][aria-describedby="id_type_error"]',
+      count: 2,
+    )
+  end
 end

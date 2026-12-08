@@ -74,6 +74,13 @@ module NDS
       I18n.t('step_indicator.status.not_complete')
     end
 
+    # Ring fill for the current step, in the ring's 100-unit path length.
+    def ring_dasharray
+      return unless current_substep.present? && substep_count.to_i.positive?
+
+      "#{(current_substep * 100.0 / substep_count).round(1)} 100"
+    end
+
     def substep_sr_text(index)
       return unless show_substep_text?(index)
 

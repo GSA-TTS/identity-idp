@@ -15,7 +15,7 @@ RSpec.describe NDS::AnimatedMediaComponent, type: :component do
     )
     expect(rendered).not_to have_css('video[autoplay]')
     expect(rendered).to have_css(
-      'button.animated-media__toggle[type="button"]' \
+      "button.animated-media__toggle[type='button']" \
       "[aria-label='#{t('nds.animated_media.pause')}']" \
       "[data-label-play='#{t('nds.animated_media.play')}']",
     )
