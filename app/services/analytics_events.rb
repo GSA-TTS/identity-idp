@@ -2586,6 +2586,7 @@ module AnalyticsEvents
   # @param skip_hybrid_handoff [Boolean] Whether the user should skip hybrid handoff (i.e. because they are already on a mobile device)
   # @param ssn_is_unique [Boolean] Whether another Profile existed with the same SSN at the time the profile associated with the current IdV session was minted.
   # @param step [String] Always "verify" (leftover from flow state machine days)
+  # @param idv_resolution_stepdown [Boolean] Whether the user's request has stepped down or not
   # @param success [Boolean] Whether identity resolution succeeded overall
   # @param previous_ssn_edit_distance [Number] The edit distance to the previous submitted SSN
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
@@ -2608,6 +2609,7 @@ module AnalyticsEvents
     analytics_id: nil,
     errors: nil,
     flow_path: nil,
+    idv_resolution_stepdown: nil,
     last_name_spaced: nil,
     lexisnexis_instant_verify_workflow_ab_test_bucket: nil,
     opted_in_to_in_person_proofing: nil,
@@ -2632,6 +2634,7 @@ module AnalyticsEvents
       analytics_id:,
       errors:,
       flow_path:,
+      idv_resolution_stepdown:,
       lexisnexis_instant_verify_workflow_ab_test_bucket:,
       last_name_spaced:,
       opted_in_to_in_person_proofing:,
@@ -2654,6 +2657,7 @@ module AnalyticsEvents
   # @param [String] step Current IdV step
   # @param [String] analytics_id Current IdV flow identifier
   # @param ["hybrid","standard"] flow_path Document capture user flow
+  # @param idv_resolution_stepdown [Boolean] Whether the user's request has stepped down or not
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
   # @param [Boolean] skip_hybrid_handoff Whether skipped hybrid handoff A/B test is active
   # @param [Boolean] opted_in_to_in_person_proofing User opted into in person proofing
@@ -2661,6 +2665,7 @@ module AnalyticsEvents
     step:,
     analytics_id:,
     flow_path:,
+    idv_resolution_stepdown: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
     skip_hybrid_handoff: nil,
@@ -2673,6 +2678,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
+      idv_resolution_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
@@ -2681,6 +2687,7 @@ module AnalyticsEvents
   # User visits IdV verify step
   # @identity.idp.previous_event_name IdV: in person proofing verify visited
   # @param [String] step Current IdV step
+  # @param [Boolean] idv_resolution_stepdown Current IdV step
   # @param [String] analytics_id Current IdV flow identifier
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
@@ -2690,6 +2697,7 @@ module AnalyticsEvents
     step:,
     analytics_id:,
     flow_path:,
+    idv_resolution_stepdown: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
     skip_hybrid_handoff: nil,
@@ -2702,6 +2710,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
+      idv_resolution_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
@@ -5454,6 +5463,7 @@ module AnalyticsEvents
   # @param [Boolean] new_phone_added Whether phone number was added to account in submission
   # @param [Boolean] hybrid_handoff_phone_used Whether phone is the same as what was used for hybrid
   #   document capture
+  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] area_code Area code of phone number
   # @param [String] country_code Abbreviated 2-letter country code associated with phone number
   # @param [String] phone_fingerprint HMAC fingerprint of the phone number formatted as E.164
@@ -5483,6 +5493,7 @@ module AnalyticsEvents
     new_phone_added:,
     hybrid_handoff_phone_used:,
     manual_review:,
+    idv_resolution_stepdown: nil,
     errors: nil,
     opted_in_to_in_person_proofing: nil,
     error_details: nil,
@@ -5507,6 +5518,7 @@ module AnalyticsEvents
       new_phone_added:,
       hybrid_handoff_phone_used:,
       manual_review:,
+      idv_resolution_stepdown:,
       opted_in_to_in_person_proofing:,
       proofing_components:,
       active_profile_idv_level:,
@@ -9127,7 +9139,10 @@ module AnalyticsEvents
   # @param [Integer] billed_ial
   # @param [String, nil] sign_in_flow
   # @param [String, nil] vtr
-  # @param [String, nil] acr_values
+  # @param [String, nil] acr_values requested acr values
+  # @param [String, nil] asserted_ial_acr the actual asserted ial acr value
+  # @param [String, nil] asserted_aal_acr the actual asserted aal acr value
+  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [Integer] sign_in_duration_seconds
   # TODO: For ease of validating attempt bundle information, can we pass the profile id
   # in those events as well as this one?
@@ -9135,8 +9150,11 @@ module AnalyticsEvents
     ial:,
     billed_ial:,
     sign_in_flow:,
+    asserted_ial_acr:,
+    asserted_aal_acr:,
     acr_values:,
     sign_in_duration_seconds:,
+    idv_resolution_stepdown: nil,
     vtr: nil,
     **extra
   )
@@ -9147,6 +9165,9 @@ module AnalyticsEvents
       sign_in_flow:,
       vtr:,
       acr_values:,
+      asserted_ial_acr:,
+      asserted_aal_acr:,
+      idv_resolution_stepdown:,
       sign_in_duration_seconds:,
       **extra,
     )
@@ -9404,6 +9425,7 @@ module AnalyticsEvents
   # User registration has been handed off to agency page
   # @param [Boolean] ial2 Whether the user registration was for a verified identity
   # @param [Integer] ialmax Whether the user registration was for an IALMax request
+  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] service_provider_name The friendly name of the service provider
   # @param ['account-page','agency-page'] page_occurence Where the user concluded registration
   # @param [String] needs_completion_screen_reason The reason for the consent screen being
@@ -9415,6 +9437,7 @@ module AnalyticsEvents
   # @param [String, nil] doc_auth_result The doc auth result
   def user_registration_agency_handoff_page_visit(
     ial2:,
+    idv_resolution_stepdown:,
     service_provider_name:,
     page_occurence:,
     needs_completion_screen_reason:,
@@ -9429,6 +9452,7 @@ module AnalyticsEvents
       'User registration: agency handoff visited',
       ial2:,
       ialmax:,
+      idv_resolution_stepdown:,
       service_provider_name:,
       page_occurence:,
       needs_completion_screen_reason:,
@@ -9453,6 +9477,7 @@ module AnalyticsEvents
   # Tracks when user completes registration
   # @param [Boolean] ial2 Whether the user registration was for a verified identity
   # @param [Boolean] ialmax Whether the user registration was for an IALMax request
+  # @param [Boolean] idv_resolution_stepdown Whether the request stepped donw from IAL2 to auth-only
   # @param [String] service_provider_name The friendly name of the service provider
   # @param ['account-page','agency-page'] page_occurence Where the user concluded registration
   # @param [String] needs_completion_screen_reason The reason for the consent screen being
@@ -9464,6 +9489,7 @@ module AnalyticsEvents
   # @param [String, nil] doc_auth_result The doc auth result
   def user_registration_complete(
     ial2:,
+    idv_resolution_stepdown:,
     service_provider_name:,
     page_occurence:,
     in_account_creation_flow:,
@@ -9478,6 +9504,7 @@ module AnalyticsEvents
       'User registration: complete',
       ial2:,
       ialmax:,
+      idv_resolution_stepdown:,
       service_provider_name:,
       page_occurence:,
       in_account_creation_flow:,

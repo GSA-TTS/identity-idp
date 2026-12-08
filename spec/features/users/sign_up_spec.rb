@@ -502,6 +502,9 @@ RSpec.feature 'Sign Up' do
         billed_ial: 1,
         sign_in_flow: 'create_account',
         acr_values: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+        asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+        asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
+        idv_resolution_stepdown: false,
       )
     end
   end

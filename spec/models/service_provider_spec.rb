@@ -81,6 +81,30 @@ RSpec.describe ServiceProvider do
     end
   end
 
+  describe '#idv_resolution_stepdown_allowed?' do
+    context 'when the issuer is allowlisted' do
+      before do
+        allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+          .and_return([service_provider.issuer])
+      end
+
+      it 'is true' do
+        expect(service_provider.idv_resolution_stepdown_allowed?).to be(true)
+      end
+    end
+
+    context 'when the issuer is not allowlisted' do
+      before do
+        allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+          .and_return([])
+      end
+
+      it 'is false' do
+        expect(service_provider.idv_resolution_stepdown_allowed?).to be(false)
+      end
+    end
+  end
+
   describe '#document_images_sharing_allowed?' do
     context 'when sharing is enabled and the issuer is allow-listed' do
       before do
@@ -215,7 +239,7 @@ RSpec.describe ServiceProvider do
   describe '#token_exchange_actor?' do
     context 'when the sp is not on the token exchange actor allowlist' do
       before do
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+        allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
           .and_return(['an-issuer'])
       end
 
@@ -226,7 +250,7 @@ RSpec.describe ServiceProvider do
 
     context 'when the sp is on the token exchange actor allowlist' do
       before do
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
+        allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
           .and_return(['an-issuer', service_provider.issuer])
       end
 

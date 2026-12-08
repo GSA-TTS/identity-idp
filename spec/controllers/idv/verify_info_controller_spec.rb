@@ -4,12 +4,13 @@ RSpec.describe Idv::VerifyInfoController do
   include FlowPolicyHelper
 
   let(:user) { create(:user) }
-
+  let(:idv_resolution_stepdown) { false }
   let(:analytics_hash) do
     {
       analytics_id: 'Doc Auth',
       flow_path: 'standard',
       step: 'verify',
+      idv_resolution_stepdown:,
     }
   end
 
@@ -79,8 +80,35 @@ RSpec.describe Idv::VerifyInfoController do
   end
 
   describe '#show' do
+    let(:idv_resolution_stepdown_sp) { create(:service_provider, :idv) }
+    let(:idv_resolution_stepdown_request_url) do
+      'http://test.host/openid_connect/authorize?' + {
+        client_id: idv_resolution_stepdown_sp.issuer,
+        redirect_uri: idv_resolution_stepdown_sp.redirect_uris.first,
+        response_type: 'code',
+        scope: 'openid profile social_security_number',
+        acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+        state: SecureRandom.hex,
+        nonce: SecureRandom.hex,
+      }.to_query
+    end
+    let(:idv_resolution_stepdown_sp_session) do
+      {
+        issuer: idv_resolution_stepdown_sp.issuer,
+        acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+        request_url: idv_resolution_stepdown_request_url,
+      }
+    end
+
     before do
       subject.idv_session.precheck_phone = { phone: '+1 703-555-5555' }
+    end
+
+    def stub_idv_resolution_stepdown_request
+      allow(controller).to receive(:sp_session).and_return(idv_resolution_stepdown_sp_session)
+      allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+        .and_return([idv_resolution_stepdown_sp.issuer])
+      controller.idv_session.source_check_vendor = Idp::Constants::Vendors::AAMVA
     end
 
     it 'renders the show template' do
@@ -94,11 +122,7 @@ RSpec.describe Idv::VerifyInfoController do
 
       expect(@analytics).to have_logged_event(
         'IdV: doc auth verify visited',
-        {
-          analytics_id: 'Doc Auth',
-          flow_path: 'standard',
-          step: 'verify',
-        },
+        **analytics_hash,
       )
     end
 
@@ -167,6 +191,18 @@ RSpec.describe Idv::VerifyInfoController do
 
         expect(@analytics).to have_logged_event('Rate Limit Reached', limiter_type: :proof_ssn)
       end
+
+      context 'with an identity resolution stepdown request' do
+        before { stub_idv_resolution_stepdown_request }
+
+        it 'does not store a stepdown payload' do
+          get :show
+
+          expect(response).to redirect_to idv_session_errors_ssn_failure_url
+          expect(@analytics).to have_logged_event('Rate Limit Reached', limiter_type: :proof_ssn)
+          expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+        end
+      end
     end
 
     context 'when the user is proofing rate limited' do
@@ -186,6 +222,21 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to redirect_to idv_session_errors_failure_url
 
         expect(@analytics).to have_logged_event('Rate Limit Reached', limiter_type: :idv_resolution)
+      end
+
+      context 'with an identity resolution stepdown request' do
+        before { stub_idv_resolution_stepdown_request }
+
+        it 'redirects to rate limited url' do
+          get :show
+
+          expect(response).to redirect_to idv_session_errors_failure_url
+          expect(@analytics).to have_logged_event(
+            'Rate Limit Reached',
+            limiter_type: :idv_resolution,
+          )
+          expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+        end
       end
     end
 
@@ -921,6 +972,7 @@ RSpec.describe Idv::VerifyInfoController do
             errors: {},
             exception: nil,
             vendor_name: 'test-phone-vendor',
+            phone_verified: true,
           ).to_h,
           device_profiling_result: Proofing::DdpResult.new(success: true),
           hybrid_mobile_device_profiling_result: Proofing::DdpResult.new(success: true),
@@ -966,6 +1018,7 @@ RSpec.describe Idv::VerifyInfoController do
             errors: {},
             exception: nil,
             vendor_name: 'test-phone-vendor',
+            phone_verified: true,
           ).to_h,
           device_profiling_result: Proofing::DdpResult.new(success: true),
           hybrid_mobile_device_profiling_result: Proofing::DdpResult.new(success: true),
@@ -1014,6 +1067,7 @@ RSpec.describe Idv::VerifyInfoController do
             errors: {},
             exception: exception,
             vendor_name: 'instant_verify_test',
+            phone_verified: true,
           ).to_h,
           device_profiling_result: Proofing::DdpResult.new(success: true),
           hybrid_mobile_device_profiling_result: Proofing::DdpResult.new(success: true),
@@ -1023,7 +1077,7 @@ RSpec.describe Idv::VerifyInfoController do
             success: success,
             errors: {},
             exception: 'fake exception',
-            vendor_name: vendor_name,
+            vendor_name:,
             attributes_requiring_additional_verification: error_attributes,
           ),
           ipp_current_address_matches_id: nil,
@@ -1161,6 +1215,17 @@ RSpec.describe Idv::VerifyInfoController do
           put :show
           expect(response).to redirect_to idv_session_errors_exception_url
         end
+
+        context 'with an identity resolution stepdown request' do
+          before { stub_idv_resolution_stepdown_request }
+
+          it 'uses the normal exception redirect' do
+            get :show
+
+            expect(response).to redirect_to(idv_session_errors_exception_url)
+            expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+          end
+        end
       end
     end
 
@@ -1174,6 +1239,7 @@ RSpec.describe Idv::VerifyInfoController do
             errors: {},
             exception: nil,
             vendor_name: 'test-phone-vendor',
+            phone_verified: true,
           ).to_h,
           device_profiling_result: Proofing::DdpResult.new(success: true),
           hybrid_mobile_device_profiling_result: Proofing::DdpResult.new(success: true),
@@ -1240,6 +1306,76 @@ RSpec.describe Idv::VerifyInfoController do
           remaining_submit_attempts: kind_of(Numeric),
         )
       end
+
+      context 'with an identity resolution stepdown request' do
+        before { stub_idv_resolution_stepdown_request }
+
+        it 'uses the normal warning redirect before retries are exhausted' do
+          get :show
+
+          expect(response).to redirect_to(idv_session_errors_warning_url)
+          expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+        end
+
+        context 'when the user has exhausted their retries' do
+          before { controller.idv_session.stepdown_attempts = 1 }
+
+          it 'records when the person stepped down after retries are exhausted' do
+            get :show
+
+            expect(controller.user_session[:idv_resolution_stepdown]).to include(
+              stepped_down_at: Time.zone.now.iso8601,
+            )
+          end
+
+          it 'stores encrypted stepdown PII after retries are exhausted' do
+            get :show
+
+            stepdown = controller.user_session[:idv_resolution_stepdown]
+            decrypted_pii = JSON.parse(
+              SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
+              symbolize_names: true,
+            )
+
+            aggregate_failures do
+              expect(stepdown).to include(issuer: idv_resolution_stepdown_sp.issuer)
+              expect(stepdown).to have_key(:encrypted_pii)
+              expect(stepdown).not_to have_key(:pii)
+              expect(decrypted_pii).to include(
+                first_name: applicant_pii[:first_name],
+                last_name: applicant_pii[:last_name],
+                ssn: applicant_pii[:ssn],
+              )
+            end
+          end
+
+          it 'redirects back to authorize after retries are exhausted' do
+            get :show
+
+            expect(response).to redirect_to(idv_resolution_stepdown_request_url)
+          end
+
+          it 'clears the in-progress IdV session after retries are exhausted' do
+            get :show
+
+            expect(controller.idv_session.pii_from_doc).to be_nil
+          end
+        end
+      end
+
+      context 'when the request is not stepdown eligible' do
+        before do
+          allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+            .and_return([])
+        end
+
+        it 'uses the normal warning redirect' do
+          get :show
+
+          expect(response).to redirect_to(idv_session_errors_warning_url)
+          expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+        end
+      end
     end
 
     context 'when the resolution proofing results is missing values' do
@@ -1293,6 +1429,7 @@ RSpec.describe Idv::VerifyInfoController do
             errors: {},
             exception: nil,
             vendor_name: 'test-phone-vendor',
+            phone_verified: true,
           ).to_h,
           device_profiling_result: Proofing::DdpResult.new(success: true),
           hybrid_mobile_device_profiling_result: Proofing::DdpResult.new(success: true),

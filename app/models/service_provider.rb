@@ -92,7 +92,7 @@ class ServiceProvider < ApplicationRecord
   end
 
   def token_exchange_actor?
-    IdentityConfig.store.token_exchange_allowed_broker_issuers.include?(issuer)
+    IdentityConfig.store.token_exchange_allowed_actor_issuers.include?(issuer)
   end
 
   def token_exchange_target?
@@ -111,6 +111,10 @@ class ServiceProvider < ApplicationRecord
 
   def create_prompt_allowed?
     IdentityConfig.store.allowed_create_prompt_providers.include?(issuer)
+  end
+
+  def idv_resolution_stepdown_allowed?
+    IdentityConfig.store.idv_resolution_stepdown_allowed_issuer.include?(issuer)
   end
 
   def logo_url

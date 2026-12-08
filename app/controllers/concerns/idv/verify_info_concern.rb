@@ -5,6 +5,8 @@ module Idv
   module VerifyInfoConcern
     extend ActiveSupport::Concern
 
+    include IdvResolutionStepdownConcern
+
     STEP_NAME = 'verify_info'
 
     class_methods do
@@ -122,7 +124,12 @@ module Idv
         redirect_to address_warning_url
       elsif (failures.has_exception? && failures.threatmetrix_exception?) ||
             (!failures.has_exception? && failures.resolution_failed?)
+
         idv_failure_log_warning
+        if identity_resolution_stepdown_eligible?
+          increment_stepdown_counter
+          return handle_identity_resolution_stepdown unless retry_stepdown?
+        end
         redirect_to warning_url
       elsif failures.has_exception?
         idv_failure_log_error
@@ -215,6 +222,9 @@ module Idv
              :phone],
             [:proofing_results, :context, :stages, :phone_precheck, :result, :phonerisk, :signals,
              :phone],
+            [:proofing_results, :context, :stages, :phone_precheck, :phone_verified],
+            [:proofing_results, :context, :stages, :phone_precheck, :alternate_result,
+             :phone_verified],
             [:proofing_results, :context, :stages, :phone_precheck, :alternate_result, :phonerisk,
              :signals, :phone],
             [:proofing_results, :context, :stages, :resolution, :errors, :ssn],
@@ -260,6 +270,7 @@ module Idv
         save_phone_precheck_vendor(form_response)
         move_applicant_to_idv_session
         idv_session.mark_verify_info_step_complete!
+        idv_session.stepdown_attempts = 0
 
         flash[:success] = t('doc_auth.forms.doc_success')
         redirect_to next_step_url
@@ -312,6 +323,7 @@ module Idv
 
       if (idv_session.phone_precheck_successful = phone_precheck&.dig(:success))
         idv_session.phone_precheck_vendor = phone_precheck[:vendor_name]
+        idv_session.phone_precheck_phone_verified = phone_precheck[:phone_verified]
       elsif idv_session.phone_precheck_successful == false &&
             idv_session.precheck_phone&.dig(:phone) &&
             phone_precheck&.dig(:exception).blank?
@@ -401,6 +413,7 @@ module Idv
 
       if idv_session.phone_precheck_successful &&
          (idv_session.applicant[:phone] = idv_session.precheck_phone&.dig(:phone))
+        idv_session.applicant[:phone_verified] = idv_session.phone_precheck_phone_verified
         idv_session.mark_phone_step_started!
         idv_session.mark_phone_step_complete!
         save_in_person_notification_phone

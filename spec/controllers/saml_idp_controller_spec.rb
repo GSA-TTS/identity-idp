@@ -816,6 +816,9 @@ RSpec.describe SamlIdpController do
           billed_ial: Idp::Constants::IAL2,
           sign_in_flow:,
           acr_values: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
+          asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
+          asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
+          idv_resolution_stepdown: false,
         )
       end
 
@@ -990,7 +993,7 @@ RSpec.describe SamlIdpController do
           hash_including(
             success: true,
             nameid_format: Saml::Idp::Constants::NAME_ID_FORMAT_PERSISTENT,
-            authn_context: ['http://idmanagement.gov/ns/assurance/ial/1'],
+            authn_context: [Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF],
             authn_context_comparison: 'minimum',
             requested_ial: 'ialmax',
             service_provider: sp1_issuer,
@@ -1008,6 +1011,9 @@ RSpec.describe SamlIdpController do
           billed_ial: 2,
           sign_in_flow:,
           acr_values: Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
+          asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
+          asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
+          idv_resolution_stepdown: false,
         )
       end
 
@@ -3007,6 +3013,9 @@ RSpec.describe SamlIdpController do
             Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
             Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
           ].join(' '),
+          asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+          asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
+          idv_resolution_stepdown: false,
         )
       end
     end
@@ -3063,6 +3072,9 @@ RSpec.describe SamlIdpController do
             Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
             Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
           ].join(' '),
+          asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+          asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
+          idv_resolution_stepdown: false,
         )
       end
     end
