@@ -69,8 +69,8 @@ RSpec.describe 'idv/phone_errors/jobfail.html.erb' do
 
     it 'sets the verification header progress to the phone substep' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '8 / 12',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 8, total: 12),
       )
     end
 

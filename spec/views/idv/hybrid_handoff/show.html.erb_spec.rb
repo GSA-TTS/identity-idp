@@ -156,7 +156,10 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
     it 'sets the verification header progress to the hybrid handoff substep' do
       rendered
       expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
-      expect(progress).to have_css('.progress__step-counter', text: '3 / 12')
+      expect(progress).to have_css(
+        '.usa-sr-only',
+        text: t('step_indicator.substep', current: 3, total: 12),
+      )
     end
 
     it 'offers no alternatives by default' do

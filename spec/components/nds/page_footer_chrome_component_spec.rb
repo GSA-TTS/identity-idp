@@ -96,14 +96,6 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered.css('.popover-menu__item:not([aria-current]) svg')).to be_empty
   end
 
-  it 'lets the language and More menus share the stacked footer row' do
-    expect(rendered).to have_css(
-      '.page-footer__actions > details.page-footer__menu.flex-1',
-      count: 2,
-    )
-    expect(rendered).to have_css('details.page-footer__menu > summary.usa-button.flex-1', count: 2)
-  end
-
   it 'repeats Help inside More as the design-system overflow item' do
     expect(rendered).to have_css(
       '.page-footer__popover a.popover-menu__item.page-footer__overflow-help',

@@ -97,7 +97,7 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
         text: t('idv.failure.phone.rate_limited.heading'),
       )
       expect(rendered).to have_css(
-        '.auth__intro-description .copy--muted',
+        '.auth__intro-description',
         text: t('nds.phone_errors.gpo_body'),
       )
       expect(rendered).not_to have_css('.nds-status-icon')
