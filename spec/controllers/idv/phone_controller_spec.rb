@@ -870,11 +870,11 @@ RSpec.describe Idv::PhoneController do
       context 'with an identity resolution stepdown request' do
         before do
           stub_idv_resolution_stepdown_request
-          put :create, params: { idv_phone_form: { phone: bad_phone } }
         end
 
         context 'before it has maxed out retries' do
           it 'uses the normal warning redirect ' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(response).to redirect_to(idv_phone_errors_warning_path)
@@ -882,6 +882,7 @@ RSpec.describe Idv::PhoneController do
           end
 
           it 'tracks the phone vendor event as not stepped down' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(@analytics).to have_logged_event(
@@ -905,6 +906,7 @@ RSpec.describe Idv::PhoneController do
             end
 
             it 'uses the normal phone warning redirect' do
+              put :create, params: { idv_phone_form: { phone: bad_phone } }
               get :new
 
               expect(response).to redirect_to(idv_phone_errors_warning_path)
@@ -912,6 +914,7 @@ RSpec.describe Idv::PhoneController do
             end
 
             it 'tracks the phone vendor event as not stepped down' do
+              put :create, params: { idv_phone_form: { phone: bad_phone } }
               get :new
 
               expect(@analytics).to have_logged_event(
@@ -921,6 +924,7 @@ RSpec.describe Idv::PhoneController do
             end
           end
           it 'stores encrypted stepdown PII after retries are exhausted' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             stepdown = controller.user_session[:idv_resolution_stepdown]
@@ -942,6 +946,7 @@ RSpec.describe Idv::PhoneController do
           end
 
           it 'tracks the phone vendor event as stepped down' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(@analytics).to have_logged_event(
@@ -951,18 +956,21 @@ RSpec.describe Idv::PhoneController do
           end
 
           it 'redirects back to authorize after retries are exhausted' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(response).to redirect_to(idv_resolution_stepdown_request_url)
           end
 
           it 'clears the in-progress IdV session after retries are exhausted' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
 
             expect(controller.idv_session.pii_from_doc).to be_nil
           end
 
           it 'tracks event with invalid phone and stepdown as true' do
+            put :create, params: { idv_phone_form: { phone: bad_phone } }
             get :new
             expect(@analytics).to have_logged_event(
               'IdV: phone confirmation vendor',
@@ -992,6 +1000,7 @@ RSpec.describe Idv::PhoneController do
           context 'when the user has been manually reviewed' do
             let(:reviewed_users) { Idv::ManuallyReviewedPhoneUserSet.new }
             before do
+              put :create, params: { idv_phone_form: { phone: bad_phone } }
               reviewed_users.add_user!(user_uuid: user.uuid)
               allow(IdentityConfig.store)
                 .to receive(:idv_phone_confirmation_manual_review_validity_hours).and_return(1)
@@ -1025,6 +1034,7 @@ RSpec.describe Idv::PhoneController do
           context 'when the user is proofing with superior evidence' do
             let(:document_type) { Idp::Constants::DocumentTypes::MDL }
             before do
+              put :create, params: { idv_phone_form: { phone: bad_phone } }
               subject.idv_session.pii_from_doc = Pii::StateId.new(
                 **Idp::Constants::MOCK_IDV_APPLICANT,
                 document_type_received: document_type,
