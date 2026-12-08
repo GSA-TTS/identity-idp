@@ -1846,7 +1846,7 @@ nds.nist_badge.subtitle: Institut national des normes et de la technologie
 nds.nist_badge.title: Chiffré. Protégé. Éprouvé.
 nds.otp_verification.change_phone_number: Changer de numéro de téléphone
 nds.otp_verification.code_expired_html: '<strong>Votre code à usage unique a expiré.</strong> Cliquez sur « Renvoyer le code » ci-dessous pour en obtenir un nouveau.'
-nds.otp_verification.do_not_share_html: 'Ne partagez pas ce code. Si quelqu’un vous appelle, vous envoie un texto ou un courriel pour vous demander ce code, il peut s’agir d’une arnaque. %{link_html}'
+nds.otp_verification.do_not_share_html: Ne partagez jamais ce code. %{link_html}
 nds.otp_verification.invalid_otp_body: Ce code n’est pas valide. Veuillez réessayer ou demander un nouveau code.
 nds.otp_verification.invalid_otp_heading: Code à usage unique non valide
 nds.otp_verification.learn_more: En savoir plus

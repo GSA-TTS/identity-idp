@@ -1,4 +1,10 @@
-import { accordion, animatedMedia, banner, popoverMenu, skipnav } from '@18f/identity-design-system';
+import {
+  accordion,
+  animatedMedia,
+  banner,
+  popoverMenu,
+  skipnav,
+} from '@18f/identity-design-system';
 
 const components = [accordion, animatedMedia, banner, popoverMenu, skipnav];
 components.forEach((component) => component.on());

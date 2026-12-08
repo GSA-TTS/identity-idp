@@ -47,7 +47,10 @@ RSpec.describe 'users/second_mfa_reminder/new.html.erb' do
       expect(rendered).to have_css(
         '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
       )
-      expect(rendered).to have_selector('.auth__intro h1', text: t('users.second_mfa_reminder.heading'))
+      expect(rendered).to have_selector(
+        '.auth__intro h1',
+        text: t('users.second_mfa_reminder.heading'),
+      )
       expect(rendered).to have_selector(
         '.auth__intro-description p',
         text: t('users.second_mfa_reminder.description'),

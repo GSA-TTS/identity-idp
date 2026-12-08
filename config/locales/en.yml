@@ -1846,7 +1846,7 @@ nds.nist_badge.subtitle: National Institute of Standards and Technology
 nds.nist_badge.title: Encrypted. Protected. Proven.
 nds.otp_verification.change_phone_number: Change phone number
 nds.otp_verification.code_expired_html: '<strong>Your one-time code has expired.</strong> Click “Resend code” below to get a new code.'
-nds.otp_verification.do_not_share_html: 'Do not share this code. If someone calls, texts or emails asking for this code, it may be a scam. %{link_html}'
+nds.otp_verification.do_not_share_html: Never share this code. %{link_html}
 nds.otp_verification.invalid_otp_body: That code is invalid. Try again or request a new code.
 nds.otp_verification.invalid_otp_heading: Invalid one-time code
 nds.otp_verification.learn_more: Learn more

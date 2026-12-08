@@ -1857,7 +1857,7 @@ nds.nist_badge.subtitle: Instituto Nacional de Estándares y Tecnología
 nds.nist_badge.title: Cifrado. Protegido. Comprobado.
 nds.otp_verification.change_phone_number: Cambiar número de teléfono
 nds.otp_verification.code_expired_html: '<strong>Su código de un solo uso venció.</strong> Haga clic abajo en “Volver a enviar el código” para recibir un código nuevo.'
-nds.otp_verification.do_not_share_html: 'No comparta este código. Si alguien lo llama, le envía mensajes de texto o correos electrónicos para pedirle este código, podría ser una estafa. %{link_html}'
+nds.otp_verification.do_not_share_html: Nunca comparta este código. %{link_html}
 nds.otp_verification.invalid_otp_body: Ese código no es válido. Inténtelo de nuevo o solicite un nuevo código.
 nds.otp_verification.invalid_otp_heading: Código de un solo uso no válido
 nds.otp_verification.learn_more: Más información
