@@ -231,9 +231,11 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
     [value, isValuePending, previousIsValuePending],
   );
   const [ownErrorMessage, setOwnErrorMessage] = useState<string | null>(null);
-  // Reset the locally-tracked error whenever `value` changes. Derived during render (via
-  // usePrevious) rather than setState, so it doesn't trigger an extra render.
-  const ownErrorMessageForValue = previousValue !== value ? null : ownErrorMessage;
+  const [prevValue, setPrevValue] = useState(value);
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setOwnErrorMessage(null);
+  }
   useImperativeHandle(ref, () => inputRef.current);
   const inputId = `file-input-${instanceId}`;
   const hintId = `${inputId}-hint`;
@@ -271,7 +273,7 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
     }
   }
 
-  const shownErrorMessage = errorMessage ?? ownErrorMessageForValue;
+  const shownErrorMessage = errorMessage ?? ownErrorMessage;
 
   let successMessage: string | undefined;
   if (isUpdated) {

@@ -29,7 +29,6 @@ import FileInput from './file-input';
 import UploadContext from '../context/upload';
 import useCookie from '../hooks/use-cookie';
 import useCounter from '../hooks/use-counter';
-import usePrevious from '../hooks/use-previous';
 import { useLogCameraInfo } from '../hooks/use-log-camera-info';
 
 type AcuantImageAssessment = 'success' | 'glare' | 'blurry' | 'unsupported';
@@ -472,10 +471,11 @@ function AcuantCapture(
   // supported. Rather than flip state from an effect (which cascades a render), derive the
   // effective value during render: capture is only active when it is also supported.
   const isCapturingEnvironmentActive = isCapturingEnvironment && hasCapture;
-  // Reset the locally-tracked error whenever `value` changes. Derived during render rather than
-  // via an effect, so it doesn't trigger a cascading render.
-  const previousValue = usePrevious(value);
-  const ownErrorMessageForValue = previousValue !== value ? null : ownErrorMessage;
+  const [prevValue, setPrevValue] = useState(value);
+  if (prevValue !== value) {
+    setPrevValue(value);
+    setOwnErrorMessage(null);
+  }
   useDidUpdateEffect(() => setHasStartedCropping(false), [isCapturingEnvironmentActive]);
   useImperativeHandle(ref, () => inputRef.current);
 
@@ -927,7 +927,7 @@ function AcuantCapture(
         fileLoadedText={t('doc_auth.info.image_loaded')}
         accept={isMockClient ? undefined : ['image/jpeg', 'image/png']}
         value={value}
-        errorMessage={ownErrorMessageForValue ?? errorMessage}
+        errorMessage={ownErrorMessage ?? errorMessage}
         isValuePending={hasStartedCropping}
         onClick={withLoggedClick('placeholder')(startCaptureOrTriggerUpload)}
         onDrop={withLoggedClick('placeholder', { isDrop: true })(startDragDropUpload)}
