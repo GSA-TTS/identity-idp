@@ -8,13 +8,7 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('nds.reset_password.email_heading'),
-        subtitle: tag.div(
-          tag.p(t('instructions.password.forgot')),
-          class: 'copy copy--centered copy--muted',
-        ),
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
+        subtitle: tag.p(t('instructions.password.forgot')),
       ) do |page| %>
     <% if token_error_heading %>
       <% page.with_alert do %>
@@ -22,7 +16,6 @@
               type: :error,
               title: token_error_heading,
               text_tag: :div,
-              class: 'margin-bottom-4',
             ) do %>
           <div class="copy copy--muted">
             <p><%= t('nds.reset_password.request_new_link') %></p>
@@ -46,7 +39,6 @@
                   attribute: :email,
                   type: :email,
                   label: t('account.index.email_short'),
-                  field_class: 'margin-top-0',
                   error_message: @password_reset_email_form.errors[:email].first,
                   required: true,
                   autocorrect: 'off',

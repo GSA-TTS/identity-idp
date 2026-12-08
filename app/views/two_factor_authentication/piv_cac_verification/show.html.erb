@@ -1,33 +1,28 @@
 <% if nds_layout? %>
   <% self.title = @presenter.header %>
 
-  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper trims
-      the desktop column to Figma's 432px (DS: 436px). %>
-  <div class="tablet:padding-x-2px">
-    <%= render NDS::FormPageComponent.new(
-          title: @presenter.header,
-          intro_gap: 16,
-          subtitle: tag.span(
-            t('instructions.mfa.piv_cac.sign_in', app_name: APP_NAME),
-            class: 'copy--muted',
-          ),
-        ) do |page| %>
+  <%= render NDS::FormPageComponent.new(
+        title: @presenter.header,
+        subtitle: tag.span(
+          t('instructions.mfa.piv_cac.sign_in', app_name: APP_NAME),
+          class: 'copy--muted',
+        ),
+      ) do |page| %>
 
-      <% page.with_actions do %>
-        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-          <%= render NDS::SpinnerButtonComponent.new(
-                url: @presenter.piv_cac_service_link,
-                full_width: true,
-              ).with_content(t('forms.buttons.continue')) %>
-          <%= render ButtonComponent.new(
-                url: login_two_factor_options_path,
-                variant: :tertiary,
-                full_width: true,
-              ).with_content(t('nds.mfa.choose_another_method')) %>
-        <% end %>
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render NDS::SpinnerButtonComponent.new(
+              url: @presenter.piv_cac_service_link,
+              full_width: true,
+            ).with_content(t('forms.buttons.continue')) %>
+        <%= render ButtonComponent.new(
+              url: login_two_factor_options_path,
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('nds.mfa.choose_another_method')) %>
       <% end %>
     <% end %>
-  </div>
+  <% end %>
 <% else %>
 <% self.title = t('titles.present_piv_cac') %>
 

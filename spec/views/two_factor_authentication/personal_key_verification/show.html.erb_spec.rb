@@ -123,7 +123,7 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
         .to eq(((RandomPhrase::WORD_LENGTH * word_count) + (word_count - 1)).to_s)
       expect(input.key?('required')).to eq(true)
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input.margin-top-0 .usa-input__floating-label',
+        '.auth__form-page-body .usa-input .usa-input__floating-label',
         text: t('forms.two_factor.personal_key'),
       )
     end

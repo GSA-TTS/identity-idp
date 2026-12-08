@@ -41,26 +41,23 @@ RSpec.describe 'users/second_mfa_reminder/new.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the DS status page with the info icon, heading, rule and description' do
-      expect(rendered).to have_selector('section.status-page')
-      expect(rendered).to_not have_selector('.auth--form-page')
+    it 'renders the form page with the info icon, heading and centered intro' do
+      expect(rendered).to have_selector('section.auth--form-page')
+      expect(rendered).to_not have_selector('.status-page')
       expect(rendered).to have_css(
-        '.status-page__media.nds-status-icon.nds-status-icon--info svg.usa-icon',
+        '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
       )
+      expect(rendered).to have_selector('.auth__intro h1', text: t('users.second_mfa_reminder.heading'))
       expect(rendered).to have_selector(
-        'h1.status-page__heading',
-        text: t('users.second_mfa_reminder.heading'),
-      )
-      expect(rendered).to have_css('.status-page > hr.status-page__rule.divider')
-      expect(rendered).to have_selector(
-        '.status-page__body.copy.copy--muted p',
+        '.auth__intro-description p',
         text: t('users.second_mfa_reminder.description'),
       )
+      expect(rendered).not_to have_css('hr.divider')
     end
 
     it 'renders a primary add-method submit above a tertiary skip submit' do
       expect(rendered).to have_css(
-        ".status-page > .actions form[action='#{second_mfa_reminder_path}'][method=post]",
+        ".auth__actions .actions form[action='#{second_mfa_reminder_path}'][method=post]",
         count: 2,
       )
       expect(rendered).to have_css(

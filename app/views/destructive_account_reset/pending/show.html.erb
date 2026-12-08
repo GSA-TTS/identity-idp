@@ -4,19 +4,13 @@
   <% content_for(:nds_page_density, 'mobile-compact') %>
   <%= render NDS::FormPageComponent.new(
         title: t('destructive_account_reset.pending.header'),
-        subtitle: tag.div(
-          tag.p(
-            t(
-              'destructive_account_reset.pending.wait_html',
-              waiting_period: @pending_presenter.account_reset_deletion_period,
-              interval: @pending_presenter.time_remaining_until_granted,
-            ),
+        subtitle: tag.p(
+          t(
+            'destructive_account_reset.pending.wait_html',
+            waiting_period: @pending_presenter.account_reset_deletion_period,
+            interval: @pending_presenter.time_remaining_until_granted,
           ),
-          class: 'copy copy--muted copy--centered',
         ),
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>

@@ -1079,7 +1079,6 @@ headings.passwords.forgot: Forgot your password?
 headings.piv_cac_login.account_not_found: Your government employee ID is not connected to an account
 headings.piv_cac_login.add: Use your smart card reader to set up your Personal Identity Verification (PIV) or Common Access Card (CAC). You can use any of these as a two-factor authentication method to sign in.
 headings.piv_cac_login.new: Sign in with your government employee ID
-headings.piv_cac_login.success: You successfully set up PIV/CAC as an authentication method.
 headings.piv_cac_setup.already_associated: The PIV/CAC you presented is associated with another user.
 headings.piv_cac_setup.new: Use your PIV/CAC card to secure your account
 headings.piv_cac.certificate.bad: The government employee ID certificate you selected is invalid
@@ -1799,6 +1798,7 @@ nds.manage_phone.remove: Remove phone number
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
+nds.mfa_locked.get_help_html: '%{read_link_html} or %{support_link_html}.'
 nds.mfa_options.account_reset_html: Can’t use any of the methods above? You can %{link_html} and create a new one. Your information stored with government agencies won’t be lost.
 nds.mfa_options.heading: Select authentication method
 nds.mfa_options.sms_info_html: Get a one-time code via text message to <strong>%{phone}</strong>.
@@ -1863,10 +1863,12 @@ nds.piv_cac_setup.step_1: Enter a nickname
 nds.piv_cac_setup.step_2: Insert your PIV or CAC into your card reader
 nds.piv_cac_setup.step_3: Add your PIV or CAC
 nds.piv_cac_setup.step_3_info: You’ll be asked to choose a certificate and enter your PIN after clicking the continue button.
-nds.piv_cac_verification.error.bullet_2: Using another authentication method.
+nds.piv_cac_verification.error.bullet_2: Choosing another authentication method.
 nds.piv_cac_verification.error.bullet_3: Contacting the agency administrator that issued your PIV/CAC.
-nds.piv_cac_verification.error.contact_support_html: '%{link_html} for additional help.'
-nds.piv_cac_verification.error.contact_support_link: Contact %{app_name} support
+nds.piv_cac_verification.error.get_help_html: 'Get help with %{piv_cac_link_html} or %{support_link_html}.'
+nds.piv_cac_verification.error.no_account: Don’t have a %{app_name} account?
+nds.piv_cac_verification.error.piv_cac_help_link: government employee IDs
+nds.piv_cac_verification.error.support_link: contact %{app_name} support
 nds.post_office.prepare.intro: Complete the steps below to generate the barcode you’ll take with you to the Post Office.
 nds.post_office.prepare.step_details: 'Share a few details: your name, date of birth, state-issued ID number, address and Social Security number.'
 nds.post_office.prepare.step_phone: Add your US phone number.
@@ -1895,10 +1897,14 @@ nds.sign_in.heading_sp: Sign in to %{sp}
 nds.sign_in.password_updated_body: Please sign in with your new password.
 nds.sign_in.password_updated_heading: Your password has been changed.
 nds.sign_in.piv_cac: Sign in with government employee ID
+nds.sign_in.sign_in_failed_heading: We couldn’t sign you in
 nds.sign_in.signed_out_heading: You’ve been signed out
 nds.sign_in.signed_out_session_limited_body: Your credentials were used in another browser. Please log in again to continue.
 nds.sign_in.signed_out_timeout_body: For your security, %{app_name} ends your session after %{minutes} minutes of inactivity.
 nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}
+nds.sms_opt_in.help_links_html: '%{options_link_html} or read the %{terms_link_html}.'
+nds.sms_opt_in.learn_about_auth_options: Learn about authentication options
+nds.sms_opt_in.terms_link: mobile terms of service
 nds.socure_errors.in_person_heading: Or, try verifying your ID in person
 nds.socure_errors.rate_limit_html.one: You can try <strong>1 more time.</strong> Then, you must wait 6 hours before trying again.
 nds.socure_errors.rate_limit_html.other: You can try <strong>%{count} more times.</strong> Then, you must wait 6 hours before trying again.
@@ -1931,7 +1937,7 @@ nds.verify_personal_key.info: After you enter it, you’ll be provided a new key
 nds.webauthn_platform_recommended.cta: Add passkey
 nds.webauthn_platform_recommended.description: Authenticate the same way you unlock your device, whether it’s with your face or fingerprint, a password, or another method.
 nds.webauthn_platform_recommended.heading: Set up a passkey for a more secure sign in
-nds.webauthn_platform_recommended.info_html: Passkeys are %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.
+nds.webauthn_platform_recommended.info_html: Use your face, fingerprint, or screen lock to sign in, just like unlocking your device. Passkeys are %{phishing_resistant_html}, and we never store your face or fingerprint.
 nds.webauthn_platform_recommended.phishing_resistant: phishing-resistant
 nds.webauthn_setup.heading: Set up your security key
 nds.webauthn_setup.insert_step: Insert your security key
@@ -1941,7 +1947,6 @@ nds.webauthn_setup.platform_heading: Add passkey
 nds.webauthn_verification.platform_button: Use passkey
 nds.webauthn_verification.platform_error_heading: Passkey unsuccessful
 nds.webauthn_verification.platform_heading: Use your passkey
-nds.webauthn_verification.platform_intro: Authenticate the same way you unlock your device, whether it’s with your face or fingerprint, a password, or another method.
 nds.webauthn_verification.roaming_error_heading: Issues detecting security key
 nds.webauthn_verification.roaming_intro: Use the security key associated with your account.
 notices.account_reactivation: Great! You have your personal key.

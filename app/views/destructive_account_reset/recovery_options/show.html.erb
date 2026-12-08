@@ -3,16 +3,10 @@
   <% content_for(:nds_page_density, 'mobile-compact') %>
   <%= render NDS::FormPageComponent.new(
         title: t('destructive_account_reset.recovery_options.header'),
-        subtitle: tag.div(
-          tag.p(t('destructive_account_reset.recovery_options.help_text', app_name: APP_NAME)),
-          class: 'copy copy--muted copy--centered',
-        ),
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
+        subtitle: tag.p(t('destructive_account_reset.recovery_options.help_text', app_name: APP_NAME)),
       ) do |page| %>
     <% page.with_body do %>
-      <%= render ProcessListComponent.new(class: 'margin-y-0 margin-x-neg-2 text-left') do |c| %>
+      <%= render ProcessListComponent.new(class: 'text-left') do |c| %>
         <%= c.with_item(heading: t('destructive_account_reset.recovery_options.try_method_again')) do %>
           <p class="copy--muted">
             <%= t(

@@ -22,7 +22,7 @@
 
     <details class="card consent-service">
       <summary class="consent-service__summary">
-        <%= image_tag('sp-logos/DOS.svg', class: 'agency-seal', width: 48, height: 48, alt: '') %>
+        <%= render NDS::AgencySealComponent.new(src: 'sp-logos/DOS.svg') %>
         <span class="consent-service__content">
           <span class="consent-service__title"><%= t('nds.sts_consent.service_name') %></span>
           <span class="consent-service__description">

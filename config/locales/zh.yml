@@ -1092,7 +1092,6 @@ headings.passwords.forgot: 忘了你的密码?
 headings.piv_cac_login.account_not_found: 您的政府雇员身份证件未与帐户连接
 headings.piv_cac_login.add: 使用智能卡读卡器设置你的个人身份验证（PIV）或通用访问卡（CAC）。你可以使用其中任何一种作为双因素身份证实方法来登录。
 headings.piv_cac_login.new: 插入您的政府雇员身份证件
-headings.piv_cac_login.success: 你已成功把 PIV/CAC 设为一个身份证实方法
 headings.piv_cac_setup.already_associated: 你提供的 PIV/CAC 与另外一个用户相关。
 headings.piv_cac_setup.new: 用你的 PIV/CAC 卡来保护你的账户安全
 headings.piv_cac.certificate.bad: 您选择的政府雇员身份证件的证书无效
@@ -1812,6 +1811,7 @@ nds.manage_phone.remove: 去掉电话号码
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
 nds.mfa_confirmation.skip: 跳过
+nds.mfa_locked.get_help_html: '%{read_link_html}或%{support_link_html}。'
 nds.mfa_options.account_reset_html: 无法使用上述任何方法？您可以%{link_html}并创建一个新帐户。您存储在政府机构中的信息不会丢失。
 nds.mfa_options.heading: 选择身份证实方法
 nds.mfa_options.sms_info_html: 通过发给 <strong>%{phone}</strong> 短信得到一次性代码。
@@ -1876,10 +1876,12 @@ nds.piv_cac_setup.step_1: 输入昵称
 nds.piv_cac_setup.step_2: 把 PIV 或 CAC 插入读卡器
 nds.piv_cac_setup.step_3: 添加 PIV 或 CAC
 nds.piv_cac_setup.step_3_info: 点击继续按钮后，系统会要求你选择一个证书并输入你的 PIN。
-nds.piv_cac_verification.error.bullet_2: 使用另一种身份验证方法。
+nds.piv_cac_verification.error.bullet_2: 选择另一种身份验证方法。
 nds.piv_cac_verification.error.bullet_3: 联系为您签发 PIV/CAC 的机构管理员。
-nds.piv_cac_verification.error.contact_support_html: '%{link_html}以获得更多帮助。'
-nds.piv_cac_verification.error.contact_support_link: 联系 %{app_name} 支持
+nds.piv_cac_verification.error.get_help_html: '获取有关%{piv_cac_link_html}的帮助，或%{support_link_html}。'
+nds.piv_cac_verification.error.no_account: 没有 %{app_name} 帐户？
+nds.piv_cac_verification.error.piv_cac_help_link: 政府雇员 ID
+nds.piv_cac_verification.error.support_link: 联系 %{app_name} 支持
 nds.post_office.prepare.intro: 完成以下步骤来生成你带去邮局的条形码。
 nds.post_office.prepare.step_details: 提供一些信息：你的姓名、生日、州政府颁发的身份证件号、地址以及社会保障号码。
 nds.post_office.prepare.step_phone: 添加你的美国电话号码。
@@ -1908,10 +1910,14 @@ nds.sign_in.heading_sp: 登录到 %{sp}
 nds.sign_in.password_updated_body: 请用你的新密码登录。
 nds.sign_in.password_updated_heading: 你的密码已更改。
 nds.sign_in.piv_cac: 使用政府雇员身份证件登录
+nds.sign_in.sign_in_failed_heading: 我们无法让你登录
 nds.sign_in.signed_out_heading: 我们已将你登出
 nds.sign_in.signed_out_session_limited_body: 你的登录凭据在另一个浏览器被使用。请再次登录以继续。
 nds.sign_in.signed_out_timeout_body: 出于安全考虑，%{app_name} 会在你 %{minutes} 分钟没有活动后结束你此次访问。
 nds.sign_up.create_account_with_sp: 为 %{sp} 设立你的 %{app_name} 账户
+nds.sms_opt_in.help_links_html: '%{options_link_html}，或阅读%{terms_link_html}。'
+nds.sms_opt_in.learn_about_auth_options: 了解身份证实选项
+nds.sms_opt_in.terms_link: 移动服务条款
 nds.socure_errors.in_person_heading: 或者，尝试亲身去验证身份证件
 nds.socure_errors.rate_limit_html.one: 您可以再试<strong>1次。</strong>然后，您必须等6个小时才能再试。
 nds.socure_errors.rate_limit_html.other: 您可以再试<strong>%{count}次。</strong>然后，您必须等6个小时才能再试。
@@ -1944,7 +1950,7 @@ nds.verify_personal_key.info: 输入后，您将获得一个新的密钥。
 nds.webauthn_platform_recommended.cta: 添加通行密钥
 nds.webauthn_platform_recommended.description: 以解锁设备的相同方式进行身份验证，无论是使用您的面容或指纹、密码还是其他方法。
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
-nds.webauthn_platform_recommended.info_html: 通行密钥%{phishing_resistant_html}，而且我们不会存储任何面容或指纹记录，因此您的信息会保持私密。
+nds.webauthn_platform_recommended.info_html: 使用您的面容、指纹或屏幕锁登录，就像解锁设备一样。通行密钥%{phishing_resistant_html}，而且我们绝不会存储您的面容或指纹。
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
 nds.webauthn_setup.heading: 设置您的安全密钥
 nds.webauthn_setup.insert_step: 插入您的安全密钥
@@ -1954,7 +1960,6 @@ nds.webauthn_setup.platform_heading: 添加通行密钥
 nds.webauthn_verification.platform_button: 使用通行密钥
 nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功
 nds.webauthn_verification.platform_heading: 使用您的通行密钥
-nds.webauthn_verification.platform_intro: 以解锁设备的相同方式进行身份验证，无论是使用您的面容或指纹、密码还是其他方法。
 nds.webauthn_verification.roaming_error_heading: 检测安全密钥时出现问题
 nds.webauthn_verification.roaming_intro: 使用与您账户关联的安全密钥。
 notices.account_reactivation: 好！你有个人密钥。

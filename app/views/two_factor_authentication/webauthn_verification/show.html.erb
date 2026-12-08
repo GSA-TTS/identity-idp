@@ -7,19 +7,18 @@
 
   <%= render NDS::FormPageComponent.new(
         title: nds_heading,
-        intro_gap: 16,
-        subtitle: tag.span(
-          platform ? t('nds.webauthn_verification.platform_intro') : t('nds.webauthn_verification.roaming_intro'),
-          class: 'copy--muted',
-        ),
+        subtitle: if platform
+                    render('users/webauthn_platform_recommended/nds_intro', step: :webauthn_verification)
+                  else
+                    t('nds.webauthn_verification.roaming_intro')
+                  end,
       ) do |page| %>
     <% if webauthn_error %>
       <% page.with_alert do %>
         <%= render AlertComponent.new(
               type: :error,
               title: platform ? t('nds.webauthn_verification.platform_error_heading') : t('nds.webauthn_verification.roaming_error_heading'),
-              class: 'margin-bottom-4',
-            ).with_content(tag.span(webauthn_error.html_safe, class: 'copy--muted')) %>
+            ).with_content(webauthn_error.html_safe) %>
       <% end %>
     <% end %>
 
@@ -32,25 +31,19 @@
           ) do |f| %>
         <%= hidden_field_tag :platform, platform %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-          <%# Product Flows shows the remember-device tile on the passkey screens only. %>
+          <%# Product Flows shows the remember-device card on the passkey screens only. %>
           <% if platform %>
-            <div class="checkbox-group">
-              <div class="checkbox">
-                <%= f.check_box(
-                      :remember_device,
-                      { class: 'checkbox__input checkbox__input--tile',
-                        checked: @presenter.remember_device_box_checked?,
-                        autocomplete: 'off',
-                        aria: { describedby: 'remember-browser-description' } },
-                      '1',
-                      '0',
-                    ) %>
-                <%= f.label :remember_device, class: 'checkbox__label' do %>
-                  <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                  <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-                <% end %>
-              </div>
-            </div>
+            <%= render NDS::CardComponent.new do %>
+              <%= render NDS::CheckboxComponent.new(
+                    form: f,
+                    attribute: :remember_device,
+                    label: t('forms.messages.remember_device'),
+                    description: t('nds.mfa.remember_device_info'),
+                    description_id: 'remember-browser-description',
+                    checked: @presenter.remember_device_box_checked?,
+                    autocomplete: 'off',
+                  ) %>
+            <% end %>
           <% end %>
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
             <%= render NDS::WebauthnVerifyButtonComponent.new(

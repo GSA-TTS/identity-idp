@@ -1,38 +1,34 @@
 <% self.title = t('security_check_failed.title') %>
 
 <% if nds_layout? %>
-  <%# The layout's flash slot is an empty stack item that adds a 32px gap above the page.
-      Render any flash inside the status page instead, as NDS::FormPageComponent does. %>
-  <% content_for(:skip_layout_flash, 'true') %>
-  <section class="status-page">
-    <%= render FlashComponent.new(flash: flash) %>
-    <span class="status-page__media nds-status-icon nds-status-icon--warning">
-      <%= render NDS::IconComponent.new(icon: :warning, size: 24) %>
-    </span>
-    <div class="stack stack--gap-16">
-      <h1 class="status-page__heading margin-0"><%= t('security_check_failed.title') %></h1>
-      <div class="copy copy--muted copy--centered">
-        <p>
-          <%= t('security_check_failed.details') %>
-          <%= new_tab_link_to(
-                t('nds.security_check_failed.learn_more'),
-                help_center_redirect_path(
-                  category: 'trouble-signing-in',
-                  article: 'security-check-failed',
-                ),
-              ) %>
-        </p>
+  <% intro = capture do %>
+    <p>
+      <%= t('security_check_failed.details') %>
+      <%= new_tab_link_to(
+            t('nds.security_check_failed.learn_more'),
+            help_center_redirect_path(
+              category: 'trouble-signing-in',
+              article: 'security-check-failed',
+            ),
+            class: 'link',
+          ) %>
+    </p>
+  <% end %>
+  <%= render NDS::FormPageComponent.new(title: t('security_check_failed.title'), subtitle: intro) do |page| %>
+    <% page.with_media do %>
+      <%= render NDS::StatusIconComponent.new(status: :warning) %>
+    <% end %>
+
+    <% page.with_body do %>
+      <div class="copy copy--muted">
+        <ul class="list">
+          <li><%= t('security_check_failed.info_p1', app_name: APP_NAME) %></li>
+          <li><%= t('security_check_failed.info_p2_html', piv_cac_url: login_piv_cac_url) %></li>
+          <li><%= t('security_check_failed.info_p3') %></li>
+        </ul>
       </div>
-    </div>
-    <hr class="status-page__rule divider" />
-    <div class="status-page__body copy copy--muted">
-      <ul class="padding-left-3">
-        <li><%= t('security_check_failed.info_p1', app_name: APP_NAME) %></li>
-        <li class="margin-top-105"><%= t('security_check_failed.info_p2_html', piv_cac_url: login_piv_cac_url) %></li>
-        <li class="margin-top-105"><%= t('security_check_failed.info_p3') %></li>
-      </ul>
-    </div>
-  </section>
+    <% end %>
+  <% end %>
 <% else %>
 <%= render StatusPageComponent.new(status: :warning) do |c| %>
   <% c.with_header { t('security_check_failed.title') } %>

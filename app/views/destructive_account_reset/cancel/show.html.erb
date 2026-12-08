@@ -5,9 +5,7 @@
         subtitle: t('destructive_account_reset.cancel_request.are_you_sure'),
       ) do |page| %>
     <% page.with_media do %>
-      <span class="nds-status-icon nds-status-icon--warning">
-        <%= render NDS::IconComponent.new(icon: :warning, size: 24) %>
-      </span>
+      <%= render NDS::StatusIconComponent.new(status: :warning) %>
     <% end %>
 
     <% page.with_actions do %>

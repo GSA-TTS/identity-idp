@@ -1,31 +1,24 @@
 <% self.title = @presenter.title %>
 
 <% if nds_layout? %>
-  <%# The layout's flash slot is an empty stack item that adds a 32px gap above the page.
-      Render any flash inside the status page instead, as NDS::FormPageComponent does. %>
-  <% content_for(:skip_layout_flash, 'true') %>
-  <%# The page shell gives Figma's 80px / 32px block insets; this wrapper trims
-      the desktop column to Figma's 432px (DS: 436px). %>
-  <div class="tablet:padding-x-2px">
-    <section class="status-page">
-      <%= render FlashComponent.new(flash: flash) %>
-      <span class="status-page__media nds-status-icon nds-status-icon--error">
-        <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
-      </span>
-      <h1 class="status-page__heading"><%= @presenter.heading %></h1>
-      <hr class="status-page__rule divider" />
-      <% description = @presenter.description %>
-      <div class="status-page__body copy copy--muted">
-        <%= description.include?('<p>') ? description : tag.p(description) %>
-      </div>
-      <div class="status-page__actions actions">
+  <% description = @presenter.description %>
+  <%= render NDS::FormPageComponent.new(
+        title: @presenter.heading,
+        subtitle: description.include?('<p>') ? description : tag.p(description),
+      ) do |page| %>
+    <% page.with_media do %>
+      <%= render NDS::StatusIconComponent.new(status: :error) %>
+    <% end %>
+
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
         <%= render ButtonComponent.new(
               url: new_user_session_url,
               full_width: true,
             ).with_content(t('instructions.mfa.piv_cac.back_to_sign_in')) %>
-      </div>
-    </section>
-  </div>
+      <% end %>
+    <% end %>
+  <% end %>
 <% else %>
 <%= render StatusPageComponent.new(status: :error) do |c| %>
   <%= render PageHeadingComponent.new do %>

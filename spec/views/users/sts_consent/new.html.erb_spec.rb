@@ -99,7 +99,7 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
 
       expect(rendered).to have_css('details.card.consent-service:not([open])')
       expect(rendered).to have_css(
-        'summary.consent-service__summary img.agency-seal[alt=""]',
+        'summary.consent-service__summary .agency-seal > img.agency-seal__image[alt=""]',
         visible: :all,
       )
       expect(rendered).to have_css(

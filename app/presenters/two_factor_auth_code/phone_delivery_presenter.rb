@@ -53,8 +53,8 @@ module TwoFactorAuthCode
     def nds_do_not_share_message
       t(
         'nds.otp_verification.do_not_share_html',
-        # A plain anchor: the NDS view nests this in DS `copy copy--muted`, which
-        # styles it as Figma's muted, underlined inline link (no icon).
+        # A plain anchor: the DS intro description styles it as Figma's muted,
+        # underlined inline link (no icon).
         link_html: link_to(
           safe_join(
             [

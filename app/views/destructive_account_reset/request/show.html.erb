@@ -21,14 +21,11 @@
   <%= render NDS::FormPageComponent.new(
         title: t('destructive_account_reset.request.delete_account'),
         subtitle: request_intro,
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_body do %>
       <hr class="divider" />
 
-      <h2 class="text-body-emphasis text-center margin-0">
+      <h2 class="text-body-emphasis text-center">
         <%= t('nds.destructive_account_reset.request.emails_heading') %>
       </h2>
 
@@ -36,15 +33,15 @@
           elevated modifier drops the border, so a bled DS card inside an elevated
           one draws the border on the same edge. %>
       <div class="card card--elevated text-left">
-        <div class="card card--bleed margin-y-neg-3">
+        <div class="card card--bleed">
           <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
             <div class="card__stack">
-              <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email1_heading') %></h3>
+              <h3 class="text-body-emphasis"><%= t('nds.destructive_account_reset.request.email1_heading') %></h3>
               <p class="card__description"><%= t('nds.destructive_account_reset.request.email1_body') %></p>
             </div>
             <hr class="divider" />
             <div class="card__stack">
-              <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email2_heading') %></h3>
+              <h3 class="text-body-emphasis"><%= t('nds.destructive_account_reset.request.email2_heading') %></h3>
               <p class="card__description">
                 <%= t(
                       'nds.destructive_account_reset.request.email2_body',

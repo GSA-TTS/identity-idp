@@ -171,13 +171,13 @@ RSpec.describe 'devise/passwords/new.html.erb' do
 
       # The page shell supplies Figma's 80px / 32px insets, so the page needs no offset wrapper.
       expect(rendered).not_to have_css('.margin-top-neg-2')
-      expect(rendered).to have_css('section.auth--form-page.tablet\\:padding-x-2px')
-      expect(rendered).to have_css('.auth__header .stack.stack--gap-16 > h1.status-page__heading')
+      expect(rendered).not_to have_css('section.auth--form-page.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('.auth__header .auth__intro > h1')
       expect(rendered).to have_css(
-        '.auth__intro-description .copy.copy--centered.copy--muted p',
+        '.auth__intro-description p',
         text: t('instructions.password.forgot'),
       )
-      expect(rendered).to have_css('.usa-input.margin-top-0 #password_reset_email_form_email')
+      expect(rendered).to have_css('.usa-input #password_reset_email_form_email')
     end
 
     it 'renders a gated form posting the email to the reset password path' do

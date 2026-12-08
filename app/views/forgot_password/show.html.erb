@@ -8,13 +8,7 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('headings.verify_email'),
-        subtitle: tag.div(
-          tag.p(t('nds.forgot_password.body_html', email: @email)),
-          class: 'copy copy--centered copy--muted',
-        ),
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
+        subtitle: tag.p(t('nds.forgot_password.body_html', email: @email)),
       ) do |page| %>
     <% if @resend.present? %>
       <% page.with_alert do %>

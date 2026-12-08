@@ -4,6 +4,7 @@ RSpec.describe 'users/piv_cac_setup_from_sign_in/prompt.html.erb' do
   before do
     allow(view).to receive(:nds_layout?).and_return(false)
     allow(view).to receive(:user_signing_up?).and_return(false)
+    allow(view).to receive(:mobile?).and_return(false)
   end
 
   it 'has a localized title' do
@@ -43,7 +44,7 @@ RSpec.describe 'users/piv_cac_setup_from_sign_in/prompt.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__header h1.status-page__heading',
+        '.auth__intro h1',
         text: t('titles.piv_cac_login.add'),
       )
       expect(rendered).to have_css(
@@ -75,33 +76,25 @@ RSpec.describe 'users/piv_cac_setup_from_sign_in/prompt.html.erb' do
       )
     end
 
-    it 'renders the decline and cancel actions' do
+    it 'renders the card-reader animation with a description' do
       render
 
       expect(rendered).to have_css(
-        ".auth__actions form[action='#{login_add_piv_cac_prompt_path}'][method='post'] " \
-          "button.usa-button--tertiary",
-        text: t('forms.piv_cac_setup.no_thanks'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{new_user_session_url}']",
-        text: t('links.cancel'),
+        ".animated-media video[aria-label='#{t('nds.piv_cac_setup.animation_alt')}']",
       )
     end
 
-    context 'when the user is signing up' do
-      before { allow(view).to receive(:user_signing_up?).and_return(true) }
+    it 'renders continue and decline in one actions group' do
+      render
 
-      it 'cancels account creation without the legacy glyph' do
-        render
-
-        label = t('links.cancel_account_creation').delete_prefix('‹').strip
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button--tertiary[href='#{sign_up_cancel_path}']",
-          exact_text: label,
-        )
-        expect(rendered).not_to have_css('.auth__actions a', text: '‹')
-      end
+      expect(rendered).to have_css(
+        ".auth__actions button[type=submit][formaction='#{login_add_piv_cac_prompt_path}']" \
+          "[formnovalidate].usa-button--tertiary",
+        text: t('forms.piv_cac_setup.no_thanks'),
+      )
+      expect(rendered).to have_css('.auth__actions .actions > *', count: 2)
+      expect(rendered).not_to have_link(t('links.cancel'))
+      expect(rendered).not_to have_css('.auth__actions form.button_to')
     end
   end
 end

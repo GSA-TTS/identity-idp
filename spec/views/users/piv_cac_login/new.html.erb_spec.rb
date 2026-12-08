@@ -49,10 +49,8 @@ RSpec.describe 'users/piv_cac_login/new.html.erb' do
       expect(rendered).to have_css('.auth-entry .auth-entry__card section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: 'Sign in with your government employee ID')
       expect(rendered).to have_content('Make sure you have a Login.gov account.')
-      expect(rendered).to have_css(
-        'section.auth--form-page.minh-mobile-lg.flex-justify-center.padding-bottom-2',
-      )
-      expect(rendered).to have_css('.auth__intro-description .copy.copy--muted.copy--centered p')
+      expect(rendered).to have_css('.auth-entry__card.auth-entry__card--centered')
+      expect(rendered).to have_css('.auth__intro-description p')
     end
 
     it 'renders the full-width primary capture button' do
@@ -91,26 +89,22 @@ RSpec.describe 'users/piv_cac_login/new.html.erb' do
         )
       end
 
-      it 'renders the 100px agency seal, named for the SP, above the heading' do
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+      it 'renders the shared hero agency seal above the heading' do
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--hero ' \
                         '> img.agency-seal__image'
         render
 
-        expect(rendered).to have_css(
-          "#{seal_selector}[alt='Veterans Affairs'][src='#{sp.logo_url}']",
-        )
-        expect(rendered).to have_css('section.auth--form-page.minh-mobile-lg.padding-bottom-2')
-        expect(rendered).not_to have_css('section.auth--form-page.flex-justify-center')
+        expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{sp.logo_url}']")
+        expect(rendered).to have_css('.auth-entry__card--centered .auth__header--with-media')
       end
     end
 
     it 'renders an icon-only back affordance linking to sign in' do
       render
 
-      back_selector = 'a.usa-button--icon-only.position-absolute.top-3.left-3'
+      back_selector = '.auth-entry__card > a.auth-entry__back.usa-button--icon-only'
       expect(rendered).to have_css("#{back_selector}[aria-label=\"Back\"]")
       expect(rendered).to have_css("#{back_selector} svg.usa-icon")
-      expect(rendered).not_to have_css('.auth-entry__back')
       expect(rendered).to have_link(nil, href: new_user_session_url)
     end
   end

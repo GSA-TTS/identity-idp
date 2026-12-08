@@ -8,7 +8,6 @@
         <%= render AlertComponent.new(
               type: :error,
               title: t('nds.otp_verification.invalid_otp_heading'),
-              class: 'margin-bottom-4',
             ).with_content(tag.span(t('nds.totp_verification.invalid_code_body'), class: 'copy--muted')) %>
       <% end %>
     <% end %>
@@ -23,7 +22,6 @@
                 form: f,
                 attribute: :code,
                 label: t('components.one_time_code_input.label'),
-                field_class: 'margin-top-0',
                 error_messages: {
                   valueMissing: t('errors.messages.otp_format'),
                   patternMismatch: t('errors.messages.otp_format'),
@@ -37,23 +35,16 @@
                 pattern: "[0-9]{#{TwoFactorAuthenticatable::OTP_LENGTH}}",
                 maxlength: TwoFactorAuthenticatable::OTP_LENGTH,
               ) %>
-          <div class="checkbox-group">
-            <div class="checkbox">
-              <%= f.check_box(
-                    :remember_device,
-                    { class: 'checkbox__input checkbox__input--tile',
-                      checked: @presenter.remember_device_box_checked?,
-                      autocomplete: 'off',
-                      aria: { describedby: 'remember-browser-description' } },
-                    '1',
-                    '0',
-                  ) %>
-              <%= f.label :remember_device, class: 'checkbox__label' do %>
-                <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-              <% end %>
-            </div>
-          </div>
+          <%= render NDS::CheckboxComponent.new(
+                form: f,
+                attribute: :remember_device,
+                label: t('forms.messages.remember_device'),
+                description: t('nds.mfa.remember_device_info'),
+                description_id: 'remember-browser-description',
+                variant: :tile,
+                checked: @presenter.remember_device_box_checked?,
+                autocomplete: 'off',
+              ) %>
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
             <%= render ButtonComponent.new(type: :submit, full_width: true)
                   .with_content(t('forms.buttons.continue')) %>

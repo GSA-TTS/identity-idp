@@ -34,7 +34,7 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__header h1.status-page__heading',
+        '.auth__intro h1',
         text: t('headings.verify_email'),
       )
       expect(rendered).to have_css('.auth__intro-description strong', text: email)

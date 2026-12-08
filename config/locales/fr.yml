@@ -1079,7 +1079,6 @@ headings.passwords.forgot: Mot de passe oublié ?
 headings.piv_cac_login.account_not_found: Votre carte d’employé fédéral n’est pas associée à un compte
 headings.piv_cac_login.add: Utilisez votre lecteur de carte à puce pour configurer votre carte PIV (personal identity verification, vérification d’identité personnelle) ou CAC (common access card, carte d’accès commun). Vous pouvez utiliser l’une ou l’autre carte comme méthode d’authentification à deux facteurs pour vous connecter.
 headings.piv_cac_login.new: Insérer votre carte d’employé fédéral
-headings.piv_cac_login.success: Votre carte PIV/CAC a bien été configurée comme méthode d’authentification.
 headings.piv_cac_setup.already_associated: La carte PIV/CAC que vous avez présentée est associée à un autre utilisateur.
 headings.piv_cac_setup.new: Utilisez votre carte PIV/CAC pour sécuriser votre compte.
 headings.piv_cac.certificate.bad: Le certificat de la carte d’employé fédéral que vous avez sélectionné n’est pas valide.
@@ -1799,6 +1798,7 @@ nds.manage_phone.remove: Supprimer le numéro de téléphone
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
 nds.mfa_confirmation.skip: Ignorer
+nds.mfa_locked.get_help_html: '%{read_link_html} ou %{support_link_html}.'
 nds.mfa_options.account_reset_html: Vous ne pouvez utiliser aucune des méthodes ci-dessus ? Vous pouvez %{link_html} puis en créer un nouveau. Vous ne perdrez aucune des informations que vous avez stockées auprès d’organismes publics.
 nds.mfa_options.heading: Sélectionner une méthode d’authentification
 nds.mfa_options.sms_info_html: Obtenez un code à usage unique par SMS au <strong>%{phone}</strong>.
@@ -1829,7 +1829,7 @@ nds.mfa.remember_device_info: Sélectionnez cette option pour ignorer l’authen
 nds.nist_badge.subtitle: Institut national des normes et de la technologie
 nds.nist_badge.title: Chiffré. Protégé. Éprouvé.
 nds.otp_verification.change_phone_number: Changer de numéro de téléphone
-nds.otp_verification.code_expired_html: '<strong>Votre code à usage unique a expiré.</strong> Cliquez sur « Renvoyer le code » ci-dessous pour en obtenir un nouveau.'
+nds.otp_verification.code_expired_html: '<strong>Votre code à usage unique a expiré.</strong> Cliquez sur « Renvoyer le code » ci-dessous pour en obtenir un nouveau.'
 nds.otp_verification.do_not_share_html: 'Ne partagez pas ce code. Si quelqu’un vous appelle, vous envoie un texto ou un courriel pour vous demander ce code, il peut s’agir d’une arnaque. %{link_html}'
 nds.otp_verification.invalid_otp_body: Ce code n’est pas valide. Veuillez réessayer ou demander un nouveau code.
 nds.otp_verification.invalid_otp_heading: Code à usage unique non valide
@@ -1863,10 +1863,12 @@ nds.piv_cac_setup.step_1: Saisissez un surnom
 nds.piv_cac_setup.step_2: Insérez votre PIV ou CAC dans votre lecteur de carte
 nds.piv_cac_setup.step_3: Ajoutez votre PIV ou CAC
 nds.piv_cac_setup.step_3_info: On vous demandera de choisir un certificat et de saisir votre PIN après avoir cliqué sur le bouton continuer.
-nds.piv_cac_verification.error.bullet_2: Utiliser une autre méthode d’authentification.
+nds.piv_cac_verification.error.bullet_2: Choisir une autre méthode d’authentification.
 nds.piv_cac_verification.error.bullet_3: Contacter l’administrateur de l’agence qui a émis votre carte PIV/CAC.
-nds.piv_cac_verification.error.contact_support_html: '%{link_html} pour obtenir une aide supplémentaire.'
-nds.piv_cac_verification.error.contact_support_link: Contactez le service d’assistance de %{app_name}
+nds.piv_cac_verification.error.get_help_html: 'Obtenez de l’aide concernant les %{piv_cac_link_html} ou %{support_link_html}.'
+nds.piv_cac_verification.error.no_account: Vous n’avez pas de compte %{app_name} ?
+nds.piv_cac_verification.error.piv_cac_help_link: cartes d’employé fédéral
+nds.piv_cac_verification.error.support_link: contactez le service d’assistance de %{app_name}
 nds.post_office.prepare.intro: Suivez les étapes ci-dessous pour générer le code-barres que vous emporterez avec vous au bureau de poste.
 nds.post_office.prepare.step_details: 'Communiquez quelques informations : votre nom, votre date de naissance, le numéro de votre pièce d’identité délivrée par l’État, votre adresse et votre numéro de sécurité sociale.'
 nds.post_office.prepare.step_phone: Ajoutez votre numéro de téléphone américain.
@@ -1895,10 +1897,14 @@ nds.sign_in.heading_sp: Connectez-vous à %{sp}
 nds.sign_in.password_updated_body: Veuillez vous connecter avec votre nouveau mot de passe.
 nds.sign_in.password_updated_heading: Votre mot de passe a été modifié.
 nds.sign_in.piv_cac: Connectez-vous avec votre identifiant d’employé fédéral
+nds.sign_in.sign_in_failed_heading: Nous n’avons pas pu vous connecter
 nds.sign_in.signed_out_heading: Nous vous avons déconnecté
 nds.sign_in.signed_out_session_limited_body: Vos identifiants ont été utilisés dans un autre navigateur. Veuillez vous reconnecter pour continuer.
 nds.sign_in.signed_out_timeout_body: Pour votre sécurité, %{app_name} met fin à votre session après %{minutes} minutes d’inactivité.
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}
+nds.sms_opt_in.help_links_html: '%{options_link_html} ou consultez les %{terms_link_html}.'
+nds.sms_opt_in.learn_about_auth_options: Découvrez les options d’authentification
+nds.sms_opt_in.terms_link: conditions de service mobile
 nds.socure_errors.in_person_heading: Ou, essayez de confirmer votre identité en personne
 nds.socure_errors.rate_limit_html.one: Vous avez encore <strong>un essai.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.
 nds.socure_errors.rate_limit_html.other: Vous pouvez encore essayer <strong>%{count} fois de plus.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.
@@ -1931,7 +1937,7 @@ nds.verify_personal_key.info: Une fois que vous l’avez saisie, vous recevrez u
 nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
 nds.webauthn_platform_recommended.description: Authentifiez-vous de la même manière que vous déverrouillez votre appareil, que ce soit avec votre visage ou votre empreinte digitale, un mot de passe ou une autre méthode.
 nds.webauthn_platform_recommended.heading: Configurez une clé d’accès pour une connexion plus sécurisée
-nds.webauthn_platform_recommended.info_html: Les clés d’accès %{phishing_resistant_html} et nous ne conservons aucun enregistrement de votre visage ou de vos empreintes digitales, ce qui préserve la confidentialité de vos informations.
+nds.webauthn_platform_recommended.info_html: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour vous connecter, comme pour déverrouiller votre appareil. Les clés d’accès %{phishing_resistant_html} et nous ne conservons jamais votre visage ni votre empreinte digitale.
 nds.webauthn_platform_recommended.phishing_resistant: résistent à l’hameçonnage
 nds.webauthn_setup.heading: Configurer votre clé de sécurité
 nds.webauthn_setup.insert_step: Insérer votre clé de sécurité
@@ -1941,7 +1947,6 @@ nds.webauthn_setup.platform_heading: Ajouter une clé d’accès
 nds.webauthn_verification.platform_button: Utiliser la clé d’accès
 nds.webauthn_verification.platform_error_heading: Échec de la clé d’accès
 nds.webauthn_verification.platform_heading: Utiliser votre clé d’accès
-nds.webauthn_verification.platform_intro: Authentifiez-vous de la même manière que vous déverrouillez votre appareil, que ce soit avec votre visage ou votre empreinte digitale, un mot de passe ou une autre méthode.
 nds.webauthn_verification.roaming_error_heading: Problème de détection de la clé de sécurité
 nds.webauthn_verification.roaming_intro: Utilisez la clé de sécurité associée à votre compte.
 notices.account_reactivation: Parfait ! Vous avez votre clé personnelle.

@@ -3,11 +3,9 @@
   <% content_for(:nds_page_density, 'mobile-compact') %>
   <%# The layout's empty flash slot would add a main-column gap above the page. %>
   <% content_for(:skip_layout_flash, 'true') %>
-  <section class="status-page tablet:padding-x-2px">
+  <section class="status-page">
     <%= render FlashComponent.new(flash: flash) %>
-    <span class="status-page__media nds-status-icon nds-status-icon--error">
-      <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
-    </span>
+    <%= render NDS::StatusIconComponent.new(status: :error, class: 'status-page__media') %>
     <h1 class="status-page__heading">
       <%= t('nds.destructive_account_reset.confirm_delete_account.heading') %>
     </h1>
