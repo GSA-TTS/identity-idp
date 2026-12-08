@@ -1843,7 +1843,7 @@ nds.nist_badge.subtitle: 美国国家标准与技术研究院
 nds.nist_badge.title: 加密。受保护。经过验证。
 nds.otp_verification.change_phone_number: 更改电话号码
 nds.otp_verification.code_expired_html: '<strong>你的一次性代码已经失效。</strong>点击下方的“重新发送代码”来获取新代码。'
-nds.otp_verification.do_not_share_html: '请勿分享此代码。如果有人致电、发短信或发电子邮件索要此代码，则可能是诈骗。%{link_html}'
+nds.otp_verification.do_not_share_html: 切勿分享此代码。%{link_html}
 nds.otp_verification.invalid_otp_body: 该代码无效。请重试或请求新代码。
 nds.otp_verification.invalid_otp_heading: 一次性代码无效
 nds.otp_verification.learn_more: 了解更多
