@@ -84,6 +84,25 @@ RSpec.feature 'confirming a name of record change from an agency' do
     expect(JSON.parse(page.body)['family_name']).to eq('NEWNAME')
   end
 
+  context 'when the user signs in with PIV/CAC, without a password' do
+    let(:user) { create(:user, :proofed, :with_piv_or_cac) }
+
+    scenario 'the existing password page asks for it, then the update is applied' do
+      visit new_user_session_path
+      click_on t('account.login.piv_cac')
+      fill_in_piv_cac_credentials_and_submit(user, user.piv_cac_configurations.first.x509_dn_uuid)
+
+      expect(page).to have_current_path(capture_password_path)
+      expect(page).to have_content(t('headings.passwords.confirm_for_personal_key'))
+      fill_in t('account.index.password'), with: user.password
+      click_submit_default
+
+      expect(page).to have_current_path(manage_personal_key_path)
+      expect(page).to have_content(t('users.name_update.updated', name: 'FAKEY NEWNAME'))
+      expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('NEWNAME')
+    end
+  end
+
   context 'when the change does not match the profile' do
     let(:prior_last_name) { 'SOMEONEELSE' }
 

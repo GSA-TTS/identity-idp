@@ -7,7 +7,8 @@
 #    the new middle and last name. Only then is the password available.
 # 2. Once fully authenticated, issue a new personal key for the recovery copy from the cached PII
 #    and show it, as fix_broken_personal_key_url does. Rotating the key needs MFA, so a password
-#    alone can't replace it.
+#    alone can't replace it. Without a password at sign-in (PIV/CAC), the existing password page
+#    asks for it first.
 #
 # The profile keeps its verified_at and idv_level: no identity verification happened.
 module NameOfRecordUpdateConcern
@@ -34,20 +35,26 @@ module NameOfRecordUpdateConcern
     Pii::Cacher.new(current_user, user_session).save_decrypted_pii(updated_pii, profile.id)
   end
 
-  def name_update_ready_for_personal_key?
+  # Step 2, from after_sign_in_path_for.
+  # @return [String, nil] where to send the user next, if a name update needs them
+  def name_update_after_sign_in_url
     flash[:error] = t('users.name_update.mismatch') if user_session.delete(:name_update_discarded)
     name_update = SecurityEvent.pending_name_update_for(current_user)
-    return false if name_update.blank?
+    return if name_update.blank?
 
     pii = Pii::Cacher.new(current_user, user_session).fetch(current_user.active_profile.id)
-    pii.present? && name_update.name_update_applied_to?(pii)
+    if pii.present? && name_update.name_update_applied_to?(pii)
+      return name_update_personal_key_url(name_update, pii)
+    end
+
+    # Signed in without a password (PIV/CAC), or the change arrived after sign-in: ask for it on
+    # the existing password page, which runs step 1 and comes back here.
+    user_session[:needs_new_personal_key] = true
+    capture_password_url
   end
 
-  def name_update_personal_key_url
-    name_update = SecurityEvent.pending_name_update_for(current_user)
+  def name_update_personal_key_url(name_update, pii)
     profile = current_user.active_profile
-    pii = Pii::Cacher.new(current_user, user_session).fetch(profile.id)
-
     personal_key = profile.encrypt_recovery_pii(pii)
     attempt_events = AttemptsApi::Cacher.new(current_user, user_session).fetch
     if attempt_events.present?
