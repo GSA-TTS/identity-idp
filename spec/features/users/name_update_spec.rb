@@ -84,6 +84,35 @@ RSpec.feature 'confirming a name of record change from an agency' do
     expect(JSON.parse(page.body)['family_name']).to eq('NEWNAME')
   end
 
+  scenario 'saved verification history is re-encrypted with the new personal key' do
+    allow(IdentityConfig.store).to receive(:historical_attempts_api_enabled).and_return(true)
+    attempt_events = [{ 'event' => 'example' }]
+    user.active_profile.create_user_proofing_event(
+      password: user.password,
+      personal_key: PersonalKeyGenerator.new(user).generate!,
+      attempt_events:,
+    )
+
+    sign_in_live_with_2fa(user)
+    personal_key = scrape_personal_key
+
+    recovered = user.active_profile.reload.recover_attempt_events(personal_key:)
+    expect(JSON.parse(recovered)).to eq(attempt_events)
+  end
+
+  scenario 'stopping before MFA finishes the update at the next sign-in' do
+    sign_in_user(user)
+    expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('NEWNAME')
+    Capybara.reset_session!
+
+    sign_in_live_with_2fa(user)
+
+    expect(page).to have_current_path(manage_personal_key_path)
+    personal_key = PersonalKeyGenerator.new(user).normalize(scrape_personal_key)
+    expect(user.active_profile.reload.recover_pii(personal_key).last_name).to eq('NEWNAME')
+    expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
+  end
+
   context 'when the user signs in with PIV/CAC, without a password' do
     let(:user) { create(:user, :proofed, :with_piv_or_cac) }
 
