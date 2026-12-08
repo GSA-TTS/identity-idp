@@ -44,9 +44,7 @@ module Proofing
 
         def proofer(ddp_policy)
           if IdentityConfig.store.lexisnexis_threatmetrix_mock_enabled
-            Proofing::Mock::DdpMockClient.new(
-              response_fixture_file: 'threatmetrix/successful_redacted_response.json',
-            )
+            Proofing::Mock::DdpMockClient.new
           else
             Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer.new(
               api_key: IdentityConfig.store.lexisnexis_threatmetrix_api_key,

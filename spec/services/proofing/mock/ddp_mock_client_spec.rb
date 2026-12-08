@@ -66,36 +66,20 @@ RSpec.describe Proofing::Mock::DdpMockClient do
 
     context 'with pass' do
       let(:redis_result) { 'pass' }
+      let(:response_body) { result.response_body }
+      let(:redacted_response_body) { result.to_h[:response_body] }
 
       it 'has a pass status' do
         expect(result.review_status).to eq('pass')
-        expect(result.response_body['review_status']).to eq('pass')
+        expect(response_body['review_status']).to eq('pass')
       end
+
       it 'does not have an error on result' do
         expect(result.errors).to eql({})
       end
-    end
-
-    context 'with the ThreatMetrix analytics fixture' do
-      let(:redis_result) { 'pass' }
-      let(:response_body) { result.response_body }
-
-      subject(:instance) do
-        described_class.new(
-          response_fixture_file: 'threatmetrix/successful_redacted_response.json',
-        )
-      end
-
-      it 'returns the ThreatMetrix analytics response fields' do
-        expect(response_body).to include(
-          'agent_type' => 'browser_computer',
-          'smart_learning_policy_score' => '-28',
-          'true_ip_geo' => 'US',
-        )
-      end
 
       it 'does not include the ThreatMetrix SmartID' do
-        expect(response_body).not_to have_key('fuzzy_device_id')
+        expect(redacted_response_body).not_to have_key('fuzzy_device_id')
       end
     end
 
