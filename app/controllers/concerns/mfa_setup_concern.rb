@@ -45,6 +45,9 @@ module MfaSetupConcern
     # Prevents if method has already been called
     return if performed?
     return if replacement_mfa_pending?
+    if account_recovery_replacement_mfa_expired?
+      return handle_account_recovery_replacement_mfa_expired
+    end
     return if user_fully_authenticated?
     return unless MfaPolicy.new(current_user).two_factor_enabled?
     redirect_to user_two_factor_authentication_url

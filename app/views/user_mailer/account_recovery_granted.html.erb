@@ -6,6 +6,13 @@
       ) %>
 </p>
 
+<p>
+  <%= t(
+        'user_mailer.account_recovery_granted.complete_within',
+        interval: @replacement_mfa_window,
+      ) %>
+</p>
+
 <table class="button expanded large">
   <tbody>
     <tr>

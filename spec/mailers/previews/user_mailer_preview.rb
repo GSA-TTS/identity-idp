@@ -104,6 +104,10 @@ class UserMailerPreview < ActionMailer::Preview
     UserMailer.with(user: user, email_address: email_address_record).account_recovery_cancelled
   end
 
+  def account_recovery_expired
+    UserMailer.with(user: user, email_address: email_address_record).account_recovery_expired
+  end
+
   def account_recovery_completed
     UserMailer.with(user: user, email_address: email_address_record).account_recovery_completed(
       removed_mfa_methods: %w[auth_app phone],

@@ -131,9 +131,10 @@ module AnalyticsEvents
   end
 
   # @param [String, nil] recovery_state State of the recovery request before it expired, which
-  #   distinguishes a link that was never opened from one opened without password verification
+  #   distinguishes a link that was never opened, one opened without password verification, and
+  #   a replacement MFA window that lapsed after password verification
   # An account-preserving MFA recovery request was expired because the emailed
-  # recovery link was never redeemed
+  # recovery link was never redeemed or replacement MFA was not added in time
   def account_recovery_expired(recovery_state: nil, **extra)
     track_event(:account_recovery_expired, recovery_state:, **extra)
   end
@@ -151,6 +152,13 @@ module AnalyticsEvents
   # recovery link was never used
   def account_recovery_job_mark_expired(count:, **extra)
     track_event(:account_recovery_job_mark_expired, count:, **extra)
+  end
+
+  # @param [Integer] count Number of expired account recovery requests
+  # Account recovery requests were expired because replacement MFA was not added
+  # within the configured window after password verification
+  def account_recovery_job_mark_replacement_mfa_expired(count:, **extra)
+    track_event(:account_recovery_job_mark_replacement_mfa_expired, count:, **extra)
   end
 
   # @param [Boolean] success Whether the recovery link token was valid

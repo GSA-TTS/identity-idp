@@ -27,7 +27,13 @@ module AccountRecovery
     private
 
     def confirm_replacement_mfa_pending
-      render_not_found unless replacement_mfa_pending?
+      if replacement_mfa_pending?
+        track_account_recovery_replacement_mfa_session
+      elsif account_recovery_replacement_mfa_expired?
+        handle_account_recovery_replacement_mfa_expired
+      else
+        render_not_found
+      end
     end
 
     def prepare_selection

@@ -141,6 +141,17 @@ class UserMailer < ActionMailer::Base
     end
   end
 
+  def account_recovery_expired
+    with_user_locale(user) do
+      @replacement_mfa_window = account_recovery_replacement_mfa_window_interval
+      @header = t('user_mailer.account_recovery_expired.header', app_name: APP_NAME)
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.account_recovery_expired.subject', app_name: APP_NAME),
+      )
+    end
+  end
+
   def account_recovery_completed(removed_mfa_methods:)
     with_user_locale(user) do
       @removed_mfa_method_names = Array(removed_mfa_methods)
@@ -171,6 +182,7 @@ class UserMailer < ActionMailer::Base
     with_user_locale(user) do
       @token = token
       @token_valid_period = account_recovery_token_valid_period
+      @replacement_mfa_window = account_recovery_replacement_mfa_window_interval
       @header = t('user_mailer.account_recovery_granted.header', app_name: APP_NAME)
       mail(
         to: email_address.email,

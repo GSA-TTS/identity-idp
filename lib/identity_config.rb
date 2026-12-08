@@ -44,6 +44,7 @@ module IdentityConfig
     config.add(:account_creation_passkey_auto_prompt_percent, type: :integer)
     config.add(:account_creation_recaptcha_score_threshold, type: :float)
     config.add(:account_creation_tmx_processed_percent, type: :integer)
+    config.add(:account_recovery_replacement_mfa_window_hours, type: :integer)
     config.add(:account_recovery_request_attempt_window_in_minutes, type: :integer)
     config.add(:account_recovery_request_max_attempts, type: :integer)
     config.add(:account_recovery_token_valid_for_hours, type: :integer)

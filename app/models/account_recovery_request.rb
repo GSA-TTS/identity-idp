@@ -24,12 +24,16 @@ class AccountRecoveryRequest < ApplicationRecord
 
   TERMINAL_STATES = [COMPLETED, CANCELLED, EXPIRED].freeze
 
+  # States in which existing MFA is suspended while the user adds a replacement.
+  REPLACEMENT_MFA_WINDOW_STATES = [PASSWORD_VERIFIED, REPLACEMENT_MFA_PENDING].freeze
+
   STATES = (ACTIVE_STATES + TERMINAL_STATES).freeze
 
   CANCEL_REASON_USER_CANCELLED = 'user_cancelled'
   CANCEL_REASON_MFA_USED = 'mfa_used'
   CANCEL_REASON_INELIGIBLE = 'ineligible'
   FAILURE_REASON_TOKEN_NOT_REDEEMED = 'token_not_redeemed'
+  FAILURE_REASON_REPLACEMENT_MFA_NOT_ADDED = 'replacement_mfa_not_added'
 
   TRANSITIONS = {
     REQUESTED => [WAITING, CANCELLED, EXPIRED],
@@ -75,8 +79,22 @@ class AccountRecoveryRequest < ApplicationRecord
     ACTIVE_STATES.include?(state)
   end
 
+  def self.replacement_mfa_window
+    IdentityConfig.store.account_recovery_replacement_mfa_window_hours.hours
+  end
+
   def replacement_mfa_pending?
-    active? && state == REPLACEMENT_MFA_PENDING
+    active? && state == REPLACEMENT_MFA_PENDING && !replacement_mfa_window_lapsed?
+  end
+
+  def replacement_mfa_expires_at
+    password_verified_at && password_verified_at + self.class.replacement_mfa_window
+  end
+
+  def replacement_mfa_window_lapsed?(now: Time.zone.now)
+    return false unless REPLACEMENT_MFA_WINDOW_STATES.include?(state)
+
+    replacement_mfa_expires_at.blank? || replacement_mfa_expires_at <= now
   end
 
   def terminal?
@@ -116,6 +134,21 @@ class AccountRecoveryRequest < ApplicationRecord
 
   def expire!(reason: nil)
     transition_to!(EXPIRED, failure_reason: reason, **cleared_token_attributes)
+  end
+
+  # TRANSITIONS keep a request with suspended MFA from ending any way other than
+  # completion, so this is the only exit for a lapsed window. Caller must hold
+  # the lock and restore the suspended MFA in the same transaction.
+  # @return [Boolean] whether the request was expired
+  def expire_replacement_mfa_window!(now: Time.zone.now)
+    return false unless replacement_mfa_window_lapsed?(now:)
+
+    update!(
+      state: EXPIRED,
+      expired_at: Time.zone.now,
+      failure_reason: FAILURE_REASON_REPLACEMENT_MFA_NOT_ADDED,
+    )
+    true
   end
 
   def token_valid?

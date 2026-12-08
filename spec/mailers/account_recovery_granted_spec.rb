@@ -14,6 +14,8 @@ RSpec.describe UserMailer, type: :mailer do
     before do
       allow(IdentityConfig.store).to receive(:account_recovery_token_valid_for_hours)
         .and_return(24)
+      allow(IdentityConfig.store).to receive(:account_recovery_replacement_mfa_window_hours)
+        .and_return(12)
     end
 
     # Delivered synchronously only. Enqueuing would serialize the raw tokens
@@ -28,6 +30,15 @@ RSpec.describe UserMailer, type: :mailer do
     it 'includes the recovery link carrying the raw token' do
       expect(mail.html_part.body).to have_link(
         href: %r{/account_recovery/verify\?.*token=#{token}},
+      )
+    end
+
+    it 'explains how long the user has to add replacement MFA before restarting' do
+      expect(mail.html_part.body).to have_content(
+        t(
+          'user_mailer.account_recovery_granted.complete_within',
+          interval: WaitPeriodFormatter.call(12.hours),
+        ),
       )
     end
 

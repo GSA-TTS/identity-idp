@@ -13,6 +13,7 @@ account_recovery.mfa_methods.webauthn: Security key
 account_recovery.mfa_methods.webauthn_platform: Face or touch unlock
 account_recovery.new_mfa_setup.banner: Add new authentication methods to replace your old ones and finish account recovery.
 account_recovery.new_mfa_setup.completed_html: '<strong>Your account is now recovered</strong><br>Review your authentication methods often to make sure they’re up to date.'
+account_recovery.new_mfa_setup.expired: Your account recovery was canceled because you didn’t add a new authentication method within %{interval}. Sign in to start account recovery again.
 account_recovery.pending.cancel_success_html: '<strong>Your account recovery request was canceled</strong><br>We canceled account recovery because there was a successful sign in and authentication to your %{app_name} account.'
 account_recovery.pending.mfa_banner: You’ve requested to recover your %{app_name} account. Authenticating now will cancel the request and restore your access.
 account_recovery.start.continue: Recover my account
@@ -2334,8 +2335,16 @@ user_mailer.account_recovery_completed.removed: 'Because you replaced them, we r
 user_mailer.account_recovery_completed.review_methods: Review your authentication methods often to make sure they are up to date and secure.
 user_mailer.account_recovery_completed.subject: Your %{app_name} account is recovered
 user_mailer.account_recovery_completed.unrequested_html: '<strong>If this wasn’t you:</strong> someone else may have access to your account. Sign in to your %{app_name} account, then:'
+user_mailer.account_recovery_expired.details: Your account and authentication methods have not been changed.
+user_mailer.account_recovery_expired.header: Your %{app_name} account recovery was canceled
+user_mailer.account_recovery_expired.intro: Your %{app_name} account recovery was canceled because a new authentication method wasn’t added within %{interval} of entering your password.
+user_mailer.account_recovery_expired.restart_html: To recover your account, you’ll need to start again. %{sign_in_link_html}.
+user_mailer.account_recovery_expired.sign_in_link_text: Sign in to %{app_name} to start account recovery again
+user_mailer.account_recovery_expired.subject: Your account recovery request was canceled
+user_mailer.account_recovery_expired.unrequested_html: If you did not request account recovery, %{contact_link_html} immediately and secure your account.
 user_mailer.account_recovery_granted.button: Recover my %{app_name} account
 user_mailer.account_recovery_granted.cancel_link_text: Sign in and authenticate with your %{app_name} to cancel your account recovery request
+user_mailer.account_recovery_granted.complete_within: After you enter your password, you’ll have %{interval} to add a new authentication method. If you don’t finish within that time, your account recovery will be canceled and you’ll need to start again.
 user_mailer.account_recovery_granted.header: Recover your %{app_name} account
 user_mailer.account_recovery_granted.intro: Select “Recover my %{app_name} account” below to recover your %{app_name} account. This link will expire in %{interval}.
 user_mailer.account_recovery_granted.subject: Recover your %{app_name} account

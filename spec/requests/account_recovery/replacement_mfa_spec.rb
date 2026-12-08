@@ -61,4 +61,50 @@ RSpec.describe 'Account recovery replacement enrollment', type: :request do
     get account_path
     expect(response).to have_http_status(:ok)
   end
+
+  context 'when the replacement MFA window lapses' do
+    let(:expired_message) do
+      t(
+        'account_recovery.new_mfa_setup.expired',
+        interval: WaitPeriodFormatter.call(24.hours),
+      )
+    end
+
+    before do
+      allow(IdentityConfig.store).to receive(:account_recovery_replacement_mfa_window_hours)
+        .and_return(24)
+      get account_recovery_new_mfa_setup_path
+      # Backdated rather than time-traveled so the browser session stays active.
+      recovery_request.reload.update!(password_verified_at: 24.hours.ago)
+    end
+
+    it 'restores the old MFA and signs out instead of allowing MFA setup' do
+      get phone_setup_path
+
+      expect(response).to redirect_to(new_user_session_url)
+      expect(flash[:error]).to eq(expired_message)
+      expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::EXPIRED)
+      expect(user.reload.phone_configurations.first).not_to be_suspended_for_account_recovery
+
+      get account_path
+      expect(response).to redirect_to(new_user_session_url)
+    end
+
+    it 'signs out a recovery session whose request the job already expired' do
+      ExpireAccountRecoveryReplacementMfaJob.new.perform(Time.zone.now)
+
+      get account_recovery_new_mfa_setup_path
+
+      expect(response).to redirect_to(new_user_session_url)
+      expect(flash[:error]).to eq(expired_message)
+    end
+
+    it 'requires the restored MFA when signing in with only the password' do
+      get sign_out_path
+      post new_user_session_path, params: { user: { email: user.email, password: user.password } }
+
+      expect(response).to redirect_to(user_two_factor_authentication_url)
+      expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::EXPIRED)
+    end
+  end
 end

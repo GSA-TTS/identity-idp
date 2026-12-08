@@ -157,6 +157,50 @@ RSpec.describe AccountRecoveryRequest do
     end
   end
 
+  describe 'replacement MFA window' do
+    let(:request) do
+      create(
+        :account_recovery_request,
+        :replacement_mfa_pending,
+        user: user,
+        password_verified_at: Time.zone.now - 2.hours,
+      )
+    end
+
+    before do
+      allow(IdentityConfig.store).to receive(:account_recovery_replacement_mfa_window_hours)
+        .and_return(2)
+    end
+
+    it 'is no longer pending once the window lapses' do
+      expect(request.replacement_mfa_expires_at).to eq(request.password_verified_at + 2.hours)
+      expect(request.replacement_mfa_window_lapsed?).to eq(true)
+      expect(request).not_to be_replacement_mfa_pending
+      expect(request.replacement_mfa_window_lapsed?(now: request.replacement_mfa_expires_at - 1))
+        .to eq(false)
+    end
+
+    it 'expires only a lapsed window, recording the reason' do
+      expect(request.expire_replacement_mfa_window!(now: request.replacement_mfa_expires_at - 1))
+        .to eq(false)
+      expect(request.reload.state).to eq(AccountRecoveryRequest::REPLACEMENT_MFA_PENDING)
+
+      expect(request.expire_replacement_mfa_window!).to eq(true)
+
+      request.reload
+      expect(request.state).to eq(AccountRecoveryRequest::EXPIRED)
+      expect(request.expired_at).to be_present
+      expect(request.failure_reason).to eq('replacement_mfa_not_added')
+    end
+
+    it 'does not apply before password verification' do
+      granted = create(:account_recovery_request, :granted, user: create(:user))
+
+      expect(granted.replacement_mfa_window_lapsed?).to eq(false)
+      expect(granted.expire_replacement_mfa_window!).to eq(false)
+    end
+  end
+
   describe '#token_valid?' do
     it 'is false without a fingerprint' do
       request = build(
