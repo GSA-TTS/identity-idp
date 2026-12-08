@@ -61,7 +61,9 @@ module AccountCreation
     def proofer
       @proofer ||=
         if IdentityConfig.store.lexisnexis_threatmetrix_mock_enabled
-          Proofing::Mock::DdpMockClient.new
+          Proofing::Mock::DdpMockClient.new(
+            response_fixture_file: 'threatmetrix/successful_redacted_response.json',
+          )
         else
           Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer.new(
             api_key: IdentityConfig.store.lexisnexis_threatmetrix_api_key,

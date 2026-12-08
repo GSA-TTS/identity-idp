@@ -59,8 +59,10 @@ RSpec.describe Proofing::LexisNexis::Ddp::ResponseRedacter do
     end
 
     context 'when the hash contains allowed and unallowed keys' do
+      let(:redacted_response) { subject.redact(response_json) }
+
       it 'returns a hash with the allowed keys' do
-        expect(subject.redact(response_json).keys).to contain_exactly(
+        expect(redacted_response.keys).to contain_exactly(
           'account_email_domain',
           'agent_type',
           'device_id',
@@ -89,7 +91,7 @@ RSpec.describe Proofing::LexisNexis::Ddp::ResponseRedacter do
       end
 
       it 'does not include the ThreatMetrix SmartID' do
-        expect(subject.redact(response_json)).not_to have_key('fuzzy_device_id')
+        expect(redacted_response).not_to have_key('fuzzy_device_id')
       end
     end
 

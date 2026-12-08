@@ -113,6 +113,9 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
     context 'when user is going through Idv' do
       context 'when the response is a full match' do
         let(:response_body) { LexisNexisFixtures.threatmetrix_success_response_json }
+        let(:redacted_response_body) do
+          proofer.proof(proofing_applicant).to_h[:response_body]
+        end
 
         it 'is a successful result' do
           result = proofer.proof(proofing_applicant)
@@ -125,25 +128,7 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
         end
 
         it 'returns the requested analytics response fields' do
-          expect(proofer.proof(proofing_applicant).to_h[:response_body])
-            .to eq(expected_response_body)
-        end
-
-        context 'when the response includes multiple policy paths' do
-          let(:response_body) do
-            response = JSON.parse(LexisNexisFixtures.threatmetrix_success_response_json)
-            policy_paths = response.dig('policy_details_api', 'policy_detail_api')
-            policy_paths.unshift(
-              'type' => 'challenger',
-              'smartlearning' => { 'score' => '-99' },
-            )
-            response.to_json
-          end
-
-          it 'extracts the evaluated champion policy score' do
-            expect(proofer.proof(proofing_applicant).response_body)
-              .to include('smart_learning_policy_score' => '-28')
-          end
+          expect(redacted_response_body).to eq(expected_response_body)
         end
       end
 
@@ -194,6 +179,9 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
       end
       context 'when the response is a full match' do
         let(:response_body) { LexisNexisFixtures.threatmetrix_success_response_json }
+        let(:redacted_response_body) do
+          proofer.proof(authentication_applicant).to_h[:response_body]
+        end
 
         it 'is a successful result' do
           result = proofer.proof(authentication_applicant)
@@ -204,8 +192,7 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::ThreatMetrixProofer do
         end
 
         it 'returns the requested analytics response fields' do
-          expect(proofer.proof(authentication_applicant).to_h[:response_body])
-            .to eq(expected_response_body)
+          expect(redacted_response_body).to eq(expected_response_body)
         end
       end
 

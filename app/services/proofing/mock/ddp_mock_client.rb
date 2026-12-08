@@ -42,7 +42,7 @@ module Proofing
       ACCOUNT_LEX_ID = 'super-cool-test-lex-id'
       SESSION_ID = 'super-cool-test-session-id'
 
-      def initialize(response_fixture_file: 'threatmetrix/successful_redacted_response.json')
+      def initialize(response_fixture_file: 'successful_response.json')
         @response_fixture_file = File.expand_path(response_fixture_file, FIXTURES_DIR)
       end
 

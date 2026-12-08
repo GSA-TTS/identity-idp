@@ -45,7 +45,8 @@ module Proofing
             evaluated_policy = policy_paths.find do |path|
               path.is_a?(Hash) && path['type'] == 'champion'
             end
-            smart_learning = evaluated_policy&.[]('smartlearning')
+
+            smart_learning = evaluated_policy&.dig('smartlearning')
             return unless smart_learning.is_a?(Hash)
 
             smart_learning['score']
