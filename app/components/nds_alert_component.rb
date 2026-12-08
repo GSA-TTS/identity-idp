@@ -69,10 +69,10 @@ class NDSAlertComponent < BaseComponent
     action[:url]
   end
 
-  # action: { variant: :secondary } emits the DS docs' secondary action button
-  # (alerts.md); the default stays tertiary for existing call sites.
+  # Secondary matches the DS docs' alert action button (alerts.md);
+  # action: { variant: } overrides it.
   def action_variant
-    action[:variant]&.to_sym || :tertiary
+    action[:variant]&.to_sym || :secondary
   end
 
   private
