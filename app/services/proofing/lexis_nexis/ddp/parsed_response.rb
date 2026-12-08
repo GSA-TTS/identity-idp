@@ -47,8 +47,7 @@ module Proofing
           values = lexid_detail&.fetch('Values', [])
           return unless values.is_a?(Array)
 
-          entries = values.select { |value| value.is_a?(Hash) }
-          extracted_values = entries.map { |entry| entry['Value'] }
+          extracted_values = values.filter_map { |value| value['Value'] if value.is_a?(Hash) }
           extracted_values.compact_blank.presence
         end
 
