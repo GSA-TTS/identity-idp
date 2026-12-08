@@ -142,12 +142,11 @@ RSpec.feature 'SP return logs' do
     # timestamp was still in the session and within the bounce window, so this
     # legitimate return was treated as a bounce: the request was redirected to
     # /bounced, no new SP Return log was created, and the event was misattributed
-    # to the previous SP. The behavior is not specific to IALMAX -- any
-    # prompt=login return within the bounce window is affected.
+    # to the previous SP.
     it 'logs the return against the correct SP rather than bouncing' do
       user = create(:user, :with_phone)
 
-      visit_idp_from_oidc_sp_with_loa1_prompt_login
+      visit_idp_from_ial1_oidc_sp(prompt: 'login', client_id: OidcAuthHelper::OIDC_ISSUER)
       fill_in_credentials_and_submit(user.email, user.password)
       click_button t('forms.buttons.submit.default')
       fill_in 'code', with: user.reload.direct_otp
@@ -156,7 +155,7 @@ RSpec.feature 'SP return logs' do
       expect(SpReturnLog.count).to eq(1)
       expect(SpReturnLog.last.issuer).to eq 'urn:gov:gsa:openidconnect:sp:server'
 
-      visit_idp_from_oidc_sp_with_loa1
+      visit_idp_from_ial1_oidc_sp
       click_agree_and_continue
       expect(SpReturnLog.count).to eq(2)
       expect(SpReturnLog.last.issuer).to eq 'urn:gov:gsa:openidconnect:sp:server_ial1'
@@ -164,7 +163,7 @@ RSpec.feature 'SP return logs' do
       # Return to the first SP with prompt=login. This forces a re-authentication
       # rather than a silent return, so the user signs in again before the
       # handoff is logged.
-      visit_idp_from_oidc_sp_with_loa1_prompt_login
+      visit_idp_from_ial1_oidc_sp(prompt: 'login', client_id: OidcAuthHelper::OIDC_ISSUER)
       expect(page).to_not have_current_path(bounced_path)
       fill_in_credentials_and_submit(user.email, user.password)
       fill_in 'code', with: user.reload.direct_otp
