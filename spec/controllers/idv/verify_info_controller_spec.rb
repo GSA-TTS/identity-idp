@@ -4,13 +4,14 @@ RSpec.describe Idv::VerifyInfoController do
   include FlowPolicyHelper
 
   let(:user) { create(:user) }
-
+  let(:idv_resolution_stepdown) { false }
   let(:analytics_hash) do
     {
       analytics_id: 'Doc Auth',
       flow_path: 'standard',
       step: 'verify',
       proofing_components: a_kind_of(Hash),
+      idv_resolution_stepdown:,
     }
   end
 
@@ -122,12 +123,7 @@ RSpec.describe Idv::VerifyInfoController do
 
       expect(@analytics).to have_logged_event(
         'IdV: doc auth verify visited',
-        {
-          analytics_id: 'Doc Auth',
-          flow_path: 'standard',
-          step: 'verify',
-          proofing_components: a_kind_of(Hash),
-        },
+        **analytics_hash,
       )
     end
 
