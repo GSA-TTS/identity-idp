@@ -109,7 +109,7 @@ RSpec.describe Proofing::LexisNexis::Decorators::InstantVerify::WithMdlBypasses 
             [
               {
                 'ItemName' => 'DriversLicense',
-                'ItemStatus' => 'fail',
+                'ItemStatus' => 'not_passing',
                 'ItemReason' => {
                   'Code' => 'unable_to_find_dl_fail',
                 },

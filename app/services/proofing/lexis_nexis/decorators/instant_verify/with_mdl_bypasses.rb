@@ -57,7 +57,7 @@ class Proofing::LexisNexis::Decorators::InstantVerify::WithMdlBypasses
   def successful_with_bypasses?(errors)
     return false unless errors.present?
 
-    failures = errors.filter { |item| item.dig('ItemStatus') == 'fail' }
+    failures = errors.filter { |item| item.dig('ItemStatus') != 'pass' }
     failures.any? && failures.all? { |item| bypassable?(item) }
   end
 
