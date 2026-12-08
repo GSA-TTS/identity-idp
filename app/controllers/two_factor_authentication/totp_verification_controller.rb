@@ -3,7 +3,6 @@
 module TwoFactorAuthentication
   class TotpVerificationController < ApplicationController
     include TwoFactorAuthenticatable
-    include NewDeviceConcern
 
     before_action :confirm_totp_enabled
 

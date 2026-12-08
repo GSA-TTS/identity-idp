@@ -3,7 +3,6 @@
 module TwoFactorAuthentication
   class BackupCodeVerificationController < ApplicationController
     include TwoFactorAuthenticatable
-    include NewDeviceConcern
 
     prepend_before_action :authenticate_user
 
