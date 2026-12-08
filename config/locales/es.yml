@@ -2750,3 +2750,5 @@ zxcvbn.feedback.this_is_a_very_common_password: Esta es una contraseña muy com�
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: Esto es similar a una contraseña comúnmente utilizada.
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Use pocas palabras y evite las frases comunes.
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Use una combinación larga de teclas con más variaciones.
+nds.idv_status.exit_heading: ¿Salir de %{app_name}?
+nds.idv_status.exit_sp: Si sale, %{sp_name} no recibirá su información y no podrá usar %{app_name} para acceder a sus servicios. Su cuenta de %{app_name} seguirá abierta.

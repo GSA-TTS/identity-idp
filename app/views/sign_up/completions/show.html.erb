@@ -3,7 +3,7 @@
 <% if nds_layout? %>
   <% if @presenter.idv_requested? %>
     <% content_for(:nds_header_progress) do %>
-      <%= nds_account_creation_progress(step: :verification, substep: 12) %>
+      <%= nds_account_creation_progress(step: :verification, substep: :complete) %>
     <% end %>
   <% end %>
 

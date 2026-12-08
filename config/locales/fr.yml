@@ -2739,3 +2739,5 @@ zxcvbn.feedback.this_is_a_very_common_password: Ce mot de passe est très couran
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: Ce mot de passe est similaire à un mot de passe utilisé couramment.
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Utilisez peu de mots, évitez les expressions courantes.
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Utilisez une séquence de clavier plus longue, avec plus de tours
+nds.idv_status.exit_heading: Quitter %{app_name} ?
+nds.idv_status.exit_sp: Si vous quittez, %{sp_name} ne recevra pas vos informations et vous ne pourrez pas utiliser %{app_name} pour accéder à ses services. Votre compte %{app_name} reste ouvert.

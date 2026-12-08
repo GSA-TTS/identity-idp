@@ -2751,3 +2751,5 @@ zxcvbn.feedback.this_is_a_very_common_password: 这是很常见的一个密码
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: 这与常见密码很像
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: 使用几个字，但避免常见短语
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: 使用键盘上长些的曲里拐弯的键组合
+nds.idv_status.exit_heading: 要退出 %{app_name} 吗？
+nds.idv_status.exit_sp: 如果退出，%{sp_name} 将不会收到你的信息，你也无法使用 %{app_name} 访问其服务。你的 %{app_name} 账户仍然有效。

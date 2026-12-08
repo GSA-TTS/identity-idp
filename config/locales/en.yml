@@ -2738,3 +2738,5 @@ zxcvbn.feedback.this_is_a_very_common_password: This is a very common password
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: This is similar to a commonly used password
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Use a few words, avoid common phrases
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Use a longer keyboard pattern with more turns
+nds.idv_status.exit_heading: Exit %{app_name}?
+nds.idv_status.exit_sp: If you exit, %{sp_name} won’t get your information and you can’t use %{app_name} to access their services. Your %{app_name} account stays open.
