@@ -44,7 +44,12 @@ module Proofing
             detail.is_a?(Hash) && detail['Name'] == 'Consumer_LexIDs'
           end
 
-          lexid_detail&.fetch('Values', [])&.pluck('Value')
+          values = lexid_detail&.fetch('Values', [])
+          return unless values.is_a?(Array)
+
+          entries = values.select { |value| value.is_a?(Hash) }
+          extracted_values = entries.map { |entry| entry['Value'] }
+          extracted_values.compact_blank.presence
         end
 
         def response_body
