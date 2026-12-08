@@ -26,11 +26,6 @@ module Idv
       idv_session.pii_from_doc&.document_type_received
     end
 
-    def national_id_type
-      # placeholder either SSN or ITIN. Would this be an IdP constant?
-      idv_session.national_id_type
-    end
-
     def source_check
       idv_session.source_check_vendor
     end
