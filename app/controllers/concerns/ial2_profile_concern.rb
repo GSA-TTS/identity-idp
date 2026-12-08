@@ -2,6 +2,7 @@
 
 module Ial2ProfileConcern
   extend ActiveSupport::Concern
+  include NameOfRecordUpdateConcern
 
   def cache_profiles(raw_password)
     pending_profile = current_user.pending_profile
@@ -11,7 +12,8 @@ module Ial2ProfileConcern
 
     active_profile = current_user.active_profile
     if active_profile.present?
-      cache_profile_and_handle_errors(raw_password, active_profile)
+      pii = cache_profile_and_handle_errors(raw_password, active_profile)
+      apply_name_update_to_password_copy(raw_password, pii)
     end
   end
 
@@ -26,6 +28,7 @@ module Ial2ProfileConcern
         profile.deactivate_due_to_encryption_error
         analytics.profile_encryption_invalid(error: err.message)
       end
+      nil
     end
   end
 end

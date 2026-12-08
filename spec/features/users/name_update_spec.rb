@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.feature 'confirming a name of record change from an agency' do
   include OidcAuthHelper
   include IdvHelper
+  include PersonalKeyHelper
 
   let(:user) { create(:user, :proofed) }
   let(:enabled) { true }
@@ -27,21 +28,30 @@ RSpec.feature 'confirming a name of record change from an agency' do
     )
   end
 
-  scenario 'user confirms on the way to an agency, which then gets the new name' do
+  scenario 'the update is applied at sign-in and the agency gets the new name' do
     verified_at = user.active_profile.verified_at
+    recovery_copy = user.active_profile.encrypted_pii_recovery_multi_region
     client_id = 'urn:gov:gsa:openidconnect:sp:server'
     visit_idp_from_ial2_oidc_sp(client_id:, state: SecureRandom.hex, nonce: SecureRandom.hex)
-    sign_in_live_with_2fa(user)
 
-    expect(page).to have_current_path(name_update_path)
-    expect(page).to have_content('FAKEY NEWNAME')
-    fill_in t('idv.form.password'), with: user.password
-    click_button t('users.name_update.confirm')
+    sign_in_user(user)
+    # Password entered, MFA not yet: the name is updated, the personal key is not.
+    expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('NEWNAME')
+    expect(user.active_profile.reload.encrypted_pii_recovery_multi_region).to eq(recovery_copy)
+
+    uncheck(t('forms.messages.remember_device'))
+    fill_in_code_with_last_phone_otp
+    click_submit_default
+    expect(page).to have_current_path(manage_personal_key_path)
+    expect(page).to have_content(t('users.name_update.updated', name: 'FAKEY NEWNAME'))
+    expect(user.active_profile.reload.encrypted_pii_recovery_multi_region).not_to eq(recovery_copy)
+    personal_key = scrape_personal_key
     acknowledge_and_confirm_personal_key
     click_agree_and_continue_optional
 
     profile = user.active_profile.reload
-    expect(profile.decrypt_pii(user.password).last_name).to eq('NEWNAME')
+    recovered = profile.recover_pii(PersonalKeyGenerator.new(user).normalize(personal_key))
+    expect(recovered.last_name).to eq('NEWNAME')
     expect(profile.verified_at).to eq(verified_at)
     expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
     expect_delivered_email(
@@ -79,9 +89,8 @@ RSpec.feature 'confirming a name of record change from an agency' do
 
     scenario 'the change is discarded and the profile is untouched' do
       sign_in_live_with_2fa(user)
-      fill_in t('idv.form.password'), with: user.password
-      click_button t('users.name_update.confirm')
 
+      expect(page).to have_current_path(account_path)
       expect(page).to have_content(t('users.name_update.mismatch'))
       expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('MCFAKERSON')
       expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
@@ -91,12 +100,11 @@ RSpec.feature 'confirming a name of record change from an agency' do
   context 'when the feature is disabled' do
     let(:enabled) { false }
 
-    scenario 'the user is not asked and the page is unavailable' do
+    scenario 'nothing changes at sign-in' do
       sign_in_live_with_2fa(user)
-      expect(page).to have_current_path(account_path)
 
-      visit name_update_path
       expect(page).to have_current_path(account_path)
+      expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('MCFAKERSON')
     end
   end
 end

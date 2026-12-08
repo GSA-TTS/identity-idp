@@ -7517,33 +7517,14 @@ module AnalyticsEvents
     )
   end
 
-  # User submitted their password to confirm a name of record change an agency sent
+  # A name of record change an agency sent was applied to the user's profile at sign-in, or
+  # discarded because it didn't match the profile
   # @param [Boolean] success Whether the name was updated
-  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
   # @param [String] issuer Issuer of the agency that sent the change
-  # @param [String, nil] mismatch_reason Why the change was discarded instead of applied:
-  #   prior_name, first_name_changed or dob
-  def name_update_submitted(
-    success:,
-    issuer:,
-    error_details: nil,
-    mismatch_reason: nil,
-    **extra
-  )
-    track_event(
-      :name_update_submitted,
-      success:,
-      error_details:,
-      issuer:,
-      mismatch_reason:,
-      **extra,
-    )
-  end
-
-  # User visited the page asking them to confirm a name of record change an agency sent
-  # @param [String] issuer Issuer of the agency that sent the change
-  def name_update_visited(issuer:, **extra)
-    track_event(:name_update_visited, issuer:, **extra)
+  # @param [String, nil] mismatch_reason Why the change was discarded: prior_name,
+  #   first_name_changed or dob
+  def name_update_applied(success:, issuer:, mismatch_reason: nil, **extra)
+    track_event(:name_update_applied, success:, issuer:, mismatch_reason:, **extra)
   end
 
   # @param [String, nil] previous_bucket A/B bucket the user was in before opting out

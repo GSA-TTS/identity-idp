@@ -8,13 +8,11 @@ class VerifyPasswordForm
 
   attr_reader :user, :password, :decrypted_pii, :personal_key, :decrypted_attempt_events
 
-  # @param [Profile, nil] profile the profile to re-encrypt; defaults to the password reset profile
-  def initialize(user:, password:, decrypted_pii:, decrypted_attempt_events: nil, profile: nil)
+  def initialize(user:, password:, decrypted_pii:, decrypted_attempt_events: nil)
     @user = user
     @password = password
     @decrypted_pii = decrypted_pii
     @decrypted_attempt_events = decrypted_attempt_events
-    @profile = profile
   end
 
   def submit

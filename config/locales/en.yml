@@ -2568,13 +2568,8 @@ users.duplicate_profiles_please_call.error_details_html: <p>If you don’t recog
 users.duplicate_profiles_please_call.heading: Please give us a call
 users.edit_info.link: Learn how to identify fraud and report it.
 users.edit_info.warning: If someone asked you to reset your password, it may be a scam.
-users.name_update.confirm: Update my name
-users.name_update.heading: Update your verified name
-users.name_update.intro: '%{agency_name} told us your name has changed. Do you want to update the verified name in your %{app_name} account to:'
 users.name_update.mismatch: We couldn’t update your name because the change didn’t match the information in your account. Contact us if your name has changed.
-users.name_update.only_name_changes: Only your middle and last name will change. Your date of birth, Social Security number and address stay the same.
-users.name_update.personal_key_notice: Enter your password to confirm. You’ll get a new personal key, and your old one will stop working.
-users.name_update.skip: Not now
+users.name_update.updated: Your verified name was updated to %{name}. Save your new personal key below. Your old one no longer works.
 users.password_compromised.warning: We found your password in a data breach on another site or app. %{app_name} requires you to change your password to protect your account.
 users.personal_key.accessible_labels.code_example: A personal key example with 16 characters
 users.personal_key.accessible_labels.preview: Personal key preview

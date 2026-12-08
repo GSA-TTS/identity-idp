@@ -2581,13 +2581,8 @@ users.duplicate_profiles_please_call.error_details_html: <p>如果你不认识�
 users.duplicate_profiles_please_call.heading: 请给我们打个电话
 users.edit_info.link: 了解如何识别欺诈并举报。
 users.edit_info.warning: 如果有人要求您重置密码，这可能是一个骗局。
-users.name_update.confirm: 更新我的姓名
-users.name_update.heading: 更新你经过验证的姓名
-users.name_update.intro: '%{agency_name} 告诉我们你的姓名已更改。你是否要将你 %{app_name} 账户中经过验证的姓名更新为：'
 users.name_update.mismatch: 我们无法更新你的姓名，因为该更改与你账户中的信息不符。如果你的姓名已更改，请联系我们。
-users.name_update.only_name_changes: 只有你的中间名和姓氏会更改。你的出生日期、社会保障号码和地址保持不变。
-users.name_update.personal_key_notice: 输入你的密码来确认。你会得到一个新的个人密钥，旧的密钥将不再有效。
-users.name_update.skip: 现在不
+users.name_update.updated: 你经过验证的姓名已更新为 %{name}。请保存下面的新个人密钥。旧密钥已不再有效。
 users.password_compromised.warning: 另一个网站或应用程序的数据泄露中我们发现有你的密码。%{app_name} 要求你更改密码来保护你的账户。
 users.personal_key.accessible_labels.code_example: 有 16 个字符的个人密钥示例
 users.personal_key.accessible_labels.preview: 个人密钥预览

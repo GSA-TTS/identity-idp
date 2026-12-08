@@ -52,6 +52,12 @@ class SecurityEvent < ApplicationRecord
   end
 
   # @param [Pii::Attributes] pii
+  def name_update_applied_to?(pii)
+    pii.middle_name.to_s == name_payload[:middle_name].to_s &&
+      pii.last_name.to_s == name_payload[:last_name].to_s
+  end
+
+  # @param [Pii::Attributes] pii
   # @return [Symbol, nil] why the change doesn't belong to this profile, if it doesn't
   def name_update_mismatch(pii)
     return :prior_name unless same_name?(:prior_first_name, pii.first_name) &&
