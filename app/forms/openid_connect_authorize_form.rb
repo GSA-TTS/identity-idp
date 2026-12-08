@@ -180,8 +180,8 @@ class OpenidConnectAuthorizeForm
     return false unless IdentityConfig.store.openid_connect_private_key_jwt_pkce_enabled
     return false unless private_key_jwt_sp?
 
-    excluded_issuers = IdentityConfig.store.openid_connect_private_key_jwt_pkce_excluded_issuers
-    excluded_issuers.exclude?(client_id)
+    IdentityConfig.store.openid_connect_private_key_jwt_pkce_excluded_issuers
+      .exclude?(client_id)
   end
 
   def pkce_parameters_provided?

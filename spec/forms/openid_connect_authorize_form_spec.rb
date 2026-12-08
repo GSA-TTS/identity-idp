@@ -1151,26 +1151,39 @@ RSpec.describe OpenidConnectAuthorizeForm do
         ).and_return(true)
       end
 
-      it 'issues legacy codes while excluded and protected codes after removal' do
-        excluded_issuers = [client_id]
-        allow(IdentityConfig.store).to receive(
-          :openid_connect_private_key_jwt_pkce_excluded_issuers,
-        ).and_return(excluded_issuers)
-        link_params = { current_user: user,
-                        ial: 1,
-                        rails_session_id: rails_session_id,
-                        email_address_id: nil }
+      context 'when the partner is on the exclusion list' do
+        let(:excluded_issuers) { [client_id] }
+        let(:link_params) do
+          { current_user: user,
+            ial: 1,
+            rails_session_id: rails_session_id,
+            email_address_id: nil }
+        end
 
-        form.link_identity_to_service_provider(**link_params)
-        identity = user.identities.find_by!(service_provider: client_id)
-        expect(identity.session_uuid).not_to start_with('pkce_')
-        expect(identity.code_challenge).to eq(code_challenge)
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return(excluded_issuers)
+        end
 
-        excluded_issuers.clear
-        form.link_identity_to_service_provider(**link_params)
+        it 'issues a legacy code while excluded' do
+          form.link_identity_to_service_provider(**link_params)
 
-        expect(identity.reload.session_uuid).to start_with('pkce_')
-        expect(identity.code_challenge).to eq(code_challenge)
+          identity = user.identities.find_by!(service_provider: client_id)
+          expect(identity.session_uuid).not_to start_with('pkce_')
+          expect(identity.code_challenge).to eq(code_challenge)
+        end
+
+        it 'issues a protected code after the exclusion is removed' do
+          form.link_identity_to_service_provider(**link_params)
+          excluded_issuers.clear
+
+          form.link_identity_to_service_provider(**link_params)
+
+          identity = user.identities.find_by!(service_provider: client_id)
+          expect(identity.session_uuid).to start_with('pkce_')
+          expect(identity.code_challenge).to eq(code_challenge)
+        end
       end
 
       it 'issues an unprefixed code when the next authorization is issued with the flag off' do
