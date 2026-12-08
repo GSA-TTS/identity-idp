@@ -90,6 +90,10 @@ class UserMailerPreview < ActionMailer::Preview
     UserMailer.with(user: user, email_address: email_address_record).personal_key_regenerated
   end
 
+  def verified_name_updated
+    UserMailer.with(user: user, email_address: email_address_record).verified_name_updated
+  end
+
   def account_recovery_request
     UserMailer.with(user: user, email_address: email_address_record).account_recovery_request
   end

@@ -384,4 +384,132 @@ RSpec.describe SecurityEventForm do
       end
     end
   end
+
+  describe 'name of record changed events' do
+    let(:event_type) { SecurityEvent::NAME_OF_RECORD_CHANGED }
+    let(:enabled) { true }
+    let(:allowed_issuers) { [service_provider.issuer] }
+    let(:occurred_at) { 1.day.ago.to_i }
+    let(:new_name) { { first: 'FAKEY', middle: 'Q', last: 'NEWNAME', suffix: 'JR' } }
+    let(:prior_name) { { first: 'FAKEY', last: 'MCFAKERSON' } }
+    let(:dob) { '1938-10-06' }
+
+    before do
+      allow(IdentityConfig.store).to receive(:name_update_from_agency_enabled).and_return(enabled)
+      allow(IdentityConfig.store).to receive(:name_update_allowed_issuers)
+        .and_return(allowed_issuers)
+
+      jwt_payload[:events][event_type].merge!(
+        occurred_at:,
+        new_name:,
+        prior_name:,
+        dob:,
+      ).compact!
+    end
+
+    it 'records a pending name update with the new name and no suffix' do
+      expect { form.submit }.to change { PendingNameUpdate.count }.by(1)
+
+      update = PendingNameUpdate.find_by(user:)
+      expect(update.issuer).to eq(service_provider.issuer)
+      expect(update.jti).to eq(jti)
+      expect(update.occurred_at.to_i).to eq(occurred_at)
+      expect(update.payload).to eq(
+        first_name: 'FAKEY',
+        middle_name: 'Q',
+        last_name: 'NEWNAME',
+        prior_first_name: 'FAKEY',
+        prior_last_name: 'MCFAKERSON',
+        dob: '1938-10-06',
+      )
+    end
+
+    it 'also records the security event' do
+      expect { form.submit }.to change { SecurityEvent.count }.by(1)
+      expect(SecurityEvent.last.event_type).to eq(SecurityEvent::NAME_OF_RECORD_CHANGED)
+    end
+
+    it 'keeps the name out of the analytics attributes' do
+      result = form.submit
+
+      expect(result.success?).to eq(true)
+      expect(result.to_h.to_s).not_to include('NEWNAME')
+      expect(result.to_h).to include(name_update_superseded: false)
+    end
+
+    context 'when a newer update is already pending' do
+      before do
+        PendingNameUpdate.record!(
+          user:,
+          issuer: service_provider.issuer,
+          jti: 'newer',
+          occurred_at: Time.zone.now,
+          payload: { first_name: 'FAKEY', last_name: 'NEWER' },
+        )
+      end
+
+      it 'succeeds but keeps the newer update' do
+        result = form.submit
+
+        expect(result.success?).to eq(true)
+        expect(result.to_h).to include(name_update_superseded: true)
+        expect(PendingNameUpdate.find_by(user:).payload[:last_name]).to eq('NEWER')
+      end
+    end
+
+    context 'when the feature is disabled' do
+      let(:enabled) { false }
+
+      it 'rejects the event type as unsupported and stores nothing' do
+        expect { form.submit }.not_to change { PendingNameUpdate.count }
+
+        expect(form.submit.success?).to eq(false)
+        expect(form.error_code).to eq(SecurityEventForm::ErrorCodes::SET_TYPE)
+        expect(form.errors.details[:event_type].map { |d| d[:type] })
+          .to include(:event_type_unsupported)
+      end
+    end
+
+    context 'when the issuer is not allowed' do
+      let(:allowed_issuers) { ['urn:gov:gsa:openidconnect:sp:someone_else'] }
+
+      it 'rejects the event and stores nothing' do
+        expect { form.submit }.not_to change { PendingNameUpdate.count }
+
+        expect(form.error_code).to eq(SecurityEventForm::ErrorCodes::SET_TYPE)
+        expect(form.errors.details[:event_type].map { |d| d[:type] })
+          .to include(:event_type_not_allowed)
+      end
+    end
+
+    context 'when the new last name is missing' do
+      let(:new_name) { { first: 'FAKEY' } }
+
+      it 'rejects the event without echoing the payload' do
+        expect { form.submit }.not_to change { PendingNameUpdate.count }
+
+        expect(form.error_code).to eq(SecurityEventForm::ErrorCodes::SET_DATA)
+        expect(form.description).not_to include('FAKEY')
+        expect(form.errors.details[:event].map { |d| d[:type] }).to include(:name_update_invalid)
+      end
+    end
+
+    context 'when the date of birth is not an ISO 8601 date' do
+      let(:dob) { '10/06/1938' }
+
+      it 'rejects the event' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors.details[:event].map { |d| d[:type] }).to include(:name_update_invalid)
+      end
+    end
+
+    context 'when occurred_at is missing' do
+      let(:occurred_at) { nil }
+
+      it 'rejects the event' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors.details[:event].map { |d| d[:type] }).to include(:name_update_invalid)
+      end
+    end
+  end
 end

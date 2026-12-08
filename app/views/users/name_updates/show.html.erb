@@ -1,0 +1,49 @@
+<% self.title = t('users.name_update.heading') %>
+
+<%= render PageHeadingComponent.new.with_content(t('users.name_update.heading')) %>
+
+<p>
+  <%= t('users.name_update.intro', agency_name: @agency_name, app_name: APP_NAME) %>
+</p>
+
+<p class="text-bold font-sans-lg margin-y-3">
+  <%= @new_name %>
+</p>
+
+<p>
+  <%= t('users.name_update.only_name_changes') %>
+</p>
+
+<p>
+  <%= t('users.name_update.personal_key_notice') %>
+</p>
+
+<%= simple_form_for(current_user, url: name_update_path, method: :put) do |f| %>
+  <%= render PasswordToggleComponent.new(
+        form: f,
+        field_options: {
+          name: :password,
+          label: t('idv.form.password'),
+          required: true,
+          input_html: {
+            autocomplete: 'current-password',
+          },
+        },
+      ) %>
+  <%= f.submit t('users.name_update.confirm'), class: 'margin-top-5' %>
+<% end %>
+
+<div class="margin-top-4">
+  <%= render ButtonComponent.new(
+        url: skip_name_update_path,
+        method: :post,
+        outline: true,
+        full_width: true,
+        class: 'margin-bottom-2',
+      ).with_content(t('users.name_update.skip')) %>
+  <%= render ButtonComponent.new(
+        url: name_update_path,
+        method: :delete,
+        unstyled: true,
+      ).with_content(t('users.name_update.decline')) %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -509,6 +509,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.index ["name"], name: "index_partner_accounts_on_name", unique: true
     t.index ["partner_account_status_id"], name: "index_partner_accounts_on_partner_account_status_id"
     t.index ["requesting_agency"], name: "index_partner_accounts_on_requesting_agency", unique: true
+  end
+
+  create_table "pending_name_updates", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.string "jti", null: false, comment: "sensitive=false"
+    t.datetime "occurred_at", null: false, comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.text "encrypted_payload", null: false, comment: "sensitive=true"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["expires_at"], name: "index_pending_name_updates_on_expires_at"
+    t.index ["user_id"], name: "index_pending_name_updates_on_user_id", unique: true
   end
 
   create_table "phone_configurations", force: :cascade do |t|

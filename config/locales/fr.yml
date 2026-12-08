@@ -1965,11 +1965,13 @@ report_mailer.deleted_accounts_report.subject: Rapport sur les comptes supprimé
 risc.security_event.errors.alg_unsupported: algorithme non pris en charge, doit être signé avec %{expected_alg}
 risc.security_event.errors.aud_invalid: revendication aud non valide, %{url} attendu
 risc.security_event.errors.event_type_missing: event manquant
+risc.security_event.errors.event_type_not_allowed: '%{event_type} n’est pas autorisé pour cet émetteur'
 risc.security_event.errors.event_type_unsupported: type d’événement non pris en charge %{event_type}
 risc.security_event.errors.exp_present: Les événements SET ne doivent pas avoir de réclamation exp
 risc.security_event.errors.jti_not_unique: jti n’était pas unique
 risc.security_event.errors.jti_required: La revendication jti est requise
 risc.security_event.errors.jwt_could_not_parse: impossible d’analyser JWT
+risc.security_event.errors.name_update_invalid: le changement de nom officiel doit inclure new_name.first, new_name.last, prior_name.first, prior_name.last, dob (AAAA-MM-JJ) et occurred_at
 risc.security_event.errors.no_public_key: impossible de charger la clé publique de l’émetteur
 risc.security_event.errors.sub_not_found: revendication event.subject.sub non valide
 risc.security_event.errors.sub_unsupported: la sub-revendication de niveau supérieur n’est pas acceptée
@@ -2544,6 +2546,10 @@ user_mailer.suspended_reset_password.subject: Nous n’avons pas pu réinitialis
 user_mailer.suspension_confirmed.contact_agency: Veuillez contacter l’organisme dont vous essayez d’accéder au service.
 user_mailer.suspension_confirmed.remain_locked: Nous avons terminé l’examen de votre compte %{app_name} et votre compte restera verrouillé.
 user_mailer.suspension_confirmed.subject: Votre compte est verrouillé
+user_mailer.verified_name_updated.help_html: Si vous n’avez pas effectué ce changement, %{contact_link_html}.
+user_mailer.verified_name_updated.intro: Le nom vérifié de votre compte %{app_name} a été mis à jour après qu’une agence nous a informés du changement de votre nom.
+user_mailer.verified_name_updated.personal_key: Votre clé personnelle a été remplacée lors de la mise à jour de votre nom. Utilisez la nouvelle clé que vous avez enregistrée.
+user_mailer.verified_name_updated.subject: Votre nom vérifié a été mis à jour sur %{app_name}
 user_mailer.verify_by_mail_letter_requested.cta.sign_in: Connexion
 user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contactez %{friendly_name} si vous avez besoin d’accéder à ses services avant l’arrivée de votre lettre.
 user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Une fois ce courrier reçu, reconnectez-vous pour saisir le code de vérification qui y figure.
@@ -2563,6 +2569,14 @@ users.duplicate_profiles_please_call.error_details_html: <p>Si vous ne reconnais
 users.duplicate_profiles_please_call.heading: Nous appeler
 users.edit_info.link: Apprenez à identifier la fraude et à la signaler.
 users.edit_info.warning: Si quelqu’un vous a demandé de réinitialiser votre mot de passe, il s’agit peut-être d’une arnaque.
+users.name_update.confirm: Mettre à jour mon nom
+users.name_update.decline: Ce n’est pas mon nom
+users.name_update.heading: Mettez à jour votre nom vérifié
+users.name_update.intro: '%{agency_name} nous a informés que votre nom a changé. Voulez-vous mettre à jour le nom vérifié de votre compte %{app_name} en :'
+users.name_update.mismatch: Nous n’avons pas pu mettre à jour votre nom, car le changement ne correspondait pas aux informations de votre compte. Contactez-nous si votre nom a changé.
+users.name_update.only_name_changes: Seuls votre deuxième prénom et votre nom de famille changeront. Votre date de naissance, votre numéro de sécurité sociale et votre adresse restent les mêmes.
+users.name_update.personal_key_notice: Saisissez votre mot de passe pour confirmer. Vous recevrez une nouvelle clé personnelle et l’ancienne ne fonctionnera plus.
+users.name_update.skip: Pas maintenant
 users.password_compromised.warning: Nous avons trouvé votre mot de passe dans le cadre d’une fuite de données sur un autre site Web ou une application. %{app_name} vous demande de modifier votre mot de passe pour protéger votre compte.
 users.personal_key.accessible_labels.code_example: Un exemple de clé personnelle à 16 caractères
 users.personal_key.accessible_labels.preview: Aperçu de clé personnelle

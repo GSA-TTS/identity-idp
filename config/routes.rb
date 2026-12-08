@@ -387,6 +387,10 @@ Rails.application.routes.draw do
     get '/users/two_factor_authentication' => 'users/two_factor_authentication#show',
         as: :user_two_factor_authentication # route name is used by two_factor_authentication gem
     get '/backup_code_refreshed' => 'users/backup_code_setup#refreshed'
+    get '/name_update' => 'users/name_updates#show', as: :name_update
+    put '/name_update' => 'users/name_updates#update'
+    post '/name_update/skip' => 'users/name_updates#skip', as: :skip_name_update
+    delete '/name_update' => 'users/name_updates#destroy'
     get '/backup_code_reminder' => 'users/backup_code_reminder#show'
     post '/backup_code_reminder' => 'users/backup_code_reminder#update'
     get '/backup_code_confirm_setup' => 'users/backup_code_setup#new'

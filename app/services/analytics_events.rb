@@ -7517,6 +7517,53 @@ module AnalyticsEvents
     )
   end
 
+  # User discarded a name of record change an agency sent
+  # @param [String] issuer Issuer of the agency that sent the change
+  def name_update_declined(issuer:, **extra)
+    track_event(:name_update_declined, issuer:, **extra)
+  end
+
+  # Job deleted name of record changes agencies sent that were never confirmed
+  # @param [Integer] count Number of expired changes deleted
+  def name_update_expired(count:, **extra)
+    track_event(:name_update_expired, count:, **extra)
+  end
+
+  # User deferred a name of record change an agency sent until their next sign-in
+  # @param [String] issuer Issuer of the agency that sent the change
+  def name_update_skipped(issuer:, **extra)
+    track_event(:name_update_skipped, issuer:, **extra)
+  end
+
+  # User submitted their password to confirm a name of record change an agency sent
+  # @param [Boolean] success Whether the name was updated
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String] issuer Issuer of the agency that sent the change
+  # @param [String, nil] mismatch_reason Why the change was discarded instead of applied:
+  #   prior_name, first_name_changed or dob
+  def name_update_submitted(
+    success:,
+    issuer:,
+    error_details: nil,
+    mismatch_reason: nil,
+    **extra
+  )
+    track_event(
+      :name_update_submitted,
+      success:,
+      error_details:,
+      issuer:,
+      mismatch_reason:,
+      **extra,
+    )
+  end
+
+  # User visited the page asking them to confirm a name of record change an agency sent
+  # @param [String] issuer Issuer of the agency that sent the change
+  def name_update_visited(issuer:, **extra)
+    track_event(:name_update_visited, issuer:, **extra)
+  end
+
   # @param [String, nil] previous_bucket A/B bucket the user was in before opting out
   # Records that a user opted out of the NDS interface.
   def nds_look_and_feel_opted_out(previous_bucket:, **extra)
@@ -8989,6 +9036,8 @@ module AnalyticsEvents
   # @param [String] user_id
   # @param [String] client_id
   # @param [String] event_type
+  # @param [Boolean, nil] name_update_superseded For a name of record change, whether it was
+  #   ignored because a newer one is already pending
   def security_event_received(
     success:,
     event_type:,
@@ -8997,6 +9046,7 @@ module AnalyticsEvents
     jti: nil,
     user_id: nil,
     client_id: nil,
+    name_update_superseded: nil,
     **extra
   )
     track_event(
@@ -9008,6 +9058,7 @@ module AnalyticsEvents
       jti:,
       user_id:,
       client_id:,
+      name_update_superseded:,
       **extra,
     )
   end

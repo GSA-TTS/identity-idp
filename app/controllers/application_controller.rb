@@ -337,6 +337,7 @@ class ApplicationController < ActionController::Base
     return manage_password_url if session[:redirect_to_change_password].present?
     return authentication_methods_setup_url if user_needs_sp_auth_method_setup?
     return fix_broken_personal_key_url if current_user.broken_personal_key?
+    return name_update_url if user_needs_to_confirm_name_update?
     return user_session.delete(:stored_location) if user_session.key?(:stored_location)
     return setup_piv_cac_url if user_session[:add_piv_cac_after_2fa]
     return login_add_piv_cac_prompt_url if session[:needs_to_setup_piv_cac_after_sign_in].present?
@@ -347,6 +348,11 @@ class ApplicationController < ActionController::Base
     return backup_code_reminder_url if user_needs_backup_code_reminder?
     return sp_session_request_url_with_updated_params if sp_session.key?(:request_url)
     signed_in_url
+  end
+
+  def user_needs_to_confirm_name_update?
+    return false if user_session[:name_update_skipped]
+    PendingNameUpdate.actionable_for(current_user).present?
   end
 
   def signed_in_url
