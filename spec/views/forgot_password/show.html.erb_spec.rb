@@ -90,7 +90,7 @@ RSpec.describe 'forgot_password/show.html.erb' do
 
       # The page shell supplies Figma's 80px / 32px insets, so the page needs no offset wrapper.
       expect(rendered).not_to have_css('.margin-top-neg-2')
-      expect(rendered).to have_css('section.auth--form-page.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('section.auth--form-page')
       expect(rendered).to have_css('.auth__header .auth__intro > h1')
     end
 

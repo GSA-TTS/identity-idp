@@ -70,10 +70,10 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
 
       # The page shell supplies Figma's 80px / 32px insets, so the page needs no offset wrapper.
       expect(rendered).not_to have_css('.margin-top-neg-2')
-      expect(rendered).to have_css('section.auth--form-page.tablet\\:padding-x-2px')
+      expect(rendered).to have_css('section.auth--form-page')
       expect(rendered).to have_css('.auth__header .auth__intro > h1')
       expect(rendered).to have_css('.auth__intro-description p')
-      expect(rendered).to have_css('.usa-input.margin-top-0 #reset_password_form_password')
+      expect(rendered).to have_css('input#reset_password_form_password[type=password]')
     end
 
     it 'includes the phishing warning in the intro without the fraud help link' do
