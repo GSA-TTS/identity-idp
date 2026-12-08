@@ -2582,7 +2582,6 @@ users.duplicate_profiles_please_call.heading: 请给我们打个电话
 users.edit_info.link: 了解如何识别欺诈并举报。
 users.edit_info.warning: 如果有人要求您重置密码，这可能是一个骗局。
 users.name_update.confirm: 更新我的姓名
-users.name_update.decline: 这不是我的姓名
 users.name_update.heading: 更新你经过验证的姓名
 users.name_update.intro: '%{agency_name} 告诉我们你的姓名已更改。你是否要将你 %{app_name} 账户中经过验证的姓名更新为：'
 users.name_update.mismatch: 我们无法更新你的姓名，因为该更改与你账户中的信息不符。如果你的姓名已更改，请联系我们。

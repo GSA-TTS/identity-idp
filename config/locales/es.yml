@@ -2581,7 +2581,6 @@ users.duplicate_profiles_please_call.heading: Llámenos
 users.edit_info.link: Aprenda a identificar el fraude y denunciarlo.
 users.edit_info.warning: Si alguien le pidió que restableciera su contraseña, podría ser una estafa.
 users.name_update.confirm: Actualizar mi nombre
-users.name_update.decline: Este no es mi nombre
 users.name_update.heading: Actualice su nombre verificado
 users.name_update.intro: '%{agency_name} nos informó que su nombre cambió. ¿Desea actualizar el nombre verificado en su cuenta de %{app_name} a:'
 users.name_update.mismatch: No pudimos actualizar su nombre porque el cambio no coincidía con la información de su cuenta. Contáctenos si su nombre cambió.

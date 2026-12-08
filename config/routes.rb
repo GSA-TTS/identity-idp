@@ -390,7 +390,6 @@ Rails.application.routes.draw do
     get '/name_update' => 'users/name_updates#show', as: :name_update
     put '/name_update' => 'users/name_updates#update'
     post '/name_update/skip' => 'users/name_updates#skip', as: :skip_name_update
-    delete '/name_update' => 'users/name_updates#destroy'
     get '/backup_code_reminder' => 'users/backup_code_reminder#show'
     post '/backup_code_reminder' => 'users/backup_code_reminder#update'
     get '/backup_code_confirm_setup' => 'users/backup_code_setup#new'

@@ -7517,24 +7517,6 @@ module AnalyticsEvents
     )
   end
 
-  # User discarded a name of record change an agency sent
-  # @param [String] issuer Issuer of the agency that sent the change
-  def name_update_declined(issuer:, **extra)
-    track_event(:name_update_declined, issuer:, **extra)
-  end
-
-  # Job deleted name of record changes agencies sent that were never confirmed
-  # @param [Integer] count Number of expired changes deleted
-  def name_update_expired(count:, **extra)
-    track_event(:name_update_expired, count:, **extra)
-  end
-
-  # User deferred a name of record change an agency sent until their next sign-in
-  # @param [String] issuer Issuer of the agency that sent the change
-  def name_update_skipped(issuer:, **extra)
-    track_event(:name_update_skipped, issuer:, **extra)
-  end
-
   # User submitted their password to confirm a name of record change an agency sent
   # @param [Boolean] success Whether the name was updated
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission

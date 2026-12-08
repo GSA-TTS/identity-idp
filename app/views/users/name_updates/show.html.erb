@@ -3,11 +3,11 @@
 <%= render PageHeadingComponent.new.with_content(t('users.name_update.heading')) %>
 
 <p>
-  <%= t('users.name_update.intro', agency_name: @agency_name, app_name: APP_NAME) %>
+  <%= t('users.name_update.intro', agency_name:, app_name: APP_NAME) %>
 </p>
 
 <p class="text-bold font-sans-lg margin-y-3">
-  <%= @new_name %>
+  <%= new_name %>
 </p>
 
 <p>
@@ -39,11 +39,5 @@
         method: :post,
         outline: true,
         full_width: true,
-        class: 'margin-bottom-2',
       ).with_content(t('users.name_update.skip')) %>
-  <%= render ButtonComponent.new(
-        url: name_update_path,
-        method: :delete,
-        unstyled: true,
-      ).with_content(t('users.name_update.decline')) %>
 </div>

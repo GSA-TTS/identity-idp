@@ -511,19 +511,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
     t.index ["requesting_agency"], name: "index_partner_accounts_on_requesting_agency", unique: true
   end
 
-  create_table "pending_name_updates", force: :cascade do |t|
-    t.bigint "user_id", null: false, comment: "sensitive=false"
-    t.string "issuer", null: false, comment: "sensitive=false"
-    t.string "jti", null: false, comment: "sensitive=false"
-    t.datetime "occurred_at", null: false, comment: "sensitive=false"
-    t.datetime "expires_at", null: false, comment: "sensitive=false"
-    t.text "encrypted_payload", null: false, comment: "sensitive=true"
-    t.datetime "created_at", null: false, comment: "sensitive=false"
-    t.datetime "updated_at", null: false, comment: "sensitive=false"
-    t.index ["expires_at"], name: "index_pending_name_updates_on_expires_at"
-    t.index ["user_id"], name: "index_pending_name_updates_on_user_id", unique: true
-  end
-
   create_table "phone_configurations", force: :cascade do |t|
     t.bigint "user_id", null: false, comment: "sensitive=false"
     t.text "encrypted_phone", null: false, comment: "sensitive=true"
@@ -613,6 +600,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_150000) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "occurred_at", precision: nil, comment: "sensitive=false"
+    t.text "encrypted_payload", comment: "sensitive=true"
     t.index ["jti", "user_id", "issuer"], name: "index_security_events_on_jti_and_user_id_and_issuer", unique: true
     t.index ["user_id"], name: "index_security_events_on_user_id"
   end

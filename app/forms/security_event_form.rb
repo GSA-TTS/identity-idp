@@ -39,14 +39,15 @@ class SecurityEventForm
 
     if success
       SecurityEvent.transaction do
-        SecurityEvent.create!(
+        security_event = SecurityEvent.new(
           event_type: event_type,
           issuer: service_provider.issuer,
           jti: jti,
           user: user,
           occurred_at: occurred_at,
         )
-        record_name_update if name_update?
+        hold_name_update(security_event) if name_update?
+        security_event.save!
       end
 
       if event_type == SecurityEvent::AUTHORIZATION_FRAUD_DETECTED &&
@@ -215,15 +216,11 @@ class SecurityEventForm
   end
 
   def valid_name_update_payload?
-    new_name = event['new_name']
-    prior_name = event['prior_name']
-    return false unless new_name.is_a?(Hash) && prior_name.is_a?(Hash)
-
-    required = [new_name['first'], new_name['last'], prior_name['first'], prior_name['last']]
-    return false unless required.all? { |value| value.is_a?(String) && value.strip.present? }
-    return false unless new_name['middle'].nil? || new_name['middle'].is_a?(String)
-
-    occurred_at.present? && name_update_dob.present?
+    names = [%w[new_name first], %w[new_name last], %w[prior_name first], %w[prior_name last]]
+    names.all? { |path| event.dig(*path).is_a?(String) && event.dig(*path).strip.present? } &&
+      occurred_at.present? && name_update_dob.present?
+  rescue TypeError
+    false
   end
 
   def name_update_dob
@@ -236,25 +233,24 @@ class SecurityEventForm
     event_type == SecurityEvent::NAME_OF_RECORD_CHANGED
   end
 
-  # A suffix in new_name is accepted but not kept: verified PII has no suffix attribute.
-  def record_name_update
-    new_name = event['new_name']
-    prior_name = event['prior_name']
+  # Holds the new name on the event until the user confirms it. A newer pending change wins, so
+  # out-of-order delivery can't roll a name back. A suffix is accepted but not kept: verified PII
+  # has no suffix attribute.
+  def hold_name_update(security_event)
+    pending = SecurityEvent.pending_name_updates.where(user:)
+    @name_update_superseded = pending.exists?(['occurred_at > ?', occurred_at])
+    return if @name_update_superseded
 
-    @name_update_superseded = PendingNameUpdate.record!(
-      user:,
-      issuer: service_provider.issuer,
-      jti:,
-      occurred_at:,
-      payload: {
-        first_name: new_name['first'].squish,
-        middle_name: new_name['middle'].presence&.squish,
-        last_name: new_name['last'].squish,
-        prior_first_name: prior_name['first'].squish,
-        prior_last_name: prior_name['last'].squish,
-        dob: name_update_dob.iso8601,
-      },
-    ).nil?
+    pending.update_all(encrypted_payload: nil) # rubocop:disable Rails/SkipsModelValidations
+    middle_name = event.dig('new_name', 'middle')
+    security_event.name_payload = {
+      first_name: event.dig('new_name', 'first').squish,
+      middle_name: middle_name.is_a?(String) ? middle_name.squish.presence : nil,
+      last_name: event.dig('new_name', 'last').squish,
+      prior_first_name: event.dig('prior_name', 'first').squish,
+      prior_last_name: event.dig('prior_name', 'last').squish,
+      dob: name_update_dob.iso8601,
+    }
   end
 
   def validate_subject_type

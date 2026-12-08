@@ -1,35 +1,21 @@
 require 'rails_helper'
 
 RSpec.describe ExpirePendingNameUpdatesJob do
-  let(:now) { Time.zone.now }
+  it 'clears the new name from changes older than the expiration window' do
+    user = create(:user)
+    event = ->(created_at) do
+      SecurityEvent.create!(
+        user:, event_type: SecurityEvent::NAME_OF_RECORD_CHANGED, issuer: 'urn:example',
+        jti: SecureRandom.uuid, occurred_at: created_at, created_at:,
+        name_payload: { last_name: 'NEWNAME' }
+      )
+    end
+    expired = event.call(91.days.ago)
+    current = event.call(1.day.ago)
 
-  def pending_update(expires_at:)
-    PendingNameUpdate.record!(
-      user: create(:user),
-      issuer: 'urn:gov:gsa:openidconnect:sp:ssa',
-      jti: SecureRandom.uuid,
-      occurred_at: 1.day.ago,
-      payload: { first_name: 'FAKEY', last_name: 'NEWNAME' },
-    ).tap { |update| update.update!(expires_at:) }
-  end
+    described_class.new.perform(Time.zone.now)
 
-  it 'deletes expired updates and keeps the rest' do
-    expired = pending_update(expires_at: now - 1.minute)
-    current = pending_update(expires_at: now + 1.day)
-
-    expect(described_class.new.perform(now)).to eq(1)
-
-    expect(PendingNameUpdate.exists?(expired.id)).to eq(false)
-    expect(PendingNameUpdate.exists?(current.id)).to eq(true)
-  end
-
-  it 'logs how many it deleted' do
-    pending_update(expires_at: now - 1.minute)
-    analytics = FakeAnalytics.new
-    allow(Analytics).to receive(:new).and_return(analytics)
-
-    described_class.new.perform(now)
-
-    expect(analytics).to have_logged_event(:name_update_expired, count: 1)
+    expect(expired.reload.encrypted_payload).to be_nil
+    expect(current.reload.encrypted_payload).to be_present
   end
 end

@@ -2570,7 +2570,6 @@ users.duplicate_profiles_please_call.heading: Nous appeler
 users.edit_info.link: Apprenez à identifier la fraude et à la signaler.
 users.edit_info.warning: Si quelqu’un vous a demandé de réinitialiser votre mot de passe, il s’agit peut-être d’une arnaque.
 users.name_update.confirm: Mettre à jour mon nom
-users.name_update.decline: Ce n’est pas mon nom
 users.name_update.heading: Mettez à jour votre nom vérifié
 users.name_update.intro: '%{agency_name} nous a informés que votre nom a changé. Voulez-vous mettre à jour le nom vérifié de votre compte %{app_name} en :'
 users.name_update.mismatch: Nous n’avons pas pu mettre à jour votre nom, car le changement ne correspondait pas aux informations de votre compte. Contactez-nous si votre nom a changé.

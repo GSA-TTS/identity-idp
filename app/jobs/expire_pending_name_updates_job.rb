@@ -1,24 +1,13 @@
 # frozen_string_literal: true
 
-# Deletes name of record changes agencies sent that the user never confirmed before they expired.
-# The new name is PII held only under KMS (PendingNameUpdate), so it shouldn't outlive its window.
+# Clears the new name from name of record changes the user never confirmed in time, so the PII
+# held under KMS doesn't outlive its window. The security event itself is kept.
 class ExpirePendingNameUpdatesJob < ApplicationJob
   queue_as :low
 
   def perform(now)
-    count = PendingNameUpdate.where(expires_at: ..now).delete_all
-    analytics.name_update_expired(count:) if count.positive?
-    count
-  end
-
-  private
-
-  def analytics
-    @analytics ||= Analytics.new(
-      user: AnonymousUser.new,
-      request: nil,
-      sp: nil,
-      session: {},
-    )
+    cutoff = now - IdentityConfig.store.name_update_pending_expiration_days.days
+    SecurityEvent.pending_name_updates.where(created_at: ...cutoff)
+      .update_all(encrypted_payload: nil) # rubocop:disable Rails/SkipsModelValidations
   end
 end

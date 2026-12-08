@@ -352,7 +352,7 @@ class ApplicationController < ActionController::Base
 
   def user_needs_to_confirm_name_update?
     return false if user_session[:name_update_skipped]
-    PendingNameUpdate.actionable_for(current_user).present?
+    SecurityEvent.pending_name_update_for(current_user).present?
   end
 
   def signed_in_url

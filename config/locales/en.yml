@@ -2569,7 +2569,6 @@ users.duplicate_profiles_please_call.heading: Please give us a call
 users.edit_info.link: Learn how to identify fraud and report it.
 users.edit_info.warning: If someone asked you to reset your password, it may be a scam.
 users.name_update.confirm: Update my name
-users.name_update.decline: This isn’t my name
 users.name_update.heading: Update your verified name
 users.name_update.intro: '%{agency_name} told us your name has changed. Do you want to update the verified name in your %{app_name} account to:'
 users.name_update.mismatch: We couldn’t update your name because the change didn’t match the information in your account. Contact us if your name has changed.
