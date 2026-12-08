@@ -34,7 +34,14 @@ class Proofing::LexisNexis::Decorators::InstantVerify::WithMdlBypasses
       errors: result.errors,
       exception: result.exception,
       vendor_name: result.vendor_name,
+      vendor_id: result.vendor_id,
       transaction_id: result.transaction_id,
+      customer_user_id: result.customer_user_id,
+      verified_attributes: result.verified_attributes,
+      reference: result.reference,
+      reason_codes: result.reason_codes,
+      source_attribution: result.source_attribution,
+      vendor_workflow: result.vendor_workflow,
       failed_result_can_pass_with_additional_verification:
         result.failed_result_can_pass_with_additional_verification,
       attributes_requiring_additional_verification:
