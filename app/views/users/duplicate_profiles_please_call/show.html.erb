@@ -1,29 +1,16 @@
 <% if nds_layout? %>
   <% contact_number = IdentityConfig.store.idv_contact_phone_number %>
-  <% self.title = t('users.duplicate_profiles_please_call.heading') %>
-  <%# A DS status page, as in Product Flows: it steps the heading down to Heading/S on
-      mobile, which the form-page intro heading does not. The layout's flash slot is an
-      empty stack item that adds a 32px gap above the page, so any flash renders inside
-      the status page instead, as NDS::FormPageComponent does. %>
-  <% content_for(:skip_layout_flash, 'true') %>
-  <section class="status-page">
-    <%= render FlashComponent.new(flash: flash) %>
-    <span class="status-page__media nds-status-icon nds-status-icon--error">
-      <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
-    </span>
-    <h1 class="status-page__heading margin-0"><%= t('users.duplicate_profiles_please_call.heading') %></h1>
-    <hr class="status-page__rule divider" />
-    <%# Product Flows separates the two paragraphs with a blank line (24px); the DS copy
-        stack gap is 16px. %>
-    <div class="status-page__body copy copy--muted stack stack--gap-24">
-      <%= t(
-            'nds.duplicate_profiles_please_call.error_details_html',
-            contact_number: link_to(contact_number, "tel:#{contact_number.gsub(/\D/, '')}", class: 'link text-no-wrap'),
-            error_code: content_tag(:strong, 'LG33'),
-            help_url: MarketingSite.help_url,
-          ) %>
-    </div>
-  </section>
+  <% self.title = t('nds.idv_status.please_call_heading') %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('nds.idv_status.please_call_heading'),
+        subtitle: t(
+          'nds.idv_status.duplicate_profiles_html',
+          app_name: APP_NAME,
+          contact_number: link_to(contact_number, "tel:#{contact_number.gsub(/\D/, '')}", class: 'link text-no-wrap'),
+          error_code: 'LG33',
+        ),
+        status: :error,
+      ) %>
 <% else %>
 <%= render(
       'idv/shared/error',

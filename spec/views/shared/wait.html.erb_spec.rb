@@ -47,10 +47,7 @@ RSpec.describe 'shared/wait.html.erb' do
         '.auth__intro-description',
         text: t('doc_auth.info.interstitial_eta'),
       )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: t('doc_auth.info.interstitial_thanks'),
-      )
+      expect(rendered).not_to have_text(t('doc_auth.info.interstitial_thanks'))
     end
 
     it 'keeps the meta refresh and renders no actions, like the legacy page' do

@@ -3,7 +3,6 @@
 <% if nds_layout? %>
   <%= render NDS::FormPageComponent.new(
         title: t('forms.personal_key.title'),
-        intro_gap: 16,
         subtitle: tag.span(t('nds.verify_personal_key.info'), class: 'copy--muted'),
       ) do |page| %>
     <% page.with_body do %>
@@ -18,7 +17,6 @@
                 form: f,
                 attribute: :personal_key,
                 label: t('forms.personal_key.confirmation_label'),
-                field_class: 'margin-top-0',
                 error_messages: {
                   patternMismatch: t('users.personal_key.confirmation_error'),
                 },

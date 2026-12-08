@@ -1,15 +1,15 @@
 <%- if single_field? -%>
 <lg-nds-date-field class="display-block">
 <%- end -%>
-<label class="usa-label" id="memorable-date-label-<%= unique_id %>">
+<label class="usa-label" id="memorable-date-label-<%= unique_id %>"<%= ' data-nds-date-fallback' if single_field? %>>
     <%= label %>
 </label>
-<%- if hint.present? -%>
+<%- if hint.present? && !single_field? -%>
 <div id="validated-field-hint-<%= unique_id %>" class="usa-hint">
     <%= hint %>
 </div>
 <%- end -%>
-  <%= content_tag :'lg-memorable-date', min:, max:, 'allow-placeholder-values': allow_placeholder_values?, **tag_options do -%>
+  <%= content_tag :'lg-memorable-date', min:, max:, 'allow-placeholder-values': allow_placeholder_values?, 'data-nds-date-fallback': (single_field? ? '' : nil), **tag_options do -%>
     <div class="<%= layout_class %>">
       <%= content_tag(
             :script,
@@ -137,13 +137,13 @@
         </lg-validated-field>
     </div>
   <% end -%>
-<div id="validated-field-error-<%= unique_id %>" class="usa-error-message <%= 'display-none' unless has_errors? %>">
+<div id="validated-field-error-<%= unique_id %>" class="usa-error-message <%= 'display-none' unless has_errors? %>"<%= ' data-nds-date-fallback' if single_field? %>>
   <% if has_errors? %>
     <%= error_msg %>
   <% end %>
 </div>
 <%- if single_field? -%>
-<div class="usa-input margin-top-0 display-none" data-nds-date-single>
+<div class="usa-input margin-top-0" data-nds-date-single>
   <label class="usa-input__label" for="<%= single_field_id %>"><%= label %></label>
   <div class="usa-input__shell">
     <%= tag.input(
@@ -159,11 +159,16 @@
     <span class="usa-input__floating-label" aria-hidden="true"><%= label %></span>
   </div>
   <p
-    class="usa-input__error usa-error-message text-left<%= ' usa-input__error--visible' if has_errors? %>"
+    class="usa-input__error usa-error-message<%= ' usa-input__error--visible' if has_errors? %>"
     data-nds-error
     id="<%= single_field_error_id %>"
     aria-live="polite"
   ><%= render NDS::IconComponent.new(icon: :error) %><span class="usa-input__error-inner"><%= error_msg if has_errors? %></span></p>
 </div>
+<%- if hint.present? -%>
+<div id="validated-field-hint-<%= unique_id %>" class="usa-hint">
+    <%= hint %>
+</div>
+<%- end -%>
 </lg-nds-date-field>
 <%- end -%>

@@ -50,7 +50,7 @@ RSpec.describe 'idv/hybrid_mobile/socure/document_capture/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('doc_auth.headings.document_capture'),
+        text: t('nds.document_capture.heading'),
       )
       expect(rendered).to have_css(
         ".auth__actions lg-click-observer[event-name='idv_socure_docv_redirect_requested'] " \

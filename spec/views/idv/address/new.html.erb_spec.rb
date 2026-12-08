@@ -154,7 +154,7 @@ RSpec.describe 'idv/address/new' do
 
     it 'renders the address card with NDS inputs, a state select, continue and no Cancel' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('doc_auth.headings.address'))
-      expect(rendered).to have_css('.auth__intro-description', text: t('doc_auth.info.address'))
+      expect(rendered).to have_css('.auth__intro-description', text: t('nds.address.intro'))
       %w[address1 address2 city zipcode].each do |field|
         expect(rendered).to have_css(".usa-input__control[name='idv_form[#{field}]']")
       end

@@ -28,7 +28,7 @@ RSpec.describe 'idv/mail_only_warning/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('vendor_outage.alerts.pinpoint.idv.header'),
+        text: t('nds.idv_status.mail_only.heading'),
       )
     end
 
@@ -44,20 +44,16 @@ RSpec.describe 'idv/mail_only_warning/show.html.erb' do
       expect(rendered).to have_selector('.nds-status-icon--warning .usa-icon')
     end
 
-    it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+    it 'renders no divider under the heading' do
+      expect(rendered).not_to have_selector('.auth__form-page-body hr.divider')
     end
 
-    it 'renders the message, status link, and options list' do
-      expect(rendered).to have_selector('.auth__form-page-body strong', text: APP_NAME)
+    it 'renders the intro without a body list' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body a[target=_blank]',
-        text: t('vendor_outage.alerts.pinpoint.idv.status_page_link'),
+        '.auth__intro-description',
+        text: t('nds.idv_status.mail_only.intro'),
       )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body ul.usa-list.text-left li',
-        count: t('vendor_outage.alerts.pinpoint.idv.options_html', app_name: APP_NAME).length,
-      )
+      expect(rendered).not_to have_selector('.auth__form-page-body')
     end
 
     it 'renders the continue and exit actions' do

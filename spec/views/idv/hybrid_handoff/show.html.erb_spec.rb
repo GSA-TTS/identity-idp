@@ -157,7 +157,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
       rendered
       expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
       expect(progress).to have_css(
-        '.usa-sr-only',
+        '.progress__step[aria-current="step"] .usa-sr-only',
         text: t('step_indicator.substep', current: 3, total: 12),
       )
     end
@@ -216,12 +216,9 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
     context 'when in-person proofing is available' do
       before { @post_office_enabled = true }
 
-      it 'offers verify in person as a secondary submit' do
-        expect(rendered).to have_css('.auth__actions .separator', text: t('nds.choose_id_type.or'))
-        expect(rendered).to have_css(
-          "#{secondary_submit}[name='#{selection_name}'][value='#{Idv::HowToVerifyForm::IPP}']",
-          text: t('nds.choose_id_type.verify_in_person'),
-        )
+      it 'does not offer verify in person, which the choose ID type step already offers' do
+        expect(rendered).not_to have_button(t('nds.choose_id_type.verify_in_person'))
+        expect(rendered).not_to have_css('.separator')
       end
     end
 

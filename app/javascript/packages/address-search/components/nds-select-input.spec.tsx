@@ -38,14 +38,16 @@ describe('NDSSelectInput', () => {
     expect(combo.querySelector(':scope > select')).to.equal(getByLabelText('State'));
   });
 
-  it('leaves errors to the combo box once it has taken over the select', () => {
+  it('keeps reporting errors in its own region once the combo box has taken over the select', () => {
     const { container, getByLabelText } = renderSelect();
     const select = getByLabelText('State') as HTMLSelectElement;
     select.classList.add('usa-combo-box__select');
 
     select.reportValidity();
 
-    expect(container.querySelector('.usa-input__error--visible')).not.to.exist();
+    const error = container.querySelector('[data-nds-error].usa-input__error--visible')!;
+    expect(error.textContent).to.equal('simple_form.required.text');
+    expect(error.querySelector('.usa-icon')).to.exist();
   });
 
   it('mirrors the controlled value and disabled state onto the combo box field', () => {

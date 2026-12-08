@@ -435,7 +435,7 @@ countries.za: South Africa
 countries.zm: Zambia
 countries.zw: Zimbabwe
 date.day_names:
-  - null
+  - Sunday
   - Monday
   - Tuesday
   - Wednesday
@@ -641,6 +641,7 @@ doc_auth.forms.id_type_preference.drivers_license: U.S. driver’s license or st
 doc_auth.forms.id_type_preference.mdl: Mobile driver’s license (mDL)
 doc_auth.forms.id_type_preference.passport: U.S. passport book
 doc_auth.forms.id_type_preference.passport_card: U.S. passport card
+doc_auth.forms.remove_file: Remove
 doc_auth.forms.selected_file: Selected file
 doc_auth.headers.expired_id: Your ID may have expired
 doc_auth.headers.general.network_error: We are having technical difficulties
@@ -665,6 +666,7 @@ doc_auth.headings.document_capture_passport: Your passport
 doc_auth.headings.document_capture_passport_card: Your passport card
 doc_auth.headings.document_capture_passport_card_back: Back of your passport card
 doc_auth.headings.document_capture_selfie: Selfie
+doc_auth.headings.document_capture_short: Add photos of your ID
 doc_auth.headings.document_capture_subheader_selfie: Take a selfie
 doc_auth.headings.document_capture_subheader_selfie_review: Selfie
 doc_auth.headings.front: Front of your driver’s license or state ID
@@ -678,7 +680,9 @@ doc_auth.headings.passport: Your passport
 doc_auth.headings.passport_capture: Add a photo of your passport
 doc_auth.headings.passport_card: Your passport card
 doc_auth.headings.passport_card_back: Back of your passport card
+doc_auth.headings.passport_card_back_short: Back of passport card
 doc_auth.headings.passport_card_capture: Add a photo of your passport card
+doc_auth.headings.passport_card_front_short: Front of passport card
 doc_auth.headings.passport_instructions.howto: How to take your photo
 doc_auth.headings.review_issues: Check your images and try again
 doc_auth.headings.review_issues_passport: Check your photo and try again
@@ -715,6 +719,7 @@ doc_auth.info.getting_started_html: '%{sp_name} needs to make sure you are you �
 doc_auth.info.getting_started_learn_more: Learn more about verifying your identity
 doc_auth.info.hybrid_handoff_no_selfie: Take photos of your ID, then switch back to this computer.
 doc_auth.info.hybrid_handoff_selfie: Take a selfie and photos of your ID, then switch back to this computer.
+doc_auth.info.id_capture: Take photos of the front and back of your driver’s license or state ID. The front has your photo and personal information.
 doc_auth.info.id_types_learn_more: Learn about which ID types you can use
 doc_auth.info.image_loaded: Image loaded
 doc_auth.info.image_loading: Image loading
@@ -800,6 +805,7 @@ doc_auth.tips.document_capture_selfie_text1: Remove any items covering your face
 doc_auth.tips.document_capture_selfie_text2: Take photo in a well-lit place
 doc_auth.tips.document_capture_selfie_text3: Keep your expression neutral
 doc_auth.tips.document_capture_selfie_text4: Make sure your whole face is visible within the green circle
+doc_auth.tips.photo_tips_and_requirements: Photo tips and requirements
 duplicate_profiles_detected.accounts_list.heading: Accounts with the same verified information
 duplicate_profiles_detected.cant_access: 'I can’t access an account'
 duplicate_profiles_detected.connected_acct_html: '<strong> Connected services: </strong> %{count}'
@@ -1189,6 +1195,7 @@ idv.failure.exceptions.internal_error: There was an internal error processing yo
 idv.failure.exceptions.link: please contact us
 idv.failure.exceptions.post_office_search_error: We are having technical difficulties at the moment. Try searching for a Post Office again. If this issue continues, come back later.
 idv.failure.exceptions.text_html: Please try again. If you keep getting these errors, %{link_html}.
+idv.failure.exit.return_to_sp: Return to %{sp_name}
 idv.failure.exit.with_sp: Exit %{app_name} and return to %{sp_name}
 idv.failure.exit.without_sp: Exit identity verification and go to your account page
 idv.failure.gpo.rate_limited.heading: Try again later
@@ -1317,6 +1324,7 @@ idv.titles.session.enter_password_letter: Re-enter your %{app_name} password to 
 idv.titles.unavailable: We are working to resolve an error
 idv.troubleshooting.headings.need_assistance: 'Need immediate assistance? Here’s how to get help:'
 idv.troubleshooting.options.contact_support: Contact %{app_name} Support
+idv.troubleshooting.options.contact_support_short: Contact support
 idv.troubleshooting.options.doc_capture_tips: Tips for taking clear photos of your ID
 idv.troubleshooting.options.learn_more_verify_by_mail: Learn more about verifying your address by mail
 idv.troubleshooting.options.learn_more_verify_by_phone: Learn more about what phone number to use
@@ -1332,6 +1340,8 @@ idv.unavailable.next_steps_html: '%{status_page_link_html} or exit %{app_name} a
 idv.unavailable.status_page_link: Get updates on our status page
 idv.unavailable.technical_difficulties: Unfortunately, we are having technical difficulties and cannot verify your identity at this time.
 idv.warning.address.heading: We couldn’t find records matching your address
+idv.warning.sessions.attempts_remaining.one: You have 1 attempt remaining.
+idv.warning.sessions.attempts_remaining.other: You have %{count} attempts remaining.
 idv.warning.sessions.heading: We couldn’t find records matching your personal information
 idv.warning.state_id.cancel_button: Exit %{app_name}
 idv.warning.state_id.explanation: Unfortunately, we’re experiencing technical difficulties with IDs from your state and are currently unable to verify your information.
@@ -1648,6 +1658,7 @@ nds.account_nav.account: Account
 nds.account_nav.account_menu: Account menu
 nds.account_nav.home: Home
 nds.account_nav.security: Security
+nds.address.intro: Use the address where you live now.
 nds.animated_media.pause: Pause animation
 nds.animated_media.play: Play animation
 nds.backup_codes.acknowledgment: I’ve saved my backup codes in a safe place
@@ -1656,14 +1667,14 @@ nds.backup_codes.info: Backup codes let you sign in if you ever lose access to y
 nds.backup_codes.only_method_body: If you have a phone or another device, add a second method to protect your account. If you don’t, keep your backup codes somewhere safe. If you lose them, you won’t be able to sign in to %{app_name}.
 nds.backup_codes.only_method_title: Backup codes are your only sign-in method
 nds.backup_codes.title: Save your backup codes
-nds.capture_complete.info: Identity document successfully verified. Return to your computer to finish the identity verification process.
+nds.choose_id_type.id_types_link: Learn which ID types you can use
 nds.choose_id_type.option_drivers_license: U.S. driver’s license or state ID
 nds.choose_id_type.option_mdl: Mobile driver’s license
 nds.choose_id_type.option_passport: U.S. passport book
 nds.choose_id_type.option_passport_card: U.S. passport card
 nds.choose_id_type.or: or
-nds.choose_id_type.subtitle: Take a photo of your ID and a quick selfie to verify your identity online.
-nds.choose_id_type.title: Choose a valid ID type to verify
+nds.choose_id_type.subtitle_html: Take photos of your ID to verify your identity online. %{link_html}.
+nds.choose_id_type.title: Choose your ID type
 nds.choose_id_type.verify_in_person: Verify in person
 nds.clipboard_button.copied: Copied
 nds.completions.edit_email_label: Edit email
@@ -1729,10 +1740,12 @@ nds.destructive_account_reset.request.email2_body: After %{interval} of the init
 nds.destructive_account_reset.request.email2_heading: Email 2
 nds.destructive_account_reset.request.emails_heading: 'If you continue, you will receive two emails:'
 nds.destructive_account_reset.request.intro: If you can’t sign in with the authentication methods you set up, you can regain access by deleting your account and creating a new one. Deleting your account won’t delete any information stored with other government agencies.
+nds.document_capture.heading: Add photos of your ID
 nds.document_capture.mdl_alert_body: Other digital wallets will be supported later this year.
 nds.document_capture.mdl_alert_title: Currently supported with Google Wallet and Samsung Wallet.
 nds.document_capture.mdl_heading: Add your mobile driver’s license information
 nds.document_capture.mdl_subtitle: We’ll verify your mobile driver’s license using a trusted service provider, Socure.
+nds.document_capture.socure_intro: We use a trusted partner, Socure, to check your driver’s license or state ID. Continue to take photos with Socure, then come back here.
 nds.duplicate_profiles_detected.cant_access: I can’t access an account
 nds.duplicate_profiles_detected.connected_agencies: 'Connected agencies: %{count}'
 nds.duplicate_profiles_detected.created_at_html: 'Created: %{timestamp_html}'
@@ -1755,15 +1768,14 @@ nds.duplicate_profiles_detected.step_2.delete_link: how to delete your account
 nds.duplicate_profiles_detected.step_2.heading: Delete the duplicate account(s)
 nds.duplicate_profiles_detected.step_3.body: Go back to the %{sp_name} website and sign in using the one %{app_name} account you kept.
 nds.duplicate_profiles_detected.step_3.heading: Sign back into %{sp_name} with one account
-nds.duplicate_profiles_please_call.error_details_html: <p>If you don’t recognize or can’t delete one of the duplicate accounts you saw on the multiple accounts page, call our contact center at %{contact_number} and provide them with the error code %{error_code}.</p><p>Having questions about duplicate accounts or how to move forward? Learn more about <a href="%{help_url}">how to resolve duplicate accounts</a>.</p>
 nds.email_language.heading: Email language preference
 nds.email_language.info: Select your preferred language for %{app_name} emails.
+nds.enter_dob_ssn.heading_html: Enter your <span class="nowrap">Social Security number</span> and date of birth
+nds.enter_dob_ssn.intro: We need these to link your account to the identity you verified in person.
 nds.enter_password.forgot_password: Forgot password
 nds.enter_password.info: Your information is encrypted with your password. This means that only you can access or change it.
 nds.enter_password.phone_verified: Phone number verified
 nds.errors.cancel_verification: Cancel verification
-nds.errors.return_home: Return home
-nds.errors.start_over_warning: You will need to verify your identity from the beginning
 nds.footer.accessibility_statement: Accessibility Statement
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
@@ -1772,30 +1784,95 @@ nds.footer.powered_by_gsa: Powered by the U.S. General Services Administration
 nds.footer.switch_to_legacy: Switch to legacy
 nds.forgot_password.body_html: We sent a link to <strong>%{email}</strong> with instructions on how to reset your password. If you don’t receive an email shortly, check your spam or junk folder.
 nds.forgot_password.resend: Resend link
+nds.how_to_verify.also_clear: You can also verify with CLEAR if you’ve used it before.
+nds.how_to_verify.also_clear_in_person: You can also verify with CLEAR or in person at a participating Post Office.
+nds.how_to_verify.also_in_person: You can also verify in person at a participating Post Office.
 nds.hybrid_handoff.heading: Enter your phone number
 nds.hybrid_handoff.subtitle: We’ll send you a link to verify your ID using a trusted service provider.
 nds.idv_errors.limit_heading: You’ve reached the limit for now
-nds.idv_errors.passport_attempts_html.one: For security reasons, you have <strong>1 attempt remaining</strong>.
-nds.idv_errors.passport_attempts_html.other: For security reasons, you have <strong>%{count} attempts remaining</strong>.
-nds.idv_errors.passport_fail: For your security, we limit the number of times you can attempt to verify passport information online.
 nds.idv_errors.passport_heading: We couldn’t find records matching your passport information
 nds.idv_errors.passport_warning: Please check the information you entered and try again. Common mistakes are an incorrect passport number or expiration date.
-nds.idv_errors.try_again_in_html: <strong>Try again in %{timeout}.</strong>
-nds.idv_phone.info: Enter a U.S. phone number. We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
+nds.idv_phone.info: Enter a U.S. phone number. We’ll text or call it with a code.
+nds.idv_phone.info_verified: Information verified
+nds.idv_phone.verify_by_mail: Verify address by mail
+nds.idv_status.activated_html: To change your verified information, %{link_html}.
+nds.idv_status.address_warning.heading: We couldn’t verify your address
+nds.idv_status.address_warning.intro: Check for mistakes and try again. Use the address where you live now, even if you get mail somewhere else.
+nds.idv_status.attempts_html.one: You have <strong>1 try left</strong> before you need to wait 6 hours.
+nds.idv_status.attempts_html.other: You have <strong>%{count} tries left</strong> before you need to wait 6 hours.
+nds.idv_status.cancel_intro: You’ll lose your progress and begin again.
+nds.idv_status.capture_complete: Your ID photos are uploaded. Go back to your computer to finish verifying your identity.
+nds.idv_status.checking.heading: Checking your information
+nds.idv_status.checking.intro: This can take up to a minute. The next page will load on its own.
+nds.idv_status.code_limit_html: You entered the wrong code too many times. <strong>Try again in %{timeout}.</strong>
+nds.idv_status.duplicate_profiles_html: We found more than one %{app_name} account with your information. Call us at %{contact_number} and give us error code <strong>%{error_code}</strong>.
+nds.idv_status.enter_code: Enter the 10-character code from your letter.
+nds.idv_status.exception.heading: Something went wrong
+nds.idv_status.exception.intro: We couldn’t process your request. Try again, and contact us if it keeps happening.
+nds.idv_status.exit_heading: Exit %{app_name}?
+nds.idv_status.exit_sp: If you exit, %{sp_name} won’t get your information and you can’t use %{app_name} to access their services. Your %{app_name} account stays open.
+nds.idv_status.forgot_password: If you reset your password, you’ll need to enter your information again, like your name and ID.
+nds.idv_status.info_warning.heading: We couldn’t verify your information
+nds.idv_status.info_warning.intro: Check for mistakes, like a wrong Social Security number or ZIP Code, and try again.
+nds.idv_status.letter_sent_on_html: You requested a letter on <strong>%{date}</strong>. Letters take up to 10 days to arrive.
+nds.idv_status.limit_gpo_html: For your security, we limit how many times you can try. Verify your address by mail instead, or <strong>try again in %{timeout}.</strong>
+nds.idv_status.limit_html: For your security, we limit how many times you can try. <strong>Try again in %{timeout}.</strong>
+nds.idv_status.link_expired_heading: Your link expired
+nds.idv_status.mail_only.heading: Phone verification is unavailable
+nds.idv_status.mail_only.intro: We can’t verify phone numbers right now. You can continue and verify your address by mail instead, which takes 5 to 10 days.
+nds.idv_status.not_verified.with_sp: Contact %{sp_name} to find other ways to access their services.
+nds.idv_status.not_verified.without_sp: You can try again later from your account page.
+nds.idv_status.our_end: Something went wrong on our end. Try again.
+nds.idv_status.outage_heading: We’re having technical problems
+nds.idv_status.outage_intro: We can’t verify your identity right now. Try again later.
+nds.idv_status.outage_phone_intro: We can’t verify phone numbers right now. Try again later.
+nds.idv_status.phone_check_heading: We couldn’t check your phone number
+nds.idv_status.phone_required: Right now, you need a U.S. phone number to verify your identity. We’re working on other options.
+nds.idv_status.phone_timeout: This took too long. Try again.
+nds.idv_status.phone_warning.intro: Try a number you’ve used for a long time, like a work or home number.
+nds.idv_status.please_call_heading: Call us to finish verifying
+nds.idv_status.please_call_html: 'Call us at %{contact_number} by <strong>%{date}</strong> to finish verifying your identity. Give us this code: %{support_code}.'
+nds.idv_status.proofing_agent_expired: The link we emailed you expired after %{validity_hours} hours. Continue to start again.
+nds.idv_status.resend_letter_html: We’ll mail you a new letter with a new code. It takes <strong>5 to 10 days</strong> to arrive.
+nds.idv_status.start_over_address: To send the letter somewhere else, you’ll need to verify your identity again.
+nds.idv_status.start_over_address_heading: Start over with a new address?
+nds.idv_status.start_over_code: The code in your letter will stop working, and you’ll need to verify your identity again.
+nds.idv_status.start_over_heading: Start over?
+nds.idv_status.state_id.heading: We can’t check IDs from your state right now
+nds.idv_status.state_id.intro: We’re having technical problems with IDs from your state. Try again later.
+nds.idv_status.status_page: Check our status page
+nds.idv_status.unavailable.heading: We can’t verify your identity right now
+nds.idv_status.unavailable.intro: We’re having technical problems. Try again later.
+nds.idv_status.upload_canceled.heading: Photo upload canceled
+nds.idv_status.upload_canceled.intro: Go back to your computer to finish verifying your identity.
 nds.idv_welcome.consent_html: By checking this box, you are letting %{app_name} ask for, use, keep and share your personal information. We will use it to verify your identity. Read about our %{link_html} measures.
 nds.idv_welcome.consent_link: privacy and security
 nds.idv_welcome.how_we_protect_heading: How we protect your data
 nds.idv_welcome.how_we_protect_info: We only use what you enter to verify your identity with the Social Security Administration. Your information will never be shared or sold outside the government.
 nds.idv_welcome.id_types_mdl_and_passport_card: Have a U.S. passport book or card, driver’s license, mobile driver’s license or state ID card
-nds.idv_welcome.intro: '%{sp_name} needs to verify your identity before you continue. Most people finish in about 7 minutes.'
-nds.idv_welcome.title: Let’s verify your identity to access %{sp_name}
+nds.idv_welcome.intro: '%{sp_name} needs you to verify your identity. Most people finish in about 7 minutes.'
+nds.idv_welcome.title: Verify your identity
 nds.idv_welcome.what_youll_need: What you’ll need
+nds.in_person_barcode.cancel: Cancel barcode
+nds.in_person_barcode.heading: Finish your verification in person
+nds.in_person_barcode.hours: Hours
+nds.in_person_barcode.intro_html: We’ve emailed you a barcode and instructions to complete your verification at the Post Office. You must complete this step by <strong>%{deadline}</strong>. After that, the barcode expires and you’ll need to start over.
+nds.in_person_barcode.outage_html: Due to technical problems, your results may be delayed until %{date}. You can still go to the Post Office. If you don’t get an email by %{email_date}, <a href="%{help_url}" target="_blank">contact us</a>.
+nds.in_person_barcode.what_to_bring: Learn what to bring
+nds.in_person_passport.intro: Enter it exactly as it appears on your passport. It must not be expired.
+nds.in_person_state_id.address_different: I live at a different address
+nds.in_person_state_id.address_matches: I live at the address on my state‑issued ID
 nds.in_person_state_id.alert_heading: Driver’s license or state ID required
 nds.in_person_state_id.alert_text: Passports are not accepted in person. Your driver’s license or state-issued ID must not be expired.
+nds.in_person_state_id.expiration_shown: Expiration shown on your ID
 nds.in_person_state_id.intro: Enter it exactly as it appears on your ID. We’ll use it to confirm your identity in person.
+nds.in_person_state_id.no_expiration_date: My ID doesn’t have an expiration date
+nds.letter_enqueued.contact_sp_html: To use %{sp_link_html} before then, contact them directly.
+nds.letter_enqueued.intro: Your letter will arrive at this address in 5 to 10 days. When it does, sign back in and enter the code from the letter.
 nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this page open.
+nds.links.cancel_account_creation: Cancel account creation
 nds.manage_phone.heading: Manage phone settings
 nds.manage_phone.info_html: Choose how to receive your code for <strong>%{phone}</strong>. If you’re using a landline, please select ‘phone call’.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
@@ -1863,10 +1940,8 @@ nds.personal_key.copied: Personal key copied
 nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
 nds.personal_key.secured: Verified information secured
-nds.phone_errors.gpo_body: For your security, we limit the number of times you can attempt to verify personal information online. Verify by mail instead, which takes 5 to 10 days.
 nds.phone_errors.gpo_button: Verify by mail instead
 nds.phone_required.heading: A U.S. phone number is required
-nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
 nds.phone_setup.delivery_question: How would you like to receive your code?
 nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
@@ -1884,22 +1959,19 @@ nds.piv_cac_verification.error.get_help_html: 'Get help with %{piv_cac_link_html
 nds.piv_cac_verification.error.no_account: Don’t have a %{app_name} account?
 nds.piv_cac_verification.error.piv_cac_help_link: government employee IDs
 nds.piv_cac_verification.error.support_link: contact %{app_name} support
-nds.post_office.prepare.intro: Complete the steps below to generate the barcode you’ll take with you to the Post Office.
-nds.post_office.prepare.step_details: 'Share a few details: your name, date of birth, state-issued ID number, address and Social Security number.'
-nds.post_office.prepare.step_phone: Add your US phone number.
-nds.post_office.prepare.step_post_office: Find a participating Post Office near you.
 nds.post_office.search.heading: Enter your current address
 nds.post_office.search.hours: Hours
 nds.post_office.search.hours_saturday: 'Saturday: %{hours}'
 nds.post_office.search.hours_sunday: 'Sunday: %{hours}'
 nds.post_office.search.hours_weekday: 'Monday to Friday: %{hours}'
+nds.post_office.search.results_heading: Nearby Post Offices
 nds.post_office.search.subtitle: We’ll find nearby participating United States Post Offices where you can verify your identity in person.
 nds.post_office.search.zipcode_label: Zip code
 nds.protocol_errors.sign_in_heading: We couldn’t sign you in
 nds.protocol_errors.sign_out_heading: We couldn’t sign you out
 nds.reactivate_account.info: When you created and verified your identity, you received a unique 16-digit code.
 nds.request_letter.heading: Verify by mail instead
-nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
+nds.request_letter.info: We’ll mail a letter with a code to your address. It takes 5 to 10 days to arrive.
 nds.reset_password.email_heading: Enter your email
 nds.reset_password.heading: Enter a new password
 nds.reset_password.invalid_token_heading: The reset password token is invalid.
@@ -1920,11 +1992,11 @@ nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}
 nds.sms_opt_in.help_links_html: '%{options_link_html} or read the %{terms_link_html}.'
 nds.sms_opt_in.learn_about_auth_options: Learn about authentication options
 nds.sms_opt_in.terms_link: mobile terms of service
-nds.socure_errors.in_person_heading: Or, try verifying your ID in person
-nds.socure_errors.rate_limit_html.one: You can try <strong>1 more time.</strong> Then, you must wait 6 hours before trying again.
-nds.socure_errors.rate_limit_html.other: You can try <strong>%{count} more times.</strong> Then, you must wait 6 hours before trying again.
 nds.sp_handoff_bounced.instructions_html: Your sign in was successful, but %{sp_name} sent you back to %{app_name}. Please contact %{sp_link_html} for help.
-nds.ssn.info: Your Social Security number verifies your identity across %{app_name} services and stays encrypted, never shared without your consent.
+nds.ssn.heading_html: 'Enter your <span class="nowrap">Social Security number</span>'
+nds.ssn.info: We use it to verify your identity. It’s encrypted and never shared without your permission.
+nds.ssn.return_to_account: Return to your account
+nds.ssn.return_to_sp: Return to %{sp_name}
 nds.sts_consent.about_description: Use Travel.State.Gov to apply for, renew, or track a U.S. passport online.
 nds.sts_consent.about_heading: About
 nds.sts_consent.allow: Allow
@@ -1948,6 +2020,7 @@ nds.totp_setup.new.step_2: Open your preferred authentication app
 nds.totp_setup.new.step_3: Scan the QR code or enter the set up code manually in your authentication app
 nds.totp_verification.invalid_code_body: That code is invalid. Enter the current code from your authentication app.
 nds.verify_info.address: Address
+nds.verify_info.intro: Make sure this is correct. We’ll check it against official records.
 nds.verify_password.heading: Enter your password
 nds.verify_personal_key.info: After you enter it, you’ll be provided a new key.
 nds.webauthn_platform_recommended.cta: Add passkey
@@ -2160,7 +2233,6 @@ titles.create_account: Create an account
 titles.doc_auth.address: Update your current residential address
 titles.doc_auth.doc_capture: Add your ID
 titles.doc_auth.link_sent: Link sent
-titles.doc_auth.processing_images: Processing your images
 titles.doc_auth.ssn: Enter your Social Security number
 titles.doc_auth.switch_back: Switch back to your computer
 titles.doc_auth.verify: Verify your identity
@@ -2738,5 +2810,3 @@ zxcvbn.feedback.this_is_a_very_common_password: This is a very common password
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: This is similar to a commonly used password
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Use a few words, avoid common phrases
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Use a longer keyboard pattern with more turns
-nds.idv_status.exit_heading: Exit %{app_name}?
-nds.idv_status.exit_sp: If you exit, %{sp_name} won’t get your information and you can’t use %{app_name} to access their services. Your %{app_name} account stays open.

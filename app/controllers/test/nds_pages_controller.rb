@@ -133,7 +133,6 @@ module Test
     # i18n-tasks-use t('nds.account_nav.account_menu')
     # i18n-tasks-use t('nds.account_nav.home')
     # i18n-tasks-use t('nds.account_nav.security')
-    # i18n-tasks-use t('nds.capture_complete.info')
     # i18n-tasks-use t('nds.completions.heading_idv')
     # i18n-tasks-use t('nds.completions.intro_html')
     # i18n-tasks-use t('nds.completions.nist_alt')
@@ -163,16 +162,10 @@ module Test
     # i18n-tasks-use t('nds.duplicate_profiles_detected.step_2.heading')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.step_3.body')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.step_3.heading')
-    # i18n-tasks-use t('nds.duplicate_profiles_please_call.error_details_html')
     # i18n-tasks-use t('nds.enter_password.info')
     # i18n-tasks-use t('nds.errors.cancel_verification')
-    # i18n-tasks-use t('nds.errors.return_home')
-    # i18n-tasks-use t('nds.errors.start_over_warning')
-    # i18n-tasks-use t('nds.idv_errors.passport_attempts_html')
-    # i18n-tasks-use t('nds.idv_errors.passport_fail')
     # i18n-tasks-use t('nds.idv_errors.passport_heading')
     # i18n-tasks-use t('nds.idv_errors.passport_warning')
-    # i18n-tasks-use t('nds.idv_errors.try_again_in_html')
     # i18n-tasks-use t('nds.idv_phone.info')
     # i18n-tasks-use t('nds.link_sent.heading')
     # i18n-tasks-use t('nds.link_sent.instructions')
@@ -191,10 +184,6 @@ module Test
     # i18n-tasks-use t('nds.phone_setup.delivery.voice')
     # i18n-tasks-use t('nds.phone_setup.heading')
     # i18n-tasks-use t('nds.phone_setup.info_html')
-    # i18n-tasks-use t('nds.post_office.prepare.intro')
-    # i18n-tasks-use t('nds.post_office.prepare.step_details')
-    # i18n-tasks-use t('nds.post_office.prepare.step_phone')
-    # i18n-tasks-use t('nds.post_office.prepare.step_post_office')
     # i18n-tasks-use t('nds.post_office.search.heading')
     # i18n-tasks-use t('nds.post_office.search.hours')
     # i18n-tasks-use t('nds.post_office.search.hours_saturday')
@@ -206,12 +195,11 @@ module Test
     # i18n-tasks-use t('nds.request_letter.info')
     # i18n-tasks-use t('nds.sign_in.piv_cac')
     # i18n-tasks-use t('nds.sign_up.create_account_with_sp')
-    # i18n-tasks-use t('nds.socure_errors.in_person_heading')
-    # i18n-tasks-use t('nds.socure_errors.rate_limit_html')
     # i18n-tasks-use t('nds.ssn.info')
     # i18n-tasks-use t('nds.verify_info.address')
 
     before_action :require_test_routes_enabled
+    skip_forgery_protection only: :simulated_document_capture_failure
     before_action :require_dev_or_test_env,
                   only: %i[seed_session generate_mfa record_options delete_record
                            seed_state reset_state set_identity_level sign_out_dev]
@@ -320,6 +308,19 @@ module Test
     def sign_out_dev
       sign_out(:user)
       redirect_to test_nds_path
+    end
+
+    # Upload endpoint for the idv-document-capture page's simulated failure, so the
+    # React "We couldn't verify your ID" warning can be previewed without a real vendor.
+    def simulated_document_capture_failure
+      render status: :bad_request, json: {
+        success: false,
+        errors: [{ field: 'general', message: t('doc_auth.errors.general.no_liveness') }],
+        remaining_submit_attempts: 3,
+        result_failed: true,
+        doc_type_supported: true,
+        failed_image_fingerprints: { front: [], back: [] },
+      }
     end
 
     # Reshapes the dev user's profiles/enrollments to the requested identity
@@ -1847,8 +1848,28 @@ module Test
       params[:error].present? ? { error: t('doc_auth.errors.how_to_verify_form') } : {}
     end
 
+    # The document-capture React app on its ID upload step, for the ID type in params[:id_type].
+    def setup_idv_document_capture
+      id_type = params[:id_type].presence_in(%w[passport passport_card]) ||
+                Idp::Constants::DocumentTypes::DRIVERS_LICENSE
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      in_person_document_capture_locals.merge(
+        id_type:,
+        opted_in_to_in_person_proofing: false,
+        skip_doc_auth_from_how_to_verify: false,
+        skip_doc_auth_from_handoff: false,
+        choose_id_type_path: idv_choose_id_type_path,
+        doc_auth_upload_enabled: true,
+        **(if params[:simulate] == 'failure'
+             { document_capture_endpoint: test_nds_simulated_document_capture_failure_url }
+           else
+             {}
+           end),
+      )
+    end
+
     # The document-capture React app opened straight into its in-person steps
-    # (prepare, then Post Office search), as after choosing in person on hybrid
+    # (Post Office search in the refreshed flow), as after choosing in person on hybrid
     # handoff. Later states (searching, results) are reached in the browser.
     def setup_idv_in_person_post_office_search
       @presenter = Idv::InPerson::UspsFormPresenter.new
@@ -1924,7 +1945,7 @@ module Test
     end
 
     def setup_idv_wait
-      params[:phone].present? ? { progress_substep: 8 } : {}
+      params[:phone].present? ? { progress_substep: :phone } : {}
     end
 
     # ?ipp=1 previews the shared IdV steps (SSN, phone, OTP, password,
@@ -1965,6 +1986,11 @@ module Test
       @pii = Idp::Constants::MOCK_IDV_APPLICANT.dup
       @ssn = Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn]
       @had_barcode_read_failure = params[:barcode].present?
+      warning = params[:warning]
+      if warning.present?
+        @resolution_warning = %w[address exception].include?(warning) ? warning : 'sessions'
+        @resolution_warning_attempts = 4 unless @resolution_warning == 'exception'
+      end
       @step_indicator_steps = Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
       {}
     end
@@ -2689,6 +2715,7 @@ module Test
         expiration_option: (Idv::StateIdForm::EXPIRATION_MILITARY if military),
         expiration_edge_cases_enabled: params[:expiration].present? || military,
         updating_state_id: saved,
+        back_path: "/test/nds/idv-in-person-#{saved ? 'verify-info' : 'post-office-search'}",
       }
     end
 

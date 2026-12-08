@@ -61,15 +61,16 @@ RSpec.describe 'idv/session_errors/rate_limited.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders the return-home exit as the primary action above troubleshooting' do
+    it 'renders the exit as the primary action above troubleshooting' do
+      expect(rendered).to have_css('.auth--form-page h1', text: t('nds.idv_errors.limit_heading'))
       expect(rendered).to have_css(
         '.auth__actions a.usa-button:not(.usa-button--tertiary)',
-        text: t('nds.errors.return_home'),
+        text: t('links.exit_login', app_name: APP_NAME),
       )
       expect(rendered).not_to have_css('.auth__form-page-body strong a')
       expect(rendered).to have_css(
         '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
-        text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
+        text: t('idv.troubleshooting.options.contact_support_short'),
       )
     end
 
@@ -79,7 +80,7 @@ RSpec.describe 'idv/session_errors/rate_limited.html.erb' do
       it 'uses the return-to-SP copy for the primary action' do
         expect(rendered).to have_css(
           '.auth__actions a.usa-button',
-          text: t('idv.failure.exit.with_sp', app_name: APP_NAME, sp_name: sp_name),
+          text: t('idv.failure.exit.return_to_sp', sp_name:),
         )
       end
     end

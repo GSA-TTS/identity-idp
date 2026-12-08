@@ -2,7 +2,7 @@
 
 <% if nds_layout? %>
   <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 3) %>
+    <%= nds_account_creation_progress(step: :verification, substep: :how_to_verify) %>
   <% end %>
 
   <%= simple_form_for(
@@ -28,7 +28,7 @@
       <% end %>
 
       <% page.with_actions do %>
-        <% alternatives = @presenter.clear1_enabled? || @post_office_enabled || @upload_enabled %>
+        <% alternatives = @presenter.clear1_enabled? || @upload_enabled %>
         <%= render NDS::StackComponent.new(
               kind: :actions,
               gap: (32 if alternatives),
@@ -61,16 +61,6 @@
                         class: 'clear1-button__logo',
                       ) %>
                 <% end %>
-              <% end %>
-              <% if @post_office_enabled %>
-                <%= render ButtonComponent.new(
-                      type: :submit,
-                      name: 'idv_how_to_verify_form[selection]',
-                      value: Idv::HowToVerifyForm::IPP,
-                      formnovalidate: true,
-                      variant: :secondary,
-                      full_width: true,
-                    ).with_content(t('nds.choose_id_type.verify_in_person')) %>
               <% end %>
               <% if @upload_enabled %>
                 <%= render ButtonComponent.new(

@@ -67,17 +67,17 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
     it 'renders the exit link as the primary action in the actions stack' do
       expect(rendered).to have_css(
         '.auth__actions a.usa-button:not(.usa-button--tertiary)',
-        text: t('nds.errors.return_home'),
+        text: t('links.exit_login', app_name: APP_NAME),
       )
-      expect(rendered).not_to have_css('.auth__form-page-body strong a')
+      expect(rendered).not_to have_css('.auth__intro-description strong a')
     end
 
-    it 'keeps the try-again message in the body' do
+    it 'keeps the try-again message in the intro' do
       expect(rendered).to have_css(
-        '.auth__form-page-body',
+        '.auth__intro-description',
         text: strip_tags(
           t(
-            'idv.failure.sessions.fail_html',
+            'nds.idv_status.limit_html',
             timeout: distance_of_time_in_words(timeout_hours.hours),
           ),
         ),
@@ -97,7 +97,7 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
       it 'uses the SP exit copy for the primary action' do
         expect(rendered).to have_css(
           '.auth__actions a.usa-button',
-          text: t('idv.failure.exit.with_sp', sp_name: sp_name, app_name: 'Login.gov'),
+          text: t('idv.failure.exit.return_to_sp', sp_name:),
         )
       end
     end
@@ -108,32 +108,15 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
       it 'renders the passport heading and rate-limit copy' do
         expect(rendered).to have_css('h1', text: t('nds.idv_errors.passport_heading'))
         expect(rendered).to have_css(
-          '.auth__form-page-body p',
-          text: t('nds.idv_errors.passport_fail'),
-        )
-        expect(rendered).to have_css(
-          '.auth__form-page-body p strong',
-          text: strip_tags(
-            t(
-              'nds.idv_errors.try_again_in_html',
-              timeout: distance_of_time_in_words(timeout_hours.hours),
-            ),
-          ),
+          '.auth__intro-description strong',
+          text: "Try again in #{distance_of_time_in_words(timeout_hours.hours)}.",
         )
         expect(rendered).not_to have_content(t('idv.failure.sessions.heading'))
       end
 
-      it 'sets the two paragraphs 24px apart as direct children of a DS copy block' do
-        expect(rendered).to have_css('.copy.copy--muted.stack--gap-24 > p', count: 2)
-      end
-
-      it 'renders only the return-home action, without troubleshooting options' do
-        expect(rendered).to have_css(
-          '.auth__actions a.usa-button',
-          text: t('nds.errors.return_home'),
-        )
+      it 'renders only the exit action, without troubleshooting options' do
         expect(rendered).to have_link(
-          t('nds.errors.return_home'),
+          t('links.exit_login', app_name: APP_NAME),
           href: return_to_sp_failure_to_proof_path(step: 'verify_id', location: 'failure'),
         )
         expect(rendered).not_to have_css('.troubleshooting-options')

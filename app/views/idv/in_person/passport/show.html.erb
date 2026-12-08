@@ -8,8 +8,7 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('in_person_proofing.headings.passport'),
-          subtitle: tag.span(t('in_person_proofing.body.passport.info'), class: 'copy--muted'),
-          intro_gap: 16,
+          subtitle: tag.span(t('nds.in_person_passport.intro'), class: 'copy--muted'),
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, class: 'text-left') do %>
@@ -126,7 +125,7 @@
         <% end %>
 
         <%= render NDS::TroubleshootingOptionsComponent.new(
-              heading: t('components.troubleshooting_options.default_heading'),
+              heading: nil,
               options: [
                 {
                   text: t('idv.troubleshooting.options.use_another_id_type'),

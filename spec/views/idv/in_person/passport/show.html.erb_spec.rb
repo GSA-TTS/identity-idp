@@ -180,7 +180,7 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
     it 'renders the form-page card with the passport heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.passport'))
-      expect(rendered).to have_content(t('in_person_proofing.body.passport.info'))
+      expect(rendered).to have_content(t('nds.in_person_passport.intro'))
     end
 
     it 'shows no progress stepper, as in Figma' do
@@ -215,7 +215,7 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
         text: t('forms.buttons.submit.default'),
       )
       expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'passport'))
-      expect(rendered).to have_content(t('components.troubleshooting_options.default_heading'))
+      expect(rendered).not_to have_content(t('components.troubleshooting_options.default_heading'))
       expect(rendered).to have_link(
         t('idv.troubleshooting.options.use_another_id_type'),
         href: idv_in_person_choose_id_type_url,

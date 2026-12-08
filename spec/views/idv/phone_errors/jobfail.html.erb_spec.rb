@@ -59,11 +59,14 @@ RSpec.describe 'idv/phone_errors/jobfail.html.erb' do
     it 'renders the warning status page with the heading and copy' do
       expect(rendered).to have_css('.auth__header--with-media .nds-status-icon--warning')
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth--form-page h1', text: t('idv.failure.phone.heading'))
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_css(
-        '.auth__form-page-body .copy--muted p',
-        text: t('idv.failure.phone.jobfail'),
+        '.auth--form-page h1',
+        text: t('nds.idv_status.phone_check_heading'),
+      )
+      expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).to have_css(
+        '.auth__intro-description p',
+        text: t('nds.idv_status.our_end'),
       )
     end
 
@@ -85,7 +88,7 @@ RSpec.describe 'idv/phone_errors/jobfail.html.erb' do
     it 'renders contact support as a tertiary new-tab option with no heading' do
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[target=_blank][href='#{contact_redirect_url}']",
-        text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
+        text: t('idv.troubleshooting.options.contact_support_short'),
       )
       expect(rendered).to_not have_css('.troubleshooting-options h2')
       expect(rendered).to_not have_link(t('idv.troubleshooting.options.learn_more_verify_by_phone'))
@@ -98,12 +101,12 @@ RSpec.describe 'idv/phone_errors/jobfail.html.erb' do
     context 'when verify by mail is available' do
       let(:gpo_letter_available) { true }
 
-      it 'offers verify by mail as a tertiary option before contact support' do
+      it 'offers verify by mail as a secondary option before contact support' do
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button--tertiary[href='#{idv_request_letter_path}']",
-          text: t('idv.troubleshooting.options.verify_by_mail'),
+          ".auth__actions a.usa-button--secondary[href='#{idv_request_letter_path}']",
+          text: t('nds.phone_errors.gpo_button'),
         )
-        expect(rendered.index(t('idv.troubleshooting.options.verify_by_mail')))
+        expect(rendered.index(t('nds.phone_errors.gpo_button')))
           .to be < rendered.index(contact_redirect_url)
       end
     end

@@ -228,8 +228,8 @@ RSpec.describe 'idv/shared/_error.html.erb' do
     context 'with body content' do
       before { render('idv/shared/error', **params) { 'Body copy' } }
 
-      it 'renders a divider under the heading' do
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      it 'renders no divider under the heading' do
+        expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
       end
     end
 
@@ -251,22 +251,16 @@ RSpec.describe 'idv/shared/_error.html.erb' do
           expect(rendered).to have_css('.nds-status-icon--warning .usa-icon')
         end
 
-        it 'shows the default troubleshooting heading' do
-          expect(rendered).to have_css(
-            '.auth__actions h2',
-            text: t('components.troubleshooting_options.default_heading'),
-          )
+        it 'renders no troubleshooting heading' do
+          expect(rendered).not_to have_css('.auth__actions h2')
         end
       end
 
       context 'error' do
         let(:type) { :error }
 
-        it 'shows the need-assistance troubleshooting heading' do
-          expect(rendered).to have_css(
-            '.auth__actions h2',
-            text: t('idv.troubleshooting.headings.need_assistance'),
-          )
+        it 'renders no troubleshooting heading' do
+          expect(rendered).not_to have_css('.auth__actions h2')
         end
       end
     end
@@ -315,9 +309,9 @@ RSpec.describe 'idv/shared/_error.html.erb' do
         let(:action) { nil }
         let(:secondary_action) { { text: 'Only Action', url: '#only', new_tab: true } }
 
-        it 'still renders the secondary button in a new tab' do
+        it 'renders the secondary action as the primary button in a new tab' do
           expect(rendered).to have_css(
-            "a.usa-button--secondary[target=_blank][href='#only']",
+            "a.usa-button:not(.usa-button--tertiary)[target=_blank][href='#only']",
             text: 'Only Action',
           )
         end
@@ -338,10 +332,10 @@ RSpec.describe 'idv/shared/_error.html.erb' do
           )
         end
 
-        it 'renders the secondary button with its heading and text in the body' do
-          expect(rendered).to have_css('a.usa-button--secondary', text: 'Secondary Action')
-          expect(rendered).to have_css('.auth__form-page-body h2', text: 'Other ways')
-          expect(rendered).to have_css('.auth__form-page-body p', text: 'You can also do this.')
+        it 'renders the secondary action as a text link without the legacy heading and text' do
+          expect(rendered).to have_css('a.usa-button--tertiary', text: 'Secondary Action')
+          expect(rendered).not_to have_content('Other ways')
+          expect(rendered).not_to have_content('You can also do this.')
         end
       end
     end
@@ -395,8 +389,8 @@ RSpec.describe 'idv/shared/_error.html.erb' do
           progress = view.content_for(:nds_header_progress)
           expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
           expect(progress).to have_css(
-            '.usa-sr-only',
-            text: t('step_indicator.substep', current: 3, total: 12),
+            '.progress__step[aria-current="step"] .usa-sr-only',
+            text: t('step_indicator.substep', current: 7, total: 12),
           )
         end
 

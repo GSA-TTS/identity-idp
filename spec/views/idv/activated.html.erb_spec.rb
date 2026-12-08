@@ -46,7 +46,7 @@ RSpec.describe 'idv/activated.html.erb' do
     it 'renders the verified message with the contact link' do
       expect(rendered).to have_text(
         strip_tags(
-          t('idv.messages.activated_html', link_html: t('idv.messages.activated_link')),
+          t('nds.idv_status.activated_html', link_html: t('idv.messages.activated_link')),
         ),
       )
       expect(rendered).to have_link(t('idv.messages.activated_link'), href: contact_redirect_url)

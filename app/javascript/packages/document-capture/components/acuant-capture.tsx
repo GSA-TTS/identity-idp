@@ -26,7 +26,9 @@ import SelfieCaptureContext from '../context/selfie-capture';
 import FailedCaptureAttemptsContext from '../context/failed-capture-attempts';
 import type { DocumentSide } from '../context/failed-capture-attempts';
 import FileInput from './file-input';
+import SubmissionPendingContext from '../context/submission-pending';
 import UploadContext from '../context/upload';
+import { InPersonContext } from '../context';
 import useCookie from '../hooks/use-cookie';
 import useCounter from '../hooks/use-counter';
 import { useLogCameraInfo } from '../hooks/use-log-camera-info';
@@ -105,7 +107,7 @@ interface AcuantCaptureProps {
   /**
    * Optional banner text to show in file input
    */
-  bannerText: string;
+  bannerText?: string;
   /**
    * Current value
    */
@@ -417,6 +419,8 @@ function AcuantCapture(
   const [ownErrorMessage, setOwnErrorMessage] = useState<string | null>(null);
   const [hasStartedCropping, setHasStartedCropping] = useState(false);
   const { isMobile } = useContext(DeviceContext);
+  const { ndsLayout } = useContext(InPersonContext);
+  const isSubmissionPending = useContext(SubmissionPendingContext);
   const { t, formatHTML } = useI18n();
   const [captureAttempts, incrementCaptureAttempts] = useCounter(1);
   const selfieAttempts = useRef(0);
@@ -877,7 +881,15 @@ function AcuantCapture(
   }
 
   return (
-    <div className={[className, 'document-capture-acuant-capture'].filter(Boolean).join(' ')}>
+    <div
+      className={[
+        className,
+        'document-capture-acuant-capture',
+        ndsLayout && 'document-capture-acuant-capture--nds stack stack--gap-16',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {isCapturingEnvironment && !startSelfieCapture && (
         <AcuantCamera
           onCropStart={() => setHasStartedCropping(true)}
@@ -921,7 +933,11 @@ function AcuantCapture(
       <FileInput
         ref={inputRef}
         label={label}
-        hint={hasCapture || !allowUpload ? undefined : t('doc_auth.tips.document_capture_hint')}
+        hint={
+          ndsLayout || hasCapture || !allowUpload
+            ? undefined
+            : t('doc_auth.tips.document_capture_hint')
+        }
         bannerText={bannerText}
         invalidTypeText={t('doc_auth.errors.file_type.invalid')}
         fileUpdatedText={t('doc_auth.info.image_updated')}
@@ -937,14 +953,12 @@ function AcuantCapture(
         onError={() => setOwnErrorMessage(null)}
         capture={useNativeCamera ? 'environment' : undefined}
       />
-      <div className="margin-top-2">
-        {isMobile && (
+      {isMobile && ndsLayout && (
+        <div className="actions actions--align-stretch">
           <Button
-            isFlexibleWidth
-            isOutline={!value}
-            isUnstyled={!!value}
+            className="usa-button--secondary usa-button--lg"
+            isDisabled={isSubmissionPending}
             onClick={withLoggedClick('button')(startCaptureOrTriggerUpload)}
-            className={value ? 'margin-right-1' : 'margin-right-2'}
           >
             {(hasCapture || !allowUpload) &&
               (value
@@ -952,22 +966,50 @@ function AcuantCapture(
                 : t('doc_auth.buttons.take_picture'))}
             {!hasCapture && allowUpload && t('doc_auth.buttons.upload_picture')}
           </Button>
-        )}
-        {isMobile &&
-          hasCapture &&
-          allowUpload &&
-          formatHTML(t('doc_auth.buttons.take_or_upload_picture_html'), {
-            'lg-take-photo': () => null,
-            'lg-or': ({ children }) => (
-              <span className="padding-left-1 padding-right-1">{children}</span>
-            ),
-            'lg-upload': ({ children }) => (
-              <Button isUnstyled onClick={withLoggedClick('button')(forceUpload)}>
-                {children}
-              </Button>
-            ),
-          })}
-      </div>
+          {hasCapture && allowUpload && (
+            <Button
+              className="usa-button--tertiary usa-button--lg"
+              isDisabled={isSubmissionPending}
+              onClick={withLoggedClick('button')(forceUpload)}
+            >
+              {t('doc_auth.buttons.upload_picture')}
+            </Button>
+          )}
+        </div>
+      )}
+      {!ndsLayout && (
+        <div className="margin-top-2">
+          {isMobile && (
+            <Button
+              isFlexibleWidth
+              isOutline={!value}
+              isUnstyled={!!value}
+              onClick={withLoggedClick('button')(startCaptureOrTriggerUpload)}
+              className={value ? 'margin-right-1' : 'margin-right-2'}
+            >
+              {(hasCapture || !allowUpload) &&
+                (value
+                  ? t('doc_auth.buttons.take_picture_retry')
+                  : t('doc_auth.buttons.take_picture'))}
+              {!hasCapture && allowUpload && t('doc_auth.buttons.upload_picture')}
+            </Button>
+          )}
+          {isMobile &&
+            hasCapture &&
+            allowUpload &&
+            formatHTML(t('doc_auth.buttons.take_or_upload_picture_html'), {
+              'lg-take-photo': () => null,
+              'lg-or': ({ children }) => (
+                <span className="padding-left-1 padding-right-1">{children}</span>
+              ),
+              'lg-upload': ({ children }) => (
+                <Button isUnstyled onClick={withLoggedClick('button')(forceUpload)}>
+                  {children}
+                </Button>
+              ),
+            })}
+        </div>
+      )}
     </div>
   );
 }

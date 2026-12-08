@@ -6,14 +6,23 @@ import type { FormattedLocation } from '@18f/identity-address-search/types';
 import BackButton from './back-button';
 import AnalyticsContext from '../context/analytics';
 import { InPersonContext } from '../context';
+import InPersonOutageAlert from './in-person-outage-alert';
 import UploadContext from '../context/upload';
+import useInPersonGoBack from '../hooks/use-in-person-go-back';
 
 function InPersonLocationFullAddressEntryPostOfficeSearchStep({
   onChange,
   toPreviousStep,
   registerField,
 }) {
-  const { inPersonURL, locationsURL, usStatesTerritories, ndsLayout } = useContext(InPersonContext);
+  const {
+    inPersonURL,
+    locationsURL,
+    usStatesTerritories,
+    ndsLayout,
+    inPersonOutageMessageEnabled,
+    inPersonOutageExpectedUpdateDate,
+  } = useContext(InPersonContext);
   const [inProgress, setInProgress] = useState<boolean>(false);
   const [autoSubmit, setAutoSubmit] = useState<boolean>(false);
   const { trackEvent, setSubmitEventMetadata } = useContext(AnalyticsContext);
@@ -22,6 +31,7 @@ function InPersonLocationFullAddressEntryPostOfficeSearchStep({
   );
   const [disabledAddressSearch, setDisabledAddressSearch] = useState<boolean>(false);
   const { flowPath } = useContext(UploadContext);
+  const goBack = useInPersonGoBack(toPreviousStep);
 
   // ref allows us to avoid a memory leak
   const mountedRef = useRef(false);
@@ -106,18 +116,25 @@ function InPersonLocationFullAddressEntryPostOfficeSearchStep({
   );
 
   if (ndsLayout) {
-    // Product Flows draws no Back control on this step (only Search), so none is passed.
+    // The refreshed flow has no prepare step, so its outage alert and Back (to where the user
+    // chose in person) move here.
     return (
-      <FullAddressSearch
-        registerField={registerField}
-        onFoundLocations={setLocationResults}
-        disabled={disabledAddressSearch}
-        locationsURL={locationsURL}
-        handleLocationSelect={handleLocationSelect}
-        usStatesTerritories={usStatesTerritories}
-        usesErrorComponent
-        nds
-      />
+      <>
+        {inPersonOutageMessageEnabled && inPersonOutageExpectedUpdateDate && (
+          <InPersonOutageAlert />
+        )}
+        <FullAddressSearch
+          registerField={registerField}
+          onFoundLocations={setLocationResults}
+          disabled={disabledAddressSearch}
+          locationsURL={locationsURL}
+          handleLocationSelect={handleLocationSelect}
+          usStatesTerritories={usStatesTerritories}
+          usesErrorComponent
+          nds
+          onBack={goBack}
+        />
+      </>
     );
   }
 

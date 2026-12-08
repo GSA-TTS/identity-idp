@@ -91,16 +91,16 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders the Figma form page: heading, intro and a verify-by-mail primary only' do
+    it 'renders the error status page with verify by mail and Cancel' do
       expect(rendered).to have_css(
         '.auth--form-page h1',
         text: t('idv.failure.phone.rate_limited.heading'),
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('nds.phone_errors.gpo_body'),
+        text: 'Verify your address by mail instead',
       )
-      expect(rendered).not_to have_css('.nds-status-icon')
+      expect(rendered).to have_css('.nds-status-icon--error')
       expect(rendered).to have_css(
         ".auth__actions a.usa-button:not(.usa-button--secondary):not(.usa-button--tertiary)" \
         "[href='#{idv_request_letter_path}']",
@@ -109,7 +109,7 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
       expect(rendered).not_to have_link(
         t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
-      expect(rendered).not_to have_link(t('links.cancel'))
+      expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: :phone_error))
     end
 
     it 'does not render the legacy options list' do
@@ -120,8 +120,9 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
     context 'without gpo letter available' do
       let(:gpo_letter_available) { false }
 
-      it 'omits the verify-by-mail action and offers Cancel as the only exit' do
+      it 'offers Exit Login.gov and Cancel instead of verify by mail' do
         expect(rendered).not_to have_link(t('idv.failure.phone.rate_limited.gpo.button'))
+        expect(rendered).to have_link(t('links.exit_login', app_name: APP_NAME))
         expect(rendered).to have_css(
           ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: :phone_error)}']",
           text: t('links.cancel'),

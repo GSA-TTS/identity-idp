@@ -8,6 +8,7 @@ import type {
 } from 'react';
 import { useInstanceId } from '@18f/identity-react-hooks';
 import { t } from '@18f/identity-i18n';
+import NDSErrorMessage from './nds-error-message';
 
 interface NDSSelectInputProps extends SelectHTMLAttributes<HTMLSelectElement> {
   /**
@@ -30,10 +31,10 @@ interface NDSSelectInputProps extends SelectHTMLAttributes<HTMLSelectElement> {
  * document capture pack) turns on the DS select-only combo box for it, which floats the label
  * inside a read-only field over the select.
  *
- * Like NDSTextInput, constraint validation errors render inline in the NDS `.usa-input__error`
+ * Like NDSTextInput, constraint validation errors render inline in the NDS `[data-nds-error]`
  * region (instead of ValidatedField's default markup or the browser's bubble), and changing the
- * selection clears the error along with any custom validity set on the field. Once the combo box
- * has taken over, it reports the select's errors itself, so this region stays empty.
+ * selection clears the error along with any custom validity set on the field. The combo box
+ * defers to that region once it has taken over, and only links it and marks its field invalid.
  */
 function NDSSelectInput(
   { label, fieldRef, id, className, onChange, children, ...selectProps }: NDSSelectInputProps,
@@ -91,9 +92,6 @@ function NDSSelectInput(
             onInvalid={(event) => {
               event.preventDefault();
               const select = event.currentTarget;
-              if (select.classList.contains('usa-combo-box__select')) {
-                return;
-              }
               setError(
                 select.validity.valueMissing
                   ? t('simple_form.required.text')
@@ -113,15 +111,7 @@ function NDSSelectInput(
           </select>
         </div>
       </div>
-      <p
-        id={errorId}
-        className={['usa-input__error', error && 'usa-input__error--visible']
-          .filter(Boolean)
-          .join(' ')}
-        aria-live="polite"
-      >
-        <span className="usa-input__error-inner">{error}</span>
-      </p>
+      <NDSErrorMessage id={errorId}>{error}</NDSErrorMessage>
     </div>
   );
 }

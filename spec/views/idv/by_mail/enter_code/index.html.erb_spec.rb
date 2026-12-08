@@ -141,13 +141,13 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
     it 'renders the form-page card with the heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('.auth--form-page h1', text: t('idv.gpo.title'))
-      expect(rendered).to have_css('.auth__intro-description', text: t('idv.gpo.intro'))
+      expect(rendered).to have_css('.auth__intro-description', text: t('nds.idv_status.enter_code'))
     end
 
-    it 'pins the progress to the enter password substep, after the letter was enqueued' do
+    it 'pins the progress to the personal key substep, after the letter was enqueued' do
       expect(view.content_for(:nds_header_progress)).to have_css(
         '.progress .progress__step[aria-current="step"] .usa-sr-only',
-        text: t('step_indicator.substep', current: 10, total: 12),
+        text: t('step_indicator.substep', current: 11, total: 12),
       )
     end
 
@@ -178,17 +178,16 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
       )
       expect(rendered).to_not have_css('.auth__form-page-body .usa-accordion')
       expect(rendered).to have_content(t('idv.gpo.address_accordion.body'))
-      expect(rendered).to have_link(
-        t('idv.gpo.address_accordion.cta_link'),
-        href: idv_confirm_start_over_path,
+      expect(rendered).to have_css(
+        ".usa-accordion__content a.link[href='#{idv_confirm_start_over_path}']",
+        text: t('idv.cancel.actions.start_over'),
       )
     end
 
-    it 'shows when the last letter was requested' do
-      expect(rendered).to have_content(
-        strip_tags(
-          t('idv.gpo.last_letter_request_message_html', date_letter_was_sent: letter_date),
-        ),
+    it 'shows when the last letter was requested as an info alert in the accordion' do
+      expect(rendered).to have_css(
+        '.usa-accordion__content .usa-alert--info',
+        text: strip_tags(t('nds.idv_status.letter_sent_on_html', date: letter_date)),
       )
     end
 

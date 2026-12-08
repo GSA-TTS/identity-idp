@@ -31,7 +31,7 @@ RSpec.feature 'NDS U.S. phone number required' do
 
       expect(page).to have_current_path(idv_phone_required_path)
       expect(page).to have_css('h1', text: t('nds.phone_required.heading'))
-      expect(page).to have_content(t('nds.phone_required.info'))
+      expect(page).to have_content(t('nds.idv_status.phone_required'))
     end
   end
 

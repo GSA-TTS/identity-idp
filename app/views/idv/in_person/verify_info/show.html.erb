@@ -1,128 +1,64 @@
 <% if nds_layout? %>
-  <% self.title = t('titles.idv.verify_info') %>
+  <% self.title = t('headings.verify') %>
 
   <%= render NDS::FormPageComponent.new(
         title: t('headings.verify'),
         # `copy--muted` gives the lead Figma's text-secondary (65%) instead of the intro's 60%.
-        subtitle: tag.span(
-          if @presenter.passport_flow?
-            t('in_person_proofing.form.verify_info.passport_intro_text')
-          else
-            t('idv.messages.verify_info')
-          end,
-          class: 'copy--muted',
-        ),
-        intro_gap: 16,
+        subtitle: tag.span(t('nds.verify_info.intro'), class: 'copy--muted'),
       ) do |page| %>
+    <% page.with_alert do %>
+      <div id="form-steps-wait-alert"></div>
+    <% end %>
+
     <% page.with_body do %>
-      <%# The wait alert target sits with the card in one plain wrapper, so while it's empty it
-          adds no stack gap above the heading or card (Figma 1040:16189 spacing). %>
-      <div>
-        <div id="form-steps-wait-alert"></div>
-        <%# Product Flows 1040:16189: one elevated summary card, a row per field (label over
-            value) with hairlines between rows, Edit on the residential address and SSN rows. %>
-        <%= render NDS::CardComponent.new(padding: :compact, class: 'card--elevated text-left') do %>
-          <%# Figma pads the card 16 / 24: DS card--compact (16) plus padding-x-1 (8) on the list. %>
-          <div class="padding-x-1">
-            <dl class="nds-summary">
-              <% if @presenter.passport_flow? %>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('in_person_proofing.form.passport.surname') %></dt>
-                    <dd class="nds-summary__value"><%= @pii[:passport_surname] %></dd>
-                  </div>
-                </div>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('in_person_proofing.form.passport.first_name') %></dt>
-                    <dd class="nds-summary__value"><%= @pii[:passport_first_name] %></dd>
-                  </div>
-                </div>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('in_person_proofing.form.passport.dob') %></dt>
-                    <dd class="nds-summary__value">
-                      <%= I18n.l(Date.parse(@pii[:passport_dob]), format: I18n.t('time.formats.event_date')) %>
-                    </dd>
-                  </div>
-                </div>
-              <% else %>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('idv.form.first_name') %></dt>
-                    <dd class="nds-summary__value"><%= @pii[:first_name] %></dd>
-                  </div>
-                </div>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('idv.form.last_name') %></dt>
-                    <dd class="nds-summary__value"><%= @pii[:last_name] %></dd>
-                  </div>
-                </div>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('idv.form.dob') %></dt>
-                    <dd class="nds-summary__value">
-                      <%= I18n.l(Date.parse(@pii[:dob]), format: I18n.t('time.formats.event_date')) %>
-                    </dd>
-                  </div>
-                </div>
-                <%# Figma shows no Issuing state or Expiration date rows. %>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('idv.form.id_number') %></dt>
-                    <dd class="nds-summary__value"><%= @pii[:state_id_number] %></dd>
-                  </div>
-                </div>
-                <div class="nds-summary__row">
-                  <div class="nds-summary__cell">
-                    <dt class="nds-summary__label"><%= t('in_person_proofing.headings.id_address') %></dt>
-                    <dd class="nds-summary__value">
-                      <%= @pii[:identity_doc_address1] %><br>
-                      <% if @pii[:identity_doc_address2].present? %><%= @pii[:identity_doc_address2] %><br><% end %>
-                      <%= @pii[:identity_doc_city] %>, <%= @pii[:identity_doc_address_state] %> <%= @pii[:identity_doc_zipcode] %>
-                    </dd>
-                  </div>
-                </div>
-              <% end %>
-              <div class="nds-summary__row">
-                <div class="nds-summary__cell">
-                  <dt class="nds-summary__label"><%= t('headings.residential_address') %></dt>
-                  <dd class="nds-summary__value">
-                    <%= @pii[:address1] %><br>
-                    <% if @pii[:address2].present? %><%= @pii[:address2] %><br><% end %>
-                    <%= @pii[:city] %>, <%= @pii[:state] %> <%= @pii[:zipcode] %>
-                  </dd>
-                </div>
-                <%= render ClickObserverComponent.new(event_name: 'idv_in_person_proofing_verify_info_update_address_button_clicked') do %>
-                  <%= render ButtonComponent.new(
-                        url: idv_in_person_address_url,
-                        variant: :tertiary,
-                        size: :md,
-                        'aria-label': t('idv.buttons.change_address_label'),
-                      ).with_content(t('forms.buttons.edit')) %>
-                <% end %>
-              </div>
-              <div class="nds-summary__row">
-                <div class="nds-summary__cell">
-                  <dt class="nds-summary__label"><%= t('headings.ssn') %></dt>
-                  <dd class="nds-summary__value">
-                    <%= render NDS::MaskedTextComponent.new(ssn: @ssn) %>
-                  </dd>
-                </div>
-                <%= render ClickObserverComponent.new(event_name: 'idv_in_person_proofing_verify_info_update_ssn_button_clicked') do %>
-                  <%= render ButtonComponent.new(
-                        url: idv_in_person_ssn_url,
-                        variant: :tertiary,
-                        size: :md,
-                        'aria-label': t('idv.buttons.change_ssn_label'),
-                      ).with_content(t('forms.buttons.edit')) %>
-                <% end %>
-              </div>
-            </dl>
-          </div>
+      <%= render NDS::SummaryListComponent.new do |list| %>
+        <% if @presenter.passport_flow? %>
+          <% list.with_row(label: t('in_person_proofing.form.passport.surname')) { @pii[:passport_surname] } %>
+          <% list.with_row(label: t('in_person_proofing.form.passport.first_name')) { @pii[:passport_first_name] } %>
+          <% list.with_row(label: t('in_person_proofing.form.passport.dob')) do %>
+            <%= I18n.l(Date.parse(@pii[:passport_dob]), format: I18n.t('time.formats.event_date')) %>
+          <% end %>
+        <% else %>
+          <% list.with_row(label: t('idv.form.first_name')) { @pii[:first_name] } %>
+          <% list.with_row(label: t('idv.form.last_name')) { @pii[:last_name] } %>
+          <% list.with_row(label: t('idv.form.dob')) do %>
+            <%= I18n.l(Date.parse(@pii[:dob]), format: I18n.t('time.formats.event_date')) %>
+          <% end %>
+          <%# No Issuing state or Expiration date rows; they aren’t used to verify. %>
+          <% list.with_row(label: t('idv.form.id_number')) { @pii[:state_id_number] } %>
+          <% list.with_row(label: t('in_person_proofing.headings.id_address')) do %>
+            <%= nds_address_lines(
+                  address1: @pii[:identity_doc_address1],
+                  address2: @pii[:identity_doc_address2],
+                  city: @pii[:identity_doc_city],
+                  state: @pii[:identity_doc_address_state],
+                  zipcode: @pii[:identity_doc_zipcode],
+                ) %>
+          <% end %>
         <% end %>
-      </div>
+        <% list.with_row(
+             label: t('headings.residential_address'),
+             edit_url: idv_in_person_address_url,
+             edit_label: t('idv.buttons.change_address_label'),
+             edit_event: 'idv_in_person_proofing_verify_info_update_address_button_clicked',
+           ) do %>
+          <%= nds_address_lines(
+                address1: @pii[:address1],
+                address2: @pii[:address2],
+                city: @pii[:city],
+                state: @pii[:state],
+                zipcode: @pii[:zipcode],
+              ) %>
+        <% end %>
+        <% list.with_row(
+             label: t('headings.ssn'),
+             edit_url: idv_in_person_ssn_url,
+             edit_label: t('idv.buttons.change_ssn_label'),
+             edit_event: 'idv_in_person_proofing_verify_info_update_ssn_button_clicked',
+           ) do %>
+          <%= render NDS::MaskedTextComponent.new(ssn: @ssn) %>
+        <% end %>
+      <% end %>
     <% end %>
 
     <% page.with_actions do %>
@@ -143,6 +79,7 @@
                 },
               },
             ).with_content(t('forms.buttons.continue')) %>
+        <%= render 'idv/shared/nds_cancel', step: 'verify' %>
       <% end %>
     <% end %>
   <% end %>

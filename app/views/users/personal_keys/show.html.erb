@@ -4,77 +4,31 @@
   <% content_for(:nds_account_header, 'true') %>
   <%# Product Flows mobile frames pad the content 32px top and bottom: the DS mobile-compact density. %>
   <% content_for(:nds_page_density, 'mobile-compact') %>
-  <%# margin-top-0 drops simple_form's default margin-top-4; the page shell supplies Figma's 80px. %>
   <%= simple_form_for(
         '',
         url: manage_personal_key_path,
-        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
+        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),
-          intro_gap: 16,
           subtitle: tag.span(t('nds.personal_key.info'), class: 'copy--muted'),
-          class: 'tablet:padding-x-2px',
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
-          <div class="personal-key" data-personal-key>
-            <div class="personal-key-display">
-              <p class="personal-key-display__meta">
-                <%= t(
-                      'nds.personal_key.generated_on',
-                      date: I18n.l(@personal_key_generated_at || Time.zone.today, format: I18n.t('time.formats.event_date')),
-                    ) %>
-              </p>
-              <div class="personal-key-display__code">
-                <code aria-label="<%= t('forms.personal_key.confirmation_label') %>"><%= @code.split('-').join(' - ') %></code>
-              </div>
-              <div class="personal-key-display__actions">
-                <%# display-flex flex-column stretches the tooltip wrapper the clipboard script adds, so
-                    the Copy button fills its grid column like Download and Print, as in Figma. %>
-                <lg-clipboard-button class="display-flex flex-column" clipboard-text="<%= @code %>" tooltip-text="<%= t('components.clipboard_button.tooltip') %>">
-                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md) do %>
-                    <%= render NDS::IconComponent.new(icon: :copy, size: 20) %>
-                    <%= t('components.clipboard_button.label') %>
-                  <% end %>
-                </lg-clipboard-button>
-                <%= render ClickObserverComponent.new(event_name: 'IdV: download personal key') do %>
-                  <%= render ButtonComponent.new(
-                        url: "data:text/plain;charset=utf-8,#{ERB::Util.url_encode(@code)}",
-                        download: 'personal_key.txt',
-                        variant: :tertiary,
-                        size: :md,
-                      ) do %>
-                    <%= render NDS::IconComponent.new(icon: :download, size: 20) %>
-                    <%= t('components.download_button.label') %>
-                  <% end %>
-                <% end %>
-                <lg-print-button>
-                  <%= render ButtonComponent.new(type: :button, variant: :tertiary, size: :md) do %>
-                    <%= render NDS::IconComponent.new(icon: :print, size: 20) %>
-                    <%= t('components.print_button.label') %>
-                  <% end %>
-                </lg-print-button>
-              </div>
-            </div>
-          </div>
+          <%= render NDS::PersonalKeyComponent.new(
+                code: @code,
+                generated_at: @personal_key_generated_at,
+              ) %>
 
           <%= render ClickObserverComponent.new(event_name: 'IdV: personal key acknowledgment toggled') do %>
-            <%# margin-y-neg-1 offsets the 8px block margins the DS gives a bordered label,
-                so the row sits 16px below the key card, as in Figma. %>
-            <div class="checkbox-group margin-y-neg-1">
-              <div class="checkbox">
-                <%= f.check_box(
-                      :acknowledgment,
-                      { class: 'checkbox__input checkbox__input--bordered', required: true, autocomplete: 'off' },
-                      '1',
-                      '0',
-                    ) %>
-                <%= f.label :acknowledgment, class: 'checkbox__label' do %>
-                  <span class="checkbox__label-text"><%= t('nds.personal_key.acknowledgment') %></span>
-                <% end %>
-              </div>
-            </div>
+            <%= render NDS::CheckboxComponent.new(
+                  form: f,
+                  attribute: :acknowledgment,
+                  label: t('nds.personal_key.acknowledgment'),
+                  variant: :bordered,
+                  required: true,
+                  autocomplete: 'off',
+                ) %>
           <% end %>
         <% end %>
       <% end %>
@@ -86,7 +40,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('clipboard_button_component', 'print_button_component', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% self.title = t('titles.personal_key') %>
 

@@ -2,6 +2,7 @@ import { forwardRef, useState } from 'react';
 import type { ForwardedRef, InputHTMLAttributes, MutableRefObject, RefObject } from 'react';
 import { useInstanceId } from '@18f/identity-react-hooks';
 import { t } from '@18f/identity-i18n';
+import NDSErrorMessage from './nds-error-message';
 
 interface NDSTextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   /**
@@ -123,15 +124,7 @@ function NDSTextInput(
           {label}
         </span>
       </div>
-      <p
-        id={errorId}
-        className={['usa-input__error', error && 'usa-input__error--visible']
-          .filter(Boolean)
-          .join(' ')}
-        aria-live="polite"
-      >
-        <span className="usa-input__error-inner">{error}</span>
-      </p>
+      <NDSErrorMessage id={errorId}>{error}</NDSErrorMessage>
     </div>
   );
 }

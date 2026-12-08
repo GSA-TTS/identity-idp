@@ -359,10 +359,10 @@ RSpec.describe MemorableDateComponent, type: :component do
   context 'with nds: true, single_field: true' do
     let(:tag_options) { { nds: true, single_field: true } }
 
-    it 'wraps the date fields and a hidden single NDS field in lg-nds-date-field' do
+    it 'wraps the date fields and the single NDS field in lg-nds-date-field' do
       expect(rendered).to have_css('lg-nds-date-field > lg-memorable-date .date-fields')
       expect(rendered).to have_css(
-        'lg-nds-date-field > .usa-input.display-none[data-nds-date-single]',
+        'lg-nds-date-field > .usa-input[data-nds-date-single]:not(.display-none)',
         visible: :all,
       )
       %w[month day year].each do |part|
