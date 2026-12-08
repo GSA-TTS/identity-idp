@@ -6,46 +6,28 @@ module NDS
   # content. Unprefixed classes (auth-entry*). Product Flows has no decorative
   # blur shapes, so the DS auth-entry__blurs layer is not rendered.
   class AuthEntryComponent < BaseComponent
-    # An alert drawn above the card, in the card's column (e.g. the sign-in flashes Product Flows
-    # shows there). Pass a DS alert (AlertComponent).
+    # An alert drawn above the card, in the card's column. Pass a DS alert (AlertComponent).
+    # Page flashes render there too, so no alert renders inside the card.
     renders_one :alert
 
-    attr_reader :marketing_centered
+    attr_reader :centered_card
 
-    # marketing_centered: vertically center the marketing column against the
-    # card (DS `flex-align-self-center`), as on the create-account entry. The
-    # DS default top-aligns it, as on sign-in.
-    def initialize(marketing_centered: false)
-      @marketing_centered = marketing_centered
+    # @param [Boolean] centered_card DS single-action card: a minimum height with the content
+    #   centered, for cards with an intro and one action but no form fields.
+    def initialize(centered_card: false)
+      @centered_card = centered_card
     end
 
-    # The sign-in offsets in the template (919:13986 / 919:14009) apply to the top-aligned layout
-    # only; the centered create-account layout (499:4105) keeps the DS spacing, and its card sits
-    # 16px lower than the page shell's 80px start, as in Figma.
-    def root_class
-      ['auth-entry',
-       marketing_centered ? 'tablet:margin-top-2' : 'margin-top-neg-2 tablet:margin-top-0']
-        .join(' ')
+    def flash_component
+      @flash_component ||= FlashComponent.new(flash: helpers.flash)
     end
 
-    def logo_class
-      ['auth-entry__logo',
-       ('margin-top-2 margin-bottom-1' unless marketing_centered)].compact.join(' ')
+    def alerts?
+      alert? || flash_component.alerts.any?
     end
 
-    # The top-aligned (sign-in) column takes margin-top-neg-2 to sit at the Figma desktop offset
-    # (see the template); the centered column needs no offset.
-    def marketing_class
-      ['auth-entry__marketing', marketing_centered ? 'flex-align-self-center' : 'margin-top-neg-2']
-        .join(' ')
-    end
-
-    def card_content_class
-      [
-        ('margin-bottom-neg-1 tablet:margin-bottom-0' unless marketing_centered),
-        # With an alert, the card's column is sized from its content (see the template).
-        ('width-mobile-lg maxw-full' if alert?),
-      ].compact.join(' ').presence
+    def card_class
+      ['auth-entry__card', ('auth-entry__card--centered' if centered_card)].compact.join(' ')
     end
 
     # Auth-entry cards show the agency seal themselves, so this tells the NDS
@@ -54,6 +36,8 @@ module NDS
     def before_render
       super
       helpers.content_for(:nds_auth_entry, 'true')
+      helpers.content_for(:form_page_flash, 'true')
+      helpers.content_for(:skip_layout_flash, 'true')
     end
   end
 end

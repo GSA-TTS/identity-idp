@@ -18,28 +18,10 @@ RSpec.describe NDS::PageShellComponent, type: :component do
     expect(rendered).to have_css('main.auth-page__main#main-content', text: 'Body')
   end
 
-  it 'insets desktop page content 80px (Product Flows) by pulling the main 16px out' do
+  it 'leaves page insets to the DS page shell' do
     rendered = render_shell { 'Body' }
-    expect(rendered).to have_css('main.auth-page__main.tablet\\:margin-y-neg-2')
-  end
-
-  it 'does not offset the fullscreen density, which has no padding' do
-    rendered = render_shell(density: :fullscreen) { 'Body' }
-    expect(rendered).to have_css('main.auth-page__main')
-    expect(rendered).not_to have_css('[class*="margin-y-neg"]')
-  end
-
-  it 'pads page content to the 24px Product Flows mobile gutter around the main' do
-    rendered = render_shell { 'Body' }
-    expect(rendered).to have_css(
-      'div.auth-page > div.flex-1.padding-x-1.tablet\\:padding-x-0 > main.auth-page__main',
-    )
-  end
-
-  it 'skips the mobile gutter on auth-entry pages and for the fullscreen density' do
-    expect(render_shell(auth_entry: true) { 'x' }).to have_css('div.auth-page > div > main')
-    expect(render_shell(auth_entry: true) { 'x' }).not_to have_css('.padding-x-1')
-    expect(render_shell(density: :fullscreen) { 'x' }).not_to have_css('.padding-x-1')
+    expect(rendered).to have_css('div.auth-page > div.flex-1 > main.auth-page__main')
+    expect(rendered).not_to have_css('[class*="margin-y-neg"], .padding-x-1')
   end
 
   it 'puts data-nds-page-transition on the parent of the main, as the DS view transition needs' do
@@ -86,13 +68,10 @@ RSpec.describe NDS::PageShellComponent, type: :component do
     end.to raise_error(ActiveModel::ValidationError)
   end
 
-  it 'renders a footer wrapper slot when not hidden' do
-    rendered = render_inline(
-      NDS::PageShellComponent.new(hide_chrome: true),
-    ) do |shell|
-      shell.with_footer { 'custom footer' }
-      'body'
-    end
-    expect(rendered).to have_css('.auth-page__footer-wrapper', text: 'custom footer')
+  it 'renders the design-system page footer when not hidden' do
+    rendered = render_inline(NDS::PageShellComponent.new(hide_chrome: true)) { 'body' }
+    expect(rendered).to have_css(
+      '.auth-page__footer-wrapper lg-nds-page-footer .page-footer__experience-notice',
+    )
   end
 end

@@ -1,36 +1,20 @@
-<% if status_page? %>
-<%= tag.section(**html_options.except(:class).merge(class: status_page_css_class)) do %>
-  <%= render flash_component if claim_flash! && flash_component.render? %>
-  <%= alert if alert? %>
-  <span class="status-page__media nds-status-icon nds-status-icon--<%= status %>">
-    <%= render NDS::IconComponent.new(icon: STATUS_ICONS.fetch(status), size: 24) %>
-  </span>
-  <h1 class="status-page__heading"><%= title %></h1>
-  <hr class="status-page__rule divider">
-  <% if subtitle.present? || body? %>
-    <div class="status-page__body copy copy--muted">
-      <%= tag.p(subtitle) if subtitle.present? %>
-      <%= body if body? %>
-    </div>
-  <% end %>
-  <% if actions? %>
-    <div class="status-page__actions actions"><%= actions %></div>
-  <% end %>
-<% end %>
-<% else %>
 <%= tag.section(**html_options.except(:class).merge(class: css_class)) do %>
   <%= render flash_component if claim_flash! && flash_component.render? %>
   <%= alert if alert? && !alert_below? %>
 
-  <div class="auth__header<%= ' auth__header--with-media' if media? %>">
-    <%= media if media? %>
-    <%= render NDS::StackComponent.new(align: :center, gap: intro_gap, class: intro_class) do %>
-      <%= tag.h1(title, class: heading_class) %>
+  <div class="auth__header<%= ' auth__header--with-media' if media? || status_page? %>">
+    <% if status_page? %>
+      <%= render NDS::StatusIconComponent.new(status: status) %>
+    <% elsif media? %>
+      <%= media %>
+    <% end %>
+    <%= render NDS::StackComponent.new(align: :center, class: 'auth__intro') do %>
+      <%= tag.h1(title) %>
       <% if subtitle.present? %>
-        <div class="auth__intro-description">
-          <%# The DS muted copy is Figma's 65% ink (the intro description is 60%). %>
-          <div class="copy copy--muted copy--centered"><%= subtitle %></div>
-        </div>
+        <%= tag.div(
+              subtitle,
+              class: ['auth__intro-description', ('auth__intro-description--emphasis' if subtitle_emphasis)],
+            ) %>
       <% end %>
     <% end %>
   </div>
@@ -39,15 +23,12 @@
 
   <% if body? %>
     <div class="auth__form-page-body">
-      <%= body %>
+      <%= status_page? ? tag.div(body, class: 'copy copy--muted copy--centered') : body %>
     </div>
   <% end %>
 
   <% if actions? %>
     <%= tag.hr(class: 'divider') if divider %>
-    <div class="auth__actions">
-      <%= actions %>
-    </div>
+    <%= tag.div(actions, class: 'auth__actions') %>
   <% end %>
-<% end %>
 <% end %>

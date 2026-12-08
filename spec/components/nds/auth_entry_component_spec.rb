@@ -1,6 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe NDS::AuthEntryComponent, type: :component do
+  before do
+    allow_any_instance_of(FlashComponent).to receive(:nds_layout?).and_return(true)
+  end
+
   it 'renders the auth-entry scaffold with marketing aside and card content, without blurs' do
     rendered = render_inline(NDS::AuthEntryComponent.new) { 'CARD BODY' }
 
@@ -28,7 +32,7 @@ RSpec.describe NDS::AuthEntryComponent, type: :component do
     rendered = render_inline(NDS::AuthEntryComponent.new) { 'x' }
 
     expect(rendered).to have_css('.auth-entry > .auth-entry__card')
-    expect(rendered).not_to have_css('.width-mobile-lg')
+    expect(rendered).not_to have_css('.auth-entry__card-column')
   end
 
   it 'puts the alert slot above the card, in the card column' do
@@ -37,27 +41,60 @@ RSpec.describe NDS::AuthEntryComponent, type: :component do
       'CARD BODY'
     end
 
+    expect(rendered).to have_css('.auth-entry > .auth-entry__card-column', text: 'ALERT')
     expect(rendered).to have_css(
-      '.auth-entry > div.maxw-full > div.display-flex.margin-bottom-2 > div.flex-1.width-0',
-      text: 'ALERT',
-    )
-    expect(rendered).to have_css(
-      '.auth-entry > div.maxw-full > .auth-entry__card > div.width-mobile-lg.maxw-full',
+      '.auth-entry__card-column > .auth-entry__card:last-child',
       text: 'CARD BODY',
     )
   end
 
-  it 'top-aligns the marketing column by default' do
-    rendered = render_inline(NDS::AuthEntryComponent.new) { 'x' }
+  it 'renders page flashes above the card instead of inside it' do
+    vc_test_controller.flash[:error] = 'FLASH MESSAGE'
+    view_context = vc_test_controller.view_context
+    rendered = Capybara.string(
+      view_context.render(NDS::AuthEntryComponent.new) do
+        view_context.render(NDS::FormPageComponent.new(title: 'Title'))
+      end,
+    )
 
-    expect(rendered).to have_css('.auth-entry__marketing')
-    expect(rendered).not_to have_css('.auth-entry__marketing.flex-align-self-center')
+    expect(rendered).to have_css(
+      '.auth-entry > .auth-entry__card-column > .usa-alert.usa-alert--error',
+      text: 'FLASH MESSAGE',
+    )
+    expect(rendered).not_to have_css('.auth-entry__card .usa-alert')
   end
 
-  it 'vertically centers the marketing column when marketing_centered is set' do
-    rendered = render_inline(NDS::AuthEntryComponent.new(marketing_centered: true)) { 'x' }
+  it 'renders success flash titles through the shared flash alert' do
+    allow_any_instance_of(AlertComponent).to receive(:nds_bucket?).and_return(true)
+    vc_test_controller.flash[:success] = 'FLASH BODY'
+    vc_test_controller.flash[:success_title] = 'FLASH TITLE'
+    view_context = vc_test_controller.view_context
+    rendered = Capybara.string(
+      view_context.render(NDS::AuthEntryComponent.new) do
+        view_context.render(NDS::FormPageComponent.new(title: 'Title'))
+      end,
+    )
 
-    expect(rendered).to have_css('.auth-entry__marketing.flex-align-self-center')
+    expect(rendered).to have_css(
+      '.auth-entry__card-column > .usa-alert--success .usa-alert__heading',
+      text: 'FLASH TITLE',
+    )
+    expect(rendered).to have_css('.usa-alert--success', text: 'FLASH BODY')
+  end
+
+  it 'renders the DS centered single-action card on request' do
+    rendered = render_inline(NDS::AuthEntryComponent.new(centered_card: true)) { 'x' }
+
+    expect(rendered).to have_css('.auth-entry > .auth-entry__card.auth-entry__card--centered')
+  end
+
+  it 'renders the top-aligned marketing column' do
+    rendered = render_inline(NDS::AuthEntryComponent.new) { 'x' }
+
+    expect(rendered).to have_css('.auth-entry[class="auth-entry"]')
+    expect(rendered).to have_css(
+      '.auth-entry__marketing > .auth-entry__whats-new + .auth-entry__logo + .auth-entry__copy',
+    )
   end
 
   it 'flags the page as auth entry so the layout leaves the agency out of the header' do

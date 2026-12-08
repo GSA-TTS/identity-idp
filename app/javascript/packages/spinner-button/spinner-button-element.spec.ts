@@ -266,5 +266,23 @@ describe('SpinnerButtonElement', () => {
       expect(label.classList.contains('usa-sr-only')).to.be.false();
       expect(status.textContent).to.equal('');
     });
+
+    it('keeps the action message screen-reader only after a long wait', async () => {
+      document.body.innerHTML = `
+        <lg-spinner-button long-wait-duration-ms="1000">
+          <button type="button" class="usa-button">
+            <span class="nds-spinner" aria-hidden="true" hidden></span>
+            <span data-spinner-label>Save</span>
+          </button>
+          <div class="usa-sr-only" role="status" data-message="Saving…"></div>
+        </lg-spinner-button>`;
+      const status = document.querySelector<HTMLElement>('[role="status"]')!;
+
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      clock.tick(1000);
+
+      expect(status.textContent).to.equal('Saving…');
+      expect(status.classList.contains('usa-sr-only')).to.be.true();
+    });
   });
 });

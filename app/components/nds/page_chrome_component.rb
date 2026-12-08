@@ -35,12 +35,8 @@ module NDS
       @auth_entry = auth_entry
     end
 
-    # Product Flows draws the mobile sign-in logo (919:13986) as the 148 x 20 wordmark in a
-    # 153 x 24 frame; the DS chrome logo is 24px tall (178px wide). On auth-entry pages the logo
-    # uses the DS auth-entry logo image (20px tall, the size Figma draws), and padding-y-2px keeps
-    # the 24px logo row, so everything below stays where it was.
     def logo_link_class
-      ['auth-page__logo-banner-link', ('padding-y-2px' if auth_entry)].compact.join(' ')
+      'auth-page__logo-banner-link'
     end
 
     def logo_image_class

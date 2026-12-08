@@ -16,11 +16,6 @@
                 </svg>
               <% end %>
               <span class="progress__step-label"><%= step_label %></span>
-              <% if substep_counter && show_substep_counter?(index) %>
-                <span class="progress__step-counter" aria-hidden="true">
-                  <%= current_substep %> / <%= substep_count %>
-                </span>
-              <% end %>
               <% if active_step?(index) && substep_label.present? %>
                 <span class="usa-sr-only"><%= substep_label %></span>
               <% end %>

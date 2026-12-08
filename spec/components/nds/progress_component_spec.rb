@@ -54,11 +54,11 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     expect(rendered.css('.progress__step[aria-current="step"]').length).to eq(1)
   end
 
-  it 'renders a substep counter on the active step when substeps given' do
+  it 'renders substep text for screen readers on the active step when substeps given' do
     rendered = render_progress(current_step: 1, current_substep: 2, substep_count: 4)
     expect(rendered).to have_css(
-      '.progress__step[aria-current="step"] .progress__step-counter',
-      text: '2 / 4',
+      '.progress__step[aria-current="step"] .usa-sr-only',
+      text: t('step_indicator.substep', current: 2, total: 4),
     )
   end
 
@@ -107,14 +107,13 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     expect(NDS::ProgressComponent.scripts).to include('progress_component')
   end
 
-  it 'omits the visible counter but keeps the SR substep text when substep_counter: false' do
+  it 'never renders a visible counter but keeps the SR substep text' do
     rendered = render_inline(
       NDS::ProgressComponent.new(
         steps: %w[A B C],
         current_step: 0,
         current_substep: 1,
         substep_count: 2,
-        substep_counter: false,
       ),
     )
     expect(rendered).not_to have_css('.progress__step-counter')

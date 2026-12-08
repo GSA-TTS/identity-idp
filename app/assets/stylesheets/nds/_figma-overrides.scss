@@ -1,8 +1,0 @@
-// TEMPORARY Product Flows overrides of identity-design-system component values (user decision,
-// 2026-12-04). Loaded after the DS and only in the NDS bundle, so legacy pages are unaffected.
-// Each partial documents the Figma value and the DS rule it overrides; remove rules as the DS
-// catches up.
-@forward 'figma-overrides/typography';
-@forward 'figma-overrides/chrome';
-@forward 'figma-overrides/surfaces';
-@forward 'figma-overrides/controls';

@@ -80,7 +80,8 @@ export class SpinnerButtonElement extends HTMLElement {
       // The design system keeps the button's style while loading and swaps its label for the
       // spinner, keeping the label as visually hidden text; repeat clicks are ignored in script.
       dsSpinner.hidden = !isVisible;
-      this.button.querySelector('[data-spinner-label]')?.classList.toggle('usa-sr-only', isVisible);
+      const label = this.button.querySelector<HTMLElement>('[data-spinner-label]');
+      label?.classList.toggle('usa-sr-only', isVisible);
     } else {
       this.button.classList.toggle('usa-button--active', isVisible);
 
@@ -102,7 +103,11 @@ export class SpinnerButtonElement extends HTMLElement {
   }
 
   #handleLongWait = () => {
-    this.actionMessage?.classList.remove('usa-sr-only');
+    // The design-system spinner is the only visible loading state, so its message stays
+    // screen-reader only.
+    if (!this.dsSpinner) {
+      this.actionMessage?.classList.remove('usa-sr-only');
+    }
   };
 
   #preventDefaultIfSpinning = (event: MouseEvent) => {

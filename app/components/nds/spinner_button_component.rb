@@ -8,12 +8,13 @@ module NDS
   # the existing <lg-spinner-button> element (same `spin-on-click` /
   # `long-wait-duration-ms` / `toggleSpinner()` contract as
   # SpinnerButtonComponent), which shows the spinner and keeps the label as
-  # visually hidden text while loading.
+  # visually hidden text while loading. The spinner is the only visible loading
+  # state; the action message stays screen-reader only.
   class SpinnerButtonComponent < BaseComponent
     DEFAULT_LONG_WAIT_DURATION = ::SpinnerButtonComponent::DEFAULT_LONG_WAIT_DURATION
 
-    attr_reader :action_message, :spin_on_click, :long_wait_duration, :wrapper_options,
-                :button_options
+    attr_reader :action_message, :spin_on_click, :long_wait_duration,
+                :wrapper_options, :button_options
 
     # Reuse the legacy component's built pack (the lg-spinner-button element);
     # webpack keys entries by basename, so a same-named NDS sidecar would collide.

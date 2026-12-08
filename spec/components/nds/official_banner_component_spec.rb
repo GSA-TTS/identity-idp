@@ -32,7 +32,7 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
     rendered = render_inline(NDS::OfficialBannerComponent.new)
 
     expect(rendered).to have_css(
-      'dialog.modal.modal--header-bar.official-banner-modal#official-banner-modal' \
+      'dialog.modal.official-banner-modal#official-banner-modal' \
       '[aria-labelledby="official-banner-modal-title"][autofocus]',
       visible: :all,
     )

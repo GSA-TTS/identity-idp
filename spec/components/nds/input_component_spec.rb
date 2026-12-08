@@ -100,7 +100,6 @@ RSpec.describe NDS::InputComponent, type: :component do
 
       expect(error[:class].split).to include(
         'usa-error-message',
-        'text-left',
         'usa-input__error--visible',
       )
       expect(error.element_children.first).to eq(icon)

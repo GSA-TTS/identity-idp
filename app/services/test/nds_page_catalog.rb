@@ -58,6 +58,7 @@ module Test
           Permutation.new(label: 'Email error', params: { error: 'email' }),
           Permutation.new(label: 'Password error', params: { error: 'password' }),
           Permutation.new(label: 'Both errors', params: { error: 'both' }),
+          Permutation.new(label: 'Wrong email or password', params: { failed: '1' }),
           Permutation.new(label: 'Mobile device', params: { device: 'mobile' }),
           Permutation.new(label: 'Password updated', params: { password_updated: '1' }),
           Permutation.new(label: 'Signed out (timeout)', params: { signed_out: 'timeout' }),
@@ -324,6 +325,10 @@ module Test
         template: 'users/totp_setup/new',
         permutations: [
           Permutation.new(label: 'During sign-in (no stepper)', params: {}),
+          Permutation.new(
+            label: 'Invalid code (account creation)',
+            params: { account_creation: '1', error: '1' },
+          ),
           Permutation.new(
             label: 'First MFA (account creation)',
             params: { account_creation: '1' },

@@ -1648,7 +1648,8 @@ nds.account_nav.account: Compte
 nds.account_nav.account_menu: Menu du compte
 nds.account_nav.home: Accueil
 nds.account_nav.security: Sécurité
-nds.auth_entry.learn_more_about: En savoir plus sur %{app_name}
+nds.animated_media.pause: Mettre l’animation en pause
+nds.animated_media.play: Lire l’animation
 nds.backup_codes.acknowledgment: J’ai enregistré mes codes de sauvegarde dans un endroit sûr
 nds.backup_codes.info: Les codes de sauvegarde vous permettent de vous connecter si vous perdez l’accès à votre téléphone ou à vos autres méthodes de connexion. Chaque code ne fonctionne qu’une seule fois. Ne partagez pas ces codes.
 nds.backup_codes.title: Enregistrez vos codes de sauvegarde
@@ -1661,6 +1662,7 @@ nds.choose_id_type.or: ou
 nds.choose_id_type.subtitle: Prenez une photo de votre pièce d’identité et un égoportrait rapide pour vérifier votre identité en ligne.
 nds.choose_id_type.title: Choisissez un type de pièce d’identité valide à vérifier
 nds.choose_id_type.verify_in_person: Vérifier en personne
+nds.clipboard_button.copied: Copié
 nds.completions.heading_idv: Identité vérifiée
 nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
@@ -1699,6 +1701,7 @@ nds.dashboard_home.preferred_email: Adresse e-mail préférée
 nds.dashboard_home.profile_deactivated: Profil désactivé
 nds.dashboard_home.reactivate: Réactiver
 nds.dashboard_home.service_options: Options pour %{sp_name}
+nds.dashboard_security.flash.backup_codes_deleted: Codes de sauvegarde supprimés
 nds.dashboard_security.piv_cac_added_on: Ajouté le %{date}
 nds.dashboard_security.webauthn_add: Ajouter une clé
 nds.dashboard_security.webauthn_nickname: Surnom de la clé
@@ -1788,7 +1791,7 @@ nds.in_person_state_id.alert_text: Les passeports ne sont pas acceptés en perso
 nds.in_person_state_id.intro: Saisissez-les exactement comme elles figurent sur votre pièce d’identité. Nous les utiliserons pour confirmer votre identité en personne.
 nds.link_sent.heading: Votre téléphone est connecté
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
-nds.link_sent.keep_open: Gardez cette fenêtre ouverte.
+nds.link_sent.keep_open: Gardez cette page ouverte.
 nds.manage_phone.heading: Gérer les paramètres du téléphone
 nds.manage_phone.info_html: Choisissez comment recevoir votre code pour le <strong>%{phone}</strong>. Si vous utilisez une ligne fixe, sélectionnez « Appel téléphonique ».
 nds.manage_phone.one_number_instruction: Vous devez avoir plus d’un numéro de téléphone pour sélectionner un autre numéro par défaut.
@@ -1823,6 +1826,8 @@ nds.mfa_setup.options.webauthn_platform: Clé d’accès
 nds.mfa_setup.options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter. Rien à retenir, rien à voler pour les pirates.
 nds.mfa.choose_another_method: Choisir une autre méthode
 nds.mfa.remember_device_info: Sélectionnez cette option pour ignorer l’authentification sur les sites pris en charge. Ne la sélectionnez pas si vous êtes sur un appareil public ou partagé.
+nds.nist_badge.subtitle: Institut national des normes et de la technologie
+nds.nist_badge.title: Chiffré. Protégé. Éprouvé.
 nds.otp_verification.change_phone_number: Changer de numéro de téléphone
 nds.otp_verification.code_expired_html: '<strong>Votre code à usage unique a expiré.</strong> Cliquez sur « Renvoyer le code » ci-dessous pour en obtenir un nouveau.'
 nds.otp_verification.do_not_share_html: 'Ne partagez pas ce code. Si quelqu’un vous appelle, vous envoie un texto ou un courriel pour vous demander ce code, il peut s’agir d’une arnaque. %{link_html}'
@@ -1838,6 +1843,7 @@ nds.personal_key_verification.invalid_body: Cette clé personnelle n’est pas v
 nds.personal_key_verification.invalid_heading: Clé personnelle non valide
 nds.personal_key_verification.prompt: Saisissez la clé personnelle de 16 caractères que vous avez enregistrée pour votre compte.
 nds.personal_key.acknowledgment: J’ai enregistré ma clé personnelle dans un endroit sûr
+nds.personal_key.copied: Clé personnelle copiée
 nds.personal_key.generated_on: Générée le %{date}
 nds.personal_key.info: Votre clé personnelle est le seul moyen d’accéder à votre compte vérifié si vous réinitialisez votre mot de passe. Si vous perdez cette clé et oubliez votre mot de passe, vous devrez vérifier à nouveau votre identité.
 nds.personal_key.secured: Informations vérifiées sécurisées
@@ -1850,6 +1856,8 @@ nds.phone_setup.delivery.sms: Message texte
 nds.phone_setup.delivery.voice: Appel téléphonique
 nds.phone_setup.heading: Saisissez votre numéro de téléphone
 nds.phone_setup.info: Nous vous enverrons un code à 6 chiffres par texto ou par appel. Lignes téléphoniques standard uniquement. Pas de VoIP ni de numéros surtaxés. Des frais de messagerie et de données peuvent s’appliquer.
+nds.phone_setup.info_html: Nous vous enverrons un code à 6 chiffres par texto ou par appel. Lignes téléphoniques standard uniquement (pas de VoIP). Des frais de messagerie et de données peuvent s’appliquer. %{terms_link_html}
+nds.piv_cac_setup.animation_alt: Insertion d’une carte PIV/CAC dans un lecteur de cartes
 nds.piv_cac_setup.nickname: Surnom de l’identifiant
 nds.piv_cac_setup.step_1: Saisissez un surnom
 nds.piv_cac_setup.step_2: Insérez votre PIV ou CAC dans votre lecteur de carte
