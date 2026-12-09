@@ -6,6 +6,8 @@ module NDS
   # its value; `edit_url:` adds a medium tertiary Edit action, labeled for
   # screen readers by `edit_label:`, and `edit_event:` logs clicks on it. An
   # optional footer (e.g. consent and actions) renders inside the card below them.
+  # Pass `elevated: false` for a flat, bordered card when the list already sits
+  # inside another surface, such as an accordion.
   #
   #   render NDS::SummaryListComponent.new do |list|
   #     list.with_row(label: 'First name') { 'Jane' }
@@ -28,16 +30,17 @@ module NDS
     renders_many :rows, RowComponent
     renders_one :footer
 
-    attr_reader :tag_options
+    attr_reader :elevated, :tag_options
 
-    def initialize(**tag_options)
+    def initialize(elevated: true, **tag_options)
+      @elevated = elevated
       @tag_options = tag_options
     end
 
     def call
       render NDS::CardComponent.new(
         **tag_options,
-        class: ['card--elevated', *tag_options[:class]],
+        class: [('card--elevated' if elevated), *tag_options[:class]].compact,
       ) do
         if footer?
           render(NDS::StackComponent.new(align: :stretch, gap: 24)) do

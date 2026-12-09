@@ -19,25 +19,34 @@
     <% end %>
 
     <% page.with_body do %>
-      <%= simple_form_for(@two_factor_options_form, url: login_two_factor_options_path) do %>
-        <div class="mfa-options" role="group" aria-label="<%= @presenter.nds_heading %>">
-          <% @presenter.nds_options.each do |nds_option| %>
-            <% option = nds_option.option %>
-            <div class="mfa-options__item">
-              <%= render(option) do %>
-                <%= render NDS::AuthMethodCardComponent.new(
-                      icon: nds_option.icon,
-                      title: nds_option.title,
-                      description: nds_option.description,
-                      disabled: option.disabled?,
-                      name: 'two_factor_options_form[selection]',
-                      value: option.type,
-                      id: "two_factor_options_form_selection_#{option.type}",
-                    ) %>
-              <% end %>
-            </div>
-          <% end %>
-        </div>
+      <%= render NDS::StackComponent.new(gap: 12, align: :stretch) do %>
+        <%= simple_form_for(@two_factor_options_form, url: login_two_factor_options_path) do %>
+          <div class="mfa-options" role="group" aria-label="<%= @presenter.nds_heading %>">
+            <% @presenter.nds_options.each do |nds_option| %>
+              <% option = nds_option.option %>
+              <div class="mfa-options__item">
+                <%= render(option) do %>
+                  <%= render NDS::AuthMethodCardComponent.new(
+                        icon: nds_option.icon,
+                        title: nds_option.title,
+                        description: nds_option.description,
+                        disabled: option.disabled?,
+                        name: 'two_factor_options_form[selection]',
+                        value: option.type,
+                        id: "two_factor_options_form_selection_#{option.type}",
+                      ) %>
+                <% end %>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+        <% if !@presenter.account_recovery_pending? && !@presenter.account_recovery_eligible? && @presenter.nds_account_reset_action %>
+          <%= render AlertComponent.new(
+                type: :info,
+                message: t('nds.mfa_options.account_reset'),
+                action: @presenter.nds_account_reset_action,
+              ) %>
+        <% end %>
       <% end %>
     <% end %>
 
@@ -47,9 +56,9 @@
           <div class="copy copy--centered copy--muted">
             <p><%= @presenter.account_recovery_link %></p>
           </div>
-        <% elsif @presenter.nds_account_reset_or_cancel_link.present? %>
+        <% elsif @presenter.nds_account_reset_cancel_link.present? %>
           <div class="copy copy--centered copy--muted">
-            <p><%= @presenter.nds_account_reset_or_cancel_link %></p>
+            <p><%= @presenter.nds_account_reset_cancel_link %></p>
           </div>
         <% end %>
       <% end %>

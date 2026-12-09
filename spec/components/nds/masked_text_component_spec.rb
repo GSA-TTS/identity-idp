@@ -18,7 +18,7 @@ RSpec.describe NDS::MaskedTextComponent, type: :component do
     expect(concealed.css('[aria-hidden="true"]').text).to eq('•••-••-3456')
     expect(concealed.css('.masked-text__digit').length).to eq(5)
     expect(concealed.css('.usa-sr-only').text).to eq(
-      t('idv.accessible_labels.masked_ssn', first_number: '9', last_number: '6'),
+      t('nds.masked_value.ssn_label', last_four: '3456'),
     )
   end
 

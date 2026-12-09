@@ -16,6 +16,15 @@ RSpec.describe NDS::SummaryListComponent, type: :component do
     expect(page).not_to have_css('.nds-summary__action')
   end
 
+  it 'renders a flat bordered card when not elevated' do
+    render_inline(described_class.new(elevated: false)) do |list|
+      list.with_row(label: 'First name') { 'Jane' }
+    end
+
+    expect(page).to have_css('.card dl.nds-summary')
+    expect(page).not_to have_css('.card--elevated')
+  end
+
   it 'adds a medium tertiary Edit action with an accessible label' do
     render_inline(described_class.new(padding: :compact)) do |list|
       list.with_row(label: 'Address', edit_url: '/address', edit_label: 'Update address') do

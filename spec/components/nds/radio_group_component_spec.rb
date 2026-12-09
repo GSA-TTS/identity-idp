@@ -35,6 +35,17 @@ RSpec.describe NDS::RadioGroupComponent, type: :component do
     expect(page).to have_css('input.radio__input[required]', count: 2)
   end
 
+  it 'marks an option input and label with its language' do
+    render_inline(described_class.new(name: 'locale', legend: 'Language')) do |group|
+      group.with_option(value: :es, label: 'Español', lang: :es)
+      group.with_option(value: :en, label: 'English')
+    end
+
+    expect(page).to have_css("input.radio__input[value='es'][lang='es']")
+    expect(page).to have_css(".radio__label[lang='es']", text: 'Español')
+    expect(page).not_to have_css("input.radio__input[value='en'][lang]")
+  end
+
   it 'ties an error message to every option' do
     render_inline(
       described_class.new(name: 'id_type', legend: 'Pick one', error_message: 'Choose one'),

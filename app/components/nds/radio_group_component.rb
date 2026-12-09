@@ -4,7 +4,8 @@ module NDS
   # The design system's flat radio group (radio-buttons docs): a fieldset whose
   # `.radio-group` card holds one `.radio` row per option. Pass `form:` and
   # `attribute:` for a form-builder field, or `name:` for a standalone field.
-  # `legend_hidden:` keeps the legend for screen readers only. `error_message:`
+  # `legend_hidden:` keeps the legend for screen readers only. An option's `lang:`
+  # marks its input and label as another language. `error_message:`
   # renders the error below the group and ties it to every input. Other options
   # go to every input.
   #
@@ -14,13 +15,14 @@ module NDS
   #   end
   class RadioGroupComponent < BaseComponent
     class OptionComponent < BaseComponent
-      attr_reader :value, :label, :checked, :disabled
+      attr_reader :value, :label, :checked, :disabled, :lang
 
-      def initialize(value:, label:, checked: false, disabled: false)
+      def initialize(value:, label:, checked: false, disabled: false, lang: nil)
         @value = value
         @label = label
         @checked = checked
         @disabled = disabled
+        @lang = lang
       end
 
       def call = ''
@@ -80,6 +82,7 @@ module NDS
         class: 'radio__input',
         checked: option.checked,
         disabled: option.disabled,
+        lang: option.lang,
       )
       if error_message.present?
         input_attrs[:aria] =
@@ -90,7 +93,9 @@ module NDS
         safe_join(
           [
             form.radio_button(attribute, option.value, input_attrs),
-            form.label(attribute, option.label, value: option.value, class: 'radio__label'),
+            form.label(
+              attribute, option.label, value: option.value, class: 'radio__label', lang: option.lang
+            ),
           ],
         )
       else
@@ -98,7 +103,7 @@ module NDS
         safe_join(
           [
             radio_button_tag(name, option.value, option.checked, input_attrs.merge(id:)),
-            label_tag(id, option.label, class: 'radio__label'),
+            label_tag(id, option.label, class: 'radio__label', lang: option.lang),
           ],
         )
       end

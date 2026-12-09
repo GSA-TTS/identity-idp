@@ -46,7 +46,7 @@ module TwoFactorAuthCode
     def nds_code_sent_message
       t(
         "nds.otp_verification.#{otp_delivery_preference}.code_sent_html",
-        number_html: content_tag(:strong, phone_number),
+        number_html: content_tag(:strong, nds_phone_number_html || phone_number),
       )
     end
 
@@ -179,6 +179,7 @@ module TwoFactorAuthCode
 
     attr_reader(
       :phone_number,
+      :nds_phone_number_html,
       :confirmation_for_add_phone,
     )
   end
