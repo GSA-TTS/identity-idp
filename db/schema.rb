@@ -10,11 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-<<<<<<< HEAD
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_194500) do
-=======
 ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
->>>>>>> LG-17854-acc-recovery-configuration-migrations
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
