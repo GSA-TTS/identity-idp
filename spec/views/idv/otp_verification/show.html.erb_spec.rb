@@ -33,10 +33,10 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
         '.auth--form-page h1',
         text: t('two_factor_authentication.header_text'),
       )
-      expect(rendered).to have_css('.auth__intro-description p strong', text: '(202) 555-1212')
+      expect(rendered).to have_css('.auth__intro-description p strong', text: '+1 202-555-1212')
       expect(rendered).to have_text(
         strip_tags(
-          t('nds.otp_verification.sms.code_sent_html', number_html: '(202) 555-1212'),
+          t('nds.otp_verification.sms.code_sent_html', number_html: '+1 202-555-1212'),
         ),
       )
       expect(rendered).to have_css('lg-nds-input-otp .input-otp__slot', count: 6)
@@ -81,12 +81,12 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
       it 'describes the code as called in' do
         expect(rendered).to have_text(
           strip_tags(
-            t('nds.otp_verification.voice.code_sent_html', number_html: '(202) 555-1212'),
+            t('nds.otp_verification.voice.code_sent_html', number_html: '+1 202-555-1212'),
           ),
         )
         expect(rendered).not_to have_text(
           strip_tags(
-            t('nds.otp_verification.sms.code_sent_html', number_html: '(202) 555-1212'),
+            t('nds.otp_verification.sms.code_sent_html', number_html: '+1 202-555-1212'),
           ),
         )
       end
