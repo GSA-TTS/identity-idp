@@ -66,7 +66,7 @@ RSpec.describe SiteKeyConcern do
         controller.unlock_site_key(user.password)
 
         expect(vault.unlocked?).to eq(true)
-        expect(user.reload.site_key.public_key).not_to eq(created.record.public_key)
+        expect(user.reload.site_key.id).not_to eq(created.record.id)
         expect(analytics).to have_logged_event(
           :site_key_unlock_failed, error: kind_of(String), replaced: true
         )
@@ -76,7 +76,7 @@ RSpec.describe SiteKeyConcern do
         controller.unlock_site_key(user.password, repair: false)
 
         expect(vault.unavailable?).to eq(true)
-        expect(user.reload.site_key.public_key).to eq(created.record.public_key)
+        expect(user.reload.site_key.id).to eq(created.record.id)
       end
     end
 

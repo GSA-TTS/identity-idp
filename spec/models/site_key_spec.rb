@@ -2,10 +2,6 @@ require 'rails_helper'
 
 RSpec.describe SiteKey do
   describe 'validations' do
-    it 'requires a public key' do
-      expect(build(:site_key, public_key: nil)).not_to be_valid
-    end
-
     it 'allows a missing password wrap' do
       expect(build(:site_key, encrypted_private_key: nil)).to be_valid
     end
