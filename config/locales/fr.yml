@@ -1801,8 +1801,8 @@ nds.mfa_confirmation.skip: Ignorer
 nds.mfa_locked.get_help_html: '%{read_link_html} ou %{support_link_html}.'
 nds.mfa_options.account_reset_html: Vous ne pouvez utiliser aucune des méthodes ci-dessus ? Vous pouvez %{link_html} puis en créer un nouveau. Vous ne perdrez aucune des informations que vous avez stockées auprès d’organismes publics.
 nds.mfa_options.heading: Sélectionner une méthode d’authentification
-nds.mfa_options.sms_info_html: Obtenez un code à usage unique par SMS au <strong>%{phone}</strong>.
-nds.mfa_options.voice_info_html: Obtenez un code à usage unique par appel téléphonique au <strong>%{phone}</strong> (numéros nord-américains uniquement).
+nds.mfa_options.sms_info_html: 'Obtenez un code à usage unique par SMS au <span class="text-no-wrap">%{phone}</span>.'
+nds.mfa_options.voice_info_html: 'Obtenez un code à usage unique par appel téléphonique au <span class="text-no-wrap">%{phone}</span>.'
 nds.mfa_options.webauthn_info: Connectez votre clé de sécurité physique pour vous connecter.
 nds.mfa_options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter.
 nds.mfa_setup.badge_passkey: Rapide et sécurisé
