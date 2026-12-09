@@ -8,13 +8,11 @@
       <% end %>
     </div>
     <%= link_to root_path, class: 'auth-entry__logo', aria: { label: APP_NAME } do %>
-      <%= image_tag(
-            asset_url('logo.svg'),
-            alt: '',
+      <%= render NDS::InlineSvgComponent.new(
+            asset: 'logo.svg',
             class: 'auth-entry__logo-image',
             width: 150,
             height: 20,
-            aria: { hidden: true },
           ) %>
     <% end %>
     <div class="auth-entry__copy">

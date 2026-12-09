@@ -15,4 +15,10 @@ class AccordionComponent < BaseComponent
     classes << 'usa-accordion--bordered' if bordered
     classes
   end
+
+  # The refreshed layout renders the panel collapsed, matching aria-expanded, so
+  # it doesn't paint open and then close when the accordion script runs.
+  def collapsed?
+    helpers.respond_to?(:nds_layout?) && helpers.nds_layout?
+  end
 end
