@@ -288,10 +288,7 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       expect(rendered).to have_css('.nds-summary__label', text: t('headings.residential_address'))
       expect(rendered).to have_content(address_pii[:address1])
       expect(rendered).to have_content(
-        t(
-          'idv.accessible_labels.masked_ssn',
-          first_number: ssn_pii[:ssn][0], last_number: ssn_pii[:ssn][-1],
-        ),
+        t('nds.masked_value.ssn_label', last_four: ssn_pii[:ssn][-4..]),
       )
       expect(rendered).to_not have_content(t('in_person_proofing.form.verify_info.passport'))
     end
