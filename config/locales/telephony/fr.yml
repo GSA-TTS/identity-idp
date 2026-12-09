@@ -38,7 +38,7 @@ fr:
         Alerte %{app_name} : Un autre compte utilisant vos informations personnelles s'est connecté. L'accès à ces comptes a été restreint. Nous vous avons envoyé un courriel contenant les instructions à suivre.
     error:
       friendly_message:
-        daily_voice_limit_reached: L’envoi de votre code à usage unique a échoué car vous avez dépassé le nombre maximal d’appels vers ce numéro de téléphone en 24 heures. Vous pouvez demander un code par SMS ou utiliser un autre numéro pour recevoir un appel téléphonique.
+        daily_voice_limit_reached: L’envoi de votre code à usage unique a échoué car vous avez dépassé le nombre maximal d’appels vers ce numéro de téléphone en 24 heures. Vous pouvez demander un code par SMS ou utiliser un autre numéro pour recevoir un appel téléphonique.
         duplicate_endpoint: Le numéro de téléphone saisi n’est pas valide.
         generic: L’envoi de votre code à usage unique a échoué.
         invalid_calling_area: Les appels vers ce numéro de téléphone ne sont pas pris en charge. Veuillez essayer par SMS si vous possédez un téléphone disposant de cette fonction.
