@@ -191,12 +191,12 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
 
       userinfo_1 = device_1[:userinfo]
       expect(userinfo_1['site_key']).to be_present
-      expect(userinfo_1['site_key_public']).to eq(JSON.parse(user.reload.site_key.public_key))
+      expect(userinfo_1).not_to have_key('site_key_public')
 
       # Only Device 1's browser DPoP key + client_id can unseal the JWE
-      private_jwk_1 = open_site_key_jwe(userinfo_1['site_key'], recipient_key: dpop_key_device_1)
-      expect(private_jwk_1).to include(userinfo_1['site_key_public'])
-      expect(private_jwk_1['d']).to be_present
+      key_jwk_1 = open_site_key_jwe(userinfo_1['site_key'], recipient_key: dpop_key_device_1)
+      expect(key_jwk_1).to include('kty' => 'oct', 'alg' => 'A256GCM')
+      expect(Base64.urlsafe_decode64(key_jwk_1['k']).bytesize).to eq(32)
 
       expect do
         open_site_key_jwe(userinfo_1['site_key'], recipient_key: dpop_key_device_2)
@@ -212,11 +212,11 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       # Device 2 signs in with a fresh browser session and fresh DPoP keypair
       reset!
       device_2 = run_mock_rp_signin(client_dpop_key: dpop_key_device_2)
-      private_jwk_2 = open_site_key_jwe(
+      key_jwk_2 = open_site_key_jwe(
         device_2[:userinfo]['site_key'],
         recipient_key: dpop_key_device_2,
       )
-      expect(private_jwk_2).to eq(private_jwk_1)
+      expect(key_jwk_2).to eq(key_jwk_1)
     end
 
     it 'releases the site key in an SSO session after direct sign-in without password capture' do
@@ -250,7 +250,7 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
 
     it 'destroys the site key on password reset and issues a fresh key on the next SP sign-in' do
       device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
-      old_public = device_1[:userinfo]['site_key_public']
+      old_key = open_site_key_jwe(device_1[:userinfo]['site_key'], recipient_key: dpop_key_device_1)
 
       new_password = 'N3w Strong Passw0rd!'
       user.update!(reset_password_sent_at: Time.zone.now)
@@ -268,7 +268,8 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
         user_password: new_password,
       )
       expect(user.reload.site_key).to be_present
-      expect(device_2[:userinfo]['site_key_public']).not_to eq(old_public)
+      new_key = open_site_key_jwe(device_2[:userinfo]['site_key'], recipient_key: dpop_key_device_2)
+      expect(new_key).not_to eq(old_key)
     end
 
     it 'unlocks an existing site key on direct sign-in so password change skips capture' do
@@ -324,7 +325,7 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
 
       # Device 1 signs into SP #1 and retains a live DPoP-bound access_token
       device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
-      key_1_public = device_1[:userinfo]['site_key_public']
+      key_1 = open_site_key_jwe(device_1[:userinfo]['site_key'], recipient_key: dpop_key_device_1)
 
       # Device 2 resets password (destroying Key 1) and creates Key 2 via SP #2
       new_password = 'N3w Strong Passw0rd!'
@@ -343,7 +344,12 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
         sp: second_sp,
         callback_uri: second_redirect_uri,
       )
-      expect(device_2[:userinfo]['site_key_public']).not_to eq(key_1_public)
+      key_2 = open_site_key_jwe(
+        device_2[:userinfo]['site_key'],
+        recipient_key: dpop_key_device_2,
+        client_id: second_sp.issuer,
+      )
+      expect(key_2).not_to eq(key_1)
 
       # Device 1's still-valid access_token calls /userinfo -> must omit stale site_key
       get api_openid_connect_userinfo_path,
