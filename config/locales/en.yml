@@ -1705,24 +1705,27 @@ nds.dashboard_security.piv_cac_added_on: Added on %{date}
 nds.dashboard_security.webauthn_add: Add key
 nds.dashboard_security.webauthn_nickname: Key nickname
 nds.dashboard_security.webauthn_platform_nickname: Passkey nickname
-nds.destructive_account_reset.cancel_request.cancel_button: Cancel delete account
-nds.destructive_account_reset.cancel_request.title: Cancel delete account
+nds.destructive_account_reset.cancel_request.cancel_button: Keep my account
+nds.destructive_account_reset.cancel_request.subtitle: Cancel your request to delete your account. You can keep using it as usual.
+nds.destructive_account_reset.cancel_request.title: Keep your account?
 nds.destructive_account_reset.confirm_delete_account.create_account: Create new account
 nds.destructive_account_reset.confirm_delete_account.heading: Account deleted
-nds.destructive_account_reset.confirm_request.cancel_note: If you change your mind, you can cancel out of account deletion any time.
+nds.destructive_account_reset.confirm_request.cancel_note: Changed your mind? You can cancel any time before you finish.
 nds.destructive_account_reset.confirm_request.heads_up: Heads up
-nds.destructive_account_reset.confirm_request.intro_html: We sent an email to <strong>%{email}</strong> to begin the account deletion process. This does not mean your account has been deleted.
-nds.destructive_account_reset.confirm_request.second_email: As a security measure, you will receive a second email with the link to continue deleting your account %{waiting_period} after the initial confirmation email arrives.
+nds.destructive_account_reset.confirm_request.intro_html: We sent an email to <strong>%{email}</strong> to start deleting your account. Your account isn’t deleted yet.
+nds.destructive_account_reset.confirm_request.second_email: For your security, we’ll send a second email %{waiting_period} after the first one. It has the link to finish deleting your account.
+nds.destructive_account_reset.delete_account.info: Only do this if you can’t get back into your account. You won’t be able to recover anything linked to it, and we’ll let the agencies you use with %{app_name} know it’s gone. You can create a new account with the same email address afterward.
+nds.destructive_account_reset.delete_account.title: 'Delete your account?'
 nds.destructive_account_reset.pending.cancel_request: Cancel deletion request
 nds.destructive_account_reset.pending.canceled_heading: We canceled your request to delete your account
 nds.destructive_account_reset.pending.canceled_info: Your request to delete your %{app_name} account has been canceled. You may continue using your %{app_name} account or create a new account deletion request.
 nds.destructive_account_reset.recovery_options.try_method_description_html: Make sure you have access to the authentication method(s) you set up when you created your account and %{link_html}.
 nds.destructive_account_reset.request.continue: Continue account deletion
-nds.destructive_account_reset.request.email1_body: You will first receive an email confirmation. This does not mean your account has been deleted at this point.
-nds.destructive_account_reset.request.email1_heading: Email 1
-nds.destructive_account_reset.request.email2_body: After %{interval} of the initial email confirmation, you will receive another email with a link to continue deleting your account. This requires you to confirm you want to delete your account. We cannot undo account deletion after this step.
-nds.destructive_account_reset.request.email2_heading: Email 2
-nds.destructive_account_reset.request.emails_heading: 'If you continue, you will receive two emails:'
+nds.destructive_account_reset.request.email1_body: Confirms your request. Your account isn’t deleted yet.
+nds.destructive_account_reset.request.email1_heading: First email
+nds.destructive_account_reset.request.email2_body: Arrives %{interval} later with a link to finish deleting your account. You can’t undo this final step.
+nds.destructive_account_reset.request.email2_heading: Second email
+nds.destructive_account_reset.request.emails_heading: If you continue, we’ll send you 2 emails
 nds.destructive_account_reset.request.intro: If you can’t sign in with the authentication methods you set up, you can regain access by deleting your account and creating a new one. Deleting your account won’t delete any information stored with other government agencies.
 nds.document_capture.mdl_alert_body: Other digital wallets will be supported later this year.
 nds.document_capture.mdl_alert_title: Currently supported with Google Wallet and Samsung Wallet.
@@ -1802,10 +1805,11 @@ nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
 nds.mfa_locked.get_help_html: '%{read_link_html} or %{support_link_html}.'
-nds.mfa_options.account_reset_html: Can’t use any of the methods above? You can %{link_html} and create a new one. Your information stored with government agencies won’t be lost.
+nds.mfa_options.account_reset: Can’t use any of these methods? Delete your account and create a new one. Information that government agencies have about you won’t be deleted.
+nds.mfa_options.account_reset_action: Delete account
 nds.mfa_options.heading: Select authentication method
-nds.mfa_options.sms_info_html: 'Get a one-time code via text message to <span class="text-no-wrap">%{phone}</span>.'
-nds.mfa_options.voice_info_html: 'Get a one-time code via phone call to <span class="text-no-wrap">%{phone}</span>.'
+nds.mfa_options.sms_info_html: Get a one-time code via text message to <span class="text-no-wrap">%{phone}</span>.
+nds.mfa_options.voice_info_html: Get a one-time code via phone call to <span class="text-no-wrap">%{phone}</span>.
 nds.mfa_options.webauthn_info: Plug in your physical security key to sign in.
 nds.mfa_options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in.
 nds.mfa_setup.badge_passkey: Fast and secure
@@ -1868,7 +1872,7 @@ nds.piv_cac_setup.step_3: Add your PIV or CAC
 nds.piv_cac_setup.step_3_info: You’ll be asked to choose a certificate and enter your PIN after clicking the continue button.
 nds.piv_cac_verification.error.bullet_2: Choosing another authentication method.
 nds.piv_cac_verification.error.bullet_3: Contacting the agency administrator that issued your PIV/CAC.
-nds.piv_cac_verification.error.get_help_html: 'Get help with %{piv_cac_link_html} or %{support_link_html}.'
+nds.piv_cac_verification.error.get_help_html: Get help with %{piv_cac_link_html} or %{support_link_html}.
 nds.piv_cac_verification.error.no_account: Don’t have a %{app_name} account?
 nds.piv_cac_verification.error.piv_cac_help_link: government employee IDs
 nds.piv_cac_verification.error.support_link: contact %{app_name} support
@@ -1899,7 +1903,7 @@ nds.security_check_failed.learn_more: Learn more about security checks
 nds.sign_in.heading_sp: Sign in to %{sp}
 nds.sign_in.password_updated_body: Please sign in with your new password.
 nds.sign_in.password_updated_heading: Your password has been changed.
-nds.sign_in.piv_cac: Sign in with government employee ID
+nds.sign_in.piv_cac: Use government employee ID
 nds.sign_in.sign_in_failed_heading: We couldn’t sign you in
 nds.sign_in.signed_out_heading: You’ve been signed out
 nds.sign_in.signed_out_session_limited_body: Your credentials were used in another browser. Please log in again to continue.

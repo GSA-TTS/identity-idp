@@ -10,7 +10,7 @@
                 'two_factor_authentication.opt_in.opted_out_last_30d_html',
                 phone_number_html: content_tag(
                   :strong,
-                  @phone_configuration.masked_phone.tr(' ', "\u00a0"),
+                  NDSMaskedValue.phone_html(@phone_configuration.phone),
                 ),
               ),
             ),

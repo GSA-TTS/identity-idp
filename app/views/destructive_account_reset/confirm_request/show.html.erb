@@ -7,22 +7,17 @@
         subtitle: tag.p(t('nds.destructive_account_reset.confirm_request.intro_html', email: email)),
       ) do |page| %>
     <% page.with_body do %>
-      <%# Figma's card has both the DS card border and the elevated shadow; the DS
-          elevated modifier drops the border, so a bled DS card inside an elevated
-          one draws the border on the same edge. %>
-      <div class="card card--elevated text-left">
-        <div class="card card--bleed">
-          <div class="card__stack">
-            <h2 class="text-body-emphasis"><%= t('nds.destructive_account_reset.confirm_request.heads_up') %></h2>
-            <div class="card__description stack stack--gap-24">
-              <p>
-                <%= t('nds.destructive_account_reset.confirm_request.second_email', waiting_period:) %>
-              </p>
-              <p><%= t('nds.destructive_account_reset.confirm_request.cancel_note') %></p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <%= render AlertComponent.new(
+            type: :info,
+            title: t('nds.destructive_account_reset.confirm_request.heads_up'),
+            message: safe_join(
+              [
+                t('nds.destructive_account_reset.confirm_request.second_email', waiting_period:),
+                t('nds.destructive_account_reset.confirm_request.cancel_note'),
+              ],
+              ' ',
+            ),
+          ) %>
     <% end %>
   <% end %>
 <% else %>

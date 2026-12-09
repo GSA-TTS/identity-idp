@@ -80,7 +80,7 @@ RSpec.describe 'two_factor_authentication/sms_opt_in/new.html.erb' do
       render
 
       expect(rendered).not_to have_css('hr.divider')
-      expect(rendered).to have_css('.auth__intro-description p strong', text: "(***)\u00a0***-5309")
+      expect(rendered).to have_css('.auth__intro-description p strong', text: '+1 •••-•••-5309')
       expect(rendered).to have_link(
         t('nds.sms_opt_in.terms_link'),
         href: MarketingSite.messaging_practices_url,
