@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
+import sinon from 'sinon';
 import { i18n } from '@18f/identity-i18n';
 import { setupServer } from 'msw/node';
 import type { SetupServer } from 'msw/node';
@@ -338,5 +339,41 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
 
     expect(queryByText('simple_form.required.text')).to.be.null();
     await waitFor(() => expect(window.location.hash).to.equal(inPersonURL));
+  });
+
+  context('in the NDS layout', () => {
+    const ndsWrapper: ComponentType = ({ children }) => (
+      <InPersonContext.Provider
+        value={{
+          inPersonURL,
+          locationsURL,
+          inPersonOutageMessageEnabled: false,
+          optedInToInPersonProofing: false,
+          usStatesTerritories,
+          ndsLayout: true,
+        }}
+      >
+        <SWRConfig value={{ provider: () => new Map() }}>{children}</SWRConfig>
+      </InPersonContext.Provider>
+    );
+
+    it('renders the NDS address search with a tertiary Back button', async () => {
+      const toPreviousStep = sinon.stub();
+      const { getByRole, container } = render(
+        <InPersonLocationFullAddressEntryPostOfficeSearchStep
+          {...DEFAULT_PROPS}
+          toPreviousStep={toPreviousStep}
+        />,
+        { wrapper: ndsWrapper },
+      );
+
+      expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
+      const back = getByRole('link', { name: 'forms.buttons.back' });
+      expect(back.classList.contains('usa-button--tertiary')).to.be.true();
+      expect(container.querySelector('.usa-button--outline')).not.to.exist();
+
+      await userEvent.click(back);
+      expect(toPreviousStep).to.have.been.calledOnce();
+    });
   });
 });

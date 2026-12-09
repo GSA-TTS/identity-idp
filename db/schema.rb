@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_151800) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -697,6 +697,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_151800) do
     t.bigint "profile_id", comment: "sensitive=false"
     t.datetime "profile_verified_at", comment: "sensitive=false"
     t.string "profile_requested_issuer", comment: "sensitive=false"
+    t.string "asserted_ial_acr", comment: "sensitive=false"
+    t.string "asserted_aal_acr", comment: "sensitive=false"
+    t.integer "profile_idv_level", comment: "sensitive=false"
     t.index "((returned_at)::date), issuer", name: "index_sp_return_logs_on_returned_at_date_issuer", where: "((billable = true) AND (returned_at IS NOT NULL))"
     t.index ["request_id"], name: "index_sp_return_logs_on_request_id", unique: true
   end
@@ -723,12 +726,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_151800) do
 
   create_table "user_consent_sts", comment: "Records of user consent for STS token exchange flows", force: :cascade do |t|
     t.bigint "user_id", null: false, comment: "sensitive=false"
-    t.string "target_app", null: false, comment: "Issuer of the target SP the user consented to sensitive=false"
+    t.string "target_issuer", null: false, comment: "Issuer of the target SP the user consented to sensitive=false"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
-    t.string "actor_app", null: false, comment: "Actor issuer the user consented to sensitive=false"
+    t.string "actor_issuer", null: false, comment: "Actor issuer the user consented to sensitive=false"
     t.boolean "is_revoked", default: false, null: false, comment: "Whether the user revoked consent. False means consent has not been revoked and is currently active. sensitive=false"
-    t.index ["user_id", "target_app", "actor_app"], name: "index_user_consent_sts_on_active_user_target_actor", unique: true, where: "(NOT is_revoked)"
+    t.index ["user_id", "target_issuer", "actor_issuer"], name: "index_user_consent_sts_on_active_user_target_actor", unique: true, where: "(NOT is_revoked)"
     t.index ["user_id"], name: "index_user_consent_sts_on_user_id"
   end
 

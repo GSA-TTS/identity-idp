@@ -42,6 +42,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
   subject(:presenter) { OpenidConnectUserInfoPresenter.new(identity, session_accessor:) }
 
   describe '#user_info' do
+    let(:phone_verified) { true }
     let(:pii) do
       {
         first_name: 'John',
@@ -53,6 +54,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
         state: 'DC',
         zipcode: '  12345-1234',
         phone: '(703) 555-5555',
+        phone_verified:,
         ssn: '666661234',
       }
     end
@@ -256,6 +258,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
         end
 
         context 'the user has verified their identity' do
+          let(:phone_verified) { false }
           it 'includes the proofed attributes' do
             aggregate_failures do
               expect(user_info[:ial]).to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
@@ -265,7 +268,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
               expect(user_info[:family_name]).to eq('Smith')
               expect(user_info[:birthdate]).to eq('1970-12-31')
               expect(user_info[:phone]).to eq('+17035555555')
-              expect(user_info[:phone_verified]).to eq(true)
+              expect(user_info[:phone_verified]).to eq(false)
               expect(user_info[:address]).to eq(
                 formatted: "123 Fake St\nApt 456\nWashington, DC 12345",
                 street_address: "123 Fake St\nApt 456",
@@ -325,8 +328,10 @@ RSpec.describe OpenidConnectUserInfoPresenter do
             city: 'Washington',
             state: 'DC',
             zipcode: '20001-1234',
+            phone_verified: true,
           )
         end
+        let(:document_capture_session) { create(:document_capture_session) }
         before do
           allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
             .and_return([service_provider.issuer])
@@ -335,6 +340,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
               issuer: service_provider.issuer,
               pii: stepdown_pii,
               expiration: 5.minutes.in_seconds,
+              document_capture_session_uuid: document_capture_session.uuid,
             )
           end
         end
@@ -405,6 +411,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
               issuer: 'urn:gov:gsa:openidconnect:other',
               pii: stepdown_pii,
               expiration: 5.minutes.in_seconds,
+              document_capture_session_uuid: 'whatever',
             )
           end
 
@@ -553,7 +560,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
         allow(IdentityConfig.store).to receive(:document_images_sharing_enabled).and_return(true)
         allow(IdentityConfig.store).to receive(:document_images_sharing_service_providers)
           .and_return([service_provider.issuer])
-        identity.biometric_sharing_consent_at = profile.verified_at + 1.second
+        identity.biometric_sharing_consent_at = profile.verified_at + 1.second if profile
       end
 
       context 'when sharing is authorized and the profile has stored artifacts' do
@@ -636,6 +643,58 @@ RSpec.describe OpenidConnectUserInfoPresenter do
 
         it 'omits the document_metadata claim' do
           expect(user_info).not_to have_key(:document_metadata)
+        end
+      end
+
+      context 'with identity resolution stepdown' do
+        let(:pii) { nil }
+        let(:profile) { nil }
+        let(:scope) { 'openid document_images profile social_security_number' }
+        let(:acr_values) { Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR }
+        let(:document_capture_session) do
+          create(:document_capture_session, user: identity.user, issuer: service_provider.issuer)
+        end
+
+        before do
+          identity.biometric_sharing_consent_at = Time.zone.now
+          allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+            .and_return([service_provider.issuer])
+          OutOfBandSessionAccessor.new(rails_session_id).put_idv_resolution_stepdown(
+            issuer: service_provider.issuer,
+            pii: Pii::Attributes.new_from_hash(first_name: 'Jane', ssn: '666661234'),
+            document_capture_session_uuid: document_capture_session.uuid,
+            expiration: 5.minutes.in_seconds,
+          )
+          create(
+            :document_artifact,
+            document_capture_session:,
+            image_type: 'front',
+          )
+          create(
+            :document_metadata,
+            document_capture_session:,
+            document_data: {
+              document_number: 'D-5',
+              document_issued: '2020-03-03',
+              document_expiration: '2030-03-03',
+              document_jurisdiction: 'WA',
+            },
+          )
+        end
+
+        it 'returns document image URLs from the document capture session' do
+          expect(user_info[:document_images]).to eq(
+            front: api_openid_connect_document_image_url(image_type: 'front'),
+          )
+        end
+
+        it 'returns document metadata from the document capture session' do
+          expect(user_info[:document_metadata]).to eq(
+            document_number: 'D-5',
+            document_issued: '2020-03-03',
+            document_expiration: '2030-03-03',
+            document_jurisdiction: 'WA',
+          )
         end
       end
 

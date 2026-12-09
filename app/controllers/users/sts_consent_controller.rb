@@ -39,19 +39,19 @@ module Users
     private
 
     def build_form
-      StsConsentForm.new(user: current_user, target_app:, actor_app:)
+      StsConsentForm.new(user: current_user, target_issuer:, actor_issuer:)
     end
 
-    def target_app
-      sp_session[:sts_target_app]
+    def target_issuer
+      sp_session[:sts_target_issuer]
     end
 
     def sp_return_url_resolver
       SpReturnUrlResolver.new(service_provider: current_sp)
     end
 
-    def actor_app
-      sp_session[:sts_actor_app]
+    def actor_issuer
+      sp_session[:sts_actor_issuer]
     end
 
     def permitted_params
@@ -65,7 +65,7 @@ module Users
     end
 
     def ensure_sp_in_session_with_request_url
-      return if sp_session&.dig(:request_url) && target_app.present? && actor_app.present?
+      return if sp_session&.dig(:request_url) && target_issuer.present? && actor_issuer.present?
 
       redirect_to account_url
     end
