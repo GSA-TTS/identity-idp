@@ -55,7 +55,6 @@ class OpenidConnectAttributeScoper
     document_images: %w[document_images],
     document_metadata: %w[document_images],
     site_key: %w[site_key],
-    site_key_public: %w[site_key],
   }.with_indifferent_access.freeze
 
   SCOPE_ATTRIBUTE_MAP = {}.tap do |scope_attribute_map|

@@ -231,7 +231,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   # The site key is released only when the request proved possession of the key it is sealed to
-  # (the DPoP key, passed in by the controller) and the private key is still open in the person's
+  # (the DPoP key, passed in by the controller) and the key is still open in the person's
   # session. A request that granted the scope but cannot meet both leaves the claims out, so the
   # service provider re-authorizes rather than receiving a key it cannot use.
   def site_key_releasable?
@@ -243,15 +243,18 @@ class OpenidConnectUserInfoPresenter
       @site_key_recipient.group.curve_name == SiteKeys::Sealer::CURVE
   end
 
+  # The AES-256 key travels as a symmetric JWK (RFC 7518 §6.4), which the page can pass straight to
+  # WebCrypto's importKey as a non-extractable key.
   def site_key_attributes
+    key = Base64.urlsafe_encode64(site_key_private_key, padding: false)
+    jwk = { kty: 'oct', k: key, alg: 'A256GCM' }
     {
       site_key: SiteKeys::Sealer.seal(
-        SiteKeys::KeyPair.from_private_bytes(site_key_private_key).private_jwk.to_json,
+        jwk.to_json,
         recipient: @site_key_recipient,
         client_id: identity.service_provider,
         cty: 'jwk+json',
       ),
-      site_key_public: JSON.parse(site_key_record.public_key),
     }
   end
 
