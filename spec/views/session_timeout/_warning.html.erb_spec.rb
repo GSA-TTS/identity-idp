@@ -13,25 +13,25 @@ RSpec.describe 'session_timeout/_warning.html.erb' do
   context 'in the nds bucket' do
     let(:nds) { true }
 
-    it 'renders the design-system header-bar modal with heading, copy, and stacked actions' do
+    it 'renders the title, description and actions in the design-system modal slots' do
       expect(rendered).to have_css('lg-modal.session-timeout-modal dialog.modal', visible: :all)
       expect(rendered).to have_css(
-        '.modal__body > .modal__heading > .modal__close',
-        visible: :all,
-      )
-      expect(rendered).not_to have_css('.modal__title', visible: :all)
-      expect(rendered).to have_css(
-        '.modal__content .copy.copy--centered h2',
+        '.modal__body > .modal__heading > h2.modal__title',
         text: t('headings.session_timeout_warning'),
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.modal__content .copy.copy--centered.copy--muted lg-countdown',
+        '.modal__heading > .modal__title + .modal__close',
         visible: :all,
       )
-      expect(rendered).to have_css('.copy--muted [role="timer"]', visible: :all)
+      expect(rendered).to have_css(
+        '.modal__content > p.modal__description lg-countdown',
+        visible: :all,
+      )
+      expect(rendered).to have_css('.modal__content > p.usa-sr-only[role="timer"]', visible: :all)
+      expect(rendered).not_to have_css('.copy, .stack', visible: :all)
 
-      buttons = Nokogiri::HTML(rendered).css('.modal__content .modal__actions .usa-button')
+      buttons = Nokogiri::HTML(rendered).css('.modal__content > .modal__actions .usa-button')
       expect(buttons.map { |b| b.text.strip }).to eq(
         [
           t('notices.timeout_warning.partially_signed_in.continue'),
@@ -39,15 +39,14 @@ RSpec.describe 'session_timeout/_warning.html.erb' do
         ],
       )
       expect(buttons.first['id']).to eq('session-keepalive-btn')
-      expect(buttons.map { |b| b['class'].split }).to all(include('usa-button--lg'))
       expect(buttons.last['class'].split).to include('usa-button--secondary')
     end
 
-    it 'labels and describes the dialog with the heading and the timer live region' do
+    it 'labels and describes the dialog with the title and description' do
       doc = Nokogiri::HTML(rendered)
       dialog = doc.css('dialog').first
-      expect(dialog['aria-labelledby']).to eq(doc.css('.modal__content h2').first['id'])
-      expect(dialog['aria-describedby']).to eq(doc.css('[role="timer"]').first['id'])
+      expect(dialog['aria-labelledby']).to eq(doc.css('.modal__title').first['id'])
+      expect(dialog['aria-describedby']).to eq(doc.css('.modal__description').first['id'])
     end
 
     it 'does not render the legacy icon, divider, or utility heading' do

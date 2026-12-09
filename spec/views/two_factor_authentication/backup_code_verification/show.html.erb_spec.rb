@@ -91,12 +91,11 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
       )
     end
 
-    it 'resets the field top margin so the form gap matches Figma' do
+    it 'renders the code field in the form body' do
       render
 
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input.margin-top-0 ' \
-        'input#backup_code_verification_form_backup_code',
+        '.auth__form-page-body .usa-input input#backup_code_verification_form_backup_code',
       )
     end
 

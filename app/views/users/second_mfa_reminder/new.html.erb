@@ -1,33 +1,32 @@
 <% self.title = t('users.second_mfa_reminder.heading') %>
 
 <% if nds_layout? %>
-  <% content_for(:skip_layout_flash, 'true') %>
   <% content_for(:nds_page_density, 'mobile-compact') %>
-  <section class="status-page tablet:padding-x-2px">
-    <%= render FlashComponent.new(flash:) %>
-    <span class="status-page__media nds-status-icon nds-status-icon--info">
-      <%= render NDS::IconComponent.new(icon: :info, size: 24) %>
-    </span>
-    <h1 class="status-page__heading"><%= t('users.second_mfa_reminder.heading') %></h1>
-    <hr class="status-page__rule divider" />
-    <div class="status-page__body copy copy--muted">
-      <p><%= t('users.second_mfa_reminder.description') %></p>
-    </div>
-    <div class="actions actions--align-stretch width-full">
-      <%= render ButtonComponent.new(
-            url: second_mfa_reminder_path,
-            method: :post,
-            params: { add_method: true },
-            full_width: true,
-          ).with_content(t('nds.mfa_confirmation.add_method')) %>
-      <%= render ButtonComponent.new(
-            url: second_mfa_reminder_path,
-            method: :post,
-            variant: :tertiary,
-            full_width: true,
-          ).with_content(t('nds.second_mfa_reminder.skip')) %>
-    </div>
-  </section>
+  <%= render NDS::FormPageComponent.new(
+        title: t('users.second_mfa_reminder.heading'),
+        subtitle: tag.p(t('users.second_mfa_reminder.description')),
+      ) do |page| %>
+    <% page.with_media do %>
+      <%= render NDS::StatusIconComponent.new(status: :info) %>
+    <% end %>
+
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(
+              url: second_mfa_reminder_path,
+              method: :post,
+              params: { add_method: true },
+              full_width: true,
+            ).with_content(t('nds.mfa_confirmation.add_method')) %>
+        <%= render ButtonComponent.new(
+              url: second_mfa_reminder_path,
+              method: :post,
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('nds.second_mfa_reminder.skip')) %>
+      <% end %>
+    <% end %>
+  <% end %>
 <% else %>
 <%= render StatusPageComponent.new(status: :info, icon: :question) do |c| %>
   <% c.with_header { t('users.second_mfa_reminder.heading') } %>

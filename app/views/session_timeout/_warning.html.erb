@@ -1,70 +1,56 @@
 <% if respond_to?(:nds_layout?) && nds_layout? %>
-  <%# NDS: design-system header-bar modal (Close in .modal__heading). The %>
-  <%# "Need more time?" heading and copy sit in .modal__content, centered with %>
-  <%# .copy--centered, above the stacked full-width .modal__actions. Layout %>
-  <%# utilities follow Product Flows: desktop (230:25990) has a 48px inset %>
-  <%# (design system: 40px) and 24px gaps; mobile (230:25915) has a 12px %>
-  <%# title/copy gap and 48px above the buttons. %>
-  <%= render ModalComponent.new(class: 'session-timeout-modal', header_bar: true) do |c| %>
-    <div class="stack stack--gap-24 tablet:padding-x-1 tablet:padding-top-205 tablet:padding-bottom-1">
-      <div class="stack stack--gap-12">
-        <div class="copy copy--centered">
-          <h2 id="<%= c.label_id %>"><%= t('headings.session_timeout_warning') %></h2>
-        </div>
-        <div class="copy copy--centered copy--muted tablet:padding-top-105">
-          <p>
-            <%= t(
-                  # i18n-tasks-use t('notices.timeout_warning.signed_in.message_html')
-                  # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.message_html')
-                  'message_html',
-                  scope: modal_presenter.translation_scope,
-                  time_left_in_session_html: render(
-                    CountdownComponent.new(
-                      expiration: Time.zone.now,
-                      start_immediately: false,
-                    ),
-                  ),
-                ) %>
-          </p>
-          <p class="usa-sr-only" id="<%= c.description_id %>" role="timer" aria-live="polite" aria-atomic="true">
-            <%= t(
-                  # i18n-tasks-use t('notices.timeout_warning.signed_in.live_region_message_html')
-                  # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.live_region_message_html')
-                  'live_region_message_html',
-                  scope: modal_presenter.translation_scope,
-                  time_left_in_session_html: render(
-                    CountdownComponent.new(
-                      expiration: Time.zone.now,
-                      update_interval: 30.seconds,
-                      start_immediately: false,
-                    ),
-                  ),
-                ) %>
-          </p>
-        </div>
-      </div>
-      <div class="modal__actions padding-top-3 tablet:padding-top-0">
-        <%= render ButtonComponent.new(
-              url: new_user_session_url(timeout: :session, request_id: sp_session[:request_id]),
-              id: 'session-keepalive-btn',
-              size: :lg,
-            ).with_content(
-              # i18n-tasks-use t('notices.timeout_warning.signed_in.continue')
-              # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.continue')
-              t('continue', scope: modal_presenter.translation_scope),
-            ) %>
-        <%= render ButtonComponent.new(
-              url: logout_path,
-              method: :delete,
-              variant: :secondary,
-              size: :lg,
-            ).with_content(
-              # i18n-tasks-use t('notices.timeout_warning.signed_in.sign_out')
-              # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.sign_out')
-              t('sign_out', scope: modal_presenter.translation_scope),
-            ) %>
-      </div>
-    </div>
+  <%= render ModalComponent.new(class: 'session-timeout-modal') do |c| %>
+    <% c.with_title { t('headings.session_timeout_warning') } %>
+    <% c.with_description do %>
+      <%= t(
+            # i18n-tasks-use t('notices.timeout_warning.signed_in.message_html')
+            # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.message_html')
+            'message_html',
+            scope: modal_presenter.translation_scope,
+            time_left_in_session_html: render(
+              CountdownComponent.new(
+                expiration: Time.zone.now,
+                start_immediately: false,
+              ),
+            ),
+          ) %>
+    <% end %>
+    <p class="usa-sr-only" role="timer" aria-live="polite" aria-atomic="true">
+      <%= t(
+            # i18n-tasks-use t('notices.timeout_warning.signed_in.live_region_message_html')
+            # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.live_region_message_html')
+            'live_region_message_html',
+            scope: modal_presenter.translation_scope,
+            time_left_in_session_html: render(
+              CountdownComponent.new(
+                expiration: Time.zone.now,
+                update_interval: 30.seconds,
+                start_immediately: false,
+              ),
+            ),
+          ) %>
+    </p>
+    <% c.with_footer do %>
+      <%= render ButtonComponent.new(
+            url: new_user_session_url(timeout: :session, request_id: sp_session[:request_id]),
+            id: 'session-keepalive-btn',
+            full_width: true,
+          ).with_content(
+            # i18n-tasks-use t('notices.timeout_warning.signed_in.continue')
+            # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.continue')
+            t('continue', scope: modal_presenter.translation_scope),
+          ) %>
+      <%= render ButtonComponent.new(
+            url: logout_path,
+            method: :delete,
+            variant: :secondary,
+            full_width: true,
+          ).with_content(
+            # i18n-tasks-use t('notices.timeout_warning.signed_in.sign_out')
+            # i18n-tasks-use t('notices.timeout_warning.partially_signed_in.sign_out')
+            t('sign_out', scope: modal_presenter.translation_scope),
+          ) %>
+    <% end %>
   <% end %>
 <% else %>
   <%= render ModalComponent.new(class: 'session-timeout-modal') do |c| %>

@@ -97,10 +97,10 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
       )
     end
 
-    it 'renders the rules of use details below a divider' do
+    it 'renders the rules of use details without a divider' do
       render
 
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
       expect(rendered).to have_css('.auth__form-page-body .copy ul.stack li', count: 4)
       expect(rendered).not_to have_content('Rules of Use:')
     end
@@ -110,7 +110,7 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
 
       expect(rendered).to have_css("form[action='#{rules_of_use_path}'][method='post']")
       expect(rendered).to have_css(
-        '.auth__form-page-body .tablet\\:margin-x-neg-3 lg-validated-field ' \
+        '.auth__form-page-body lg-validated-field ' \
           'input.usa-checkbox__input.usa-checkbox__input--bordered[type=checkbox][value="1"]' \
           '[name="rules_of_use_form[terms_accepted]"][required]',
       )
@@ -124,7 +124,7 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
         text: t('users.rules_of_use.check_box_to_accept', app_name: APP_NAME),
       )
       expect(rendered).to have_css(
-        "label a.link[href='#{MarketingSite.rules_of_use_url}'][target=_blank]",
+        "label a.link--nowrap:not(.link)[href='#{MarketingSite.rules_of_use_url}'][target=_blank]",
         text: t('titles.rules_of_use'),
       )
     end

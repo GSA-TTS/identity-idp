@@ -36,15 +36,16 @@ RSpec.describe 'destructive_account_reset/delete_account/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__header h1.status-page__heading',
-        text: t('destructive_account_reset.delete_account.title'),
+        '.auth__intro h1',
+        text: t('nds.destructive_account_reset.delete_account.title'),
       )
     end
 
-    it 'renders the legacy unrecoverable-data warning without the extra question' do
-      info = t('destructive_account_reset.delete_account.info', app_name: APP_NAME)
-      expect(info).to include('You will not be able to recover any information')
+    it 'renders the unrecoverable-data warning without repeating the heading' do
+      info = t('nds.destructive_account_reset.delete_account.info', app_name: APP_NAME)
+      expect(info).to include('You won’t be able to recover anything')
       expect(rendered).to have_css('.auth__intro-description', text: info)
+      expect(rendered).not_to have_content(t('destructive_account_reset.delete_account.title'))
       expect(rendered).not_to have_content(
         t('destructive_account_reset.delete_account.are_you_sure'),
       )

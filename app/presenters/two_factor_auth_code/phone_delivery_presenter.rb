@@ -46,15 +46,15 @@ module TwoFactorAuthCode
     def nds_code_sent_message
       t(
         "nds.otp_verification.#{otp_delivery_preference}.code_sent_html",
-        number_html: content_tag(:strong, phone_number),
+        number_html: content_tag(:strong, nds_phone_number_html || phone_number),
       )
     end
 
     def nds_do_not_share_message
       t(
         'nds.otp_verification.do_not_share_html',
-        # A plain anchor: the NDS view nests this in DS `copy copy--muted`, which
-        # styles it as Figma's muted, underlined inline link (no icon).
+        # A plain anchor: the DS intro description styles it as Figma's muted,
+        # underlined inline link (no icon).
         link_html: link_to(
           safe_join(
             [
@@ -179,6 +179,7 @@ module TwoFactorAuthCode
 
     attr_reader(
       :phone_number,
+      :nds_phone_number_html,
       :confirmation_for_add_phone,
     )
   end

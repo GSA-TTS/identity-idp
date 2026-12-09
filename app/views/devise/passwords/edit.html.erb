@@ -2,13 +2,7 @@
   <% self.title = t('nds.reset_password.heading') %>
   <%= render NDS::FormPageComponent.new(
         title: t('nds.reset_password.heading'),
-        subtitle: tag.div(
-          tag.p(safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' ')),
-          class: 'copy copy--centered copy--muted',
-        ),
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
+        subtitle: tag.p(safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' ')),
       ) do |page| %>
     <% page.with_body do %>
       <%= simple_form_for(
@@ -26,7 +20,6 @@
                   attribute: :password,
                   type: :password,
                   label: t('forms.password'),
-                  field_class: 'margin-top-0',
                   error_message: @reset_password_form.errors[:password].first,
                   required: true,
                   autocomplete: 'new-password',

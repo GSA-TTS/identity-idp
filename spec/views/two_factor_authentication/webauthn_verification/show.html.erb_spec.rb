@@ -243,8 +243,15 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
           text: t('nds.webauthn_verification.platform_heading'),
         )
         expect(rendered).to have_css(
-          '.auth__intro-description',
-          text: t('nds.webauthn_verification.platform_intro'),
+          '.auth__intro-description p',
+          text: t(
+            'nds.webauthn_platform_recommended.info_html',
+            phishing_resistant_html: '|',
+          ).split('|').first.strip,
+        )
+        expect(rendered).to have_css(
+          '.auth__intro-description p a.link[target=_blank]',
+          text: t('nds.webauthn_platform_recommended.phishing_resistant'),
         )
       end
 
@@ -259,10 +266,10 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
         )
       end
 
-      it 'renders the remember-device checkbox as a tile' do
+      it 'renders the remember-device checkbox in a card' do
         expect(rendered).to have_css(
-          '.auth__form-page-body .checkbox input[type=checkbox][name=remember_device]' \
-            '.checkbox__input.checkbox__input--tile',
+          '.auth__form-page-body .card .checkbox input[type=checkbox][name=remember_device]' \
+            '.checkbox__input:not(.checkbox__input--tile)',
         )
         expect(rendered).to have_css(
           'input[type=hidden][name=remember_device][value="0"]',

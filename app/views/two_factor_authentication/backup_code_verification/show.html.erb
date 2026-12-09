@@ -6,7 +6,6 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('two_factor_authentication.backup_code_header_text'),
-        intro_gap: 16,
         subtitle: tag.span(t('two_factor_authentication.backup_code_prompt'), class: 'copy--muted'),
       ) do |page| %>
     <% page.with_body do %>
@@ -20,7 +19,6 @@
                 form: f,
                 attribute: :backup_code,
                 label: t('forms.two_factor.backup_code'),
-                field_class: 'margin-top-0',
                 error_message: backup_code_error,
                 error_messages: {
                   valueMissing: t('simple_form.required.text'),
@@ -35,23 +33,16 @@
                 class: 'text-uppercase backup-code',
                 maxlength: 14,
               ) %>
-          <div class="checkbox-group">
-            <div class="checkbox">
-              <%= f.check_box(
-                    :remember_device,
-                    { class: 'checkbox__input checkbox__input--tile',
-                      checked: @presenter.remember_device_box_checked?,
-                      autocomplete: 'off',
-                      aria: { describedby: 'remember-browser-description' } },
-                    '1',
-                    '0',
-                  ) %>
-              <%= f.label :remember_device, class: 'checkbox__label' do %>
-                <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.mfa.remember_device_info') %></span>
-              <% end %>
-            </div>
-          </div>
+          <%= render NDS::CheckboxComponent.new(
+                form: f,
+                attribute: :remember_device,
+                label: t('forms.messages.remember_device'),
+                description: t('nds.mfa.remember_device_info'),
+                description_id: 'remember-browser-description',
+                variant: :tile,
+                checked: @presenter.remember_device_box_checked?,
+                autocomplete: 'off',
+              ) %>
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
             <%= render ButtonComponent.new(type: :submit, full_width: true)
                   .with_content(t('forms.buttons.continue')) %>

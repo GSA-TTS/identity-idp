@@ -311,8 +311,8 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
           text: t('two_factor_authentication.login_options.sms'),
         )
         expect(rendered).to have_css(
-          "button[value='sms'] .card__description strong",
-          text: user.phone_configurations.first.masked_phone,
+          "button[value='sms'] .card__description .text-no-wrap",
+          text: NDSMaskedValue.phone(user.phone_configurations.first.phone),
         )
         expect(rendered).to have_css(
           "button[value='voice'] .card__title",
@@ -472,10 +472,15 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
         allow(IdentityConfig.store).to receive(:account_recovery_v2_enabled).and_return(false)
       end
 
-      it 'offers the legacy delete-your-account link below the cards' do
+      it 'offers account deletion in an info alert below the cards' do
         expect(rendered).to have_css(
-          '.auth__actions .copy a',
-          text: t('two_factor_authentication.account_reset.link'),
+          '.auth__form-page-body form + .usa-alert--info',
+          text: t('nds.mfa_options.account_reset'),
+        )
+        expect(rendered).to have_link(
+          t('nds.mfa_options.account_reset_action'),
+          href: account_reset_recovery_options_path(locale: LinkLocaleResolver.locale),
+          class: %w[usa-alert__action usa-button--secondary],
         )
       end
 

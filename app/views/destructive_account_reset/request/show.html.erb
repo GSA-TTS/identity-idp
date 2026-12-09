@@ -4,57 +4,47 @@
 <% if nds_layout? %>
   <% content_for(:nds_page_density, 'mobile-compact') %>
   <% request_intro = capture do %>
-    <div class="stack stack--gap-24 copy--muted">
-      <p><%= t('nds.destructive_account_reset.request.intro') %></p>
-      <p>
-        <%= new_tab_link_to(
-              t('destructive_account_reset.request.account_delete_link'),
-              MarketingSite.help_center_article_url(
-                category: 'manage-your-account',
-                article: 'delete-your-account',
-              ),
-              class: 'link',
-            ) %>
-      </p>
-    </div>
+    <p><%= t('nds.destructive_account_reset.request.intro') %></p>
+    <p>
+      <%= new_tab_link_to(
+            t('destructive_account_reset.request.account_delete_link'),
+            MarketingSite.help_center_article_url(
+              category: 'manage-your-account',
+              article: 'delete-your-account',
+            ),
+            class: 'link',
+          ) %>
+    </p>
   <% end %>
   <%= render NDS::FormPageComponent.new(
         title: t('destructive_account_reset.request.delete_account'),
         subtitle: request_intro,
-        intro_gap: 16,
-        responsive_heading: true,
-        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_body do %>
       <hr class="divider" />
 
-      <h2 class="text-body-emphasis text-center margin-0">
+      <h2 class="text-body-emphasis text-center">
         <%= t('nds.destructive_account_reset.request.emails_heading') %>
       </h2>
 
-      <%# Figma's card has both the DS card border and the elevated shadow; the DS
-          elevated modifier drops the border, so a bled DS card inside an elevated
-          one draws the border on the same edge. %>
-      <div class="card card--elevated text-left">
-        <div class="card card--bleed margin-y-neg-3">
-          <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
-            <div class="card__stack">
-              <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email1_heading') %></h3>
-              <p class="card__description"><%= t('nds.destructive_account_reset.request.email1_body') %></p>
-            </div>
-            <hr class="divider" />
-            <div class="card__stack">
-              <h3 class="text-body-emphasis margin-0"><%= t('nds.destructive_account_reset.request.email2_heading') %></h3>
-              <p class="card__description">
-                <%= t(
-                      'nds.destructive_account_reset.request.email2_body',
-                      interval: @account_reset_deletion_period_interval,
-                    ) %>
-              </p>
-            </div>
-          <% end %>
-        </div>
-      </div>
+      <%= render NDS::CardComponent.new(class: 'text-left') do %>
+        <%= render NDS::StackComponent.new(gap: 24, align: :stretch) do %>
+          <div class="card__stack">
+            <h3 class="text-body-emphasis"><%= t('nds.destructive_account_reset.request.email1_heading') %></h3>
+            <p class="card__description"><%= t('nds.destructive_account_reset.request.email1_body') %></p>
+          </div>
+          <hr class="divider" />
+          <div class="card__stack">
+            <h3 class="text-body-emphasis"><%= t('nds.destructive_account_reset.request.email2_heading') %></h3>
+            <p class="card__description">
+              <%= t(
+                    'nds.destructive_account_reset.request.email2_body',
+                    interval: @account_reset_deletion_period_interval,
+                  ) %>
+            </p>
+          </div>
+        <% end %>
+      <% end %>
     <% end %>
 
     <% page.with_actions do %>

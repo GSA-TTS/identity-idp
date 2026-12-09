@@ -20,7 +20,6 @@
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-          <hr class="divider" />
           <div class="copy copy--muted">
             <%# Product Flows (868:20555) spaces the rules 12px apart. The list %>
             <%# markup lives in the locale string shared with the legacy page, %>
@@ -36,25 +35,23 @@
           <%# Product Flows (868:20555) uses the design-system bordered checkbox, %>
           <%# widened 24px past the column on each side on desktop (480px); %>
           <%# full column width on mobile (868:20538). %>
-          <div class="tablet:margin-x-neg-3">
-            <%= render ValidatedFieldComponent.new(
-                  form: f,
-                  name: :terms_accepted,
-                  as: :boolean,
-                  label: capture do %>
-                    <%= t('users.rules_of_use.check_box_to_accept', app_name: APP_NAME) %>
-                    <%= new_tab_link_to(
-                          t('titles.rules_of_use'),
-                          MarketingSite.rules_of_use_url,
-                          class: 'link',
-                        ) %>
-                  <% end,
-                  input_html: { class: 'usa-checkbox__input--bordered' },
-                  label_html: { class: 'usa-checkbox__label--regular' },
-                  wrapper_html: { class: 'usa-checkbox' },
-                  required: true,
-                ) %>
-          </div>
+          <%= render ValidatedFieldComponent.new(
+                form: f,
+                name: :terms_accepted,
+                as: :boolean,
+                label: capture do %>
+                  <%= t('users.rules_of_use.check_box_to_accept', app_name: APP_NAME) %>
+                  <%= new_tab_link_to(
+                        t('titles.rules_of_use'),
+                        MarketingSite.rules_of_use_url,
+                        class: 'link--nowrap',
+                      ) %>
+                <% end,
+                input_html: { class: 'usa-checkbox__input--bordered' },
+                label_html: { class: 'usa-checkbox__label--regular' },
+                wrapper_html: { class: 'usa-checkbox' },
+                required: true,
+              ) %>
         <% end %>
       <% end %>
 

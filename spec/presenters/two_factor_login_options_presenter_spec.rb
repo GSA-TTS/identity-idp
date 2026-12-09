@@ -94,24 +94,22 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
       )
   end
 
-  it 'supplies the Product Flows reset copy with the same link for NDS' do
+  it 'supplies a delete-your-account alert action with the same link for NDS' do
     allow_any_instance_of(TwoFactorLoginOptionsPresenter).to \
       receive(:account_reset_token_valid?).and_return(false)
 
-    expect(presenter.nds_account_reset_or_cancel_link).to eq \
-      t(
-        'nds.mfa_options.account_reset_html',
-        link_html: view.link_to(
-          t('two_factor_authentication.account_reset.link'),
-          account_reset_recovery_options_path(locale: LinkLocaleResolver.locale),
-        ),
-      )
+    expect(presenter.nds_account_reset_action).to eq(
+      label: t('nds.mfa_options.account_reset_action'),
+      url: account_reset_recovery_options_path(locale: LinkLocaleResolver.locale),
+    )
+    expect(presenter.nds_account_reset_cancel_link).to be_nil
   end
 
   it 'supplies the same cancel link for NDS when the token is valid' do
     allow(presenter).to receive(:account_reset_token_valid?).and_return(true)
 
-    expect(presenter.nds_account_reset_or_cancel_link).to eq(presenter.account_reset_or_cancel_link)
+    expect(presenter.nds_account_reset_cancel_link).to eq(presenter.account_reset_or_cancel_link)
+    expect(presenter.nds_account_reset_action).to be_nil
   end
 
   context 'with a security key' do
@@ -610,7 +608,7 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
         expect(by_type[:auth_app].description).to eq(
           t('two_factor_authentication.login_options.auth_app_info'),
         )
-        masked_phone = user.phone_configurations.first.masked_phone
+        masked_phone = NDSMaskedValue.phone_html(user.phone_configurations.first.phone)
         expect(by_type[:sms].description).to eq(
           t('nds.mfa_options.sms_info_html', phone: masked_phone),
         )
