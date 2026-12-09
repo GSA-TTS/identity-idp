@@ -311,7 +311,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
           text: t('two_factor_authentication.login_options.sms'),
         )
         expect(rendered).to have_css(
-          "button[value='sms'] .card__description strong",
+          "button[value='sms'] .card__description .text-no-wrap",
           text: user.phone_configurations.first.masked_phone,
         )
         expect(rendered).to have_css(
