@@ -1,12 +1,25 @@
 require 'rails_helper'
 
 RSpec.describe NDS::IconComponent, type: :component do
-  it 'renders a design-system sprite icon when the asset is in the sprite' do
+  it 'inlines the design-system sprite symbol when the asset is in the sprite' do
     rendered = render_inline(NDS::IconComponent.new(icon: :lock, size: 24))
+    svg = rendered.at_css('svg.usa-icon[width="24"][height="24"][aria-hidden="true"]')
+    view_box, _fill, markup = described_class::SPRITE.fetch('lock')
 
-    expect(rendered).to have_css('svg.usa-icon[width="24"][height="24"][aria-hidden="true"]')
-    use = rendered.at_css('svg.usa-icon use')
-    expect(use['href']).to match(%r{/assets/nds-icons/symbols-[^/]*\.svg#lock\z})
+    expect(svg).to be_present
+    expect(svg.at_css('use')).to be_nil
+    expect(svg['viewBox']).to eq(view_box)
+    expect(svg.inner_html).to include(markup[/d="([^"]+)"/, 1])
+  end
+
+  it 'gives sprite symbols with internal ids unique ids per instance' do
+    first = render_inline(NDS::IconComponent.new(icon: :info, size: 16)).at_css('svg')
+    second = render_inline(NDS::IconComponent.new(icon: :info, size: 16)).at_css('svg')
+    first_id = first.at_css('[id]')&.[]('id')
+
+    expect(first_id).to be_present
+    expect(first_id).not_to eq(second.at_css('[id]')['id'])
+    expect(first.to_html).to include("url(##{first_id})")
   end
 
   it 'inlines the design-system library SVG in currentColor when not in the sprite' do

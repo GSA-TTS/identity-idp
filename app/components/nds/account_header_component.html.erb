@@ -2,13 +2,11 @@
 
 <header class="account-header">
   <%= link_to root_path, class: 'account-header__logo-link', aria: { label: APP_NAME } do %>
-    <%= image_tag(
-          asset_url('logo.svg'),
-          alt: '',
+    <%= render NDS::InlineSvgComponent.new(
+          asset: 'logo.svg',
           class: 'account-header__logo',
-          aria: { hidden: true },
-          width: 155,
-          height: 21,
+          width: 177,
+          height: 24,
         ) %>
   <% end %>
 
