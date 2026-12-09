@@ -460,7 +460,8 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_selector('ol li', text: t('nds.webauthn_setup.nickname_step'))
         expect(rendered).to have_selector('ol li', text: t('nds.webauthn_setup.insert_step'))
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_3'))
-        expect(rendered).to have_content(t('forms.webauthn_setup.step_3a'))
+        expect(rendered).to have_content(t('nds.webauthn_setup.security_key_step_info'))
+        expect(rendered).not_to have_content(t('forms.webauthn_setup.step_3a'))
         expect(rendered).to have_selector('ol.setup-steps > li > .card', count: 3)
         expect(rendered).to have_selector('.card .card__stack > .card__description')
       end

@@ -1806,6 +1806,8 @@ nds.manage_phone.remove: Supprimer le numéro de téléphone
 nds.masked_value.hidden_label: Masqué
 nds.masked_value.phone_label: numéro de téléphone se terminant par %{last_four}
 nds.masked_value.ssn_label: numéro de sécurité sociale se terminant par %{last_four}
+nds.mfa.auth_app_limit: Vous avez ajouté le nombre maximum d’applications d’authentification.
+nds.mfa.piv_cac_limit: Vous avez ajouté le nombre maximum d’ID d’employé fédéral.
 nds.mfa_added.auth_app: Votre application d’authentification a bien été ajoutée à votre compte.
 nds.mfa_added.backup_codes: Vos codes de sauvegarde ont bien été ajoutés à votre compte.
 nds.mfa_added.phone: Votre numéro de téléphone a bien été ajouté à votre compte.
@@ -1915,6 +1917,7 @@ nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoi
 nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
 nds.security_check_failed.learn_more: En savoir plus sur les tests de sécurité
+nds.select_email.intro: Sélectionnez ou ajoutez l’adresse e-mail que vous souhaitez employer pour accéder à %{sp}.
 nds.sign_in.heading_sp: Connectez-vous à %{sp}
 nds.sign_in.password_updated_body: Veuillez vous connecter avec votre nouveau mot de passe.
 nds.sign_in.password_updated_heading: Votre mot de passe a été modifié.
@@ -1961,6 +1964,7 @@ nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
 nds.webauthn_platform_recommended.heading: Configurez une clé d’accès pour une connexion plus sécurisée
 nds.webauthn_platform_recommended.info_html: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour vous connecter, comme pour déverrouiller votre appareil. Les clés d’accès %{phishing_resistant_html} et nous ne conservons jamais votre visage ni votre empreinte digitale.
 nds.webauthn_platform_recommended.phishing_resistant: résistent à l’hameçonnage
+nds.webauthn_setup.security_key_step_info: Sélectionnez « Configurer votre clé de sécurité » et suivez les instructions de votre navigateur.
 nds.webauthn_setup_mismatch.platform_description: Nous avons remarqué que vous utilisiez une clé d’accès, et non une clé de sécurité. Sélectionnez « Suite » pour vous connecter avec votre clé d’accès à partir de maintenant, ou « Annuler » pour la supprimer.
 nds.webauthn_setup_mismatch.platform_heading: Clé d’accès détectée
 nds.webauthn_setup_mismatch.roaming_description: Nous avons remarqué que vous utilisiez une clé de sécurité, et non une clé d’accès. Sélectionnez « Suite » pour vous connecter avec votre clé de sécurité à partir de maintenant, ou « Annuler » pour la supprimer.

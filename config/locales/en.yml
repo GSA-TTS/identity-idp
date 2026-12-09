@@ -1806,6 +1806,8 @@ nds.manage_phone.remove: Remove phone number
 nds.masked_value.hidden_label: Hidden
 nds.masked_value.phone_label: phone number ending in %{last_four}
 nds.masked_value.ssn_label: Social Security number ending in %{last_four}
+nds.mfa.auth_app_limit: You’ve added the maximum number of authentication apps.
+nds.mfa.piv_cac_limit: You’ve added the maximum number of government employee IDs.
 nds.mfa_added.auth_app: Your authentication app was successfully added to your account.
 nds.mfa_added.backup_codes: Your backup codes were successfully added to your account.
 nds.mfa_added.phone: Your phone number was successfully added to your account.
@@ -1915,6 +1917,7 @@ nds.reset_password.request_new_link: Enter your email to get a new link.
 nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
 nds.security_check_failed.learn_more: Learn more about security checks
+nds.select_email.intro: Select or add the email you’d like to use to access %{sp}.
 nds.sign_in.heading_sp: Sign in to %{sp}
 nds.sign_in.password_updated_body: Please sign in with your new password.
 nds.sign_in.password_updated_heading: Your password has been changed.
@@ -1961,6 +1964,7 @@ nds.webauthn_platform_recommended.cta: Add passkey
 nds.webauthn_platform_recommended.heading: Set up a passkey for a more secure sign in
 nds.webauthn_platform_recommended.info_html: Use your face, fingerprint, or screen lock to sign in, just like unlocking your device. Passkeys are %{phishing_resistant_html}, and we never store your face or fingerprint.
 nds.webauthn_platform_recommended.phishing_resistant: phishing-resistant
+nds.webauthn_setup.security_key_step_info: Select “Set up security key” and follow your browser’s instructions.
 nds.webauthn_setup_mismatch.platform_description: We noticed you’re using a passkey, not a security key. Select “Continue” to sign in with your passkey from now on, or “Undo” to remove it.
 nds.webauthn_setup_mismatch.platform_heading: Passkey detected
 nds.webauthn_setup_mismatch.roaming_description: We noticed you’re using a security key, not a passkey. Select “Continue” to sign in with your security key from now on, or “Undo” to remove it.

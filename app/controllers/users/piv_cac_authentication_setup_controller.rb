@@ -152,6 +152,7 @@ module Users
 
     def cap_piv_cac_count
       return unless IdentityConfig.store.max_piv_cac_per_account <= current_cac_count
+      flash[:error] = t('nds.mfa.piv_cac_limit') if nds_layout?
       redirect_to account_two_factor_authentication_path
     end
 

@@ -1819,6 +1819,8 @@ nds.manage_phone.remove: 去掉电话号码
 nds.masked_value.hidden_label: 已隐藏
 nds.masked_value.phone_label: 尾号为 %{last_four} 的电话号码
 nds.masked_value.ssn_label: 尾号为 %{last_four} 的社会安全号码
+nds.mfa.auth_app_limit: 你添加的身份证实应用程序已达数量上限。
+nds.mfa.piv_cac_limit: 你添加的政府雇员身份证件已达数量上限。
 nds.mfa_added.auth_app: 您的身份证实应用程序已成功添加到您的账户。
 nds.mfa_added.backup_codes: 您的备用代码已成功添加到您的账户。
 nds.mfa_added.phone: 您的电话号码已成功添加到您的账户。
@@ -1928,6 +1930,7 @@ nds.reset_password.request_new_link: 输入您的电子邮件以获取新链接�
 nds.reset_password.token_expired_heading: 您的重置密码链接已过期。
 nds.second_mfa_reminder.skip: 跳过
 nds.security_check_failed.learn_more: 了解安全检查的更多信息
+nds.select_email.intro: 选择或添加你想用来访问%{sp}的电子邮件。
 nds.sign_in.heading_sp: 登录到 %{sp}
 nds.sign_in.password_updated_body: 请用你的新密码登录。
 nds.sign_in.password_updated_heading: 你的密码已更改。
@@ -1974,6 +1977,7 @@ nds.webauthn_platform_recommended.cta: 添加通行密钥
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 使用您的面容、指纹或屏幕锁登录，就像解锁设备一样。通行密钥%{phishing_resistant_html}，而且我们绝不会存储您的面容或指纹。
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
+nds.webauthn_setup.security_key_step_info: 选择“设置安全密钥”，然后按照浏览器的说明进行操作。
 nds.webauthn_setup_mismatch.platform_description: 我们注意到您正在使用通行密钥，而不是安全密钥。选择“继续”即可从现在开始使用通行密钥登录，或选择“撤消”将其删除。
 nds.webauthn_setup_mismatch.platform_heading: 检测到通行密钥
 nds.webauthn_setup_mismatch.roaming_description: 我们注意到您正在使用安全密钥，而不是通行密钥。选择“继续”即可从现在开始使用安全密钥登录，或选择“撤消”将其删除。

@@ -1817,6 +1817,8 @@ nds.manage_phone.remove: Eliminar número de teléfono
 nds.masked_value.hidden_label: Oculto
 nds.masked_value.phone_label: número de teléfono que termina en %{last_four}
 nds.masked_value.ssn_label: número de Seguro Social que termina en %{last_four}
+nds.mfa.auth_app_limit: Agregó el número máximo de aplicaciones de autenticación.
+nds.mfa.piv_cac_limit: Agregó el número máximo de ID de empleado público.
 nds.mfa_added.auth_app: Su aplicación de autenticación se agregó correctamente a su cuenta.
 nds.mfa_added.backup_codes: Sus códigos de recuperación se agregaron correctamente a su cuenta.
 nds.mfa_added.phone: Su número de teléfono se agregó correctamente a su cuenta.
@@ -1926,6 +1928,7 @@ nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
 nds.security_check_failed.learn_more: Obtenga más información sobre las comprobaciones de seguridad
+nds.select_email.intro: Seleccione o agregue el correo electrónico que desea utilizar para acceder a %{sp}.
 nds.sign_in.heading_sp: Inicie sesión en %{sp}
 nds.sign_in.password_updated_body: Inicie sesión con su contraseña nueva.
 nds.sign_in.password_updated_heading: Su contraseña cambió.
@@ -1972,6 +1975,7 @@ nds.webauthn_platform_recommended.cta: Agregar clave de acceso
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Use su rostro, su huella dactilar o el bloqueo de pantalla para iniciar sesión, tal como desbloquea su dispositivo. Las claves de acceso están %{phishing_resistant_html} y nunca almacenamos su rostro ni su huella dactilar.
 nds.webauthn_platform_recommended.phishing_resistant: protegidas contra el phishing
+nds.webauthn_setup.security_key_step_info: Seleccione “Configure su clave de seguridad” y siga las instrucciones de su navegador.
 nds.webauthn_setup_mismatch.platform_description: Sabemos que está usando una clave de acceso, no una clave de seguridad. Seleccione “Continuar” para iniciar sesión con su clave de acceso de aquí en adelante, o “Deshacer” para eliminarla.
 nds.webauthn_setup_mismatch.platform_heading: Clave de acceso detectada
 nds.webauthn_setup_mismatch.roaming_description: Sabemos que está usando una clave de seguridad, no una clave de acceso. Seleccione “Continuar” para iniciar sesión con su clave de seguridad de aquí en adelante, o “Deshacer” para eliminarla.
