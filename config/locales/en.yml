@@ -144,7 +144,7 @@ anonymous_mailer.password_reset_missing_user.try_different_email: Try a differen
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
 auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
-auth_entry.whats_new_intro: Welcome to the new and improved %{app_name}
+auth_entry.whats_new_intro: '%{app_name} has a new look'
 auth_entry.whats_new_link: See what’s new
 banned_user.details: We are unable to authenticate you at this time.
 banned_user.title: Access is restricted

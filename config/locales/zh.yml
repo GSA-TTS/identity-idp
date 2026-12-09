@@ -144,7 +144,7 @@ anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一�
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
 auth_entry.body: 使用同一个账户访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
 auth_entry.headline: 一个账户，畅享所有政府服务
-auth_entry.whats_new_intro: 欢迎使用全新改进的%{app_name}
+auth_entry.whats_new_intro: '%{app_name}已全新改版'
 auth_entry.whats_new_link: 查看新功能
 banned_user.details: 我们目前无法验证你的身份。
 banned_user.title: 访问受限。
