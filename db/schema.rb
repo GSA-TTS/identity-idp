@@ -660,7 +660,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_09_150100) do
 
   create_table "site_keys", force: :cascade do |t|
     t.bigint "user_id", null: false, comment: "sensitive=false"
-    t.text "public_key", null: false, comment: "sensitive=false"
     t.text "encrypted_private_key", comment: "sensitive=true"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"

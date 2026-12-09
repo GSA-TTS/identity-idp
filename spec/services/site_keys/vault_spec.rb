@@ -25,19 +25,12 @@ RSpec.describe SiteKeys::Vault do
         expect(user.reload.site_key).to be_nil
       end
 
-      it 'creates and caches a key pair when asked to' do
+      it 'creates and caches a 32-byte key when asked to' do
         private_key = vault.unlock(password, create: true)
 
         expect(private_key.bytesize).to eq(32)
         expect(vault.unlocked?).to eq(true)
         expect(analytics).to have_logged_event(:site_key_created)
-      end
-
-      it 'stores the public key of the pair' do
-        private_key = vault.unlock(password, create: true)
-
-        expect(JSON.parse(user.reload.site_key.public_key))
-          .to eq(SiteKeys::KeyPair.from_private_bytes(private_key).public_jwk)
       end
 
       it 'does not keep the plaintext key in the session' do
@@ -68,12 +61,12 @@ RSpec.describe SiteKeys::Vault do
   describe '#replace!' do
     let!(:created) { create_site_key(user, password: 'some other password') }
 
-    it 'drops the stale wrap and makes a new pair for a listed client' do
+    it 'drops the stale wrap and makes a new key for a listed client' do
       private_key = vault.replace!(password, create: true)
 
       expect(private_key).not_to eq(created.private_key)
       expect(SiteKey.where(user:).count).to eq(1)
-      expect(user.reload.site_key.public_key).not_to eq(created.record.public_key)
+      expect(user.reload.site_key.id).not_to eq(created.record.id)
       expect(vault.unlocked?).to eq(true)
     end
 
@@ -88,7 +81,7 @@ RSpec.describe SiteKeys::Vault do
       rewrap(other, password)
 
       expect(vault.replace!(password, create: true)).to eq(created.private_key)
-      expect(user.reload.site_key.public_key).to eq(created.record.public_key)
+      expect(user.reload.site_key.id).to eq(created.record.id)
     end
 
     it 'does nothing when another session deleted the key' do
