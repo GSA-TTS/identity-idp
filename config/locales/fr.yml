@@ -1138,6 +1138,7 @@ help_text.requested_attributes.intro_html: 'Nous partagerons ces informations av
 help_text.requested_attributes.phone: Numéro de téléphone
 help_text.requested_attributes.select_email_link: Sélectionner l’adresse e-mail
 help_text.requested_attributes.social_security_number: Numéro de sécurité sociale
+help_text.requested_attributes.stepped_down_html: 'Nous n’avons pas pu vérifier votre identité. Cela signifie que votre compte %{app_name} restera non vérifié. Vous pouvez poursuivre votre demande auprès de %{sp_html}.'
 help_text.requested_attributes.verified_at: Mis à jour le
 help_text.requested_attributes.x509_issuer: Émetteur PIV/CAC
 help_text.requested_attributes.x509_subject: Identité PIV/CAC
@@ -1224,6 +1225,7 @@ idv.failure.phone.warning.gpo.how_long_it_takes_html: Cela prend <strong>5 à 10
 idv.failure.phone.warning.heading: Nous n’avons pas pu vous associer à ce numéro
 idv.failure.phone.warning.learn_more_link: En savoir plus sur quel numéro de téléphone utiliser
 idv.failure.phone.warning.next_steps_html: Essayez <strong>un autre</strong> numéro que vous utilisez souvent et depuis longtemps. Il peut s’agir d’un numéro professionnel ou personnel.
+idv.failure.phone.warning.stepdown_attempts_html: Vous avez encore <strong>un essai.</strong> Si nous ne parvenons pas à établir la correspondance avec un numéro, nous vous redirigerons vers %{sp_name} avec les informations que vous avez saisies, sans vérifier votre identité.
 idv.failure.phone.warning.try_again_button: Essayez un autre numéro
 idv.failure.phone.warning.you_entered_html: "Nous n’avons pas trouvé de données vous associant au numéro suivant: <strong class='text-no-wrap'>%{formatted_phone}</strong>"
 idv.failure.sessions.exception: Une erreur interne s’est produite lors du traitement de votre demande.
@@ -2130,6 +2132,7 @@ titles.sign_up.completion_idv: Connecter vos informations à %{sp}
 titles.sign_up.completion_new_attributes: '%{sp} demande de nouvelles informations'
 titles.sign_up.completion_new_sp: Vous vous connectez pour la première fois
 titles.sign_up.completion_reverified_consent: Partager vos informations mises à jour avec %{sp}
+titles.sign_up.completion_stepped_down: Partagez vos informations avec %{sp}
 titles.sign_up.confirmation: Continuer à vous connecter
 titles.sts_consent: Let %{america_gov_name} act for you
 titles.totp_setup.new: Ajouter une appli d’authentification

@@ -2088,7 +2088,7 @@ module Test
       user = User.new
       @nds_current_user = user
       @sts_consent_form = StsConsentForm.new(
-        user:, target_app: 'urn:gov:gsa:test:nds-explorer-sts', actor_app: DEV_SP_ISSUER,
+        user:, target_issuer: 'urn:gov:gsa:test:nds-explorer-sts', actor_issuer: DEV_SP_ISSUER,
       )
       {}
     end
@@ -2278,8 +2278,8 @@ module Test
     # An America.gov (STS token exchange) consent, listed on the Home tab.
     def create_dashboard_delegation(user)
       user.sts_consents.create!(
-        target_app: 'urn:gov:gsa:openidconnect:test:mytravelgov',
-        actor_app: 'urn:gov:gsa:openidconnect:test:america-gov',
+        target_issuer: 'urn:gov:gsa:openidconnect:test:mytravelgov',
+        actor_issuer: 'urn:gov:gsa:openidconnect:test:america-gov',
       )
     end
 
@@ -2536,6 +2536,7 @@ module Test
         idv_requested: idv,
         completion_context: :new_sp,
         selected_email_id: nil,
+        request_has_stepped_down: false,
       )
       {}
     end

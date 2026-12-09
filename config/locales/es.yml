@@ -1149,6 +1149,7 @@ help_text.requested_attributes.intro_html: 'Divulgaremos esta información a %{s
 help_text.requested_attributes.phone: Número de teléfono
 help_text.requested_attributes.select_email_link: Seleccionar correo electrónico
 help_text.requested_attributes.social_security_number: Número de Seguro Social
+help_text.requested_attributes.stepped_down_html: 'No pudimos verificar su identidad. Esto significa que su cuenta de %{app_name} permanecerá sin verificar. Puede continuar con su solicitud en %{sp_html}.'
 help_text.requested_attributes.verified_at: Actualizado en
 help_text.requested_attributes.x509_issuer: Emisor de la tarjeta PIV o CAC
 help_text.requested_attributes.x509_subject: Identidad de la tarjeta PIV o CAC
@@ -1235,6 +1236,7 @@ idv.failure.phone.warning.gpo.how_long_it_takes_html: Esto tarda de <strong>5 a 
 idv.failure.phone.warning.heading: No pudimos asociarlo a este número
 idv.failure.phone.warning.learn_more_link: Obtenga más información sobre el número de teléfono que debe usar
 idv.failure.phone.warning.next_steps_html: Intente con <strong>otro</strong> número que use a menudo y haya usado por mucho tiempo. Puede ser el número del trabajo o de casa.
+idv.failure.phone.warning.stepdown_attempts_html: Puede intentarlo <strong>una vez más.</strong> Si no podemos encontrar una coincidencia para un número, le enviaremos a %{sp_name} junto con la información que ingresó, sin verificar su identidad.
 idv.failure.phone.warning.try_again_button: Intentar con otro número
 idv.failure.phone.warning.you_entered_html: "No pudimos encontrar su registro con este número: <strong class='text-no-wrap'>%{formatted_phone}</strong>"
 idv.failure.sessions.exception: Hubo un error interno al procesar su solicitud.
@@ -2141,6 +2143,7 @@ titles.sign_up.completion_idv: Conecte su información a %{sp}
 titles.sign_up.completion_new_attributes: '%{sp} está solicitando nueva información'
 titles.sign_up.completion_new_sp: Está iniciando sesión por primera vez
 titles.sign_up.completion_reverified_consent: Comunique su información actualizada a %{sp}
+titles.sign_up.completion_stepped_down: Comparta su información con %{sp}
 titles.sign_up.confirmation: Continuar para iniciar sesión
 titles.sts_consent: Let %{america_gov_name} act for you
 titles.totp_setup.new: Agregar aplicación de autenticación

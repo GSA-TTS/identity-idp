@@ -1138,6 +1138,7 @@ help_text.requested_attributes.intro_html: 'We’ll share this information with 
 help_text.requested_attributes.phone: Phone number
 help_text.requested_attributes.select_email_link: Select email
 help_text.requested_attributes.social_security_number: Social Security number
+help_text.requested_attributes.stepped_down_html: 'We couldn’t verify your identity. This means your %{app_name} account will stay unverified. You can continue your application with %{sp_html}.'
 help_text.requested_attributes.verified_at: Updated on
 help_text.requested_attributes.x509_issuer: PIV/CAC Issuer
 help_text.requested_attributes.x509_subject: PIV/CAC Identity
@@ -1224,6 +1225,7 @@ idv.failure.phone.warning.gpo.how_long_it_takes_html: This takes <strong>5 to 10
 idv.failure.phone.warning.heading: We couldn’t match you to this number
 idv.failure.phone.warning.learn_more_link: Learn more about what phone number to use
 idv.failure.phone.warning.next_steps_html: Try <strong>another</strong> number that you use often and have used for a long time. This can be a work or home number.
+idv.failure.phone.warning.stepdown_attempts_html: You can try <strong>1 more time.</strong> If we can’t match a number, we’ll send you and the information you entered to %{sp_name} without verifying your identity.
 idv.failure.phone.warning.try_again_button: Try another number
 idv.failure.phone.warning.you_entered_html: "We couldn’t find a record of you using this number: <strong class='text-no-wrap'>%{formatted_phone}</strong>"
 idv.failure.sessions.exception: There was an internal error processing your request.
@@ -2129,6 +2131,7 @@ titles.sign_up.completion_idv: Connect your information to %{sp}
 titles.sign_up.completion_new_attributes: '%{sp} is requesting new information'
 titles.sign_up.completion_new_sp: You are now signing in for the first time
 titles.sign_up.completion_reverified_consent: Share your updated information with %{sp}
+titles.sign_up.completion_stepped_down: Share your information with %{sp}
 titles.sign_up.confirmation: Continue to sign in
 titles.sts_consent: Let %{america_gov_name} act for you
 titles.totp_setup.new: Add authentication app

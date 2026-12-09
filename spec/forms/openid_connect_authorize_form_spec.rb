@@ -35,7 +35,7 @@ RSpec.describe OpenidConnectAuthorizeForm do
   let(:verified_within) { nil }
   let(:dpop_jkt) { nil }
   let(:token_exchange_enabled) { false }
-  let(:token_exchange_allowed_broker_issuers) { [client_id] }
+  let(:token_exchange_allowed_actor_issuers) { [client_id] }
   let(:token_exchange_allowed_targets) do
     [
       {
@@ -50,8 +50,8 @@ RSpec.describe OpenidConnectAuthorizeForm do
     allow(IdentityConfig.store).to receive(:use_vot_in_sp_requests).and_return(true)
     allow(IdentityConfig.store).to receive(:token_exchange_enabled)
       .and_return(token_exchange_enabled)
-    allow(IdentityConfig.store).to receive(:token_exchange_allowed_broker_issuers)
-      .and_return(token_exchange_allowed_broker_issuers)
+    allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
+      .and_return(token_exchange_allowed_actor_issuers)
     allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
       .and_return(token_exchange_allowed_targets)
   end
@@ -504,7 +504,7 @@ RSpec.describe OpenidConnectAuthorizeForm do
       let(:scope) { 'openid token_exchange' }
       let(:resource) { 'https://passport.gov' }
       let(:token_exchange_enabled) { true }
-      let(:token_exchange_allowed_broker_issuers) { [client_id] }
+      let(:token_exchange_allowed_actor_issuers) { [client_id] }
       let(:token_exchange_allowed_targets) do
         [{ issuer: 'passport-issuer', scope: 'passport', resource: 'https://passport.gov' }]
       end
@@ -545,7 +545,7 @@ RSpec.describe OpenidConnectAuthorizeForm do
       end
 
       context 'when the actor is not allowlisted' do
-        let(:token_exchange_allowed_broker_issuers) { [] }
+        let(:token_exchange_allowed_actor_issuers) { [] }
 
         it 'rejects the scope' do
           expect(valid?).to eq(false)
@@ -559,7 +559,7 @@ RSpec.describe OpenidConnectAuthorizeForm do
       let(:resource) { 'https://not-allowed.gov' }
       let(:scope) { 'email' }
       let(:unauthorized_scope_enabled) { true }
-      let(:token_exchange_allowed_broker_issuers) { [] }
+      let(:token_exchange_allowed_actor_issuers) { [] }
 
       it 'does not validate the resource' do
         expect(valid?).to eq(true)
