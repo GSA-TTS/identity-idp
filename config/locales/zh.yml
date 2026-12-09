@@ -2155,8 +2155,8 @@ titles.webauthn_setup: 添加你的安全密钥
 two_factor_authentication.aal2_request.phishing_resistant_html: '<strong>%{sp_name}</strong> 要求一种高安全水平的身份证实方法。比如人脸或触摸解锁、安全密钥或政府雇员身份证件。'
 two_factor_authentication.aal2_request.piv_cac_only_html: '<strong>%{sp_name}</strong> 要求你的政府雇员身份证件，这是一种高安全水平的身份证实方法。'
 two_factor_authentication.account_recovery.recover_link: recover your account
-two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above, you can recover your account.
-two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above, you can %{link_html}.
+two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above to access your account, you can recover your account.
+two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above to access your account, you can %{link_html} to reset your authentication methods.
 two_factor_authentication.account_reset.cancel_link: 取消你的请求
 two_factor_authentication.account_reset.link: 删除你的帐户
 two_factor_authentication.account_reset.pending: 你目前有个待处理的删除账户请求。从你提出请求到完成该流程需要 %{interval}。请随后回来查看。

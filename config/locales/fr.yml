@@ -2143,8 +2143,8 @@ titles.webauthn_setup: Ajouter votre clé de sécurité
 two_factor_authentication.aal2_request.phishing_resistant_html: '<strong>%{sp_name}</strong> nécessite une méthode d’authentification de haute sécurité, telle que le déverrouillage facial ou tactile, une clé de sécurité ou une carte d’employé fédéral.'
 two_factor_authentication.aal2_request.piv_cac_only_html: '<strong>%{sp_name}</strong> nécessite votre carte d’employé fédéral, qui est une méthode d’authentification de haute sécurité.'
 two_factor_authentication.account_recovery.recover_link: recover your account
-two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above, you can recover your account.
-two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above, you can %{link_html}.
+two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above to access your account, you can recover your account.
+two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above to access your account, you can %{link_html} to reset your authentication methods.
 two_factor_authentication.account_reset.cancel_link: Annuler votre demande
 two_factor_authentication.account_reset.link: supprimer votre compte
 two_factor_authentication.account_reset.pending: Vous avez actuellement une demande en attente pour supprimer votre compte. Il faut compter %{interval} à partir du moment où vous avez fait la demande pour terminer le processus. Veuillez vérifier plus tard.
