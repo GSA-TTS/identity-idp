@@ -229,7 +229,9 @@ module Proofing
         residential_address_resolution_result = residential_address_plugin(vendor).call(
           applicant_pii:, current_sp:, ipp_enrollment_in_progress:, timer:,
         )
-        state_id_address_resolution_result = state_id_address_plugin(vendor, applicant_pii:).call(
+        state_id_address_resolution_result = state_id_address_plugin(
+          vendor, mdl_bypasses_eligible: mdl_bypasses_eligible?(applicant_pii)
+        ).call(
           applicant_pii:, current_sp:, ipp_enrollment_in_progress:, timer:,
           residential_address_resolution_result:
         )
@@ -268,18 +270,18 @@ module Proofing
         )
       end
 
-      def state_id_address_plugin(vendor = proofing_vendor, applicant_pii: nil)
+      def state_id_address_plugin(vendor = proofing_vendor, mdl_bypasses_eligible: false)
         @state_id_address_plugins ||= {}
         @state_id_address_plugins[vendor] ||= Plugins::StateIdAddressPlugin.new(
-          proofer: create_proofer(vendor, applicant_pii:),
+          proofer: create_proofer(vendor, mdl_bypasses_eligible:),
           sp_cost_token: sp_cost_token(vendor),
         )
       end
 
-      def create_proofer(vendor = proofing_vendor, applicant_pii: nil)
+      def create_proofer(vendor = proofing_vendor, mdl_bypasses_eligible: false)
         case vendor
-        when :instant_verify then create_instant_verify_proofer(applicant_pii:)
-        when :instant_verify_ddp then create_instant_verify_ddp_proofer(applicant_pii:)
+        when :instant_verify then create_instant_verify_proofer(mdl_bypasses_eligible:)
+        when :instant_verify_ddp then create_instant_verify_ddp_proofer(mdl_bypasses_eligible:)
         when :mock then create_mock_proofer
         when :socure_kyc then create_socure_proofer
         else
@@ -287,7 +289,7 @@ module Proofing
         end
       end
 
-      def create_instant_verify_proofer(applicant_pii: nil)
+      def create_instant_verify_proofer(mdl_bypasses_eligible: false)
         proofer = Proofing::LexisNexis::InstantVerify::Proofer.new(
           LexisNexis::Config.new(
             instant_verify_workflow: IdentityConfig.store.lexisnexis_instant_verify_workflow,
@@ -303,14 +305,14 @@ module Proofing
         )
 
         # Wrap the proofer with bypass behavior if the document type is mDL
-        if mdl_bypasses_enabled? && mdl_bypasses_eligible?(applicant_pii)
+        if mdl_bypasses_enabled? && mdl_bypasses_eligible
           proofer = LexisNexis::Decorators::InstantVerify::WithMdlBypasses.new(proofer)
         end
 
         proofer
       end
 
-      def create_instant_verify_ddp_proofer(applicant_pii: nil)
+      def create_instant_verify_ddp_proofer(mdl_bypasses_eligible: false)
         proofer = Proofing::LexisNexis::Ddp::Proofers::InstantVerifyProofer.new(
           api_key: IdentityConfig.store.lexisnexis_threatmetrix_api_key,
           org_id: IdentityConfig.store.lexisnexis_threatmetrix_org_id,
@@ -319,7 +321,7 @@ module Proofing
         )
 
         # Wrap the proofer with bypass behavior if the document type is mDL
-        if mdl_bypasses_enabled? && mdl_bypasses_eligible?(applicant_pii)
+        if mdl_bypasses_enabled? && mdl_bypasses_eligible
           proofer = LexisNexis::Decorators::InstantVerify::WithMdlBypasses.new(proofer)
         end
 
