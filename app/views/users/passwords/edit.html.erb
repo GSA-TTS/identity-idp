@@ -11,7 +11,6 @@
           safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' '),
           id: 'password-description',
         ),
-        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% if @update_password_presenter.required_password_change? %>
       <% page.with_alert do %>
@@ -35,7 +34,6 @@
                   attribute: :password,
                   type: :password,
                   label: t('forms.password'),
-                  field_class: 'margin-top-0',
                   error_message: @update_user_password_form.errors[:password].first,
                   required: true,
                   autocomplete: 'new-password',

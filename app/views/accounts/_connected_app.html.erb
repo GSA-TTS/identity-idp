@@ -6,7 +6,7 @@
   <li class="connected-service">
     <div class="connected-service__row">
       <% if logo_url.present? %>
-        <%= image_tag(logo_url, alt: '', class: 'agency-seal', width: 48, height: 48) %>
+        <%= render NDS::AgencySealComponent.new(src: logo_url) %>
       <% end %>
 
       <div class="connected-service__content">
@@ -45,7 +45,7 @@
                 <%= link_to(
                       t('account.revoke_consent.link_title'),
                       revoke_url,
-                      class: 'popover-menu__item connected-service__menu-item--danger',
+                      class: 'popover-menu__item',
                     ) %>
               <% end %>
             </div>

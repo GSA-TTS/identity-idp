@@ -33,8 +33,8 @@ RSpec.describe 'users/edit_phone/edit.html.erb' do
       expect(view.content_for(:nds_account_header)).to eq('true')
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.manage_phone.heading'))
       expect(rendered).to have_css(
-        '.auth__intro-description p strong',
-        text: phone_configuration.masked_phone,
+        '.auth__intro-description p .text-no-wrap',
+        text: NDSMaskedValue.phone(phone_configuration.phone),
       )
     end
 
@@ -75,11 +75,11 @@ RSpec.describe 'users/edit_phone/edit.html.erb' do
     context 'with another MFA method' do
       let(:user) { create(:user, :with_phone, :with_authentication_app) }
 
-      it 'offers a destructive tertiary remove button' do
+      it 'offers a secondary remove button' do
         render
 
         expect(rendered).to have_css(
-          '.auth__actions button.usa-button--tertiary.account__danger-action',
+          '.auth__actions button.usa-button--secondary',
           text: t('nds.manage_phone.remove'),
         )
       end

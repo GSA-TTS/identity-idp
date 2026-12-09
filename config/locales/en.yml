@@ -39,8 +39,6 @@ account.email_language.updated: Your email language preference has been updated.
 account.emails.confirmed_html: You have confirmed your email address. Go to <a href="%{url}">your connected services</a> to update the email you share with connected services.
 account.forget_all_browsers.longer_description: Once you choose to ‘forget all browsers,’ we’ll need additional information to know that it’s actually you signing in to your account. We’ll ask for a multi-factor authentication method (such as text/SMS code or a security key) each time you want to access your account.
 account.index.auth_app_add: Add app
-account.index.auth_app_disabled: not enabled
-account.index.auth_app_enabled: enabled
 account.index.backup_code_confirm_delete: Yes, delete codes
 account.index.backup_code_confirm_regenerate: Yes, regenerate codes
 account.index.backup_codes: Backup codes
@@ -182,6 +180,8 @@ components.manageable_authenticator.rename: Rename
 components.manageable_authenticator.renamed: Successfully renamed your authentication method
 components.manageable_authenticator.save: Save
 components.manageable_authenticator.saving: Saving…
+components.manageable_authenticator.toast_deleted: Successfully deleted
+components.manageable_authenticator.toast_updated: Successfully updated
 components.memorable_date.day: Day
 components.memorable_date.errors.invalid_date: The entry is not a valid date
 components.memorable_date.errors.invalid_day: Enter a day between 1 and 31
@@ -991,7 +991,6 @@ forms.buttons.continue: Continue
 forms.buttons.continue_ipp: Continue in person
 forms.buttons.continue_online: Continue online
 forms.buttons.delete: Delete
-forms.buttons.disable: Delete
 forms.buttons.edit: Edit
 forms.buttons.manage: Manage
 forms.buttons.send_link: Send link
@@ -1690,7 +1689,7 @@ nds.dashboard_account.flash.email_deleted: Email address deleted
 nds.dashboard_account.flash.email_language_updated: Email language preference updated
 nds.dashboard_account.flash.password_changed: Password successfully changed
 nds.dashboard_account.flash.phone_added: Phone number added to your account
-nds.dashboard_account.identity_not_verified: Account not verified
+nds.dashboard_account.identity_not_verified: Your identity isn’t verified yet.
 nds.dashboard_account.identity_verified: Account verified
 nds.dashboard_account.learn_more: Learn more
 nds.dashboard_account.primary: Primary
@@ -1699,6 +1698,8 @@ nds.dashboard_account.verify: Verify
 nds.dashboard_history.details: Details
 nds.dashboard_history.signed_in_with: Signed in with %{service_provider}
 nds.dashboard_history.signed_in_with_html: Signed in with %{service_provider_link_html}
+nds.dashboard_home.connect: Connect
+nds.dashboard_home.connect_to: Connect to %{sp_name}
 nds.dashboard_home.connected_services_description: These agencies and services use your %{app_name} account to log you in.
 nds.dashboard_home.delegation_permission: '%{america_gov_name} can start and submit your passport renewal.'
 nds.dashboard_home.delegations_description: '%{america_gov_name} can’t see your personal information. %{app_name} encrypts it so only the agency can read it. Your approvals last one year.'
@@ -1712,10 +1713,21 @@ nds.dashboard_home.greeting_afternoon: Good afternoon
 nds.dashboard_home.greeting_evening: Good evening
 nds.dashboard_home.greeting_morning: Good morning
 nds.dashboard_home.manage_preferences: Manage preferences
+nds.dashboard_home.more_ways_description: Your information isn’t shared with an agency until you sign in there and agree to share it.
+nds.dashboard_home.more_ways_heading: More ways to use your account
 nds.dashboard_home.preferred_email: Preferred email address
 nds.dashboard_home.profile_deactivated: Profile deactivated
 nds.dashboard_home.reactivate: Reactivate
 nds.dashboard_home.service_options: Options for %{sp_name}
+nds.dashboard_home.suggested_services.dea: Manage registration to prescribe controlled substances.
+nds.dashboard_home.suggested_services.dol: Verify your identity for unemployment insurance claims.
+nds.dashboard_home.suggested_services.medicare: View your Medicare coverage, claims, and plan options.
+nds.dashboard_home.suggested_services.opm: Manage your federal retirement annuity and information.
+nds.dashboard_home.suggested_services.rrb: Manage your retirement, unemployment, and benefits.
+nds.dashboard_home.suggested_services.sam: Register your business to bid on federal contracts.
+nds.dashboard_home.suggested_services.sba: Apply for small business loans and disaster assistance.
+nds.dashboard_home.suggested_services.usda: Apply for loans and manage conservation programs.
+nds.dashboard_home.suggested_services.va: Manage your benefits, prescriptions, claims, and more.
 nds.dashboard_security.flash.backup_codes_deleted: Backup codes deleted
 nds.dashboard_security.piv_cac_added_on: Added on %{date}
 nds.dashboard_security.webauthn_add: Add key
@@ -1785,6 +1797,7 @@ nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
 nds.footer.powered_by_gsa: Powered by the U.S. General Services Administration
 nds.footer.switch_to_legacy: Switch to legacy
+nds.forget_all_browsers.description: After you forget all browsers, we’ll ask for one of your authentication methods, like a text message code or security key, each time you sign in.
 nds.forgot_password.body_html: We sent a link to <strong>%{email}</strong> with instructions on how to reset your password. If you don’t receive an email shortly, check your spam or junk folder.
 nds.forgot_password.resend: Resend link
 nds.how_to_verify.also_clear: You can also verify with CLEAR if you’ve used it before.
@@ -1877,7 +1890,7 @@ nds.link_sent.instructions: Follow the instructions to capture your ID photos an
 nds.link_sent.keep_open: Keep this page open.
 nds.links.cancel_account_creation: Cancel account creation
 nds.manage_phone.heading: Manage phone settings
-nds.manage_phone.info_html: Choose how to receive your code for <strong>%{phone}</strong>. If you’re using a landline, please select ‘phone call’.
+nds.manage_phone.info_html: Choose how to get your code at <span class="text-no-wrap">%{phone}</span>. If it’s a landline, choose Phone call.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
 nds.manage_phone.remove: Remove phone number
 nds.masked_value.hidden_label: Hidden
@@ -2019,6 +2032,7 @@ nds.sts_consent.service_description: Applying for your passport
 nds.sts_consent.service_name: Department of State
 nds.sts_consent.shared_information_description: Full name, date of birth, Social Security number, and mailing address.
 nds.sts_consent.shared_information_heading: Information MyTravelGov shares with %{america_gov_name}
+nds.sts_consent_revoke.heading_generic: Disconnect this %{america_gov_name} service?
 nds.totp_setup.new.code_copied: Setup code copied
 nds.totp_setup.new.code_label: Code
 nds.totp_setup.new.heading: Set up an authentication app

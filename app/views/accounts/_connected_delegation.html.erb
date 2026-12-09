@@ -3,7 +3,7 @@
   <% target_name = ServiceProvider.find_by(issuer: delegation.target_app)&.friendly_name.presence %>
   <li class="connected-service">
     <div class="connected-service__row">
-      <%= image_tag('sp-logos/DOS.svg', alt: '', class: 'agency-seal', width: 48, height: 48) %>
+      <%= render NDS::AgencySealComponent.new(src: 'sp-logos/DOS.svg') %>
 
       <div class="connected-service__content">
         <p class="connected-service__title">MyTravelGov</p>

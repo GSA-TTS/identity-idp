@@ -206,17 +206,57 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
       greeting = page.find(
         '.dashboard-home.connected-services-page > h1.dashboard-home__greeting[data-greeting]',
       )
-      # The server renders the neutral greeting; nds-dashboard-greeting picks the local-time one.
+      # The server renders the neutral greeting; the inline script picks the local-time one.
       expect(greeting.text.strip).to eq(t('nds.dashboard_home.greeting'))
       expect(greeting['data-greeting-morning']).to eq(t('nds.dashboard_home.greeting_morning'))
       expect(greeting['data-greeting-afternoon']).to eq(t('nds.dashboard_home.greeting_afternoon'))
       expect(greeting['data-greeting-evening']).to eq(t('nds.dashboard_home.greeting_evening'))
       expect(rendered).to have_css(
-        '.dashboard-home__greeting + .connected-services-page__sections',
+        '.dashboard-home__greeting + script + .connected-services-page__sections',
       )
     end
 
-    it 'renders the connected services heading and description' do
+    it 'lists every suggested agency under More ways to use your account' do
+      render
+
+      section = page.find('section[aria-labelledby=suggested-services-heading]')
+      expect(section).to have_css(
+        'h2#suggested-services-heading.connected-services__heading',
+        text: t('nds.dashboard_home.more_ways_heading'),
+      )
+      expect(section).to have_css(
+        '.connected-services__description',
+        text: t('nds.dashboard_home.more_ways_description'),
+      )
+      expect(section).to have_css('.connected-services__panel:not(.card--elevated)')
+      services = AccountShowPresenter.new(
+        decrypted_pii: nil, sp_session_request_url: nil, authn_context: nil,
+        sp_name: nil, user:, locked_for_session: false
+      ).suggested_services
+      expect(section).to have_css('.connected-service', count: services.size)
+      services.each do |service|
+        expect(section).to have_css('.connected-service__title', text: service.name)
+        expect(section).to have_css('.connected-service__meta', text: service.description)
+        expect(section).to have_link(
+          t('nds.dashboard_home.connect'),
+          href: service.url,
+          class: %w[usa-button usa-button--secondary connected-service__connect],
+        )
+        expect(section).to have_css(
+          "a[aria-label='#{t('nds.dashboard_home.connect_to', sp_name: service.name)}']",
+        )
+      end
+    end
+
+    it 'hides Your connected services without connected agencies' do
+      render
+
+      expect(rendered).not_to have_css('#connected-services-heading')
+      expect(rendered).not_to have_css('.connected-services__panel.card--elevated')
+    end
+
+    it 'renders the connected services heading and description above More ways' do
+      create(:service_provider_identity, user:, service_provider: 'http://localhost:3000')
       render
 
       expect(rendered).to have_css(
@@ -262,13 +302,6 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
       end
     end
 
-    it 'renders no agency list without connected agencies' do
-      render
-
-      expect(rendered).not_to have_css('.connected-services__panel')
-      expect(rendered).not_to have_css('.connected-service')
-    end
-
     context 'with a connected agency' do
       let!(:identity) do
         create(:service_provider_identity, user:, verified_attributes: ['email'])
@@ -284,7 +317,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           count: 1,
         )
         expect(row).to have_css(
-          ".connected-service__row > img.agency-seal[alt=''][src='" \
+          ".connected-service__row > .agency-seal > img.agency-seal__image[alt=''][src='" \
             "#{identity.service_provider_record.logo_url}']",
         )
         expect(row).to have_css('.connected-service__title', text: identity.display_name)
@@ -323,7 +356,7 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
         expect(row).to have_link(
           t('account.revoke_consent.link_title'),
           href: service_provider_revoke_url(sp_id: identity.service_provider_id),
-          class: %w[popover-menu__item connected-service__menu-item--danger],
+          class: 'popover-menu__item',
           visible: :all,
         )
       end
@@ -448,7 +481,9 @@ RSpec.describe 'accounts/connected_services/show.html.erb' do
           render
 
           row = section.find('.connected-services__panel li.connected-service')
-          expect(row).to have_css(".connected-service__row > img.agency-seal[alt='']")
+          expect(row).to have_css(
+            ".connected-service__row > .agency-seal > img.agency-seal__image[alt='']",
+          )
           expect(row).to have_css('.connected-service__title', text: 'MyTravelGov')
           expect(row).to have_css(
             '.connected-service__meta',

@@ -1,6 +1,5 @@
-<% self.title = t('titles.revoke_consent') %>
-
 <% if nds_layout? %>
+  <% self.title = t('nds.dashboard_home.disconnect_heading', sp_name: @service_provider.friendly_name) %>
   <%= render NDS::FormPageComponent.new(
         title: t('nds.dashboard_home.disconnect_heading', sp_name: @service_provider.friendly_name),
         subtitle: t(
@@ -19,13 +18,14 @@
             ).with_content(t('account.revoke_consent.link_title')) %>
         <%= render ButtonComponent.new(
               url: account_connected_services_path,
-              variant: :secondary,
+              variant: :tertiary,
               full_width: true,
             ).with_content(t('links.cancel')) %>
       <% end %>
     <% end %>
   <% end %>
 <% else %>
+<% self.title = t('titles.revoke_consent') %>
 <%= render PageHeadingComponent.new.with_content(t('titles.revoke_consent')) %>
 
 <p>

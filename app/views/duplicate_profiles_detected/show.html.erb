@@ -124,7 +124,7 @@
               <% if dupe_profile[:current_account] %>
                 <%= dupe_profile[:email] %>
               <% else %>
-                <%= dupe_profile[:masked_email] %>
+                <%= EmailMasker.mask(dupe_profile[:email], mask_char: NDSMaskedValue::MASK) %>
               <% end %>
             </p>
             <div class="duplicate-profiles__meta">

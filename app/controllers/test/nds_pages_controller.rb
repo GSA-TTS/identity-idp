@@ -1184,6 +1184,11 @@ module Test
         data: {
           confirmation_for_add_phone: add_phone,
           phone_number: '(202) 555-1212',
+          nds_phone_number_html: if add_phone || @in_account_creation_flow
+                                   '+1 202-555-1212'
+                                 else
+                                   NDSMaskedValue.phone_html('+1 202-555-1212')
+                                 end,
           code_value: params[:code].present? ? '123456' : nil,
           in_multi_mfa_selection_flow: false,
           otp_expiration: params[:countdown].present? ? 10.minutes.from_now : nil,

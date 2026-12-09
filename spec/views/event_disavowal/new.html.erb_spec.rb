@@ -43,8 +43,8 @@ RSpec.describe 'event_disavowal/new.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'has a title matching the change password heading' do
-      expect(view).to receive(:title=).with(t('headings.passwords.change'))
+    it 'has a title matching the new password heading' do
+      expect(view).to receive(:title=).with(t('nds.reset_password.heading'))
 
       render
     end
@@ -56,12 +56,12 @@ RSpec.describe 'event_disavowal/new.html.erb' do
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
         '.auth__intro h1',
-        text: t('headings.passwords.change'),
+        text: t('nds.reset_password.heading'),
       )
       expect(rendered).to have_css('.auth__intro-description', text: t('nds.passwords.new.info'))
     end
 
-    it 'posts the token and the same password param to the disavowal path' do
+    it 'posts the token, password and confirmation params to the disavowal path' do
       render
 
       expect(rendered).to have_css(
@@ -75,7 +75,15 @@ RSpec.describe 'event_disavowal/new.html.erb' do
         "input.usa-input__control--password[autocomplete='new-password'][required]" \
           "[name='event_disavowal_password_reset_from_disavowal_form[password]']",
       )
-      expect(rendered).to have_field(t('forms.passwords.edit.labels.password'), type: 'password')
+      expect(rendered).to have_field(t('forms.password'), type: 'password')
+      expect(rendered).to have_css(
+        "input.usa-input__control--password[autocomplete='new-password'][required]" \
+          "[name='event_disavowal_password_reset_from_disavowal_form[password_confirmation]']",
+      )
+      expect(rendered).to have_field(
+        t('components.password_confirmation.confirm_label'),
+        type: 'password',
+      )
     end
 
     it 'renders the NDS password strength meter for the field' do
@@ -88,12 +96,12 @@ RSpec.describe 'event_disavowal/new.html.erb' do
       )
     end
 
-    it 'renders the change password submit' do
+    it 'renders the continue submit' do
       render
 
       expect(rendered).to have_css(
         'button[type=submit]',
-        text: t('forms.passwords.edit.buttons.submit'),
+        text: t('forms.buttons.continue'),
       )
     end
 

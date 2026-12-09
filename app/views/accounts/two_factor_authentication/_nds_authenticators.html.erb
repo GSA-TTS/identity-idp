@@ -32,7 +32,7 @@
       </div>
     <% end %>
     <% if add_url %>
-      <%= tag.div(class: ['auth-methods__footer', ('padding-top-3' if configurations.none?)]) do %>
+      <%= tag.div(class: 'auth-methods__footer') do %>
         <%= render ButtonComponent.new(
               url: add_url,
               variant: :secondary,

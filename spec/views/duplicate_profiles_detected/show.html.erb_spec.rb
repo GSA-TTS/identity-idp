@@ -105,7 +105,7 @@ RSpec.describe 'duplicate_profiles_detected/show.html.erb' do
         text: t('nds.duplicate_profiles_detected.duplicate'),
       )
       expect(rendered).to have_content('john@example.com')
-      expect(rendered).to have_content('j******e@example.com')
+      expect(rendered).to have_content('j••e@example.com')
     end
 
     it 'renders the get-help, sign-out, and support actions' do

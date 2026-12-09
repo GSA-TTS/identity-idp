@@ -7,7 +7,7 @@
       <% @presenter.user.visible_email_addresses.each do |email| %>
         <li class="account__row">
           <div class="account__row-main">
-            <p class="account__row-text"><%= email.email %></p>
+            <p class="account__row-text"><%= render NDS::TruncateMiddleComponent.new(text: email.email) %></p>
             <% unless email.confirmed_at %>
               <%= render BadgeComponent.new(variant: :warning)
                     .with_content(t('nds.dashboard_account.unconfirmed')) %>

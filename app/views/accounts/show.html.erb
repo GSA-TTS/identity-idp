@@ -14,6 +14,7 @@
        t('account.email_language.updated') => t('nds.dashboard_account.flash.email_language_updated'),
        t('notices.password_changed') => t('nds.dashboard_account.flash.password_changed'),
        t('notices.phone_confirmed') => t('nds.dashboard_account.flash.phone_added'),
+       t('nds.mfa_added.phone') => t('nds.dashboard_account.flash.phone_added'),
      } %>
   <% flash_alerts = FlashComponent.new(flash: flash).alerts.map do |type, message|
        [type, (type == :success && nds_success_copy[message.to_str]) || message]

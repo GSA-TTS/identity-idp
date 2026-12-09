@@ -467,7 +467,7 @@ RSpec.describe 'accounts/show.html.erb' do
       )
       expect(rendered).to have_content(t('nds.dashboard_account.delete_account_info'))
       expect(rendered).to have_css(
-        "a.account__danger-action[href='#{account_delete_path}']" \
+        "a.usa-button--tertiary.account__danger-action[href='#{account_delete_path}']" \
           "[aria-label='#{t('account.items.delete_your_account')}']",
         text: t('account.links.delete_account'),
       )
@@ -536,13 +536,13 @@ RSpec.describe 'accounts/show.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.account__section .account__row',
+        '.account__section .usa-alert--info',
         text: t('nds.dashboard_account.identity_not_verified'),
       )
       expect(rendered).to have_link(
         t('nds.dashboard_account.verify'),
         href: idv_path,
-        class: 'usa-button--tertiary',
+        class: 'usa-alert__action',
       )
     end
 
@@ -591,13 +591,13 @@ RSpec.describe 'accounts/show.html.erb' do
         render
 
         expect(rendered).to have_css(
-          '.account__section .account__row',
+          '.account__section .usa-alert--info',
           text: t('account.index.reactivation.instructions'),
         )
         expect(rendered).to have_link(
-          t('account.index.reactivation.link'),
+          t('nds.dashboard_home.reactivate'),
           href: reactivate_account_path,
-          class: 'usa-button--tertiary',
+          class: 'usa-alert__action',
         )
       end
     end

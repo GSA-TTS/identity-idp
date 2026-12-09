@@ -6,8 +6,7 @@
 
   <%= render NDS::FormPageComponent.new(
         title: t('nds.manage_phone.heading'),
-        subtitle: tag.p(t('nds.manage_phone.info_html', phone: @edit_phone_form.masked_phone)),
-        class: 'tablet:padding-x-2px',
+        subtitle: tag.p(t('nds.manage_phone.info_html', phone: NDSMaskedValue.phone_html(@edit_phone_form.phone_configuration.phone))),
       ) do |page| %>
     <% page.with_body do %>
       <%= simple_form_for(
@@ -17,55 +16,24 @@
             html: { id: 'edit-phone-form' },
           ) do |f| %>
         <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
-          <%# The legend is visually hidden, so pull the group up over the DS 8px legend gap. %>
-          <fieldset class="usa-fieldset margin-top-neg-1">
-            <legend class="usa-sr-only">
-              <%= t('two_factor_authentication.otp_delivery_preference.title') %>
-            </legend>
-            <div class="radio-group">
-              <% { sms: t('nds.phone_setup.delivery.sms'), voice: t('nds.phone_setup.delivery.voice') }.each do |preference, label| %>
-                <div class="radio">
-                  <%= radio_button_tag(
-                        'edit_phone_form[delivery_preference]',
-                        preference,
-                        @edit_phone_form.public_send(:"delivery_preference_#{preference}?"),
-                        class: 'radio__input usa-sr-only',
-                      ) %>
-                  <label class="radio__label" for="edit_phone_form_delivery_preference_<%= preference %>">
-                    <%= label %>
-                  </label>
-                </div>
-              <% end %>
-            </div>
-          </fieldset>
-          <%# In a checkbox-group the DS tile drops its standalone 8px top margin. %>
-          <div class="checkbox-group">
-            <div class="checkbox">
-              <%= check_box_tag(
-                    'edit_phone_form[make_default_number]',
-                    :otp_make_default_number,
-                    @edit_phone_form.default_phone_configuration?,
-                    class: 'checkbox__input checkbox__input--tile',
-                    disabled: @edit_phone_form.one_phone_configured?,
-                  ) %>
-              <label class="checkbox__label" for="edit_phone_form_make_default_number">
-                <span class="checkbox__label-text">
-                  <%= t('two_factor_authentication.otp_make_default_number.label') %>
-                </span>
-                <%# Product Flows shows the default number of several as a checked tile without
-                    a description (1276:27674). %>
-                <% if @edit_phone_form.one_phone_configured? %>
-                  <span class="checkbox__label-description">
-                    <%= t('nds.manage_phone.one_number_instruction') %>
-                  </span>
-                <% elsif !@edit_phone_form.default_phone_configuration? %>
-                  <span class="checkbox__label-description">
-                    <%= t('two_factor_authentication.otp_make_default_number.instruction') %>
-                  </span>
-                <% end %>
-              </label>
-            </div>
-          </div>
+          <%= render 'users/shared/nds_otp_delivery_preference_selection',
+                     form_obj: @edit_phone_form,
+                     attribute: :delivery_preference %>
+          <%# Product Flows shows the default number of several as a checked tile without
+              a description (1276:27674). %>
+          <%= render NDS::CheckboxComponent.new(
+                name: 'edit_phone_form[make_default_number]',
+                value: :otp_make_default_number,
+                checked: @edit_phone_form.default_phone_configuration?,
+                label: t('two_factor_authentication.otp_make_default_number.label'),
+                description: if @edit_phone_form.one_phone_configured?
+                               t('nds.manage_phone.one_number_instruction')
+                             elsif !@edit_phone_form.default_phone_configuration?
+                               t('two_factor_authentication.otp_make_default_number.instruction')
+                             end,
+                variant: :tile,
+                disabled: @edit_phone_form.one_phone_configured?,
+              ) %>
         <% end %>
       <% end %>
     <% end %>
@@ -78,9 +46,8 @@
           <%= render ButtonComponent.new(
                 url: manage_phone_path(id: @phone_configuration.id),
                 method: :delete,
-                variant: :tertiary,
+                variant: :secondary,
                 full_width: true,
-                class: 'account__danger-action',
               ).with_content(t('nds.manage_phone.remove')) %>
         <% end %>
         <%= render ButtonComponent.new(url: account_path, variant: :tertiary, full_width: true)

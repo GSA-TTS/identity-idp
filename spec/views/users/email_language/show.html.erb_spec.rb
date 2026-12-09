@@ -62,7 +62,11 @@ RSpec.describe 'users/email_language/show.html.erb' do
         )
       end
       expect(rendered).to have_checked_field('user[email_language]', with: 'es', visible: :all)
-      expect(rendered).to have_css('.radio__label', exact_text: t('i18n.locale.en'))
+      expect(rendered).to have_css('.radio__label[lang=en]', exact_text: t('i18n.locale.en'))
+      expect(rendered).to have_css(
+        'fieldset legend.usa-sr-only',
+        text: t('forms.registration.labels.email_language'),
+      )
       expect(rendered).not_to have_content(
         t('account.email_language.default', language: t('i18n.locale.en')),
       )

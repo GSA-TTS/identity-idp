@@ -21,6 +21,14 @@
         },
         false,
       ) %>
+  <% { updated: :toast_updated, deleted: :toast_deleted }.each do |toast, key| %>
+    <%= tag.template(class: 'manageable-authenticator__toast-template', data: { toast: }) do %>
+      <%= render NDS::ToastComponent.new(
+            message: t("components.manageable_authenticator.#{key}"),
+            show_delay: 0,
+          ) %>
+    <% end %>
+  <% end %>
   <div class="manageable-authenticator__alert-container width-full" hidden>
     <%= render NDSAlertComponent.new(
           type: :success,

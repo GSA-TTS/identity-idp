@@ -386,47 +386,6 @@ RSpec.describe AccountShowPresenter do
     end
   end
 
-  describe '#totp_content' do
-    context 'user has enabled an authenticator app' do
-      it 'returns localization for auth_app_enabled' do
-        user = User.new
-        allow_any_instance_of(
-          TwoFactorAuthentication::AuthAppPolicy,
-        ).to receive(:enabled?).and_return(true)
-
-        profile_index = AccountShowPresenter.new(
-          decrypted_pii: {},
-          user: user,
-          sp_session_request_url: nil,
-          authn_context: nil,
-          sp_name: nil,
-          locked_for_session: false,
-        )
-
-        expect(profile_index.totp_content).to eq t('account.index.auth_app_enabled')
-      end
-    end
-
-    context 'user does not have an authenticator app enabled' do
-      it 'returns localization for auth_app_disabled' do
-        user = User.new
-        allow_any_instance_of(
-          TwoFactorAuthentication::AuthAppPolicy,
-        ).to receive(:enabled?).and_return(false)
-        profile_index = AccountShowPresenter.new(
-          decrypted_pii: {},
-          user: user,
-          sp_session_request_url: nil,
-          authn_context: nil,
-          sp_name: nil,
-          locked_for_session: false,
-        )
-
-        expect(profile_index.totp_content).to eq t('account.index.auth_app_disabled')
-      end
-    end
-  end
-
   describe '#connected_apps' do
     let(:user) { create(:user, identities: [create(:service_provider_identity)]) }
 

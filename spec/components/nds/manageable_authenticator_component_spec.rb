@@ -217,6 +217,21 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(alert).not_to have_css('.usa-alert__icon, .icon', visible: :all)
   end
 
+  it 'renders the rename and delete confirmation toasts in templates' do
+    {
+      'updated' => 'components.manageable_authenticator.toast_updated',
+      'deleted' => 'components.manageable_authenticator.toast_deleted',
+    }.each do |toast_type, key|
+      template = rendered.at_css(
+        "template.manageable-authenticator__toast-template[data-toast='#{toast_type}']",
+      )
+      toast = template.at_css('lg-toast.toast')
+
+      expect(toast.text.strip).to eq(t(key))
+      expect(toast['data-show-delay']).to eq('0')
+    end
+  end
+
   it 'does not load the legacy sidecar stylesheet, but keeps the element script' do
     expect(described_class.stylesheets).to be_empty
     expect(described_class.scripts).to include('manageable_authenticator_component')

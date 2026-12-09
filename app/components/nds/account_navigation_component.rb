@@ -97,6 +97,10 @@ module NDS
       item.key == current_key
     end
 
+    def icon_for(item)
+      current?(item) && !mobile ? item.current_icon : item.icon
+    end
+
     def aria_current(item)
       return unless current?(item)
 

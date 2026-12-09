@@ -36,7 +36,7 @@ RSpec.feature 'NDS account Security tab' do
 
     expect(page).to have_css(
       '.auth-methods > .usa-alert--slim',
-      text: t('notices.backup_codes_deleted'),
+      text: t('nds.dashboard_security.flash.backup_codes_deleted'),
     )
     expect(page).not_to have_css('.account-shell__flash')
     expect(user.reload.backup_code_configurations).to be_empty
@@ -126,7 +126,11 @@ RSpec.feature 'NDS account Security tab' do
       fill_in t('nds.dashboard_security.webauthn_nickname'), with: 'new name'
       click_button t('components.manageable_authenticator.save')
 
-      expect(page).to have_content(t('two_factor_authentication.webauthn_roaming.renamed'), wait: 5)
+      expect(page).to have_css(
+        'lg-toast',
+        text: t('components.manageable_authenticator.toast_updated'),
+        wait: 5,
+      )
       expect(page).not_to have_field(t('nds.dashboard_security.webauthn_nickname'))
       expect(page).to have_css('.auth-methods__row-text', text: 'new name')
       expect(configuration.reload.name).to eq('new name')
@@ -202,8 +206,9 @@ RSpec.feature 'NDS account Security tab' do
       )
       accept_confirm(wait: 5) { click_button t('components.manageable_authenticator.delete') }
 
-      expect(page).to have_content(
-        t('two_factor_authentication.webauthn_platform.deleted'),
+      expect(page).to have_css(
+        'lg-toast',
+        text: t('components.manageable_authenticator.toast_deleted'),
         wait: 5,
       )
       expect(page).not_to have_content(configuration.name)

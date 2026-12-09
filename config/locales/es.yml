@@ -39,8 +39,6 @@ account.email_language.updated: Se actualizó su preferencia de idioma del corre
 account.emails.confirmed_html: Has confirmado tu dirección de correo electrónico. Ve a <a href="%{url}">tus servicios conectados</a> para actualizar el correo electrónico que compartes con las servicios conectadas.
 account.forget_all_browsers.longer_description: Una vez que elija “Olvidar todos los navegadores”, necesitaremos más información para saber que realmente es usted quien está iniciando sesión en su cuenta. Le pediremos un método de autenticación multifactor (como código de texto o de SMS, o una clave de seguridad) cada vez que desee acceder a su cuenta.
 account.index.auth_app_add: Agregar aplicación
-account.index.auth_app_disabled: no habilitada
-account.index.auth_app_enabled: habilitada
 account.index.backup_code_confirm_delete: Sí, eliminar códigos
 account.index.backup_code_confirm_regenerate: Sí, regenerar códigos
 account.index.backup_codes: Códigos de recuperación
@@ -182,6 +180,8 @@ components.manageable_authenticator.rename: Cambiar nombre
 components.manageable_authenticator.renamed: Cambió el nombre de su método de autenticación
 components.manageable_authenticator.save: Guardar
 components.manageable_authenticator.saving: Guardando…
+components.manageable_authenticator.toast_deleted: Eliminado correctamente
+components.manageable_authenticator.toast_updated: Actualizado correctamente
 components.memorable_date.day: Día
 components.memorable_date.errors.invalid_date: La fecha introducida no es válida
 components.memorable_date.errors.invalid_day: Introducir un día entre el 1 y el 31
@@ -1002,7 +1002,6 @@ forms.buttons.continue: Continuar
 forms.buttons.continue_ipp: Continúe en persona
 forms.buttons.continue_online: Continúe en línea
 forms.buttons.delete: Eliminar
-forms.buttons.disable: Eliminar
 forms.buttons.edit: Editar
 forms.buttons.manage: Administrar
 forms.buttons.send_link: Enviar vínculo
@@ -1701,7 +1700,7 @@ nds.dashboard_account.flash.email_deleted: Dirección de correo electrónico eli
 nds.dashboard_account.flash.email_language_updated: Preferencia de idioma del correo electrónico actualizada
 nds.dashboard_account.flash.password_changed: Contraseña cambiada correctamente
 nds.dashboard_account.flash.phone_added: Número de teléfono agregado a su cuenta
-nds.dashboard_account.identity_not_verified: Cuenta no verificada
+nds.dashboard_account.identity_not_verified: Su identidad aún no está verificada.
 nds.dashboard_account.identity_verified: Cuenta verificada
 nds.dashboard_account.learn_more: Más información
 nds.dashboard_account.primary: Principal
@@ -1710,6 +1709,8 @@ nds.dashboard_account.verify: Verificar
 nds.dashboard_history.details: Detalles
 nds.dashboard_history.signed_in_with: Sesión iniciada con %{service_provider}
 nds.dashboard_history.signed_in_with_html: Sesión iniciada con %{service_provider_link_html}
+nds.dashboard_home.connect: Conectar
+nds.dashboard_home.connect_to: Conectarse a %{sp_name}
 nds.dashboard_home.connected_services_description: Estas agencias y servicios usan su cuenta de %{app_name} para iniciar su sesión.
 nds.dashboard_home.delegation_permission: '%{america_gov_name} puede iniciar y enviar la renovación de su pasaporte.'
 nds.dashboard_home.delegations_description: '%{america_gov_name} no puede ver su información personal. %{app_name} la cifra para que solo la agencia pueda leerla. Sus aprobaciones duran un año.'
@@ -1723,10 +1724,21 @@ nds.dashboard_home.greeting_afternoon: Buenas tardes
 nds.dashboard_home.greeting_evening: Buenas noches
 nds.dashboard_home.greeting_morning: Buenos días
 nds.dashboard_home.manage_preferences: Administrar preferencias
+nds.dashboard_home.more_ways_description: Su información no se comparte con una agencia hasta que usted inicie sesión allí y acepte compartirla.
+nds.dashboard_home.more_ways_heading: Más formas de usar su cuenta
 nds.dashboard_home.preferred_email: Correo electrónico preferido
 nds.dashboard_home.profile_deactivated: Perfil desactivado
 nds.dashboard_home.reactivate: Reactivar
 nds.dashboard_home.service_options: Opciones para %{sp_name}
+nds.dashboard_home.suggested_services.dea: Administre su registro para recetar sustancias controladas.
+nds.dashboard_home.suggested_services.dol: Verifique su identidad para reclamaciones del seguro de desempleo.
+nds.dashboard_home.suggested_services.medicare: Vea su cobertura de Medicare, sus reclamaciones y las opciones de planes.
+nds.dashboard_home.suggested_services.opm: Administre su anualidad e información de jubilación federal.
+nds.dashboard_home.suggested_services.rrb: Administre su jubilación, desempleo y beneficios.
+nds.dashboard_home.suggested_services.sam: Registre su empresa para presentar ofertas en contratos federales.
+nds.dashboard_home.suggested_services.sba: Solicite préstamos para pequeñas empresas y asistencia por desastres.
+nds.dashboard_home.suggested_services.usda: Solicite préstamos y administre programas de conservación.
+nds.dashboard_home.suggested_services.va: Administre sus beneficios, recetas, reclamaciones y más.
 nds.dashboard_security.flash.backup_codes_deleted: Códigos de recuperación eliminados
 nds.dashboard_security.piv_cac_added_on: Agregada el %{date}
 nds.dashboard_security.webauthn_add: Agregar clave
@@ -1796,6 +1808,7 @@ nds.footer.experience_notice_label: Preferencia de interfaz
 nds.footer.experience_notice_link: nuestra interfaz renovada
 nds.footer.powered_by_gsa: Con la tecnología de la Administración General de Servicios de los EE. UU.
 nds.footer.switch_to_legacy: Volver a la versión anterior
+nds.forget_all_browsers.description: Después de olvidar todos los navegadores, le pediremos uno de sus métodos de autenticación, como un código por mensaje de texto o una llave de seguridad, cada vez que inicie sesión.
 nds.forgot_password.body_html: Le enviamos un vínculo a <strong>%{email}</strong> con instrucciones para restablecer su contraseña. Si no recibe un correo electrónico en breve, revise su carpeta de correo no deseado.
 nds.forgot_password.resend: Volver a enviar el vínculo
 nds.how_to_verify.also_clear: También puede verificar su identidad con CLEAR si lo ha usado antes.
@@ -1888,7 +1901,7 @@ nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su id
 nds.link_sent.keep_open: Mantenga esta página abierta.
 nds.links.cancel_account_creation: Cancelar la creación de cuenta
 nds.manage_phone.heading: Administre la configuración del teléfono
-nds.manage_phone.info_html: Elija cómo recibir su código para <strong>%{phone}</strong>. Si usa un teléfono fijo, seleccione “Llamada telefónica”.
+nds.manage_phone.info_html: Elija cómo recibir su código en el <span class="text-no-wrap">%{phone}</span>. Si es un teléfono fijo, elija Llamada telefónica.
 nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.
 nds.manage_phone.remove: Eliminar número de teléfono
 nds.masked_value.hidden_label: Oculto
@@ -2030,6 +2043,7 @@ nds.sts_consent.service_description: Solicitud de su pasaporte
 nds.sts_consent.service_name: Departamento de Estado
 nds.sts_consent.shared_information_description: Nombre completo, fecha de nacimiento, número de Seguro Social y dirección postal.
 nds.sts_consent.shared_information_heading: Información que MyTravelGov comparte con %{america_gov_name}
+nds.sts_consent_revoke.heading_generic: '¿Desconectar este servicio de %{america_gov_name}?'
 nds.totp_setup.new.code_copied: Código de configuración copiado
 nds.totp_setup.new.code_label: Código
 nds.totp_setup.new.heading: Configure una aplicación de autenticación
