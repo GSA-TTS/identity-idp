@@ -303,7 +303,7 @@ module Proofing
         )
 
         # Wrap the proofer with bypass behavior if the document type is mDL
-        if mdl_bypasses_enabled? && mdl_bypasses_eligable?(applicant_pii)
+        if mdl_bypasses_enabled? && mdl_bypasses_eligible?(applicant_pii)
           proofer = LexisNexis::Decorators::InstantVerify::WithMdlBypasses.new(proofer)
         end
 
@@ -319,7 +319,7 @@ module Proofing
         )
 
         # Wrap the proofer with bypass behavior if the document type is mDL
-        if mdl_bypasses_enabled? && mdl_bypasses_eligable?(applicant_pii)
+        if mdl_bypasses_enabled? && mdl_bypasses_eligible?(applicant_pii)
           proofer = LexisNexis::Decorators::InstantVerify::WithMdlBypasses.new(proofer)
         end
 
@@ -330,7 +330,7 @@ module Proofing
         IdentityConfig.store.idv_lexis_nexis_instant_verify_mdl_bypass_error_codes.present?
       end
 
-      def mdl_bypasses_eligable?(applicant_pii)
+      def mdl_bypasses_eligible?(applicant_pii)
         return false unless applicant_pii.present?
 
         applicant_pii[:document_type_received] == Idp::Constants::DocumentTypes::MDL &&
