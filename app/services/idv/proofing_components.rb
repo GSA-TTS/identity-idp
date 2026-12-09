@@ -46,6 +46,10 @@ module Idv
       end
     end
 
+    def national_id_type
+      idv_session.national_id_type
+    end
+
     def address_check
       if idv_session.verify_by_mail?
         'gpo_letter'

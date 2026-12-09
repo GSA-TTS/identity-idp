@@ -45,6 +45,11 @@ module Idp
       SUPERIOR_EVIDENCE_DOCUMENT_TYPES = [MDL].freeze
     end
 
+    module NationalIdType
+      SSN = 'SSN'
+      ITIN = 'ITIN'
+    end
+
     SUPPORTED_PASSPORT_ISSUING_COUNTRY_CODES = %w[US USA].freeze
 
     # US State and Territory codes are
