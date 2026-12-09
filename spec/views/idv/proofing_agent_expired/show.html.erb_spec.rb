@@ -38,7 +38,7 @@ RSpec.describe 'idv/proofing_agent_expired/show.html.erb' do
       expect(rendered).to have_selector('section.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('idv.proofing_agent_expired.heading'),
+        text: t('nds.idv_status.link_expired_heading'),
       )
     end
 
@@ -52,10 +52,10 @@ RSpec.describe 'idv/proofing_agent_expired/show.html.erb' do
       expect(rendered).not_to have_selector('hr.divider')
     end
 
-    it 'renders the body copy as muted copy' do
+    it 'renders the copy as the intro' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy.copy--muted.copy--centered',
-        text: t('idv.proofing_agent_expired.body', validity_hours: hours),
+        '.auth__intro-description',
+        text: t('nds.idv_status.proofing_agent_expired', validity_hours: hours),
       )
     end
 

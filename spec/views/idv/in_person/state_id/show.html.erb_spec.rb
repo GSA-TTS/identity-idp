@@ -19,6 +19,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
   subject(:render_template) do
     render template: 'idv/in_person/state_id/show',
            locals: {
+             back_path: '/verify/back',
              updating_state_id:,
              form: form,
              pii: pii,
@@ -134,7 +135,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       )
       expect(rendered).not_to have_css('.usa-memorable-date')
       expect(rendered).to have_css(
-        'fieldset.usa-radio-group .radio-group .radio input.radio__input',
+        'fieldset.usa-fieldset .radio-group .radio input.radio__input',
       )
       expect(rendered).not_to have_css('.usa-radio__input--bordered')
 
@@ -180,7 +181,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         type: :radio,
       )
       expect(rendered).to have_field(
-        t('in_person_proofing.form.state_id.current_address_matches_id_yes'),
+        t('nds.in_person_state_id.address_matches'),
         type: :radio,
       )
       expect(rendered).to have_css('.jurisdiction-state-selector')
@@ -225,20 +226,54 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       expect(rendered).not_to have_css('.jurisdiction-extras')
     end
 
+    it 'preselects driver’s license when no ID type is saved' do
+      render_template
+
+      expect(rendered).to have_css(
+        "input[name='identity_doc[asserted_id_type]']" \
+        "[value='#{Idp::Constants::DocumentTypes::DRIVERS_LICENSE}'][checked]",
+      )
+      expect(rendered).to have_css(
+        "input[name='identity_doc[asserted_id_type]'][checked]",
+        count: 1,
+      )
+    end
+
+    it 'renders a tertiary Back button under Continue' do
+      render_template
+
+      expect(rendered).to have_css(
+        "a.usa-button.usa-button--tertiary[href='/verify/back']",
+        text: t('forms.buttons.back'),
+      )
+    end
+
+    it 'preselects living at the ID address when no answer is saved' do
+      render_template
+
+      expect(rendered).to have_css(
+        "input[name='identity_doc[ipp_current_address_matches_id]'][value='true'][checked]",
+      )
+      expect(rendered).to have_css(
+        "input[name='identity_doc[ipp_current_address_matches_id]'][checked]",
+        count: 1,
+      )
+    end
+
     it 'keeps the address question as the visually hidden radio group legend' do
       render_template
 
       expect(rendered).to have_css(
-        'fieldset legend.usa-legend.usa-sr-only',
+        'fieldset legend.usa-sr-only',
         text: t('in_person_proofing.form.state_id.current_address_matches_id'),
       )
     end
 
-    it 'puts the ID address heading in the form stack, 32px above the first field' do
+    it 'groups the ID address heading 16px above its fields' do
       render_template
 
       expect(rendered).to have_css(
-        '.form > h2.heading-s + .stack #identity_doc_identity_doc_address1',
+        '.form > .stack--gap-16 > h2.heading-s + .stack #identity_doc_identity_doc_address1',
       )
     end
 
@@ -276,7 +311,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
           t('in_person_proofing.form.state_id.id_type_state_id'),
         )
         expect(rendered).to have_checked_field(
-          t('in_person_proofing.form.state_id.current_address_matches_id_no'),
+          t('nds.in_person_state_id.address_different'),
         )
       end
     end
@@ -285,21 +320,43 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       let(:expiration_edge_cases_enabled) { true }
       let(:expiration_option) { Idv::StateIdForm::EXPIRATION_MILITARY }
 
-      it 'renders the always-visible date inputs and the non-date options' do
+      let(:parsed_expiration) { nil }
+
+      it 'swaps the date for a reason select when the saved option has no date' do
         render_template
 
-        expect(rendered).to have_checked_field(
-          t('in_person_proofing.form.state_id.expiration_date_options.military'),
+        expect(rendered).to have_checked_field(t('nds.in_person_state_id.no_expiration_date'))
+        expect(rendered).to have_css(
+          'fieldset[data-nds-expiration-date][hidden][disabled]',
+          visible: :all,
         )
-        expect(rendered).to have_field('identity_doc[id_expiration][month]')
-        expect(rendered).not_to have_css('.expiration-date-inputs.display-none', visible: :all)
-        %w[indefinite other].each do |key|
-          expect(rendered).to have_field(
-            t("in_person_proofing.form.state_id.expiration_date_options.#{key}"),
-            type: :radio,
+        expect(rendered).to have_css(
+          'fieldset[data-nds-expiration-reason]:not([hidden]):not([disabled])',
+        )
+        expect(rendered).to have_select(
+          t('nds.in_person_state_id.expiration_shown'),
+          selected: t('in_person_proofing.form.state_id.expiration_date_options.military'),
+        )
+        expect(rendered).not_to have_field(
+          t('in_person_proofing.form.state_id.expiration_date_options.military'),
+          type: :radio,
+        )
+      end
+
+      context 'without a saved option' do
+        let(:expiration_option) { nil }
+        let(:parsed_expiration) { Time.zone.today + 1.year }
+
+        it 'shows the date and hides the reason select' do
+          render_template
+
+          expect(rendered).to have_unchecked_field(t('nds.in_person_state_id.no_expiration_date'))
+          expect(rendered).to have_css('fieldset[data-nds-expiration-date]:not([hidden])')
+          expect(rendered).to have_css(
+            'fieldset[data-nds-expiration-reason][hidden][disabled]',
+            visible: :all,
           )
         end
-        expect(rendered).not_to have_css('#identity_doc_id_expiration_option_date', visible: :all)
       end
     end
 

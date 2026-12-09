@@ -1,7 +1,7 @@
 <% if nds_layout? %>
-  <% self.title = t('titles.doc_auth.address') %>
+  <% self.title = @presenter.address_heading %>
   <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 6) %>
+    <%= nds_account_creation_progress(step: :verification, substep: :address) %>
   <% end %>
 
   <%= simple_form_for(
@@ -11,7 +11,7 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: @presenter.address_heading,
-          subtitle: @presenter.address_info,
+          subtitle: @presenter.gpo_request_letter_visited ? @presenter.address_info : t('nds.address.intro'),
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch) do %>
@@ -39,7 +39,7 @@
                 maxlength: 255,
                 autocomplete: 'address-level2',
               ) %>
-          <div class="usa-form-group margin-0">
+          <div class="usa-form-group">
             <%= f.label :state, t('idv.form.state'), class: 'usa-sr-only' %>
             <%= f.select(
                   :state,

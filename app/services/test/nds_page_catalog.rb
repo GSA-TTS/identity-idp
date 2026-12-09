@@ -1040,15 +1040,30 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-document-capture',
+        title: 'Add photos of your ID (React upload)',
+        flow: IDV,
+        template: 'idv/document_capture/show',
+        permutations: [
+          Permutation.new(label: 'Driver’s license or state ID', params: {}),
+          Permutation.new(label: 'Passport', params: { id_type: 'passport' }),
+          Permutation.new(label: 'Passport card', params: { id_type: 'passport_card' }),
+          Permutation.new(
+            label: 'Upload fails (try again warning)',
+            params: { simulate: 'failure' },
+          ),
+        ],
+      ),
+      Page.new(
         key: 'idv-in-person-post-office-search',
-        title: 'In-person proofing: prepare and Post Office search (React)',
+        title: 'In-person proofing: Post Office search (React)',
         flow: IDV,
         template: 'idv/document_capture/show',
         permutations: [Permutation.new(label: 'From hybrid handoff', params: {})],
       ),
       Page.new(
         key: 'hybrid-in-person-post-office-search',
-        title: 'In-person proofing: prepare and Post Office search (React, hybrid mobile)',
+        title: 'In-person proofing: Post Office search (React, hybrid mobile)',
         flow: IDV,
         template: 'idv/hybrid_mobile/document_capture/show',
         permutations: [Permutation.new(label: 'From Socure hybrid', params: {})],
@@ -1144,6 +1159,9 @@ module Test
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Barcode read failure', params: { barcode: '1' }),
+          Permutation.new(label: 'Records not found warning', params: { warning: '1' }),
+          Permutation.new(label: 'Address not found warning', params: { warning: 'address' }),
+          Permutation.new(label: 'Internal error warning', params: { warning: 'exception' }),
         ],
       ),
       Page.new(
@@ -1803,7 +1821,7 @@ module Test
     #            branch (and are not in the branchless allowlist)
     def self.coverage
       discovered = discovered_templates
-      catalog_templates = PAGES.map(&:template)
+      catalog_templates = PAGES.map(&:template).uniq
 
       missing = discovered - catalog_templates
       unconverted = catalog_templates.reject do |template|
@@ -1877,13 +1895,19 @@ module Test
           next false if exposed.include?(helper)
 
           # Whole-identifier match so `resource` does not match `resource_name`.
-          body.match?(/(?<![\w?])#{Regexp.escape(helper.to_s)}(?!\w)/)
+          # Hash keys (`helper: value`) and calls on another receiver
+          # (`presenter.helper`) are not view-helper calls.
+          body.match?(/(?<![\w?.])#{Regexp.escape(helper.to_s)}(?!\w|:(?!:))/)
         end
         gaps[page.template] = referenced.sort unless referenced.empty?
       end
     end
 
-    Entry = Struct.new(:path, :controller, :action, :template, :page, keyword_init: true)
+    Entry = Struct.new(:path, :controller, :action, :template, :pages, keyword_init: true) do
+      def page
+        pages&.first
+      end
+    end
 
     # Controller namespaces/mounts that are never user-facing HTML pages.
     NON_PAGE_CONTROLLER_PREFIXES = %w[
@@ -1904,7 +1928,7 @@ module Test
     # A page counts as NDS-converted when its template has an `nds_layout?`
     # branch or is in BRANCHLESS_NDS_TEMPLATES.
     def self.inventory
-      catalog_by_template = PAGES.index_by(&:template)
+      catalog_by_template = PAGES.group_by(&:template)
       seen = {}
 
       Rails.application.routes.routes.each do |route|
@@ -1924,7 +1948,7 @@ module Test
           controller:,
           action:,
           template:,
-          page: catalog_by_template[template],
+          pages: catalog_by_template[template],
         )
       end
 
@@ -1946,7 +1970,7 @@ module Test
           controller: File.dirname(template),
           action: File.basename(template),
           template:,
-          page: catalog_by_template[template],
+          pages: catalog_by_template[template],
         )
       end
 

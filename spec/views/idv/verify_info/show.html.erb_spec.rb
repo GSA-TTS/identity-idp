@@ -31,6 +31,25 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
       expect(rendered).to have_css('.nds-summary__label', text: t('nds.verify_info.address'))
       expect(rendered).to have_link(t('forms.buttons.edit'), href: idv_address_url)
       expect(rendered).to have_link(t('forms.buttons.edit'), href: idv_ssn_url)
+      expect(rendered).to have_css(
+        '.card--elevated:not(.card--compact) ' \
+        '.nds-summary__action a.usa-button--tertiary.usa-button--md',
+        count: 2,
+      )
+    end
+
+    it 'renders a tertiary Cancel below Continue' do
+      expect(rendered).to have_css(
+        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: 'verify')}']",
+        text: t('links.cancel'),
+      )
+    end
+
+    it 'puts the verification error target in the alert slot above the heading' do
+      expect(rendered).to have_css(
+        'section.auth--form-page > #form-steps-wait-alert + .auth__header',
+        visible: :all,
+      )
     end
 
     it 'masks the SSN to the last four digits with a reveal toggle' do

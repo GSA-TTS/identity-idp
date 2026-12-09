@@ -1,6 +1,9 @@
-import { Cancel } from '@18f/identity-verify-flow';
+import { Cancel, FlowContext } from '@18f/identity-verify-flow';
 import { useI18n, HtmlTextWithStrongNoWrap } from '@18f/identity-react-i18n';
 import { useContext, useEffect, useRef } from 'react';
+import { Button } from '@18f/identity-components';
+import { getAssetPath } from '@18f/identity-assets';
+import { addSearchParams } from '@18f/identity-url';
 import { FormStepError } from '@18f/identity-form-steps';
 import type { I18n } from '@18f/identity-i18n';
 import Warning from './warning';
@@ -101,7 +104,8 @@ function DocumentCaptureWarning({
   hasDismissed,
 }: DocumentCaptureWarningProps) {
   const { t } = useI18n();
-  const { inPersonURL } = useContext(InPersonContext);
+  const { inPersonURL, ndsLayout, chooseIdTypePath } = useContext(InPersonContext);
+  const { cancelURL, currentStep } = useContext(FlowContext);
   const { isSelfieCaptureEnabled } = useContext(SelfieCaptureContext);
   const { trackEvent } = useContext(AnalyticsContext);
 
@@ -142,6 +146,80 @@ function DocumentCaptureWarning({
       liveness_checking_required: isSelfieCaptureEnabled,
     });
   }, []);
+
+  const generalError = (
+    <GeneralError
+      unknownFieldErrors={unknownFieldErrors}
+      isFailedDocType={isFailedDocType}
+      isFailedSelfie={isFailedSelfie}
+      isFailedSelfieLivenessOrQuality={isFailedSelfieLivenessOrQuality}
+      hasDismissed={hasDismissed}
+      isPassportError={passportError}
+      isUnexpectedIdTypeError={unexpectedIdTypeError}
+    />
+  );
+  const remainingAttempts = (
+    <p>
+      <HtmlTextWithStrongNoWrap
+        text={t('idv.failure.attempts_html', { count: remainingSubmitAttempts })}
+      />
+    </p>
+  );
+
+  if (ndsLayout) {
+    return (
+      <section className="auth auth--form-page">
+        <div className="auth__header auth__header--with-media">
+          <span className="nds-status-icon nds-status-icon--warning">
+            <svg className="usa-icon" width={24} height={24} focusable="false" aria-hidden="true">
+              <use href={`${getAssetPath('nds-icons/symbols.svg')}#warning`} />
+            </svg>
+          </span>
+          <div className="stack stack--align-center auth__intro">
+            <h1 tabIndex={-1} className="form-steps__focus-anchor">
+              {heading}
+            </h1>
+            <div className="auth__intro-description">
+              <div ref={subheadingRef}>
+                {!!subheading && <p>{t('doc_auth.errors.rate_limited_subheading')}</p>}
+              </div>
+              <div className="document-capture-warning__message">
+                <div ref={errorMessageDisplayedRef}>{generalError}</div> {remainingAttempts}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="auth__actions">
+          <div className="actions actions--align-stretch">
+            {actionOnClick && (
+              <Button
+                className="usa-button--lg"
+                onClick={() => {
+                  trackEvent('IdV: warning action triggered', {
+                    location: 'doc_auth_review_issues',
+                  });
+                  actionOnClick();
+                }}
+              >
+                {actionText}
+              </Button>
+            )}
+            <Button href={chooseIdTypePath} className="usa-button--secondary usa-button--lg">
+              {t('idv.troubleshooting.options.use_another_id_type')}
+            </Button>
+            {nonIppOrFailedResult && (
+              <Button
+                href={addSearchParams(cancelURL, { step: currentStep })}
+                className="usa-button--tertiary usa-button--lg"
+              >
+                {t('links.cancel')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <>

@@ -37,7 +37,7 @@ module Idv
     def nds_code_sent_message
       t(
         "nds.otp_verification.#{otp_delivery_preference}.code_sent_html",
-        number_html: content_tag(:strong, phone_number),
+        number_html: content_tag(:strong, PhoneFormatter.format(phone_number) || phone_number),
       )
     end
 

@@ -45,15 +45,22 @@ function InPersonLocations({
     return (
       <>
         {ResultsSectionHeading && <ResultsSectionHeading />}
-        {/* Announced like the default results heading, but kept a real heading (role="status"
-            on the heading itself would replace its heading role). */}
+        {/* A generic visible heading, with the count and searched address still announced (in
+            the status region, so role="status" doesn't replace the heading's role). */}
         <div role="status">
-          <h2 ref={ndsHeadingRef} tabIndex={-1} className="heading-s text-left">
+          <h2
+            ref={ndsHeadingRef}
+            tabIndex={-1}
+            className="location-collection__results-heading form-steps__focus-anchor"
+          >
+            {t('nds.post_office.search.results_heading')}
+          </h2>
+          <p className="usa-sr-only">
             {t('in_person_proofing.body.location.po_search.results_description', {
               address,
               count: locations?.length,
             })}
-          </h2>
+          </p>
         </div>
         {HeaderComponent && <HeaderComponent />}
         {/* The DS location collection is the elevated list surface itself (Figma "location

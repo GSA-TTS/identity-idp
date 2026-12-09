@@ -1,35 +1,30 @@
-<% self.title = t('idv.proofing_agent_expired.heading') %>
+<% self.title = t('idv.proofing_agent_expired.heading') unless nds_layout? %>
 
 <% if nds_layout? %>
+  <% self.title = t('nds.idv_status.link_expired_heading') %>
   <%= simple_form_for(
         '',
         url: idv_proofing_agent_expired_path,
         method: :post,
         html: { data: { nds_submit_gate: true } },
       ) do |f| %>
-    <%# Product Flows "fullscreen message - warning" (868:20736): the DS status page, 432px wide
-        (padding-x-2px offsets the page shell's 2px inline overhang). %>
     <%= render NDS::FormPageComponent.new(
-          title: t('idv.proofing_agent_expired.heading'),
+          title: t('nds.idv_status.link_expired_heading'),
+          subtitle: t('nds.idv_status.proofing_agent_expired', validity_hours: @validity_hours),
           status: :warning,
-          class: 'tablet:padding-x-2px',
         ) do |page| %>
-      <% page.with_body do %>
-        <p>
-          <%= t('idv.proofing_agent_expired.body', validity_hours: @validity_hours) %>
-        </p>
-      <% end %>
-
       <% page.with_actions do %>
-        <%= render ButtonComponent.new(
-              type: :submit,
-              full_width: true,
-            ).with_content(t('idv.proofing_agent_expired.continue')) %>
-        <%= render ButtonComponent.new(
-              url: account_path,
-              variant: :tertiary,
-              full_width: true,
-            ).with_content(cancel_link_text) %>
+        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+          <%= render ButtonComponent.new(
+                type: :submit,
+                full_width: true,
+              ).with_content(t('idv.proofing_agent_expired.continue')) %>
+          <%= render ButtonComponent.new(
+                url: account_path,
+                variant: :tertiary,
+                full_width: true,
+              ).with_content(cancel_link_text) %>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

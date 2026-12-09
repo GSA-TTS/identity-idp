@@ -1,29 +1,36 @@
 <% if nds_layout? %>
-  <%# Figma: a plain form page (heading, intro, one action); no status icon, rule, support link,
-      try-again note or Cancel. Cancel stays only when verify by mail is unavailable, as the exit. %>
-  <% self.title = t('titles.failure.phone_verification') %>
-  <% if defined?(step_indicator_steps) %>
+  <% self.title = t('idv.failure.phone.rate_limited.heading') %>
+  <% unless nds_in_person_proofing_steps? %>
     <% content_for(:nds_header_progress) do %>
-      <%= nds_account_creation_progress(
-            step: :verification,
-            substep: step_indicator_steps.index { |s| s[:name] == :verify_phone }.to_i + 1,
-          ) %>
+      <%= nds_account_creation_progress(step: :verification, substep: :phone) %>
     <% end %>
   <% end %>
+  <% timeout = distance_of_time_in_words(
+       Time.zone.now,
+       [@expires_at, Time.zone.now].compact.max,
+       except: :seconds,
+     ) %>
 
   <%= render NDS::FormPageComponent.new(
         title: t('idv.failure.phone.rate_limited.heading'),
         subtitle: @gpo_letter_available ?
-          t('nds.phone_errors.gpo_body') :
-          t('idv.failure.phone.rate_limited.body'),
+          t('nds.idv_status.limit_gpo_html', timeout:) :
+          t('nds.idv_status.limit_html', timeout:),
+        status: :error,
       ) do |page| %>
     <% page.with_actions do %>
-      <% if @gpo_letter_available %>
-        <%= render ButtonComponent.new(
-              url: idv_request_letter_path,
-              full_width: true,
-            ).with_content(t('nds.phone_errors.gpo_button')) %>
-      <% else %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <% if @gpo_letter_available %>
+          <%= render ButtonComponent.new(
+                url: idv_request_letter_path,
+                full_width: true,
+              ).with_content(t('nds.phone_errors.gpo_button')) %>
+        <% else %>
+          <%= render ButtonComponent.new(
+                url: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+                full_width: true,
+              ).with_content(t('links.exit_login', app_name: APP_NAME)) %>
+        <% end %>
         <%= render ButtonComponent.new(
               url: idv_cancel_path(step: :phone_error),
               variant: :tertiary,

@@ -194,6 +194,13 @@ RSpec.describe Idv::InPerson::ReadyToVerifyPresenter do
       expect(Date::MONTHNAMES.include?(update_month && update_month.capitalize)).to be_truthy
       expect(update_date).to eq 'Monday, January 1'
     end
+
+    it 'includes the weekday for a Sunday' do
+      allow(IdentityConfig.store).to receive(:in_person_outage_expected_update_date)
+        .and_return('December 13, 2026')
+
+      expect(update_date).to eq 'Sunday, December 13'
+    end
   end
 
   describe '#formatted_outage_emailed_by_date' do

@@ -4,11 +4,10 @@
         current_user,
         url: update_verify_password_path,
         method: :put,
-        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
+        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.verify_password.heading'),
-          intro_gap: 16,
           subtitle: tag.span(
             t('idv.messages.sessions.enter_password_message', app_name: APP_NAME),
             class: 'copy--muted',
@@ -20,7 +19,6 @@
               attribute: :password,
               type: :password,
               label: t('idv.form.password'),
-              field_class: 'margin-top-0',
               required: true,
               autocomplete: 'current-password',
             ) %>

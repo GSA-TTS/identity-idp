@@ -36,6 +36,7 @@ module Idv
       end
 
       # Otherwise, we assume the user is still in the remote doc auth flow.
+      store_sandbox_phone_result if sandbox_complete?
 
       return render_step_incomplete_error unless take_photo_with_phone_successful?
 
@@ -91,6 +92,28 @@ module Idv
 
     def render_step_incomplete_error
       failure(I18n.t('doc_auth.errors.phone_step_incomplete'))
+    end
+
+    def sandbox_complete?
+      params[:sandbox_complete].present? &&
+        FeatureManagement.development_and_telephony_test_adapter?
+    end
+
+    def store_sandbox_phone_result
+      passport = document_capture_session.passport_requested?
+      applicant = passport ?
+        Idp::Constants::MOCK_IDV_APPLICANT_WITH_PASSPORT : Idp::Constants::MOCK_IDV_APPLICANT
+      mock_upload = { 'doc_auth_result' => 'Passed', 'document' => applicant.deep_stringify_keys }
+      document_capture_session.store_result_from_response(
+        DocAuth::Mock::ResultResponse.new(
+          mock_upload.to_yaml,
+          DocAuth::Mock::Config.new,
+          selfie_required: resolved_authn_context_result.facial_match?,
+          passport_submittal: passport,
+          passport_requested: passport,
+        ),
+        attempt: 1,
+      )
     end
 
     def take_photo_with_phone_successful?

@@ -14,13 +14,19 @@ RSpec.describe 'idv/phone_required/show.html.erb' do
   context 'when rendered' do
     before { render }
 
-    it 'renders the error card with the phone-required copy and no actions' do
-      expect(rendered).to have_css('.nds-status-icon--error')
+    it 'renders the warning card with the phone-required copy and an exit action' do
+      expect(rendered).to have_css('.nds-status-icon--warning')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.phone_required.heading'))
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_text(t('nds.phone_required.info'))
-      expect(rendered).not_to have_css('.auth__actions')
+      expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: t('nds.idv_status.phone_required'),
+      )
+      expect(rendered).to have_css(
+        '.auth__actions a.usa-button',
+        text: t('links.exit_login', app_name: APP_NAME),
+      )
     end
 
     it 'sets the verification header progress to the hybrid handoff substep' do

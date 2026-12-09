@@ -435,7 +435,7 @@ countries.za: Afrique du Sud
 countries.zm: Zambie
 countries.zw: Zimbabwe
 date.day_names:
-  - null
+  - dimanche
   - lundi
   - mardi
   - mercredi
@@ -641,6 +641,7 @@ doc_auth.forms.id_type_preference.drivers_license: Permis de conduire ou carte d
 doc_auth.forms.id_type_preference.mdl: Permis de conduire mobile (mDL)
 doc_auth.forms.id_type_preference.passport: Passeport américain
 doc_auth.forms.id_type_preference.passport_card: Carte de passeport américain
+doc_auth.forms.remove_file: Supprimer
 doc_auth.forms.selected_file: Fichier sélectionné
 doc_auth.headers.expired_id: Votre pièce d’identité est peut-être périmée
 doc_auth.headers.general.network_error: Nous rencontrons des difficultés techniques
@@ -665,6 +666,7 @@ doc_auth.headings.document_capture_passport: Votre passeport
 doc_auth.headings.document_capture_passport_card: Votre carte de passeport
 doc_auth.headings.document_capture_passport_card_back: Verso de votre carte de passeport
 doc_auth.headings.document_capture_selfie: Selfie
+doc_auth.headings.document_capture_short: Ajoutez des photos de votre pièce d’identité
 doc_auth.headings.document_capture_subheader_selfie: Prenez un selfie
 doc_auth.headings.document_capture_subheader_selfie_review: Selfie
 doc_auth.headings.front: Recto de votre permis de conduire ou de votre carte d’identité d’un État
@@ -678,7 +680,9 @@ doc_auth.headings.passport: Votre passeport
 doc_auth.headings.passport_capture: Ajouter une photo de votre passeport
 doc_auth.headings.passport_card: Votre carte de passeport
 doc_auth.headings.passport_card_back: Verso de votre carte de passeport
+doc_auth.headings.passport_card_back_short: Verso de la carte de passeport
 doc_auth.headings.passport_card_capture: Ajouter une photo de votre carte de passeport
+doc_auth.headings.passport_card_front_short: Recto de la carte de passeport
 doc_auth.headings.passport_instructions.howto: 'Comment vous prendre en photo :'
 doc_auth.headings.review_issues: Vérifiez vos images et essayez à nouveau
 doc_auth.headings.review_issues_passport: Vérifiez votre photo et essayez à nouveau
@@ -715,6 +719,7 @@ doc_auth.info.getting_started_html: '%{sp_name} doit s’assurer qu’il s’agi
 doc_auth.info.getting_started_learn_more: En savoir plus sur la vérification de votre identité
 doc_auth.info.hybrid_handoff_no_selfie: Prenez des photos de votre pièce d’identité, puis retournez sur votre ordinateur.
 doc_auth.info.hybrid_handoff_selfie: Prenez un selfie et des photos de votre pièce d’identité, puis retournez sur votre ordinateur.
+doc_auth.info.id_capture: Prenez des photos du recto et du verso de votre permis de conduire ou de votre carte d’identité d’un État. Le recto comporte votre photo et vos informations personnelles.
 doc_auth.info.id_types_learn_more: En savoir plus sur les types de pièces d’identité que vous pouvez utiliser
 doc_auth.info.image_loaded: Image chargée
 doc_auth.info.image_loading: Image en cours de chargement
@@ -800,6 +805,7 @@ doc_auth.tips.document_capture_selfie_text1: Enlevez tout ce qui cache votre vis
 doc_auth.tips.document_capture_selfie_text2: Prenez votre photo dans un endroit bien éclairé
 doc_auth.tips.document_capture_selfie_text3: Gardez une expression neutre
 doc_auth.tips.document_capture_selfie_text4: Assurez-vous que l’ensemble de votre visage est visible dans le cercle vert
+doc_auth.tips.photo_tips_and_requirements: Conseils et exigences pour les photos
 duplicate_profiles_detected.accounts_list.heading: Comptes ayant les mêmes informations vérifiées
 duplicate_profiles_detected.cant_access: 'Je ne peux pas accéder à un compte'
 duplicate_profiles_detected.connected_acct_html: '<strong> Services connectés: </strong> %{count}'
@@ -1189,6 +1195,7 @@ idv.failure.exceptions.internal_error: Une erreur interne s’est produite lors 
 idv.failure.exceptions.link: veuillez nous contacter
 idv.failure.exceptions.post_office_search_error: Nous rencontrons actuellement des difficultés techniques. Réessayez de chercher un bureau de poste. Si le problème persiste, revenez plus tard.
 idv.failure.exceptions.text_html: Veuillez réessayer. Si ces erreurs persistent, %{link_html}
+idv.failure.exit.return_to_sp: Revenir à %{sp_name}
 idv.failure.exit.with_sp: Quitter %{app_name} et revenir à %{sp_name}
 idv.failure.exit.without_sp: Quitter la vérification de l’identité et aller à la page de votre compte
 idv.failure.gpo.rate_limited.heading: Réessayez ultérieurement
@@ -1317,6 +1324,7 @@ idv.titles.session.enter_password_letter: Ressaisissez votre mot de passe %{app_
 idv.titles.unavailable: Nous travaillons à la résolution d’une erreur
 idv.troubleshooting.headings.need_assistance: 'Vous avez besoin d’une assistance immédiate ? Voici comment obtenir de l’aide :'
 idv.troubleshooting.options.contact_support: Contacter le service d’assistance de %{app_name}
+idv.troubleshooting.options.contact_support_short: Contacter l’assistance
 idv.troubleshooting.options.doc_capture_tips: Conseils pour prendre des photos nettes de votre pièce d’identité
 idv.troubleshooting.options.learn_more_verify_by_mail: En savoir plus sur la vérification de votre adresse par courrier
 idv.troubleshooting.options.learn_more_verify_by_phone: En savoir plus sur quel numéro de téléphone utiliser
@@ -1332,6 +1340,8 @@ idv.unavailable.next_steps_html: '%{status_page_link_html} ou quittez le site %{
 idv.unavailable.status_page_link: Obtenir les dernières informations sur notre page d’état des systèmes.
 idv.unavailable.technical_difficulties: Malheureusement, nous rencontrons des difficultés techniques et ne pouvons pas vérifier votre identité pour le moment.
 idv.warning.address.heading: Nous n’avons pas trouvé d’informations correspondant à votre adresse
+idv.warning.sessions.attempts_remaining.one: Il vous reste 1 essai.
+idv.warning.sessions.attempts_remaining.other: Il vous reste %{count} essais.
 idv.warning.sessions.heading: Nous n’avons pas trouvé de dossiers correspondant à vos informations personnelles
 idv.warning.state_id.cancel_button: Quitter %{app_name}
 idv.warning.state_id.explanation: Malheureusement, nous rencontrons des difficultés techniques avec les pièces d’identité de votre État et ne sommes pas en mesure de vérifier vos informations pour le moment.
@@ -1648,6 +1658,7 @@ nds.account_nav.account: Compte
 nds.account_nav.account_menu: Menu du compte
 nds.account_nav.home: Accueil
 nds.account_nav.security: Sécurité
+nds.address.intro: Indiquez l’adresse où vous vivez actuellement.
 nds.animated_media.pause: Mettre l’animation en pause
 nds.animated_media.play: Lire l’animation
 nds.backup_codes.acknowledgment: J’ai enregistré mes codes de sauvegarde dans un endroit sûr
@@ -1656,14 +1667,14 @@ nds.backup_codes.info: Les codes de sauvegarde vous permettent de vous connecter
 nds.backup_codes.only_method_body: Si vous avez un téléphone ou un autre appareil, ajoutez une deuxième méthode pour protéger votre compte. Sinon, conservez vos codes de sauvegarde en lieu sûr. Si vous les perdez, vous ne pourrez plus vous connecter à %{app_name}.
 nds.backup_codes.only_method_title: Les codes de sauvegarde sont votre seule méthode de connexion
 nds.backup_codes.title: Enregistrez vos codes de sauvegarde
-nds.capture_complete.info: Votre pièce d’identité a été vérifiée avec succès. Retournez sur votre ordinateur pour terminer la vérification de votre identité.
+nds.choose_id_type.id_types_link: Voir les pièces d’identité valides
 nds.choose_id_type.option_drivers_license: Permis de conduire ou pièce d’identité d’État des États-Unis
 nds.choose_id_type.option_mdl: Permis de conduire mobile
 nds.choose_id_type.option_passport: Passeport américain (livret)
 nds.choose_id_type.option_passport_card: Carte de passeport américaine
 nds.choose_id_type.or: ou
-nds.choose_id_type.subtitle: Prenez une photo de votre pièce d’identité et un égoportrait rapide pour vérifier votre identité en ligne.
-nds.choose_id_type.title: Choisissez un type de pièce d’identité valide à vérifier
+nds.choose_id_type.subtitle_html: Prenez des photos de votre pièce d’identité pour vérifier votre identité en ligne. %{link_html}.
+nds.choose_id_type.title: Choisissez votre type de pièce d’identité
 nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.clipboard_button.copied: Copié
 nds.completions.edit_email_label: Modifier l’adresse e-mail
@@ -1732,10 +1743,12 @@ nds.destructive_account_reset.request.email2_body: Il arrive %{interval} plus ta
 nds.destructive_account_reset.request.email2_heading: Deuxième e-mail
 nds.destructive_account_reset.request.emails_heading: Si vous continuez, nous vous enverrons 2 e-mails
 nds.destructive_account_reset.request.intro: Si vous ne parvenez pas à vous connecter à l’aide des méthodes d’authentification que vous aviez configurées, vous pouvez supprimer votre compte puis en créer un nouveau. Supprimer votre compte n’efface aucune des informations que vous avez stockées auprès d’organismes publics.
+nds.document_capture.heading: Ajoutez des photos de votre pièce d’identité
 nds.document_capture.mdl_alert_body: D’autres portefeuilles numériques seront pris en charge plus tard cette année.
 nds.document_capture.mdl_alert_title: Actuellement compatible avec Google Wallet et Samsung Wallet.
 nds.document_capture.mdl_heading: Renseignez les informations de votre permis de conduire mobile
 nds.document_capture.mdl_subtitle: Nous vérifierons votre permis de conduire mobile par l’intermédiaire d’un prestataire de services de confiance (Socure).
+nds.document_capture.socure_intro: Nous faisons appel à un partenaire de confiance, Socure, pour vérifier votre permis de conduire ou votre carte d’identité d’État. Continuez pour prendre les photos avec Socure, puis revenez ici.
 nds.duplicate_profiles_detected.cant_access: Je ne peux pas accéder à un compte
 nds.duplicate_profiles_detected.connected_agencies: 'Agences connectées : %{count}'
 nds.duplicate_profiles_detected.created_at_html: 'Créé : %{timestamp_html}'
@@ -1758,15 +1771,14 @@ nds.duplicate_profiles_detected.step_2.delete_link: comment supprimer votre comp
 nds.duplicate_profiles_detected.step_2.heading: Supprimer le(s) compte(s) en double
 nds.duplicate_profiles_detected.step_3.body: Retournez sur le site web de %{sp_name} et connectez-vous à l’aide du compte %{app_name} que vous avez conservé.
 nds.duplicate_profiles_detected.step_3.heading: Reconnectez-vous à %{sp_name} avec un seul compte
-nds.duplicate_profiles_please_call.error_details_html: <p>Si vous ne reconnaissez pas un compte ou ne pouvez pas accéder à l’un des comptes que vous avez identifiés sur la page détaillant vos différents comptes, veuillez appeler notre centre de contact au %{contact_number} en fournissant le code d’erreur %{error_code}.</p><p>Vous avez des questions sur les comptes en double ou la marche à suivre ? En savoir plus sur <a href="%{help_url}">la manière de résoudre les problèmes de comptes en double</a>.</p>
 nds.email_language.heading: Langue de préférence pour les e-mails
 nds.email_language.info: Sélectionnez la langue de votre choix pour les e-mails de %{app_name}.
+nds.enter_dob_ssn.heading_html: 'Veuillez saisir votre numéro de <span class="nowrap">sécurité sociale</span> et votre date de naissance'
+nds.enter_dob_ssn.intro: Nous en avons besoin pour associer votre compte à l’identité que vous avez vérifiée en personne.
 nds.enter_password.forgot_password: Mot de passe oublié
 nds.enter_password.info: Vos informations sont chiffrées avec votre mot de passe. Vous êtes donc la seule personne à pouvoir y accéder ou les modifier.
 nds.enter_password.phone_verified: Numéro de téléphone vérifié
 nds.errors.cancel_verification: Annuler la vérification
-nds.errors.return_home: Retour à l’accueil
-nds.errors.start_over_warning: Vous devrez vérifier votre identité depuis le début
 nds.footer.accessibility_statement: Déclaration d’accessibilité
 nds.footer.experience_notice_html: Vous faites partie d’un groupe qui découvre %{link_html}.
 nds.footer.experience_notice_label: Préférence d’interface
@@ -1775,30 +1787,95 @@ nds.footer.powered_by_gsa: Propulsé par l’Administration des services génér
 nds.footer.switch_to_legacy: Revenir à l’ancienne version
 nds.forgot_password.body_html: Nous avons envoyé un lien à <strong>%{email}</strong> avec les instructions pour réinitialiser votre mot de passe. Si vous ne recevez pas d’e-mail rapidement, vérifiez votre dossier de courrier indésirable.
 nds.forgot_password.resend: Renvoyer le lien
+nds.how_to_verify.also_clear: Vous pouvez aussi confirmer votre identité avec CLEAR si vous l’avez déjà utilisé.
+nds.how_to_verify.also_clear_in_person: Vous pouvez aussi confirmer votre identité avec CLEAR ou en personne dans un bureau de poste participant.
+nds.how_to_verify.also_in_person: Vous pouvez aussi confirmer votre identité en personne dans un bureau de poste participant.
 nds.hybrid_handoff.heading: Saisissez votre numéro de téléphone
 nds.hybrid_handoff.subtitle: Nous vous enverrons un lien pour vérifier votre pièce d’identité auprès d’un prestataire de confiance.
 nds.idv_errors.limit_heading: Vous avez atteint la limite pour le moment
-nds.idv_errors.passport_attempts_html.one: Pour des raisons de sécurité, il vous reste <strong>1 essai</strong>.
-nds.idv_errors.passport_attempts_html.other: Pour des raisons de sécurité, il vous reste <strong>%{count} essais</strong>.
-nds.idv_errors.passport_fail: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier les informations de votre passeport en ligne.
 nds.idv_errors.passport_heading: Nous n’avons pas trouvé de dossiers correspondant aux informations de votre passeport
 nds.idv_errors.passport_warning: Veuillez vérifier les informations que vous avez saisies et réessayer. Les erreurs les plus courantes sont un numéro de passeport ou une date d’expiration incorrects.
-nds.idv_errors.try_again_in_html: <strong>Réessayez dans %{timeout}.</strong>
-nds.idv_phone.info: Saisissez un numéro de téléphone américain. Nous vous enverrons un SMS ou vous appellerons avec un code à 6 chiffres. Lignes téléphoniques standard uniquement ; pas de numéros VoIP ni surtaxés. Des frais de messagerie et de données peuvent s’appliquer.
+nds.idv_phone.info: Saisissez un numéro de téléphone américain. Nous vous enverrons un code par SMS ou par appel.
+nds.idv_phone.info_verified: Informations vérifiées
+nds.idv_phone.verify_by_mail: Vérifier l’adresse par courrier
+nds.idv_status.activated_html: Pour modifier vos informations vérifiées, %{link_html}.
+nds.idv_status.address_warning.heading: Nous n’avons pas pu vérifier votre adresse
+nds.idv_status.address_warning.intro: Vérifiez qu’il n’y a pas d’erreur et réessayez. Utilisez l’adresse où vous habitez actuellement, même si vous recevez votre courrier ailleurs.
+nds.idv_status.attempts_html.one: Il vous reste <strong>1 essai</strong> avant de devoir attendre 6 heures.
+nds.idv_status.attempts_html.other: Il vous reste <strong>%{count} essais</strong> avant de devoir attendre 6 heures.
+nds.idv_status.cancel_intro: Vous perdrez votre progression et recommencerez.
+nds.idv_status.capture_complete: Les photos de votre pièce d’identité sont téléversées. Retournez sur votre ordinateur pour terminer la vérification de votre identité.
+nds.idv_status.checking.heading: Vérification de vos informations
+nds.idv_status.checking.intro: Cela peut prendre jusqu’à une minute. La page suivante se chargera automatiquement.
+nds.idv_status.code_limit_html: Vous avez saisi un code incorrect trop de fois. <strong>Réessayez dans %{timeout}.</strong>
+nds.idv_status.duplicate_profiles_html: Nous avons trouvé plusieurs comptes %{app_name} avec vos informations. Appelez-nous au %{contact_number} et indiquez le code d’erreur <strong>%{error_code}</strong>.
+nds.idv_status.enter_code: Saisissez le code à 10 caractères figurant dans votre lettre.
+nds.idv_status.exception.heading: Un problème est survenu
+nds.idv_status.exception.intro: Nous n’avons pas pu traiter votre demande. Réessayez et contactez-nous si le problème persiste.
+nds.idv_status.exit_heading: Quitter %{app_name} ?
+nds.idv_status.exit_sp: Si vous quittez, %{sp_name} ne recevra pas vos informations et vous ne pourrez pas utiliser %{app_name} pour accéder à ses services. Votre compte %{app_name} reste ouvert.
+nds.idv_status.forgot_password: Si vous réinitialisez votre mot de passe, vous devrez saisir à nouveau vos informations, comme votre nom et votre pièce d’identité.
+nds.idv_status.info_warning.heading: Nous n’avons pas pu vérifier vos informations
+nds.idv_status.info_warning.intro: Vérifiez qu’il n’y a pas d’erreur, comme un numéro de sécurité sociale ou un code postal incorrect, et réessayez.
+nds.idv_status.letter_sent_on_html: Vous avez demandé une lettre le <strong>%{date}</strong>. Les lettres mettent jusqu’à 10 jours pour arriver.
+nds.idv_status.limit_gpo_html: Pour votre sécurité, nous limitons le nombre d’essais. Vérifiez plutôt votre adresse par courrier, ou <strong>réessayez dans %{timeout}.</strong>
+nds.idv_status.limit_html: Pour votre sécurité, nous limitons le nombre d’essais. <strong>Réessayez dans %{timeout}.</strong>
+nds.idv_status.link_expired_heading: Votre lien a expiré
+nds.idv_status.mail_only.heading: La vérification par téléphone n’est pas disponible
+nds.idv_status.mail_only.intro: Nous ne pouvons pas vérifier les numéros de téléphone pour le moment. Vous pouvez continuer et vérifier votre adresse par courrier, ce qui prend de 5 à 10 jours.
+nds.idv_status.not_verified.with_sp: Contactez %{sp_name} pour connaître d’autres moyens d’accéder à ses services.
+nds.idv_status.not_verified.without_sp: Vous pourrez réessayer plus tard depuis la page de votre compte.
+nds.idv_status.our_end: Un problème est survenu de notre côté. Réessayez.
+nds.idv_status.outage_heading: Nous rencontrons des problèmes techniques
+nds.idv_status.outage_intro: Nous ne pouvons pas vérifier votre identité pour le moment. Réessayez plus tard.
+nds.idv_status.outage_phone_intro: Nous ne pouvons pas vérifier les numéros de téléphone pour le moment. Réessayez plus tard.
+nds.idv_status.phone_check_heading: Nous n’avons pas pu vérifier votre numéro de téléphone
+nds.idv_status.phone_required: Pour le moment, vous avez besoin d’un numéro de téléphone américain pour vérifier votre identité. Nous travaillons sur d’autres options.
+nds.idv_status.phone_timeout: Le délai d’attente a été dépassé. Réessayez.
+nds.idv_status.phone_warning.intro: Essayez un numéro que vous utilisez depuis longtemps, comme celui de votre travail ou de votre domicile.
+nds.idv_status.please_call_heading: Appelez-nous pour terminer la vérification
+nds.idv_status.please_call_html: 'Appelez-nous au %{contact_number} avant le <strong>%{date}</strong> pour terminer la vérification de votre identité. Indiquez ce code : %{support_code}.'
+nds.idv_status.proofing_agent_expired: Le lien que nous vous avons envoyé par e-mail a expiré après %{validity_hours} heures. Continuez pour recommencer.
+nds.idv_status.resend_letter_html: Nous vous enverrons une nouvelle lettre avec un nouveau code. Elle met <strong>5 à 10 jours</strong> à arriver.
+nds.idv_status.start_over_address: Pour envoyer la lettre à une autre adresse, vous devrez vérifier à nouveau votre identité.
+nds.idv_status.start_over_address_heading: Recommencer avec une nouvelle adresse ?
+nds.idv_status.start_over_code: Le code de votre lettre ne fonctionnera plus et vous devrez vérifier à nouveau votre identité.
+nds.idv_status.start_over_heading: Recommencer ?
+nds.idv_status.state_id.heading: Nous ne pouvons pas vérifier les pièces d’identité de votre État pour le moment
+nds.idv_status.state_id.intro: Nous rencontrons des problèmes techniques avec les pièces d’identité de votre État. Réessayez plus tard.
+nds.idv_status.status_page: Consulter notre page d’état
+nds.idv_status.unavailable.heading: Nous ne pouvons pas vérifier votre identité pour le moment
+nds.idv_status.unavailable.intro: Nous rencontrons des problèmes techniques. Réessayez plus tard.
+nds.idv_status.upload_canceled.heading: Envoi des photos annulé
+nds.idv_status.upload_canceled.intro: Retournez sur votre ordinateur pour terminer la vérification de votre identité.
 nds.idv_welcome.consent_html: En cochant cette case, vous autorisez %{app_name} à demander, utiliser, conserver et partager vos renseignements personnels. Nous les utiliserons pour vérifier votre identité. Consultez nos mesures de %{link_html}.
 nds.idv_welcome.consent_link: confidentialité et de sécurité
 nds.idv_welcome.how_we_protect_heading: Comment nous protégeons vos données
 nds.idv_welcome.how_we_protect_info: Nous n’utilisons que ce que vous saisissez pour vérifier votre identité auprès de la Social Security Administration. Vos renseignements ne seront jamais partagés ni vendus en dehors du gouvernement.
 nds.idv_welcome.id_types_mdl_and_passport_card: Posséder un passeport ou une carte d’identité américaine, un permis de conduire, un permis de conduire mobile ou une carte d’identité d’État.
-nds.idv_welcome.intro: '%{sp_name} doit vérifier votre identité avant que vous continuiez. La plupart des gens terminent en environ 7 minutes.'
-nds.idv_welcome.title: Vérifions votre identité pour accéder à %{sp_name}
+nds.idv_welcome.intro: '%{sp_name} vous demande de vérifier votre identité. La plupart des gens terminent en environ 7 minutes.'
+nds.idv_welcome.title: Vérifiez votre identité
 nds.idv_welcome.what_youll_need: Ce dont vous aurez besoin
+nds.in_person_barcode.cancel: Annuler le code-barres
+nds.in_person_barcode.heading: Terminez votre vérification en personne
+nds.in_person_barcode.hours: Heures d’ouverture
+nds.in_person_barcode.intro_html: Nous vous avons envoyé par e-mail un code-barres et des instructions pour terminer votre vérification au bureau de poste. Vous devez effectuer cette étape avant le <strong>%{deadline}</strong>. Passé cette date, le code-barres expire et vous devrez recommencer.
+nds.in_person_barcode.outage_html: En raison de problèmes techniques, vos résultats pourraient être retardés jusqu’au %{date}. Vous pouvez quand même vous rendre au bureau de poste. Si vous ne recevez pas d’e-mail d’ici le %{email_date}, <a href="%{help_url}" target="_blank">contactez-nous</a>.
+nds.in_person_barcode.what_to_bring: Ce qu’il faut apporter
+nds.in_person_passport.intro: Saisissez-les exactement comme elles figurent sur votre passeport. Celui-ci ne doit pas être expiré.
+nds.in_person_state_id.address_different: J’habite à une adresse différente
+nds.in_person_state_id.address_matches: J’habite à l’adresse indiquée sur ma pièce d’identité émise par l’État
 nds.in_person_state_id.alert_heading: Permis de conduire ou carte d’identité délivrée par un État requis
 nds.in_person_state_id.alert_text: Les passeports ne sont pas acceptés en personne. Votre permis de conduire ou votre carte d’identité délivrée par un État ne doit pas être expiré.
+nds.in_person_state_id.expiration_shown: Expiration indiquée sur votre pièce d’identité
 nds.in_person_state_id.intro: Saisissez-les exactement comme elles figurent sur votre pièce d’identité. Nous les utiliserons pour confirmer votre identité en personne.
+nds.in_person_state_id.no_expiration_date: Ma pièce d’identité n’a pas de date d’expiration
+nds.letter_enqueued.contact_sp_html: Pour accéder à %{sp_link_html} avant cette date, contactez directement l’organisme.
+nds.letter_enqueued.intro: Votre courrier arrivera à cette adresse d’ici 5 à 10 jours. À sa réception, reconnectez-vous et saisissez le code qui y figure.
 nds.link_sent.heading: Votre téléphone est connecté
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
 nds.link_sent.keep_open: Gardez cette page ouverte.
+nds.links.cancel_account_creation: Annuler la création du compte
 nds.manage_phone.heading: Gérer les paramètres du téléphone
 nds.manage_phone.info_html: Choisissez comment recevoir votre code pour le <strong>%{phone}</strong>. Si vous utilisez une ligne fixe, sélectionnez « Appel téléphonique ».
 nds.manage_phone.one_number_instruction: Vous devez avoir plus d’un numéro de téléphone pour sélectionner un autre numéro par défaut.
@@ -1872,10 +1949,8 @@ nds.personal_key.copied: Clé personnelle copiée
 nds.personal_key.generated_on: Générée le %{date}
 nds.personal_key.info: Votre clé personnelle est le seul moyen d’accéder à votre compte vérifié si vous réinitialisez votre mot de passe. Si vous perdez cette clé et oubliez votre mot de passe, vous devrez vérifier à nouveau votre identité.
 nds.personal_key.secured: Informations vérifiées sécurisées
-nds.phone_errors.gpo_body: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier des renseignements personnels en ligne. Vérifiez plutôt par courrier, ce qui prend de 5 à 10 jours.
 nds.phone_errors.gpo_button: Vérifiez plutôt par courrier
 nds.phone_required.heading: Un numéro de téléphone américain est requis
-nds.phone_required.info: Actuellement, la vérification de votre identité nécessite un numéro de téléphone américain. Nous travaillons à ajouter d’autres options et mettrons cette page à jour lorsqu’elles seront disponibles.
 nds.phone_setup.delivery_question: Comment souhaitez-vous recevoir votre code ?
 nds.phone_setup.delivery.sms: Message texte
 nds.phone_setup.delivery.voice: Appel téléphonique
@@ -1893,22 +1968,19 @@ nds.piv_cac_verification.error.get_help_html: Obtenez de l’aide concernant les
 nds.piv_cac_verification.error.no_account: Vous n’avez pas de compte %{app_name} ?
 nds.piv_cac_verification.error.piv_cac_help_link: cartes d’employé fédéral
 nds.piv_cac_verification.error.support_link: contactez le service d’assistance de %{app_name}
-nds.post_office.prepare.intro: Suivez les étapes ci-dessous pour générer le code-barres que vous emporterez avec vous au bureau de poste.
-nds.post_office.prepare.step_details: 'Communiquez quelques informations : votre nom, votre date de naissance, le numéro de votre pièce d’identité délivrée par l’État, votre adresse et votre numéro de sécurité sociale.'
-nds.post_office.prepare.step_phone: Ajoutez votre numéro de téléphone américain.
-nds.post_office.prepare.step_post_office: Trouver un bureau de poste participant près de chez vous.
 nds.post_office.search.heading: Saisissez votre adresse actuelle
 nds.post_office.search.hours: Heures d’ouverture
 nds.post_office.search.hours_saturday: 'Samedi : %{hours}'
 nds.post_office.search.hours_sunday: 'Dimanche : %{hours}'
 nds.post_office.search.hours_weekday: 'Du lundi au vendredi : %{hours}'
+nds.post_office.search.results_heading: Bureaux de poste à proximité
 nds.post_office.search.subtitle: Nous trouverons des bureaux de poste américains participants à proximité où vous pourrez confirmer votre identité en personne.
 nds.post_office.search.zipcode_label: Code postal
 nds.protocol_errors.sign_in_heading: Nous n’avons pas pu vous connecter
 nds.protocol_errors.sign_out_heading: Nous n’avons pas pu vous déconnecter
 nds.reactivate_account.info: Lorsque vous avez créé et vérifié votre identité, vous avez reçu un code unique de 16 chiffres.
 nds.request_letter.heading: Vérifiez plutôt par courrier
-nds.request_letter.info: Pour vérifier votre identité, nous enverrons à votre adresse une lettre contenant un code de vérification et des instructions. Elle devrait arriver sous 5 à 10 jours. Suivez les instructions de la lettre pour terminer la vérification de votre identité.
+nds.request_letter.info: Nous enverrons à votre adresse une lettre contenant un code. Elle arrive sous 5 à 10 jours.
 nds.reset_password.email_heading: Saisissez votre adresse e-mail
 nds.reset_password.heading: Saisissez un nouveau mot de passe
 nds.reset_password.invalid_token_heading: Le jeton de réinitialisation de mot de passe n’est pas valide.
@@ -1930,11 +2002,11 @@ nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}
 nds.sms_opt_in.help_links_html: '%{options_link_html} ou consultez les %{terms_link_html}.'
 nds.sms_opt_in.learn_about_auth_options: Découvrez les options d’authentification
 nds.sms_opt_in.terms_link: conditions de service mobile
-nds.socure_errors.in_person_heading: Ou, essayez de confirmer votre identité en personne
-nds.socure_errors.rate_limit_html.one: Vous avez encore <strong>un essai.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.
-nds.socure_errors.rate_limit_html.other: Vous pouvez encore essayer <strong>%{count} fois de plus.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.
 nds.sp_handoff_bounced.instructions_html: Votre connexion a réussi, mais %{sp_name} vous a renvoyé à %{app_name}. Veuillez contacter %{sp_link_html} pour obtenir de l’aide.
-nds.ssn.info: Votre numéro de sécurité sociale permet de vérifier votre identité dans les services %{app_name} ; il reste chiffré et n’est jamais partagé sans votre consentement.
+nds.ssn.heading_html: 'Saisir votre numéro de <span class="nowrap">sécurité sociale</span>'
+nds.ssn.info: Nous l’utilisons pour vérifier votre identité. Il est chiffré et n’est jamais partagé sans votre autorisation.
+nds.ssn.return_to_account: Retourner à votre compte
+nds.ssn.return_to_sp: Retourner à %{sp_name}
 nds.sts_consent.about_description: Utilisez Travel.State.Gov pour demander, renouveler ou suivre un passeport américain en ligne.
 nds.sts_consent.about_heading: À propos
 nds.sts_consent.allow: Autoriser
@@ -1958,6 +2030,7 @@ nds.totp_setup.new.step_2: Ouvrir votre appli d’authentification préférée
 nds.totp_setup.new.step_3: Scanner le code QR ou saisir le code de configuration manuellement dans votre appli d’authentification
 nds.totp_verification.invalid_code_body: Ce code n’est pas valide. Veuillez saisir le code actuel de votre appli d’authentification.
 nds.verify_info.address: Adresse
+nds.verify_info.intro: Vérifiez que ces informations sont correctes. Nous les comparerons aux registres officiels.
 nds.verify_password.heading: Saisissez votre mot de passe
 nds.verify_personal_key.info: Une fois que vous l’avez saisie, vous recevrez une nouvelle clé.
 nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
@@ -2042,7 +2115,6 @@ openid_connect.logout.errors.id_token_hint_present: Cette application est mal co
 openid_connect.logout.errors.no_client_id_or_id_token_hint: Cette application est mal configurée et doit envoyer client_id ou id_token_hint. Veuillez consulter notre documentation à https://developers.login.gov/oidc/logout/
 openid_connect.logout.heading: Voulez-vous vous déconnecter de %{app_name}?
 openid_connect.logout.heading_with_sp: Souhaitez-vous vous déconnecter de %{app_name} et revenir à %{service_provider_name}?
-
 openid_connect.token.errors.expired_code: est expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#token-expired
 openid_connect.token.errors.invalid_aud: Affirmation liée à l’auditoire non valide, attendu %{url}. Veuillez consulter notre documentation à https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: Le client doit s’authentifier par PKCE ou private_key_jwt, code_challenge ou client_assertion manquant. Veuillez consulter notre documentation à https://developers.login.gov/support/#pkce-or-private-key
@@ -2172,7 +2244,6 @@ titles.create_account: Créer un compte
 titles.doc_auth.address: Mettre à jour votre adresse personnelle
 titles.doc_auth.doc_capture: Ajouter votre pièce d’identité
 titles.doc_auth.link_sent: Lien envoyé
-titles.doc_auth.processing_images: Traitement de vos images en cours
 titles.doc_auth.ssn: Saisir votre numéro de sécurité sociale
 titles.doc_auth.switch_back: Retourner sur votre ordinateur
 titles.doc_auth.verify: Vérifier votre identité
@@ -2750,5 +2821,3 @@ zxcvbn.feedback.this_is_a_very_common_password: Ce mot de passe est très couran
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: Ce mot de passe est similaire à un mot de passe utilisé couramment.
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Utilisez peu de mots, évitez les expressions courantes.
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Utilisez une séquence de clavier plus longue, avec plus de tours
-nds.idv_status.exit_heading: Quitter %{app_name} ?
-nds.idv_status.exit_sp: Si vous quittez, %{sp_name} ne recevra pas vos informations et vous ne pourrez pas utiliser %{app_name} pour accéder à ses services. Votre compte %{app_name} reste ouvert.

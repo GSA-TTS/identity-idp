@@ -8,7 +8,7 @@
         method: 'PUT',
         html: { data: { nds_submit_gate: true } },
       ) do |f| %>
-    <%= render NDS::FormPageComponent.new(title: heading) do |page| %>
+    <%= render NDS::FormPageComponent.new(title: heading, subtitle: t('nds.address.intro')) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, class: 'text-left') do %>
           <%= render NDS::InputComponent.new(

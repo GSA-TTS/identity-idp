@@ -171,10 +171,13 @@ describe('InPersonLocations', () => {
 
       const heading = getByRole('heading', {
         level: 2,
-        name: 'in_person_proofing.body.location.po_search.results_description',
+        name: 'nds.post_office.search.results_heading',
       });
-      expect(heading.classList.contains('heading-s')).to.be.true();
+      expect(heading.classList.contains('location-collection__results-heading')).to.be.true();
       expect(heading.parentElement!.getAttribute('role')).to.equal('status');
+      expect(heading.parentElement!.querySelector('.usa-sr-only')!.textContent).to.equal(
+        'in_person_proofing.body.location.po_search.results_description',
+      );
       expect(
         container.querySelectorAll('ul.location-collection > li.location-collection__item'),
       ).to.have.lengthOf(2);

@@ -206,7 +206,7 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with one heading and the online copy' do
+    it 'renders the form-page card with one heading and copy covering each option' do
       render
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
@@ -218,8 +218,9 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
       expect(rendered).to have_selector(
         '.auth__intro-description',
         text: "#{t('doc_auth.info.verify_online_instruction')} " \
-              "#{t('doc_auth.info.verify_online_description')}",
+              "#{t('nds.how_to_verify.also_in_person')}",
       )
+      expect(rendered).to_not have_content(t('doc_auth.info.verify_online_description'))
     end
 
     it 'replaces the step indicator with the verification header progress' do
@@ -251,40 +252,23 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
       expect(rendered).to have_css('.auth__actions .separator', text: t('nds.choose_id_type.or'))
     end
 
-    it 'describes the in person option under its button' do
-      render
-
-      expect(rendered).to have_css(
-        "button[value='#{Idv::HowToVerifyForm::IPP}']" \
-          "[aria-describedby='how-to-verify-ipp-description']",
-      )
-      expect(rendered).to have_css(
-        '.auth__actions p#how-to-verify-ipp-description',
-        text: t('doc_auth.info.verify_at_post_office_instruction'),
-      )
-      expect(rendered).to have_css(
-        '#how-to-verify-ipp-description strong',
-        text: strip_tags(t('doc_auth.info.verify_at_post_office_description_passport_html'))
-          .split('.').first,
-      )
-    end
-
-    it 'renders a tertiary cancel and the learn more links' do
+    it 'renders a tertiary cancel and no learn more links' do
       render
 
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: 'how_to_verify')}']",
         text: t('links.cancel'),
       )
-      expect(rendered).to have_css(
-        '.auth__actions a.usa-button--tertiary[target=_blank]',
-        text: t('doc_auth.info.verify_online_link_text'),
-      )
-      expect(rendered).to have_css(
-        '.auth__actions a.usa-button--tertiary[target=_blank]',
-        text: t('doc_auth.info.verify_at_post_office_link_text'),
-      )
-      expect(rendered).to_not have_content(t('doc_auth.info.verify_with_clear1_link_text'))
+      expect(rendered).to_not have_css('.troubleshooting-options')
+      expect(rendered).to_not have_content(t('doc_auth.info.verify_online_link_text'))
+      expect(rendered).to_not have_content(t('doc_auth.info.verify_at_post_office_link_text'))
+    end
+
+    it 'renders the options without descriptions' do
+      render
+
+      expect(rendered).to_not have_css('#how-to-verify-ipp-description')
+      expect(rendered).to_not have_content(t('doc_auth.info.verify_at_post_office_instruction'))
     end
 
     context 'when in person proofing is not offered' do
@@ -305,7 +289,7 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
     context 'when CLEAR is offered' do
       let(:clear1_allowed) { true }
 
-      it 'renders the CLEAR submit and learn more link' do
+      it 'renders the CLEAR submit without a learn more link' do
         render
 
         expect(rendered).to have_css(
@@ -313,22 +297,18 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
             "[value='#{Idv::HowToVerifyForm::CLEAR1}']" \
             "[aria-label='#{t('forms.buttons.verify_with_clear1')}']",
         )
-        expect(rendered).to have_css(
-          '.auth__actions a[target=_blank]',
-          text: t('doc_auth.info.verify_with_clear1_link_text'),
-        )
+        expect(rendered).to_not have_content(t('doc_auth.info.verify_with_clear1_link_text'))
       end
 
-      it 'describes the CLEAR option under its button' do
+      it 'renders CLEAR as a secondary button with the dark logo and no description' do
         render
 
         expect(rendered).to have_css(
-          "button.clear1-button[aria-describedby='how-to-verify-clear1-description']",
+          'button.clear1-button.usa-button--secondary ' \
+            'img.clear1-button__logo[src*="clear-logo-dark"]',
         )
-        expect(rendered).to have_css(
-          '.auth__actions p#how-to-verify-clear1-description',
-          text: t('doc_auth.info.verify_with_clear1'),
-        )
+        expect(rendered).to_not have_css('#how-to-verify-clear1-description')
+        expect(rendered).to_not have_content(t('doc_auth.info.verify_with_clear1'))
       end
     end
 

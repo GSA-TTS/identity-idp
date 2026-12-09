@@ -24,25 +24,24 @@ RSpec.describe 'users/duplicate_profiles_please_call/show.html.erb' do
       )
     end
 
-    it 'renders the error code as an inline field readout' do
-      expect(rendered).to have_css('.copy.copy--muted p strong', text: 'LG33')
+    it 'renders the error code in bold in the intro' do
+      expect(rendered).to have_css('.auth__intro-description strong', text: 'LG33')
     end
 
-    it 'keeps the help link' do
-      expect(rendered).to have_link(href: MarketingSite.help_url)
-    end
-
-    it 'renders a DS status page with the error icon, heading and rule' do
-      expect(rendered).to have_css('section.status-page .nds-status-icon.nds-status-icon--error')
+    it 'renders the form page with the error icon, heading and centered muted body' do
       expect(rendered).to have_css(
-        'section.status-page h1.status-page__heading',
-        text: t('users.duplicate_profiles_please_call.heading'),
+        'section.auth--form-page .nds-status-icon.nds-status-icon--error',
       )
-      expect(rendered).to have_css('section.status-page hr.status-page__rule')
       expect(rendered).to have_css(
-        '.status-page__body.copy.copy--muted.stack.stack--gap-24 p',
-        count: 2,
+        '.auth--form-page h1',
+        text: t('nds.idv_status.please_call_heading'),
       )
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: 'We found more than one Login.gov account with your information.',
+      )
+      expect(rendered).not_to have_css('.auth__form-page-body')
     end
   end
 end

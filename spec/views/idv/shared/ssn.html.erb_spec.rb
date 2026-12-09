@@ -172,13 +172,25 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
       )
     end
 
-    it 'renders no no-SSN section, exit off-ramp or test-SSN alert (Figma has none)' do
-      expect(rendered).not_to have_text(t('doc_auth.headings.no_ssn'))
-      expect(rendered).not_to have_text(t('doc_auth.info.no_ssn'))
-      expect(rendered).not_to have_css(
-        ".auth__actions a[href='#{idv_cancel_url(step: 'ssn_offramp')}']",
+    it 'renders the no-SSN exit off-ramp under a divider below the actions' do
+      expect(rendered).to have_css('.auth__actions hr.divider + p.copy.copy--muted.copy--centered')
+      expect(rendered).to have_css(
+        '.auth__actions p.copy--muted',
+        text: t('doc_auth.headings.no_ssn'),
       )
+      expect(rendered).not_to have_text(t('doc_auth.info.no_ssn'))
+      expect(rendered).to have_css(
+        '.auth__actions p.copy--muted a.link--unbroken',
+        text: t('nds.ssn.return_to_sp', sp_name:),
+      )
+    end
+
+    it 'leaves the test-SSN hint to the sandbox testing card instead of a visible alert' do
       expect(rendered).not_to have_text(t('doc_auth.instructions.test_ssn'))
+      expect(rendered).to have_css(
+        "[hidden][data-sandbox-testing-note='#{t('doc_auth.instructions.test_ssn')}']",
+        visible: :all,
+      )
     end
 
     it 'sets the verification header progress' do
@@ -187,8 +199,8 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
       )
     end
 
-    it 'puts the form directly under the layout, without the default form top margin' do
-      expect(rendered).to have_css('form.margin-top-0 .auth--form-page')
+    it 'puts the form-page card directly inside the form' do
+      expect(rendered).to have_css('form > .auth--form-page')
     end
 
     context 'in the in-person proofing flow' do
@@ -209,11 +221,18 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
     context 'when updating the SSN' do
       let(:updating_ssn) { true }
 
-      it 'uses the update heading, prefilled value, update submit and a back action' do
-        expect(rendered).to have_css('h1', text: t('doc_auth.headings.ssn_update'))
+      it 'still renders the no-SSN exit off-ramp' do
+        expect(rendered).to have_css(
+          '.auth__actions hr.divider + p.copy--muted',
+          text: t('doc_auth.headings.no_ssn'),
+        )
+      end
+
+      it 'keeps the enter heading and Continue, with the prefilled value and a back action' do
+        expect(rendered).to have_css('h1', text: t('doc_auth.headings.ssn'))
         expect(rendered).to have_css('.usa-input__control--ssn[value="•••-••-•••6"]')
         expect(rendered).to have_css('input[data-nds-ssn-value][value="900123456"]', visible: :all)
-        expect(rendered).to have_css('button[type=submit]', text: t('forms.buttons.submit.update'))
+        expect(rendered).to have_css('button[type=submit]', text: t('forms.buttons.continue'))
         expect(rendered).to have_link(t('forms.buttons.back'), href: idv_verify_info_path)
       end
     end

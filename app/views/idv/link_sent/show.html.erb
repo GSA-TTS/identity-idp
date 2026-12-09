@@ -1,46 +1,56 @@
 <% if nds_layout? %>
   <% self.title = t('nds.link_sent.heading') %>
-  <%# Figma 84:14918 draws only the dialog over the scrim: no header, progress or footer. %>
-  <% content_for(:hide_page_chrome, 'true') %>
-  <% content_for(:hide_page_footer, 'true') %>
-  <%# Flash messages render inside the dialog so the modal does not make them inert. %>
-  <% content_for(:skip_layout_flash, 'true') %>
+  <% content_for(:nds_header_progress) do %>
+    <%= nds_account_creation_progress(step: :verification, substep: :how_to_verify) %>
+  <% end %>
 
-  <%#
-    DS modal, rendered open (and visible via is-open) so the page works without
-    JavaScript. nds-link-sent-dialog upgrades it to a modal dialog for the scrim.
-    It is not dismissible: there is no close button and Escape does not close it.
-    No autofocus attribute: without JavaScript it would only draw a focus ring on
-    load; the pack focuses the dialog when it opens it as a modal.
-    modal__body--media drops the body's 64/32/32 padding so the inner padding-6
-    gives Figma's 48px inset.
-  %>
-  <dialog
-    id="link-sent-dialog"
-    class="modal is-open"
-    aria-labelledby="link-sent-dialog-title"
-    open
-    data-nds-link-sent-dialog
-  >
-    <div class="modal__body modal__body--media">
-      <%= render NDS::StackComponent.new(align: :center, gap: 40, class: 'padding-6') do %>
-        <%= render FlashComponent.new(flash: flash) %>
-        <h1 id="link-sent-dialog-title" class="heading-s"><%= t('nds.link_sent.heading') %></h1>
-        <%= image_tag('nds/illustrations/devices.svg', alt: '', width: 87, height: 65) %>
-        <div class="copy copy--centered copy--muted stack--gap-24">
-          <p><%= t('nds.link_sent.instructions') %></p>
-          <p><%= t('nds.link_sent.keep_open') %></p>
-        </div>
-        <%= button_to(
-              idv_link_sent_url,
-              method: :put,
-              class: 'usa-button usa-button--tertiary usa-button--full-width',
-              form_class: 'link-sent-continue-button-form width-full',
-            ) { t('forms.buttons.continue') } %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('nds.link_sent.heading'),
+        subtitle: t('nds.link_sent.instructions'),
+      ) do |page| %>
+    <% page.with_media do %>
+      <%= image_tag('nds/illustrations/devices.svg', alt: '', width: 87, height: 65) %>
+    <% end %>
+
+    <% page.with_body do %>
+      <div class="copy copy--muted copy--centered">
+        <p><%= t('nds.link_sent.keep_open') %></p>
+      </div>
+    <% end %>
+
+    <%#
+      Polling hides Continue and moves on by itself; Continue returns if polling gives up.
+      The inline script hides it before the first paint, so it does not flash on load.
+    %>
+    <% page.with_actions do %>
+      <%= render ButtonComponent.new(
+            url: idv_link_sent_url,
+            method: :put,
+            full_width: true,
+            form_class: 'link-sent-continue-button-form',
+          ).with_content(t('forms.buttons.continue')) %>
+      <% if FeatureManagement.doc_capture_polling_enabled? %>
+        <%= javascript_tag(nonce: true) do %>
+          document.querySelector('.link-sent-continue-button-form').classList.add('display-none');
+        <% end %>
       <% end %>
-    </div>
-  </dialog>
-  <%= javascript_packs_tag_once('nds-link-sent-dialog', preload_links_header: false) %>
+    <% end %>
+  <% end %>
+
+  <% if FeatureManagement.development_and_telephony_test_adapter? %>
+    <%# Development-only shortcut, like the sandbox email confirmation; untranslated like other sandbox controls. %>
+    <%= render AlertComponent.new(
+          type: :warning,
+          title: 'For sandbox testing only',
+          message: 'Skip the phone and continue with a passing mock ID.',
+          action: {
+            label: 'Continue without phone',
+            url: idv_link_sent_url(sandbox_complete: true),
+            method: :put,
+            variant: :secondary,
+          },
+        ) %>
+  <% end %>
 
   <% if FeatureManagement.doc_capture_polling_enabled? %>
     <%= content_tag 'script', '', data: { status_endpoint: idv_link_sent_poll_url } %>

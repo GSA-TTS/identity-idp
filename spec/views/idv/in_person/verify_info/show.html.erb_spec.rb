@@ -263,7 +263,7 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
     it 'renders the form-page card with the verify heading and no stepper' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('headings.verify'))
-      expect(rendered).to have_css('.auth__intro-description', text: t('idv.messages.verify_info'))
+      expect(rendered).to have_css('.auth__intro-description', text: t('nds.verify_info.intro'))
 
       # Product Flows' Verify In Person screens have no progress stepper in the header.
       expect(view.content_for?(:nds_header_progress)).to be(false)
@@ -271,7 +271,7 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
 
     it 'summarizes the state ID, ID address, residential address and SSN in one card' do
       expect(rendered).to have_css(
-        '.card.card--compact.card--elevated .padding-x-1 > dl.nds-summary', count: 1
+        '.card.card--elevated:not(.card--compact) dl.nds-summary', count: 1
       )
       # Every row stacks its label and value in a cell, as in the DS action rows.
       expect(rendered).not_to have_css('.nds-summary__row > dt')
@@ -311,14 +311,19 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       expect(rendered).to have_css('.nds-summary a.usa-button--tertiary.usa-button--md', count: 2)
     end
 
-    it 'puts Continue to the verify info path with the wait polling and no cancel link' do
+    it 'puts Continue to the verify info path with the wait polling and a tertiary Cancel' do
       expect(rendered).to have_css(
         "form[action='#{idv_in_person_verify_info_path}'][data-form-steps-wait]" \
         "[data-wait-step-path='#{idv_in_person_verify_info_path}']",
       )
       expect(rendered).to have_button(t('forms.buttons.continue'))
-      expect(rendered).to have_css('#form-steps-wait-alert', visible: :all)
-      expect(rendered).not_to have_link(t('links.cancel'), href: idv_cancel_path(step: 'verify'))
+      expect(rendered).to have_css(
+        'section.auth--form-page > #form-steps-wait-alert', visible: :all
+      )
+      expect(rendered).to have_css(
+        "a.usa-button--tertiary[href='#{idv_cancel_path(step: 'verify')}']",
+        text: t('links.cancel'),
+      )
     end
 
     context 'in the passport flow' do
@@ -342,7 +347,7 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
 
       it 'renders the passport intro and summary instead of the state ID' do
         expect(rendered).to have_content(
-          t('in_person_proofing.form.verify_info.passport_intro_text'),
+          t('nds.verify_info.intro'),
         )
         expect(rendered).to have_css(
           '.nds-summary__label',

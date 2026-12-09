@@ -1,17 +1,14 @@
 <% if nds_layout? %>
   <% self.title = t('titles.doc_auth.switch_back') %>
   <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 4) %>
+    <%= nds_account_creation_progress(step: :verification, substep: :document_capture) %>
   <% end %>
 
-  <%= render NDS::StackComponent.new(tag: :section) do %>
-    <div class="copy copy--centered">
-      <h1 class="heading-s"><%= t('titles.doc_auth.switch_back') %></h1>
-    </div>
-    <div class="copy copy--centered copy--muted">
-      <p><%= t('nds.capture_complete.info') %></p>
-    </div>
-  <% end %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('titles.doc_auth.switch_back'),
+        subtitle: t('nds.idv_status.capture_complete'),
+        status: :success,
+      ) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

@@ -752,7 +752,8 @@ describe('FullAddressSearch', () => {
       expect(error.classList.contains('usa-input__error--visible')).to.be.true();
       expect(error.textContent).to.equal('simple_form.required.text');
       expect(utils.container.querySelector('lg-validated-field')).not.to.exist();
-      expect(utils.container.querySelector('.usa-error-message')).not.to.exist();
+      expect(error.querySelector('.usa-icon')).to.exist();
+      expect(utils.container.querySelector('span.usa-error-message')).not.to.exist();
     });
 
     it('passes focus from the page section to the heading on arrival', () => {
@@ -794,7 +795,7 @@ describe('FullAddressSearch', () => {
 
       const heading = await utils.findByRole('heading', {
         level: 2,
-        name: 'in_person_proofing.body.location.po_search.results_description',
+        name: 'nds.post_office.search.results_heading',
       });
       expect(heading.getAttribute('tabindex')).to.equal('-1');
       await waitFor(() => expect(document.activeElement).to.equal(heading));
@@ -877,9 +878,9 @@ describe('FullAddressSearch', () => {
 
       const heading = await utils.findByRole('heading', {
         level: 2,
-        name: 'in_person_proofing.body.location.po_search.results_description',
+        name: 'nds.post_office.search.results_heading',
       });
-      expect(heading.classList.contains('heading-s')).to.be.true();
+      expect(heading.classList.contains('location-collection__results-heading')).to.be.true();
       expect(heading.parentElement!.getAttribute('role')).to.equal('status');
       expect(heading.parentElement!.previousElementSibling!.matches('hr.divider')).to.be.true();
       expect(

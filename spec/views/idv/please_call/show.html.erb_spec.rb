@@ -55,9 +55,12 @@ RSpec.describe 'idv/please_call/show.html.erb' do
     end
 
     it 'renders the call-by date and the contact sentence with a tel: link and inline code' do
-      expect(rendered).to have_css('.auth__form-page-body strong', text: 'October 13, 2023')
+      expect(rendered).to have_css('.auth__intro-description strong', text: 'October 13, 2023')
       expect(rendered).to have_css("a.text-no-wrap[href='tel:8445555555']", text: '(844) 555-5555')
-      expect(rendered).to have_css('p .field-readout--inline .field-readout__value', text: 'ABCD')
+      expect(rendered).to have_css(
+        '.auth__intro-description .field-readout--inline .field-readout__value',
+        text: 'ABCD',
+      )
     end
 
     context 'in person' do

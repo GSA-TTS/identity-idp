@@ -71,16 +71,13 @@ RSpec.describe 'idv/socure/document_capture/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('doc_auth.headings.document_capture'),
+        text: t('nds.document_capture.heading'),
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('doc_auth.info.socure_basic_idv', app_name: APP_NAME),
+        text: t('nds.document_capture.socure_intro'),
       )
-      expect(rendered).to have_css(
-        '.auth__form-page-body p',
-        text: t('doc_auth.info.socure_ial2_idv_finish', app_name: APP_NAME),
-      )
+      expect(rendered).not_to have_css('.auth__form-page-body')
     end
 
     it 'does not render the legacy illustration or step indicator' do

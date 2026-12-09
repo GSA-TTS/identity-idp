@@ -56,11 +56,11 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
 
     it 'gates continue on the safe-place acknowledgment' do
       expect(rendered).to have_css(
-        'input.usa-checkbox__input--bordered[name="acknowledgment"][required]',
+        'input.checkbox__input--bordered[name="acknowledgment"][required]',
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.usa-checkbox__label',
+        '.checkbox__label',
         text: t('nds.personal_key.acknowledgment'),
       )
       expect(rendered).to have_css(
@@ -71,7 +71,7 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
 
     it 'marks the required acknowledgment checkbox valid until it is validated' do
       expect(rendered).to have_css(
-        'input.usa-checkbox__input[name="acknowledgment"][required][aria-invalid="false"]',
+        'input.checkbox__input[name="acknowledgment"][required][aria-invalid="false"]',
         visible: :all,
       )
     end

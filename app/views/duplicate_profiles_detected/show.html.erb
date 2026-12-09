@@ -8,11 +8,9 @@
   <% content_for(:skip_layout_flash, 'true') %>
   <section class="status-page duplicate-profiles">
     <%= render FlashComponent.new(flash: flash) %>
-    <span class="status-page__media nds-status-icon nds-status-icon--warning">
-      <%= render NDS::IconComponent.new(icon: :warning, size: 24) %>
-    </span>
+    <%= render NDS::StatusIconComponent.new(status: :warning, class: 'status-page__media') %>
     <div class="stack stack--gap-16">
-      <h1 class="status-page__heading margin-0"><%= @dupe_profiles_detected_presenter.heading %></h1>
+      <h1 class="status-page__heading"><%= @dupe_profiles_detected_presenter.heading %></h1>
       <div class="copy copy--muted copy--centered">
         <p>
           <%= t(
@@ -37,77 +35,73 @@
       <%= t('nds.duplicate_profiles_detected.instructions') %>
     </p>
 
-    <%# margin-x-neg-2 cancels the DS process-list item's 16px side inset so the step
-        markers sit on the content edge, as in Product Flows. %>
-    <div class="margin-x-neg-2">
-    <div class="copy copy--muted">
-      <ol class="process-list">
-      <li class="process-list__item">
-        <span class="process-list__marker" aria-hidden="true"></span>
-        <div class="process-list__body">
-          <h2 class="process-list__heading">
-            <%= t('nds.duplicate_profiles_detected.step_1.heading') %>
-          </h2>
-          <%# Product Flows separates the two step 1 paragraphs with a blank line (24px). %>
-          <p class="margin-bottom-3"><%= t('nds.duplicate_profiles_detected.step_1.body') %></p>
-          <p>
-            <%= t(
-                  'nds.duplicate_profiles_detected.step_1.connected_html',
-                  link_html: link_to(
-                    t('nds.duplicate_profiles_detected.step_1.account_link'),
-                    account_path,
+  <div class="copy copy--muted">
+    <ol class="process-list">
+    <li class="process-list__item">
+      <span class="process-list__marker" aria-hidden="true"></span>
+      <div class="process-list__body">
+        <h2 class="process-list__heading">
+          <%= t('nds.duplicate_profiles_detected.step_1.heading') %>
+        </h2>
+        <%# Product Flows separates the two step 1 paragraphs with a blank line (24px). %>
+        <p><%= t('nds.duplicate_profiles_detected.step_1.body') %></p>
+        <p>
+          <%= t(
+                'nds.duplicate_profiles_detected.step_1.connected_html',
+                link_html: link_to(
+                  t('nds.duplicate_profiles_detected.step_1.account_link'),
+                  account_path,
+                ),
+              ) %>
+        </p>
+      </div>
+    </li>
+    <li class="process-list__item">
+      <span class="process-list__marker" aria-hidden="true"></span>
+      <div class="process-list__body">
+        <h2 class="process-list__heading">
+          <%= t('nds.duplicate_profiles_detected.step_2.heading') %>
+        </h2>
+        <p>
+          <%= t(
+                'nds.duplicate_profiles_detected.step_2.body_html',
+                login_link_html: new_tab_link_to(
+                  'https://secure.login.gov',
+                  'https://secure.login.gov',
+                  class: 'link',
+                ),
+                delete_link_html: new_tab_link_to(
+                  t('nds.duplicate_profiles_detected.step_2.delete_link'),
+                  MarketingSite.help_center_article_url(
+                    category: 'manage-your-account',
+                    article: 'delete-your-account',
                   ),
-                ) %>
-          </p>
-        </div>
-      </li>
-      <li class="process-list__item">
-        <span class="process-list__marker" aria-hidden="true"></span>
-        <div class="process-list__body">
-          <h2 class="process-list__heading">
-            <%= t('nds.duplicate_profiles_detected.step_2.heading') %>
-          </h2>
-          <p>
-            <%= t(
-                  'nds.duplicate_profiles_detected.step_2.body_html',
-                  login_link_html: new_tab_link_to(
-                    'https://secure.login.gov',
-                    'https://secure.login.gov',
-                    class: 'link',
-                  ),
-                  delete_link_html: new_tab_link_to(
-                    t('nds.duplicate_profiles_detected.step_2.delete_link'),
-                    MarketingSite.help_center_article_url(
-                      category: 'manage-your-account',
-                      article: 'delete-your-account',
-                    ),
-                    class: 'link',
-                  ),
-                ) %>
-          </p>
-        </div>
-      </li>
-      <li class="process-list__item">
-        <span class="process-list__marker" aria-hidden="true"></span>
-        <div class="process-list__body">
-          <h2 class="process-list__heading">
-            <%= t(
-                  'nds.duplicate_profiles_detected.step_3.heading',
-                  sp_name: decorated_sp_session.sp_name,
-                ) %>
-          </h2>
-          <p>
-            <%= t(
-                  'nds.duplicate_profiles_detected.step_3.body',
-                  sp_name: decorated_sp_session.sp_name,
-                  app_name: APP_NAME,
-                ) %>
-          </p>
-        </div>
-      </li>
-      </ol>
-    </div>
-    </div>
+                  class: 'link',
+                ),
+              ) %>
+        </p>
+      </div>
+    </li>
+    <li class="process-list__item">
+      <span class="process-list__marker" aria-hidden="true"></span>
+      <div class="process-list__body">
+        <h2 class="process-list__heading">
+          <%= t(
+                'nds.duplicate_profiles_detected.step_3.heading',
+                sp_name: decorated_sp_session.sp_name,
+              ) %>
+        </h2>
+        <p>
+          <%= t(
+                'nds.duplicate_profiles_detected.step_3.body',
+                sp_name: decorated_sp_session.sp_name,
+                app_name: APP_NAME,
+              ) %>
+        </p>
+      </div>
+    </li>
+    </ol>
+  </div>
 
     <div class="duplicate-profiles__accounts">
       <% @dupe_profiles_detected_presenter.associated_profiles.each_with_index do |dupe_profile, index| %>

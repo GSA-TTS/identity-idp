@@ -107,20 +107,25 @@ RSpec.describe 'idv/cancellations/new.html.erb' do
     end
 
     it 'has a title matching the cancel prompt heading' do
-      expect(view.content_for(:title)).to eq(t('idv.cancel.headings.prompt.standard'))
+      expect(view.content_for(:title)).to eq(t('nds.idv_status.start_over_heading'))
     end
 
-    it 'renders the form-page card with the warning badge and heading' do
+    it 'renders the form-page card with the warning badge, heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector('.nds-status-icon.nds-status-icon--warning')
       expect(rendered).to have_selector('h1', count: 1)
-      expect(rendered).to have_selector('h1', text: t('idv.cancel.headings.prompt.standard'))
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).to have_selector(
+        'h1',
+        text: t('nds.idv_status.start_over_heading'),
+      )
+      expect(rendered).to have_selector(
+        '.auth__intro-description',
+        text: t('nds.idv_status.cancel_intro'),
+      )
+      expect(rendered).not_to have_selector('hr.divider')
     end
 
-    it 'renders the start over section with a destructive start over button' do
-      expect(rendered).to have_selector('h2', text: t('idv.cancel.headings.start_over'))
-      expect(rendered).to have_text(t('idv.cancel.description.start_over'))
+    it 'renders start over as a primary DELETE, not a danger button' do
       expect(rendered).to have_button_to_with_accessibility(
         t('idv.cancel.actions.start_over'),
         idv_session_path(step: params[:step]),
@@ -129,10 +134,7 @@ RSpec.describe 'idv/cancellations/new.html.erb' do
         "form[action='#{idv_session_path}'] input[name='_method'][value='delete']",
         visible: :all,
       )
-      expect(rendered).to have_button(
-        t('idv.cancel.actions.start_over'),
-        class: 'usa-button--danger',
-      )
+      expect(rendered).not_to have_css('.usa-button--danger')
     end
 
     it 'renders keep going as a secondary PUT to the cancel path' do
@@ -150,24 +152,14 @@ RSpec.describe 'idv/cancellations/new.html.erb' do
       )
     end
 
-    it 'renders the exit section with the waiting spinner button' do
-      expect(rendered).to have_selector('h2', text: t('idv.cancel.headings.exit.without_sp'))
-      t(
-        'idv.cancel.description.exit.without_sp',
-        app_name: APP_NAME,
-        account_page_text: t('idv.cancel.description.account_page'),
-      ).each { |expected_p| expect(rendered).to have_content(expected_p) }
-      expect(rendered).to have_button_to_with_accessibility(
-        t('idv.cancel.actions.account_page'),
-        idv_cancel_path(step: params[:step], location: 'cancel'),
-      )
+    it 'renders the exit as a tertiary waiting spinner button' do
       exit_path = idv_cancel_path(location: 'cancel')
       expect(rendered).to have_selector(
         "lg-spinner-button form[data-form-steps-wait][action='#{exit_path}']",
       )
       expect(rendered).to have_button(
         t('idv.cancel.actions.account_page'),
-        class: 'usa-button--secondary',
+        class: 'usa-button--tertiary',
       )
     end
 
@@ -191,12 +183,7 @@ RSpec.describe 'idv/cancellations/new.html.erb' do
     context 'with associated sp' do
       let(:sp_name) { 'Example SP' }
 
-      it 'renders the exit section for the SP with the account page link' do
-        expect(rendered).to have_selector(
-          'h2',
-          text: t('idv.cancel.headings.exit.with_sp', app_name: APP_NAME, sp_name: sp_name),
-        )
-        expect(rendered).to have_link(t('idv.cancel.description.account_page'), href: account_path)
+      it 'renders the exit action for the SP' do
         expect(rendered).to have_button(t('idv.cancel.actions.exit', app_name: APP_NAME))
       end
     end
