@@ -27,6 +27,12 @@ RSpec.describe 'users/service_provider_revoke/show.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
+    it 'shows the account header' do
+      render
+
+      expect(view.content_for(:nds_account_header)).to eq('true')
+    end
+
     it 'renders the disconnect question and what disconnecting means' do
       render
 

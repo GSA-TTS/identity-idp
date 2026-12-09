@@ -12,6 +12,12 @@ RSpec.describe 'users/sts_consent_revoke/show.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
+    it 'shows the account header' do
+      render
+
+      expect(view.content_for(:nds_account_header)).to eq('true')
+    end
+
     it 'asks to disconnect the America.gov service when its target is unknown' do
       render
 

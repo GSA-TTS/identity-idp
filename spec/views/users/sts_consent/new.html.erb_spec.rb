@@ -140,7 +140,7 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
         visible: :all,
       )
       expect(rendered).to have_css(
-        'button.usa-button.usa-button--lg.usa-button--full-width',
+        ".consent__actions form[action='#{sts_consent_path}'] button.usa-button[type=submit]",
         text: t('nds.sts_consent.allow'),
       )
     end
@@ -149,8 +149,7 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        ".consent__actions a.usa-button.usa-button--tertiary.usa-button--lg" \
-        ".usa-button--full-width[href='#{sts_consent_cancel_path}']",
+        ".consent__actions a.usa-button[href='#{sts_consent_cancel_path}']",
         text: t('nds.sts_consent.cancel_and_return', america_gov_name: AMERICA_GOV_NAME),
       )
     end

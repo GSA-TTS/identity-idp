@@ -17,4 +17,10 @@ RSpec.describe NDS::LinkComponent, type: :component do
     ) { 'Go' }
     expect(rendered).to have_css('a.link[target="_blank"]')
   end
+
+  it 'opens in a new tab and tells screen readers when new_tab is set' do
+    rendered = render_inline(NDS::LinkComponent.new(url: '/x', new_tab: true)) { 'Learn more' }
+    expect(rendered).to have_css('a.link[href="/x"][target="_blank"]', text: 'Learn more')
+    expect(rendered).to have_css('a.link .usa-sr-only', text: t('links.new_tab'))
+  end
 end

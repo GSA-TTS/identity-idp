@@ -26,7 +26,7 @@ account.connected_apps.email_not_selected: No se ha seleccionado aún una direcc
 account.connected_apps.email_update_success_html: Se actualizó su correo electrónico para la <strong>%{sp_name}</strong>.
 account.connected_delegation.associated_html: Connected through America.gov on %{timestamp_html}
 account.connected_delegation.description: You allowed %{america_gov_name} to act for you on these services. %{america_gov_name} can’t see your personal information. %{app_name} encrypts it so only the agency can read it.
-account.connected_delegation.disconnect: Disconnecting a service stops %{america_gov_name} from acting for you there. It doesn’t change your own connection to that service.
+account.connected_delegation.disconnect: Al desconectar un servicio, %{america_gov_name} deja de actuar en su nombre en ese servicio. Esto no cambia su propia conexión con ese servicio.
 account.connected_delegation.permission1_html: <strong>%{america_gov_name} can:</strong> Start and submit your passport renewal
 account.email_language.default: '%{language} (predeterminado)'
 account.email_language.edit_title: Editar la preferencia de idioma del correo electrónico

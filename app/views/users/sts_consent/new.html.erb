@@ -7,9 +7,6 @@
 <% end %>
 
 <% if nds_layout? %>
-  <%# Product Flows pads the mobile column 40px at the bottom; the page shell gives 32px, so add %>
-  <%# 8px below tablet (the shell already gives the 24px side gutter). %>
-  <div class="padding-bottom-1 tablet:padding-bottom-0">
   <div class="consent consent--single">
     <header class="consent__header">
       <h1 class="consent__heading">
@@ -55,11 +52,11 @@
           </p>
         </div>
         <p class="consent-service__text">
-          <%= new_tab_link_to(
-                t('nds.dashboard_account.learn_more'),
-                'https://mytravel.state.gov/s/',
-                class: 'link link--primary',
-              ) %>
+          <%= render NDS::LinkComponent.new(
+                url: 'https://mytravel.state.gov/s/',
+                new_tab: true,
+                class: 'link--primary',
+              ).with_content(t('nds.dashboard_account.learn_more')) %>
         </p>
       </div>
     </details>
@@ -76,16 +73,18 @@
               value: StsConsentForm::CONSENT_GIVEN_VALUE,
             ) %>
 
-        <%= f.submit(t('nds.sts_consent.allow'), class: 'usa-button--full-width') %>
+        <%= render ButtonComponent.new(type: :submit, full_width: true)
+              .with_content(t('nds.sts_consent.allow')) %>
       <% end %>
 
-      <%= link_to(
+      <%= render ButtonComponent.new(
+            url: sts_consent_cancel_path,
+            variant: :tertiary,
+            full_width: true,
+          ).with_content(
             t('nds.sts_consent.cancel_and_return', america_gov_name: AMERICA_GOV_NAME),
-            sts_consent_cancel_path,
-            class: 'usa-button usa-button--tertiary usa-button--lg usa-button--full-width',
           ) %>
     </div>
-  </div>
   </div>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('sts_consent.heading', america_gov_name: AMERICA_GOV_NAME)) %>
