@@ -118,6 +118,22 @@ RSpec.describe Idv::VerifyInfoController do
       expect(response).to render_template :show
     end
 
+    it 'assigns @itin as false when an SSN was submitted' do
+      subject.idv_session.national_id_type = Idp::Constants::NationalIdType::SSN
+
+      get :show
+
+      expect(assigns(:itin)).to eq(false)
+    end
+
+    it 'assigns @itin as true when an ITIN was submitted' do
+      subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+
+      get :show
+
+      expect(assigns(:itin)).to eq(true)
+    end
+
     it 'sends analytics_visited event' do
       get :show
 

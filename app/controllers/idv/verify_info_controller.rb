@@ -15,6 +15,7 @@ module Idv
     def show
       @step_indicator_steps = step_indicator_steps
       @ssn = idv_session.ssn
+      @itin = idv_session.itin?
       @pii = pii
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
