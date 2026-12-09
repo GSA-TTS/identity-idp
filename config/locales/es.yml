@@ -1771,11 +1771,11 @@ nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
 nds.errors.start_over_warning: Deberá verificar su identidad desde el principio
 nds.footer.accessibility_statement: Declaración de accesibilidad
-nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
-nds.footer.experience_notice_label: Interface preference
-nds.footer.experience_notice_link: our refreshed interface
+nds.footer.experience_notice_html: Forma parte de un grupo que está probando %{link_html}.
+nds.footer.experience_notice_label: Preferencia de interfaz
+nds.footer.experience_notice_link: nuestra interfaz renovada
 nds.footer.powered_by_gsa: Con la tecnología de la Administración General de Servicios de los EE. UU.
-nds.footer.switch_to_legacy: Switch to legacy
+nds.footer.switch_to_legacy: Volver a la versión anterior
 nds.forgot_password.body_html: Le enviamos un vínculo a <strong>%{email}</strong> con instrucciones para restablecer su contraseña. Si no recibe un correo electrónico en breve, revise su carpeta de correo no deseado.
 nds.forgot_password.resend: Volver a enviar el vínculo
 nds.hybrid_handoff.heading: Ingrese su número de teléfono
@@ -1806,6 +1806,9 @@ nds.manage_phone.heading: Administre la configuración del teléfono
 nds.manage_phone.info_html: Elija cómo recibir su código para <strong>%{phone}</strong>. Si usa un teléfono fijo, seleccione “Llamada telefónica”.
 nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.
 nds.manage_phone.remove: Eliminar número de teléfono
+nds.masked_value.hidden_label: Oculto
+nds.masked_value.phone_label: número de teléfono que termina en %{last_four}
+nds.masked_value.ssn_label: número de Seguro Social que termina en %{last_four}
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.skip: Omitir

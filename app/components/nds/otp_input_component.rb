@@ -67,13 +67,20 @@ module NDS
       )
     end
 
+    # Mirrors the enhancement script's state for the autofocused field with the
+    # caret at the end, so the active slot doesn't move once the script runs.
+    def slot_state(index)
+      return [] unless index == [value.length, length - 1].min
+
+      ['input-otp__slot--active', ('input-otp__slot--caret' if value.length < length)]
+    end
+
     def slots
       tag.div(class: 'input-otp__slots', aria: { hidden: true }) do
         tag.div(class: 'input-otp__group') do
           safe_join(
             Array.new(length) do |i|
-              active = 'input-otp__slot--active input-otp__slot--caret' if value.length == i
-              tag.div(value[i], class: ['input-otp__slot', active].compact)
+              tag.div(value[i], class: ['input-otp__slot', *slot_state(i)])
             end,
           )
         end

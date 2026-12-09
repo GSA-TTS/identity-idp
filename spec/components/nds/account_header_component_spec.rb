@@ -43,7 +43,7 @@ RSpec.describe NDS::AccountHeaderComponent, type: :component do
       visible: :all,
     )
     expect(rendered).to have_css(
-      '.account-header__menu button.account-mobile-menu__logout-button',
+      '.account-header__menu .popover-menu button.popover-menu__item',
       text: t('links.sign_out'),
       visible: :all,
     )
