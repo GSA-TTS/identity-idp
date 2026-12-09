@@ -921,6 +921,7 @@ errors.webauthn_platform_setup.unique_name: That name is already taken. Please c
 errors.webauthn_setup.additional_methods_link: choose another authentication method
 errors.webauthn_setup.already_registered: You have already linked this security key to your account. Please try a different security key.
 errors.webauthn_setup.general_error_html: We were unable to add the security key. Check that your security key is properly inserted and try again or %{link_html}.
+errors.webauthn_setup.nds_general_error: We were unable to add your security key. Check that your key is properly inserted and try again.
 errors.webauthn_setup.not_supported: Your browser doesn’t support security keys. Update to the latest version of Google Chrome, Microsoft Edge, Mozilla Firefox or Safari and try again.
 errors.webauthn_setup.unique_name: That device nickname is already being used. Choose a different device nickname.
 event_disavowals.errors.event_already_disavowed: You have already used that link to change your password. Sign in to change your password.
@@ -1650,7 +1651,10 @@ nds.account_nav.security: Security
 nds.animated_media.pause: Pause animation
 nds.animated_media.play: Play animation
 nds.backup_codes.acknowledgment: I’ve saved my backup codes in a safe place
+nds.backup_codes.copied: Backup codes copied
 nds.backup_codes.info: Backup codes let you sign in if you ever lose access to your phone or other sign-in methods. Each code works only once. Do not share these codes.
+nds.backup_codes.only_method_body: If you have a phone or another device, add a second method to protect your account. If you don’t, keep your backup codes somewhere safe. If you lose them, you won’t be able to sign in to %{app_name}.
+nds.backup_codes.only_method_title: Backup codes are your only sign-in method
 nds.backup_codes.title: Save your backup codes
 nds.capture_complete.info: Identity document successfully verified. Return to your computer to finish the identity verification process.
 nds.choose_id_type.option_drivers_license: U.S. driver’s license or state ID
@@ -1662,6 +1666,7 @@ nds.choose_id_type.subtitle: Take a photo of your ID and a quick selfie to verif
 nds.choose_id_type.title: Choose a valid ID type to verify
 nds.choose_id_type.verify_in_person: Verify in person
 nds.clipboard_button.copied: Copied
+nds.completions.edit_email_label: Edit email
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
@@ -1801,6 +1806,8 @@ nds.manage_phone.remove: Remove phone number
 nds.masked_value.hidden_label: Hidden
 nds.masked_value.phone_label: phone number ending in %{last_four}
 nds.masked_value.ssn_label: Social Security number ending in %{last_four}
+nds.mfa.auth_app_limit: You’ve added the maximum number of authentication apps.
+nds.mfa.piv_cac_limit: You’ve added the maximum number of government employee IDs.
 nds.mfa_added.auth_app: Your authentication app was successfully added to your account.
 nds.mfa_added.backup_codes: Your backup codes were successfully added to your account.
 nds.mfa_added.phone: Your phone number was successfully added to your account.
@@ -1810,6 +1817,7 @@ nds.mfa_added.webauthn: Your security key was successfully added to your account
 nds.mfa_added.webauthn_platform: Your passkey was successfully added to your account.
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
+nds.mfa_confirmation.passkey_heading: Passkey added
 nds.mfa_confirmation.skip: Skip
 nds.mfa_locked.get_help_html: '%{read_link_html} or %{support_link_html}.'
 nds.mfa_options.account_reset: Can’t use any of these methods? Delete your account and create a new one. Information that government agencies have about you won’t be deleted.
@@ -1825,6 +1833,8 @@ nds.mfa_setup.heading_second: Choose a second authentication method
 nds.mfa_setup.heading_step_up: Additional authentication method required
 nds.mfa_setup.intro: Your account safeguards personal information. Add a layer of protection by choosing a multi-factor authentication method. Update your methods any time in your account settings.
 nds.mfa_setup.intro_personal_key: Add another authentication method in case you lose your personal key.
+nds.mfa_setup.intro_phishing_resistant: This app requires a security key or government ID (PIV or CAC). Add two options in case you lose one.
+nds.mfa_setup.intro_piv_cac: This app requires a government ID (PIV or CAC).
 nds.mfa_setup.intro_second: Set up a second method so you can always access your account even if your primary method is unavailable.
 nds.mfa_setup.options.auth_app: Authentication app
 nds.mfa_setup.options.auth_app_info: Get a one-time code from an app on your phone. It works even without a signal.
@@ -1840,6 +1850,7 @@ nds.mfa_setup.options.webauthn_platform: Passkey
 nds.mfa_setup.options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in. Nothing to remember, nothing for hackers to steal.
 nds.mfa.choose_another_method: Choose another method
 nds.mfa.remember_device_info: Select this to skip authentication on supported sites. Do not select this if you are on a public or shared device.
+nds.mfa.second_method_warning: If you lose your only authentication method, you’ll have to delete your account and start over.
 nds.nist_badge.subtitle: National Institute of Standards and Technology
 nds.nist_badge.title: Encrypted. Protected. Proven.
 nds.otp_verification.change_phone_number: Change phone number
@@ -1869,7 +1880,6 @@ nds.phone_setup.delivery_question: How would you like to receive your code?
 nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
 nds.phone_setup.heading: Enter your phone number
-nds.phone_setup.info: We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
 nds.phone_setup.info_html: We’ll text or call you a 6-digit code. Standard phone lines only (no VoIP). Message and data rates may apply. %{terms_link_html}
 nds.piv_cac_setup.animation_alt: A PIV/CAC card being inserted into a card reader
 nds.piv_cac_setup.nickname: ID nickname
@@ -1907,6 +1917,7 @@ nds.reset_password.request_new_link: Enter your email to get a new link.
 nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
 nds.security_check_failed.learn_more: Learn more about security checks
+nds.select_email.intro: Select or add the email you’d like to use to access %{sp}.
 nds.sign_in.heading_sp: Sign in to %{sp}
 nds.sign_in.password_updated_body: Please sign in with your new password.
 nds.sign_in.password_updated_heading: Your password has been changed.
@@ -1936,8 +1947,9 @@ nds.sts_consent.service_description: Applying for your passport
 nds.sts_consent.service_name: Department of State
 nds.sts_consent.shared_information_description: Full name, date of birth, Social Security number, and mailing address.
 nds.sts_consent.shared_information_heading: Information MyTravelGov shares with %{america_gov_name}
+nds.totp_setup.new.code_copied: Setup code copied
 nds.totp_setup.new.code_label: Code
-nds.totp_setup.new.heading: Set up an authentication app
+nds.totp_setup.new.heading: Set up an authentication app
 nds.totp_setup.new.nickname_label: App nickname
 nds.totp_setup.new.remember_device_info: Select this to skip authentication on supported sites. Do not select this if you are on a public or shared device.
 nds.totp_setup.new.setup_code_label: Setup code
@@ -1949,15 +1961,19 @@ nds.verify_info.address: Address
 nds.verify_password.heading: Enter your password
 nds.verify_personal_key.info: After you enter it, you’ll be provided a new key.
 nds.webauthn_platform_recommended.cta: Add passkey
-nds.webauthn_platform_recommended.description: Authenticate the same way you unlock your device, whether it’s with your face or fingerprint, a password, or another method.
 nds.webauthn_platform_recommended.heading: Set up a passkey for a more secure sign in
 nds.webauthn_platform_recommended.info_html: Use your face, fingerprint, or screen lock to sign in, just like unlocking your device. Passkeys are %{phishing_resistant_html}, and we never store your face or fingerprint.
 nds.webauthn_platform_recommended.phishing_resistant: phishing-resistant
+nds.webauthn_setup.security_key_step_info: Select “Set up security key” and follow your browser’s instructions.
+nds.webauthn_setup_mismatch.platform_description: We noticed you’re using a passkey, not a security key. Select “Continue” to sign in with your passkey from now on, or “Undo” to remove it.
+nds.webauthn_setup_mismatch.platform_heading: Passkey detected
+nds.webauthn_setup_mismatch.roaming_description: We noticed you’re using a security key, not a passkey. Select “Continue” to sign in with your security key from now on, or “Undo” to remove it.
 nds.webauthn_setup.heading: Set up your security key
 nds.webauthn_setup.insert_step: Insert your security key
 nds.webauthn_setup.nickname_label: Key nickname
 nds.webauthn_setup.nickname_step: Enter a nickname
 nds.webauthn_setup.platform_heading: Add passkey
+nds.webauthn_setup.platform_info: You’ll need to set up an additional authentication method after you add a passkey.
 nds.webauthn_verification.platform_button: Use passkey
 nds.webauthn_verification.platform_error_heading: Passkey unsuccessful
 nds.webauthn_verification.platform_heading: Use your passkey
@@ -2733,3 +2749,5 @@ zxcvbn.feedback.this_is_a_very_common_password: This is a very common password
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: This is similar to a commonly used password
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Use a few words, avoid common phrases
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Use a longer keyboard pattern with more turns
+nds.idv_status.exit_heading: Exit %{app_name}?
+nds.idv_status.exit_sp: If you exit, %{sp_name} won’t get your information and you can’t use %{app_name} to access their services. Your %{app_name} account stays open.

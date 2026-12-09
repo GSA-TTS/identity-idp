@@ -54,13 +54,13 @@ RSpec.describe 'users/piv_cac_authentication_setup/error.html.erb' do
         text: t('headings.piv_cac.certificate.none'),
       )
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
     end
 
     it 'renders the presenter description with its inline try again link' do
-      expect(rendered).to have_css('.auth__form-page-body .copy--muted > p', count: 1)
+      expect(rendered).to have_css('.auth__intro-description > p', count: 1)
       expect(rendered).to have_css(
-        ".auth__form-page-body .copy--muted p a[href='#{setup_piv_cac_url}']",
+        ".auth__intro-description p a[href='#{setup_piv_cac_url}']",
         text: t('instructions.mfa.piv_cac.try_again'),
       )
     end
@@ -85,7 +85,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/error.html.erb' do
           text: t('headings.piv_cac_setup.already_associated'),
         )
         expect(rendered).to have_css(
-          ".auth__form-page-body .copy--muted p a[href='#{setup_piv_cac_url}']",
+          ".auth__intro-description p a[href='#{setup_piv_cac_url}']",
           text: t('instructions.mfa.piv_cac.try_again'),
         )
       end
@@ -96,7 +96,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/error.html.erb' do
 
       it 'wraps the description in a paragraph' do
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy--muted > p',
+          '.auth__intro-description > p',
           text: t('instructions.mfa.piv_cac.http_failure'),
         )
       end
@@ -106,14 +106,14 @@ RSpec.describe 'users/piv_cac_authentication_setup/error.html.erb' do
       let(:error) { 'user.not_found' }
 
       it 'renders the description paragraphs without wrapping them in another paragraph' do
-        expect(rendered).to have_css('.auth__form-page-body .copy--muted > p', count: 2)
-        expect(rendered).not_to have_css('.auth__form-page-body .copy--muted p p')
+        expect(rendered).to have_css('.auth__intro-description > p', count: 2)
+        expect(rendered).not_to have_css('.auth__intro-description p p')
         expect(rendered).to have_css(
-          ".auth__form-page-body .copy--muted > p a[href='#{root_url}']",
+          ".auth__intro-description > p a[href='#{root_url}']",
           text: t('headings.sign_in_without_sp'),
         )
         expect(rendered).to have_css(
-          ".auth__form-page-body .copy--muted > p a[href='#{sign_up_email_url}']",
+          ".auth__intro-description > p a[href='#{sign_up_email_url}']",
           text: t('links.create_account'),
         )
       end

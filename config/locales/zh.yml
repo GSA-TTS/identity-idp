@@ -932,6 +932,7 @@ errors.webauthn_platform_setup.unique_name: 这个名字已被使用。请选择
 errors.webauthn_setup.additional_methods_link: 选择另一个身份证实方法
 errors.webauthn_setup.already_registered: 安全密钥已注册。请尝试一个不同的安全密钥。
 errors.webauthn_setup.general_error_html: 我们无法添加安全密钥，请再试一次或者 %{link_html}。
+errors.webauthn_setup.nds_general_error: 我们无法添加你的安全密钥。请检查你的密钥是否正确插入，然后再试一次。
 errors.webauthn_setup.not_supported: 你的浏览器不支持安全密钥。请使用最新版本的 Google Chrome、Microsoft Edge 或 Safari 来使用安全密钥。
 errors.webauthn_setup.unique_name: 这个名字已被使用。请选择一个不同的名字。
 event_disavowals.errors.event_already_disavowed: 你已使用了那个链接来更改密码。登录以更改你的密码。
@@ -1663,7 +1664,10 @@ nds.account_nav.security: 安全
 nds.animated_media.pause: 暂停动画
 nds.animated_media.play: 播放动画
 nds.backup_codes.acknowledgment: 我已将备用代码保存在安全的地方
+nds.backup_codes.copied: 备用代码已复制
 nds.backup_codes.info: 如果您失去对手机或其他登录方式的访问权限，备用代码可让您登录。每个代码只能使用一次。请勿分享这些代码。
+nds.backup_codes.only_method_body: 如果您有手机或其他设备，请添加第二种方法来保护您的账户。如果没有，请将备用代码存放在安全的地方。如果丢失备用代码，您将无法登录 %{app_name}。
+nds.backup_codes.only_method_title: 备用代码是您唯一的登录方法
 nds.backup_codes.title: 保存您的备用代码
 nds.capture_complete.info: 身份证件已成功验证。请返回您的计算机以完成身份验证流程。
 nds.choose_id_type.option_drivers_license: 美国驾照或州身份证
@@ -1675,6 +1679,7 @@ nds.choose_id_type.subtitle: 拍摄您的身份证件照片和一张快速自拍
 nds.choose_id_type.title: 选择有效的身份证件类型进行验证
 nds.choose_id_type.verify_in_person: 亲自验证
 nds.clipboard_button.copied: 已复制
+nds.completions.edit_email_label: 编辑电子邮件
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
@@ -1814,6 +1819,8 @@ nds.manage_phone.remove: 去掉电话号码
 nds.masked_value.hidden_label: 已隐藏
 nds.masked_value.phone_label: 尾号为 %{last_four} 的电话号码
 nds.masked_value.ssn_label: 尾号为 %{last_four} 的社会安全号码
+nds.mfa.auth_app_limit: 你添加的身份证实应用程序已达数量上限。
+nds.mfa.piv_cac_limit: 你添加的政府雇员身份证件已达数量上限。
 nds.mfa_added.auth_app: 您的身份证实应用程序已成功添加到您的账户。
 nds.mfa_added.backup_codes: 您的备用代码已成功添加到您的账户。
 nds.mfa_added.phone: 您的电话号码已成功添加到您的账户。
@@ -1823,6 +1830,7 @@ nds.mfa_added.webauthn: 您的安全密钥已成功添加到您的账户。
 nds.mfa_added.webauthn_platform: 您的通行密钥已成功添加到您的账户。
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
+nds.mfa_confirmation.passkey_heading: 已添加通行密钥
 nds.mfa_confirmation.skip: 跳过
 nds.mfa_locked.get_help_html: '%{read_link_html}或%{support_link_html}。'
 nds.mfa_options.account_reset: 无法使用这些方法中的任何一种？删除您的帐户并创建一个新帐户。政府机构持有的您的信息不会被删除。
@@ -1838,6 +1846,8 @@ nds.mfa_setup.heading_second: 选择第二种身份验证方法
 nds.mfa_setup.heading_step_up: 需要另外一种身份验证方法
 nds.mfa_setup.intro: 您的账户保护着个人信息。通过选择一种多因素身份验证方法来增加一层保护。您可以随时在账户设置中更新您的方法。
 nds.mfa_setup.intro_personal_key: 添加另一种身份证实方法，以防您丢失个人密钥。
+nds.mfa_setup.intro_phishing_resistant: 此应用要求使用安全密钥或政府身份证件（PIV 或 CAC）。请添加两个选项，以防丢失其中一个。
+nds.mfa_setup.intro_piv_cac: 此应用要求使用政府身份证件（PIV 或 CAC）。
 nds.mfa_setup.intro_second: 设置第二种方法，这样即使您的主要方法不可用，您也能始终访问自己的账户。
 nds.mfa_setup.options.auth_app: 身份验证应用程序
 nds.mfa_setup.options.auth_app_info: 从您手机上的应用程序获取一次性代码。即使没有信号也能使用。
@@ -1853,6 +1863,7 @@ nds.mfa_setup.options.webauthn_platform: 通行密钥
 nds.mfa_setup.options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。无需记忆，也没有可供黑客窃取的东西。
 nds.mfa.choose_another_method: 选择另一种方法
 nds.mfa.remember_device_info: 选择此项可在支持的网站上跳过身份验证。如果您使用的是公共或共享设备，请勿选择此项。
+nds.mfa.second_method_warning: 如果您丢失了唯一的身份证实方法，就必须删除账户并重新开始。
 nds.nist_badge.subtitle: 美国国家标准与技术研究院
 nds.nist_badge.title: 加密。受保护。经过验证。
 nds.otp_verification.change_phone_number: 更改电话号码
@@ -1882,7 +1893,6 @@ nds.phone_setup.delivery_question: 你想如何接收代码？
 nds.phone_setup.delivery.sms: 短信
 nds.phone_setup.delivery.voice: 电话
 nds.phone_setup.heading: 输入您的电话号码
-nds.phone_setup.info: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路。不支持VoIP或付费号码。可能会产生消息和数据费用。
 nds.phone_setup.info_html: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路（不支持VoIP）。可能会产生消息和数据费用。%{terms_link_html}
 nds.piv_cac_setup.animation_alt: PIV/CAC 卡被插入读卡器
 nds.piv_cac_setup.nickname: 身份证件昵称
@@ -1920,6 +1930,7 @@ nds.reset_password.request_new_link: 输入您的电子邮件以获取新链接�
 nds.reset_password.token_expired_heading: 您的重置密码链接已过期。
 nds.second_mfa_reminder.skip: 跳过
 nds.security_check_failed.learn_more: 了解安全检查的更多信息
+nds.select_email.intro: 选择或添加你想用来访问%{sp}的电子邮件。
 nds.sign_in.heading_sp: 登录到 %{sp}
 nds.sign_in.password_updated_body: 请用你的新密码登录。
 nds.sign_in.password_updated_heading: 你的密码已更改。
@@ -1949,6 +1960,7 @@ nds.sts_consent.service_description: 申请你的护照
 nds.sts_consent.service_name: 美国国务院
 nds.sts_consent.shared_information_description: 姓名、生日、社会保障号码和邮寄地址。
 nds.sts_consent.shared_information_heading: MyTravelGov 与 %{america_gov_name} 分享的信息
+nds.totp_setup.new.code_copied: 设置代码已复制
 nds.totp_setup.new.code_label: 代码
 nds.totp_setup.new.heading: 设置一个身份验证应用程序
 nds.totp_setup.new.nickname_label: 应用程序昵称
@@ -1962,15 +1974,19 @@ nds.verify_info.address: 地址
 nds.verify_password.heading: 输入您的密码
 nds.verify_personal_key.info: 输入后，您将获得一个新的密钥。
 nds.webauthn_platform_recommended.cta: 添加通行密钥
-nds.webauthn_platform_recommended.description: 以解锁设备的相同方式进行身份验证，无论是使用您的面容或指纹、密码还是其他方法。
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 使用您的面容、指纹或屏幕锁登录，就像解锁设备一样。通行密钥%{phishing_resistant_html}，而且我们绝不会存储您的面容或指纹。
 nds.webauthn_platform_recommended.phishing_resistant: 可防范网络钓鱼
+nds.webauthn_setup.security_key_step_info: 选择“设置安全密钥”，然后按照浏览器的说明进行操作。
+nds.webauthn_setup_mismatch.platform_description: 我们注意到您正在使用通行密钥，而不是安全密钥。选择“继续”即可从现在开始使用通行密钥登录，或选择“撤消”将其删除。
+nds.webauthn_setup_mismatch.platform_heading: 检测到通行密钥
+nds.webauthn_setup_mismatch.roaming_description: 我们注意到您正在使用安全密钥，而不是通行密钥。选择“继续”即可从现在开始使用安全密钥登录，或选择“撤消”将其删除。
 nds.webauthn_setup.heading: 设置您的安全密钥
 nds.webauthn_setup.insert_step: 插入您的安全密钥
 nds.webauthn_setup.nickname_label: 密钥昵称
 nds.webauthn_setup.nickname_step: 输入昵称
 nds.webauthn_setup.platform_heading: 添加通行密钥
+nds.webauthn_setup.platform_info: 添加通行密钥后，您需要再设置一个身份证实方法。
 nds.webauthn_verification.platform_button: 使用通行密钥
 nds.webauthn_verification.platform_error_heading: 通行密钥验证不成功
 nds.webauthn_verification.platform_heading: 使用您的通行密钥
@@ -2746,3 +2762,5 @@ zxcvbn.feedback.this_is_a_very_common_password: 这是很常见的一个密码
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: 这与常见密码很像
 zxcvbn.feedback.use_a_few_words_avoid_common_phrases: 使用几个字，但避免常见短语
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: 使用键盘上长些的曲里拐弯的键组合
+nds.idv_status.exit_heading: 要退出 %{app_name} 吗？
+nds.idv_status.exit_sp: 如果退出，%{sp_name} 将不会收到你的信息，你也无法使用 %{app_name} 访问其服务。你的 %{app_name} 账户仍然有效。

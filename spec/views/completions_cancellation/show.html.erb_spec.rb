@@ -54,24 +54,16 @@ RSpec.describe 'completions_cancellation/show.html.erb' do
       expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--warning')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__header h1.status-page__heading',
-        text: t('headings.cancellations.login_cancel_prompt', app_name: APP_NAME),
+        '.auth__intro h1',
+        text: t('nds.idv_status.exit_heading', app_name: APP_NAME),
       )
     end
 
-    it 'renders the divider and both consequences with the SP name and account link' do
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css(
-        '.auth__form-page-body p',
-        text: t('login_cancel.header', app_name: APP_NAME),
-      )
-      expect(rendered).to have_css('.auth__form-page-body ul.list.copy--muted li', count: 2)
-      expect(rendered).to_not have_css('.auth__form-page-body ul.usa-list')
-      expect(rendered).to have_css('.auth__form-page-body li strong', text: sp_name)
-      expect(rendered).to have_css(
-        ".auth__form-page-body li a[href='#{account_path}']",
-        text: t('login_cancel.account_page'),
-      )
+    it 'renders the consequences as the intro with the SP name, without a divider or list' do
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).not_to have_content(t('login_cancel.header', app_name: APP_NAME))
+      expect(rendered).not_to have_css('ul')
+      expect(rendered).to have_css('.auth__intro-description', text: sp_name)
     end
 
     it 'renders a primary keep going action back to the completions page' do
@@ -92,8 +84,9 @@ RSpec.describe 'completions_cancellation/show.html.erb' do
     end
 
     it 'renders the actions in legacy order' do
-      expect(rendered.index(t('login_cancel.keep_going')))
-        .to be < rendered.index(t('login_cancel.exit', app_name: APP_NAME))
+      actions = rendered[rendered.index('auth__actions')..]
+      expect(actions.index(t('login_cancel.keep_going')))
+        .to be < actions.index(t('login_cancel.exit', app_name: APP_NAME))
     end
 
     it 'does not render the legacy status page' do

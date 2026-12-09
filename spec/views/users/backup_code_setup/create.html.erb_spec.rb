@@ -116,24 +116,28 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'renders every backup code in two equal-width centered columns' do
+    it 'renders every backup code in the code list' do
       render
 
-      expect(rendered).to have_css('.card .display-flex.text-center > ul.flex-1', count: 2)
-      expect(rendered).to have_css('ul.flex-1 li.card__value', count: number_of_codes)
+      expect(rendered).to have_css(
+        '.card ul.code-list > li.code-list__item',
+        count: number_of_codes,
+      )
       @codes.each do |code|
         expect(rendered).to have_css(
-          'li.card__value',
+          'li.code-list__item',
           text: RandomPhrase.format(code, separator: '-'),
         )
       end
     end
 
-    it 'renders copy, download and print tertiary actions under a divider' do
+    it 'renders copy, download and print tertiary actions in the code actions row' do
       render
 
-      expect(rendered).to have_css('.card hr.divider')
-      expect(rendered).to have_css('.grid-row .grid-col-4 .usa-button--md.width-full', count: 3)
+      expect(rendered).to have_css(
+        '.card .code-actions .code-actions__list .usa-button--md',
+        count: 3,
+      )
       expect(rendered).to have_css(
         "lg-clipboard-button[clipboard-text='#{@codes.join(' ')}'] button.usa-button--tertiary",
         text: t('components.clipboard_button.label'),
@@ -148,16 +152,16 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'renders the required acknowledgment checkbox in a card' do
+    it 'renders the required bordered acknowledgment checkbox' do
       render
 
       expect(rendered).to have_css(
-        '.card .checkbox input.checkbox__input[type=checkbox][required]' \
+        '.checkbox input.checkbox__input.checkbox__input--bordered[type=checkbox][required]' \
         '[name="backup_code_accepted_form[backup_code_notice_accepted]"]',
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.checkbox__label.checkbox__label--regular .checkbox__label-text',
+        '.checkbox__label .checkbox__label-text',
         text: t('nds.backup_codes.acknowledgment'),
       )
     end

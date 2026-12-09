@@ -35,28 +35,24 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       render
     end
 
-    it 'renders the DS status page with the info icon, heading, rule and body' do
-      expect(rendered).to have_selector('section.status-page')
-      expect(rendered).to_not have_selector('.auth--form-page')
+    it 'renders the form page with the info icon, heading and intro without a divider' do
+      expect(rendered).to have_selector('section.auth.auth--form-page')
+      expect(rendered).to_not have_selector('.status-page')
       expect(rendered).to have_css(
-        '.status-page__media.nds-status-icon.nds-status-icon--info svg.usa-icon',
+        '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
       )
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
-        'h1.status-page__heading',
+        '.auth--form-page h1',
         text: t('nds.webauthn_platform_recommended.heading'),
       )
-      expect(rendered).to have_css('.status-page > hr.status-page__rule.divider')
-      expect(rendered).to have_selector(
-        '.status-page__body.copy.copy--muted p',
-        text: t('nds.webauthn_platform_recommended.description'),
-      )
+      expect(rendered).not_to have_css('hr.divider')
       info_before, info_after = t(
         'nds.webauthn_platform_recommended.info_html',
         phishing_resistant_html: '|',
       ).split('|')
-      expect(rendered).to have_selector('.status-page__body.copy p', text: info_before.strip)
-      expect(rendered).to have_selector('.status-page__body.copy p', text: info_after.strip)
+      expect(rendered).to have_selector('.auth__intro-description p', text: info_before.strip)
+      expect(rendered).to have_selector('.auth__intro-description p', text: info_after.strip)
     end
 
     it 'links phishing-resistant to the authentication methods help article in a new tab' do
@@ -70,14 +66,14 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         ),
       )
       expect(rendered).to have_css(
-        '.status-page__body p a.link[target=_blank]',
+        '.auth__intro-description p a.link[target=_blank]',
         text: t('nds.webauthn_platform_recommended.phishing_resistant'),
       )
     end
 
     it 'renders a primary add-passkey submit above a tertiary skip submit' do
       expect(rendered).to have_css(
-        ".status-page > .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
+        ".auth__actions .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
         count: 2,
       )
       expect(rendered).to have_css(
@@ -129,15 +125,18 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         text: t('nds.webauthn_platform_recommended.heading'),
       )
       expect(rendered).to have_selector(
-        '.auth__intro-description .copy.copy--muted.copy--centered p',
-        text: t('nds.webauthn_platform_recommended.description'),
+        '.auth__intro-description p',
+        text: t(
+          'nds.webauthn_platform_recommended.info_html',
+          phishing_resistant_html: '|',
+        ).split('|').first.strip,
       )
-      expect(rendered).to have_css('.auth--form-page h1.status-page__heading')
+      expect(rendered).to have_css('.auth--form-page .auth__intro h1')
     end
 
-    it 'does not render the phishing-resistant paragraph Figma omits' do
+    it 'links phishing-resistant in the intro' do
       expect(rendered).not_to have_css('.auth__form-page-body')
-      expect(rendered).not_to have_link(
+      expect(rendered).to have_link(
         href: help_center_redirect_path(
           category: 'get-started',
           article: 'authentication-methods',
@@ -147,7 +146,7 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
       )
     end
 
-    it 'renders a primary add-passkey submit above a secondary skip submit' do
+    it 'renders a primary add-passkey submit above a tertiary skip submit' do
       expect(rendered).to have_css(
         ".auth__actions .actions form[action='#{webauthn_platform_recommended_url}'][method=post]",
         count: 2,
@@ -157,11 +156,11 @@ RSpec.describe 'users/webauthn_platform_recommended/new.html.erb' do
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.actions lg-submit-button:nth-of-type(1) button.usa-button:not(.usa-button--secondary)',
+        '.actions lg-submit-button:nth-of-type(1) button.usa-button:not(.usa-button--tertiary)',
         text: t('nds.webauthn_platform_recommended.cta'),
       )
       expect(rendered).to have_css(
-        '.actions lg-submit-button:nth-of-type(2) button.usa-button--secondary',
+        '.actions lg-submit-button:nth-of-type(2) button.usa-button--tertiary',
         text: t('webauthn_platform_recommended.skip'),
       )
       expect(rendered).to_not have_css(

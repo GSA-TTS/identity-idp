@@ -206,11 +206,19 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       expect(rendered).to have_field('_method', type: :hidden, with: 'patch')
     end
 
-    it 'renders the saving spinner hidden' do
+    it 'renders the saving state inside the submit button' do
       render
 
-      expect(rendered).to have_selector('#spinner[hidden]', visible: :all)
-      expect(rendered).to have_content(t('forms.webauthn_setup.saving'))
+      expect(rendered).not_to have_selector('#spinner', visible: :all)
+      expect(rendered).to have_selector(
+        'lg-spinner-button button[type=submit] .nds-spinner[hidden]',
+        visible: :all,
+      )
+      saving = t('forms.webauthn_setup.saving')
+      expect(rendered).to have_selector(
+        "lg-spinner-button > .usa-sr-only[role=status][data-message='#{saving}']",
+        visible: :all,
+      )
     end
 
     it 'does not emit the account-creation stepper outside account creation' do
@@ -293,24 +301,24 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         render
       end
 
-      it 'renders the Add passkey heading and only the first intro sentence, as in Figma' do
+      it 'renders the Add passkey heading and the passkey intro' do
         render
 
         expect(rendered).to have_selector('h1', count: 1)
         expect(rendered).to have_selector('h1', text: t('nds.webauthn_setup.platform_heading'))
-        expect(rendered).to have_selector(
-          '.auth__intro-description .copy.copy--muted.copy--centered p',
-          exact_text: t('nds.webauthn_platform_recommended.description'),
+        expect(rendered).to have_selector('.auth__intro-description p', count: 1)
+        expect(rendered).to have_css(
+          '.auth__intro-description p a.link[target=_blank]',
+          text: t('nds.webauthn_platform_recommended.phishing_resistant'),
         )
         expect(rendered).not_to have_link(t('forms.webauthn_platform_setup.intro_link_text'))
-        expect(rendered).not_to have_selector('.auth__intro-description p', count: 2)
       end
 
       it 'renders the remember-browser checkbox in a card' do
         render
 
         expect(rendered).to have_selector(
-          '.card .margin-neg-1px > .checkbox-group input#remember_device[type=checkbox]' \
+          '.card .card__body > .checkbox-group input#remember_device[type=checkbox]' \
           '[aria-describedby="remember-browser-description"]',
         )
         expect(rendered).to have_selector(
@@ -319,12 +327,10 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         )
       end
 
-      it 'drops the simple_form top margin and scopes the setup layout' do
+      it 'scopes the setup layout' do
         render
 
-        expect(rendered).to have_selector('form#webauthn-form.margin-top-0')
-        expect(rendered).not_to have_selector('form#webauthn-form.margin-top-4')
-        expect(rendered).to have_selector('section.auth h1.status-page__heading')
+        expect(rendered).to have_selector('section.auth .auth__intro h1')
       end
 
       it 'posts to the platform setup path' do
@@ -352,7 +358,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'does not render the info alert by default' do
         render
 
-        expect(rendered).to_not have_content(t('forms.webauthn_platform_setup.info_text'))
+        expect(rendered).to_not have_content(t('nds.webauthn_setup.platform_info'))
       end
 
       context 'when another method must be set up afterwards' do
@@ -364,7 +370,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           render
 
           expect(rendered).to have_selector('.usa-alert--info')
-          expect(rendered).to have_content(t('forms.webauthn_platform_setup.info_text'))
+          expect(rendered).to have_content(t('nds.webauthn_setup.platform_info'))
         end
       end
 
@@ -377,24 +383,37 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         end
 
         it 'has a title matching the upsell heading' do
-          expect(view).to receive(:title=).with(t('webauthn_platform_setup.upsell'))
+          expect(view).to receive(:title=).with(t('nds.webauthn_platform_recommended.heading'))
 
           render
         end
 
-        it 'keeps the upsell heading, intro and button' do
+        it 'renders the passkey upsell heading, intro and button' do
           render
 
-          expect(rendered).to have_selector('h1', text: t('webauthn_platform_setup.upsell'))
-          expect(rendered).to have_content(t('webauthn_platform_setup.instructions'))
-          expect(rendered).to have_link(t('webauthn_platform_setup.phishing_resistant'))
-          expect(rendered).to have_button(t('webauthn_platform_recommended.cta'))
+          expect(rendered).to have_selector(
+            'h1',
+            text: t('nds.webauthn_platform_recommended.heading'),
+          )
+          expect(rendered).to have_selector(
+            '.auth__intro-description p',
+            text: t(
+              'nds.webauthn_platform_recommended.info_html',
+              phishing_resistant_html: '|',
+            ).split('|').first.strip,
+          )
+          expect(rendered).to have_css(
+            '.auth__intro-description p a.link[target=_blank]',
+            text: t('nds.webauthn_platform_recommended.phishing_resistant'),
+          )
+          expect(rendered).to have_button(t('nds.webauthn_platform_recommended.cta'))
         end
 
-        it 'keeps the upsell form and page classes unchanged' do
+        it 'renders the upsell form without the default spacing utility' do
           render
 
-          expect(rendered).to have_selector('form#webauthn-form.margin-top-4')
+          expect(rendered).to have_selector('form#webauthn-form')
+          expect(rendered).not_to have_selector('form#webauthn-form.margin-top-4')
           expect(rendered).not_to have_selector('section.auth.nds-totp-setup')
         end
 
@@ -441,11 +460,10 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_selector('ol li', text: t('nds.webauthn_setup.nickname_step'))
         expect(rendered).to have_selector('ol li', text: t('nds.webauthn_setup.insert_step'))
         expect(rendered).to have_selector('ol li', text: t('forms.webauthn_setup.step_3'))
-        expect(rendered).to have_content(t('forms.webauthn_setup.step_3a'))
-        expect(rendered).to have_selector(
-          '.nds-totp-setup__steps > li.padding-top-05.tablet\\:padding-top-0',
-          count: 2,
-        )
+        expect(rendered).to have_content(t('nds.webauthn_setup.security_key_step_info'))
+        expect(rendered).not_to have_content(t('forms.webauthn_setup.step_3a'))
+        expect(rendered).to have_selector('ol.setup-steps > li > .card', count: 3)
+        expect(rendered).to have_selector('.card .card__stack > .card__description')
       end
 
       it 'renders the required nickname field' do
@@ -474,10 +492,18 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_button(t('forms.webauthn_setup.set_up'))
       end
 
-      it 'displays the security key image' do
+      it 'displays the security key animation with a pause button' do
         render
 
-        expect(rendered).to have_css('.card svg.width-full:not(.security-key--mobile)')
+        expect(rendered).to have_css(
+          '.card .animated-media[data-playing="true"] ' \
+          'video.animated-media__frame[loop][muted][playsinline][poster]:not([autoplay])',
+        )
+        expect(rendered).to have_css(
+          "video[aria-label='#{t('forms.webauthn_setup.step_2_image_alt')}']",
+        )
+        expect(rendered).to have_button(t('nds.animated_media.pause'))
+        expect(rendered).to have_css('video[src*="security_key_animation"]:not([src*="_mobile"])')
       end
 
       context 'when on a mobile device' do
@@ -485,10 +511,13 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
           allow(view).to receive(:mobile?).and_return(true)
         end
 
-        it 'displays the mobile security key image' do
+        it 'displays the mobile security key animation' do
           render
 
-          expect(rendered).to have_css('svg.security-key--mobile')
+          expect(rendered).to have_css(
+            'video.animated-media__frame[src*="security_key_animation_mobile"]' \
+            '[poster*="security_key_poster_mobile"]',
+          )
         end
       end
     end

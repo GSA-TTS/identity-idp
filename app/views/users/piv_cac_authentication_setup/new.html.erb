@@ -13,57 +13,13 @@
   <%= simple_form_for(
         '',
         url: submit_new_piv_cac_url,
-        html: { class: 'margin-top-0', data: { nds_submit_gate: true } },
+        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('titles.piv_cac_login.add'),
         ) do |page| %>
       <% page.with_body do %>
-        <ol class="nds-totp-setup__steps">
-          <li>
-            <div class="card stack stack--gap-24">
-              <ol class="usa-list nds-totp-setup__step-heading" start="1">
-                <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_1') %></li>
-              </ol>
-              <div class="usa-form-group usa-input-group--floating">
-                <%= f.text_field(
-                      :name,
-                      class: 'usa-input',
-                      id: 'name',
-                      placeholder: ' ',
-                      required: true,
-                      maxlength: 20,
-                      aria: { invalid: false },
-                    ) %>
-                <%= f.label :name, t('nds.piv_cac_setup.nickname'), class: 'usa-label' %>
-              </div>
-            </div>
-          </li>
-          <li class="padding-top-05 tablet:padding-top-0">
-            <div class="card stack stack--gap-24">
-              <ol class="usa-list nds-totp-setup__step-heading" start="2">
-                <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_2') %></li>
-              </ol>
-              <%= video_tag(
-                    'mfa-options/piv_cac_animation.mp4',
-                    autoplay: true,
-                    loop: true,
-                    muted: true,
-                    playsinline: true,
-                    class: 'width-full height-auto',
-                    aria: { hidden: true },
-                  ) %>
-            </div>
-          </li>
-          <li class="padding-top-05 tablet:padding-top-0">
-            <div class="card stack stack--gap-12">
-              <ol class="usa-list nds-totp-setup__step-heading" start="3">
-                <li class="text-body-emphasis"><%= t('nds.piv_cac_setup.step_3') %></li>
-              </ol>
-              <p class="card__description"><%= t('nds.piv_cac_setup.step_3_info') %></p>
-            </div>
-          </li>
-        </ol>
+        <%= render NDS::PivCacSetupStepsComponent.new(form: f, mobile: mobile?) %>
       <% end %>
 
       <% page.with_actions do %>

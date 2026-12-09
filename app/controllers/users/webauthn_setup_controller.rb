@@ -29,6 +29,7 @@ module Users
         user: current_user,
         url_options: url_options,
         in_mfa_selection_flow: in_multi_mfa_selection_flow?,
+        nds_layout: nds_layout?,
       )
       result = form.submit(new_params)
       @platform_authenticator = form.platform_authenticator?
@@ -88,6 +89,7 @@ module Users
         user: current_user,
         user_session: user_session,
         device_name: DeviceName.from_user_agent(request.user_agent),
+        nds_layout: nds_layout?,
       )
       result = form.submit(confirm_params)
       @platform_authenticator = form.platform_authenticator?
@@ -189,7 +191,9 @@ module Users
           analytics,
           threatmetrix_attrs,
         )
-        flash[:success] = t('notices.webauthn_platform_configured') if !form.transports_mismatch?
+        if !form.transports_mismatch?
+          flash_mfa_added(:webauthn_platform, t('notices.webauthn_platform_configured'))
+        end
       else
         handle_valid_verification_for_confirmation_context(
           auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN,
@@ -200,7 +204,7 @@ module Users
           analytics,
           threatmetrix_attrs,
         )
-        flash[:success] = t('notices.webauthn_configured') if !form.transports_mismatch?
+        flash_mfa_added(:webauthn, t('notices.webauthn_configured')) if !form.transports_mismatch?
       end
 
       if form.transports_mismatch?

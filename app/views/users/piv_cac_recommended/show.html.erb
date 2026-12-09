@@ -8,19 +8,15 @@
   <% end %>
 
   <%= render NDS::FormPageComponent.new(
-        intro_gap: 16,
         title: t('titles.piv_cac_setup.upsell'),
-        subtitle: tag.div(
-          tag.p(
-            safe_join(
-              [
-                t('two_factor_authentication.piv_cac_upsell.recommendation'),
-                t('two_factor_authentication.piv_cac_upsell.explain'),
-              ],
-              ' ',
-            ),
+        subtitle: tag.p(
+          safe_join(
+            [
+              t('two_factor_authentication.piv_cac_upsell.recommendation'),
+              t('two_factor_authentication.piv_cac_upsell.explain'),
+            ],
+            ' ',
           ),
-          class: 'copy copy--muted copy--centered',
         ),
       ) do |page| %>
     <% page.with_actions do %>

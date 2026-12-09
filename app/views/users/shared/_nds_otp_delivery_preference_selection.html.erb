@@ -2,17 +2,16 @@
     the sr-only legend. The default instruction hint is never shown (Product Flows omits it); the
     hint element only carries the "unsupported in this country" message. %>
 <% legend = local_assigns[:legend]
+   attribute = local_assigns.fetch(:attribute, :otp_delivery_preference)
    form_name = form_obj.class.name.underscore.to_s
-   form_name_label = form_name + '[otp_delivery_preference]'
-   form_name_tag_sms = form_name + '_otp_delivery_preference_sms'
-   form_name_tag_voice = form_name + '_otp_delivery_preference_voice' %>
+   form_name_label = "#{form_name}[#{attribute}]"
+   form_name_tag_sms = "#{form_name}_#{attribute}_sms"
+   form_name_tag_voice = "#{form_name}_#{attribute}_voice" %>
 
 <div class="js-otp-delivery-preferences">
-  <%# A hidden legend pulls the group up over the DS 8px legend-to-group gap that .radio-group adds;
-      Product Flows puts a visible question 16px above the options. %>
-  <fieldset class="usa-fieldset usa-radio-group<%= ' margin-top-neg-1' unless legend %>">
+  <fieldset class="usa-fieldset usa-radio-group">
     <% if legend %>
-      <legend class="usa-legend text-center margin-bottom-1"><%= legend %></legend>
+      <legend class="usa-legend usa-legend--centered"><%= legend %></legend>
     <% else %>
       <legend class="usa-sr-only">
         <%= t('two_factor_authentication.otp_delivery_preference.title') %>
@@ -46,7 +45,7 @@
     </div>
     <%# Product Flows shows no default instruction here; the hint only appears (via
         otp-delivery-preference.ts) when the selected country doesn't support a method. %>
-    <p class="usa-hint margin-top-1 text-left" id="otp_delivery_preference_instruction" data-hide-default-instruction hidden></p>
+    <p class="usa-hint" id="otp_delivery_preference_instruction" data-hide-default-instruction hidden></p>
   </fieldset>
 </div>
 <%= javascript_packs_tag_once('otp-delivery-preference') %>

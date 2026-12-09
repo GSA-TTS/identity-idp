@@ -10,121 +10,61 @@
     <% end %>
   <% end %>
 
-  <% content_for(:skip_layout_flash, 'true') %>
-  <% content_for(:form_page_flash, 'true') %>
-
   <%= simple_form_for('', method: :patch, html: { class: 'nds-totp-setup', data: { nds_submit_gate: true } }) do |f| %>
     <%= render NDS::FormPageComponent.new(title: t('nds.totp_setup.new.heading')) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(gap: 32, align: :stretch) do %>
-          <ol class="nds-totp-setup__steps">
-            <li>
-              <div class="card stack stack--gap-24">
-                <ol class="usa-list nds-totp-setup__step-heading" start="1">
-                  <li class="text-body-emphasis" id="totp-step-1-label"><%= t('nds.totp_setup.new.step_1') %></li>
-                </ol>
-                <div class="usa-form-group usa-input-group--floating">
-                  <%= f.text_field(
-                        :name,
-                        class: 'usa-input',
-                        id: 'name',
-                        placeholder: ' ',
-                        required: true,
-                        maxlength: 20,
-                        aria: { labelledby: 'totp-step-1-label', invalid: false },
-                      ) %>
-                  <%= f.label :name, t('nds.totp_setup.new.nickname_label'), class: 'usa-label' %>
-                </div>
+          <%= render NDS::SetupStepsComponent.new do |steps| %>
+            <% steps.with_step(heading: t('nds.totp_setup.new.step_1')) do %>
+              <%= render NDS::InputComponent.new(
+                    form: f,
+                    attribute: :name,
+                    label: t('nds.totp_setup.new.nickname_label'),
+                    id: 'name',
+                    required: true,
+                    maxlength: 20,
+                  ) %>
+            <% end %>
+            <% steps.with_step(heading: t('nds.totp_setup.new.step_2')) %>
+            <% steps.with_step(heading: t('nds.totp_setup.new.step_3')) do %>
+              <div class="nds-totp-setup__qrcode">
+                <%= image_tag @qrcode, size: 220, skip_pipeline: true, alt: t('image_description.totp_qrcode') %>
               </div>
-            </li>
+              <%= render NDS::CopyFieldComponent.new(
+                    id: 'qr-code',
+                    label: t('nds.totp_setup.new.setup_code_label'),
+                    value: @code.upcase,
+                    display_value: @code.upcase.scan(/.{1,4}/).join(' '),
+                    description: t('instructions.mfa.authenticator.manual_entry'),
+                    toast_message: t('nds.totp_setup.new.code_copied'),
+                  ) %>
+            <% end %>
+            <% steps.with_step(heading: t('forms.totp_setup.totp_step_4')) do %>
+              <%= render NDS::InputComponent.new(
+                    form: f,
+                    attribute: :code,
+                    label: t('nds.totp_setup.new.code_label'),
+                    id: 'code',
+                    required: true,
+                    autocomplete: 'one-time-code',
+                    inputmode: 'numeric',
+                    pattern: "[0-9]{#{TwoFactorAuthenticatable::OTP_LENGTH}}",
+                    maxlength: TwoFactorAuthenticatable::OTP_LENGTH,
+                  ) %>
+            <% end %>
+          <% end %>
 
-            <li>
-              <div class="card stack stack--gap-24">
-                <ol class="usa-list nds-totp-setup__step-heading" start="2">
-                  <li class="text-body-emphasis"><%= t('nds.totp_setup.new.step_2') %></li>
-                </ol>
-              </div>
-            </li>
-
-            <li>
-              <div class="card stack stack--gap-24">
-                <ol class="usa-list nds-totp-setup__step-heading" start="3">
-                  <li class="text-body-emphasis"><%= t('nds.totp_setup.new.step_3') %></li>
-                </ol>
-                <div class="nds-totp-setup__qrcode">
-                  <div class="padding-y-105">
-                    <%= image_tag @qrcode, size: 220, skip_pipeline: true, alt: t('image_description.totp_qrcode') %>
-                  </div>
-                </div>
-                <lg-clipboard-button class="display-block width-full" data-nds-copy clipboard-text="<%= @code.upcase %>">
-                  <div class="usa-form-group usa-input-group--floating">
-                    <input id="qr-code" class="usa-input" type="text" placeholder=" " value="<%= @code %>" readonly aria-describedby="totp-manual-entry">
-                    <label for="qr-code" class="usa-label"><%= t('nds.totp_setup.new.setup_code_label') %></label>
-                    <button type="button" class="usa-input__toggle" aria-label="<%= t('components.clipboard_button.label') %>" aria-controls="qr-code">
-                      <span class="clipboard-label" aria-hidden="true">
-                        <span><%= render NDS::IconComponent.new(icon: :copy, size: 20, class: 'display-block') %></span>
-                      </span>
-                    </button>
-                  </div>
-                  <span id="totp-manual-entry" class="usa-sr-only"><%= t('instructions.mfa.authenticator.manual_entry') %></span>
-                  <template data-copy-toast>
-                    <%= render NDS::ToastComponent.new(
-                          message: t('components.clipboard_button.tooltip'),
-                          icon: false,
-                          show_delay: 0,
-                        ) %>
-                  </template>
-                </lg-clipboard-button>
-              </div>
-            </li>
-
-            <li>
-              <div class="card stack stack--gap-24">
-                <ol class="usa-list nds-totp-setup__step-heading" start="4">
-                  <li class="text-body-emphasis" id="totp-step-4-label"><%= t('forms.totp_setup.totp_step_4') %></li>
-                </ol>
-                <lg-one-time-code-input class="display-block width-full">
-                  <div class="usa-form-group usa-input-group--floating margin-0">
-                    <%= f.text_field(
-                          :code,
-                          class: 'usa-input',
-                          id: 'code',
-                          placeholder: ' ',
-                          required: true,
-                          autocomplete: 'one-time-code',
-                          inputmode: 'numeric',
-                          pattern: "[0-9]{#{TwoFactorAuthenticatable::OTP_LENGTH}}",
-                          maxlength: TwoFactorAuthenticatable::OTP_LENGTH,
-                          aria: { invalid: false },
-                        ) %>
-                    <%= f.label :code, t('nds.totp_setup.new.code_label'), class: 'usa-label' %>
-                  </div>
-                </lg-one-time-code-input>
-              </div>
-            </li>
-          </ol>
-
-          <div class="card">
-            <div class="margin-neg-1px">
-              <div class="checkbox-group">
-                <div class="checkbox">
-                  <%= f.check_box(
-                        :remember_device,
-                        { class: 'checkbox__input',
-                          checked: @presenter.remember_device_box_checked?,
-                          autocomplete: 'off',
-                          aria: { describedby: 'remember-browser-description' } },
-                        '1',
-                        '0',
-                      ) %>
-                  <%= f.label :remember_device, class: 'checkbox__label' do %>
-                    <span class="checkbox__label-text"><%= t('forms.messages.remember_device') %></span>
-                    <span class="checkbox__label-description" id="remember-browser-description"><%= t('nds.totp_setup.new.remember_device_info') %></span>
-                  <% end %>
-                </div>
-              </div>
-            </div>
-          </div>
+          <%= render NDS::CardComponent.new do %>
+            <%= render NDS::CheckboxComponent.new(
+                  form: f,
+                  attribute: :remember_device,
+                  label: t('forms.messages.remember_device'),
+                  description: t('nds.totp_setup.new.remember_device_info'),
+                  description_id: 'remember-browser-description',
+                  checked: @presenter.remember_device_box_checked?,
+                  autocomplete: 'off',
+                ) %>
+          <% end %>
         <% end %>
       <% end %>
 
@@ -151,16 +91,9 @@
     <%= javascript_packs_tag_once(
           'nds-auth-submit-gate',
           'clipboard_button_component',
-          'one_time_code_input_component',
           preload_links_header: false,
         ) %>
 
-    <%= javascript_tag(nonce: true) do %>
-      window.addEventListener('pageshow', function () {
-        var el = document.getElementById('remember_device');
-        if (el) { el.checked = el.defaultChecked; }
-      });
-    <% end %>
   <% end %>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('headings.totp_setup.new')) %>

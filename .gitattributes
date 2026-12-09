@@ -94,6 +94,7 @@
 
 ## Video
 *.mp4               binary
+*.webm              binary
 
 ## Fonts
 *.ttf               binary

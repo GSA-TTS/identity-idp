@@ -18,11 +18,16 @@
   <% end %>
 
   <%= render NDS::FormPageComponent.new(
-        intro_gap: 16,
         title: account_context ? t('headings.add_info.phone') : t('nds.phone_setup.heading'),
-        subtitle: tag.div(
-          tag.p(t('nds.phone_setup.info')),
-          class: 'copy copy--muted copy--centered',
+        subtitle: tag.p(
+          t(
+            'nds.phone_setup.info_html',
+            terms_link_html: render(
+              NDS::LinkComponent.new(url: MarketingSite.messaging_practices_url, class: 'link--nowrap'),
+            ) do
+              t('two_factor_authentication.mobile_terms_of_service')
+            end,
+          ),
         ),
       ) do |page| %>
     <% page.with_alert do %>
@@ -46,19 +51,13 @@
                          hint: false %>
               <% if TwoFactorAuthentication::PhonePolicy.new(current_user).enabled? %>
                 <%# Product Flows shows the default number as a full-width tile with no question. %>
-                <div class="checkbox-group">
-                  <div class="checkbox">
-                    <%= check_box_tag(
-                          'new_phone_form[otp_make_default_number]',
-                          :otp_make_default_number,
-                          @new_phone_form.otp_make_default_number,
-                          class: 'checkbox__input checkbox__input--tile',
-                        ) %>
-                    <label class="checkbox__label" for="new_phone_form_otp_make_default_number">
-                      <%= t('two_factor_authentication.otp_make_default_number.label') %>
-                    </label>
-                  </div>
-                </div>
+                <%= render NDS::CheckboxComponent.new(
+                      name: 'new_phone_form[otp_make_default_number]',
+                      value: :otp_make_default_number,
+                      checked: @new_phone_form.otp_make_default_number,
+                      label: t('two_factor_authentication.otp_make_default_number.label'),
+                      variant: :tile,
+                    ) %>
               <% end %>
             <% end %>
           <% else %>
@@ -67,25 +66,15 @@
           <% end %>
 
           <% if !account_context && TwoFactorAuthentication::PhonePolicy.new(current_user).enabled? %>
-            <fieldset class="usa-fieldset text-left" aria-describedby="otp_make_default_number_instruction">
-              <legend class="usa-legend usa-legend--label">
-                <%= t('two_factor_authentication.otp_make_default_number.title') %>
-              </legend>
-              <span class="usa-hint" id="otp_make_default_number_instruction">
-                <%= t('two_factor_authentication.otp_make_default_number.instruction') %>
-              </span>
-              <div class="checkbox">
-                <%= check_box_tag(
-                      'new_phone_form[otp_make_default_number]',
-                      :otp_make_default_number,
-                      @new_phone_form.otp_make_default_number,
-                      class: 'checkbox__input checkbox__input--bordered',
-                    ) %>
-                <label class="checkbox__label" for="new_phone_form_otp_make_default_number">
-                  <%= t('two_factor_authentication.otp_make_default_number.label') %>
-                </label>
-              </div>
-            </fieldset>
+            <%= render NDS::CheckboxComponent.new(
+                  name: 'new_phone_form[otp_make_default_number]',
+                  value: :otp_make_default_number,
+                  checked: @new_phone_form.otp_make_default_number,
+                  label: t('two_factor_authentication.otp_make_default_number.label'),
+                  description: t('two_factor_authentication.otp_make_default_number.instruction'),
+                  description_id: 'otp_make_default_number_instruction',
+                  variant: :tile,
+                ) %>
           <% end %>
 
           <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
@@ -108,8 +97,9 @@
         <% end %>
       <% end %>
 
-      <%# Figma 250:28053 shows no phishing alert; the reCAPTCHA-off fallback link is a conditional state and stays. %>
+      <%# Figma 250:28053 shows no phishing alert. %>
       <% if FeatureManagement.phone_recaptcha_enabled? %>
+        <hr class="divider" />
         <p class="copy copy--muted copy--centered">
           <%= t(
                 'two_factor_authentication.recaptcha.disclosure_statement_html',
@@ -119,12 +109,6 @@
                 login_tos_link_html: new_tab_link_to(t('two_factor_authentication.recaptcha.login_tos_link'), MarketingSite.rules_of_use_url),
               ) %>
         </p>
-      <% else %>
-        <%= render NDS::StackComponent.new(kind: :links, align: :center) do %>
-          <%= render NDS::LinkComponent.new(url: MarketingSite.messaging_practices_url) do %>
-            <%= t('two_factor_authentication.mobile_terms_of_service') %>
-          <% end %>
-        <% end %>
       <% end %>
     <% end %>
   <% end %>
