@@ -17,6 +17,22 @@ RSpec.describe EventDisavowal::PasswordResetFromDisavowalForm, type: :model do
     end
   end
 
+  context 'with a password confirmation' do
+    it 'resets the users password when the confirmation matches' do
+      subject.submit(password: new_password, password_confirmation: new_password)
+
+      expect(user.reload.valid_password?(new_password)).to eq(true)
+    end
+
+    it 'does not reset the users password when the confirmation does not match' do
+      result = subject.submit(password: new_password, password_confirmation: 'different pickles')
+
+      expect(result.success?).to eq(false)
+      expect(result.errors[:password_confirmation]).to eq([t('errors.messages.password_mismatch')])
+      expect(user.reload.valid_password?(new_password)).to eq(false)
+    end
+  end
+
   context 'with an invalid password' do
     let(:new_password) { 'too short' }
 

@@ -103,11 +103,11 @@ RSpec.describe 'accounts/history/show.html.erb' do
       )
       expect(modal).to have_css(
         "form[action='#{forget_all_browsers_path}'] button.usa-button--danger",
-        text: t('forms.buttons.continue'),
+        text: t('titles.forget_all_browsers'),
         visible: :all,
       )
       expect(modal).to have_css(
-        'button.usa-button--secondary[data-dismiss]',
+        'button.usa-button--tertiary[data-dismiss]',
         text: t('links.cancel'),
         visible: :all,
       )

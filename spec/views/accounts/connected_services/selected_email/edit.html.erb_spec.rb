@@ -80,7 +80,7 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
       expect(back[:class].split).to include(
         'usa-button', 'usa-button--secondary', 'usa-button--icon-only', 'history__back'
       )
-      expect(back).to have_css('.usa-sr-only', text: t('forms.buttons.back'))
+      expect(back['aria-label']).to eq(t('forms.buttons.back'))
     end
 
     it 'renders the preferred email section heading and description' do
@@ -90,14 +90,17 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
       )
       expect(page).to have_css(
         'p#select-email-intro.connected-services__description',
-        text: strip_tags(t('help_text.select_preferred_email_html', sp: identity.display_name)),
+        text: t('nds.select_email.intro', sp: identity.display_name),
       )
+      expect(page).not_to have_css('#select-email-intro strong')
     end
 
     it 'renders the confirmed emails as a labelled radio group' do
-      fieldset = page.find(
-        "fieldset[aria-labelledby='select-email-heading']" \
-          "[aria-describedby='select-email-intro']",
+      fieldset = page.find('fieldset.usa-fieldset')
+      expect(fieldset).to have_css(
+        'legend.usa-sr-only',
+        text: t('nds.dashboard_home.preferred_email'),
+        visible: :all,
       )
       inputs = fieldset.find_all(
         '.radio-group .radio input.radio__input[type=radio]',
@@ -109,6 +112,7 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
         ['select_email_form[selected_email_id]'],
       )
       expect(inputs).to all(satisfy { |input| input[:required] })
+      expect(inputs).to all(satisfy { |input| input['aria-describedby'] == 'select-email-intro' })
       confirmed_emails.each do |email|
         expect(fieldset).to have_css('label.radio__label', text: email.email)
       end
@@ -128,17 +132,18 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
       )
     end
 
-    it 'renders secondary Cancel and primary Save buttons in a button group' do
-      group = page.find('form.history > ul.usa-button-group')
-      expect(group).to have_css(
-        'li.usa-button-group__item:first-child a.usa-button.usa-button--secondary.usa-button--md',
-        text: t('links.cancel'),
-      )
-      expect(group).to have_link(t('links.cancel'), href: account_connected_services_path)
-      expect(group).to have_css(
-        'li.usa-button-group__item:last-child button.usa-button.usa-button--md[type=submit]',
+    it 'renders full-width stacked Save and Cancel actions' do
+      actions = page.find('form.history > .actions.actions--align-stretch')
+      expect(actions).to have_css(
+        '> button.usa-button[type=submit]:first-child',
         text: t('components.manageable_authenticator.save'),
       )
+      expect(actions).to have_css(
+        '> a.usa-button.usa-button--tertiary:last-child',
+        text: t('links.cancel'),
+      )
+      expect(actions).to have_link(t('links.cancel'), href: account_connected_services_path)
+      expect(page).not_to have_css('.usa-button-group')
     end
 
     it 'does not render the add email button Figma omits' do

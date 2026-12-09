@@ -54,14 +54,10 @@ RSpec.describe 'layouts/nds/account_side_nav.html.erb' do
     expect(rendered).to have_css('a.skip-link[href="#main-content"]')
   end
 
-  it 'pads the content column as the Product Flows desktop and mobile frames do' do
+  it 'renders the page content directly in main without a spacing wrapper' do
     render
 
-    expect(rendered).to have_css(
-      'main.account-shell__main > div.margin-top-neg-2.margin-bottom-neg-6' \
-        '.tablet\\:margin-top-0.tablet\\:padding-top-2 h1',
-      text: 'Page body',
-    )
+    expect(rendered).to have_css('main.account-shell__main > h1', text: 'Page body')
   end
 
   it 'shows only the four section links in the side navigation and mobile menu' do

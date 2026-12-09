@@ -54,17 +54,15 @@
 
     <%= render ModalComponent.new(id: 'forget-all-browsers-modal') do |c| %>
       <% c.with_title { t('titles.forget_all_browsers') } %>
-      <% c.with_description { t('account.forget_all_browsers.longer_description') } %>
+      <% c.with_description { t('nds.forget_all_browsers.description') } %>
       <% c.with_footer do %>
-        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
-          <%= render ButtonComponent.new(
-                url: forget_all_browsers_path,
-                method: :delete,
-                variant: :destructive,
-                full_width: true,
-              ).with_content(t('forms.buttons.continue')) %>
-          <%= c.dismiss_button(variant: :secondary, full_width: true) { t('links.cancel') } %>
-        <% end %>
+        <%= render ButtonComponent.new(
+              url: forget_all_browsers_path,
+              method: :delete,
+              variant: :destructive,
+              full_width: true,
+            ).with_content(t('titles.forget_all_browsers')) %>
+        <%= c.dismiss_button(variant: :tertiary, full_width: true) { t('links.cancel') } %>
       <% end %>
     <% end %>
   </div>

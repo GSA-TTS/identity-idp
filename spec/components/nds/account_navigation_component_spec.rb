@@ -133,5 +133,20 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
     it 'adds the mobile modifier' do
       expect(rendered).to have_css('nav.account-nav.account-nav--mobile')
     end
+
+    context 'with a current item' do
+      let(:options) { { mobile: true, current: 'history' } }
+
+      it 'keeps the outline icon for the current item' do
+        icons = rendered.css('.account-nav__link svg').map(&:inner_html)
+
+        expected = %i[house profile_circle lock clock].map do |icon|
+          render_inline(NDS::IconComponent.new(icon:, size: 20)).at_css('svg').inner_html
+        end
+
+        expect(icons).to eq(expected)
+        expect(rendered).to have_css('[aria-current]', count: 1)
+      end
+    end
   end
 end

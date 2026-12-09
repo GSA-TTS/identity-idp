@@ -39,8 +39,6 @@ account.email_language.updated: 你的电邮语言选择已更新。
 account.emails.confirmed_html: 您已确认您的电子邮件地址。请前往<a href="%{url}">您的关联服务</a>更新您与关联机构共享的电子邮件地址。
 account.forget_all_browsers.longer_description: 你选择“忘掉所有浏览器”后，我们将需要额外信息来知道的确是你在登录你自己的账户。每次你要访问自己的账户时，我们都会向你要一个多因素身份证实方法（比如短信/SMS 代码或安全密钥）
 account.index.auth_app_add: 添加应用程序
-account.index.auth_app_disabled: 未启用
-account.index.auth_app_enabled: 已启用
 account.index.backup_code_confirm_delete: 是的，删除代码
 account.index.backup_code_confirm_regenerate: 是的，重新生成代码
 account.index.backup_codes: 备用代码
@@ -182,6 +180,8 @@ components.manageable_authenticator.rename: 重新命名
 components.manageable_authenticator.renamed: 成功地重新命名了你的身份证实方法
 components.manageable_authenticator.save: 保存
 components.manageable_authenticator.saving: 保存中…
+components.manageable_authenticator.toast_deleted: 已成功删除
+components.manageable_authenticator.toast_updated: 已成功更新
 components.memorable_date.day: 日
 components.memorable_date.errors.invalid_date: 输入的不是一个合理日期。
 components.memorable_date.errors.invalid_day: 日请输入 1 到 31
@@ -1002,7 +1002,6 @@ forms.buttons.continue: 继续
 forms.buttons.continue_ipp: 继续亲身验证
 forms.buttons.continue_online: 继续在网上验证
 forms.buttons.delete: 删除
-forms.buttons.disable: 删除
 forms.buttons.edit: 编辑
 forms.buttons.manage: 管理
 forms.buttons.send_link: 发送链接
@@ -1703,7 +1702,7 @@ nds.dashboard_account.flash.email_deleted: 电邮地址已删除
 nds.dashboard_account.flash.email_language_updated: 电邮语言选择已更新
 nds.dashboard_account.flash.password_changed: 密码已成功更改
 nds.dashboard_account.flash.phone_added: 电话号码已添加到你的账户
-nds.dashboard_account.identity_not_verified: 账户未验证
+nds.dashboard_account.identity_not_verified: 你的身份尚未验证。
 nds.dashboard_account.identity_verified: 账户已验证
 nds.dashboard_account.learn_more: 了解更多
 nds.dashboard_account.primary: 主要
@@ -1712,6 +1711,8 @@ nds.dashboard_account.verify: 验证
 nds.dashboard_history.details: 详情
 nds.dashboard_history.signed_in_with: 已使用 %{service_provider}登录
 nds.dashboard_history.signed_in_with_html: 已使用 %{service_provider_link_html}登录
+nds.dashboard_home.connect: 连接
+nds.dashboard_home.connect_to: 连接到 %{sp_name}
 nds.dashboard_home.connected_services_description: 这些机构和服务使用你的 %{app_name} 账户让你登录。
 nds.dashboard_home.delegation_permission: '%{america_gov_name} 可以开始并提交你的护照更新申请。'
 nds.dashboard_home.delegations_description: '%{america_gov_name} 看不到你的个人信息。%{app_name} 对其进行加密，只有该机构才能读取。你的批准有效期为一年。'
@@ -1725,10 +1726,21 @@ nds.dashboard_home.greeting_afternoon: 下午好
 nds.dashboard_home.greeting_evening: 晚上好
 nds.dashboard_home.greeting_morning: 早上好
 nds.dashboard_home.manage_preferences: 管理偏好
+nds.dashboard_home.more_ways_description: 在你登录某个机构并同意分享之前，你的信息不会分享给该机构。
+nds.dashboard_home.more_ways_heading: 账户的更多用途
 nds.dashboard_home.preferred_email: 首选电邮地址
 nds.dashboard_home.profile_deactivated: 用户资料已停用
 nds.dashboard_home.reactivate: 重新激活
 nds.dashboard_home.service_options: '%{sp_name}的选项'
+nds.dashboard_home.suggested_services.dea: 管理开具受管制药物处方的注册。
+nds.dashboard_home.suggested_services.dol: 为失业保险理赔验证身份。
+nds.dashboard_home.suggested_services.medicare: 查看你的 Medicare 保险、理赔和计划选项。
+nds.dashboard_home.suggested_services.opm: 管理你的联邦退休年金和信息。
+nds.dashboard_home.suggested_services.rrb: 管理你的退休、失业和福利。
+nds.dashboard_home.suggested_services.sam: 注册你的企业以竞标联邦合同。
+nds.dashboard_home.suggested_services.sba: 申请小企业贷款和灾难援助。
+nds.dashboard_home.suggested_services.usda: 申请贷款和管理保护项目。
+nds.dashboard_home.suggested_services.va: 管理你的福利、处方、理赔等。
 nds.dashboard_security.flash.backup_codes_deleted: 备用代码已删除
 nds.dashboard_security.piv_cac_added_on: 在 %{date}添加
 nds.dashboard_security.webauthn_add: 添加密钥
@@ -1798,6 +1810,7 @@ nds.footer.experience_notice_label: 界面偏好
 nds.footer.experience_notice_link: 我们的全新界面
 nds.footer.powered_by_gsa: 由美国联邦总务管理局提供支持
 nds.footer.switch_to_legacy: 切换回旧版
+nds.forget_all_browsers.description: 忘掉所有浏览器后，你每次登录时我们都会要求你使用一种身份证实方法，比如短信代码或安全密钥。
 nds.forgot_password.body_html: 我们向 <strong>%{email}</strong> 发送了一个链接，其中包含重置密码的说明。如果您没有很快收到电子邮件，请检查您的垃圾邮件文件夹。
 nds.forgot_password.resend: 重新发送链接
 nds.how_to_verify.also_clear: 如果你之前用过 CLEAR，也可以用 CLEAR 验证。
@@ -1890,7 +1903,7 @@ nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍�
 nds.link_sent.keep_open: 请保持此页面打开。
 nds.links.cancel_account_creation: 取消设立账户
 nds.manage_phone.heading: 管理电话设置
-nds.manage_phone.info_html: 选择如何为<strong>%{phone}</strong>接收代码。如果你使用座机电话，请选择“接听电话”。
+nds.manage_phone.info_html: 选择如何在 <span class="text-no-wrap">%{phone}</span> 接收代码。如果是座机电话，请选择“电话”。
 nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。
 nds.manage_phone.remove: 去掉电话号码
 nds.masked_value.hidden_label: 已隐藏
@@ -2032,6 +2045,7 @@ nds.sts_consent.service_description: 申请你的护照
 nds.sts_consent.service_name: 美国国务院
 nds.sts_consent.shared_information_description: 姓名、生日、社会保障号码和邮寄地址。
 nds.sts_consent.shared_information_heading: MyTravelGov 与 %{america_gov_name} 分享的信息
+nds.sts_consent_revoke.heading_generic: 要断开这个 %{america_gov_name} 服务吗？
 nds.totp_setup.new.code_copied: 设置代码已复制
 nds.totp_setup.new.code_label: 代码
 nds.totp_setup.new.heading: 设置一个身份验证应用程序

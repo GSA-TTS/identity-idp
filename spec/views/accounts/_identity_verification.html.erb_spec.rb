@@ -439,12 +439,8 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
     end
 
     def expect_row(text, link_text:, href:)
-      expect(rendered).to have_css('.account__panel .account__row-text', text:)
-      expect(rendered).to have_link(
-        link_text,
-        href:,
-        class: %w[usa-button--tertiary usa-button--md],
-      )
+      expect(rendered).to have_css('.usa-alert--info .usa-alert__text', text:)
+      expect(rendered).to have_link(link_text, href:, class: 'usa-alert__action')
       expect(rendered).to_not have_css('.usa-accordion')
     end
 
@@ -505,7 +501,7 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
       it 'links to reactivate the profile' do
         expect_row(
           t('account.index.reactivation.instructions'),
-          link_text: t('account.index.reactivation.link'),
+          link_text: t('nds.dashboard_home.reactivate'),
           href: reactivate_account_path,
         )
       end
@@ -549,7 +545,12 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
           '.usa-accordion--bordered button.usa-accordion__button[aria-expanded=false]',
           text: t('nds.dashboard_account.identity_verified'),
         )
-        expect(rendered).to have_content(
+        expect(rendered).to have_css(
+          '.usa-accordion__button .account__verified-label ' \
+            '.badge.badge--success.badge--icon-only[aria-hidden=true]',
+          visible: :all,
+        )
+        expect(rendered).to_not have_content(
           strip_tags(
             t(
               'account.index.verification.you_verified_your_identity_html',
@@ -558,12 +559,19 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
           ),
         )
         expect(rendered).to have_css(
-          '.usa-accordion__content .card dl.nds-summary .nds-summary__cell > .nds-summary__label',
+          '.usa-accordion__content .card:not(.card--elevated) dl.nds-summary ' \
+            '.nds-summary__cell > .nds-summary__label',
           count: 5,
         )
-        expect(rendered).to have_css('.card dl.nds-summary + div > hr.card__divider')
+        expect(rendered).to have_css(
+          '.card:not(.card--elevated) dl.nds-summary + .copy',
+          text: t('account.security.text'),
+        )
         expect(rendered).to have_css('.nds-summary__value', text: decrypted_pii.first_name)
-        expect(rendered).to have_css('.nds-summary__value', text: '***-**-****')
+        expect(rendered).to have_css(
+          '.nds-summary__value',
+          text: NDSMaskedValue.ssn(decrypted_pii.ssn),
+        )
         expect(rendered).to_not have_content(decrypted_pii.ssn)
         expect(rendered).to have_content(t('account.security.text'))
         expect(rendered).to have_link(

@@ -3,84 +3,60 @@
 <% if nds_layout? %>
   <%# The wrapper's right padding centers the column in the shell area Figma draws (pr-48 on the shell row);
       its mobile negative margin trims the shell's 48px top padding to Figma's 32px. %>
-  <div class="margin-top-neg-2 tablet:margin-top-0 tablet:padding-right-3">
-    <div class="history tablet:padding-top-2">
-      <div class="history__header">
-        <%= link_to(
-              account_connected_services_path,
-              class: 'usa-button usa-button--secondary usa-button--icon-only history__back',
-            ) do %>
-          <%= render NDS::IconComponent.new(icon: :chevron_left, size: 20) %>
-          <span class="usa-sr-only"><%= t('forms.buttons.back') %></span>
-        <% end %>
-        <h1 class="history__heading"><%= @identity.display_name %></h1>
-      </div>
-
-      <%= simple_form_for(
-            @select_email_form,
-            url: connected_services_selected_email_path(identity_id: @identity.id),
-            method: :patch,
-            html: { class: 'history' },
-          ) do |f| %>
-        <section class="connected-services" aria-labelledby="select-email-heading">
-          <header class="connected-services__header">
-            <h2 id="select-email-heading" class="connected-services__heading">
-              <%= t('nds.dashboard_home.preferred_email') %>
-            </h2>
-            <p id="select-email-intro" class="connected-services__description">
-              <%= t('help_text.select_preferred_email_html', sp: @identity.display_name) %>
-            </p>
-          </header>
-
-          <%# The DS .radio-group keeps an 8px top margin for a legend; the negative margin cancels it
-              so the list sits Figma's 32px (mobile: 20px) below the section header. The plain wrapper
-              keeps the stack's margin reset off the fieldset. %>
-          <div>
-            <fieldset
-              class="usa-fieldset margin-0 margin-top-neg-205 tablet:margin-top-neg-1"
-              aria-labelledby="select-email-heading"
-              aria-describedby="select-email-intro"
-            >
-              <div class="radio-group">
-                <% current_user.confirmed_email_addresses.each do |email| %>
-                  <div class="radio">
-                    <%= f.radio_button(
-                          :selected_email_id,
-                          email.id,
-                          class: 'radio__input usa-sr-only',
-                          checked: email.id == @email_id,
-                          required: true,
-                          aria: { invalid: false },
-                        ) %>
-                    <%= f.label(
-                          :selected_email_id,
-                          email.email,
-                          value: email.id,
-                          class: 'radio__label',
-                        ) %>
-                  </div>
-                <% end %>
-              </div>
-            </fieldset>
-          </div>
-        </section>
-
-        <%# Figma's Manage USA.gov frame (1289:45729) ends the form with Cancel + Save. %>
-        <ul class="usa-button-group">
-          <li class="usa-button-group__item">
-            <%= render ButtonComponent.new(
-                  url: account_connected_services_path,
-                  variant: :secondary,
-                  size: :md,
-                ).with_content(t('links.cancel')) %>
-          </li>
-          <li class="usa-button-group__item">
-            <%= render ButtonComponent.new(type: :submit, size: :md)
-                  .with_content(t('components.manageable_authenticator.save')) %>
-          </li>
-        </ul>
+  <div class="history">
+    <div class="history__header">
+      <%= render ButtonComponent.new(
+            url: account_connected_services_path,
+            variant: :secondary,
+            size: :md,
+            class: 'history__back usa-button--icon-only',
+            aria: { label: t('forms.buttons.back') },
+          ) do %>
+        <%= render NDS::IconComponent.new(icon: :chevron_left, size: 20) %>
       <% end %>
+      <h1 class="history__heading"><%= @identity.display_name %></h1>
     </div>
+
+    <%= simple_form_for(
+          @select_email_form,
+          url: connected_services_selected_email_path(identity_id: @identity.id),
+          method: :patch,
+          html: { class: 'history' },
+        ) do |f| %>
+      <section class="connected-services" aria-labelledby="select-email-heading">
+        <header class="connected-services__header">
+          <h2 id="select-email-heading" class="connected-services__heading">
+            <%= t('nds.dashboard_home.preferred_email') %>
+          </h2>
+          <p id="select-email-intro" class="connected-services__description">
+            <%= t('nds.select_email.intro', sp: @identity.display_name) %>
+          </p>
+        </header>
+
+        <%= render NDS::RadioGroupComponent.new(
+              form: f,
+              attribute: :selected_email_id,
+              legend: t('nds.dashboard_home.preferred_email'),
+              legend_hidden: true,
+              required: true,
+              aria: { describedby: 'select-email-intro' },
+            ) do |group| %>
+          <% current_user.confirmed_email_addresses.each do |email| %>
+            <% group.with_option(value: email.id, label: email.email, checked: email.id == @email_id) %>
+          <% end %>
+        <% end %>
+      </section>
+
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(type: :submit, full_width: true)
+              .with_content(t('components.manageable_authenticator.save')) %>
+        <%= render ButtonComponent.new(
+              url: account_connected_services_path,
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('links.cancel')) %>
+      <% end %>
+    <% end %>
   </div>
 <% else %>
 <%= render StatusPageComponent.new(status: :info, icon: :question) do |c| %>

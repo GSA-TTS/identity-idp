@@ -24,7 +24,7 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
       render
 
       expect(rendered).to have_link(t('account.index.auth_app_add'), href: authenticator_setup_url)
-      expect(rendered).not_to have_link(t('forms.buttons.disable'))
+      expect(rendered).not_to have_css('a.remove-auth-app')
     end
   end
 
@@ -339,7 +339,10 @@ RSpec.describe 'accounts/two_factor_authentication/show.html.erb' do
 
         expect(rendered).not_to have_css('lg-manageable-authenticator')
         expect(rendered).not_to have_css('[role="list"]')
-        expect(rendered).to have_css('.auth-methods__footer.padding-top-3', count: 4)
+        expect(rendered).to have_css(
+          '.auth-methods__panel > .auth-methods__footer:first-child',
+          count: 4,
+        )
         expect(rendered).to have_link(
           t('nds.webauthn_platform_recommended.cta'),
           href: webauthn_setup_path(platform: true),

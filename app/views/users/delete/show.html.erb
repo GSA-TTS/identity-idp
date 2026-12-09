@@ -8,17 +8,15 @@
   <%= render NDS::FormPageComponent.new(
         title: t('users.delete.heading'),
         subtitle: tag.p(safe_join([t('users.delete.instructions'), t('users.delete.subheading')], ' ')),
-        class: 'tablet:padding-x-2px',
       ) do |page| %>
     <% page.with_body do %>
-      <%# The form sits in the body (Delete account submits it through form=) so simple_form's default
-          margin-top-4 doesn't push the whole page down. %>
+      <%# The form sits in the body; Delete account submits it through form=. %>
       <%= simple_form_for(current_user, url: account_delete_path, method: :post, html: { id: 'delete-account-form' }) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <hr class="divider">
           <%# Product Flows lists the consequences in the 65% secondary ink, 12px apart. %>
           <div class="copy copy--muted">
-            <ul class="stack stack--gap-12 padding-left-3">
+            <ul class="stack stack--gap-12">
               <li><%= t('users.delete.bullet_1', app_name: APP_NAME) %></li>
               <li><%= current_user.delete_account_bullet_key %></li>
               <li><%= t('users.delete.bullet_3', app_name: APP_NAME) %></li>
@@ -30,7 +28,6 @@
                 attribute: :password,
                 type: :password,
                 label: t('idv.form.password'),
-                field_class: 'margin-top-0',
                 required: true,
                 autocomplete: 'current-password',
               ) %>

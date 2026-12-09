@@ -44,7 +44,7 @@ RSpec.describe 'users/service_provider_revoke/show.html.erb' do
       )
     end
 
-    it 'renders stretched large destructive disconnect and secondary cancel buttons' do
+    it 'renders stretched large destructive disconnect and tertiary cancel buttons' do
       render
 
       actions = Capybara.string(rendered).find('.auth__actions .actions.actions--align-stretch')
@@ -60,7 +60,7 @@ RSpec.describe 'users/service_provider_revoke/show.html.erb' do
       expect(actions).to have_link(
         t('links.cancel'),
         href: account_connected_services_path,
-        class: %w[usa-button usa-button--secondary usa-button--lg],
+        class: %w[usa-button usa-button--tertiary usa-button--lg],
       )
     end
   end
