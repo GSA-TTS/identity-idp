@@ -28,7 +28,7 @@ module NDS
     end
 
     def masked_label
-      t('idv.accessible_labels.masked_ssn', first_number: ssn[0], last_number: ssn[-1])
+      t('nds.masked_value.ssn_label', last_four: NDSMaskedValue.last_four(ssn))
     end
 
     # Groups of [digits, ...] for the formatted SSN (e.g. ["123", "45", "6789"]).

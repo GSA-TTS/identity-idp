@@ -15,3 +15,7 @@
 // these are the faces the browser uses. Typography styles still come from the
 // design system.
 @forward 'nds/fonts';
+
+// Timestamps (TimeComponent) render UTC on the server and switch to local time
+// in the browser; hide them until then so they don't visibly change.
+@forward 'nds/time';

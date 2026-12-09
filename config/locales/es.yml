@@ -1732,24 +1732,27 @@ nds.dashboard_security.piv_cac_added_on: Agregada el %{date}
 nds.dashboard_security.webauthn_add: Agregar clave
 nds.dashboard_security.webauthn_nickname: Alias de la clave
 nds.dashboard_security.webauthn_platform_nickname: Alias de la clave de acceso
-nds.destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
-nds.destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
+nds.destructive_account_reset.cancel_request.cancel_button: Conservar mi cuenta
+nds.destructive_account_reset.cancel_request.subtitle: Cancele su solicitud de eliminar su cuenta. Puede seguir usándola como de costumbre.
+nds.destructive_account_reset.cancel_request.title: '¿Desea conservar su cuenta?'
 nds.destructive_account_reset.confirm_delete_account.create_account: Crear una cuenta nueva
 nds.destructive_account_reset.confirm_delete_account.heading: Cuenta eliminada
-nds.destructive_account_reset.confirm_request.cancel_note: Si cambia de opinión, puede cancelar la eliminación de la cuenta en cualquier momento.
+nds.destructive_account_reset.confirm_request.cancel_note: '¿Cambió de opinión? Puede cancelar en cualquier momento antes de terminar.'
 nds.destructive_account_reset.confirm_request.heads_up: Importante
-nds.destructive_account_reset.confirm_request.intro_html: Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar el proceso de eliminación de cuenta. Esto no significa que su cuenta fue eliminada.
-nds.destructive_account_reset.confirm_request.second_email: Como medida de seguridad, %{waiting_period} después del mensaje inicial de confirmación, recibirá un segundo correo electrónico con el vínculo para seguir eliminando su cuenta.
+nds.destructive_account_reset.confirm_request.intro_html: Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar a eliminar su cuenta. Su cuenta aún no se ha eliminado.
+nds.destructive_account_reset.confirm_request.second_email: Por su seguridad, le enviaremos un segundo correo electrónico %{waiting_period} después del primero. Contiene el enlace para terminar de eliminar su cuenta.
+nds.destructive_account_reset.delete_account.info: Hágalo solo si no puede volver a entrar en su cuenta. No podrá recuperar nada vinculado a ella, y avisaremos a las agencias que usa con %{app_name} que ya no existe. Después, puede crear una cuenta nueva con la misma dirección de correo electrónico.
+nds.destructive_account_reset.delete_account.title: '¿Eliminar su cuenta?'
 nds.destructive_account_reset.pending.cancel_request: Cancelar la solicitud de eliminación
 nds.destructive_account_reset.pending.canceled_heading: Cancelamos su solicitud para eliminar su cuenta
 nds.destructive_account_reset.pending.canceled_info: Su solicitud para eliminar su cuenta de %{app_name} fue cancelada. Puede seguir usando su cuenta de %{app_name} o crear una nueva solicitud de eliminación de cuenta.
 nds.destructive_account_reset.recovery_options.try_method_description_html: Asegúrese de que tiene acceso a los métodos de autenticación que configuró cuando creó su cuenta, y %{link_html}.
 nds.destructive_account_reset.request.continue: Continuar con la eliminación de la cuenta
-nds.destructive_account_reset.request.email1_body: Recibirá primero una confirmación por correo electrónico. Esto no significa que su cuenta fue eliminada con esto.
-nds.destructive_account_reset.request.email1_heading: Correo electrónico 1
-nds.destructive_account_reset.request.email2_body: '%{interval} después del mensaje inicial de confirmación, recibirá otro correo electrónico con un vínculo para seguir eliminando su cuenta. Este mensaje le pide que confirme que desea eliminar su cuenta. Después de este paso, no podemos deshacer la eliminación de una cuenta.'
-nds.destructive_account_reset.request.email2_heading: Correo electrónico 2
-nds.destructive_account_reset.request.emails_heading: 'Si continúa, recibirá dos mensajes de correo electrónico:'
+nds.destructive_account_reset.request.email1_body: Confirma su solicitud. Su cuenta aún no se ha eliminado.
+nds.destructive_account_reset.request.email1_heading: Primer correo electrónico
+nds.destructive_account_reset.request.email2_body: Llega %{interval} después con un enlace para terminar de eliminar su cuenta. Este último paso no se puede deshacer.
+nds.destructive_account_reset.request.email2_heading: Segundo correo electrónico
+nds.destructive_account_reset.request.emails_heading: Si continúa, le enviaremos 2 correos electrónicos
 nds.destructive_account_reset.request.intro: Si no puede iniciar sesión usando los métodos de autenticación que configuró, puede recuperar el acceso eliminando su cuenta y creando una nueva. Si elimina su cuenta, no perderá la información que tenga almacenada en otras agencias gubernamentales.
 nds.document_capture.heading: Agregue fotos de su identificación
 nds.document_capture.mdl_alert_body: Se añadirán otras billeteras digitales a finales de este año.
@@ -1788,11 +1791,11 @@ nds.enter_password.info: Su información está cifrada con su contraseña. Esto 
 nds.enter_password.phone_verified: Número de teléfono verificado
 nds.errors.cancel_verification: Cancelar la verificación
 nds.footer.accessibility_statement: Declaración de accesibilidad
-nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
-nds.footer.experience_notice_label: Interface preference
-nds.footer.experience_notice_link: our refreshed interface
+nds.footer.experience_notice_html: Forma parte de un grupo que está probando %{link_html}.
+nds.footer.experience_notice_label: Preferencia de interfaz
+nds.footer.experience_notice_link: nuestra interfaz renovada
 nds.footer.powered_by_gsa: Con la tecnología de la Administración General de Servicios de los EE. UU.
-nds.footer.switch_to_legacy: Switch to legacy
+nds.footer.switch_to_legacy: Volver a la versión anterior
 nds.forgot_password.body_html: Le enviamos un vínculo a <strong>%{email}</strong> con instrucciones para restablecer su contraseña. Si no recibe un correo electrónico en breve, revise su carpeta de correo no deseado.
 nds.forgot_password.resend: Volver a enviar el vínculo
 nds.how_to_verify.also_clear: También puede verificar su identidad con CLEAR si lo ha usado antes.
@@ -1888,6 +1891,11 @@ nds.manage_phone.heading: Administre la configuración del teléfono
 nds.manage_phone.info_html: Elija cómo recibir su código para <strong>%{phone}</strong>. Si usa un teléfono fijo, seleccione “Llamada telefónica”.
 nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.
 nds.manage_phone.remove: Eliminar número de teléfono
+nds.masked_value.hidden_label: Oculto
+nds.masked_value.phone_label: número de teléfono que termina en %{last_four}
+nds.masked_value.ssn_label: número de Seguro Social que termina en %{last_four}
+nds.mfa.auth_app_limit: Agregó el número máximo de aplicaciones de autenticación.
+nds.mfa.piv_cac_limit: Agregó el número máximo de ID de empleado público.
 nds.mfa_added.auth_app: Su aplicación de autenticación se agregó correctamente a su cuenta.
 nds.mfa_added.backup_codes: Sus códigos de recuperación se agregaron correctamente a su cuenta.
 nds.mfa_added.phone: Su número de teléfono se agregó correctamente a su cuenta.
@@ -1900,10 +1908,11 @@ nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.passkey_heading: Clave de acceso agregada
 nds.mfa_confirmation.skip: Omitir
 nds.mfa_locked.get_help_html: '%{read_link_html} o %{support_link_html}.'
-nds.mfa_options.account_reset_html: ¿No puede usar ninguno de los métodos anteriores? Puede %{link_html} y crear una nueva. No perderá la información que tenga almacenada en las agencias gubernamentales.
+nds.mfa_options.account_reset: '¿No puede usar ninguno de estos métodos? Elimine su cuenta y cree una nueva. No se eliminará la información que las agencias gubernamentales tienen sobre usted.'
+nds.mfa_options.account_reset_action: Eliminar cuenta
 nds.mfa_options.heading: Seleccione un método de autenticación
-nds.mfa_options.sms_info_html: 'Obtenga un código de un solo uso a través de un mensaje de texto enviado al <span class="text-no-wrap">%{phone}</span>.'
-nds.mfa_options.voice_info_html: 'Obtenga un código de un solo uso a través de una llamada telefónica hecha al <span class="text-no-wrap">%{phone}</span>.'
+nds.mfa_options.sms_info_html: Obtenga un código de un solo uso a través de un mensaje de texto enviado al <span class="text-no-wrap">%{phone}</span>.
+nds.mfa_options.voice_info_html: Obtenga un código de un solo uso a través de una llamada telefónica hecha al <span class="text-no-wrap">%{phone}</span>.
 nds.mfa_options.webauthn_info: Conecte su clave de seguridad física para iniciar sesión.
 nds.mfa_options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión.
 nds.mfa_setup.badge_passkey: Rápido y seguro
@@ -1966,8 +1975,8 @@ nds.piv_cac_setup.step_3: Agregue su tarjeta PIV o CAC
 nds.piv_cac_setup.step_3_info: Se le pedirá que elija un certificado e ingrese su PIN después de hacer clic en el botón de continuar.
 nds.piv_cac_verification.error.bullet_2: Elija otro método de autenticación.
 nds.piv_cac_verification.error.bullet_3: Contacte con el administrador de la agencia que emitió su tarjeta PIV o CAC.
-nds.piv_cac_verification.error.get_help_html: 'Obtenga ayuda con las %{piv_cac_link_html} o %{support_link_html}.'
-nds.piv_cac_verification.error.no_account: ¿No tiene una cuenta de %{app_name}?
+nds.piv_cac_verification.error.get_help_html: Obtenga ayuda con las %{piv_cac_link_html} o %{support_link_html}.
+nds.piv_cac_verification.error.no_account: '¿No tiene una cuenta de %{app_name}?'
 nds.piv_cac_verification.error.piv_cac_help_link: identificaciones de empleado del gobierno
 nds.piv_cac_verification.error.support_link: contacte con el servicio de asistencia de %{app_name}
 nds.post_office.search.heading: Ingrese su domicilio actual
@@ -1991,10 +2000,11 @@ nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
 nds.security_check_failed.learn_more: Obtenga más información sobre las comprobaciones de seguridad
+nds.select_email.intro: Seleccione o agregue el correo electrónico que desea utilizar para acceder a %{sp}.
 nds.sign_in.heading_sp: Inicie sesión en %{sp}
 nds.sign_in.password_updated_body: Inicie sesión con su contraseña nueva.
 nds.sign_in.password_updated_heading: Su contraseña cambió.
-nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
+nds.sign_in.piv_cac: Usar ID de empleado público
 nds.sign_in.sign_in_failed_heading: No pudimos iniciar su sesión
 nds.sign_in.signed_out_heading: Cerramos su sesión
 nds.sign_in.signed_out_session_limited_body: Sus credenciales se usaron en otro navegador. Vuelva a iniciar sesión para continuar.
@@ -2038,6 +2048,7 @@ nds.webauthn_platform_recommended.cta: Agregar clave de acceso
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Use su rostro, su huella dactilar o el bloqueo de pantalla para iniciar sesión, tal como desbloquea su dispositivo. Las claves de acceso están %{phishing_resistant_html} y nunca almacenamos su rostro ni su huella dactilar.
 nds.webauthn_platform_recommended.phishing_resistant: protegidas contra el phishing
+nds.webauthn_setup.security_key_step_info: Seleccione “Configure su clave de seguridad” y siga las instrucciones de su navegador.
 nds.webauthn_setup_mismatch.platform_description: Sabemos que está usando una clave de acceso, no una clave de seguridad. Seleccione “Continuar” para iniciar sesión con su clave de acceso de aquí en adelante, o “Deshacer” para eliminarla.
 nds.webauthn_setup_mismatch.platform_heading: Clave de acceso detectada
 nds.webauthn_setup_mismatch.roaming_description: Sabemos que está usando una clave de seguridad, no una clave de acceso. Seleccione “Continuar” para iniciar sesión con su clave de seguridad de aquí en adelante, o “Deshacer” para eliminarla.

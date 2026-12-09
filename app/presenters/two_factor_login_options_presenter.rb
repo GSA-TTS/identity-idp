@@ -129,18 +129,20 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     account_reset_link
   end
 
-  # Product Flows (1223:31913) account reset copy; the link is unchanged.
-  def nds_account_reset_or_cancel_link
-    return account_reset_cancel_link if account_reset_token_valid?
+  # NDS shows a pending reset's cancel link as text; otherwise an info alert
+  # offers account deletion.
+  def nds_account_reset_cancel_link
+    account_reset_cancel_link if account_reset_token_valid?
+  end
+
+  def nds_account_reset_action
+    return if account_reset_token_valid?
     return unless AccountRecovery::EligibilityPolicy.new(user: user).legacy_reset_allowed?
 
-    t(
-      'nds.mfa_options.account_reset_html',
-      link_html: @view.link_to(
-        t('two_factor_authentication.account_reset.link'),
-        account_reset_url(locale: LinkLocaleResolver.locale),
-      ),
-    )
+    {
+      label: t('nds.mfa_options.account_reset_action'),
+      url: account_reset_url(locale: LinkLocaleResolver.locale),
+    }
   end
 
   def account_recovery_pending?
@@ -221,7 +223,7 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
 
   # Product Flows (1223:31913, 1309:56806) phone card copy.
   def nds_phone_description(option, kind)
-    phone = option.configuration&.masked_phone
+    phone = NDSMaskedValue.phone_html(option.configuration.try(:phone))
     return option.info if phone.blank?
 
     t("nds.mfa_options.#{kind}_info_html", phone:)

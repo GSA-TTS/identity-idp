@@ -113,6 +113,7 @@ module Users
 
     def cap_auth_app_count
       return unless IdentityConfig.store.max_auth_apps_per_account <= current_auth_app_count
+      flash[:error] = t('nds.mfa.auth_app_limit') if nds_layout?
       redirect_to account_two_factor_authentication_path
     end
 

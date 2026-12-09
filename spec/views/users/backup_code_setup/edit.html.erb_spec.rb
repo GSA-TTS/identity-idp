@@ -47,7 +47,7 @@ RSpec.describe 'users/backup_code_setup/edit.html.erb' do
       )
       expect(rendered).to_not have_css('.auth__actions form [name=_method]', visible: :all)
       expect(rendered).to have_css(
-        '.auth__actions .actions form button.usa-button:not(.usa-button--secondary)',
+        '.auth__actions .actions form button.usa-button:not(.usa-button--danger)',
         text: t('account.index.backup_code_confirm_regenerate'),
       )
       expect(rendered).to have_css(
