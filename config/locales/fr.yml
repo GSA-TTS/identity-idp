@@ -144,7 +144,7 @@ anonymous_mailer.password_reset_missing_user.try_different_email: Essayez une au
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Ou utilisez cet e-mail et %{create_account_link_html}.
 auth_entry.body: Utilisez le même compte pour accéder aux prestations, dossiers et demandes des organismes participants. Plus besoin d’un mot de passe distinct pour chaque site gouvernemental.
 auth_entry.headline: Un compte pour tous vos services gouvernementaux
-auth_entry.whats_new_intro: Bienvenue sur le nouveau %{app_name} amélioré
+auth_entry.whats_new_intro: '%{app_name} fait peau neuve'
 auth_entry.whats_new_link: Découvrez les nouveautés
 banned_user.details: Nous ne sommes pas en mesure de vous authentifier pour le moment.
 banned_user.title: L’accès est restreint
