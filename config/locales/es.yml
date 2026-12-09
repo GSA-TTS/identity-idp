@@ -144,7 +144,7 @@ anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
 auth_entry.body: Use la misma cuenta para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
 auth_entry.headline: Una cuenta para todos sus servicios gubernamentales
-auth_entry.whats_new_intro: Bienvenido al nuevo y mejorado %{app_name}
+auth_entry.whats_new_intro: '%{app_name} tiene un nuevo diseño'
 auth_entry.whats_new_link: Vea las novedades
 banned_user.details: No podemos autenticarle en este momento.
 banned_user.title: Acceso restringido
