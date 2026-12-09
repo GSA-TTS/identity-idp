@@ -92,6 +92,9 @@
 *.webp              binary
 *.svgz              binary
 
+## Video
+*.mp4               binary
+
 ## Fonts
 *.ttf               binary
 *.eot               binary
