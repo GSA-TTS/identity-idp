@@ -73,8 +73,10 @@
               value: StsConsentForm::CONSENT_GIVEN_VALUE,
             ) %>
 
-        <%= render ButtonComponent.new(type: :submit, full_width: true)
-              .with_content(t('nds.sts_consent.allow')) %>
+        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+          <%= render ButtonComponent.new(type: :submit, full_width: true)
+                .with_content(t('nds.sts_consent.allow')) %>
+        <% end %>
       <% end %>
 
       <%= render ButtonComponent.new(
