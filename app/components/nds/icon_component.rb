@@ -7,10 +7,10 @@ module NDS
   # Icons are looked up in the design system's catalog by key and size. Output
   # follows the design system's documented markup:
   #
-  # - Sprite form (preferred): the catalog asset is in nds-icons/symbols.svg.
-  #     <svg class="usa-icon" aria-hidden="true" focusable="false">
-  #       <use href=".../nds-icons/symbols.svg#lock"></use>
-  #     </svg>
+  # - Sprite assets (in nds-icons/symbols.svg): the design system's markup is
+  #   <svg class="usa-icon"><use href=".../symbols.svg#lock"></use></svg>. The
+  #   symbol's drawing is inlined instead, so the icon doesn't appear after the
+  #   rest of the page while the sprite file loads.
   # - Single-color assets not in the sprite: the design system's mask form sets
   #   --nds-icon-source in a style attribute, which idp's CSP blocks. Instead, the
   #   design system's library SVG is inlined with its ink replaced by
@@ -27,8 +27,14 @@ module NDS
 
     CATALOG = JSON.parse(ICON_ROOT.join('library/catalog.json').read)['icons']
       .index_by { |entry| entry['key'] }.freeze
-    SPRITE_IDS = ICON_ROOT.join('symbols.svg').read
-      .scan(/<symbol\b[^>]*\bid="([^"]+)"/).flatten.to_set.freeze
+    # Sprite symbols by id: [viewBox, fill, inner markup].
+    SPRITE = ICON_ROOT.join('symbols.svg').read
+      .scan(/<symbol\b([^>]*)>(.*?)<\/symbol>/m)
+      .to_h do |attrs, inner|
+        view_box = attrs[/\bviewBox="([^"]+)"/, 1]
+        fill = attrs[/\bfill="([^"]+)"/, 1]
+        [attrs[/\bid="([^"]+)"/, 1], [view_box, fill, inner].freeze]
+      end.freeze
 
     # idp icon names that differ from the design system's catalog keys.
     ALIASES = {
@@ -61,8 +67,9 @@ module NDS
     def call
       if multicolor?
         tag.img(**img_options)
-      elsif SPRITE_IDS.include?(asset)
-        tag.svg(**svg_options) { tag.use(href: "#{asset_url('symbols.svg')}##{asset}") }
+      elsif SPRITE.key?(asset)
+        view_box, fill, markup = SPRITE[asset]
+        tag.svg(**svg_options, viewBox: view_box, fill:) { helpers.raw(scope_ids(markup)) }
       else
         view_box, markup = self.class.inline_svg(asset, ink)
         tag.svg(**svg_options, viewBox: view_box) { helpers.raw(markup) }
@@ -84,6 +91,17 @@ module NDS
     end
 
     private
+
+    # Sprite symbols are inlined (rather than referenced with <use>) so icons
+    # paint with the page instead of after the sprite file loads. Internal ids
+    # are made unique per instance.
+    def scope_ids(markup)
+      return markup unless markup.include?('id="')
+
+      prefix = "#{asset}-#{unique_id}-"
+      markup.gsub(/\bid="([^"]+)"/) { %(id="#{prefix}#{$1}") }
+        .gsub(/url\(#([^)]+)\)/) { "url(##{prefix}#{$1})" }
+    end
 
     def catalog_key
       icon.to_s.tr('_', '-')
@@ -117,8 +135,7 @@ module NDS
       helpers.asset_path("#{ASSET_PREFIX}/#{path}", host: asset_host)
     end
 
-    # Same-origin asset URLs, matching ::IconComponent, so <use> references
-    # resolve without cross-origin restrictions.
+    # Same-origin asset URLs, matching ::IconComponent.
     def asset_host
       if Rails.env.production?
         IdentityConfig.store.domain_name

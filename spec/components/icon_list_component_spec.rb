@@ -93,7 +93,8 @@ RSpec.describe IconListComponent, type: :component do
       end
 
       expect(rendered).to have_css(
-        '.usa-icon-list__item .usa-icon-list__icon svg.usa-icon use[href$="#check-circle"]',
+        ".usa-icon-list__item .usa-icon-list__icon svg.usa-icon " \
+          "#{nds_sprite_icon_path('check-circle')}",
       )
       expect(rendered).not_to have_css('style')
     end

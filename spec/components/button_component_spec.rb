@@ -220,7 +220,7 @@ RSpec.describe ButtonComponent, type: :component do
       it 'renders the design-system icon, not the legacy icon component' do
         rendered = render_inline(ButtonComponent.new(icon: :print).with_content('x'))
 
-        expect(rendered).to have_css('button svg.usa-icon use[href$="#print"]')
+        expect(rendered).to have_css("button svg.usa-icon #{nds_sprite_icon_path('print')}")
         expect(rendered).not_to have_css('style')
         expect(rendered).not_to have_css('.icon')
       end
