@@ -91,7 +91,10 @@ RSpec.describe 'idv/socure/document_capture/show.html.erb' do
     it 'sets the verification header progress' do
       progress = Capybara.string(view.content_for(:nds_header_progress))
       expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 4, total: 12),
+      )
     end
 
     it 'renders the Socure link inside the redirect click observer with its payload' do

@@ -77,8 +77,8 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
     it 'sets the verification header progress to the document capture substep' do
       progress = view.content_for(:nds_header_progress)
       expect(progress).to have_css(
-        '.progress .progress__step[aria-current="step"] .progress__step-counter',
-        text: '4 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 4, total: 12),
       )
     end
 

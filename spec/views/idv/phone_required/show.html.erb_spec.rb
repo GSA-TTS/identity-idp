@@ -25,8 +25,8 @@ RSpec.describe 'idv/phone_required/show.html.erb' do
 
     it 'sets the verification header progress to the hybrid handoff substep' do
       expect(Capybara.string(view.content_for(:nds_header_progress))).to have_css(
-        '.progress__step-counter',
-        text: '3 / 12',
+        '.usa-sr-only',
+        text: t('step_indicator.substep', current: 3, total: 12),
       )
     end
   end

@@ -45,14 +45,7 @@ RSpec.describe 'layouts/nds/application.html.erb' do
     expect(rendered).not_to have_css('.auth-page__flash')
   end
 
-  it 'gives page content the 24px Product Flows mobile gutter' do
-    render
-
-    expect(rendered).to have_css('.padding-x-1.tablet\\:padding-x-0 > main.auth-page__main')
-  end
-
-  it 'leaves the mobile gutter to the DS on auth-entry pages' do
-    view.content_for(:nds_auth_entry, 'true')
+  it 'leaves the page gutter to the DS page shell' do
     render
 
     expect(rendered).to have_css('main.auth-page__main')

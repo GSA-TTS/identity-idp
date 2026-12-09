@@ -1,86 +1,34 @@
-<%# Mobile spacing to Product Flows (919:13986). The DS auth-entry mobile layout runs below 64em;
-    the DS only has tablet: (40em) variants, so each mobile offset resets at tablet:.
-    - root margin-top-neg-2: logo to callout is 32px in Figma (DS chrome + main padding: 48px).
-    - callout wrapper margin-bottom-neg-2: callout to card is 16px in Figma (DS gap: 32px).
-    - card content margin-bottom-neg-1: card bottom padding is 24px in Figma (DS: 32px).
-    - body padding-top-1: headline to body is 16px in Figma at every width (DS stack gap: 8px;
-      the DS sets the body margin to 0, so padding is used). %>
-<div class="<%= root_class %>">
-  <%# Desktop offsets to Product Flows (919:14009); on mobile the aside is display: contents and
-      the logo is hidden, so none of these margins apply there.
-      - aside margin-top-neg-2: with the DS callout margin-block-start (40px), puts the callout
-        24px below the card top, as in Figma.
-      - logo margin-top-2: Figma has 56px between the callout and the logo (DS stack gap is 40px).
-      - logo margin-bottom-1: the DS logo image is 20px tall vs Figma's 24px; keeps the headline
-        text where Figma has it. %>
-  <aside class="<%= marketing_class %>">
-    <% callout = capture do %>
-      <div class="auth-entry__whats-new">
-        <%# Nested copy copy--muted: Product Flows shows the intro as regular muted body text
-            (the DS intro is emphasis-weight black). %>
-        <span class="auth-entry__whats-new-intro"><span class="copy copy--muted"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span></span>
-        <%= link_to MarketingSite.base_url, class: 'usa-button usa-button--tertiary usa-button--sm usa-button--flexible-width' do %>
-          <span><%= t('auth_entry.whats_new_link') %></span>
-          <%= render NDS::IconComponent.new(icon: :arrow_right, size: 20) %>
-        <% end %>
-      </div>
-    <% end %>
-    <% if marketing_centered %>
-      <%# Create account (499:4105): Figma shows a secondary "Learn more about Login.gov" button
-          after the copy instead of the sign-in callout. %>
-    <% else %>
-      <%# Sign in (919:14009): plain wrapper. The DS desktop rule `.auth-entry__whats-new { order: 3 }`
-          sorts the callout after the headline; as the flex item, this wrapper keeps the callout
-          first (above the logo), matching Product Flows. The callout keeps all its DS styling. %>
-      <div class="margin-bottom-neg-2 tablet:margin-bottom-0"><%= callout %></div>
-    <% end %>
-    <%= link_to root_path, class: logo_class, aria: { label: APP_NAME } do %>
-      <%= image_tag(
-            asset_url('logo.svg'),
-            alt: '',
+<div class="auth-entry">
+  <aside class="auth-entry__marketing">
+    <div class="auth-entry__whats-new">
+      <span class="auth-entry__whats-new-intro"><%= t('auth_entry.whats_new_intro', app_name: APP_NAME) %></span>
+      <%= link_to MarketingSite.base_url, class: 'usa-button usa-button--tertiary usa-button--sm usa-button--flexible-width' do %>
+        <span><%= t('auth_entry.whats_new_link') %></span>
+        <%= render NDS::IconComponent.new(icon: :arrow_right, size: 20) %>
+      <% end %>
+    </div>
+    <%= link_to root_path, class: 'auth-entry__logo', aria: { label: APP_NAME } do %>
+      <%= render NDS::InlineSvgComponent.new(
+            asset: 'logo.svg',
             class: 'auth-entry__logo-image',
             width: 150,
             height: 20,
-            aria: { hidden: true },
           ) %>
     <% end %>
     <div class="auth-entry__copy">
       <p class="auth-entry__headline"><%= t('auth_entry.headline') %></p>
-      <p class="auth-entry__body padding-top-1"><%= t('auth_entry.body') %></p>
+      <p class="auth-entry__body"><%= t('auth_entry.body') %></p>
     </div>
-    <% if marketing_centered %>
-      <%# order-last + margin-top-5: the DS column orders logo (1) and copy (2), and Figma puts the
-          button 40px below the copy, where the DS places the sign-in callout. %>
-      <div class="order-last margin-top-5">
-        <%= link_to(
-              t('nds.auth_entry.learn_more_about', app_name: APP_NAME),
-              MarketingSite.base_url,
-              class: 'usa-button usa-button--secondary usa-button--lg',
-            ) %>
-      </div>
-    <% end %>
   </aside>
-  <%# `card` adds the DS card hairline border (Product Flows draws a 1px base-lighter border on
-      the sign-in card); auth-entry__card keeps its own padding, radius and elevation. %>
-  <% card = capture do %>
-    <div class="card auth-entry__card">
-      <%= tag.div(content, class: card_content_class) %>
-    </div>
-  <% end %>
-  <% if alert? %>
-    <%# Alert slot: Product Flows (180:25301, 230:26110) puts the alert 16px above the card, in the
-        card's column. The plain wrapper becomes the flex item in the card's place and takes its
-        width from its content, which is the card's DS max-width (27rem): the card content's
-        width-mobile-lg maxw-full (see #card_content_class) gives the card an intrinsic width past
-        that cap while it still renders at the card's width, and the alert sits in a width-0
-        flex-1 item, so its text adds nothing to the column width and wraps at the card's width.
-        The marketing column then grows to its DS max-width as without an alert. On mobile, where
-        the DS stacks the columns, maxw-full keeps that intrinsic width inside the screen. %>
-    <div class="maxw-full">
-      <div class="display-flex margin-bottom-2"><div class="flex-1 width-0"><%= alert %></div></div>
+  <% card = tag.div(content, class: card_class) %>
+  <% if alerts? %>
+    <div class="auth-entry__card-column">
+      <%= alert %>
+      <%= render flash_component %>
       <%= card %>
     </div>
   <% else %>
     <%= card %>
   <% end %>
+  <%= helpers.javascript_packs_tag_once('nds-auth-entry', preload_links_header: false) %>
 </div>

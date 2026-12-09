@@ -144,7 +144,7 @@ anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一�
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
 auth_entry.body: 使用同一个账户访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
 auth_entry.headline: 一个账户，畅享所有政府服务
-auth_entry.whats_new_intro: 欢迎使用全新改进的%{app_name}
+auth_entry.whats_new_intro: '%{app_name}已全新改版'
 auth_entry.whats_new_link: 查看新功能
 banned_user.details: 我们目前无法验证你的身份。
 banned_user.title: 访问受限。
@@ -1661,7 +1661,8 @@ nds.account_nav.account: 账户
 nds.account_nav.account_menu: 账户菜单
 nds.account_nav.home: 首页
 nds.account_nav.security: 安全
-nds.auth_entry.learn_more_about: 详细了解 %{app_name}
+nds.animated_media.pause: 暂停动画
+nds.animated_media.play: 播放动画
 nds.backup_codes.acknowledgment: 我已将备用代码保存在安全的地方
 nds.backup_codes.info: 如果您失去对手机或其他登录方式的访问权限，备用代码可让您登录。每个代码只能使用一次。请勿分享这些代码。
 nds.backup_codes.title: 保存您的备用代码
@@ -1674,6 +1675,7 @@ nds.choose_id_type.or: 或
 nds.choose_id_type.subtitle: 拍摄您的身份证件照片和一张快速自拍，即可在线验证您的身份。
 nds.choose_id_type.title: 选择有效的身份证件类型进行验证
 nds.choose_id_type.verify_in_person: 亲自验证
+nds.clipboard_button.copied: 已复制
 nds.completions.heading_idv: 身份已验证
 nds.completions.intro_html: 选择“继续”即表示您同意与 %{sp_html} 共享以下信息并前往其网站。
 nds.completions.nist_alt: 'NIST 徽章：加密。受保护。经验证。美国国家标准与技术研究院'
@@ -1712,6 +1714,7 @@ nds.dashboard_home.preferred_email: 首选电邮地址
 nds.dashboard_home.profile_deactivated: 用户资料已停用
 nds.dashboard_home.reactivate: 重新激活
 nds.dashboard_home.service_options: '%{sp_name}的选项'
+nds.dashboard_security.flash.backup_codes_deleted: 备用代码已删除
 nds.dashboard_security.piv_cac_added_on: 在 %{date}添加
 nds.dashboard_security.webauthn_add: 添加密钥
 nds.dashboard_security.webauthn_nickname: 密钥昵称
@@ -1771,11 +1774,11 @@ nds.errors.cancel_verification: 取消验证
 nds.errors.return_home: 返回主页
 nds.errors.start_over_warning: 您需要从头开始验证您的身份
 nds.footer.accessibility_statement: 可访问性说明
-nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
-nds.footer.experience_notice_label: Interface preference
-nds.footer.experience_notice_link: our refreshed interface
+nds.footer.experience_notice_html: 您所在的群组正在体验%{link_html}。
+nds.footer.experience_notice_label: 界面偏好
+nds.footer.experience_notice_link: 我们的全新界面
 nds.footer.powered_by_gsa: 由美国联邦总务管理局提供支持
-nds.footer.switch_to_legacy: Switch to legacy
+nds.footer.switch_to_legacy: 切换回旧版
 nds.forgot_password.body_html: 我们向 <strong>%{email}</strong> 发送了一个链接，其中包含重置密码的说明。如果您没有很快收到电子邮件，请检查您的垃圾邮件文件夹。
 nds.forgot_password.resend: 重新发送链接
 nds.hybrid_handoff.heading: 输入您的电话号码
@@ -1801,11 +1804,14 @@ nds.in_person_state_id.alert_text: 现场验证不接受护照。您的驾驶执
 nds.in_person_state_id.intro: 请按照身份证件上的内容准确输入。我们将使用这些信息来亲身确认您的身份。
 nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
-nds.link_sent.keep_open: 请保持此窗口打开。
+nds.link_sent.keep_open: 请保持此页面打开。
 nds.manage_phone.heading: 管理电话设置
 nds.manage_phone.info_html: 选择如何为<strong>%{phone}</strong>接收代码。如果你使用座机电话，请选择“接听电话”。
 nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。
 nds.manage_phone.remove: 去掉电话号码
+nds.masked_value.hidden_label: 已隐藏
+nds.masked_value.phone_label: 尾号为 %{last_four} 的电话号码
+nds.masked_value.ssn_label: 尾号为 %{last_four} 的社会安全号码
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
 nds.mfa_confirmation.skip: 跳过
@@ -1836,6 +1842,8 @@ nds.mfa_setup.options.webauthn_platform: 通行密钥
 nds.mfa_setup.options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。无需记忆，也没有可供黑客窃取的东西。
 nds.mfa.choose_another_method: 选择另一种方法
 nds.mfa.remember_device_info: 选择此项可在支持的网站上跳过身份验证。如果您使用的是公共或共享设备，请勿选择此项。
+nds.nist_badge.subtitle: 美国国家标准与技术研究院
+nds.nist_badge.title: 加密。受保护。经过验证。
 nds.otp_verification.change_phone_number: 更改电话号码
 nds.otp_verification.code_expired_html: '<strong>你的一次性代码已经失效。</strong>点击下方的“重新发送代码”来获取新代码。'
 nds.otp_verification.do_not_share_html: '请勿分享此代码。如果有人致电、发短信或发电子邮件索要此代码，则可能是诈骗。%{link_html}'
@@ -1851,6 +1859,7 @@ nds.personal_key_verification.invalid_body: 该个人密钥无效。请检查您
 nds.personal_key_verification.invalid_heading: 个人密钥无效
 nds.personal_key_verification.prompt: 输入您为账户保存的 16 个字符的个人密钥。
 nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
+nds.personal_key.copied: 个人密钥已复制
 nds.personal_key.generated_on: 生成于 %{date}
 nds.personal_key.info: 如果您重置密码，个人密钥是访问已验证账户的唯一方式。如果您丢失此密钥并忘记密码，则需要重新验证身份。
 nds.personal_key.secured: 验证过的信息已做安全处理
@@ -1863,6 +1872,8 @@ nds.phone_setup.delivery.sms: 短信
 nds.phone_setup.delivery.voice: 电话
 nds.phone_setup.heading: 输入您的电话号码
 nds.phone_setup.info: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路。不支持VoIP或付费号码。可能会产生消息和数据费用。
+nds.phone_setup.info_html: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路（不支持VoIP）。可能会产生消息和数据费用。%{terms_link_html}
+nds.piv_cac_setup.animation_alt: PIV/CAC 卡被插入读卡器
 nds.piv_cac_setup.nickname: 身份证件昵称
 nds.piv_cac_setup.step_1: 输入昵称
 nds.piv_cac_setup.step_2: 把 PIV 或 CAC 插入读卡器

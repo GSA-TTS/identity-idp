@@ -417,7 +417,7 @@ describe('InputComponent validation', () => {
     const errorMessage = document.querySelector<HTMLElement>('.usa-input__error')!;
     const icon = errorMessage.firstElementChild!;
     expect(errorMessage.classList.contains('usa-error-message')).to.equal(true);
-    expect(errorMessage.classList.contains('text-left')).to.equal(true);
+    expect(errorMessage.classList.contains('text-left')).to.equal(false);
     expect(icon.matches('svg.usa-icon')).to.equal(true);
     expect(icon.getAttribute('aria-hidden')).to.equal('true');
     expect(icon.getAttribute('viewBox')).to.equal('0 0 24 24');
@@ -463,7 +463,7 @@ describe('InputComponent validation', () => {
 
     const errorMessage = document.querySelector<HTMLElement>('.usa-input__error')!;
     expect(errorMessage.classList.contains('usa-error-message')).to.equal(true);
-    expect(errorMessage.classList.contains('text-left')).to.equal(true);
+    expect(errorMessage.classList.contains('text-left')).to.equal(false);
     expect(errorMessage.firstElementChild?.matches('svg.usa-icon[aria-hidden="true"]')).to.equal(
       true,
     );

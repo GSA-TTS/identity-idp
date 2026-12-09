@@ -1,20 +1,19 @@
 # frozen_string_literal: true
 
 module NDS
-  # Net-new NDS multi-step header progress (pills + optional substep counter).
+  # Net-new NDS multi-step header progress (pills; the current step shows only the ring).
   # Renders only in the nds layout (no legacy equivalent — legacy uses
   # StepIndicatorComponent). Emits the design system's documented progress
   # markup: div.progress > .progress__scroll > ol.progress__stepper >
   # li > div.progress__step > span.progress__step-surface, with the DS check
-  # (completed), progress ring (current) and optional .progress__step-counter,
-  # and status text in .usa-sr-only.
+  # (completed) and progress ring (current), and status and substep text in
+  # .usa-sr-only. No visible "N / M" counter is rendered.
   class ProgressComponent < BaseComponent
     attr_reader :steps,
                 :current_step,
                 :current_substep,
                 :substep_count,
                 :substep_label,
-                :substep_counter,
                 :tag_options
 
     validates :steps, presence: true
@@ -28,7 +27,6 @@ module NDS
       current_substep: nil,
       substep_count: nil,
       substep_label: nil,
-      substep_counter: true,
       **tag_options
     )
       @steps = steps
@@ -37,9 +35,6 @@ module NDS
       @current_substep = current_substep&.to_i
       @substep_count = substep_count&.to_i
       @substep_label = substep_label
-      # When false, the visible "N / M" counter is omitted (the current step
-      # shows only the DS ring); the screen-reader substep text still renders.
-      @substep_counter = substep_counter
       @tag_options = tag_options
     end
 
@@ -59,7 +54,7 @@ module NDS
       }
     end
 
-    def show_substep_counter?(index)
+    def show_substep_text?(index)
       active_step?(index) && current_substep.present? && substep_count.present?
     end
 
@@ -79,8 +74,15 @@ module NDS
       I18n.t('step_indicator.status.not_complete')
     end
 
+    # Ring fill for the current step, in the ring's 100-unit path length.
+    def ring_dasharray
+      return unless current_substep.present? && substep_count.to_i.positive?
+
+      "#{(current_substep * 100.0 / substep_count).round(1)} 100"
+    end
+
     def substep_sr_text(index)
-      return unless show_substep_counter?(index)
+      return unless show_substep_text?(index)
 
       I18n.t('step_indicator.substep', current: current_substep, total: substep_count)
     end

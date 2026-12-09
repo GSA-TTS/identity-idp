@@ -11,25 +11,21 @@ class ModalComponent < BaseComponent
   renders_one :description
   renders_one :footer
 
-  attr_reader :dismissible, :wide, :dialog_class, :header_bar, :tag_options
+  attr_reader :dismissible, :wide, :dialog_class, :tag_options
 
   # dismissible:/wide:/dialog_class: are part of the NDS look and feel; the
   # legacy bucket accepts them for API compatibility but never emits anything
-  # from them. dialog_class: adds classes to the NDS dialog (class: stays on
-  # lg-modal, where page scripts look it up). header_bar: is accepted for
-  # compatibility with flow branches that opted into the design system's
-  # header-bar structure; that structure is now the only NDS layout.
+  # from them. dialog_class: adds classes to the NDS dialog
+  # (class: stays on lg-modal, where page scripts look it up).
   def initialize(
     dismissible: true,
     wide: false,
     dialog_class: nil,
-    header_bar: true,
     **tag_options
   )
     @dismissible = dismissible
     @wide = wide
     @dialog_class = dialog_class
-    @header_bar = header_bar
     @tag_options = tag_options
   end
 

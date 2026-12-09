@@ -39,6 +39,23 @@ export class TimeElement extends HTMLElement {
     });
   }
 
+  // Keeps the time (e.g. "2:54 PM", "14 h 54") from wrapping across lines.
+  get format() {
+    const start = this.#format.indexOf('%{hour}');
+    const end = Math.max(
+      ...['%{minute}', '%{day_period}'].map((token) => {
+        const index = this.#format.indexOf(token);
+        return index === -1 ? -1 : index + token.length;
+      }),
+    );
+    if (start === -1 || end <= start) {
+      return this.#format;
+    }
+
+    const time = this.#format.slice(start, end).replace(/ /g, '\u00A0');
+    return this.#format.slice(0, start) + time + this.#format.slice(end);
+  }
+
   setTime() {
     const { formatter } = this;
     const parts = Object.fromEntries(
@@ -46,7 +63,7 @@ export class TimeElement extends HTMLElement {
     ) as Partial<Record<Intl.DateTimeFormatPartTypes, string>>;
 
     this.textContent = replaceVariables(
-      this.#format,
+      this.format,
       mapKeys({ dayPeriod: '', ...parts }, snakeCase),
     );
   }

@@ -2,8 +2,8 @@
 
 module NDS
   # Net-new NDS toast; renders only in the NDS bucket. Emits an
-  # <lg-toast class="toast"> announcement with message text, led by a check icon
-  # unless `icon: false` (the DS "Text only" toast).
+  # <lg-toast class="toast"> announcement with message text. Text-only by default,
+  # matching the DS toast; `icon: true` leads it with the DS check icon.
   class ToastComponent < BaseComponent
     DEFAULT_SHOW_DELAY_MS = 500
     DEFAULT_DISMISS_AFTER_MS = 3000
@@ -12,7 +12,7 @@ module NDS
 
     def initialize(
       message: nil,
-      icon: true,
+      icon: false,
       show_delay: DEFAULT_SHOW_DELAY_MS,
       dismiss_after: DEFAULT_DISMISS_AFTER_MS,
       **tag_options

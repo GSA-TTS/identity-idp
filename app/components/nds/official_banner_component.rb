@@ -6,7 +6,7 @@ module NDS
   # helpers/official-banner.html markup: the flag, text and an info-16
   # icon-only `.official-banner__how` button (aria-label "Here's how you know")
   # that opens the explainer, a DS header-bar modal
-  # (dialog.modal.modal--header-bar.official-banner-modal) rendered through
+  # (dialog.modal.official-banner-modal) rendered through
   # ModalComponent.
   class OfficialBannerComponent < BaseComponent
     DIALOG_ID = 'official-banner-modal'

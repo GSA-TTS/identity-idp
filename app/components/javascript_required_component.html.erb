@@ -3,9 +3,7 @@
     <%# DS status page (status-page docs); written out rather than NDS::FormPageComponent, which
         would claim the page flash inside <noscript>. %>
     <section class="status-page">
-      <span class="status-page__media nds-status-icon nds-status-icon--error">
-        <%= render NDS::IconComponent.new(icon: :error, size: 24) %>
-      </span>
+      <%= render NDS::StatusIconComponent.new(status: :error, class: 'status-page__media') %>
       <h1 class="status-page__heading"><%= header %></h1>
       <hr class="status-page__rule divider">
       <div class="status-page__body copy copy--muted">

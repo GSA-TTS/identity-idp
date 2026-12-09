@@ -48,7 +48,7 @@ RSpec.describe 'password_capture/new.html.erb' do
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__header h1.status-page__heading', text: password_header)
+      expect(rendered).to have_css('.auth__intro h1', text: password_header)
       expect(rendered).to have_css(
         '.auth__intro-description',
         text: t('idv.messages.sessions.enter_password_message', app_name: APP_NAME),
@@ -93,7 +93,7 @@ RSpec.describe 'password_capture/new.html.erb' do
       it 'renders the personal key heading' do
         render
 
-        expect(rendered).to have_css('.auth__header h1.status-page__heading', text: password_header)
+        expect(rendered).to have_css('.auth__intro h1', text: password_header)
       end
     end
 

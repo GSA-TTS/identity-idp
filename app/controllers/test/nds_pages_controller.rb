@@ -190,7 +190,7 @@ module Test
     # i18n-tasks-use t('nds.phone_setup.delivery.sms')
     # i18n-tasks-use t('nds.phone_setup.delivery.voice')
     # i18n-tasks-use t('nds.phone_setup.heading')
-    # i18n-tasks-use t('nds.phone_setup.info')
+    # i18n-tasks-use t('nds.phone_setup.info_html')
     # i18n-tasks-use t('nds.post_office.prepare.intro')
     # i18n-tasks-use t('nds.post_office.prepare.step_details')
     # i18n-tasks-use t('nds.post_office.prepare.step_phone')
@@ -862,6 +862,13 @@ module Test
         flash.now[:info] = t('devise.passwords.updated_not_active')
       end
       stub_signed_out_flash_if_requested
+      # ?failed=1: the flash CustomDeviseFailureApp sets for a wrong email or password.
+      if params[:failed].present?
+        flash.now[:alert] = t(
+          'devise.failure.invalid_html',
+          link_html: helpers.link_to(t('devise.failure.invalid_link_text'), new_user_password_url),
+        )
+      end
 
       if params[:sp].present?
         @decorated_sp_session = SpSessionStub.new(
@@ -1404,6 +1411,7 @@ module Test
       user.define_singleton_method(:last_sign_in_email_address) { email }
       @code = user.generate_totp_secret
       @qrcode = user.qrcode(@code)
+      flash.now[:error] = t('errors.invalid_totp') if params[:error].present?
       @presenter = SetupPresenter.new(
         current_user: user,
         user_fully_authenticated: true,
@@ -2464,7 +2472,7 @@ module Test
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
       if params[:flash] == 'backup_codes_deleted'
-        flash.now[:success] = t('notices.backup_codes_deleted')
+        flash.now[:success] = t('nds.dashboard_security.flash.backup_codes_deleted')
       end
       {}
     end
@@ -2611,6 +2619,7 @@ module Test
         issuer: DEV_SP_ISSUER,
         friendly_name: 'Veterans Affairs',
         logo: params[:logo].present? ? DEV_SP_LOGO : nil,
+        agency: params[:logo].present? ? Agency.new(name: DEV_SP_AGENCY) : nil,
       )
       if params[:logo].present?
         @decorated_sp_session = SpSessionStub.new(

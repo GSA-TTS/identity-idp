@@ -18,7 +18,7 @@ RSpec.describe NDS::MaskedTextComponent, type: :component do
     expect(concealed.css('[aria-hidden="true"]').text).to eq('•••-••-3456')
     expect(concealed.css('.masked-text__digit').length).to eq(5)
     expect(concealed.css('.usa-sr-only').text).to eq(
-      t('idv.accessible_labels.masked_ssn', first_number: '9', last_number: '6'),
+      t('nds.masked_value.ssn_label', last_four: '3456'),
     )
   end
 
@@ -38,11 +38,13 @@ RSpec.describe NDS::MaskedTextComponent, type: :component do
 
   it 'shows the Figma not-visible icon while masked and visible icon while revealed' do
     expect(rendered).to have_css(
-      'svg.usa-icon.masked-text__icon.masked-text__icon--masked use[href$="#not-visible-hide"]',
+      "svg.usa-icon.masked-text__icon.masked-text__icon--masked " \
+        "#{nds_sprite_icon_path('not-visible-hide')}",
       visible: :all,
     )
     expect(rendered).to have_css(
-      'svg.usa-icon.masked-text__icon.masked-text__icon--revealed use[href$="#visible-show"]',
+      "svg.usa-icon.masked-text__icon.masked-text__icon--revealed " \
+        "#{nds_sprite_icon_path('visible-show')}",
       visible: :all,
     )
   end

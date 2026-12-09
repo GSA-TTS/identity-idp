@@ -144,7 +144,7 @@ anonymous_mailer.password_reset_missing_user.try_different_email: Try a differen
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
 auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
-auth_entry.whats_new_intro: Welcome to the new and improved %{app_name}
+auth_entry.whats_new_intro: '%{app_name} has a new look'
 auth_entry.whats_new_link: See what’s new
 banned_user.details: We are unable to authenticate you at this time.
 banned_user.title: Access is restricted
@@ -515,7 +515,7 @@ destructive_account_reset.request.no_cancel2: No, cancel account deletion
 destructive_account_reset.request.yes_continue: Yes, continue account deletion
 devise.confirmations.already_confirmed: Your email address has already been confirmed. %{action}
 devise.confirmations.confirmed: You have confirmed your email address
-devise.confirmations.confirmed_but_must_set_password: You have confirmed your email address
+devise.confirmations.confirmed_but_must_set_password: Email confirmed
 devise.confirmations.confirmed_but_remove_from_other_account: This email address is already associated with a %{app_name} account, so we can’t add it to another account. You must first delete or remove it from the account it is associated with. To do this, sign in with this email address.
 devise.confirmations.confirmed_but_sign_in: You have confirmed your email address. Please sign in to view your profile.
 devise.confirmations.sign_in: Please sign in.
@@ -1648,7 +1648,8 @@ nds.account_nav.account: Account
 nds.account_nav.account_menu: Account menu
 nds.account_nav.home: Home
 nds.account_nav.security: Security
-nds.auth_entry.learn_more_about: Learn more about %{app_name}
+nds.animated_media.pause: Pause animation
+nds.animated_media.play: Play animation
 nds.backup_codes.acknowledgment: I’ve saved my backup codes in a safe place
 nds.backup_codes.info: Backup codes let you sign in if you ever lose access to your phone or other sign-in methods. Each code works only once. Do not share these codes.
 nds.backup_codes.title: Save your backup codes
@@ -1661,6 +1662,7 @@ nds.choose_id_type.or: or
 nds.choose_id_type.subtitle: Take a photo of your ID and a quick selfie to verify your identity online.
 nds.choose_id_type.title: Choose a valid ID type to verify
 nds.choose_id_type.verify_in_person: Verify in person
+nds.clipboard_button.copied: Copied
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
@@ -1699,6 +1701,7 @@ nds.dashboard_home.preferred_email: Preferred email address
 nds.dashboard_home.profile_deactivated: Profile deactivated
 nds.dashboard_home.reactivate: Reactivate
 nds.dashboard_home.service_options: Options for %{sp_name}
+nds.dashboard_security.flash.backup_codes_deleted: Backup codes deleted
 nds.dashboard_security.piv_cac_added_on: Added on %{date}
 nds.dashboard_security.webauthn_add: Add key
 nds.dashboard_security.webauthn_nickname: Key nickname
@@ -1788,11 +1791,14 @@ nds.in_person_state_id.alert_text: Passports are not accepted in person. Your dr
 nds.in_person_state_id.intro: Enter it exactly as it appears on your ID. We’ll use it to confirm your identity in person.
 nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
-nds.link_sent.keep_open: Keep this window open.
+nds.link_sent.keep_open: Keep this page open.
 nds.manage_phone.heading: Manage phone settings
 nds.manage_phone.info_html: Choose how to receive your code for <strong>%{phone}</strong>. If you’re using a landline, please select ‘phone call’.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
 nds.manage_phone.remove: Remove phone number
+nds.masked_value.hidden_label: Hidden
+nds.masked_value.phone_label: phone number ending in %{last_four}
+nds.masked_value.ssn_label: Social Security number ending in %{last_four}
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
@@ -1823,6 +1829,8 @@ nds.mfa_setup.options.webauthn_platform: Passkey
 nds.mfa_setup.options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in. Nothing to remember, nothing for hackers to steal.
 nds.mfa.choose_another_method: Choose another method
 nds.mfa.remember_device_info: Select this to skip authentication on supported sites. Do not select this if you are on a public or shared device.
+nds.nist_badge.subtitle: National Institute of Standards and Technology
+nds.nist_badge.title: Encrypted. Protected. Proven.
 nds.otp_verification.change_phone_number: Change phone number
 nds.otp_verification.code_expired_html: '<strong>Your one-time code has expired.</strong> Click “Resend code” below to get a new code.'
 nds.otp_verification.do_not_share_html: 'Do not share this code. If someone calls, texts or emails asking for this code, it may be a scam. %{link_html}'
@@ -1838,6 +1846,7 @@ nds.personal_key_verification.invalid_body: That personal key is invalid. Check 
 nds.personal_key_verification.invalid_heading: Invalid personal key
 nds.personal_key_verification.prompt: Enter the 16-character personal key you saved for your account.
 nds.personal_key.acknowledgment: I’ve saved my personal key in a safe place
+nds.personal_key.copied: Personal key copied
 nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
 nds.personal_key.secured: Verified information secured
@@ -1850,6 +1859,8 @@ nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
 nds.phone_setup.heading: Enter your phone number
 nds.phone_setup.info: We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
+nds.phone_setup.info_html: We’ll text or call you a 6-digit code. Standard phone lines only (no VoIP). Message and data rates may apply. %{terms_link_html}
+nds.piv_cac_setup.animation_alt: A PIV/CAC card being inserted into a card reader
 nds.piv_cac_setup.nickname: ID nickname
 nds.piv_cac_setup.step_1: Enter a nickname
 nds.piv_cac_setup.step_2: Insert your PIV or CAC into your card reader

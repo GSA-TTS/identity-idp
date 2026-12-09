@@ -4,14 +4,13 @@
     role="region"
     aria-label="<%= t('nds.footer.experience_notice_label') %>"
   >
-    <p class="copy copy--muted margin-bottom-0">
+    <p class="copy copy--muted">
       <%= t('nds.footer.experience_notice_html', link_html: experience_notice_link) %>
     </p>
     <%= button_to(
           t('nds.footer.switch_to_legacy'),
           opt_out_url,
           class: 'usa-button usa-button--unstyled',
-          form_class: 'display-inline',
         ) %>
   </div>
 
@@ -27,11 +26,9 @@
     </div>
 
     <div class="page-footer__actions">
-      <%# flex-1 lets the language and More menus share the row when the footer %>
-      <%# stacks (mobile footer 443:6338); the desktop row has no free space. %>
-      <details class="page-footer__menu flex-1">
+      <details class="page-footer__menu">
         <summary
-          class="usa-button usa-button--quaternary usa-button--sm flex-1"
+          class="usa-button usa-button--quaternary usa-button--sm"
           aria-label="<%= t('i18n.language') %>"
         >
           <span><%= selected_language_label %></span>
@@ -72,9 +69,9 @@
             class: 'usa-button usa-button--quaternary usa-button--sm page-footer__help',
           ) %>
 
-      <details class="page-footer__menu flex-1">
+      <details class="page-footer__menu">
         <summary
-          class="usa-button usa-button--quaternary usa-button--sm flex-1"
+          class="usa-button usa-button--quaternary usa-button--sm"
           aria-label="<%= more_label %>"
         >
           <span><%= more_label %></span>

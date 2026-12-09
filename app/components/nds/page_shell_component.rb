@@ -17,7 +17,6 @@ module NDS
     }.freeze
 
     renders_one :chrome
-    renders_one :footer
     renders_one :body
 
     attr_reader :page_class, :density, :align, :surface, :width, :hide_chrome, :hide_footer,
@@ -60,39 +59,17 @@ module NDS
       ].compact.join(' ')
     end
 
-    # Product Flows pads desktop page content 80px top and bottom (content frame
-    # py-80, centered); the design system's .auth-page__main pads 96px. The DS
-    # offers no density for 80px and its component rule outranks padding
-    # utilities, but it sets only margin-inline on the main, so
-    # tablet:margin-y-neg-2 pulls the main's padding box 16px out on both
-    # ends: content then sits 80px from the top chrome and footer. Skipped
-    # for the fullscreen density, which has no padding to offset, and for
-    # auth_entry: pages, where the DS auth-entry layout drops the main's
-    # padding on desktop and pads the entry 80px itself (so content taller
-    # than the screen, such as sign-in with an alert, starts 80px down).
     def main_options
       {
-        class: [
-          'auth-page__main',
-          ('tablet:margin-y-neg-2' unless auth_entry || density == 'fullscreen'),
-        ].compact.join(' '),
+        class: 'auth-page__main',
         id: ('main-content' if main_tag.to_sym == :main),
       }
     end
 
-    # Product Flows pads page content 24px on mobile everywhere; the DS page shell's mobile
-    # --nds-screen-inline-padding is 16px, and the main's padding outranks padding utilities. The
-    # main is wrapped in a flex column that adds padding-x-1 (8px) below the tablet breakpoint, so
-    # every page gets 24px here instead of in a per-page wrapper.
-    # Skipped for auth_entry: pages (NDS::AuthEntryComponent), where the DS auth-entry layout sets
-    # the page insets itself (--nds-screen-inline-padding: 24px on mobile), and for the fullscreen
-    # density, which has no inline padding.
+    # Flex column around the main; it carries the DS view-transition hook.
     def main_wrapper_options
       {
-        class: [
-          'display-flex flex-column flex-1',
-          ('padding-x-1 tablet:padding-x-0' unless auth_entry || density == 'fullscreen'),
-        ].compact.join(' '),
+        class: 'display-flex flex-column flex-1',
         data: ({ nds_page_transition: '' } if transition),
       }.compact
     end

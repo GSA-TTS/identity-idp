@@ -227,8 +227,8 @@ RSpec.describe 'idv/how_to_verify/show.html.erb' do
 
       expect(view.content_for(:pre_flash_content)).to be_nil
       expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '3 / 12',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 3, total: 12),
       )
     end
 

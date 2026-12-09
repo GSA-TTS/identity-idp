@@ -114,6 +114,51 @@ describe('ClipboardButtonElement', () => {
 
       expect(document.body.querySelectorAll(':scope > .toast')).to.have.lengthOf(1);
     });
+
+    function setCopyLabel(element: HTMLElement) {
+      const button = element.querySelector('button')!;
+      button.removeAttribute('aria-label');
+      button.innerHTML = `
+        <span class="clipboard-label">
+          <span>Copy</span>
+          <span data-copy-confirmation hidden>Copied</span>
+        </span>`;
+      return button;
+    }
+
+    it('shows its copied label until the confirmation toast dismisses', () => {
+      const element = createAndConnectNDSElement();
+      const button = setCopyLabel(element);
+      const clock = sandbox.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      fireEvent.click(button);
+
+      expect(getByRole(element, 'button', { name: 'Copied' })).to.exist();
+
+      clock.tick(10000);
+
+      expect(getByRole(element, 'button', { name: 'Copied' })).to.exist();
+
+      document.body.querySelector(':scope > .toast')!.dispatchEvent(new Event('lg-toast:dismiss'));
+
+      expect(element.hasAttribute('data-copied')).to.be.false();
+      expect(getByRole(element, 'button', { name: 'Copy' })).to.exist();
+    });
+
+    it('briefly shows its copied label without a confirmation toast', () => {
+      const element = createAndConnectNDSElement();
+      element.querySelector('template')!.remove();
+      const button = setCopyLabel(element);
+      const clock = sandbox.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+      fireEvent.click(button);
+
+      expect(getByRole(element, 'button', { name: 'Copied' })).to.exist();
+
+      clock.tick(2000);
+
+      expect(getByRole(element, 'button', { name: 'Copy' })).to.exist();
+    });
   });
 
   context('with nothing to copy', () => {

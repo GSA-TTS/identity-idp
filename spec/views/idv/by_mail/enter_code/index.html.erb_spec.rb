@@ -146,8 +146,8 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
 
     it 'pins the progress to the enter password substep, after the letter was enqueued' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress .progress__step[aria-current="step"] .progress__step-counter',
-        text: '10 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 10, total: 12),
       )
     end
 
@@ -177,15 +177,17 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
         text: t('idv.gpo.address_accordion.title'),
       )
       expect(rendered).to_not have_css('.auth__form-page-body .usa-accordion')
-      expect(rendered).to have_content(t('idv.gpo.address_accordion.body'))
+      expect(rendered).to have_text(:all, t('idv.gpo.address_accordion.body'))
       expect(rendered).to have_link(
         t('idv.gpo.address_accordion.cta_link'),
         href: idv_confirm_start_over_path,
+        visible: :all,
       )
     end
 
     it 'shows when the last letter was requested' do
-      expect(rendered).to have_content(
+      expect(rendered).to have_text(
+        :all,
         strip_tags(
           t('idv.gpo.last_letter_request_message_html', date_letter_was_sent: letter_date),
         ),

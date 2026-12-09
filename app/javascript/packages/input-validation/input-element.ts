@@ -484,7 +484,7 @@ const ensureErrorInner = (error: HTMLElement) => {
     inner.textContent = error.textContent;
     error.replaceChildren(inner);
   }
-  error.classList.add('usa-error-message', 'text-left');
+  error.classList.add('usa-error-message');
   ensureErrorIcon(error);
   return inner;
 };

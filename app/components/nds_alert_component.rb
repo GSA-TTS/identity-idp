@@ -19,7 +19,7 @@ class NDSAlertComponent < BaseComponent
     emergency: 'usa-alert--emergency',
   }.freeze
 
-  attr_reader :type, :title, :message, :dismissible, :action, :text_tag, :tag_options
+  attr_reader :type, :title, :message, :dismissible, :action, :callout, :text_tag, :tag_options
 
   validates_inclusion_of :type, in: [nil, *NDS_MODIFIERS.keys]
   validate :validate_action, unless: -> { action.blank? }
@@ -30,6 +30,7 @@ class NDSAlertComponent < BaseComponent
     message: nil,
     dismissible: false,
     action: nil,
+    callout: nil,
     text_tag: 'p',
     **tag_options
   )
@@ -38,6 +39,7 @@ class NDSAlertComponent < BaseComponent
     @message = message
     @dismissible = dismissible
     @action = action&.to_h&.symbolize_keys
+    @callout = callout
     @text_tag = text_tag
     @tag_options = tag_options
   end
@@ -53,6 +55,7 @@ class NDSAlertComponent < BaseComponent
   def css_class
     classes = ['usa-alert', NDS_MODIFIERS.fetch(type || :neutral)]
     classes << 'usa-alert--with-action' if action?
+    classes << 'usa-alert--with-callout' if callout.present?
     classes.concat(Array(tag_options[:class]))
     classes
   end
@@ -69,10 +72,14 @@ class NDSAlertComponent < BaseComponent
     action[:url]
   end
 
-  # action: { variant: :secondary } emits the DS docs' secondary action button
-  # (alerts.md); the default stays tertiary for existing call sites.
+  def action_method
+    action[:method]
+  end
+
+  # Secondary matches the DS docs' alert action button (alerts.md);
+  # action: { variant: } overrides it.
   def action_variant
-    action[:variant]&.to_sym || :tertiary
+    action[:variant]&.to_sym || :secondary
   end
 
   private
