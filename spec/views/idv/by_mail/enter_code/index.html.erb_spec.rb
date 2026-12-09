@@ -177,10 +177,11 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
         text: t('idv.gpo.address_accordion.title'),
       )
       expect(rendered).to_not have_css('.auth__form-page-body .usa-accordion')
-      expect(rendered).to have_content(t('idv.gpo.address_accordion.body'))
+      expect(rendered).to have_text(:all, t('idv.gpo.address_accordion.body'))
       expect(rendered).to have_css(
         ".usa-accordion__content a.link[href='#{idv_confirm_start_over_path}']",
         text: t('idv.cancel.actions.start_over'),
+        visible: :all,
       )
     end
 
@@ -188,6 +189,7 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
       expect(rendered).to have_css(
         '.usa-accordion__content .usa-alert--info',
         text: strip_tags(t('nds.idv_status.letter_sent_on_html', date: letter_date)),
+        visible: :all,
       )
     end
 

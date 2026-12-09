@@ -37,7 +37,7 @@ RSpec.describe 'idv/activated.html.erb' do
         '.auth__header--with-media .nds-status-icon.nds-status-icon--success ' \
           'svg[aria-hidden="true"]',
       )
-      expect(rendered).to have_css('svg.usa-icon use[href$="#check-circle"]')
+      expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('check-circle')}")
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector('.auth--form-page h1', text: t('idv.titles.activated'))
       expect(rendered).not_to have_selector('hr.divider')

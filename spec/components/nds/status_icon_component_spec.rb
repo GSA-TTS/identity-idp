@@ -13,6 +13,6 @@ RSpec.describe NDS::StatusIconComponent, type: :component do
   it 'renders another glyph when given' do
     rendered = render_inline(described_class.new(status: :info, icon: :lock))
 
-    expect(rendered.to_html).to include('lock')
+    expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('lock')}")
   end
 end

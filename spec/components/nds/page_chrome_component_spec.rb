@@ -16,7 +16,7 @@ RSpec.describe NDS::PageChromeComponent, type: :component do
     rendered = render_inline(NDS::PageChromeComponent.new(auth_entry: true))
 
     expect(rendered).to have_css(
-      'a.auth-page__logo-banner-link > img.auth-entry__logo-image',
+      'a.auth-page__logo-banner-link > svg.auth-entry__logo-image',
     )
     expect(rendered).not_to have_css('.auth-page__logo-banner-image')
   end
