@@ -1814,6 +1814,13 @@ nds.manage_phone.remove: 去掉电话号码
 nds.masked_value.hidden_label: 已隐藏
 nds.masked_value.phone_label: 尾号为 %{last_four} 的电话号码
 nds.masked_value.ssn_label: 尾号为 %{last_four} 的社会安全号码
+nds.mfa_added.auth_app: 您的身份证实应用程序已成功添加到您的账户。
+nds.mfa_added.backup_codes: 您的备用代码已成功添加到您的账户。
+nds.mfa_added.phone: 您的电话号码已成功添加到您的账户。
+nds.mfa_added.piv_cac: 您的政府雇员身份证件已成功添加到您的账户。
+nds.mfa_added.title: 已添加身份证实方法
+nds.mfa_added.webauthn: 您的安全密钥已成功添加到您的账户。
+nds.mfa_added.webauthn_platform: 您的通行密钥已成功添加到您的账户。
 nds.mfa_confirmation.add_method: 添加身份验证方法
 nds.mfa_confirmation.heading: 添加备用身份验证方法
 nds.mfa_confirmation.skip: 跳过

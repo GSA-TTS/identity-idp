@@ -1812,6 +1812,13 @@ nds.manage_phone.remove: Eliminar número de teléfono
 nds.masked_value.hidden_label: Oculto
 nds.masked_value.phone_label: número de teléfono que termina en %{last_four}
 nds.masked_value.ssn_label: número de Seguro Social que termina en %{last_four}
+nds.mfa_added.auth_app: Su aplicación de autenticación se agregó correctamente a su cuenta.
+nds.mfa_added.backup_codes: Sus códigos de recuperación se agregaron correctamente a su cuenta.
+nds.mfa_added.phone: Su número de teléfono se agregó correctamente a su cuenta.
+nds.mfa_added.piv_cac: Su identificación de empleado del gobierno se agregó correctamente a su cuenta.
+nds.mfa_added.title: Método de autenticación agregado
+nds.mfa_added.webauthn: Su clave de seguridad se agregó correctamente a su cuenta.
+nds.mfa_added.webauthn_platform: Su llave de acceso se agregó correctamente a su cuenta.
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.skip: Omitir

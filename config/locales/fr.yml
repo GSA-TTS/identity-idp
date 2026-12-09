@@ -1801,6 +1801,13 @@ nds.manage_phone.remove: Supprimer le numéro de téléphone
 nds.masked_value.hidden_label: Masqué
 nds.masked_value.phone_label: numéro de téléphone se terminant par %{last_four}
 nds.masked_value.ssn_label: numéro de sécurité sociale se terminant par %{last_four}
+nds.mfa_added.auth_app: Votre application d’authentification a bien été ajoutée à votre compte.
+nds.mfa_added.backup_codes: Vos codes de sauvegarde ont bien été ajoutés à votre compte.
+nds.mfa_added.phone: Votre numéro de téléphone a bien été ajouté à votre compte.
+nds.mfa_added.piv_cac: Votre carte d’identification d’employé fédéral a bien été ajoutée à votre compte.
+nds.mfa_added.title: Méthode d’authentification ajoutée
+nds.mfa_added.webauthn: Votre clé de sécurité a bien été ajoutée à votre compte.
+nds.mfa_added.webauthn_platform: Votre clé d’accès a bien été ajoutée à votre compte.
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
 nds.mfa_confirmation.skip: Ignorer

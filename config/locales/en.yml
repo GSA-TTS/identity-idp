@@ -1801,6 +1801,13 @@ nds.manage_phone.remove: Remove phone number
 nds.masked_value.hidden_label: Hidden
 nds.masked_value.phone_label: phone number ending in %{last_four}
 nds.masked_value.ssn_label: Social Security number ending in %{last_four}
+nds.mfa_added.auth_app: Your authentication app was successfully added to your account.
+nds.mfa_added.backup_codes: Your backup codes were successfully added to your account.
+nds.mfa_added.phone: Your phone number was successfully added to your account.
+nds.mfa_added.piv_cac: Your government employee ID was successfully added to your account.
+nds.mfa_added.title: Authentication method added
+nds.mfa_added.webauthn: Your security key was successfully added to your account.
+nds.mfa_added.webauthn_platform: Your passkey was successfully added to your account.
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
