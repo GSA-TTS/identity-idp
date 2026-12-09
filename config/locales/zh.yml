@@ -1904,8 +1904,8 @@ nds.mfa_confirmation.skip: 跳过
 nds.mfa_locked.get_help_html: '%{read_link_html}或%{support_link_html}。'
 nds.mfa_options.account_reset_html: 无法使用上述任何方法？您可以%{link_html}并创建一个新帐户。您存储在政府机构中的信息不会丢失。
 nds.mfa_options.heading: 选择身份证实方法
-nds.mfa_options.sms_info_html: 通过发给 <strong>%{phone}</strong> 短信得到一次性代码。
-nds.mfa_options.voice_info_html: 通过电话<strong>%{phone}</strong>（仅限北美号码）得到一次性代码。
+nds.mfa_options.sms_info_html: '通过发给 <span class="text-no-wrap">%{phone}</span> 短信得到一次性代码。'
+nds.mfa_options.voice_info_html: '通过电话 <span class="text-no-wrap">%{phone}</span> 得到一次性代码。'
 nds.mfa_options.webauthn_info: 连接您的实体安全密钥以登录。
 nds.mfa_options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。
 nds.mfa_setup.badge_passkey: 快速又安全
