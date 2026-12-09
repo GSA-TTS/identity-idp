@@ -15,14 +15,27 @@ RSpec.feature 'Analytics Regression', :js do
   let(:threatmetrix_response_body) do
     {
       account_lex_id: 'super-cool-test-lex-id',
+      agent_type: 'browser_computer',
+      device_id: 'redacted-exact-device-id',
+      input_ip_address: '192.0.2.1',
+      proxy_ip: '192.0.2.2',
+      proxy_ip_city: 'example city',
+      proxy_ip_isp: 'example proxy isp',
+      proxy_type: 'hidden',
       request_id: '1234',
       request_result: 'success',
       review_status: 'pass',
       risk_rating: 'trusted',
       session_id: 'super-cool-test-session-id',
+      smart_learning_policy_score: '-28',
       summary_risk_score: '-6',
       tmx_risk_rating: 'neutral',
       tmx_summary_reason_code: ['Identity_Negative_History'],
+      true_ip: '198.51.100.1',
+      true_ip_geo: 'US',
+      true_ip_isp: 'example true ip isp',
+      true_ip_organization: 'example organization',
+      true_ip_region: 'example region',
     }
   end
 
