@@ -45,6 +45,7 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	optimize_assets \
 	optimize_svg \
 	run \
+	run-devenv \
 	tidy \
 	update \
 	urn \
@@ -229,6 +230,10 @@ tmp/$(HOST).key tmp/$(HOST).crt: ## Self-signed cert for local HTTPS development
 
 run: browsers.json ## Runs the development server
 	foreman start -p $(PORT)
+
+run-devenv: browsers.json ## Runs the development server under devenv (process-compose), logging to log/dev/
+	@mkdir -p log/dev
+	devenv up
 
 urn:
 	@echo "⚱️"
