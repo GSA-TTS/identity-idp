@@ -126,7 +126,7 @@ module Idv
             (!failures.has_exception? && failures.resolution_failed?)
 
         idv_failure_log_warning
-        if identity_resolution_stepdown_eligible?
+        if identity_resolution_stepdown_eligible? && device_profiling_passed?(failures)
           increment_stepdown_counter
           return handle_identity_resolution_stepdown unless retry_stepdown?
         end
@@ -138,6 +138,13 @@ module Idv
         idv_failure_log_warning
         redirect_to warning_url
       end
+    end
+
+    def device_profiling_passed?(failures)
+      return false unless failures.threatmetrix_stage[:review_status] == 'pass'
+
+      hybrid_status = failures.hybrid_threatmetrix_stage[:review_status]
+      hybrid_status.nil? || hybrid_status == 'pass'
     end
 
     def idv_failure_log_error
@@ -579,7 +586,7 @@ module Idv
       end
 
       def hybrid_threatmetrix_stage
-        stages.dig(:hybrid_threatmetrix) || {}
+        stages.dig(:hybrid_mobile_threatmetrix) || {}
       end
 
       def resolution_stage
@@ -621,7 +628,7 @@ module Idv
         reason = {}
         if threatmetrix_stage[:review_status] != 'pass'
           reason = device_adjudication(:device_profiling_adjudication_reason)
-        elsif hybrid_threatmetrix_stage[:review_stage] != 'pass'
+        elsif hybrid_threatmetrix_stage[:review_status] != 'pass'
           reason.merge!(device_adjudication(:hybrid_mobile_device_profiling_adjudication_reason))
         end
 
