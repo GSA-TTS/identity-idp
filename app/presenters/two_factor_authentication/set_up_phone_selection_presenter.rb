@@ -24,7 +24,7 @@ module TwoFactorAuthentication
     end
 
     def mfa_configuration_count
-      user.phone_configurations.count
+      user.phone_configurations.available_for_authentication.count
     end
 
     def disabled?

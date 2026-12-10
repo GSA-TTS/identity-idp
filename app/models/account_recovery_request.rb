@@ -24,21 +24,24 @@ class AccountRecoveryRequest < ApplicationRecord
 
   TERMINAL_STATES = [COMPLETED, CANCELLED, EXPIRED].freeze
 
+  # States in which existing MFA is suspended while the user adds a replacement.
+  REPLACEMENT_MFA_WINDOW_STATES = [PASSWORD_VERIFIED, REPLACEMENT_MFA_PENDING].freeze
+
   STATES = (ACTIVE_STATES + TERMINAL_STATES).freeze
 
-  # Bounded cancellation and failure reasons, safe for analytics.
   CANCEL_REASON_USER_CANCELLED = 'user_cancelled'
   CANCEL_REASON_MFA_USED = 'mfa_used'
   CANCEL_REASON_INELIGIBLE = 'ineligible'
   FAILURE_REASON_TOKEN_NOT_REDEEMED = 'token_not_redeemed'
+  FAILURE_REASON_REPLACEMENT_MFA_NOT_ADDED = 'replacement_mfa_not_added'
 
   TRANSITIONS = {
     REQUESTED => [WAITING, CANCELLED, EXPIRED],
     WAITING => [GRANTED, CANCELLED, EXPIRED],
     GRANTED => [LINK_VERIFIED, CANCELLED, EXPIRED],
     LINK_VERIFIED => [PASSWORD_VERIFIED, CANCELLED, EXPIRED],
-    PASSWORD_VERIFIED => [REPLACEMENT_MFA_PENDING, CANCELLED, EXPIRED],
-    REPLACEMENT_MFA_PENDING => [COMPLETED, CANCELLED, EXPIRED],
+    PASSWORD_VERIFIED => [REPLACEMENT_MFA_PENDING],
+    REPLACEMENT_MFA_PENDING => [COMPLETED],
   }.freeze
 
   STATE_TIMESTAMPS = {
@@ -72,14 +75,26 @@ class AccountRecoveryRequest < ApplicationRecord
     active.find_by(token_fingerprint: fingerprint)
   end
 
-  # The request a user may continue after redeeming their recovery link and
-  # confirming their password.
-  def self.password_verified_for_user(user)
-    active.find_by(user: user, state: PASSWORD_VERIFIED)
-  end
-
   def active?
     ACTIVE_STATES.include?(state)
+  end
+
+  def self.replacement_mfa_window
+    IdentityConfig.store.account_recovery_replacement_mfa_window_hours.hours
+  end
+
+  def replacement_mfa_pending?
+    active? && state == REPLACEMENT_MFA_PENDING && !replacement_mfa_window_lapsed?
+  end
+
+  def replacement_mfa_expires_at
+    password_verified_at && password_verified_at + self.class.replacement_mfa_window
+  end
+
+  def replacement_mfa_window_lapsed?(now: Time.zone.now)
+    return false unless REPLACEMENT_MFA_WINDOW_STATES.include?(state)
+
+    replacement_mfa_expires_at.blank? || replacement_mfa_expires_at <= now
   end
 
   def terminal?
@@ -93,20 +108,7 @@ class AccountRecoveryRequest < ApplicationRecord
   def transition_to!(next_state, **attributes)
     raise ArgumentError, "unknown state: #{next_state}" unless STATES.include?(next_state)
 
-    transitioned = false
-
-    with_lock do
-      if can_transition_to?(next_state)
-        timestamp_column = STATE_TIMESTAMPS[next_state]
-        changes = attributes.merge(state: next_state)
-        changes[timestamp_column] ||= Time.zone.now if timestamp_column
-
-        update!(**changes)
-        transitioned = true
-      end
-    end
-
-    transitioned
+    change_state!(next_state, **attributes) { can_transition_to?(next_state) }
   end
 
   def wait!
@@ -121,6 +123,16 @@ class AccountRecoveryRequest < ApplicationRecord
     transition_to!(EXPIRED, failure_reason: reason, **cleared_token_attributes)
   end
 
+  # TRANSITIONS keep a request with suspended MFA from ending any way other than
+  # completion, so a lapsed window is its one other exit. Caller must restore
+  # the suspended MFA in the same transaction.
+  # @return [Boolean] whether the request was expired
+  def expire_replacement_mfa_window!(now: Time.zone.now)
+    change_state!(EXPIRED, failure_reason: FAILURE_REASON_REPLACEMENT_MFA_NOT_ADDED) do
+      replacement_mfa_window_lapsed?(now:)
+    end
+  end
+
   def token_valid?
     token_fingerprint.present? && !token_expired?
   end
@@ -129,13 +141,27 @@ class AccountRecoveryRequest < ApplicationRecord
     token_expires_at.blank? || token_expires_at <= Time.zone.now
   end
 
-  # User cancellation and automatic cancellation on MFA use stop at link
-  # verification. Token expiration still applies until password verification.
   def awaiting_link_redemption?
     [REQUESTED, WAITING, GRANTED].include?(state)
   end
 
   private
+
+  # The only writer of state. The guard runs against the locked row, so a
+  # request changed by another process is never transitioned from stale data.
+  # @yieldreturn [Boolean] whether the change is still permitted
+  # @return [Boolean] whether the state changed
+  def change_state!(next_state, **attributes)
+    with_lock do
+      next false unless yield
+
+      timestamp_column = STATE_TIMESTAMPS[next_state]
+      attributes[timestamp_column] ||= Time.zone.now if timestamp_column
+
+      update!(state: next_state, **attributes)
+      true
+    end
+  end
 
   def cleared_token_attributes
     {

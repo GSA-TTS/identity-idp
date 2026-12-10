@@ -12,7 +12,7 @@ RSpec.describe 'account_recovery/confirm_request/show.html.erb' do
   end
 
   %i[en es fr zh].each do |locale|
-    it "keeps the original simple confirmation in #{locale}" do
+    it "keeps the confirmation content in #{locale}" do
       I18n.with_locale(locale) do
         render
 
@@ -38,10 +38,30 @@ RSpec.describe 'account_recovery/confirm_request/show.html.erb' do
     expect(rendered).to include('&lt;script&gt;')
   end
 
-  it 'does not offer cancellation, resend, or account navigation' do
+  it 'offers a resend action and a placeholder help-center link' do
+    assign(:resend_token, 'signed-resend-token')
+
     render
 
-    expect(rendered).not_to have_css('form, a, button, hr')
+    expect(rendered).to have_link(
+      t('account_recovery.confirm_request.resend_email'),
+      href: '#',
+    )
+    expect(rendered).to have_link(
+      t('account_recovery.confirm_request.how_it_works'),
+      href: '#',
+    )
+    expect(rendered).to have_css('.troubleshooting-options__options > li', count: 2)
+    expect(rendered).to have_css(
+      'form[action="/account_recovery/resend_request"][method="post"]',
+    )
+    expect(rendered).to include('signed-resend-token')
     expect(rendered).not_to have_link(href: account_path)
+  end
+
+  it 'does not render a resend action without a signed token' do
+    render
+
+    expect(rendered).not_to have_link(t('account_recovery.confirm_request.resend_email'))
   end
 end

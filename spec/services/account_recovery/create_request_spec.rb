@@ -80,7 +80,7 @@ RSpec.describe AccountRecovery::CreateRequest do
           to: user.phone_configurations.first.phone,
           country_code: 'US',
           interval: WaitPeriodFormatter.call(
-            IdentityConfig.store.account_recovery_wait_period_days.days,
+            IdentityConfig.store.account_recovery_wait_period_hours.hours,
           ),
         ).and_call_original
 
@@ -247,15 +247,19 @@ RSpec.describe AccountRecovery::CreateRequest do
       end
     end
 
-    it 'rechecks eligibility under the user lock before creating or notifying' do
-      policy = instance_double(AccountRecovery::EligibilityPolicy)
+    it 'fails without notifying when a concurrent submit already created the request' do
+      existing_request = create(:account_recovery_request, :waiting, user: user)
+      policy = instance_double(AccountRecovery::EligibilityPolicy, eligible?: true)
       allow(AccountRecovery::EligibilityPolicy).to receive(:new).with(user: user).and_return(policy)
-      allow(policy).to receive(:eligible?).and_return(true, false)
 
       expect(UserMailer).not_to receive(:with)
       expect(Telephony).not_to receive(:send_account_recovery_notice)
-      expect(service.call).not_to be_success
-      expect(AccountRecoveryRequest.where(user: user)).to be_empty
+
+      result = service.call
+
+      expect(result.success?).to eq(false)
+      expect(result.errors[:base]).to eq(['request_not_persisted'])
+      expect(AccountRecoveryRequest.where(user: user)).to contain_exactly(existing_request)
     end
 
     context 'when eligibility evaluation raises an unexpected error' do

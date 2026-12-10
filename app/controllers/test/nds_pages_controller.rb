@@ -931,7 +931,7 @@ module Test
         @nds_pre_flash_content = ->(view) do
           view.render(
             AlertComponent.new(type: :info, class: 'margin-bottom-4')
-              .with_content(t('account_recovery.pending.mfa_banner')),
+              .with_content(t('account_recovery.pending.mfa_banner', app_name: APP_NAME)),
           )
         end
       end
@@ -1085,6 +1085,23 @@ module Test
       # the view renders the ThreatMetrix partial; supply the inert no-op locals
       # the real controller passes when no session is bootstrapped.
       ThreatMetrixHelper::NO_THREAT_METRIX_VARIABLES.dup
+    end
+
+    def setup_account_recovery_mfa_setup
+      user = build_mfa_user(configured: true)
+      @nds_current_user = user
+      @presenter = TwoFactorOptionsPresenter.new(
+        user_agent: request.user_agent,
+        user:,
+        phishing_resistant_required: false,
+        piv_cac_required: false,
+      )
+      @two_factor_options_form = TwoFactorOptionsForm.new(
+        user:,
+        phishing_resistant_required: false,
+        piv_cac_required: false,
+      )
+      {}
     end
 
     def setup_piv_cac_recommended

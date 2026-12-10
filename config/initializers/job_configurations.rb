@@ -47,6 +47,13 @@ else
         cron: cron_24h,
         args: -> { [Time.zone.now] },
       },
+      # Expire account-preserving MFA recovery requests whose replacement MFA
+      # window lapsed, restoring suspended MFA and emailing the user
+      account_recovery_expire_replacement_mfa: {
+        class: 'ExpireAccountRecoveryReplacementMfaJob',
+        cron: cron_1h,
+        args: -> { [Time.zone.now] },
+      },
       # Send new device alert notifications
       create_new_device_alert_send_emails: {
         class: 'CreateNewDeviceAlertJob',
