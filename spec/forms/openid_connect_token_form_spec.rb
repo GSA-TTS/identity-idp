@@ -563,6 +563,33 @@ RSpec.describe OpenidConnectTokenForm do
 
       before { service_provider.update!(pkce: false) }
 
+      context 'when the partner is on the exclusion list' do
+        let(:code_verifier) { nil }
+        let(:code_challenge) { Digest::SHA256.urlsafe_base64digest('a' * 43) }
+
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_enabled,
+          ).and_return(true)
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return([client_id])
+        end
+
+        it 'still requires the verifier for the previously protected code' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:code_verifier]).to be_present
+        end
+
+        context 'with a legacy code issued while excluded' do
+          let(:private_key_jwt_pkce) { false }
+
+          it 'allows JWT authentication without a verifier' do
+            expect(valid?).to eq(true)
+          end
+        end
+      end
+
       it 'requires both proofs and succeeds even with admission disabled' do
         expect(IdentityConfig.store.openid_connect_private_key_jwt_pkce_enabled).to eq(false)
         expect(valid?).to eq(true)
