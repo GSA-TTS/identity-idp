@@ -117,17 +117,6 @@
                   "ItemStatus": "pass"
                 }
               ],
-              "ParameterDetails": [
-                {
-                  "Group": "IDENTITY_RECORDS",
-                  "Name": "Consumer_LexIDs",
-                  "Values": [
-                    {
-                      "Value": "12345678"
-                    }
-                  ]
-                }
-              ],
               "ProductConfigurationName": "execute.gsa2.ddp.phfdr",
               "ProductStatus": "pass",
               "ProductType": "PhoneFinder"

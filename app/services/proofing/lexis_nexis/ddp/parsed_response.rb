@@ -35,22 +35,6 @@ module Proofing
           response_body.dig('Status', 'RequestId')
         end
 
-        def phone_finder_lexids
-          phone_finder_product = product_list.find do |product|
-            product.is_a?(Hash) && product['ProductType'] == 'PhoneFinder'
-          end
-
-          lexid_detail = phone_finder_product&.fetch('ParameterDetails', [])&.find do |detail|
-            detail.is_a?(Hash) && detail['Name'] == 'Consumer_LexIDs'
-          end
-
-          values = lexid_detail&.fetch('Values', [])
-          return unless values.is_a?(Array)
-
-          extracted_values = values.filter_map { |value| value['Value'] if value.is_a?(Hash) }
-          extracted_values.compact_blank.presence
-        end
-
         def response_body
           @response_body ||= parse_response
         rescue JSON::ParserError

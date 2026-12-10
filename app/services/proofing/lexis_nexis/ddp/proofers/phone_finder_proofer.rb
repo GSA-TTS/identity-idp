@@ -81,7 +81,6 @@ module Proofing
                 response_body['phonefinder.consumer_time_last_seen_with_phones'],
               phone_verification_msg: response_body['phonefinder.phone_verification_msg'],
               phone_status: response_body['phonefinder.primary_phone.status'],
-              lexid_number: parsed_response.phone_finder_lexids,
               phone_type: response_body['phonefinder.primary_phone.phone_type'],
               account_telephone_type: response_body['account_telephone_type'],
               risk_indicator_status:

@@ -103,7 +103,6 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::PhoneFinderProofer do
             consumer_time_last_seen_with_phones: '10',
             phone_verification_msg: 'Input phone number matches name',
             phone_status: 'ACTIVE',
-            lexid_number: ['12345678'],
           }
         end
 
@@ -166,7 +165,6 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::PhoneFinderProofer do
               consumer_time_last_seen_with_phones: nil,
               phone_verification_msg: nil,
               phone_status: nil,
-              lexid_number: nil,
             )
           end
         end
