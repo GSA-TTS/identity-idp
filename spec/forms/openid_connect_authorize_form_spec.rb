@@ -740,6 +740,54 @@ RSpec.describe OpenidConnectAuthorizeForm do
         ).and_return(true)
       end
 
+      context 'when the partner is excluded from optional PKCE' do
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return([client_id])
+        end
+
+        context 'with a legacy challenge format' do
+          let(:code_challenge) { 'abcdef' }
+
+          it 'preserves acceptance without the new challenge validation' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with a method but no challenge' do
+          let(:code_challenge) { nil }
+
+          it 'preserves acceptance without the new parameter-pair validation' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an unsupported challenge method' do
+          let(:code_challenge_method) { 'plain' }
+
+          it 'still applies the existing method validation' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:code_challenge_method]).to be_present
+          end
+        end
+      end
+
+      context 'when only a similar client ID is excluded' do
+        let(:code_challenge) { 'abcdef' }
+
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return(["#{client_id}:other"])
+        end
+
+        it 'continues enforcing PKCE for the non-excluded partner' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:code_challenge]).to be_present
+        end
+      end
+
       it 'accepts a complete S256 challenge' do
         expect(valid?).to eq(true)
       end
@@ -1101,6 +1149,41 @@ RSpec.describe OpenidConnectAuthorizeForm do
         allow(IdentityConfig.store).to receive(
           :openid_connect_private_key_jwt_pkce_enabled,
         ).and_return(true)
+      end
+
+      context 'when the partner is on the exclusion list' do
+        let(:excluded_issuers) { [client_id] }
+        let(:link_params) do
+          { current_user: user,
+            ial: 1,
+            rails_session_id: rails_session_id,
+            email_address_id: nil }
+        end
+
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return(excluded_issuers)
+        end
+
+        it 'issues a legacy code while excluded' do
+          form.link_identity_to_service_provider(**link_params)
+
+          identity = user.identities.find_by!(service_provider: client_id)
+          expect(identity.session_uuid).not_to start_with('pkce_')
+          expect(identity.code_challenge).to eq(code_challenge)
+        end
+
+        it 'issues a protected code after the exclusion is removed' do
+          form.link_identity_to_service_provider(**link_params)
+          excluded_issuers.clear
+
+          form.link_identity_to_service_provider(**link_params)
+
+          identity = user.identities.find_by!(service_provider: client_id)
+          expect(identity.session_uuid).to start_with('pkce_')
+          expect(identity.code_challenge).to eq(code_challenge)
+        end
       end
 
       it 'issues an unprefixed code when the next authorization is issued with the flag off' do
