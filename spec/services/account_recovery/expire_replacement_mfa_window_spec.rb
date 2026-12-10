@@ -46,6 +46,17 @@ RSpec.describe AccountRecovery::ExpireReplacementMfaWindow do
     expect(recovery_request.reload).to be_replacement_mfa_pending
   end
 
+  it 'rolls back MFA restoration when the expiry transition fails' do
+    allow(recovery_request).to receive(:update!)
+      .and_raise(ActiveRecord::RecordInvalid.new(recovery_request))
+
+    expect { expect { result }.to raise_error(ActiveRecord::RecordInvalid) }
+      .not_to change { ActionMailer::Base.deliveries.count }
+    expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::REPLACEMENT_MFA_PENDING)
+    expect(user.phone_configurations.where(account_recovery_request_id: recovery_request.id))
+      .not_to be_empty
+  end
+
   it 'does not expire or restore MFA for a request completed after loading it' do
     AccountRecoveryRequest.find(recovery_request.id)
       .update!(state: AccountRecoveryRequest::COMPLETED, completed_at: Time.zone.now)

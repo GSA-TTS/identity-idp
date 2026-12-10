@@ -91,19 +91,24 @@ RSpec.describe AccountRecoveryRequest do
 
     # Password verification suspends the user's existing MFA under the request,
     # so ending it any way other than completion would strand those methods.
+    # Even a lapsed window must go through #expire_replacement_mfa_window!.
     it 'refuses to cancel or expire a request once the password is verified' do
+      allow(IdentityConfig.store).to receive(:account_recovery_replacement_mfa_window_hours)
+        .and_return(2)
+
       %i[password_verified replacement_mfa_pending].each do |trait|
-        request = create(:account_recovery_request, trait, user: create(:user))
-        state = request.state
+        request = create(
+          :account_recovery_request,
+          trait,
+          user: create(:user),
+          password_verified_at: 3.hours.ago,
+        )
 
-        expect(request.cancel!(reason: AccountRecoveryRequest::CANCEL_REASON_USER_CANCELLED))
-          .to eq(false), state
-        expect(request.expire!).to eq(false), state
-
-        request.reload
-        expect(request.state).to eq(state)
-        expect(request.cancelled_at).to be_nil
-        expect(request.expired_at).to be_nil
+        expect do
+          expect(request.cancel!(reason: AccountRecoveryRequest::CANCEL_REASON_USER_CANCELLED))
+            .to eq(false), trait.to_s
+          expect(request.expire!).to eq(false), trait.to_s
+        end.not_to change { request.reload.attributes }
       end
     end
 
@@ -180,24 +185,57 @@ RSpec.describe AccountRecoveryRequest do
         .to eq(false)
     end
 
-    it 'expires only a lapsed window, recording the reason' do
-      expect(request.expire_replacement_mfa_window!(now: request.replacement_mfa_expires_at - 1))
-        .to eq(false)
-      expect(request.reload.state).to eq(AccountRecoveryRequest::REPLACEMENT_MFA_PENDING)
+    it 'expires either replacement MFA window state only once the window lapses' do
+      %i[password_verified replacement_mfa_pending].each do |trait|
+        recovery_request = create(
+          :account_recovery_request,
+          trait,
+          user: create(:user),
+          password_verified_at: 2.hours.ago,
+        )
+        expires_at = recovery_request.replacement_mfa_expires_at
 
-      expect(request.expire_replacement_mfa_window!).to eq(true)
+        expect do
+          expect(recovery_request.expire_replacement_mfa_window!(now: expires_at - 1.second))
+            .to eq(false)
+        end.not_to change { recovery_request.reload.attributes }
 
-      request.reload
-      expect(request.state).to eq(AccountRecoveryRequest::EXPIRED)
-      expect(request.expired_at).to be_present
-      expect(request.failure_reason).to eq('replacement_mfa_not_added')
+        expect(recovery_request.expire_replacement_mfa_window!(now: expires_at)).to eq(true)
+        expect(recovery_request.reload).to have_attributes(
+          state: AccountRecoveryRequest::EXPIRED,
+          expired_at: be_present,
+          failure_reason: 'replacement_mfa_not_added',
+        )
+      end
     end
 
-    it 'does not apply before password verification' do
-      granted = create(:account_recovery_request, :granted, user: create(:user))
+    it 'does not expire requests outside the replacement MFA window states' do
+      %i[granted completed].each do |trait|
+        recovery_request = create(
+          :account_recovery_request,
+          trait,
+          user: create(:user),
+          password_verified_at: 3.hours.ago,
+        )
 
-      expect(granted.replacement_mfa_window_lapsed?).to eq(false)
-      expect(granted.expire_replacement_mfa_window!).to eq(false)
+        expect(recovery_request.replacement_mfa_window_lapsed?).to eq(false)
+        expect { expect(recovery_request.expire_replacement_mfa_window!).to eq(false) }
+          .not_to change { recovery_request.reload.attributes }
+      end
+    end
+
+    it 'rechecks the window against the locked row before expiring' do
+      AccountRecoveryRequest.find(request.id).update!(
+        state: AccountRecoveryRequest::COMPLETED,
+        completed_at: Time.zone.now,
+      )
+
+      expect(request.expire_replacement_mfa_window!).to eq(false)
+      expect(request.reload).to have_attributes(
+        state: AccountRecoveryRequest::COMPLETED,
+        expired_at: nil,
+        failure_reason: nil,
+      )
     end
   end
 

@@ -108,20 +108,7 @@ class AccountRecoveryRequest < ApplicationRecord
   def transition_to!(next_state, **attributes)
     raise ArgumentError, "unknown state: #{next_state}" unless STATES.include?(next_state)
 
-    transitioned = false
-
-    with_lock do
-      if can_transition_to?(next_state)
-        timestamp_column = STATE_TIMESTAMPS[next_state]
-        changes = attributes.merge(state: next_state)
-        changes[timestamp_column] ||= Time.zone.now if timestamp_column
-
-        update!(**changes)
-        transitioned = true
-      end
-    end
-
-    transitioned
+    change_state!(next_state, **attributes) { can_transition_to?(next_state) }
   end
 
   def wait!
@@ -137,18 +124,13 @@ class AccountRecoveryRequest < ApplicationRecord
   end
 
   # TRANSITIONS keep a request with suspended MFA from ending any way other than
-  # completion, so this is the only exit for a lapsed window. Caller must hold
-  # the lock and restore the suspended MFA in the same transaction.
+  # completion, so a lapsed window is its one other exit. Caller must restore
+  # the suspended MFA in the same transaction.
   # @return [Boolean] whether the request was expired
   def expire_replacement_mfa_window!(now: Time.zone.now)
-    return false unless replacement_mfa_window_lapsed?(now:)
-
-    update!(
-      state: EXPIRED,
-      expired_at: Time.zone.now,
-      failure_reason: FAILURE_REASON_REPLACEMENT_MFA_NOT_ADDED,
-    )
-    true
+    change_state!(EXPIRED, failure_reason: FAILURE_REASON_REPLACEMENT_MFA_NOT_ADDED) do
+      replacement_mfa_window_lapsed?(now:)
+    end
   end
 
   def token_valid?
@@ -164,6 +146,22 @@ class AccountRecoveryRequest < ApplicationRecord
   end
 
   private
+
+  # The only writer of state. The guard runs against the locked row, so a
+  # request changed by another process is never transitioned from stale data.
+  # @yieldreturn [Boolean] whether the change is still permitted
+  # @return [Boolean] whether the state changed
+  def change_state!(next_state, **attributes)
+    with_lock do
+      next false unless yield
+
+      timestamp_column = STATE_TIMESTAMPS[next_state]
+      attributes[timestamp_column] ||= Time.zone.now if timestamp_column
+
+      update!(state: next_state, **attributes)
+      true
+    end
+  end
 
   def cleared_token_attributes
     {
