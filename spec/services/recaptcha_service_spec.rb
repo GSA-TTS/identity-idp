@@ -3,29 +3,6 @@ require 'rails_helper'
 RSpec.describe RecaptchaService do
   let(:analytics) { FakeAnalytics.new }
 
-  describe '#initialize' do
-    before do
-      allow(Google::Auth::APIKeyCredentials).to receive(:make_creds)
-        .and_return(:this_channel_is_insecure)
-    end
-
-    it 'configures timeout and bounded retry policy on create_assessment' do
-      client_config = described_class.new.recaptcha_client.configure
-
-      expect(client_config.rpcs.create_assessment.timeout).to eq(
-        IdentityConfig.store.recaptcha_request_timeout_in_seconds,
-      )
-      expect(client_config.rpcs.create_assessment.retry_policy).to eq(
-        initial_delay: 0.2,
-        max_delay: 1.0,
-        multiplier: 2.0,
-        jitter: 0.1,
-        retry_codes: ['UNAVAILABLE', 'DEADLINE_EXCEEDED'],
-      )
-      expect(client_config.rpcs.annotate_assessment.retry_policy).to be_nil
-    end
-  end
-
   describe '#create_assessment' do
     let(:recaptcha_token) { 'TOKEN' }
     let(:recaptcha_action) { 'ACTION' }

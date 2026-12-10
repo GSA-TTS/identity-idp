@@ -42,7 +42,6 @@ class RecaptchaService
     @recaptcha_client = Google::Cloud::RecaptchaEnterprise.recaptcha_enterprise_service do |config|
       config.credentials = credentials
       config.rpcs.create_assessment.timeout = timeout
-      config.rpcs.create_assessment.retry_policy = CREATE_ASSESSMENT_RETRY_POLICY
       config.rpcs.annotate_assessment.timeout = timeout
     end
   end
