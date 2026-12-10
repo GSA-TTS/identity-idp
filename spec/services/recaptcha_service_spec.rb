@@ -27,7 +27,7 @@ RSpec.describe RecaptchaService do
       allow(Google::Auth::APIKeyCredentials).to receive(:make_creds)
       allow(Google::Cloud::RecaptchaEnterprise).to receive(:recaptcha_enterprise_service)
         .and_return(recaptcha_client)
-      allow(recaptcha_client).to receive(:create_assessment).with(anything)
+      allow(recaptcha_client).to receive(:create_assessment).with(anything, anything)
         .and_return(recaptcha_assessment)
     end
 
@@ -213,6 +213,105 @@ RSpec.describe RecaptchaService do
           end
         end
       end
+    end
+  end
+
+  describe 'retry behavior' do
+    let(:service) { described_class.new }
+    let(:grpc_stub) do
+      service.recaptcha_client
+        .instance_variable_get(:@recaptcha_enterprise_service_stub)
+        .instance_variable_get(:@grpc_stub)
+    end
+    let(:assessment_response) do
+      Google::Cloud::RecaptchaEnterprise::V1::Assessment.new(
+        name: 'projects/project-id/assessments/assessment-id',
+        token_properties: Google::Cloud::RecaptchaEnterprise::V1::TokenProperties.new(
+          valid: true,
+          action: 'ACTION',
+        ),
+        risk_analysis: Google::Cloud::RecaptchaEnterprise::V1::RiskAnalysis.new(
+          score: 0.9,
+        ),
+      )
+    end
+
+    let(:delays) { [] }
+
+    before do
+      allow(Google::Auth::APIKeyCredentials).to receive(:make_creds)
+        .and_return(:this_channel_is_insecure)
+      # Load Gapic::CallOptions::RetryPolicy before stubbing it and record delays without sleeping.
+      service
+      allow(Gapic::CallOptions::RetryPolicy).to receive(:new).and_wrap_original do |method, **args|
+        method.call(**args).tap do |policy|
+          policy.start!(mock_delay: ->(delay) { delays << delay })
+        end
+      end
+    end
+
+    it 'retries transient GRPC::Unavailable errors with exponential backoff and succeeds' do
+      attempts = 0
+      allow(grpc_stub).to receive(:create_assessment) do
+        attempts += 1
+        operation = instance_double(GRPC::ActiveCall::Operation)
+        allow(operation).to receive(:execute) do
+          raise GRPC::Unavailable, '502:Bad Gateway' if attempts <= 4
+
+          assessment_response
+        end
+        operation
+      end
+
+      result = service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
+
+      expect(attempts).to eq(5)
+      expect(delays.length).to eq(4)
+      expect(delays[0]).to be_between(0.2, 0.3)
+      expect(delays[1]).to be_between(0.4, 0.5)
+      expect(delays[2]).to be_between(0.8, 0.9)
+      expect(delays[3]).to eq(1.0)
+      expect(result.success?).to be(true)
+      expect(result.assessment_id).to eq('projects/project-id/assessments/assessment-id')
+      expect(result.score).to be_within(0.001).of(0.9)
+    end
+
+    it 'stops retrying GRPC::Unavailable once the timeout deadline expires' do
+      allow(IdentityConfig.store).to receive(:recaptcha_request_timeout_in_seconds)
+        .and_return(0.05)
+
+      attempts = 0
+      allow(grpc_stub).to receive(:create_assessment) do
+        attempts += 1
+        operation = instance_double(GRPC::ActiveCall::Operation)
+        allow(operation).to receive(:execute) do
+          sleep 0.03
+          raise GRPC::Unavailable, '502:Bad Gateway'
+        end
+        operation
+      end
+
+      expect do
+        service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
+      end.to raise_error(Google::Cloud::UnavailableError)
+
+      expect(attempts).to be >= 2
+    end
+
+    it 'does not retry non-retryable GRPC::InvalidArgument errors' do
+      attempts = 0
+      allow(grpc_stub).to receive(:create_assessment) do
+        attempts += 1
+        operation = instance_double(GRPC::ActiveCall::Operation)
+        allow(operation).to receive(:execute).and_raise(GRPC::InvalidArgument, 'invalid argument')
+        operation
+      end
+
+      expect do
+        service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
+      end.to raise_error(Google::Cloud::InvalidArgumentError)
+
+      expect(attempts).to eq(1)
     end
   end
 end

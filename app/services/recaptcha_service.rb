@@ -3,6 +3,18 @@
 class RecaptchaService
   attr_reader :recaptcha_client
 
+  # Bounded retry policy tuned for the 5s sign-in timeout: starts with a short
+  # 0.2s delay to recover quickly from transient blips without stalling users,
+  # while still allowing multiple retries before failing open. Hardcoded here,
+  # but can be moved to IdentityConfig if runtime tuning is needed.
+  CREATE_ASSESSMENT_RETRY_POLICY = {
+    initial_delay: 0.2,
+    max_delay: 1.0,
+    multiplier: 2.0,
+    jitter: 0.1,
+    retry_codes: ['UNAVAILABLE', 'DEADLINE_EXCEEDED'],
+  }.freeze
+
   RecaptchaResult = Struct.new(
     :success,
     :assessment_id,
@@ -60,7 +72,10 @@ class RecaptchaService
       },
     }
 
-    response = recaptcha_client.create_assessment request
+    response = recaptcha_client.create_assessment(
+      request,
+      { retry_policy: CREATE_ASSESSMENT_RETRY_POLICY },
+    )
     if response.token_properties.valid
       if response.token_properties.action == recaptcha_action
         RecaptchaResult.new(
