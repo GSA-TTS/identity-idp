@@ -271,10 +271,12 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
     )
   end
   let(:attempts_api_tracker) { AttemptsApiTrackingHelper::FakeAttemptsTracker.new }
+  let(:fraud_ops_tracker) { AttemptsApiTrackingHelper::FakeAttemptsTracker.new }
 
   before do
     stub_analytics(user:)
     allow(AttemptsApi::Tracker).to receive(:new).and_return(attempts_api_tracker)
+    allow(FraudOps::Tracker).to receive(:new).and_return(fraud_ops_tracker)
     allow(IdentityConfig.store).to receive(:attempts_api_enabled).and_return(true)
     request.headers['Authorization'] = auth_header
     allow(IdentityConfig.store).to receive(:idv_proofing_agent_config).and_return(
@@ -878,6 +880,9 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
           end
 
           it 'logs an idv_rate_limited event with the attempts API' do
+            expect(fraud_ops_tracker).to receive(:idv_rate_limited).with(
+              limiter_type: :idv_resolution,
+            )
             action
             expect(attempts_api_tracker).to have_received(:idv_rate_limited).with(
               limiter_type: :idv_resolution,
@@ -922,7 +927,23 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
           end
 
           it 'logs an idv_proofing_agent_verification_requested event with the attempts API' do
+            allow(fraud_ops_tracker).to receive(:idv_proofing_agent_verification_requested)
             action
+            expect(FraudOps::Tracker).to have_received(:new).with(
+              request: controller.request,
+              user:,
+              sp:,
+              cookie_device_uuid: nil,
+            )
+            expect(fraud_ops_tracker).to have_received(
+              :idv_proofing_agent_verification_requested,
+            ).with(
+              success: true,
+              transaction_id: DocumentCaptureSession.last.uuid,
+              agent_info: { agent_id:, location_id:, correlation_id: },
+              pii: attempts_api_state_id_pii,
+              failure_reason: nil,
+            )
             expect(attempts_api_tracker).to have_received(
               :idv_proofing_agent_verification_requested,
             ).with(

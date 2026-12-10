@@ -64,12 +64,23 @@ class ProofingAgentThreatMetrixJob < ApplicationJob
   def track_attempt(user:, sp:, result:)
     return unless FeatureManagement.proofing_agent_device_profiling_collecting_enabled?
 
-    attempts_api_tracker(user, sp).idv_device_risk_assessment(
+    attributes = {
       success: result.success,
       device_fingerprint: result.device_fingerprint,
       failure_reason: AttemptsApi::Tracker.device_risk_failure_reason(
         result.success, result.to_h.with_indifferent_access
       ),
+    }
+    attempts_api_tracker(user, sp).idv_device_risk_assessment(**attributes)
+    fraud_ops_tracker(user, sp).idv_device_risk_assessment(**attributes)
+  end
+
+  def fraud_ops_tracker(user, sp)
+    FraudOps::Tracker.new(
+      request: nil,
+      user:,
+      sp:,
+      cookie_device_uuid: nil,
     )
   end
 

@@ -283,6 +283,12 @@ RSpec.describe Idv::EnterDobSsnController do
       it 'redirects to enter password step' do
         stub_attempts_tracker
 
+        expect(@fraud_ops_tracker).to receive(:idv_proofing_agent_confirmation_submitted).with(
+          success: true,
+          ssn:,
+          date_of_birth: MemorableDateComponent.extract_date_param(dob),
+          failure_reason: [],
+        )
         expect(@attempts_api_tracker).to receive(:idv_proofing_agent_confirmation_submitted).with(
           success: true,
           ssn:,
