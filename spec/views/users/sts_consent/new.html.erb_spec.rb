@@ -80,7 +80,7 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
       expect(view.content_for(:nds_signed_in_header)).to eq('true')
     end
 
-    it 'displays the heading and content in the design system consent layout' do
+    it 'displays the heading and content in the NDS consent layout' do
       render
 
       expect(rendered).to have_css(
