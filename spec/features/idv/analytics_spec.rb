@@ -67,11 +67,7 @@ RSpec.feature 'Analytics Regression', :js do
   end
 
   let(:address_proofing_components) do
-    address_check = idv_phone_precheck_enabled ?
-      'AddressMock' :
-      'lexis_nexis_address'
-
-    base_proofing_components.merge(address_check:)
+    base_proofing_components.merge(address_check: 'lexis_nexis_address')
   end
 
   let(:gpo_letter_proofing_components) do
