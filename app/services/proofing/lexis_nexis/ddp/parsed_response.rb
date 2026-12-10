@@ -31,6 +31,10 @@ module Proofing
           response_body.dig('Status', 'TransactionReasonCode', 'Code')
         end
 
+        def request_id
+          response_body.dig('Status', 'RequestId')
+        end
+
         def response_body
           @response_body ||= parse_response
         rescue JSON::ParserError
