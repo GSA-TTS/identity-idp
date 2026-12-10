@@ -1966,11 +1966,13 @@ report_mailer.deleted_accounts_report.subject: Deleted accounts report
 risc.security_event.errors.alg_unsupported: unsupported algorithm, must be signed with %{expected_alg}
 risc.security_event.errors.aud_invalid: invalid aud claim, expected %{url}
 risc.security_event.errors.event_type_missing: missing event
+risc.security_event.errors.event_type_not_allowed: '%{event_type} is not allowed for this issuer'
 risc.security_event.errors.event_type_unsupported: unsupported event type %{event_type}
 risc.security_event.errors.exp_present: SET events must not have an exp claim
 risc.security_event.errors.jti_not_unique: jti was not unique
 risc.security_event.errors.jti_required: jti claim is required
 risc.security_event.errors.jwt_could_not_parse: could not parse JWT
+risc.security_event.errors.name_update_invalid: name of record change must include new_name.first, new_name.last, prior_name.first, prior_name.last, dob (YYYY-MM-DD) and occurred_at
 risc.security_event.errors.no_public_key: could not load public key for issuer
 risc.security_event.errors.sub_not_found: invalid event.subject.sub claim
 risc.security_event.errors.sub_unsupported: top-level sub claim is not accepted
@@ -2545,6 +2547,10 @@ user_mailer.suspended_reset_password.subject: We couldn’t reset your password
 user_mailer.suspension_confirmed.contact_agency: Please contact the agency whose service you are trying to access.
 user_mailer.suspension_confirmed.remain_locked: We have completed our review of your %{app_name} account and your account will remain locked.
 user_mailer.suspension_confirmed.subject: Your account is locked
+user_mailer.verified_name_updated.help_html: If you didn’t make this change, %{contact_link_html}.
+user_mailer.verified_name_updated.intro: The verified name in your %{app_name} account was updated after an agency told us your name changed.
+user_mailer.verified_name_updated.personal_key: Your personal key was replaced when your name was updated. Use the new one you saved.
+user_mailer.verified_name_updated.subject: Your verified name was updated on %{app_name}
 user_mailer.verify_by_mail_letter_requested.cta.sign_in: Sign in
 user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contact %{friendly_name} if you need to access their services before your letter arrives.
 user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Sign back in and enter the verification code when your letter arrives.
@@ -2564,6 +2570,8 @@ users.duplicate_profiles_please_call.error_details_html: <p>If you don’t recog
 users.duplicate_profiles_please_call.heading: Please give us a call
 users.edit_info.link: Learn how to identify fraud and report it.
 users.edit_info.warning: If someone asked you to reset your password, it may be a scam.
+users.name_update.mismatch: We couldn’t update your name because the change didn’t match the information in your account. Contact us if your name has changed.
+users.name_update.updated: Your verified name was updated to %{name}. Save your new personal key below. Your old one no longer works.
 users.password_compromised.warning: We found your password in a data breach on another site or app. %{app_name} requires you to change your password to protect your account.
 users.personal_key.accessible_labels.code_example: A personal key example with 16 characters
 users.personal_key.accessible_labels.preview: Personal key preview

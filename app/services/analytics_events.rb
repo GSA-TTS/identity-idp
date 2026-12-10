@@ -7517,6 +7517,16 @@ module AnalyticsEvents
     )
   end
 
+  # A name of record change an agency sent was applied to the user's profile at sign-in, or
+  # discarded because it didn't match the profile
+  # @param [Boolean] success Whether the name was updated
+  # @param [String] issuer Issuer of the agency that sent the change
+  # @param [String, nil] mismatch_reason Why the change was discarded: prior_name,
+  #   first_name_changed or dob
+  def name_update_applied(success:, issuer:, mismatch_reason: nil, **extra)
+    track_event(:name_update_applied, success:, issuer:, mismatch_reason:, **extra)
+  end
+
   # @param [String, nil] previous_bucket A/B bucket the user was in before opting out
   # Records that a user opted out of the NDS interface.
   def nds_look_and_feel_opted_out(previous_bucket:, **extra)
@@ -8989,6 +8999,8 @@ module AnalyticsEvents
   # @param [String] user_id
   # @param [String] client_id
   # @param [String] event_type
+  # @param [Boolean, nil] name_update_superseded For a name of record change, whether it was
+  #   ignored because a newer one is already pending
   def security_event_received(
     success:,
     event_type:,
@@ -8997,6 +9009,7 @@ module AnalyticsEvents
     jti: nil,
     user_id: nil,
     client_id: nil,
+    name_update_superseded: nil,
     **extra
   )
     track_event(
@@ -9008,6 +9021,7 @@ module AnalyticsEvents
       jti:,
       user_id:,
       client_id:,
+      name_update_superseded:,
       **extra,
     )
   end

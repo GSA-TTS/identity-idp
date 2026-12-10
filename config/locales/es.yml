@@ -1978,11 +1978,13 @@ report_mailer.deleted_accounts_report.subject: Informe de cuentas eliminadas
 risc.security_event.errors.alg_unsupported: algoritmo no admitido, debe firmarse con %{expected_alg}
 risc.security_event.errors.aud_invalid: notificación de audiencia no válida, prevista %{url}
 risc.security_event.errors.event_type_missing: evento ausente
+risc.security_event.errors.event_type_not_allowed: '%{event_type} no está permitido para este emisor'
 risc.security_event.errors.event_type_unsupported: tipo de evento no admitido %{event_type}
 risc.security_event.errors.exp_present: los eventos SET no deben tener una notificación de vencimiento
 risc.security_event.errors.jti_not_unique: jti no era único
 risc.security_event.errors.jti_required: se necesita notificación jti
 risc.security_event.errors.jwt_could_not_parse: no se pudo analizar JWT
+risc.security_event.errors.name_update_invalid: el cambio de nombre registrado debe incluir new_name.first, new_name.last, prior_name.first, prior_name.last, dob (AAAA-MM-DD) y occurred_at
 risc.security_event.errors.no_public_key: no se pudo cargar la clave pública del emisor
 risc.security_event.errors.sub_not_found: evento inválido.asunto.subnotificación
 risc.security_event.errors.sub_unsupported: no se aceptó subnotificación de nivel superior
@@ -2557,6 +2559,10 @@ user_mailer.suspended_reset_password.subject: No pudimos restablecer su contrase
 user_mailer.suspension_confirmed.contact_agency: Contacte con la agencia a cuyo servicio está intentando acceder.
 user_mailer.suspension_confirmed.remain_locked: Terminamos la revisión de su cuenta de %{app_name} y la cuenta permanecerá bloqueada.
 user_mailer.suspension_confirmed.subject: Su cuenta está bloqueada
+user_mailer.verified_name_updated.help_html: Si usted no hizo este cambio, %{contact_link_html}.
+user_mailer.verified_name_updated.intro: El nombre verificado en su cuenta de %{app_name} se actualizó después de que una agencia nos informó que su nombre cambió.
+user_mailer.verified_name_updated.personal_key: Su clave personal se reemplazó cuando se actualizó su nombre. Use la nueva clave que guardó.
+user_mailer.verified_name_updated.subject: Se actualizó su nombre verificado en %{app_name}
 user_mailer.verify_by_mail_letter_requested.cta.sign_in: Iniciar sesión
 user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contacte con %{friendly_name} si necesita acceder a los servicios de esa agencia antes de que llegue su carta.
 user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Cuando reciba su carta, vuelva a iniciar sesión e ingrese el código de verificación.
@@ -2576,6 +2582,8 @@ users.duplicate_profiles_please_call.error_details_html: <p>Si no reconoce o no 
 users.duplicate_profiles_please_call.heading: Llámenos
 users.edit_info.link: Aprenda a identificar el fraude y denunciarlo.
 users.edit_info.warning: Si alguien le pidió que restableciera su contraseña, podría ser una estafa.
+users.name_update.mismatch: No pudimos actualizar su nombre porque el cambio no coincidía con la información de su cuenta. Contáctenos si su nombre cambió.
+users.name_update.updated: Su nombre verificado se actualizó a %{name}. Guarde su nueva clave personal a continuación. La anterior ya no funciona.
 users.password_compromised.warning: Hemos encontrado su contraseña en una filtración de datos en otro sitio o aplicación. %{app_name} requiere que cambie su contraseña para proteger su cuenta.
 users.personal_key.accessible_labels.code_example: Un ejemplo de clave personal con 16 caracteres
 users.personal_key.accessible_labels.preview: Vista previa de la clave personal

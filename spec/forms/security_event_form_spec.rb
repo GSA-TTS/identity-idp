@@ -384,4 +384,74 @@ RSpec.describe SecurityEventForm do
       end
     end
   end
+
+  describe 'name of record changed events' do
+    let(:event_type) { SecurityEvent::NAME_OF_RECORD_CHANGED }
+    let(:enabled) { true }
+    let(:allowed_issuers) { [service_provider.issuer] }
+    let(:new_name) { { first: 'FAKEY', middle: 'Q', last: 'NEWNAME', suffix: 'JR' } }
+
+    before do
+      allow(IdentityConfig.store).to receive(:name_update_from_agency_enabled).and_return(enabled)
+      allow(IdentityConfig.store).to receive(:name_update_allowed_issuers)
+        .and_return(allowed_issuers)
+      jwt_payload[:events][event_type].merge!(
+        occurred_at: 1.day.ago.to_i,
+        new_name:,
+        prior_name: { first: 'FAKEY', last: 'MCFAKERSON' },
+        dob: '1938-10-06',
+      )
+    end
+
+    it 'holds the new name encrypted on the security event, without the suffix' do
+      result = form.submit
+
+      expect(result.success?).to eq(true)
+      expect(result.to_h.to_s).not_to include('NEWNAME')
+      event = SecurityEvent.pending_name_updates.find_by(user:)
+      expect(event.encrypted_payload).not_to include('NEWNAME')
+      expect(event.name_payload).to eq(
+        first_name: 'FAKEY', middle_name: 'Q', last_name: 'NEWNAME',
+        prior_first_name: 'FAKEY', prior_last_name: 'MCFAKERSON', dob: '1938-10-06'
+      )
+    end
+
+    it 'keeps a newer pending change instead of an older one' do
+      newer = SecurityEvent.create!(
+        user:, event_type:, issuer: service_provider.issuer, jti: 'newer',
+        occurred_at: Time.zone.now, name_payload: { last_name: 'NEWER' }
+      )
+
+      expect(form.submit.to_h).to include(name_update_superseded: true)
+      expect(SecurityEvent.pending_name_updates.where(user:)).to eq([newer])
+    end
+
+    context 'when the feature is disabled' do
+      let(:enabled) { false }
+
+      it 'rejects the event type as unsupported' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.error_code).to eq(SecurityEventForm::ErrorCodes::SET_TYPE)
+      end
+    end
+
+    context 'when the issuer is not allowed' do
+      let(:allowed_issuers) { [] }
+
+      it 'rejects the event' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors.details[:event_type])
+          .to include(hash_including(type: :event_type_not_allowed))
+      end
+    end
+
+    context 'when the new last name is missing' do
+      let(:new_name) { { first: 'FAKEY' } }
+
+      it 'rejects the event' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors.details[:event]).to include(hash_including(type: :name_update_invalid))
+      end
+    end
+  end
 end

@@ -1979,11 +1979,13 @@ report_mailer.deleted_accounts_report.subject: 已删除账户报告
 risc.security_event.errors.alg_unsupported: 不支持的算法，必须用 %{expected_alg} 签名
 risc.security_event.errors.aud_invalid: 受众声明无效，预期 %{url}
 risc.security_event.errors.event_type_missing: 缺失事件
+risc.security_event.errors.event_type_not_allowed: 此发布方不允许使用 %{event_type}
 risc.security_event.errors.event_type_unsupported: 不支持的事件类型 %{event_type}
 risc.security_event.errors.exp_present: SET 事件不能有过期声明
 risc.security_event.errors.jti_not_unique: jti 没有独特性
 risc.security_event.errors.jti_required: 要求有 jti 声索
 risc.security_event.errors.jwt_could_not_parse: 无法解析 JWT
+risc.security_event.errors.name_update_invalid: 登记姓名变更必须包括 new_name.first、new_name.last、prior_name.first、prior_name.last、dob（YYYY-MM-DD）和 occurred_at
 risc.security_event.errors.no_public_key: 无法为发放方加载公钥
 risc.security_event.errors.sub_not_found: event.subject.sub 声明无效
 risc.security_event.errors.sub_unsupported: 顶层主题声索不被接受
@@ -2558,6 +2560,10 @@ user_mailer.suspended_reset_password.subject: 我们无法重设你的密码。
 user_mailer.suspension_confirmed.contact_agency: 请联系你试图访问其服务的那个机构。
 user_mailer.suspension_confirmed.remain_locked: 我们已完成了对你%{app_name}账户的审查，你的账户将继续被锁。
 user_mailer.suspension_confirmed.subject: 你的账户被锁
+user_mailer.verified_name_updated.help_html: 如果你没有做出这一更改，请%{contact_link_html}。
+user_mailer.verified_name_updated.intro: 一个机构告诉我们你的姓名已更改，因此你 %{app_name} 账户中经过验证的姓名已更新。
+user_mailer.verified_name_updated.personal_key: 更新姓名时，你的个人密钥已被替换。请使用你保存的新密钥。
+user_mailer.verified_name_updated.subject: 你在 %{app_name} 上经过验证的姓名已更新
 user_mailer.verify_by_mail_letter_requested.cta.sign_in: 登录
 user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: 如果收到信件之前你需要访问我们合作伙伴机构的服务，请联系%{friendly_name}。
 user_mailer.verify_by_mail_letter_requested.instructions.sign_in: 收到信件后请再登录并输入其中的验证码。
@@ -2577,6 +2583,8 @@ users.duplicate_profiles_please_call.error_details_html: <p>如果你不认识�
 users.duplicate_profiles_please_call.heading: 请给我们打个电话
 users.edit_info.link: 了解如何识别欺诈并举报。
 users.edit_info.warning: 如果有人要求您重置密码，这可能是一个骗局。
+users.name_update.mismatch: 我们无法更新你的姓名，因为该更改与你账户中的信息不符。如果你的姓名已更改，请联系我们。
+users.name_update.updated: 你经过验证的姓名已更新为 %{name}。请保存下面的新个人密钥。旧密钥已不再有效。
 users.password_compromised.warning: 另一个网站或应用程序的数据泄露中我们发现有你的密码。%{app_name} 要求你更改密码来保护你的账户。
 users.personal_key.accessible_labels.code_example: 有 16 个字符的个人密钥示例
 users.personal_key.accessible_labels.preview: 个人密钥预览

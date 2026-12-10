@@ -131,6 +131,15 @@ class UserMailer < ActionMailer::Base
     end
   end
 
+  def verified_name_updated
+    with_user_locale(user) do
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.verified_name_updated.subject', app_name: APP_NAME),
+      )
+    end
+  end
+
   def account_recovery_cancelled
     with_user_locale(user) do
       @header = t('user_mailer.account_recovery_cancelled.subject', app_name: APP_NAME)
