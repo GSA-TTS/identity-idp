@@ -164,6 +164,7 @@ module IdentityConfig
     config.add(:doc_auth_passport_selfie_vendor_socure_percent, type: :integer)
     config.add(:doc_auth_passport_selfie_vendor_switching_enabled, type: :boolean)
     config.add(:doc_auth_selfie_vendor_default, type: :string)
+    config.add(:doc_auth_selfie_vendor_incode_percent, type: :integer)
     config.add(:doc_auth_selfie_vendor_lexis_nexis_ddp_percent, type: :integer)
     config.add(:doc_auth_selfie_vendor_lexis_nexis_percent, type: :integer)
     config.add(:doc_auth_selfie_vendor_socure_percent, type: :integer)
@@ -352,6 +353,12 @@ module IdentityConfig
     config.add(:in_person_results_delay_in_hours, type: :integer)
     config.add(:in_person_send_proofing_notifications_enabled, type: :boolean)
     config.add(:in_person_stop_expiring_enrollments, type: :boolean)
+    config.add(:incode_api_key, type: :string)
+    config.add(:incode_api_url, type: :string)
+    config.add(:incode_enabled, type: :boolean)
+    config.add(:incode_flow_id, type: :string)
+    config.add(:incode_request_timeout_in_seconds, type: :integer)
+    config.add(:incode_sdk_url, type: :string)
     config.add(:invalid_gpo_confirmation_zipcode, type: :string)
     config.add(:key_metrics_original_external_emails, type: :json)
     config.add(:key_metrics_original_internal_emails, type: :json)
@@ -424,6 +431,7 @@ module IdentityConfig
     config.add(:openid_connect_authorization_code_expiration_seconds, type: :integer)
     config.add(:openid_connect_content_security_form_action_enabled, type: :boolean)
     config.add(:openid_connect_private_key_jwt_pkce_enabled, type: :boolean)
+    config.add(:openid_connect_private_key_jwt_pkce_excluded_issuers, type: :json)
     config.add(
       :openid_connect_redirect,
       type: :string,

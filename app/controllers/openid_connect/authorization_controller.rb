@@ -73,7 +73,7 @@ module OpenidConnect
     end
 
     def check_sp_handoff_bounced
-      return unless sp_handoff_bouncer.bounced?
+      return unless sp_handoff_bouncer.bounced?(issuer: issuer)
       analytics.sp_handoff_bounced_detected
       redirect_to bounced_url
       true
