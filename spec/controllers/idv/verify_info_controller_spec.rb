@@ -1371,49 +1371,92 @@ RSpec.describe Idv::VerifyInfoController do
             expect(controller.idv_session.pii_from_doc).to be_nil
           end
 
-          context 'when device profiling status is "reject"' do
-            let(:threatmetrix_review_status) { 'reject' }
+          context 'when device profiling status passes' do
+            let(:threatmetrix_review_status) { 'pass' }
 
-            it 'uses the normal warning redirect' do
-              get :show
+            context 'when hybrid device profiling status is "reject"' do
+              let(:hybrid_mobile_threatmetrix_review_status) { 'reject' }
 
-              expect(response).to redirect_to(idv_session_errors_warning_url)
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              it 'uses the non-stepdown warning redirect' do
+                get :show
+
+                expect(response).to redirect_to(idv_session_errors_warning_url)
+                expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              end
+            end
+
+            context 'when hybrid device profiling status is "review"' do
+              let(:hybrid_mobile_threatmetrix_review_status) { 'review' }
+
+              it 'uses non-stepdown warning redirect' do
+                get :show
+
+                expect(response).to redirect_to(idv_session_errors_warning_url)
+                expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              end
+            end
+
+            context 'when hybrid device profiling stage does not exist' do
+              before do
+                allow(adjudicated_result).to receive(:hybrid_mobile_device_profiling_result)
+                  .and_return({})
+              end
+
+              it 'steps down by redirecting to authorize' do
+                get :show
+
+                expect(response).to redirect_to(idv_resolution_stepdown_request_url)
+              end
             end
           end
 
-          context 'when hybrid mobile device profiling has passed' do
+          context 'when device profiling status is "reject' do
             let(:threatmetrix_review_status) { 'reject' }
-            let(:hybrid_mobile_threatmetrix_review_status) { 'pass' }
 
-            it 'uses the normal warning redirect' do
-              get :show
+            context 'when hybrid device profiling status is "reject"' do
+              let(:hybrid_mobile_threatmetrix_review_status) { 'reject' }
 
-              expect(response).to redirect_to(idv_session_errors_warning_url)
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              it 'uses the non-stepdown warning redirect' do
+                get :show
+
+                expect(response).to redirect_to(idv_session_errors_warning_url)
+                expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              end
             end
-          end
 
-          context 'when device profiling status is "review"' do
-            let(:threatmetrix_review_status) { 'review' }
+            context 'when hybrid device profiling status is "pass"' do
+              let(:hybrid_mobile_threatmetrix_review_status) { 'pass' }
 
-            it 'uses the normal warning redirect' do
-              get :show
+              it 'uses the non-stepdown warning redirect' do
+                get :show
 
-              expect(response).to redirect_to(idv_session_errors_warning_url)
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+                expect(response).to redirect_to(idv_session_errors_warning_url)
+                expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              end
             end
-          end
 
-          context 'when hybrid mobile threatmetrix has passed' do
-            let(:threatmetrix_review_status) { 'reject' }
-            let(:hybrid_mobile_threatmetrix_review_status) { 'pass' }
+            context 'when hybrid device profiling status is "review"' do
+              let(:hybrid_mobile_threatmetrix_review_status) { 'review' }
 
-            it 'uses the normal warning redirect' do
-              get :show
+              it 'uses the non-stepdown warning redirect' do
+                get :show
 
-              expect(response).to redirect_to(idv_session_errors_warning_url)
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+                expect(response).to redirect_to(idv_session_errors_warning_url)
+                expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              end
+            end
+
+            context 'when hybrid device profiling stage does not exist' do
+              before do
+                allow(adjudicated_result).to receive(:hybrid_mobile_device_profiling_result)
+                  .and_return({})
+              end
+              it 'uses the non-stepdown warning redirect' do
+                get :show
+
+                expect(response).to redirect_to(idv_session_errors_warning_url)
+                expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              end
             end
           end
         end
