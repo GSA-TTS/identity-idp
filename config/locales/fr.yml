@@ -1093,7 +1093,6 @@ headings.passwords.forgot: Mot de passe oublié ?
 headings.piv_cac_login.account_not_found: Votre carte d’employé fédéral n’est pas associée à un compte
 headings.piv_cac_login.add: Utilisez votre lecteur de carte à puce pour configurer votre carte PIV (personal identity verification, vérification d’identité personnelle) ou CAC (common access card, carte d’accès commun). Vous pouvez utiliser l’une ou l’autre carte comme méthode d’authentification à deux facteurs pour vous connecter.
 headings.piv_cac_login.new: Insérer votre carte d’employé fédéral
-headings.piv_cac_login.success: Votre carte PIV/CAC a bien été configurée comme méthode d’authentification.
 headings.piv_cac_setup.already_associated: La carte PIV/CAC que vous avez présentée est associée à un autre utilisateur.
 headings.piv_cac_setup.new: Utilisez votre carte PIV/CAC pour sécuriser votre compte.
 headings.piv_cac.certificate.bad: Le certificat de la carte d’employé fédéral que vous avez sélectionné n’est pas valide.
@@ -1670,7 +1669,10 @@ nds.account_nav.security: Sécurité
 nds.animated_media.pause: Mettre l’animation en pause
 nds.animated_media.play: Lire l’animation
 nds.backup_codes.acknowledgment: J’ai enregistré mes codes de sauvegarde dans un endroit sûr
+nds.backup_codes.copied: Codes de sauvegarde copiés
 nds.backup_codes.info: Les codes de sauvegarde vous permettent de vous connecter si vous perdez l’accès à votre téléphone ou à vos autres méthodes de connexion. Chaque code ne fonctionne qu’une seule fois. Ne partagez pas ces codes.
+nds.backup_codes.only_method_body: Si vous avez un téléphone ou un autre appareil, ajoutez une deuxième méthode pour protéger votre compte. Sinon, conservez vos codes de sauvegarde en lieu sûr. Si vous les perdez, vous ne pourrez plus vous connecter à %{app_name}.
+nds.backup_codes.only_method_title: Les codes de sauvegarde sont votre seule méthode de connexion
 nds.backup_codes.title: Enregistrez vos codes de sauvegarde
 nds.capture_complete.info: Votre pièce d’identité a été vérifiée avec succès. Retournez sur votre ordinateur pour terminer la vérification de votre identité.
 nds.choose_id_type.id_types_link: Voir les pièces d’identité valides
@@ -1683,6 +1685,7 @@ nds.choose_id_type.subtitle_html: Prenez des photos de votre pièce d’identit�
 nds.choose_id_type.title: Choisissez votre type de pièce d’identité
 nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.clipboard_button.copied: Copié
+nds.completions.edit_email_label: Modifier l’adresse e-mail
 nds.completions.heading_idv: Identité vérifiée
 nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
@@ -1708,6 +1711,7 @@ nds.dashboard_home.disconnect_delegation_generic: Déconnecter ce service %{amer
 nds.dashboard_home.manage_preferences: Gérer les préférences
 nds.dashboard_home.preferred_email: Adresse e-mail préférée
 nds.dashboard_home.service_options: Options pour %{sp_name}
+nds.dashboard_security.flash.backup_codes_deleted: Codes de sauvegarde supprimés
 nds.dashboard_security.piv_cac_added_on: Ajouté le %{date}
 nds.dashboard_security.webauthn_add: Ajouter une clé
 nds.dashboard_security.webauthn_nickname: Surnom de la clé
@@ -1804,8 +1808,16 @@ nds.links.cancel_account_creation: Annuler la création du compte
 nds.masked_value.hidden_label: Masqué
 nds.masked_value.phone_label: numéro de téléphone se terminant par %{last_four}
 nds.masked_value.ssn_label: numéro de sécurité sociale se terminant par %{last_four}
+nds.mfa_added.auth_app: Votre application d’authentification a bien été ajoutée à votre compte.
+nds.mfa_added.backup_codes: Vos codes de sauvegarde ont bien été ajoutés à votre compte.
+nds.mfa_added.phone: Votre numéro de téléphone a bien été ajouté à votre compte.
+nds.mfa_added.piv_cac: Votre carte d’identification d’employé fédéral a bien été ajoutée à votre compte.
+nds.mfa_added.title: Méthode d’authentification ajoutée
+nds.mfa_added.webauthn: Votre clé de sécurité a bien été ajoutée à votre compte.
+nds.mfa_added.webauthn_platform: Votre clé d’accès a bien été ajoutée à votre compte.
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
+nds.mfa_confirmation.passkey_heading: Clé d’accès ajoutée
 nds.mfa_confirmation.skip: Ignorer
 nds.mfa_locked.get_help_html: '%{read_link_html} ou %{support_link_html}.'
 nds.mfa_options.account_reset: Vous ne pouvez utiliser aucune de ces méthodes ? Supprimez votre compte et créez-en un nouveau. Les informations que les organismes publics détiennent à votre sujet ne seront pas supprimées.
@@ -1820,6 +1832,9 @@ nds.mfa_setup.heading: Sécurisez votre compte
 nds.mfa_setup.heading_second: Choisissez une deuxième méthode d’authentification
 nds.mfa_setup.heading_step_up: Méthode d’authentification supplémentaire requise
 nds.mfa_setup.intro: Votre compte protège vos renseignements personnels. Ajoutez une couche de protection en choisissant une méthode d’authentification à plusieurs facteurs. Modifiez vos méthodes à tout moment dans les paramètres de votre compte.
+nds.mfa_setup.intro_personal_key: Ajoutez une autre méthode d’authentification au cas où vous perdriez votre clé personnelle.
+nds.mfa_setup.intro_phishing_resistant: Cette application exige une clé de sécurité ou une pièce d’identité gouvernementale (PIV ou CAC). Ajoutez deux options au cas où vous en perdriez une.
+nds.mfa_setup.intro_piv_cac: Cette application exige une pièce d’identité gouvernementale (PIV ou CAC).
 nds.mfa_setup.intro_second: Configurez une deuxième méthode pour toujours pouvoir accéder à votre compte, même si votre méthode principale n’est pas disponible.
 nds.mfa_setup.options.auth_app: Application d’authentification
 nds.mfa_setup.options.auth_app_info: Obtenez un code à usage unique depuis une application sur votre téléphone. Elle fonctionne même sans signal.
@@ -1833,8 +1848,11 @@ nds.mfa_setup.options.webauthn: Clé de sécurité
 nds.mfa_setup.options.webauthn_info: Insérez une petite clé physique dans votre appareil pour prouver que c’est bien vous.
 nds.mfa_setup.options.webauthn_platform: Clé d’accès
 nds.mfa_setup.options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter. Rien à retenir, rien à voler pour les pirates.
+nds.mfa.auth_app_limit: Vous avez ajouté le nombre maximum d’applications d’authentification.
 nds.mfa.choose_another_method: Choisir une autre méthode
+nds.mfa.piv_cac_limit: Vous avez ajouté le nombre maximum d’ID d’employé fédéral.
 nds.mfa.remember_device_info: Sélectionnez cette option pour ignorer l’authentification sur les sites pris en charge. Ne la sélectionnez pas si vous êtes sur un appareil public ou partagé.
+nds.mfa.second_method_warning: Si vous perdez votre seule méthode d’authentification, vous devrez supprimer votre compte et recommencer.
 nds.nist_badge.subtitle: Institut national des normes et de la technologie
 nds.nist_badge.title: Chiffré. Protégé. Éprouvé.
 nds.otp_verification.change_phone_number: Changer de numéro de téléphone
@@ -1858,10 +1876,12 @@ nds.personal_key.info: Votre clé personnelle est le seul moyen d’accéder à 
 nds.phone_errors.gpo_button: Vérifiez plutôt par courrier
 nds.phone_required.heading: Un numéro de téléphone américain est requis
 nds.phone_required.info: Actuellement, la vérification de votre identité nécessite un numéro de téléphone américain. Nous travaillons à ajouter d’autres options et mettrons cette page à jour lorsqu’elles seront disponibles.
+nds.phone_setup.delivery_question: Comment souhaitez-vous recevoir votre code ?
 nds.phone_setup.delivery.sms: Message texte
 nds.phone_setup.delivery.voice: Appel téléphonique
 nds.phone_setup.heading: Saisissez votre numéro de téléphone
 nds.phone_setup.info: Nous vous enverrons un code à 6 chiffres par texto ou par appel. Lignes téléphoniques standard uniquement. Pas de VoIP ni de numéros surtaxés. Des frais de messagerie et de données peuvent s’appliquer.
+nds.phone_setup.info_html: Nous vous enverrons un code à 6 chiffres par texto ou par appel. Lignes téléphoniques standard uniquement (pas de VoIP). Des frais de messagerie et de données peuvent s’appliquer. %{terms_link_html}
 nds.piv_cac_setup.animation_alt: Insertion d’une carte PIV/CAC dans un lecteur de cartes
 nds.piv_cac_setup.nickname: Surnom de l’identifiant
 nds.piv_cac_setup.step_1: Saisissez un surnom
@@ -1899,6 +1919,7 @@ nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoi
 nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
 nds.security_check_failed.learn_more: En savoir plus sur les tests de sécurité
+nds.select_email.intro: Sélectionnez ou ajoutez l’adresse e-mail que vous souhaitez employer pour accéder à %{sp}.
 nds.sign_in.heading_sp: Connectez-vous à %{sp}
 nds.sign_in.password_updated_body: Veuillez vous connecter avec votre nouveau mot de passe.
 nds.sign_in.password_updated_heading: Votre mot de passe a été modifié.
@@ -1919,6 +1940,7 @@ nds.ssn.heading_html: 'Saisir votre numéro de <span class="nowrap">sécurité s
 nds.ssn.info: Nous l’utilisons pour vérifier votre identité. Il est chiffré et n’est jamais partagé sans votre autorisation.
 nds.ssn.return_to_account: Retourner à votre compte
 nds.ssn.return_to_sp: Retourner à %{sp_name}
+nds.totp_setup.new.code_copied: Code de configuration copié
 nds.totp_setup.new.code_label: Code
 nds.totp_setup.new.heading: Configurer une appli d’authentification
 nds.totp_setup.new.nickname_label: Surnom de l’appli
@@ -1932,11 +1954,19 @@ nds.verify_info.address: Adresse
 nds.verify_password.heading: Saisissez votre mot de passe
 nds.verify_personal_key.info: Une fois que vous l’avez saisie, vous recevrez une nouvelle clé.
 nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
-nds.webauthn_platform_recommended.description: Authentifiez-vous de la même manière que vous déverrouillez votre appareil, que ce soit avec votre visage ou votre empreinte digitale, un mot de passe ou une autre méthode.
 nds.webauthn_platform_recommended.heading: Configurez une clé d’accès pour une connexion plus sécurisée
 nds.webauthn_platform_recommended.info_html: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour vous connecter, comme pour déverrouiller votre appareil. Les clés d’accès %{phishing_resistant_html} et nous ne conservons jamais votre visage ni votre empreinte digitale.
 nds.webauthn_platform_recommended.phishing_resistant: résistent à l’hameçonnage
+nds.webauthn_setup_mismatch.platform_description: Nous avons remarqué que vous utilisiez une clé d’accès, et non une clé de sécurité. Sélectionnez « Suite » pour vous connecter avec votre clé d’accès à partir de maintenant, ou « Annuler » pour la supprimer.
+nds.webauthn_setup_mismatch.platform_heading: Clé d’accès détectée
+nds.webauthn_setup_mismatch.roaming_description: Nous avons remarqué que vous utilisiez une clé de sécurité, et non une clé d’accès. Sélectionnez « Suite » pour vous connecter avec votre clé de sécurité à partir de maintenant, ou « Annuler » pour la supprimer.
+nds.webauthn_setup.heading: Configurer votre clé de sécurité
+nds.webauthn_setup.insert_step: Insérer votre clé de sécurité
+nds.webauthn_setup.nickname_label: Surnom de la clé
+nds.webauthn_setup.nickname_step: Saisissez un surnom
 nds.webauthn_setup.platform_heading: Ajouter une clé d’accès
+nds.webauthn_setup.platform_info: Vous devrez configurer une méthode d’authentification supplémentaire après avoir ajouté une clé d’accès.
+nds.webauthn_setup.security_key_step_info: Sélectionnez « Configurer votre clé de sécurité » et suivez les instructions de votre navigateur.
 nds.webauthn_verification.platform_button: Utiliser la clé d’accès
 nds.webauthn_verification.platform_error_heading: Échec de la clé d’accès
 nds.webauthn_verification.platform_heading: Utiliser votre clé d’accès
