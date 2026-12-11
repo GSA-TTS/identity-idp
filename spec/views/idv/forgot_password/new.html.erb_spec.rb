@@ -52,7 +52,7 @@ RSpec.describe 'idv/forgot_password/new.html.erb' do
       expect(rendered).to have_selector(
         '.auth__header .nds-status-icon.nds-status-icon--info svg[aria-hidden="true"]',
       )
-      expect(rendered).to include(NDS::IconComponent.markup_for('nds/icons/info/24.svg'))
+      expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('info')}")
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector('h1', text: t('idv.forgot_password.modal_header'))
       expect(rendered).to have_selector('.auth__form-page-body hr.divider')

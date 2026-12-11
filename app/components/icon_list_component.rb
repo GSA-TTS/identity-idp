@@ -34,5 +34,25 @@ class IconListComponent < BaseComponent
       classes << "text-#{color}" if color
       classes
     end
+
+    # NDS bucket: design-system icon (sized by the design system's
+    # `.usa-icon-list .usa-icon-list__icon .usa-icon`). Legacy: USWDS icon.
+    def icon_component
+      if nds_layout?
+        NDS::IconComponent.new(icon:, size: 16)
+      else
+        IconComponent.new(icon:)
+      end
+    end
+
+    private
+
+    # Mirrors NDSBucketResolvable#nds_bucket?: legacy when the bucket can't be
+    # resolved (mailers, isolated renders without an auth context).
+    def nds_layout?
+      helpers.respond_to?(:nds_layout?) && helpers.nds_layout?
+    rescue Devise::MissingWarden
+      false
+    end
   end
 end

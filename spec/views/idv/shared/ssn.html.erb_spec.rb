@@ -201,6 +201,7 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
     let(:updating_ssn) { false }
+    let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
 
     before do
       assign(
@@ -208,7 +209,7 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
         Idv::SsnPresenter.new(
           sp_name: sp_name,
           ssn_form: Idv::SsnFormatForm.new(updating_ssn ? '900-12-3456' : nil),
-          step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS,
+          step_indicator_steps:,
         ),
       )
       render template: 'idv/shared/ssn', locals: {
@@ -234,28 +235,67 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
       )
     end
 
-    it 'keeps the no-SSN copy and the exit off-ramp as a tertiary action' do
-      expect(rendered).to have_css('h2', text: t('doc_auth.headings.no_ssn'))
-      expect(rendered).to have_text(t('doc_auth.info.no_ssn'))
+    it 'renders the no-SSN exit off-ramp under a divider below the actions' do
+      expect(rendered).to have_css('.auth__actions hr.divider + p.copy.copy--muted.copy--centered')
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_url(step: 'ssn_offramp')}']",
+        '.auth__actions p.copy--muted',
+        text: t('doc_auth.headings.no_ssn'),
+      )
+      expect(rendered).not_to have_text(t('doc_auth.info.no_ssn'))
+      expect(rendered).to have_css(
+        '.auth__actions p.copy--muted a.link--unbroken',
+        text: t('nds.ssn.return_to_sp', sp_name:),
+      )
+    end
+
+    it 'leaves the test-SSN hint to the sandbox testing card instead of a visible alert' do
+      expect(rendered).not_to have_text(t('doc_auth.instructions.test_ssn'))
+      expect(rendered).to have_css(
+        "[hidden][data-sandbox-testing-note='#{t('doc_auth.instructions.test_ssn')}']",
+        visible: :all,
       )
     end
 
     it 'sets the verification header progress' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    it 'puts the form-page card directly inside the form' do
+      expect(rendered).to have_css('form > .auth--form-page')
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress and uses the in-person description (Figma 1040:16077)' do
+        # The file-level before block already rendered once with the remote steps; the in-person
+        # render must not add a second stepper.
+        expect(Capybara.string(view.content_for(:nds_header_progress))).to have_css(
+          '.progress',
+          count: 1,
+        )
+        expect(rendered).to have_css('.auth__intro-description', text: t('doc_auth.info.ssn'))
+        expect(rendered).not_to have_text(t('nds.ssn.info', app_name: APP_NAME))
+      end
     end
 
     context 'when updating the SSN' do
       let(:updating_ssn) { true }
 
-      it 'uses the update heading, prefilled value, update submit and a back action' do
-        expect(rendered).to have_css('h1', text: t('doc_auth.headings.ssn_update'))
+      it 'still renders the no-SSN exit off-ramp' do
+        expect(rendered).to have_css(
+          '.auth__actions hr.divider + p.copy--muted',
+          text: t('doc_auth.headings.no_ssn'),
+        )
+      end
+
+      it 'keeps the enter heading and Continue, with the prefilled value and a back action' do
+        expect(rendered).to have_css('h1', text: t('doc_auth.headings.ssn'))
         expect(rendered).to have_css('.usa-input__control--ssn[value="•••-••-•••6"]')
         expect(rendered).to have_css('input[data-nds-ssn-value][value="900123456"]', visible: :all)
-        expect(rendered).to have_css('button[type=submit]', text: t('forms.buttons.submit.update'))
+        expect(rendered).to have_css('button[type=submit]', text: t('forms.buttons.continue'))
         expect(rendered).to have_link(t('forms.buttons.back'), href: idv_verify_info_path)
       end
     end

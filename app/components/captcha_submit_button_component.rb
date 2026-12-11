@@ -13,6 +13,21 @@ class CaptchaSubmitButtonComponent < BaseComponent
     @tag_options = tag_options
   end
 
+  # The NDS bucket uses the design system's loading pattern (NDS::SpinnerButtonComponent); the
+  # legacy bucket keeps SpinnerButtonComponent. Same bucket check as NDSBucketResolvable#nds_bucket?
+  # (legacy when the bucket can't be resolved).
+  def spinner_button_class
+    nds_bucket? ? NDS::SpinnerButtonComponent : SpinnerButtonComponent
+  end
+
+  def nds_bucket?
+    return false unless helpers.respond_to?(:nds_layout?)
+
+    helpers.nds_layout?
+  rescue Devise::MissingWarden
+    false
+  end
+
   def show_mock_score_field?
     IdentityConfig.store.recaptcha_mock_validator
   end

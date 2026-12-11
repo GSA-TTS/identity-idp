@@ -22,6 +22,24 @@ RSpec.describe LinkHelper do
       expect(link).to have_css('.usa-link--external')
     end
 
+    context 'in the NDS layout' do
+      before { define_singleton_method(:nds_layout?) { true } }
+
+      it 'omits the legacy external link class' do
+        expect(link).to have_css('[target=_blank]')
+        expect(link).not_to have_css('.usa-link--external')
+      end
+    end
+
+    context 'with an explicit nds_layout option' do
+      let(:html_options) { { nds_layout: true } }
+
+      it 'omits the legacy external link class without rendering the option' do
+        expect(link).not_to have_css('.usa-link--external')
+        expect(link).not_to have_css('[nds_layout]')
+      end
+    end
+
     context 'with unsafe html' do
       let(:name) { '<span data-unsafe>Link</span>' }
 

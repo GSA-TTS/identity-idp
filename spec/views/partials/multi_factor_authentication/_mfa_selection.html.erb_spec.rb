@@ -203,7 +203,7 @@ RSpec.describe 'partials/multi_factor_authentication/_mfa_selection.html.erb' do
 
       it 'renders the recommended badge' do
         expect(rendered).to have_css(
-          '.card__badge',
+          '.badge.badge--primary',
           text: t('nds.mfa_setup.badge_passkey'),
         )
       end
@@ -220,7 +220,7 @@ RSpec.describe 'partials/multi_factor_authentication/_mfa_selection.html.erb' do
       it 'renders a disabled card with the configuration badge' do
         expect(rendered).to have_css('.card--mfa[disabled]')
         expect(rendered).to have_css(
-          '.card__badge--success',
+          '.badge.badge--success',
           text: option.mfa_configuration_description,
         )
       end
