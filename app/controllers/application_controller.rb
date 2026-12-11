@@ -663,6 +663,10 @@ class ApplicationController < ActionController::Base
     redirect_to user_please_call_url
   end
 
+  def confirm_user_is_not_suspended
+    redirect_to user_please_call_url if current_user&.suspended?
+  end
+
   def confirm_password_change_not_required
     return unless session[:redirect_to_change_password]
 
