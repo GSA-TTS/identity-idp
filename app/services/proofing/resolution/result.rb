@@ -73,13 +73,13 @@ module Proofing
                                   { customer_user_id: customer_user_id } : {}
         bypassed_checks = bypassed_reason_codes.present? ?
                         { bypassed_reason_codes: bypassed_reason_codes } : {}
+        vendor_response_metadata = { request_id:, response_description: }.compact
         {
           success: success?,
           errors: errors,
           exception: exception,
           timed_out: timed_out?,
           transaction_id: transaction_id,
-          request_id:,
           reference: reference,
           reason_codes: reason_codes,
           can_pass_with_additional_verification:
@@ -91,8 +91,7 @@ module Proofing
           vendor_id:,
           vendor_workflow:,
           verified_attributes:,
-          response_description:,
-        }.merge(customer_user_id_hash).merge(bypassed_checks)
+        }.merge(customer_user_id_hash).merge(bypassed_checks).merge(vendor_response_metadata)
       end
 
       def failed_result_can_pass_with_additional_verification?
