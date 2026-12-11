@@ -50,27 +50,35 @@ RSpec.describe 'users/piv_cac_login/error.html.erb' do
       render
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_css('.nds-status-icon.nds-status-icon--error')
+      expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--error')
       expect(rendered).to have_css(
         '.auth--form-page h1',
         text: t('headings.piv_cac_login.account_not_found'),
       )
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
+    end
+
+    it 'renders any flash inside the status page instead of the layout flash slot' do
+      flash[:error] = 'Flash message'
+      render
+
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
+      expect(rendered).to have_css('.auth--form-page', text: 'Flash message')
     end
 
     it 'renders the presenter description with its sign in and create account links' do
       render
 
-      expect(rendered).to have_css('.auth__form-page-body .copy--muted > p', count: 2)
-      expect(rendered).not_to have_css('.auth__form-page-body .copy--muted p p')
+      expect(rendered).to have_css('.auth__intro-description > p', count: 2)
+      expect(rendered).not_to have_css('.auth__intro-description p p')
 
       expect(rendered).to have_css(
-        ".auth__form-page-body .copy--muted a[href='#{root_url}']",
+        ".auth__intro-description a[href='#{root_url}']",
         text: t('headings.sign_in_without_sp'),
       )
       expect(rendered).to have_css(
-        ".auth__form-page-body .copy--muted a[href='#{sign_up_email_url}']",
+        ".auth__intro-description a[href='#{sign_up_email_url}']",
         text: t('links.create_account'),
       )
     end
@@ -79,7 +87,7 @@ RSpec.describe 'users/piv_cac_login/error.html.erb' do
       render
 
       expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button.usa-button--secondary" \
+        ".auth__actions .actions a.usa-button:not(.usa-button--secondary)" \
         "[href='#{new_user_session_url}']",
         text: t('instructions.mfa.piv_cac.back_to_sign_in'),
       )
@@ -96,10 +104,10 @@ RSpec.describe 'users/piv_cac_login/error.html.erb' do
           text: t('headings.piv_cac.certificate.expired'),
         )
         expect(rendered).to have_css(
-          ".auth__form-page-body .copy--muted p a[href='#{login_piv_cac_url}']",
+          ".auth__intro-description p a[href='#{login_piv_cac_url}']",
           text: t('instructions.mfa.piv_cac.please_try_again'),
         )
-        expect(rendered).to have_css('.auth__form-page-body .copy--muted > p', count: 1)
+        expect(rendered).to have_css('.auth__intro-description > p', count: 1)
       end
     end
 
@@ -114,7 +122,7 @@ RSpec.describe 'users/piv_cac_login/error.html.erb' do
           text: t('headings.piv_cac.certificate.none'),
         )
         expect(rendered).to have_css(
-          ".auth__form-page-body .copy--muted p a[href='#{login_piv_cac_url}']",
+          ".auth__intro-description p a[href='#{login_piv_cac_url}']",
           text: t('instructions.mfa.piv_cac.try_again'),
         )
       end
@@ -131,7 +139,7 @@ RSpec.describe 'users/piv_cac_login/error.html.erb' do
           text: t('headings.piv_cac.token.missing'),
         )
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy--muted p',
+          '.auth__intro-description p',
           text: t('instructions.mfa.piv_cac.http_failure'),
         )
       end

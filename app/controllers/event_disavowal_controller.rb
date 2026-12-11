@@ -40,7 +40,10 @@ class EventDisavowalController < ApplicationController
   end
 
   def password_reset_params
-    params.require(:event_disavowal_password_reset_from_disavowal_form).permit(:password)
+    params.require(:event_disavowal_password_reset_from_disavowal_form).permit(
+      :password,
+      :password_confirmation,
+    )
   end
 
   def validate_disavowed_event
