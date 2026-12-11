@@ -464,6 +464,7 @@ RSpec.describe Proofing::Resolution::ResultAdjudicator do
             state: 'MT',
             identity_doc_address_state: nil,
             state_id_jurisdiction: 'ND',
+            account_drivers_license_issuer: 'ND',
             state_id_number: '#############',
             ipp_current_address_matches_id: nil,
             phone: {
@@ -490,6 +491,7 @@ RSpec.describe Proofing::Resolution::ResultAdjudicator do
             state: 'MT',
             identity_doc_address_state: 'MT',
             state_id_jurisdiction: 'ND',
+            account_drivers_license_issuer: 'ND',
             state_id_number: '#############',
             state_id_verified_attributes: %i[ssn dob],
             ipp_current_address_matches_id: true,
