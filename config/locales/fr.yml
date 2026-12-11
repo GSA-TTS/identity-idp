@@ -1111,7 +1111,6 @@ headings.redirecting: Redirection
 headings.residential_address: Adresse résidentielle actuelle
 headings.session_timeout_warning: Vous avez besoin de plus de temps ?
 headings.sign_in_existing_users: Se connecter pour les utilisateurs existants
-headings.sign_in_to_sp: Connectez-vous à %{sp}
 headings.sign_in_with_sp: Se connecter pour continuer vers %{sp}
 headings.sign_in_without_sp: Se connecter
 headings.sp_handoff_bounced: Un problème est survenu lors de la connexion à %{sp_name}
@@ -1713,24 +1712,27 @@ nds.dashboard_security.piv_cac_added_on: Ajouté le %{date}
 nds.dashboard_security.webauthn_add: Ajouter une clé
 nds.dashboard_security.webauthn_nickname: Surnom de la clé
 nds.dashboard_security.webauthn_platform_nickname: Surnom de la clé d’accès
-nds.destructive_account_reset.cancel_request.cancel_button: Annuler la suppression du compte
-nds.destructive_account_reset.cancel_request.title: Annuler la suppression du compte
+nds.destructive_account_reset.cancel_request.cancel_button: Conserver mon compte
+nds.destructive_account_reset.cancel_request.subtitle: Annulez votre demande de suppression de compte. Vous pourrez continuer à l’utiliser normalement.
+nds.destructive_account_reset.cancel_request.title: Conserver votre compte ?
 nds.destructive_account_reset.confirm_delete_account.create_account: Créer un nouveau compte
 nds.destructive_account_reset.confirm_delete_account.heading: Compte supprimé
-nds.destructive_account_reset.confirm_request.cancel_note: Si vous changez d’avis, vous pouvez annuler la suppression de votre compte à tout moment.
+nds.destructive_account_reset.confirm_request.cancel_note: Vous avez changé d’avis ? Vous pouvez annuler à tout moment avant la fin de la procédure.
 nds.destructive_account_reset.confirm_request.heads_up: Important
-nds.destructive_account_reset.confirm_request.intro_html: Nous avons envoyé un e-mail à <strong>%{email}</strong> pour lancer le processus de suppression du compte. Cela ne signifie pas que votre compte a été supprimé.
-nds.destructive_account_reset.confirm_request.second_email: Par mesure de sécurité, %{waiting_period} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra le lien permettant de poursuivre la suppression de votre compte.
+nds.destructive_account_reset.confirm_request.intro_html: Nous avons envoyé un e-mail à <strong>%{email}</strong> pour commencer la suppression de votre compte. Votre compte n’est pas encore supprimé.
+nds.destructive_account_reset.confirm_request.second_email: Pour votre sécurité, nous vous enverrons un deuxième e-mail %{waiting_period} après le premier. Il contient le lien pour terminer la suppression de votre compte.
+nds.destructive_account_reset.delete_account.info: Ne le faites que si vous ne pouvez plus accéder à votre compte. Vous ne pourrez rien récupérer de ce qui y est lié, et nous informerons les organismes auxquels vous accédez avec %{app_name} de sa suppression. Vous pourrez ensuite créer un nouveau compte avec la même adresse e-mail.
+nds.destructive_account_reset.delete_account.title: 'Supprimer votre compte ?'
 nds.destructive_account_reset.pending.cancel_request: Annuler la demande de suppression
 nds.destructive_account_reset.pending.canceled_heading: Nous avons annulé votre demande de suppression de votre compte
 nds.destructive_account_reset.pending.canceled_info: Votre demande de suppression de votre compte %{app_name} a été annulée. Vous pouvez continuer d’utiliser votre compte %{app_name} ou créer une nouvelle demande de suppression de compte.
 nds.destructive_account_reset.recovery_options.try_method_description_html: Assurez-vous d’avoir accès aux méthodes d’authentification que vous aviez configurées lors de la création de votre compte, puis %{link_html}.
 nds.destructive_account_reset.request.continue: Continuer la suppression du compte
-nds.destructive_account_reset.request.email1_body: Vous recevrez tout d’abord un e-mail de confirmation. Cela ne signifie pas que votre compte a été supprimé à ce stade.
-nds.destructive_account_reset.request.email1_heading: E-mail 1
-nds.destructive_account_reset.request.email2_body: '%{interval} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra un lien vous permettant de poursuivre la suppression de votre compte. Pour cela, vous devez confirmer que vous voulez supprimer votre compte. Après cette étape, il n’est plus possible d’annuler la suppression d’un compte.'
-nds.destructive_account_reset.request.email2_heading: E-mail 2
-nds.destructive_account_reset.request.emails_heading: 'Si vous continuez, vous recevrez deux e-mails :'
+nds.destructive_account_reset.request.email1_body: Il confirme votre demande. Votre compte n’est pas encore supprimé.
+nds.destructive_account_reset.request.email1_heading: Premier e-mail
+nds.destructive_account_reset.request.email2_body: Il arrive %{interval} plus tard avec un lien pour terminer la suppression de votre compte. Cette dernière étape est irréversible.
+nds.destructive_account_reset.request.email2_heading: Deuxième e-mail
+nds.destructive_account_reset.request.emails_heading: Si vous continuez, nous vous enverrons 2 e-mails
 nds.destructive_account_reset.request.intro: Si vous ne parvenez pas à vous connecter à l’aide des méthodes d’authentification que vous aviez configurées, vous pouvez supprimer votre compte puis en créer un nouveau. Supprimer votre compte n’efface aucune des informations que vous avez stockées auprès d’organismes publics.
 nds.document_capture.heading: Ajoutez des photos de votre pièce d’identité
 nds.document_capture.mdl_alert_body: D’autres portefeuilles numériques seront pris en charge plus tard cette année.
@@ -1805,6 +1807,13 @@ nds.masked_value.ssn_label: numéro de sécurité sociale se terminant par %{las
 nds.mfa_confirmation.add_method: Ajouter une méthode d’authentification
 nds.mfa_confirmation.heading: Ajoutez une méthode d’authentification de secours
 nds.mfa_confirmation.skip: Ignorer
+nds.mfa_locked.get_help_html: '%{read_link_html} ou %{support_link_html}.'
+nds.mfa_options.account_reset: Vous ne pouvez utiliser aucune de ces méthodes ? Supprimez votre compte et créez-en un nouveau. Les informations que les organismes publics détiennent à votre sujet ne seront pas supprimées.
+nds.mfa_options.account_reset_action: Supprimer le compte
+nds.mfa_options.heading: Sélectionner une méthode d’authentification
+nds.mfa_options.sms_info_html: Obtenez un code à usage unique par SMS au <span class="text-no-wrap">%{phone}</span>.
+nds.mfa_options.voice_info_html: Obtenez un code à usage unique par appel téléphonique au <span class="text-no-wrap">%{phone}</span>.
+nds.mfa_options.webauthn_info: Connectez votre clé de sécurité physique pour vous connecter.
 nds.mfa_options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter.
 nds.mfa_setup.badge_passkey: Rapide et sécurisé
 nds.mfa_setup.heading: Sécurisez votre compte
@@ -1828,10 +1837,13 @@ nds.mfa.choose_another_method: Choisir une autre méthode
 nds.mfa.remember_device_info: Sélectionnez cette option pour ignorer l’authentification sur les sites pris en charge. Ne la sélectionnez pas si vous êtes sur un appareil public ou partagé.
 nds.nist_badge.subtitle: Institut national des normes et de la technologie
 nds.nist_badge.title: Chiffré. Protégé. Éprouvé.
-nds.otp_verification.do_not_share_html: 'Ne partagez pas ce code. Si quelqu’un vous appelle, vous envoie un texto ou un courriel pour vous demander ce code, il peut s’agir d’une arnaque. %{link_html}'
+nds.otp_verification.change_phone_number: Changer de numéro de téléphone
+nds.otp_verification.code_expired_html: '<strong>Votre code à usage unique a expiré.</strong> Cliquez sur « Renvoyer le code » ci-dessous pour en obtenir un nouveau.'
+nds.otp_verification.do_not_share_html: Ne partagez jamais ce code. %{link_html}
 nds.otp_verification.invalid_otp_body: Ce code n’est pas valide. Veuillez réessayer ou demander un nouveau code.
 nds.otp_verification.invalid_otp_heading: Code à usage unique non valide
 nds.otp_verification.learn_more: En savoir plus
+nds.otp_verification.resend_code: Renvoyer le code
 nds.otp_verification.sms.code_sent_html: 'Nous avons envoyé un code à usage unique au %{number_html}.'
 nds.otp_verification.voice.code_sent_html: 'Nous vous avons appelé avec un code à usage unique au %{number_html}.'
 nds.passwords.new.heading: Créez votre mot de passe
@@ -1856,10 +1868,12 @@ nds.piv_cac_setup.step_1: Saisissez un surnom
 nds.piv_cac_setup.step_2: Insérez votre PIV ou CAC dans votre lecteur de carte
 nds.piv_cac_setup.step_3: Ajoutez votre PIV ou CAC
 nds.piv_cac_setup.step_3_info: On vous demandera de choisir un certificat et de saisir votre PIN après avoir cliqué sur le bouton continuer.
-nds.piv_cac_verification.error.bullet_2: Utiliser une autre méthode d’authentification.
+nds.piv_cac_verification.error.bullet_2: Choisir une autre méthode d’authentification.
 nds.piv_cac_verification.error.bullet_3: Contacter l’administrateur de l’agence qui a émis votre carte PIV/CAC.
-nds.piv_cac_verification.error.contact_support_html: '%{link_html} pour obtenir une aide supplémentaire.'
-nds.piv_cac_verification.error.contact_support_link: Contactez le service d’assistance de %{app_name}
+nds.piv_cac_verification.error.get_help_html: Obtenez de l’aide concernant les %{piv_cac_link_html} ou %{support_link_html}.
+nds.piv_cac_verification.error.no_account: Vous n’avez pas de compte %{app_name} ?
+nds.piv_cac_verification.error.piv_cac_help_link: cartes d’employé fédéral
+nds.piv_cac_verification.error.support_link: contactez le service d’assistance de %{app_name}
 nds.post_office.prepare.intro: Suivez les étapes ci-dessous pour générer le code-barres que vous emporterez avec vous au bureau de poste.
 nds.post_office.prepare.step_details: 'Communiquez quelques informations : votre nom, votre date de naissance, le numéro de votre pièce d’identité délivrée par l’État, votre adresse et votre numéro de sécurité sociale.'
 nds.post_office.prepare.step_phone: Ajoutez votre numéro de téléphone américain.
@@ -1885,8 +1899,18 @@ nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoi
 nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
 nds.security_check_failed.learn_more: En savoir plus sur les tests de sécurité
-nds.sign_in.piv_cac: Connectez-vous avec votre identifiant d’employé fédéral
+nds.sign_in.heading_sp: Connectez-vous à %{sp}
+nds.sign_in.password_updated_body: Veuillez vous connecter avec votre nouveau mot de passe.
+nds.sign_in.password_updated_heading: Votre mot de passe a été modifié.
+nds.sign_in.piv_cac: Utiliser l’ID d’employé fédéral
+nds.sign_in.sign_in_failed_heading: Nous n’avons pas pu vous connecter
+nds.sign_in.signed_out_heading: Nous vous avons déconnecté
+nds.sign_in.signed_out_session_limited_body: Vos identifiants ont été utilisés dans un autre navigateur. Veuillez vous reconnecter pour continuer.
+nds.sign_in.signed_out_timeout_body: Pour votre sécurité, %{app_name} met fin à votre session après %{minutes} minutes d’inactivité.
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}
+nds.sms_opt_in.help_links_html: '%{options_link_html} ou consultez les %{terms_link_html}.'
+nds.sms_opt_in.learn_about_auth_options: Découvrez les options d’authentification
+nds.sms_opt_in.terms_link: conditions de service mobile
 nds.socure_errors.in_person_heading: Ou, essayez de confirmer votre identité en personne
 nds.socure_errors.rate_limit_html.one: Vous avez encore <strong>un essai.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.
 nds.socure_errors.rate_limit_html.other: Vous pouvez encore essayer <strong>%{count} fois de plus.</strong> Ensuite, vous devrez attendre 6 heures avant de réessayer.
@@ -1910,13 +1934,12 @@ nds.verify_personal_key.info: Une fois que vous l’avez saisie, vous recevrez u
 nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
 nds.webauthn_platform_recommended.description: Authentifiez-vous de la même manière que vous déverrouillez votre appareil, que ce soit avec votre visage ou votre empreinte digitale, un mot de passe ou une autre méthode.
 nds.webauthn_platform_recommended.heading: Configurez une clé d’accès pour une connexion plus sécurisée
-nds.webauthn_platform_recommended.info_html: Les clés d’accès %{phishing_resistant_html} et nous ne conservons aucun enregistrement de votre visage ou de vos empreintes digitales, ce qui préserve la confidentialité de vos informations.
+nds.webauthn_platform_recommended.info_html: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour vous connecter, comme pour déverrouiller votre appareil. Les clés d’accès %{phishing_resistant_html} et nous ne conservons jamais votre visage ni votre empreinte digitale.
 nds.webauthn_platform_recommended.phishing_resistant: résistent à l’hameçonnage
 nds.webauthn_setup.platform_heading: Ajouter une clé d’accès
 nds.webauthn_verification.platform_button: Utiliser la clé d’accès
 nds.webauthn_verification.platform_error_heading: Échec de la clé d’accès
 nds.webauthn_verification.platform_heading: Utiliser votre clé d’accès
-nds.webauthn_verification.platform_intro: Authentifiez-vous de la même manière que vous déverrouillez votre appareil, que ce soit avec votre visage ou votre empreinte digitale, un mot de passe ou une autre méthode.
 nds.webauthn_verification.roaming_error_heading: Problème de détection de la clé de sécurité
 nds.webauthn_verification.roaming_intro: Utilisez la clé de sécurité associée à votre compte.
 notices.account_reactivation: Parfait ! Vous avez votre clé personnelle.

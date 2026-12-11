@@ -388,6 +388,12 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         )
       end
 
+      it 'requires the code and gates Continue until it is entered' do
+        render
+
+        expect(rendered).to have_css('form[data-nds-submit-gate] input#code[required]')
+      end
+
       it 'submits the code with a Continue primary button' do
         render
 
@@ -398,7 +404,7 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         render
 
         expect(rendered).to have_link(
-          t('links.two_factor_authentication.send_another_code'),
+          t('nds.otp_verification.resend_code'),
           href: resend_path,
         )
       end
@@ -432,6 +438,27 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         end
       end
 
+      context 'when setting up an unconfirmed phone' do
+        before do
+          data = presenter_data.merge(unconfirmed_phone: true)
+          @presenter = TwoFactorAuthCode::PhoneDeliveryPresenter.new(
+            data: data,
+            view: view,
+            service_provider: nil,
+          )
+        end
+
+        it 'offers to change the phone number instead of choosing another method' do
+          render
+
+          expect(rendered).to have_link(
+            t('nds.otp_verification.change_phone_number'),
+            href: phone_setup_path,
+          )
+          expect(rendered).not_to have_link(t('nds.mfa.choose_another_method'))
+        end
+      end
+
       context 'during account creation' do
         let(:in_account_creation_flow) { true }
 
@@ -447,8 +474,8 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
               text: t('step_indicator.flows.account_creation.security'),
             )
             expect(progress).to have_css(
-              '.progress__step[aria-current="step"] .progress__step-counter',
-              text: '1 / 2',
+              '.progress__step[aria-current="step"] .usa-sr-only',
+              text: t('step_indicator.substep', current: 1, total: 2),
             )
           end
         end
@@ -461,8 +488,8 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
             progress = view.content_for(:nds_header_progress)
 
             expect(progress).to have_css(
-              '.progress__step[aria-current="step"] .progress__step-counter',
-              text: '2 / 2',
+              '.progress__step[aria-current="step"] .usa-sr-only',
+              text: t('step_indicator.substep', current: 2, total: 2),
             )
           end
         end
@@ -530,12 +557,29 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
           allow(@presenter).to receive(:otp_expiration).and_return(otp_expiration)
         end
 
-        it 'renders the countdown alert with screen-reader live regions' do
+        it 'renders the countdown for screen readers only (Figma shows none here)' do
           render
 
           expect(rendered).to include('countdown-phase-alert')
           expect(rendered).to have_css('#otp-live-phase[aria-live="polite"]', visible: :all)
           expect(rendered).to have_css('#otp-live-expiry[role="alert"]', visible: :all)
+          expect(rendered).to have_css('.usa-sr-only lg-countdown-phase-alert', visible: :all)
+          expect(rendered).not_to have_css('.usa-alert.usa-alert--slim')
+        end
+
+        context 'when adding a phone outside account creation (Account tab, Figma 1276:28611)' do
+          before do
+            allow(@presenter).to receive(:unconfirmed_phone?).and_return(true)
+            allow(view).to receive(:in_account_creation_flow?).and_return(false)
+          end
+
+          it 'shows the countdown as a visible DS slim alert' do
+            render
+
+            expect(rendered).to have_css('.usa-alert.usa-alert--slim')
+            expect(rendered).to have_css('#otp-live-phase[aria-live="polite"]', visible: :all)
+            expect(rendered).not_to have_css('.usa-sr-only lg-countdown-phase-alert', visible: :all)
+          end
         end
       end
     end
