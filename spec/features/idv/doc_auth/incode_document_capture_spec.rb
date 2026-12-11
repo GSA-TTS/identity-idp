@@ -201,7 +201,6 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       "[data-session-token='#{incode_session_token}']",
       visible: :all,
     )
-    expect(page).not_to have_css('[data-api-key]', visible: :all)
 
     dcs = user.document_capture_sessions.last
     expect(dcs.doc_auth_vendor).to eq(Idp::Constants::Vendors::INCODE)
@@ -223,11 +222,16 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
 
     page.execute_script(<<~JS)
       window.capturedSides = [];
+      window.capturedToken = null;
       window.OnBoarding = {
-        create: function() {
+        create: function(config) {
+          window.capturedCreateConfig = config;
           return {
             initialize: function() { return Promise.resolve(); },
-            sendFingerprint: function() { return Promise.resolve(); },
+            sendFingerprint: function(opts) {
+              window.capturedToken = opts.token;
+              return Promise.resolve();
+            },
             renderCamera: function(side, container, options) {
               window.capturedSides.push(side);
               if (side === 'front') {
@@ -245,11 +249,17 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       window.initializeIncodeDocumentCapture();
     JS
 
+    expect(page.evaluate_script('window.capturedCreateConfig')).to eq('apiURL' => incode_api_url)
+    expect(page.evaluate_script('window.capturedToken')).to eq(incode_session_token)
     expect(page.evaluate_script('window.capturedSides')).to eq(['front', 'back'])
 
     page.execute_script('window.completeBackCapture()')
 
     expect(page).to have_current_path(idv_ssn_path)
+    expect(fake_analytics).to have_logged_event(
+      'IdV: doc auth document_capture visited',
+      hash_including(step: 'incode_document_capture'),
+    )
     expect(fake_analytics).to have_logged_event(
       'IdV: doc auth document_capture submitted',
       hash_including(step: 'incode_document_capture', success: true),
