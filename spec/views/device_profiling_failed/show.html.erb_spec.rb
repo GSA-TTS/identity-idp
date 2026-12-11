@@ -36,17 +36,17 @@ RSpec.describe 'device_profiling_failed/show.html.erb' do
       expect(rendered).to have_selector('.nds-status-icon--error .usa-icon')
     end
 
-    it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+    it 'renders no divider under the heading' do
+      expect(rendered).not_to have_selector('hr.divider')
     end
 
     it 'renders the details body copy' do
-      expect(rendered).to have_selector('.auth__form-page-body p')
+      expect(rendered).to have_selector('.auth__intro-description p')
     end
 
-    it 'renders the exit action to the root url' do
-      expect(rendered).to have_selector('.auth__actions')
-      expect(rendered).to have_link(t('links.exit_login', app_name: APP_NAME), href: root_url)
+    it 'does not render an exit action' do
+      expect(rendered).not_to have_selector('.auth__actions')
+      expect(rendered).not_to have_link(t('links.exit_login', app_name: APP_NAME))
     end
 
     it 'does not render any l13n markers' do

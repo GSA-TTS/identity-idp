@@ -47,6 +47,14 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
       expect(rendered).to have_button(t('forms.buttons.continue'))
     end
 
+    it 'renders the rules of use details list without the NDS stack class' do
+      render
+
+      expect(rendered).to have_css('ul li', count: 4)
+      expect(rendered).not_to have_css('ul.stack')
+      expect(rendered).to have_content('Rules of Use:')
+    end
+
     it 'renders a cancel link to the service provider cancel url' do
       render
 
@@ -83,52 +91,53 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        ".auth__intro-description a[href='#{MarketingSite.rules_of_use_url}'][target=_blank]",
+        ".auth__intro-description .copy--muted " \
+          "a.link[href='#{MarketingSite.rules_of_use_url}'][target=_blank]",
         text: t('titles.rules_of_use'),
       )
     end
 
-    it 'renders the rules of use details below a divider' do
+    it 'renders the rules of use details without a divider' do
       render
 
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css('.auth__form-page-body .copy ul li', count: 4)
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).to have_css('.auth__form-page-body .copy ul.stack li', count: 4)
+      expect(rendered).not_to have_content('Rules of Use:')
     end
 
-    it 'posts the required terms checkbox in a card to the rules of use path' do
+    it 'posts the required terms as a design-system bordered checkbox' do
       render
 
       expect(rendered).to have_css("form[action='#{rules_of_use_path}'][method='post']")
       expect(rendered).to have_css(
-        '.auth__form-page-body .card lg-validated-field ' \
-          'input.usa-checkbox__input[type=checkbox][value="1"]' \
+        '.auth__form-page-body lg-validated-field ' \
+          'input.usa-checkbox__input.usa-checkbox__input--bordered[type=checkbox][value="1"]' \
           '[name="rules_of_use_form[terms_accepted]"][required]',
       )
+      expect(rendered).not_to have_css('.auth__form-page-body .card')
       expect(rendered).to have_css(
         'input[type=hidden][name="rules_of_use_form[terms_accepted]"][value="0"]',
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.card label.usa-checkbox__label',
+        'label.usa-checkbox__label',
         text: t('users.rules_of_use.check_box_to_accept', app_name: APP_NAME),
       )
       expect(rendered).to have_css(
-        ".card label a[href='#{MarketingSite.rules_of_use_url}'][target=_blank]",
+        "label a.link--nowrap:not(.link)[href='#{MarketingSite.rules_of_use_url}'][target=_blank]",
         text: t('titles.rules_of_use'),
       )
     end
 
-    it 'renders a Continue submit and a tertiary cancel button' do
+    it 'renders only a Continue submit, as in Product Flows' do
       render
 
       expect(rendered).to have_css(
         '.auth__actions .actions button.usa-button[type=submit]',
         text: t('forms.buttons.continue'),
       )
-      expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button.usa-button--tertiary[href='#{cancel_link_url}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).not_to have_css(".auth__actions a[href='#{cancel_link_url}']")
+      expect(rendered).not_to have_css('.auth__actions .usa-button--tertiary')
     end
 
     it 'does not render the legacy cancel footer or page heading' do
@@ -141,13 +150,10 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
     context 'when the user has not set up MFA yet' do
       let(:user) { create(:user) }
 
-      it 'cancels account creation' do
+      it 'does not render a cancel account creation link' do
         render
 
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel_account_creation'),
-        )
+        expect(rendered).not_to have_css("a[href='#{sign_up_cancel_path}']")
       end
     end
 
@@ -159,7 +165,7 @@ RSpec.describe 'users/rules_of_use/new.html.erb' do
 
         doc = Nokogiri::HTML(rendered)
         checkbox = doc.at_css('input[type=checkbox][name="rules_of_use_form[terms_accepted]"]')
-        error = doc.at_css('.card .usa-error-message')
+        error = doc.at_css('lg-validated-field .usa-error-message')
 
         expect(error.text.strip).to eq(t('forms.validation.required_checkbox'))
         expect(checkbox[:'aria-invalid']).to eq('true')
