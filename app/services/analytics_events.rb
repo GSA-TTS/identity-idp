@@ -4625,6 +4625,144 @@ module AnalyticsEvents
     )
   end
 
+  # Incode WebSDK back image was captured in document capture
+  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_back_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_back_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK front image was captured in document capture
+  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_front_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_front_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK image capture encountered an error
+  # @param [String, nil] side Camera capture side (front, back, passport)
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned by the Incode WebSDK
+  def idv_incode_image_capture_failed(
+    side: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_image_capture_failed,
+      side:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK passport image was captured in document capture
+  # @param [String, nil] id_type Requested document type (passport)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_passport_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_passport_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK processId call finished after document image capture
+  # @param [Boolean] success Whether processId completed without error
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned if processId failed
+  def idv_incode_process_id_completed(
+    success: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_process_id_completed,
+      success:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK initialization completed on the document capture screen
+  # @param [Boolean] success Whether the Incode WebSDK initialized successfully
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [String, nil] fingerprint Device fingerprint metadata returned by Incode SDK
+  # @param [String, nil] geolocation Geolocation metadata returned by Incode SDK
+  # @param [Array<String>, nil] error_codes Error codes returned if initialization failed
+  def idv_incode_sdk_initialized(
+    success: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    fingerprint: nil,
+    geolocation: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_sdk_initialized,
+      success:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      fingerprint:,
+      geolocation:,
+      error_codes:,
+      **extra,
+    )
+  end
+
   # LexisNexis Instant Verify API was called with the following results
   # @param [Boolean] success Result from LexisNexis Instant Verify API call
   # @param [Hash] errors Result from resolution proofing
