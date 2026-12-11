@@ -77,7 +77,7 @@ module TwoFactorAuthentication
         auth_method: params[:otp_delivery_preference],
       )
 
-      flash[:success] = t('notices.phone_confirmed')
+      flash_mfa_added(:phone, t('notices.phone_confirmed'))
       redirect_to next_setup_path || after_mfa_setup_path
     end
 
@@ -217,6 +217,7 @@ module TwoFactorAuthentication
       {
         confirmation_for_add_phone: confirmation_for_add_phone?,
         phone_number: display_phone_to_deliver_to,
+        nds_phone_number_html: nds_phone_to_deliver_to,
         code_value: direct_otp_code,
         in_multi_mfa_selection_flow: in_multi_mfa_selection_flow?,
         otp_expiration: otp_expiration,
@@ -224,6 +225,14 @@ module TwoFactorAuthentication
         otp_make_default_number: selected_otp_make_default_number,
         unconfirmed_phone: unconfirmed_phone?,
       }.merge(generic_data)
+    end
+
+    def nds_phone_to_deliver_to
+      if UserSessionContext.authentication_or_reauthentication_context?(context)
+        NDSMaskedValue.phone_html(phone_configuration.phone)
+      else
+        PhoneFormatter.format(user_session[:unconfirmed_phone])
+      end
     end
 
     def display_phone_to_deliver_to

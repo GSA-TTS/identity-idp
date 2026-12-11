@@ -311,38 +311,125 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.usa-input-group--floating:has(input[type=email]) + .usa-error-message',
+        '.usa-input__shell:has(input[type=email]) + .usa-input__error',
         text: 'Email address is not valid',
       )
       expect(rendered).to have_css(
-        '.usa-input-group--floating:has(input[type=password]) + .usa-error-message',
+        '.usa-input__shell:has(input[type=password]) + .usa-input__error',
         text: 'Please fill in this field.',
       )
-      expect(rendered).not_to have_css('.usa-input-group--floating .usa-error-message')
+      expect(rendered).not_to have_css('.usa-input__shell .usa-error-message')
     end
 
     it 'renders the NDS auth-entry sign-in with email/password + create-account' do
       allow(view).to receive(:params).and_return(ActionController::Parameters.new({}))
       render
       expect(rendered).to have_css('.auth-entry .auth-entry__card section.auth.auth--form-page')
-      expect(rendered).to have_css('form .usa-input-group--floating input.usa-input[type=email]')
-      expect(rendered).to have_css('form .usa-input-group--floating input.usa-input[type=password]')
+      expect(rendered).to have_css('.auth__form-page-body > .form')
+      expect(rendered).to have_css('form input.usa-input__control--floating[type=email]')
       expect(rendered).to have_css(
-        'form .usa-input-group--floating input[type=email] + label.usa-label',
+        'form input.usa-input__control--floating[type=password]',
+      )
+      expect(rendered).to have_css(
+        'form .usa-input__shell .usa-input__floating-label',
         text: t('account.index.email_short'),
       )
-      expect(rendered).to have_css('.auth__inline-link a', text: t('account.login.forgot_password'))
+      expect(rendered).to have_css(
+        '.stack > a.link',
+        text: t('account.login.forgot_password'),
+      )
       expect(rendered).to have_button(t('forms.buttons.continue'))
       expect(rendered).to have_link(t('links.create_account'), href: sign_up_email_path)
       expect(rendered).not_to have_css('.agency-seal')
       expect(rendered).not_to include('ads-')
     end
 
+    describe 'alerts above the card' do
+      it 'shows the password-updated flash as a success alert with a heading' do
+        flash[:info] = t('devise.passwords.updated_not_active')
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry > .auth-entry__card-column > .usa-alert.usa-alert--success ' \
+          '.usa-alert__heading',
+          text: t('nds.sign_in.password_updated_heading'),
+        )
+        expect(rendered).to have_css(
+          '.usa-alert--success .usa-alert__text',
+          text: t('nds.sign_in.password_updated_body'),
+        )
+        expect(rendered).not_to have_css('.auth-entry__card .usa-alert--success')
+      end
+
+      it 'shows the inactivity sign-out flash as an info alert' do
+        flash[:session_timed_out] = 'Timed out.'
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry .usa-alert.usa-alert--info .usa-alert__heading',
+          text: t('nds.sign_in.signed_out_heading'),
+        )
+        expect(rendered).to have_css(
+          '.usa-alert--info .usa-alert__text',
+          text: t(
+            'nds.sign_in.signed_out_timeout_body',
+            app_name: APP_NAME,
+            minutes: IdentityConfig.store.session_timeout_in_seconds.seconds.in_minutes.to_i,
+          ),
+        )
+        expect(rendered).not_to have_content('Timed out.')
+      end
+
+      it 'shows the signed-in-elsewhere flash as an error alert' do
+        flash[:alert] = t('devise.failure.session_limited')
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry .usa-alert.usa-alert--error .usa-alert__heading',
+          text: t('nds.sign_in.signed_out_heading'),
+        )
+        expect(rendered).to have_css(
+          '.usa-alert--error .usa-alert__text',
+          text: t('nds.sign_in.signed_out_session_limited_body'),
+        )
+        expect(rendered).not_to have_css('.auth-entry__card .usa-alert--error')
+      end
+
+      it 'shows a wrong email or password flash as an error alert with a heading' do
+        flash[:alert] = t('devise.failure.invalid_html', link_html: view.link_to('reset', '/reset'))
+        render
+
+        alert = '.auth-entry > .auth-entry__card-column > .usa-alert.usa-alert--error'
+        expect(rendered).to have_css(
+          "#{alert} .usa-alert__heading",
+          text: t('nds.sign_in.sign_in_failed_heading'),
+        )
+        expect(rendered).to have_css("#{alert} .usa-alert__text a[href='/reset']")
+        expect(rendered).not_to have_css('.auth-entry__card .usa-alert--error')
+      end
+
+      it 'shows other flashes above the card without a heading' do
+        flash[:error] = 'Something went wrong.'
+        render
+
+        expect(rendered).to have_css(
+          '.auth-entry > .auth-entry__card-column > .usa-alert.usa-alert--error',
+          text: 'Something went wrong.',
+        )
+        expect(rendered).not_to have_css('.auth-entry__card .usa-alert--error')
+        expect(rendered).not_to have_css('.usa-alert__heading')
+      end
+    end
+
     it 'links to PIV/CAC sign-in below the divider on desktop' do
       render
 
-      expect(rendered).to have_css('.auth__actions a', text: t('nds.sign_in.piv_cac'))
+      expect(rendered).to have_css(
+        '.auth__actions a.usa-button.usa-button--tertiary.usa-button--lg',
+        text: t('nds.sign_in.piv_cac'),
+      )
       expect(rendered).to have_link(t('nds.sign_in.piv_cac'), href: login_piv_cac_url)
+      expect(rendered).not_to have_css('.auth-entry__desktop-only')
     end
 
     context 'on a mobile device' do
@@ -413,16 +500,16 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       it 'renders the agency seal and agency name above the SP heading' do
         render
 
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--hero ' \
                         '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{sp.logo_url}']")
         expect(rendered).to have_css(
-          '.auth__header--with-media p.text-body-emphasis',
+          '.auth__header--with-media .copy.copy--centered p.text-body-emphasis',
           text: 'Department of State',
         )
         expect(rendered).to have_css(
           'h1',
-          text: t('headings.sign_in_to_sp', sp: 'Passport Online'),
+          text: t('nds.sign_in.heading_sp', sp: 'Passport Online'),
         )
       end
 
@@ -441,7 +528,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
           expect(rendered).not_to have_css('.agency-seal')
           expect(rendered).to have_css(
             'h1',
-            text: t('headings.sign_in_to_sp', sp: 'Passport Online'),
+            text: t('nds.sign_in.heading_sp', sp: 'Passport Online'),
           )
         end
       end
@@ -465,7 +552,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
 
       error = Nokogiri::HTML(rendered).at_css('.usa-error-message')
       expect(error.element_children.first&.matches?('svg.usa-icon[aria-hidden="true"]')).to eq(true)
-      expect(error[:class].split).to include('text-left')
+      expect(error[:class].split).not_to include('text-left')
       expect(error.text.strip).to eq('Email address is not valid')
     end
   end

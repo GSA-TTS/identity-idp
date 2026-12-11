@@ -76,14 +76,18 @@ RSpec.describe 'two_factor_authentication/sms_opt_in/new.html.erb' do
       )
     end
 
-    it 'renders the masked phone number and the mobile terms link' do
+    it 'renders the masked phone number and inline help links in the intro' do
       render
 
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css('.auth__form-page-body p strong', text: '(***) ***-5309')
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).to have_css('.auth__intro-description p strong', text: '+1 •••-•••-5309')
       expect(rendered).to have_link(
-        t('two_factor_authentication.mobile_terms_of_service'),
+        t('nds.sms_opt_in.terms_link'),
         href: MarketingSite.messaging_practices_url,
+      )
+      expect(rendered).to have_css(
+        ".auth__intro-description a.link.link--nowrap[href='#{learn_more_path}'][target='_blank']",
+        text: t('nds.sms_opt_in.learn_about_auth_options'),
       )
     end
 
@@ -96,25 +100,15 @@ RSpec.describe 'two_factor_authentication/sms_opt_in/new.html.erb' do
       )
     end
 
-    it 'renders the troubleshooting options and the cancel link' do
+    it 'offers choose another method under send code without a cancel link' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
+      expect(rendered).not_to have_css('.troubleshooting-options')
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[href='#{login_two_factor_options_path}']",
-        text: t('two_factor_authentication.login_options_link_text'),
+        text: t('nds.mfa.choose_another_method'),
       )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{learn_more_path}'][target='_blank']",
-        text: t('two_factor_authentication.learn_more'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{cancel_url}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).not_to have_link(href: cancel_url)
     end
 
     context 'when the opt in request failed' do
@@ -127,21 +121,6 @@ RSpec.describe 'two_factor_authentication/sms_opt_in/new.html.erb' do
           '.auth--form-page .usa-alert--error',
           text: t('two_factor_authentication.opt_in.error_retry'),
         )
-      end
-    end
-
-    context 'when the user is signing up' do
-      before { allow(view).to receive(:user_signing_up?).and_return(true) }
-
-      it 'labels the cancel link for account creation without the legacy glyph' do
-        render
-
-        label = t('links.cancel_account_creation').delete_prefix('‹').strip
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button--tertiary[href='#{cancel_url}']",
-          exact_text: label,
-        )
-        expect(rendered).not_to have_css('.auth__actions a', text: '‹')
       end
     end
   end

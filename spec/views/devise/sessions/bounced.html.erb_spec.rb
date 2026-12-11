@@ -53,8 +53,8 @@ RSpec.describe 'devise/sessions/bounced.html.erb' do
     it 'renders the instructions with a link to the service provider' do
       render
 
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css(".auth__form-page-body p a[href='#{sp_link}']", text: sp_name)
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).to have_css(".auth__intro-description p a[href='#{sp_link}']", text: sp_name)
     end
 
     it 'renders a primary action back to sign in' do
@@ -73,8 +73,8 @@ RSpec.describe 'devise/sessions/bounced.html.erb' do
       it 'names the service provider without a link' do
         render
 
-        expect(rendered).to have_css('.auth__form-page-body p', text: sp_name)
-        expect(rendered).not_to have_css('.auth__form-page-body p a')
+        expect(rendered).to have_css('.auth__intro-description p', text: sp_name)
+        expect(rendered).not_to have_css('.auth__intro-description p a')
       end
     end
 
@@ -84,8 +84,8 @@ RSpec.describe 'devise/sessions/bounced.html.erb' do
       it 'escapes the service provider name' do
         render
 
-        expect(rendered).not_to have_css('.auth__form-page-body b')
-        expect(rendered).to have_css('.auth__form-page-body p a', text: sp_name)
+        expect(rendered).not_to have_css('.auth__intro-description b')
+        expect(rendered).to have_css('.auth__intro-description p a', text: sp_name)
       end
     end
   end
