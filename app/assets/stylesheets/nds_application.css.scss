@@ -1,18 +1,21 @@
-// LOAD-PATH ORDER IS LOAD-BEARING: build:css:nds MUST list
-// --load-path=app/assets/stylesheets/nds BEFORE --load-path=app/assets/stylesheets.
-// The deep USWDS graph (@forward 'uswds' -> uswds-global -> _uswds-elements)
-// does a bare `@use 'uswds-core'`; with the nds load-path first, that AND the
-// line-1 forward both resolve to nds/_uswds-core.scss (a single module) and
-// dedup. If the ordering is reversed, the bare @use resolves to the legacy
-// app/assets/stylesheets/_uswds-core.scss, producing a second configuration of
-// uswds-core/index ("module already loaded, can't configure using with").
-// See package.json build:css:nds. DO NOT reorder those load-paths.
-@forward 'nds/uswds-core';
-@forward 'uswds-fonts/src/styles';
+// NDS bundle: identity-design-system's NDS entry, consumed 1:1.
+//
+// Do not add theme settings, legacy idp stylesheets or overrides of design-system values here;
+// change the design-system component instead.
+//
+// build:css:nds compiles this with ONLY the packages-nds load path so every
+// bare `@use 'uswds-core'` / `@forward 'uswds'` inside the design system resolves
+// to the design system's own partials, never to idp's legacy
+// app/assets/stylesheets/_uswds*.scss.
+@forward '@18f/identity-design-system/packages-nds/nds/styles';
+
+// The design system's nds/_base.scss declares Inter with URLs relative to its own
+// dist/assets/css/nds/ bundle, which do not resolve through idp's asset pipeline.
+// This re-declares the same faces with idp asset paths; being later in the file,
+// these are the faces the browser uses. Typography styles still come from the
+// design system.
 @forward 'nds/fonts';
-@forward 'uswds';
-@forward 'design-system-waiting-room';
-@forward 'components';
-@forward 'nds/components/index';
-@forward 'nds/page-footer-opt-out';
-@forward 'nds/status-icon';
+
+// Timestamps (TimeComponent) render UTC on the server and switch to local time
+// in the browser; hide them until then so they don't visibly change.
+@forward 'nds/time';
