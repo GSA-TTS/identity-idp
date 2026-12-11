@@ -44,6 +44,8 @@ RSpec.describe DocAuth::LexisNexis::Requests::Ddp::TrueIdRequest do
     )
   end
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   before do
     allow(IdentityConfig.store).to receive(:lexisnexis_trueid_ddp_liveness_policy)
       .and_return('test_liveness_policy')

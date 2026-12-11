@@ -17,6 +17,8 @@ RSpec.describe Proofing::Clear1::Requests::SessionRequest do
     described_class.new(user_uuid: user.uuid, redirect_url:)
   end
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   before do
     allow(IdentityConfig.store).to receive(:idv_clear1_api_base_url)
       .and_return(idv_clear1_api_base_url)

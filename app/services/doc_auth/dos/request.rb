@@ -57,6 +57,10 @@ module DocAuth
         :get
       end
 
+      def max_retries
+        IdentityConfig.store.dos_passport_mrz_maxretry
+      end
+
       def timeout
         IdentityConfig.store.dos_passport_mrz_timeout_seconds
       end
