@@ -19,7 +19,7 @@ RSpec.feature 'NDS connected services' do
   end
 
   def agency_row
-    find('.connected-services li.discovery-service', text: identity.display_name)
+    find('.connected-services li.connected-service', text: identity.display_name)
   end
 
   def open_agency_menu
@@ -27,8 +27,9 @@ RSpec.feature 'NDS connected services' do
   end
 
   scenario 'the connected agencies render in the account shell' do
+    expect(page).to have_css('.account-shell main h1.dashboard-home__greeting')
     expect(page).to have_css(
-      '.account-shell main h1',
+      '.account-shell main h2',
       text: t('headings.account.connected_services'),
     )
     expect(page).to have_css(

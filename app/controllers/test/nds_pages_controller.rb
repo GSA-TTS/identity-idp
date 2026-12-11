@@ -133,7 +133,6 @@ module Test
     # i18n-tasks-use t('nds.account_nav.account_menu')
     # i18n-tasks-use t('nds.account_nav.home')
     # i18n-tasks-use t('nds.account_nav.security')
-    # i18n-tasks-use t('nds.capture_complete.info')
     # i18n-tasks-use t('nds.completions.heading_idv')
     # i18n-tasks-use t('nds.completions.intro_html')
     # i18n-tasks-use t('nds.completions.nist_alt')
@@ -163,16 +162,10 @@ module Test
     # i18n-tasks-use t('nds.duplicate_profiles_detected.step_2.heading')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.step_3.body')
     # i18n-tasks-use t('nds.duplicate_profiles_detected.step_3.heading')
-    # i18n-tasks-use t('nds.duplicate_profiles_please_call.error_details_html')
     # i18n-tasks-use t('nds.enter_password.info')
     # i18n-tasks-use t('nds.errors.cancel_verification')
-    # i18n-tasks-use t('nds.errors.return_home')
-    # i18n-tasks-use t('nds.errors.start_over_warning')
-    # i18n-tasks-use t('nds.idv_errors.passport_attempts_html')
-    # i18n-tasks-use t('nds.idv_errors.passport_fail')
     # i18n-tasks-use t('nds.idv_errors.passport_heading')
     # i18n-tasks-use t('nds.idv_errors.passport_warning')
-    # i18n-tasks-use t('nds.idv_errors.try_again_in_html')
     # i18n-tasks-use t('nds.idv_phone.info')
     # i18n-tasks-use t('nds.link_sent.heading')
     # i18n-tasks-use t('nds.link_sent.instructions')
@@ -190,11 +183,7 @@ module Test
     # i18n-tasks-use t('nds.phone_setup.delivery.sms')
     # i18n-tasks-use t('nds.phone_setup.delivery.voice')
     # i18n-tasks-use t('nds.phone_setup.heading')
-    # i18n-tasks-use t('nds.phone_setup.info')
-    # i18n-tasks-use t('nds.post_office.prepare.intro')
-    # i18n-tasks-use t('nds.post_office.prepare.step_details')
-    # i18n-tasks-use t('nds.post_office.prepare.step_phone')
-    # i18n-tasks-use t('nds.post_office.prepare.step_post_office')
+    # i18n-tasks-use t('nds.phone_setup.info_html')
     # i18n-tasks-use t('nds.post_office.search.heading')
     # i18n-tasks-use t('nds.post_office.search.hours')
     # i18n-tasks-use t('nds.post_office.search.hours_saturday')
@@ -206,12 +195,11 @@ module Test
     # i18n-tasks-use t('nds.request_letter.info')
     # i18n-tasks-use t('nds.sign_in.piv_cac')
     # i18n-tasks-use t('nds.sign_up.create_account_with_sp')
-    # i18n-tasks-use t('nds.socure_errors.in_person_heading')
-    # i18n-tasks-use t('nds.socure_errors.rate_limit_html')
     # i18n-tasks-use t('nds.ssn.info')
     # i18n-tasks-use t('nds.verify_info.address')
 
     before_action :require_test_routes_enabled
+    skip_forgery_protection only: :simulated_document_capture_failure
     before_action :require_dev_or_test_env,
                   only: %i[seed_session generate_mfa record_options delete_record
                            seed_state reset_state set_identity_level sign_out_dev]
@@ -223,6 +211,7 @@ module Test
                   :record_kind_for, :deletable_record_kind?,
                   :identity_levels, :current_identity_level, :password_header
     helper_method :mobile?
+    helper_method :step_indicator_steps
 
     def index
       @grouped_pages = NDSPageCatalog.grouped
@@ -235,7 +224,8 @@ module Test
       @page = NDSPageCatalog.find(params[:page])
       return render_not_found if @page.nil?
 
-      if NDSPageCatalog::DASHBOARD_FLOWS.key?(@page.flow)
+      if NDSPageCatalog::DASHBOARD_FLOWS.key?(@page.flow) ||
+         NDSPageCatalog::SIGNED_IN_PAGES.include?(@page.key)
         render_dashboard_page
       else
         locals = send(:"setup_#{@page.key.tr('-', '_')}")
@@ -318,6 +308,19 @@ module Test
     def sign_out_dev
       sign_out(:user)
       redirect_to test_nds_path
+    end
+
+    # Upload endpoint for the idv-document-capture page's simulated failure, so the
+    # React "We couldn't verify your ID" warning can be previewed without a real vendor.
+    def simulated_document_capture_failure
+      render status: :bad_request, json: {
+        success: false,
+        errors: [{ field: 'general', message: t('doc_auth.errors.general.no_liveness') }],
+        remaining_submit_attempts: 3,
+        result_failed: true,
+        doc_type_supported: true,
+        failed_image_fingerprints: { front: [], back: [] },
+      }
     end
 
     # Reshapes the dev user's profiles/enrollments to the requested identity
@@ -855,6 +858,18 @@ module Test
 
       @issuer_forced_reauthentication = params[:reauth].present?
       @desktop_device = params[:device] != 'mobile'
+      # ?password_updated=1: the flash Users::ResetPasswordsController sets after a reset.
+      if params[:password_updated].present?
+        flash.now[:info] = t('devise.passwords.updated_not_active')
+      end
+      stub_signed_out_flash_if_requested
+      # ?failed=1: the flash CustomDeviseFailureApp sets for a wrong email or password.
+      if params[:failed].present?
+        flash.now[:alert] = t(
+          'devise.failure.invalid_html',
+          link_html: helpers.link_to(t('devise.failure.invalid_link_text'), new_user_password_url),
+        )
+      end
 
       if params[:sp].present?
         @decorated_sp_session = SpSessionStub.new(
@@ -865,6 +880,23 @@ module Test
       end
       stub_sp_logo_if_requested
       {}
+    end
+
+    # ?signed_out=timeout|session_limited: the flash the sign-in page shows after the
+    # inactivity timeout (ApplicationController#show_flash_with_redirect_if_session_timeout) or
+    # when the account signed in elsewhere (Devise session_limited failure). Product Flows
+    # Additional States 230:26110 / 230:26237.
+    def stub_signed_out_flash_if_requested
+      case params[:signed_out]
+      when 'timeout'
+        flash.now[:session_timed_out] = t(
+          'notices.session_timedout',
+          app_name: APP_NAME,
+          minutes: IdentityConfig.store.session_timeout_in_seconds.seconds.in_minutes.to_i,
+        )
+      when 'session_limited'
+        flash.now[:alert] = t('devise.failure.session_limited')
+      end
     end
 
     # ?logo=1 puts a service provider with a logo and an agency in session: the
@@ -1037,6 +1069,7 @@ module Test
       @resend_email_confirmation_form = ResendEmailConfirmationForm.new(
         email:, terms_accepted: true,
       )
+      stub_sp_session_if_requested
       { email: }
     end
 
@@ -1051,6 +1084,7 @@ module Test
       @forbidden_passwords = []
       flash.now[:success] = t('devise.confirmations.confirmed_but_must_set_password') if
         params[:toast].present?
+      stub_sp_session_if_requested
       {}
     end
 
@@ -1078,9 +1112,15 @@ module Test
         after_mfa_setup_path: account_path,
         return_to_sp_cancel_path: root_path,
       )
+      if params[:personal_key].present?
+        # The Phase 1 personal key deprecation warning is feature-flagged off in
+        # dev; force it on so the NDS alert state can be previewed.
+        @presenter.define_singleton_method(:show_personal_key_deprecation_warning?) { true }
+      end
       @two_factor_options_form = TwoFactorOptionsForm.new(
         user:, phishing_resistant_required:, piv_cac_required:,
       )
+      flash.now[:success] = t('notices.webauthn_platform_configured') if params[:toast].present?
       # dev config enables account-creation device profiling (collect_only), so
       # the view renders the ThreatMetrix partial; supply the inert no-op locals
       # the real controller passes when no session is bootstrapped.
@@ -1088,6 +1128,7 @@ module Test
     end
 
     def setup_piv_cac_recommended
+      session[:sign_in_flow] = :create_account if params[:account_creation].present?
       @recommended_presenter = PivCacRecommendedPresenter.new(
         build_mfa_user(configured: params[:second].present?),
       )
@@ -1124,6 +1165,8 @@ module Test
         analytics:,
         setup_voice_preference: params[:delivery] == 'voice',
       )
+      # ?filled=1 shows the Figma filled state (the form has no phone writer).
+      @new_phone_form.instance_variable_set(:@phone, '+1 602-901-9304') if params[:filled].present?
       if params[:error].present?
         @new_phone_form.errors.add(:phone, t('errors.messages.invalid_phone_number.us'))
       end
@@ -1135,16 +1178,24 @@ module Test
       delivery = params[:delivery] == 'voice' ? 'voice' : 'sms'
       @landline_alert = params[:landline].present?
       @in_account_creation_flow = params[:account_creation].present?
+      # add_phone=1: confirming a phone added from the Account tab (no progress stepper).
+      add_phone = params[:add_phone].present?
       @presenter = TwoFactorAuthCode::PhoneDeliveryPresenter.new(
         data: {
-          confirmation_for_add_phone: false,
+          confirmation_for_add_phone: add_phone,
           phone_number: '(202) 555-1212',
+          nds_phone_number_html: if add_phone || @in_account_creation_flow
+                                   '+1 202-555-1212'
+                                 else
+                                   NDSMaskedValue.phone_html('+1 202-555-1212')
+                                 end,
           code_value: params[:code].present? ? '123456' : nil,
           in_multi_mfa_selection_flow: false,
           otp_expiration: params[:countdown].present? ? 10.minutes.from_now : nil,
           otp_delivery_preference: delivery,
           otp_make_default_number: false,
-          unconfirmed_phone: false,
+          # Account creation confirms a newly added phone (Figma "Change phone number").
+          unconfirmed_phone: @in_account_creation_flow || add_phone,
           user_opted_remember_device_cookie: nil,
           reauthn: params[:reauthn].present?,
         },
@@ -1203,6 +1254,7 @@ module Test
         )
       end
       @two_factor_options_form = TwoFactorLoginOptionsForm.new(user)
+      stub_sp_session_if_requested
       {}
     end
 
@@ -1365,6 +1417,7 @@ module Test
       user.define_singleton_method(:last_sign_in_email_address) { email }
       @code = user.generate_totp_secret
       @qrcode = user.qrcode(@code)
+      flash.now[:error] = t('errors.invalid_totp') if params[:error].present?
       @presenter = SetupPresenter.new(
         current_user: user,
         user_fully_authenticated: true,
@@ -1451,6 +1504,8 @@ module Test
     end
 
     def setup_webauthn_platform_recommended
+      @sign_in_flow = :create_account if params[:account_creation].present?
+      flash.now[:success] = t('notices.phone_confirmed') if params[:toast].present?
       {}
     end
 
@@ -1798,8 +1853,28 @@ module Test
       params[:error].present? ? { error: t('doc_auth.errors.how_to_verify_form') } : {}
     end
 
+    # The document-capture React app on its ID upload step, for the ID type in params[:id_type].
+    def setup_idv_document_capture
+      id_type = params[:id_type].presence_in(%w[passport passport_card]) ||
+                Idp::Constants::DocumentTypes::DRIVERS_LICENSE
+      @presenter = Idv::InPerson::UspsFormPresenter.new
+      in_person_document_capture_locals.merge(
+        id_type:,
+        opted_in_to_in_person_proofing: false,
+        skip_doc_auth_from_how_to_verify: false,
+        skip_doc_auth_from_handoff: false,
+        choose_id_type_path: idv_choose_id_type_path,
+        doc_auth_upload_enabled: true,
+        **(if params[:simulate] == 'failure'
+             { document_capture_endpoint: test_nds_simulated_document_capture_failure_url }
+           else
+             {}
+           end),
+      )
+    end
+
     # The document-capture React app opened straight into its in-person steps
-    # (prepare, then Post Office search), as after choosing in person on hybrid
+    # (Post Office search in the refreshed flow), as after choosing in person on hybrid
     # handoff. Later states (searching, results) are reached in the browser.
     def setup_idv_in_person_post_office_search
       @presenter = Idv::InPerson::UspsFormPresenter.new
@@ -1875,14 +1950,25 @@ module Test
     end
 
     def setup_idv_wait
-      params[:phone].present? ? { progress_substep: 8 } : {}
+      params[:phone].present? ? { progress_substep: :phone } : {}
+    end
+
+    # ?ipp=1 previews the shared IdV steps (SSN, phone, OTP, password,
+    # personal key) as the in-person flow, which has its own step list.
+    def step_indicator_steps
+      if params[:ipp].present?
+        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP
+      else
+        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
+      end
     end
 
     def setup_idv_ssn
+      stub_sp_session_if_requested
       @ssn_presenter = Idv::SsnPresenter.new(
         sp_name: params[:sp].present? ? 'Example Service Provider' : nil,
         ssn_form: Idv::SsnFormatForm.new(params[:update].present? ? '900-12-3456' : nil),
-        step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS,
+        step_indicator_steps:,
       )
       ThreatMetrixHelper::NO_THREAT_METRIX_VARIABLES.dup
     end
@@ -1905,6 +1991,11 @@ module Test
       @pii = Idp::Constants::MOCK_IDV_APPLICANT.dup
       @ssn = Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn]
       @had_barcode_read_failure = params[:barcode].present?
+      warning = params[:warning]
+      if warning.present?
+        @resolution_warning = %w[address exception].include?(warning) ? warning : 'sessions'
+        @resolution_warning_attempts = 4 unless @resolution_warning == 'exception'
+      end
       @step_indicator_steps = Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
       {}
     end
@@ -1916,6 +2007,7 @@ module Test
     end
 
     def setup_idv_enter_password
+      stub_sp_session_if_requested
       @nds_current_user = User.new
       @title = t('titles.idv.enter_password')
       @heading = t('idv.titles.session.enter_password', app_name: APP_NAME)
@@ -1932,6 +2024,7 @@ module Test
     end
 
     def setup_idv_phone
+      stub_sp_session_if_requested
       @idv_form = Idv::PhoneForm.new(previous_params: {}, user: User.new)
       {
         presenter: Idv::PhonePresenter.new(
@@ -1943,6 +2036,7 @@ module Test
     end
 
     def setup_idv_phone_confirmation
+      stub_sp_session_if_requested
       session_stub = Struct.new(:phone, :delivery_method, :code).new(
         '(202) 555-1212', params[:delivery] == 'voice' ? :voice : :sms, nil
       )
@@ -2010,6 +2104,7 @@ module Test
     end
 
     def setup_idv_personal_key
+      stub_sp_session_if_requested
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
       flash.now[:success] = t('idv.messages.confirm') if params[:toast].present?
@@ -2057,6 +2152,10 @@ module Test
     end
 
     def setup_manage_personal_key
+      # The page shows the signed-in account header, which reads the user's sign-in email.
+      @nds_current_user = User.new.tap do |user|
+        user.email_addresses.build(email: DASHBOARD_EMAIL, confirmed_at: Time.zone.now)
+      end
       @code = '0193-0039-4739-9920'
       @personal_key_generated_at = Time.zone.today
       if params[:regenerated].present?
@@ -2067,8 +2166,10 @@ module Test
       {}
     end
 
+    # A persisted signed-in user (see NDSPageCatalog::SIGNED_IN_PAGES), so the header's account
+    # email menu shows the email, as in Product Flows.
     def setup_sts_consent
-      user = User.new
+      user = build_dashboard_user(minimal: true)
       @nds_current_user = user
       @sts_consent_form = StsConsentForm.new(
         user:, target_issuer: 'urn:gov:gsa:test:nds-explorer-sts', actor_issuer: DEV_SP_ISSUER,
@@ -2117,7 +2218,9 @@ module Test
       )
       user.save!
       user.create_registration_log(registered_at: now)
-      DASHBOARD_PHONES.first(minimal ? 1 : 2).each_with_index do |phone, index|
+      # phones=1: the single phone most Product Flows Account tab frames show.
+      phone_count = minimal || params[:phones] == '1' ? 1 : 2
+      DASHBOARD_PHONES.first(phone_count).each_with_index do |phone, index|
         user.phone_configurations.create!(
           phone:, confirmed_at: now, delivery_preference: :sms, mfa_enabled: true,
           made_default_at: (now if index.zero?)
@@ -2126,8 +2229,14 @@ module Test
       seed_dashboard_history(user, devices: minimal ? 1 : 3)
       return user if minimal
 
-      build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
-      DASHBOARD_OTHER_EMAILS.each do |email|
+      # emails=2: the two confirmed addresses most Product Flows Account tab frames show.
+      # emails=1: only the sign-in address (the Add email flow's starting frame).
+      email_count = params[:emails].to_i if %w[1 2].include?(params[:emails])
+      unless email_count
+        build_dashboard_email(user, DASHBOARD_UNCONFIRMED_EMAIL, confirmation_sent_at: now).save!
+      end
+      other_emails = email_count ? email_count - 1 : DASHBOARD_OTHER_EMAILS.size
+      DASHBOARD_OTHER_EMAILS.first(other_emails).each do |email|
         build_dashboard_email(user, email, confirmed_at: now, confirmation_sent_at: now).save!
       end
       user.auth_app_configurations.create!(
@@ -2224,6 +2333,7 @@ module Test
     def setup_dashboard_connected_services
       user = build_dashboard_user
       create_dashboard_delegation(user) if params[:delegation].present?
+      apply_dashboard_identity(user) if params[:identity] == 'password_reset'
       # The minimal user has no connected apps, so there is no row to flash.
       if params[:flash] == 'email_updated' && (identity = user.connected_apps.first)
         flash.now[:email_updated_identity_id] = identity.id
@@ -2268,6 +2378,12 @@ module Test
 
     def setup_dashboard_account
       user = apply_dashboard_identity(build_dashboard_user)
+      # personal_key=1: an unverified user who still has a personal key (e.g. a deactivated
+      # profile), the Personal key section the Product Flows Account tab frames show.
+      if params[:personal_key].present? && !user.has_recovery_code?
+        PersonalKeyGenerator.new(user).generate!
+        user.reload
+      end
       @nds_current_user = user
       decrypted_pii = if user.active_profile.present?
                         Pii::Attributes.new_from_hash(
@@ -2280,9 +2396,21 @@ module Test
           'account.emails.confirmed_html',
           url: account_connected_services_url,
         )
+      elsif (key = DASHBOARD_ACCOUNT_SUCCESS_FLASHES[params[:flash]])
+        flash.now[:success] = t(key)
       end
       {}
     end
+
+    # Success flashes the Account tab shows after the account pages redirect back to it.
+    DASHBOARD_ACCOUNT_SUCCESS_FLASHES = {
+      'personal_key_reset' => 'account.personal_key.reset_success',
+      'password_changed' => 'notices.password_changed',
+      'phone_confirmed' => 'notices.phone_confirmed',
+      'phone_deleted' => 'two_factor_authentication.phone.delete.success',
+      'email_deleted' => 'email_addresses.delete.success',
+      'email_language_updated' => 'account.email_language.updated',
+    }.freeze
 
     # The Account tab's identity verification panel also depends on what the agency in session
     # requires (identity verification, facial match) and on whether the verified information is
@@ -2350,7 +2478,13 @@ module Test
 
     def setup_dashboard_manage_phone
       # The minimal user's single phone is its only MFA method, so it cannot be removed.
+      # backup_codes=1 gives that user a second method, so Remove shows next to the one phone
+      # (the Product Flows mobile Manage phone frame).
       user = build_dashboard_user(minimal: params[:only].present?)
+      if params[:backup_codes].present?
+        BackupCodeGenerator.new(user).delete_and_regenerate
+        user.reload
+      end
       @nds_current_user = user
       phones = user.phone_configurations.order(:id)
       @phone_configuration = params[:other].present? ? phones.last : phones.first
@@ -2365,12 +2499,29 @@ module Test
 
     def setup_dashboard_security
       user = apply_dashboard_identity(build_dashboard_user)
+      shape_dashboard_security_methods(user)
       @nds_current_user = user
       @presenter = dashboard_presenter(user)
       if params[:flash] == 'backup_codes_deleted'
-        flash.now[:success] = t('notices.backup_codes_deleted')
+        flash.now[:success] = t('nds.dashboard_security.flash.backup_codes_deleted')
       end
       {}
+    end
+
+    # The Figma Security tab frames list two passkeys and either no phone or one phone.
+    # `passkeys=2` adds a second passkey and `phones=0|1` keeps that many phones.
+    def shape_dashboard_security_methods(user)
+      if params[:passkeys] == '2'
+        user.webauthn_configurations.create!(
+          name: 'Chrome on Windows', credential_id: SecureRandom.hex(16),
+          credential_public_key: SecureRandom.hex(16), platform_authenticator: true,
+          transports: %w[internal hybrid]
+        )
+      end
+      if params[:phones].present?
+        user.phone_configurations.order(:id).drop(params[:phones].to_i).each(&:destroy!)
+      end
+      user.reload
     end
 
     def setup_dashboard_manage_webauthn
@@ -2499,6 +2650,7 @@ module Test
         issuer: DEV_SP_ISSUER,
         friendly_name: 'Veterans Affairs',
         logo: params[:logo].present? ? DEV_SP_LOGO : nil,
+        agency: params[:logo].present? ? Agency.new(name: DEV_SP_AGENCY) : nil,
       )
       if params[:logo].present?
         @decorated_sp_session = SpSessionStub.new(
@@ -2569,6 +2721,7 @@ module Test
         expiration_option: (Idv::StateIdForm::EXPIRATION_MILITARY if military),
         expiration_edge_cases_enabled: params[:expiration].present? || military,
         updating_state_id: saved,
+        back_path: "/test/nds/idv-in-person-#{saved ? 'verify-info' : 'post-office-search'}",
       }
     end
 

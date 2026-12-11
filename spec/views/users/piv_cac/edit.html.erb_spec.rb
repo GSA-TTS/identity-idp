@@ -94,7 +94,7 @@ RSpec.describe 'users/piv_cac/edit.html.erb' do
         visible: false,
       )
       expect(rendered).to have_css(
-        'button.usa-button--tertiary.account__danger-action',
+        'button.usa-button--secondary',
         text: t('components.manageable_authenticator.delete'),
       )
     end

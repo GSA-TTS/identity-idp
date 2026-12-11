@@ -72,15 +72,15 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
       @email_id = confirmed_emails.last.id
     end
 
-    it 'asks for the signed-in header' do
-      rendered
-
-      expect(view.content_for(:nds_account_header)).to eq('true')
-    end
-
-    it 'renders the agency name as the page heading' do
+    it 'renders a back button and the agency name as the page heading' do
       expect(page).to have_css('h1', count: 1)
-      expect(page).to have_css('.auth--form-page h1', text: identity.display_name)
+      header = page.find('.history > .history__header')
+      expect(header).to have_css('h1.history__heading', text: identity.display_name)
+      back = header.find_link(href: account_connected_services_path)
+      expect(back[:class].split).to include(
+        'usa-button', 'usa-button--secondary', 'usa-button--icon-only', 'history__back'
+      )
+      expect(back['aria-label']).to eq(t('forms.buttons.back'))
     end
 
     it 'renders the preferred email section heading and description' do
@@ -90,14 +90,17 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
       )
       expect(page).to have_css(
         'p#select-email-intro.connected-services__description',
-        text: strip_tags(t('help_text.select_preferred_email_html', sp: identity.display_name)),
+        text: t('nds.select_email.intro', sp: identity.display_name),
       )
+      expect(page).not_to have_css('#select-email-intro strong')
     end
 
     it 'renders the confirmed emails as a labelled radio group' do
-      fieldset = page.find(
-        "fieldset[aria-labelledby='select-email-heading']" \
-          "[aria-describedby='select-email-intro']",
+      fieldset = page.find('fieldset.usa-fieldset')
+      expect(fieldset).to have_css(
+        'legend.usa-sr-only',
+        text: t('nds.dashboard_home.preferred_email'),
+        visible: :all,
       )
       inputs = fieldset.find_all(
         '.radio-group .radio input.radio__input[type=radio]',
@@ -109,6 +112,7 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
         ['select_email_form[selected_email_id]'],
       )
       expect(inputs).to all(satisfy { |input| input[:required] })
+      expect(inputs).to all(satisfy { |input| input['aria-describedby'] == 'select-email-intro' })
       confirmed_emails.each do |email|
         expect(fieldset).to have_css('label.radio__label', text: email.email)
       end
@@ -128,29 +132,22 @@ RSpec.describe 'accounts/connected_services/selected_email/edit.html.erb' do
       )
     end
 
-    it 'renders a cancel button back to the connected services page' do
-      expect(page).to have_link(
-        t('links.cancel'),
-        href: account_connected_services_path,
-        class: %w[usa-button usa-button--secondary],
+    it 'renders full-width stacked Save and Cancel actions' do
+      actions = page.find('form.history > .actions.actions--align-stretch')
+      expect(actions).to have_css(
+        '> button.usa-button[type=submit]:first-child',
+        text: t('components.manageable_authenticator.save'),
       )
-      expect(page).not_to have_link(t('forms.buttons.back'))
+      expect(actions).to have_css(
+        '> a.usa-button.usa-button--tertiary:last-child',
+        text: t('links.cancel'),
+      )
+      expect(actions).to have_link(t('links.cancel'), href: account_connected_services_path)
+      expect(page).not_to have_css('.usa-button-group')
     end
 
-    it 'renders the add email button' do
-      expect(page).to have_link(
-        t('account.index.email_add'),
-        href: add_email_path(in_select_email_flow: true),
-        class: %w[usa-button usa-button--tertiary],
-      )
-    end
-
-    context 'if user has reached max number of emails' do
-      before { @can_add_email = false }
-
-      it 'does not render the add email button' do
-        expect(page).not_to have_link(t('account.index.email_add'))
-      end
+    it 'does not render the add email button Figma omits' do
+      expect(page).not_to have_link(t('account.index.email_add'))
     end
   end
 end
