@@ -3,7 +3,8 @@
 module NDS
   # NDS variant of ManageableAuthenticatorComponent, for the dashboard Security tab (NDS
   # layout only). It drives the same <lg-manageable-authenticator> element and APIs, laid
-  # out as a DS .auth-methods__row (the element itself, a direct child of .auth-methods__rows):
+  # out as an .auth-methods__row (nds/pages/_authentication-methods.scss; the element itself, a
+  # direct child of .auth-methods__rows):
   # the method's nickname and details with a Manage button. Manage swaps the row for the
   # nickname field with Delete and Save, as in the Figma Security tab (no Cancel; Escape
   # closes the editor).
