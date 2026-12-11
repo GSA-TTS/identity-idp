@@ -83,16 +83,18 @@
   <% c.with_header do %>
     <span class="grid-row grid-gap">
       <%= image_tag(
-            asset_url('sp-logos/DOS.svg'),
+            asset_url(t("sts_consent.resources.#{@translation_key}.image_uri")),
             width: 40,
             height: 40,
             class: 'flex-align-center align-self-start grid-col-auto',
-            alt: 'Logo for Department of State',
+            alt: "Logo for #{t("sts_consent.resources.#{@translation_key}.name")}",
             aria: { hidden: true },
           ) %>
       <span class="grid-col usa-accordion">
-        <span class="grid-row padding-left-0"><strong>MyTravelGov</strong></span>
-        <span class="grid-row"><%= t('sts_consent.service_permission') %></span>
+        <span class="grid-row padding-left-0">
+          <strong><%= t("sts_consent.resources.#{@translation_key}.name") %></strong>
+        </span>
+        <span class="grid-row"><%= t("sts_consent.resources.#{@translation_key}.service_permission") %></span>
       </span>
     </span>
   <% end %>
