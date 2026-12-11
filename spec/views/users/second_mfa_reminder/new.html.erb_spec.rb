@@ -41,20 +41,21 @@ RSpec.describe 'users/second_mfa_reminder/new.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the info status icon, heading, divider and description' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
+    it 'renders the form page with the info icon, heading and centered intro' do
+      expect(rendered).to have_selector('section.auth--form-page')
+      expect(rendered).to_not have_selector('.status-page')
       expect(rendered).to have_css(
         '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
       )
       expect(rendered).to have_selector(
-        '.auth--form-page h1',
+        '.auth__intro h1',
         text: t('users.second_mfa_reminder.heading'),
       )
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
+        '.auth__intro-description p',
         text: t('users.second_mfa_reminder.description'),
       )
+      expect(rendered).not_to have_css('hr.divider')
     end
 
     it 'renders a primary add-method submit above a tertiary skip submit' do
@@ -68,7 +69,7 @@ RSpec.describe 'users/second_mfa_reminder/new.html.erb' do
       )
       expect(rendered).to have_css(
         '.actions form:nth-of-type(1) button.usa-button:not(.usa-button--tertiary)',
-        text: t('users.second_mfa_reminder.add_method'),
+        text: t('nds.mfa_confirmation.add_method'),
       )
       expect(rendered).to have_css(
         '.actions form:nth-of-type(2) button.usa-button--tertiary',

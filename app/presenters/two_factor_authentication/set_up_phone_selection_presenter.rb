@@ -27,6 +27,10 @@ module TwoFactorAuthentication
       user.phone_configurations.count
     end
 
+    def max_configurations
+      IdentityConfig.store.max_phone_numbers_per_account
+    end
+
     def disabled?
       OutageStatus.new.all_phone_vendor_outage?
     end

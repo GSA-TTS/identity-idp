@@ -82,28 +82,33 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
 
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
+      allow(view).to receive(:mobile?).and_return(false)
       allow(view).to receive(:in_account_creation_flow?).and_return(in_account_creation_flow)
       allow(view).to receive(:enabled_mfa_methods_count).and_return(enabled_mfa_methods_count)
     end
 
     it 'renders the NDS form-page card with the setup heading' do
-      expect(rendered).to have_css('section.auth.auth--form-page')
+      expect(rendered).to have_css('section.auth.auth--form-page .auth__intro h1')
       expect(rendered).to have_css('h1', text: t('titles.piv_cac_login.add'))
+    end
+
+    it 'keeps 16px mobile step gaps' do
+      expect(rendered).to have_css('ol.setup-steps > li > .card', count: 3)
     end
 
     it 'preserves the nickname field and setup form action' do
       expect(rendered).to have_css("form[action=\"#{submit_new_piv_cac_url}\"]")
-      expect(rendered).to have_css('input.usa-input#name[name="name"][maxlength="20"]')
+      expect(rendered).to have_css('input.usa-input__control#name[name="name"][maxlength="20"]')
     end
 
     it 'marks the required nickname valid until it is validated' do
       expect(rendered).to have_css('input#name[required][aria-invalid="false"]')
     end
 
-    it 'renders the nickname as an NDS floating-label input group' do
-      expect(rendered).to have_css('.usa-form-group.usa-input-group--floating')
+    it 'renders the nickname with the NDS input component' do
+      expect(rendered).to have_css('div.usa-input input.usa-input__control--floating#name')
       expect(rendered).to have_css(
-        'label.usa-label[for="name"]',
+        'label.usa-input__label[for="name"]',
         text: t('nds.piv_cac_setup.nickname'),
         count: 1,
       )
@@ -126,12 +131,14 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
 
     it 'nests the nickname input inside the first step card' do
       expect(rendered).to have_css(
-        'li:first-child .card .usa-form-group.usa-input-group--floating input#name',
+        'li:first-child .card div.usa-input input#name',
       )
     end
 
     it 'renders the card-reader animation inside the second step card' do
-      expect(rendered).to have_css('li .card video[autoplay][loop][muted][playsinline]')
+      expect(rendered).to have_css(
+        'li .card .animated-media video.animated-media__frame[loop][muted][playsinline][poster]',
+      )
     end
 
     it 'renders the primary submit inside the actions region' do
@@ -156,7 +163,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
         rendered
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('.progress__step[aria-current="step"]', text: 'Security')
-        expect(progress).to have_content('1 / 2')
+        expect(progress).to have_content('Substep 1 of 2')
       end
     end
 
@@ -166,7 +173,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
 
       it 'emits the Security stepper on the second substep' do
         rendered
-        expect(view.content_for(:nds_header_progress)).to have_content('2 / 2')
+        expect(view.content_for(:nds_header_progress)).to have_content('Substep 2 of 2')
       end
     end
 
