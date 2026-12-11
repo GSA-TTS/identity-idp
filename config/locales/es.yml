@@ -652,6 +652,7 @@ doc_auth.forms.id_type_preference.drivers_license: Licencia de conducir de los E
 doc_auth.forms.id_type_preference.mdl: Licencia de conducir móvil (mDL)
 doc_auth.forms.id_type_preference.passport: Pasaporte estadounidense
 doc_auth.forms.id_type_preference.passport_card: Tarjeta de pasaporte de los EE. UU.
+doc_auth.forms.remove_file: Quitar
 doc_auth.forms.selected_file: Archivo seleccionado
 doc_auth.headers.expired_id: Su identificación puede estar vencida
 doc_auth.headers.general.network_error: Estamos teniendo problemas técnicos
@@ -676,6 +677,7 @@ doc_auth.headings.document_capture_passport: Su pasaporte
 doc_auth.headings.document_capture_passport_card: Su tarjeta de pasaporte
 doc_auth.headings.document_capture_passport_card_back: Reverso de su tarjeta de pasaporte
 doc_auth.headings.document_capture_selfie: Selfi
+doc_auth.headings.document_capture_short: Añade fotos de tu identificación
 doc_auth.headings.document_capture_subheader_selfie: Tómese una selfi
 doc_auth.headings.document_capture_subheader_selfie_review: Selfi
 doc_auth.headings.front: Frente de su licencia de conducir o identificación estatal
@@ -691,7 +693,9 @@ doc_auth.headings.passport: Su pasaporte
 doc_auth.headings.passport_capture: Agregue una foto de su pasaporte
 doc_auth.headings.passport_card: Su tarjeta de pasaporte
 doc_auth.headings.passport_card_back: Reverso de su tarjeta de pasaporte
+doc_auth.headings.passport_card_back_short: Reverso de la tarjeta de pasaporte
 doc_auth.headings.passport_card_capture: Agregue una foto de su tarjeta de pasaporte
+doc_auth.headings.passport_card_front_short: Frente de la tarjeta de pasaporte
 doc_auth.headings.passport_instructions.howto: 'Cómo tomar su fotografía:'
 doc_auth.headings.review_issues: Revise sus imágenes e inténtelo de nuevo
 doc_auth.headings.review_issues_passport: Revise su foto e inténtelo de nuevo
@@ -728,6 +732,7 @@ doc_auth.info.getting_started_html: '%{sp_name} necesita asegurarse de que se tr
 doc_auth.info.getting_started_learn_more: Obtenga más información sobre la verificación de su identidad
 doc_auth.info.hybrid_handoff_no_selfie: Tome fotos de su identificación, luego regrese a esta computadora.
 doc_auth.info.hybrid_handoff_selfie: Tómese una selfi y fotos de su identificación, luego regrese a esta computadora.
+doc_auth.info.id_capture: Tome fotografías del frente y el reverso de su licencia de conducir o identificación estatal. El frente tiene su fotografía y su información personal.
 doc_auth.info.id_types_learn_more: Obtenga más información acerca de los tipos de identificación que puede usar
 doc_auth.info.image_loaded: Imagen cargada
 doc_auth.info.image_loading: Cargando la imagen
@@ -815,6 +820,7 @@ doc_auth.tips.document_capture_selfie_text1: Quite cualquier prenda o accesorio 
 doc_auth.tips.document_capture_selfie_text2: Tómese la foto en un lugar bien iluminado
 doc_auth.tips.document_capture_selfie_text3: Mantenga una expresión neutral
 doc_auth.tips.document_capture_selfie_text4: Revise que se vea su rostro completo dentro del círculo verde.
+doc_auth.tips.photo_tips_and_requirements: Consejos y requisitos para las fotos
 duplicate_profiles_detected.accounts_list.heading: Cuentas con la misma información verificada
 duplicate_profiles_detected.cant_access: 'No puedo acceder a una cuenta'
 duplicate_profiles_detected.connected_acct_html: '<strong> Servicios conectadas: </strong> %{count}'
@@ -1848,6 +1854,7 @@ nds.post_office.search.hours: Horario
 nds.post_office.search.hours_saturday: 'Sábado: %{hours}'
 nds.post_office.search.hours_sunday: 'Domingo: %{hours}'
 nds.post_office.search.hours_weekday: 'De lunes a viernes: %{hours}'
+nds.post_office.search.results_heading: Oficinas de correos cercanas
 nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de los Estados Unidos cercanas donde pueda verificar su identidad en persona.
 nds.post_office.search.zipcode_label: Código postal
 nds.protocol_errors.sign_in_heading: No pudimos iniciar su sesión

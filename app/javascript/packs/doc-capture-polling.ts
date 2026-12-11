@@ -5,7 +5,7 @@ new DocumentCapturePolling({
     .querySelector('[data-status-endpoint]')
     ?.getAttribute('data-status-endpoint') as string,
   elements: {
-    backLink: document.querySelector('.link-sent-back-link') as HTMLAnchorElement,
+    backLink: document.querySelector<HTMLAnchorElement>('.link-sent-back-link'),
     form: document.querySelector('.link-sent-continue-button-form') as HTMLFormElement,
   },
 }).bind();

@@ -198,7 +198,10 @@ export class FormStepsWait {
     if (message) {
       this.removeSuccessBanner();
       render(
-        <Alert type="error" className="margin-bottom-4">
+        <Alert
+          type="error"
+          className={errorRoot.closest('.auth--form-page') ? undefined : 'margin-bottom-4'}
+        >
           {message}
         </Alert>,
         errorRoot,

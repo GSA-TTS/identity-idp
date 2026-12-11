@@ -417,7 +417,7 @@ describe('InputComponent validation', () => {
     const errorMessage = document.querySelector<HTMLElement>('.usa-input__error')!;
     const icon = errorMessage.firstElementChild!;
     expect(errorMessage.classList.contains('usa-error-message')).to.equal(true);
-    expect(errorMessage.classList.contains('text-left')).to.equal(true);
+    expect(errorMessage.classList.contains('text-left')).to.equal(false);
     expect(icon.matches('svg.usa-icon')).to.equal(true);
     expect(icon.getAttribute('aria-hidden')).to.equal('true');
     expect(icon.getAttribute('viewBox')).to.equal('0 0 24 24');
@@ -463,7 +463,7 @@ describe('InputComponent validation', () => {
 
     const errorMessage = document.querySelector<HTMLElement>('.usa-input__error')!;
     expect(errorMessage.classList.contains('usa-error-message')).to.equal(true);
-    expect(errorMessage.classList.contains('text-left')).to.equal(true);
+    expect(errorMessage.classList.contains('text-left')).to.equal(false);
     expect(errorMessage.firstElementChild?.matches('svg.usa-icon[aria-hidden="true"]')).to.equal(
       true,
     );
@@ -892,7 +892,7 @@ describe('NDS phone group', () => {
               <label for="phone" class="usa-phone-input__label">Phone number</label>
             </span>
           </div>
-          <p class="usa-error-message" id="phone-error" data-nds-phone-error hidden></p>
+          <div id="phone-error" data-nds-phone-error hidden><p class="usa-error-message"></p></div>
         </div>
       </form>
     `;
@@ -970,7 +970,7 @@ describe('NDS phone group', () => {
     input.dispatchEvent(new InputEvent('input', { bubbles: true }));
     input.dispatchEvent(new FocusEvent('blur'));
 
-    const icon = errorRegion.firstElementChild!;
+    const icon = errorRegion.querySelector('.usa-error-message')!.firstElementChild!;
     expect(icon.matches('svg.usa-icon')).to.equal(true);
     expect(icon.getAttribute('aria-hidden')).to.equal('true');
     expect(errorRegion.querySelectorAll('.usa-icon')).to.have.lengthOf(1);
