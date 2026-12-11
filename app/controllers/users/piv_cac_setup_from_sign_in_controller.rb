@@ -8,6 +8,7 @@ module Users
     before_action :confirm_two_factor_authenticated
     before_action :confirm_recently_authenticated_2fa
     before_action :set_piv_cac_setup_csp_form_action_uris, only: :prompt
+    helper_method :mobile?
 
     def prompt
       analytics.piv_cac_setup_visited(in_account_creation_flow: false)
