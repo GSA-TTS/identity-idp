@@ -53,24 +53,28 @@ RSpec.describe 'destructive_account_reset/confirm_delete_account/show.html.erb' 
       render
     end
 
-    it 'renders the error badge and account deleted heading' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--error')
+    it 'renders the DS status page with the error icon and account deleted heading' do
+      expect(rendered).to have_selector('section.status-page')
+      expect(rendered).to have_css(
+        '.status-page > .status-page__media.nds-status-icon.nds-status-icon--error',
+      )
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
-        '.auth__intro h1',
+        '.status-page > h1.status-page__heading',
         text: t('nds.destructive_account_reset.confirm_delete_account.heading'),
       )
     end
 
     it 'renders the divider and the deleted email' do
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css('.auth__form-page-body p strong', text: email)
+      expect(rendered).to have_css('.status-page > hr.status-page__rule.divider')
+      expect(rendered).to have_css(
+        '.status-page__body.copy.copy--muted p strong', text: email
+      )
     end
 
     it 'links to create a new account from the primary action' do
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_up_email_path}']",
+        ".status-page > .actions a.usa-button[href='#{sign_up_email_path}']",
         text: t('nds.destructive_account_reset.confirm_delete_account.create_account'),
       )
     end

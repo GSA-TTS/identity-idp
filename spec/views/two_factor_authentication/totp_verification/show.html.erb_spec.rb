@@ -130,11 +130,18 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
       )
     end
 
-    it 'renders the remember-device checkbox in a card' do
+    it 'renders the code field in the form body' do
+      render
+
+      expect(rendered).to have_css('.auth__form-page-body .usa-input input#code')
+    end
+
+    it 'renders the remember-device checkbox as a tile' do
       render
 
       expect(rendered).to have_css(
-        '.auth__form-page-body .card input[type=checkbox][name=remember_device].checkbox__input',
+        '.auth__form-page-body .checkbox input[type=checkbox][name=remember_device]' \
+          '.checkbox__input.checkbox__input--tile',
       )
       expect(rendered).to have_css(
         '#remember-browser-description',
@@ -157,27 +164,15 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
       )
     end
 
-    it 'renders the authenticator troubleshooting options' do
+    it 'omits the troubleshooting options and Cancel, as Product Flows does' do
       render
 
-      expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_link(
+      expect(rendered).to_not have_css('.auth__actions')
+      expect(rendered).to_not have_css('.troubleshooting-options')
+      expect(rendered).to_not have_link(
         t('instructions.mfa.authenticator.issues_with_authenticator'),
       )
-      expect(rendered).to have_link(t('two_factor_authentication.add_or_change_authenticator'))
-      expect(rendered).to_not have_link(t('two_factor_authentication.login_options_link_text'))
-    end
-
-    it 'provides a cancel button that signs the user out' do
-      render
-
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_path}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).to_not have_link(t('links.cancel'))
     end
 
     it 'does not render the legacy authenticator instructions' do
@@ -193,15 +188,11 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
         allow(@presenter).to receive(:reauthn).and_return(true)
       end
 
-      it 'renders the reauthn partial and cancels back to the account page' do
+      it 'renders the reauthn partial' do
         render
 
         expect(view).to render_template(
           partial: 'two_factor_authentication/totp_verification/_reauthn',
-        )
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{account_path}']",
-          text: t('links.cancel'),
         )
       end
     end

@@ -91,9 +91,9 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/error.html.erb' d
     it 'renders the troubleshooting list from the design' do
       render
 
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_css(
-        '.auth__form-page-body .copy--muted p',
+        '.auth__intro-description p',
         text: t('instructions.mfa.piv_cac.having_trouble'),
       )
       expect(rendered).to have_css(
@@ -110,29 +110,33 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/error.html.erb' d
       )
     end
 
-    it 'links to Login.gov support' do
+    it 'links to government employee ID help and Login.gov support inline' do
       render
 
+      expect(rendered).to have_css(
+        '.auth__form-page-body .copy--muted p a.link[target=_blank]',
+        text: t('nds.piv_cac_verification.error.piv_cac_help_link'),
+      )
       expect(rendered).to have_link(
-        t('nds.piv_cac_verification.error.contact_support_link', app_name: APP_NAME),
+        t('nds.piv_cac_verification.error.support_link', app_name: APP_NAME),
         href: MarketingSite.contact_url,
       )
     end
 
-    it 'keeps the create-account sign-out button as a tertiary action' do
+    it 'renders the create-account sign-out as an inline link' do
       render
 
       expect(rendered).to have_css(
-        '.auth__actions p.copy--muted',
-        text: strip_tags(t('instructions.mfa.piv_cac.create_account_html', app_name: APP_NAME)),
+        '.auth__actions .copy--centered',
+        text: t('nds.piv_cac_verification.error.no_account', app_name: APP_NAME),
       )
       expect(rendered).to have_css(
-        ".auth__actions form[action='#{login_two_factor_piv_cac_logout_url}'] " \
-        "input[name=_method][value=delete]",
+        ".auth__actions .copy--centered form.link-form" \
+        "[action='#{login_two_factor_piv_cac_logout_url}'] input[name=_method][value=delete]",
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.auth__actions button.usa-button.usa-button--tertiary',
+        '.auth__actions .copy--centered form.link-form button.link',
         text: t('links.create_account'),
       )
     end
@@ -146,34 +150,21 @@ RSpec.describe 'two_factor_authentication/piv_cac_verification/error.html.erb' d
       )
     end
 
-    it 'renders the PIV/CAC troubleshooting options' do
+    it 'offers choose another method under try again without a troubleshooting list' do
       render
 
       expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
+        ".auth__actions .actions a.usa-button--tertiary[href='#{login_two_factor_options_path}']",
+        text: t('nds.mfa.choose_another_method'),
       )
-      expect(rendered).to have_css(
-        ".nds-troubleshooting-options a[href='#{login_two_factor_options_path}']",
-        text: t('two_factor_authentication.login_options_link_text'),
-      )
-      expect(rendered).to have_css(
-        '.nds-troubleshooting-options a[target=_blank]',
-        text: t('instructions.mfa.piv_cac.issues_with_piv_cac'),
-      )
-      expect(rendered).to have_css(
-        '.nds-troubleshooting-options a[target=_blank]',
-        text: t('two_factor_authentication.add_or_change_authenticator'),
-      )
+      expect(rendered).not_to have_css('.troubleshooting-options')
     end
 
-    it 'provides a cancel button that signs the user out' do
+    it 'separates the create-account prompt with a divider and has no cancel button' do
       render
 
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{sign_out_url}']",
-        text: t('links.cancel'),
-      )
+      expect(rendered).to have_css('.auth__actions hr.divider + .copy--centered form.link-form')
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     context 'with a certificate error' do
