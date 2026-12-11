@@ -9,6 +9,7 @@ module Proofing
                   :vendor_name,
                   :vendor_id, # e.g., SocureID
                   :transaction_id,
+                  :request_id,
                   :customer_user_id,
                   :verified_attributes,
                   :failed_result_can_pass_with_additional_verification,
@@ -17,7 +18,8 @@ module Proofing
                   :reason_codes,
                   :source_attribution,
                   :bypassed_reason_codes,
-                  :vendor_workflow
+                  :vendor_workflow,
+                  :response_description
       def initialize(
         success: nil,
         errors: {},
@@ -25,6 +27,7 @@ module Proofing
         vendor_name: nil,
         vendor_id: nil,
         transaction_id: '',
+        request_id: nil,
         customer_user_id: '',
         reference: '',
         reason_codes: {},
@@ -33,7 +36,8 @@ module Proofing
         failed_result_can_pass_with_additional_verification: false,
         attributes_requiring_additional_verification: [],
         vendor_workflow: nil,
-        verified_attributes: nil
+        verified_attributes: nil,
+        response_description: nil
       )
         @success = success
         @errors = errors
@@ -41,6 +45,7 @@ module Proofing
         @vendor_name = vendor_name
         @vendor_id = vendor_id
         @transaction_id = transaction_id
+        @request_id = request_id
         @customer_user_id = customer_user_id
         @reference = reference
         @reason_codes = reason_codes
@@ -52,6 +57,7 @@ module Proofing
           attributes_requiring_additional_verification
         @vendor_workflow = vendor_workflow
         @verified_attributes = verified_attributes
+        @response_description = response_description
       end
 
       def success?
@@ -67,6 +73,7 @@ module Proofing
                                   { customer_user_id: customer_user_id } : {}
         bypassed_checks = bypassed_reason_codes.present? ?
                         { bypassed_reason_codes: bypassed_reason_codes } : {}
+        vendor_response_metadata = { request_id:, response_description: }.compact
         {
           success: success?,
           errors: errors,
@@ -84,7 +91,7 @@ module Proofing
           vendor_id:,
           vendor_workflow:,
           verified_attributes:,
-        }.merge(customer_user_id_hash).merge(bypassed_checks)
+        }.merge(customer_user_id_hash).merge(bypassed_checks).merge(vendor_response_metadata)
       end
 
       def failed_result_can_pass_with_additional_verification?
