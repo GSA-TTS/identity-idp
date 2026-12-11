@@ -48,7 +48,7 @@ module DocAuth
             DocumentCaptureSession.find_by!(uuid: document_capture_session_uuid)
         end
 
-        def method
+        def http_method
           :post
         end
 

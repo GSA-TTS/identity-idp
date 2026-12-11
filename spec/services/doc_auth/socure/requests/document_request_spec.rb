@@ -23,6 +23,8 @@ RSpec.describe DocAuth::Socure::Requests::DocumentRequest do
     )
   end
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   describe '#fetch' do
     let(:document_type) { DocAuth::Socure::Requests::DocumentRequest::DRIVERS_LICENSE_DOCUMENT_TYPE }
     let(:fake_socure_endpoint) { 'https://fake-socure.test/' }

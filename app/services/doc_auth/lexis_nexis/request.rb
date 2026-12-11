@@ -2,7 +2,7 @@
 
 module DocAuth
   module LexisNexis
-    class Request
+    class Request < DocAuth::BaseRequest
       attr_reader :config, :user_uuid, :uuid_prefix
 
       def initialize(config:, user_uuid: nil, uuid_prefix: nil)
@@ -11,49 +11,9 @@ module DocAuth
         @uuid_prefix = uuid_prefix
       end
 
-      def fetch
-        # return DocAuth::Respose with DocAuth:Error if workflow invalid
-        http_response = send_http_request
-        return handle_invalid_response(http_response) unless http_response.success?
-
-        handle_http_response(http_response)
-      rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError => e
-        handle_connection_error(exception: e)
-      end
-
-      def metric_name
-        raise NotImplementedError
-      end
-
       private
 
-      def send_http_request
-        case method.downcase.to_sym
-        when :post
-          send_http_post_request
-        when :get
-          send_http_get_request
-        end
-      end
-
-      def handle_http_response(_response)
-        raise NotImplementedError
-      end
-
-      def handle_invalid_response(http_response)
-        message = [
-          self.class.name,
-          'Unexpected HTTP response',
-          http_response.status,
-        ].join(' ')
-        exception = DocAuth::RequestError.new(message, http_response.status)
-
-        response_body = begin
-          http_response.body.present? ? JSON.parse(http_response.body) : {}
-        rescue JSON::JSONError
-          {}
-        end
-
+      def handle_invalid_response_hook(exception:, response_body:, **_args)
         handle_connection_error(
           exception: exception,
           status_code: response_body.dig('status', 'code'),
@@ -77,36 +37,8 @@ module DocAuth
         )
       end
 
-      def send_http_get_request
-        faraday_connection.get do |req|
-          req.options.context = { service_name: metric_name }
-        end
-      end
-
-      def send_http_post_request
-        faraday_connection.post do |req|
-          req.options.context = { service_name: metric_name }
-          req.body = body
-        end
-      end
-
-      def faraday_connection
-        retry_options = {
-          max: 2,
-          interval: 0.05,
-          interval_randomness: 0.5,
-          backoff_factor: 2,
-          methods: %i[get],
-          retry_statuses: [404, 500],
-          retry_if: lambda do |env, exception|
-            env[:method] == :post && !exception.is_a?(Faraday::RetriableResponse)
-          end,
-          retry_block: lambda do |env:, options:, retry_count:, exception:, will_retry_in:|
-            NewRelic::Agent.notice_error(exception, custom_params: { retry: retry_count })
-          end,
-        }
-
-        Faraday.new(url: url.to_s, headers: request_headers) do |conn|
+      def connection(retry_options)
+        Faraday.new(url: endpoint, headers: request_headers) do |conn|
           conn.request :retry, retry_options
           conn.request :instrumentation, name: 'request_metric.faraday'
           conn.request :authorization, :basic, username, password unless hmac_auth_enabled?
@@ -115,16 +47,16 @@ module DocAuth
         end
       end
 
+      def endpoint
+        URI.join(config.base_url, path).to_s
+      end
+
       def path
         "/restws/identity/v3/accounts/#{account_id}/workflows/#{workflow}/conversations"
       end
 
-      def method
-        :get
-      end
-
-      def url
-        URI.join(config.base_url, path)
+      def workflow
+        raise NotImplementedError
       end
 
       def request_headers
@@ -184,14 +116,6 @@ module DocAuth
 
       def account_id
         config.account_id
-      end
-
-      def workflow
-        raise NotImplementedError
-      end
-
-      def body
-        raise NotImplementedError
       end
 
       def request_mode

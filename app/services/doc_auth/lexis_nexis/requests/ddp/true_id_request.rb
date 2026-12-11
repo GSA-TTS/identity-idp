@@ -56,7 +56,7 @@ module DocAuth
             }
           end
 
-          def method
+          def http_method
             :post
           end
 

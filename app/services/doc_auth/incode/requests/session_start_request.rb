@@ -3,7 +3,7 @@
 module DocAuth
   module Incode
     module Requests
-      class SessionStartRequest
+      class SessionStartRequest < DocAuth::BaseRequest
         attr_reader :document_capture_session_uuid, :user_uuid
 
         def initialize(document_capture_session_uuid:, user_uuid:)
@@ -11,15 +11,14 @@ module DocAuth
           @user_uuid = user_uuid
         end
 
-        def fetch
-          http_response = send_http_post_request
-          if http_response&.success? && http_response.body.present?
-            handle_http_response(http_response)
-          else
-            handle_invalid_response(http_response)
-          end
-        rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError => e
-          handle_connection_error(exception: e)
+        private
+
+        def successful_response?(response)
+          response&.success? && response.body.present?
+        end
+
+        def http_method
+          :post
         end
 
         def body
@@ -34,8 +33,6 @@ module DocAuth
           }.to_json
         end
 
-        private
-
         def handle_http_response(http_response)
           parsed = JSON.parse(http_response.body, symbolize_names: true)
           return handle_invalid_response(http_response) if parsed[:token].blank?
@@ -49,14 +46,8 @@ module DocAuth
           handle_connection_error(exception: e)
         end
 
-        def handle_invalid_response(http_response)
-          message = [
-            self.class.name,
-            'Unexpected HTTP response',
-            http_response&.status,
-          ].compact.join(' ')
-          exception = DocAuth::RequestError.new(message, http_response&.status)
-          handle_connection_error(exception: exception)
+        def handle_invalid_response_hook(exception:, **_args)
+          handle_connection_error(exception:)
         end
 
         def handle_connection_error(exception:)
@@ -66,21 +57,6 @@ module DocAuth
             errors: { network: true },
             exception: exception,
           }
-        end
-
-        def send_http_post_request
-          faraday_connection.post do |req|
-            req.options.context = { service_name: metric_name }
-            req.body = body
-          end
-        end
-
-        def faraday_connection
-          Faraday.new(url: endpoint, headers: request_headers) do |conn|
-            conn.request :instrumentation, name: 'request_metric.faraday'
-            conn.adapter :net_http
-            conn.options.timeout = timeout
-          end
         end
 
         def endpoint

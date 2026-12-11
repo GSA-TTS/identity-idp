@@ -42,12 +42,6 @@ RSpec.describe DocAuth::Dos::Request do
   end
 
   describe 'unimplemented methods' do
-    describe '#event_name' do
-      it 'raises a NotImplementedError' do
-        expect { subject.send(:event_name) }.to raise_error(NotImplementedError)
-      end
-    end
-
     describe '#metric_name' do
       it 'raises a NotImplementedError' do
         expect { subject.send(:metric_name) }.to raise_error(NotImplementedError)
