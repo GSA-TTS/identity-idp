@@ -39,8 +39,6 @@ account.email_language.updated: 你的电邮语言选择已更新。
 account.emails.confirmed_html: 您已确认您的电子邮件地址。请前往<a href="%{url}">您的关联服务</a>更新您与关联机构共享的电子邮件地址。
 account.forget_all_browsers.longer_description: 你选择“忘掉所有浏览器”后，我们将需要额外信息来知道的确是你在登录你自己的账户。每次你要访问自己的账户时，我们都会向你要一个多因素身份证实方法（比如短信/SMS 代码或安全密钥）
 account.index.auth_app_add: 添加应用程序
-account.index.auth_app_disabled: 未启用
-account.index.auth_app_enabled: 已启用
 account.index.backup_code_confirm_delete: 是的，删除代码
 account.index.backup_code_confirm_regenerate: 是的，重新生成代码
 account.index.backup_codes: 备用代码
@@ -1008,7 +1006,6 @@ forms.buttons.continue: 继续
 forms.buttons.continue_ipp: 继续亲身验证
 forms.buttons.continue_online: 继续在网上验证
 forms.buttons.delete: 删除
-forms.buttons.disable: 删除
 forms.buttons.edit: 编辑
 forms.buttons.manage: 管理
 forms.buttons.send_link: 发送链接
@@ -1692,7 +1689,6 @@ nds.backup_codes.info: 如果您失去对手机或其他登录方式的访问权
 nds.backup_codes.only_method_body: 如果您有手机或其他设备，请添加第二种方法来保护您的账户。如果没有，请将备用代码存放在安全的地方。如果丢失备用代码，您将无法登录 %{app_name}。
 nds.backup_codes.only_method_title: 备用代码是您唯一的登录方法
 nds.backup_codes.title: 保存您的备用代码
-nds.capture_complete.info: 身份证件已成功验证。请返回您的计算机以完成身份验证流程。
 nds.choose_id_type.id_types_link: 了解你能使用哪些身份证件类型
 nds.choose_id_type.option_drivers_license: 美国驾照或州身份证
 nds.choose_id_type.option_mdl: 移动驾照
@@ -1711,7 +1707,12 @@ nds.dashboard_account.change: 更改
 nds.dashboard_account.delete_account_info: 所有相关数据、设置和活动都将被清除。
 nds.dashboard_account.delete_email_heading: 删除 %{email}？
 nds.dashboard_account.delete_email_info: 删除这一电邮地址后，你将无法使用它登录 %{app_name} 或任何与你账户关联的政府应用程序，也不会再在这一地址收到账户通知。
-nds.dashboard_account.identity_not_verified: 账户未验证
+nds.dashboard_account.flash.email_confirmed: 电邮地址已确认
+nds.dashboard_account.flash.email_deleted: 电邮地址已删除
+nds.dashboard_account.flash.email_language_updated: 电邮语言选择已更新
+nds.dashboard_account.flash.password_changed: 密码已成功更改
+nds.dashboard_account.flash.phone_added: 电话号码已添加到你的账户
+nds.dashboard_account.identity_not_verified: 你的身份尚未验证。
 nds.dashboard_account.identity_verified: 账户已验证
 nds.dashboard_account.learn_more: 了解更多
 nds.dashboard_account.primary: 主要
@@ -1720,15 +1721,36 @@ nds.dashboard_account.verify: 验证
 nds.dashboard_history.details: 详情
 nds.dashboard_history.signed_in_with: 已使用 %{service_provider}登录
 nds.dashboard_history.signed_in_with_html: 已使用 %{service_provider_link_html}登录
+nds.dashboard_home.connect: 连接
+nds.dashboard_home.connect_to: 连接到 %{sp_name}
 nds.dashboard_home.connected_services_description: 这些机构和服务使用你的 %{app_name} 账户让你登录。
 nds.dashboard_home.delegation_permission: '%{america_gov_name} 可以开始并提交你的护照更新申请。'
 nds.dashboard_home.delegations_description: '%{america_gov_name} 看不到你的个人信息。%{app_name} 对其进行加密，只有该机构才能读取。你的批准有效期为一年。'
 nds.dashboard_home.delegations_heading: '%{america_gov_name} 可以为你使用的服务'
 nds.dashboard_home.disconnect_delegation: 与 %{sp_name} 切断连接
 nds.dashboard_home.disconnect_delegation_generic: 切断这项 %{america_gov_name} 服务的连接
+nds.dashboard_home.disconnect_description: 你将无法再使用你的 %{app_name} 账户登录 %{sp_name}。你已分享的任何信息仍会保留在该机构，你可以再次使用 %{app_name} 登录来重新连接。
+nds.dashboard_home.disconnect_heading: 与 %{sp_name} 切断连接？
+nds.dashboard_home.greeting: 你好
+nds.dashboard_home.greeting_afternoon: 下午好
+nds.dashboard_home.greeting_evening: 晚上好
+nds.dashboard_home.greeting_morning: 早上好
 nds.dashboard_home.manage_preferences: 管理偏好
+nds.dashboard_home.more_ways_description: 在你登录某个机构并同意分享之前，你的信息不会分享给该机构。
+nds.dashboard_home.more_ways_heading: 账户的更多用途
 nds.dashboard_home.preferred_email: 首选电邮地址
+nds.dashboard_home.profile_deactivated: 用户资料已停用
+nds.dashboard_home.reactivate: 重新激活
 nds.dashboard_home.service_options: '%{sp_name}的选项'
+nds.dashboard_home.suggested_services.dea: 管理开具受管制药物处方的注册。
+nds.dashboard_home.suggested_services.dol: 为失业保险理赔验证身份。
+nds.dashboard_home.suggested_services.medicare: 查看你的 Medicare 保险、理赔和计划选项。
+nds.dashboard_home.suggested_services.opm: 管理你的联邦退休年金和信息。
+nds.dashboard_home.suggested_services.rrb: 管理你的退休、失业和福利。
+nds.dashboard_home.suggested_services.sam: 注册你的企业以竞标联邦合同。
+nds.dashboard_home.suggested_services.sba: 申请小企业贷款和灾难援助。
+nds.dashboard_home.suggested_services.usda: 申请贷款和管理保护项目。
+nds.dashboard_home.suggested_services.va: 管理你的福利、处方、理赔等。
 nds.dashboard_security.flash.backup_codes_deleted: 备用代码已删除
 nds.dashboard_security.piv_cac_added_on: 在 %{date}添加
 nds.dashboard_security.webauthn_add: 添加密钥
@@ -1784,21 +1806,21 @@ nds.duplicate_profiles_detected.step_2.delete_link: 删除账户的操作步骤
 nds.duplicate_profiles_detected.step_2.heading: 删除重复帐户
 nds.duplicate_profiles_detected.step_3.body: 返回 %{sp_name} 网站，使用您保留的那个 %{app_name} 账户登录。
 nds.duplicate_profiles_detected.step_3.heading: 使用一个帐户重新登录 %{sp_name}
-nds.duplicate_profiles_please_call.error_details_html: <p>如果你不认识或无法删除在列出多个帐户的那一页面上看到的某个重复帐户，请拨打 %{contact_number} 致电我们的联系中心并提供出错代码 %{error_code}。</p><p>对重复帐户或该怎么办有疑问？了解更多关于<a href="%{help_url}">如何解决重复帐户的信息。</a></p>
+nds.email_language.heading: 电邮语言选择
+nds.email_language.info: 选择您希望%{app_name}电子邮件使用的语言。
 nds.enter_dob_ssn.heading_html: '输入您的<span class="nowrap">社会安全号码</span>和出生日期'
 nds.enter_dob_ssn.intro: 我们需要这些信息，将您的账户与您亲自验证的身份关联起来。
 nds.enter_password.forgot_password: 忘了密码
 nds.enter_password.info: 您的信息使用您的密码加密。这意味着只有您可以访问或更改这些信息。
 nds.enter_password.phone_verified: 电话号码已验证
 nds.errors.cancel_verification: 取消验证
-nds.errors.return_home: 返回主页
-nds.errors.start_over_warning: 您需要从头开始验证您的身份
 nds.footer.accessibility_statement: 可访问性说明
 nds.footer.experience_notice_html: 您所在的群组正在体验%{link_html}。
 nds.footer.experience_notice_label: 界面偏好
 nds.footer.experience_notice_link: 我们的全新界面
 nds.footer.powered_by_gsa: 由美国联邦总务管理局提供支持
 nds.footer.switch_to_legacy: 切换回旧版
+nds.forget_all_browsers.description: 忘掉所有浏览器后，你每次登录时我们都会要求你使用一种身份证实方法，比如短信代码或安全密钥。
 nds.forgot_password.body_html: 我们向 <strong>%{email}</strong> 发送了一个链接，其中包含重置密码的说明。如果您没有很快收到电子邮件，请检查您的垃圾邮件文件夹。
 nds.forgot_password.resend: 重新发送链接
 nds.how_to_verify.also_clear: 如果你之前用过 CLEAR，也可以用 CLEAR 验证。
@@ -1807,12 +1829,8 @@ nds.how_to_verify.also_in_person: 你也可以到一个参与本项目的邮局�
 nds.hybrid_handoff.heading: 输入您的电话号码
 nds.hybrid_handoff.subtitle: 我们将向您发送一个链接，以便通过可信的服务提供商验证您的身份证件。
 nds.idv_errors.limit_heading: 您暂时已达到尝试次数上限
-nds.idv_errors.passport_attempts_html.one: 出于安全考虑，你还可以尝试<strong>1次</strong>。
-nds.idv_errors.passport_attempts_html.other: 出于安全考虑，你还可以尝试<strong>%{count}次</strong>。
-nds.idv_errors.passport_fail: 出于安全考虑，我们限制你在网上尝试验证护照信息的次数。
 nds.idv_errors.passport_heading: 我们找不到与你护照信息匹配的记录
 nds.idv_errors.passport_warning: 请检查一下你输入的信息，然后再试一下。常见错误包括护照号码或过期日期不对。
-nds.idv_errors.try_again_in_html: <strong>%{timeout}后再试。</strong>
 nds.idv_phone.info: 请输入美国电话号码。我们将通过短信或电话向其发送验证码。
 nds.idv_phone.info_verified: 信息已验证
 nds.idv_phone.verify_by_mail: 通过邮件验证地址
@@ -1894,6 +1912,10 @@ nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此页面打开。
 nds.links.cancel_account_creation: 取消设立账户
+nds.manage_phone.heading: 管理电话设置
+nds.manage_phone.info_html: 选择如何在 <span class="text-no-wrap">%{phone}</span> 接收代码。如果是座机电话，请选择“电话”。
+nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。
+nds.manage_phone.remove: 去掉电话号码
 nds.masked_value.hidden_label: 已隐藏
 nds.masked_value.phone_label: 尾号为 %{last_four} 的电话号码
 nds.masked_value.ssn_label: 尾号为 %{last_four} 的社会安全号码
@@ -1969,7 +1991,6 @@ nds.phone_setup.delivery_question: 你想如何接收代码？
 nds.phone_setup.delivery.sms: 短信
 nds.phone_setup.delivery.voice: 电话
 nds.phone_setup.heading: 输入您的电话号码
-nds.phone_setup.info: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路。不支持VoIP或付费号码。可能会产生消息和数据费用。
 nds.phone_setup.info_html: 我们将通过短信或电话向您发送一个6位数的验证码。仅限标准电话线路（不支持VoIP）。可能会产生消息和数据费用。%{terms_link_html}
 nds.piv_cac_setup.animation_alt: PIV/CAC 卡被插入读卡器
 nds.piv_cac_setup.nickname: 身份证件昵称
@@ -1983,10 +2004,6 @@ nds.piv_cac_verification.error.get_help_html: 获取有关%{piv_cac_link_html}�
 nds.piv_cac_verification.error.no_account: 没有 %{app_name} 帐户？
 nds.piv_cac_verification.error.piv_cac_help_link: 政府雇员 ID
 nds.piv_cac_verification.error.support_link: 联系 %{app_name} 支持
-nds.post_office.prepare.intro: 完成以下步骤来生成你带去邮局的条形码。
-nds.post_office.prepare.step_details: 提供一些信息：你的姓名、生日、州政府颁发的身份证件号、地址以及社会保障号码。
-nds.post_office.prepare.step_phone: 添加你的美国电话号码。
-nds.post_office.prepare.step_post_office: 找到你附近的参与邮局。
 nds.post_office.search.heading: 输入你当前的地址
 nds.post_office.search.hours: 营业时间
 nds.post_office.search.hours_saturday: 周六：%{hours}
@@ -2021,14 +2038,24 @@ nds.sign_up.create_account_with_sp: 为 %{sp} 设立你的 %{app_name} 账户
 nds.sms_opt_in.help_links_html: '%{options_link_html}，或阅读%{terms_link_html}。'
 nds.sms_opt_in.learn_about_auth_options: 了解身份证实选项
 nds.sms_opt_in.terms_link: 移动服务条款
-nds.socure_errors.in_person_heading: 或者，尝试亲身去验证身份证件
-nds.socure_errors.rate_limit_html.one: 您可以再试<strong>1次。</strong>然后，您必须等6个小时才能再试。
-nds.socure_errors.rate_limit_html.other: 您可以再试<strong>%{count}次。</strong>然后，您必须等6个小时才能再试。
 nds.sp_handoff_bounced.instructions_html: 你登录成功了，但 %{sp_name} 将你送回到 %{app_name}。请联系 %{sp_link_html} 寻求帮助。
 nds.ssn.heading_html: '输入你的<span class="nowrap">社会保障号码</span>'
 nds.ssn.info: 我们用它来验证您的身份。它会被加密，未经您的许可绝不会被共享。
 nds.ssn.return_to_account: 返回你的账户
 nds.ssn.return_to_sp: 返回 %{sp_name}
+nds.sts_consent_revoke.heading_generic: 要断开这个 %{america_gov_name} 服务吗？
+nds.sts_consent.about_description: 使用 Travel.State.Gov 在网上申请、更新或跟踪美国护照。
+nds.sts_consent.about_heading: 关于
+nds.sts_consent.allow: 允许
+nds.sts_consent.cancel_and_return: 取消并返回 %{america_gov_name}
+nds.sts_consent.content: '%{america_gov_name} 只使用你批准的机构服务，不会存储你的个人信息。你的选择有效期为一年，可以随时在你的 %{app_name} 账户中更改。'
+nds.sts_consent.heading: 连接到 %{america_gov_name}
+nds.sts_consent.permissions_description: 申请、更新和跟踪你的护照。查看你上传的文件，但不能更改。
+nds.sts_consent.permissions_heading: '%{america_gov_name} 可以为你做什么'
+nds.sts_consent.service_description: 申请你的护照
+nds.sts_consent.service_name: 美国国务院
+nds.sts_consent.shared_information_description: 姓名、生日、社会保障号码和邮寄地址。
+nds.sts_consent.shared_information_heading: MyTravelGov 与 %{america_gov_name} 分享的信息
 nds.totp_setup.new.code_copied: 设置代码已复制
 nds.totp_setup.new.code_label: 代码
 nds.totp_setup.new.heading: 设置一个身份验证应用程序

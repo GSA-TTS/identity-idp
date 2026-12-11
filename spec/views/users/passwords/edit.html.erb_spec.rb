@@ -6,6 +6,7 @@ RSpec.describe 'users/passwords/edit.html.erb' do
   before do
     user = User.new
     allow(view).to receive(:current_user).and_return(user)
+    allow(view).to receive(:nds_layout?).and_return(false)
     @update_user_password_form = UpdateUserPasswordForm.new(user: user)
     @update_password_presenter = UpdatePasswordPresenter.new(
       user: user,
@@ -93,6 +94,64 @@ RSpec.describe 'users/passwords/edit.html.erb' do
           expect(rendered).not_to have_css('lg-alert')
           expect(rendered).not_to have_css('.usa-alert__close')
         end
+      end
+    end
+  end
+
+  context 'in the NDS layout' do
+    before { allow(view).to receive(:nds_layout?).and_return(true) }
+
+    it 'renders the Product Flows form page with the account header' do
+      render
+
+      expect(view.content_for(:nds_account_header)).to eq('true')
+      expect(view.content_for(:nds_page_density)).to eq('mobile-compact')
+      expect(rendered).to have_css(
+        'section.auth.auth--form-page h1',
+        text: t('nds.reset_password.heading'),
+      )
+      expect(rendered).to have_css(
+        '.auth__intro-description p#password-description',
+        text: "#{t('nds.passwords.new.info')} #{t('users.edit_info.warning')}",
+      )
+    end
+
+    it 'renders the new password, confirmation and strength fields' do
+      render
+
+      expect(rendered).to have_field(t('forms.password'), type: 'password')
+      expect(rendered).to have_field(
+        t('components.password_confirmation.confirm_label'),
+        type: 'password',
+      )
+      expect(rendered).to have_css('.password-strength', visible: :all)
+      expect(rendered).not_to have_content(t('forms.passwords.edit.labels.password'))
+    end
+
+    it 'continues with a primary button and offers a tertiary cancel' do
+      render
+
+      expect(rendered).to have_css(
+        "form[action='#{manage_password_path}'] button.usa-button[type=submit]",
+        text: t('forms.buttons.continue'),
+      )
+      expect(rendered).to have_css(
+        "a.usa-button--tertiary[href='#{account_path}']",
+        text: t('links.cancel'),
+      )
+    end
+
+    context 'when the password change is required' do
+      let(:required_password_change) { true }
+
+      it 'shows the compromised password warning and no cancel' do
+        render
+
+        expect(rendered).to have_css(
+          '.usa-alert--warning',
+          text: t('users.password_compromised.warning', app_name: APP_NAME),
+        )
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
   end

@@ -66,6 +66,13 @@ RSpec.describe 'Test::NdsPages', type: :request do
         expect(response).to have_http_status(:ok)
       end
 
+      it 'renders the partner agency seal in the header for mfa-options with a logo' do
+        get test_nds_page_path(page: 'mfa-options', sp: '1', logo: '1', ui_test_bucket: 'nds')
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('auth-page__logo-banner-agency')
+      end
+
       it 'renders the passport copy for the passport session error permutations' do
         get test_nds_page_path(page: 'session-error-warning', passport: '1')
         expect(response.body).to include(CGI.escapeHTML(t('nds.idv_errors.passport_heading')))
@@ -103,6 +110,26 @@ RSpec.describe 'Test::NdsPages', type: :request do
         get test_nds_page_path(page: 'dashboard-account')
 
         expect(response.body).to include('john@example.com')
+      end
+
+      it 'shows Remove on the only phone when the user has another MFA method' do
+        get test_nds_page_path(
+          page: 'dashboard-manage-phone', ui_test_bucket: 'nds', only: '1', backup_codes: '1',
+        )
+
+        expect(response.body).to include(t('nds.manage_phone.one_number_instruction'))
+        expect(response.body).to include(t('nds.manage_phone.remove'))
+      end
+
+      it 'renders the Product Flows account states from the explorer params' do
+        get test_nds_page_path(
+          page: 'dashboard-account', ui_test_bucket: 'nds', emails: '1', phones: '1',
+          personal_key: '1'
+        )
+
+        expect(response.body).to include(t('account.personal_key.reset_instructions'))
+        expect(response.body).not_to include('john.work@example.com')
+        expect(response.body.scan('<li class="account__row">').size).to eq(2)
       end
 
       it 'renders when a real account already has the confirmed explorer addresses' do

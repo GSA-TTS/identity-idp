@@ -52,8 +52,12 @@ RSpec.describe 'users/auth_app/edit.html.erb' do
     context 'nds bucket' do
       before { allow(view).to receive(:nds_layout?).and_return(true) }
 
-      it 'renders the Figma red text delete button, dropping legacy size classes' do
-        expect(rendered).to have_css('.usa-button--tertiary.account__danger-action')
+      it 'renders a secondary delete button, dropping legacy size classes' do
+        expect(rendered).to have_css(
+          '.usa-button--secondary',
+          text: t('components.manageable_authenticator.delete'),
+        )
+        expect(rendered).not_to have_css('.account__danger-action')
         expect(rendered).not_to have_css('.usa-button--danger')
         expect(rendered).not_to have_css('.usa-button--big')
         expect(rendered).not_to have_css('.usa-button--wide')
@@ -107,7 +111,7 @@ RSpec.describe 'users/auth_app/edit.html.erb' do
         visible: false,
       )
       expect(rendered).to have_css(
-        'button.usa-button--tertiary.account__danger-action',
+        'button.usa-button--secondary',
         text: t('components.manageable_authenticator.delete'),
       )
     end
