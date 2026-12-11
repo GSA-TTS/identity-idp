@@ -2,6 +2,7 @@ import { forwardRef, useState } from 'react';
 import type { ForwardedRef, InputHTMLAttributes, MutableRefObject, RefObject } from 'react';
 import { useInstanceId } from '@18f/identity-react-hooks';
 import { t } from '@18f/identity-i18n';
+import NDSErrorMessage from './nds-error-message';
 
 interface NDSTextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   /**
@@ -18,6 +19,11 @@ interface NDSTextInputProps extends InputHTMLAttributes<HTMLInputElement> {
    * Additional ref assigned the input element, alongside the forwarded ref.
    */
   fieldRef?: RefObject<HTMLInputElement>;
+
+  /**
+   * Additional classes for the `.usa-input` wrapper, e.g. a DS layout utility.
+   */
+  wrapperClassName?: string;
 }
 
 /**
@@ -37,6 +43,7 @@ function NDSTextInput(
     label,
     messages = {},
     fieldRef,
+    wrapperClassName,
     id,
     className,
     onBlur,
@@ -81,7 +88,7 @@ function NDSTextInput(
     .join(' ');
 
   return (
-    <div className="usa-input">
+    <div className={['usa-input', wrapperClassName].filter(Boolean).join(' ')}>
       <label className="usa-input__label" htmlFor={inputId}>
         {label}
       </label>
@@ -117,15 +124,7 @@ function NDSTextInput(
           {label}
         </span>
       </div>
-      <p
-        id={errorId}
-        className={['usa-input__error', error && 'usa-input__error--visible']
-          .filter(Boolean)
-          .join(' ')}
-        aria-live="polite"
-      >
-        <span className="usa-input__error-inner">{error}</span>
-      </p>
+      <NDSErrorMessage id={errorId}>{error}</NDSErrorMessage>
     </div>
   );
 }

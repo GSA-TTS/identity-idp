@@ -357,7 +357,7 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
       </InPersonContext.Provider>
     );
 
-    it('renders the NDS address search with a tertiary Back button', async () => {
+    it('renders the NDS address search with Search and a tertiary Back', async () => {
       const toPreviousStep = sinon.stub();
       const { getByRole, container } = render(
         <InPersonLocationFullAddressEntryPostOfficeSearchStep
@@ -368,10 +368,10 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
       );
 
       expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
-      const back = getByRole('link', { name: 'forms.buttons.back' });
-      expect(back.classList.contains('usa-button--tertiary')).to.be.true();
       expect(container.querySelector('.usa-button--outline')).not.to.exist();
 
+      const back = getByRole('link', { name: 'forms.buttons.back' });
+      expect(back.classList.contains('usa-button--tertiary')).to.be.true();
       await userEvent.click(back);
       expect(toPreviousStep).to.have.been.calledOnce();
     });
