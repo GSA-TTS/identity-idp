@@ -1519,12 +1519,6 @@ RSpec.describe Idv::VerifyInfoController do
           expect(controller.idv_session.resolution_vendor).to eq('socure_kyc')
         end
 
-        it 'logs the account drivers license issuer' do
-          expect(
-            proofing_results.dig(:biographical_info, :account_drivers_license_issuer),
-          ).to eq('ND')
-        end
-
         it 'logs resolution failover details' do
           expect(resolution_stage).to include(
             vendor_name: 'socure_kyc',

@@ -242,7 +242,6 @@ RSpec.feature 'Analytics Regression', :js do
         identity_doc_address_state: 'MT',
         state: 'MT',
         state_id_jurisdiction: 'ND',
-        account_drivers_license_issuer: 'ND',
         state_id_number: '#############',
         state_id_verified_attributes: ['address', 'dob', 'state_id_number'],
       },
