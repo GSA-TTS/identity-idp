@@ -4,6 +4,7 @@ module TwoFactorAuthentication
   class TotpVerificationController < ApplicationController
     include TwoFactorAuthenticatable
 
+    before_action :confirm_user_is_not_suspended
     before_action :confirm_totp_enabled
 
     def show
