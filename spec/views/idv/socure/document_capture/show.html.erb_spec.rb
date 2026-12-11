@@ -71,16 +71,13 @@ RSpec.describe 'idv/socure/document_capture/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('doc_auth.headings.document_capture'),
+        text: t('nds.document_capture.heading'),
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('doc_auth.info.socure_basic_idv', app_name: APP_NAME),
+        text: t('nds.document_capture.socure_intro'),
       )
-      expect(rendered).to have_css(
-        '.auth__form-page-body p',
-        text: t('doc_auth.info.socure_ial2_idv_finish', app_name: APP_NAME),
-      )
+      expect(rendered).not_to have_css('.auth__form-page-body')
     end
 
     it 'does not render the legacy illustration or step indicator' do
@@ -90,8 +87,11 @@ RSpec.describe 'idv/socure/document_capture/show.html.erb' do
 
     it 'sets the verification header progress' do
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 4, total: 12),
+      )
     end
 
     it 'renders the Socure link inside the redirect click observer with its payload' do

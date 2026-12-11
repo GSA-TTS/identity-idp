@@ -62,23 +62,20 @@ RSpec.describe 'idv/by_mail/resend_letter/new.html.erb' do
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: strip_tags(t('idv.gpo.request_another_letter.instructions_html')),
+        text: strip_tags(t('nds.idv_status.resend_letter_html')),
       )
     end
 
-    it 'pins the progress to the enter password substep, matching the letter enqueued page' do
+    it 'pins the progress to the personal key substep, matching the letter enqueued page' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"] .progress__step-counter',
-        text: '10 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 11, total: 12),
       )
       expect(view.content_for(:pre_flash_content)).to be_nil
     end
 
-    it 'links to the help center in a new tab' do
-      expect(rendered).to have_css(
-        ".auth__intro-description a[href='#{help_center_url}'][target='_blank']",
-        text: t('idv.gpo.request_another_letter.learn_more_link'),
-      )
+    it 'does not link to the help center' do
+      expect(rendered).not_to have_css('.auth__intro-description a')
     end
 
     it 'puts to the resend letter path' do

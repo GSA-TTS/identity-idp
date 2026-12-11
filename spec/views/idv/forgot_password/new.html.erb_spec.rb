@@ -47,21 +47,22 @@ RSpec.describe 'idv/forgot_password/new.html.erb' do
       expect(view.content_for(:title)).to eq(t('idv.forgot_password.modal_header'))
     end
 
-    it 'renders the form-page card with the info badge and heading' do
+    it 'renders the form-page card with the warning badge and heading' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector(
-        '.auth__header .nds-status-icon.nds-status-icon--info svg[aria-hidden="true"]',
+        '.auth__header .nds-status-icon.nds-status-icon--warning svg[aria-hidden="true"]',
       )
-      expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('info')}")
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector('h1', text: t('idv.forgot_password.modal_header'))
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_selector('.auth__form-page-body hr.divider')
     end
 
-    it 'renders the warnings as a list' do
-      t('idv.forgot_password.warnings').each do |warning|
-        expect(rendered).to have_selector('.auth__form-page-body li', text: warning)
-      end
+    it 'renders the consequence as the intro without a list' do
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: t('nds.idv_status.forgot_password'),
+      )
+      expect(rendered).not_to have_css('li')
     end
 
     it 'renders try again as the primary action' do

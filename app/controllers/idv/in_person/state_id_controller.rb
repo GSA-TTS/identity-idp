@@ -68,7 +68,16 @@ module Idv
           expiration_option:,
           expiration_edge_cases_enabled: expiration_edge_cases_enabled?,
           updating_state_id: updating_state_id?,
+          back_path:,
         }
+      end
+
+      # Back returns to Verify your information when updating, otherwise to the step before this
+      # one: choosing an ID type when passports are offered, or the Post Office search.
+      def back_path
+        return idv_in_person_verify_info_path if updating_state_id?
+
+        in_person_passports_allowed? ? idv_in_person_choose_id_type_path : idv_document_capture_path
       end
 
       def self.step_info

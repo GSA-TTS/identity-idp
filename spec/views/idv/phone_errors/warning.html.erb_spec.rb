@@ -122,39 +122,37 @@ RSpec.describe 'idv/phone_errors/warning.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders try-another-number primary and go-back secondary actions' do
+    it 'renders try-another-number primary and cancel tertiary actions' do
       expect(rendered).to have_css(
         ".auth__actions a.usa-button:not(.usa-button--secondary)[href='#{idv_phone_path}']",
         text: t('idv.failure.phone.warning.try_again_button'),
       )
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--secondary[href='#{idv_cancel_path(step: 'phone')}']",
-        text: t('links.go_back'),
+        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: 'phone')}']",
+        text: t('links.cancel'),
       )
-      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
-    it 'keeps the entered number, next steps and attempts in the body' do
-      expect(rendered).to have_css('.auth__form-page-body strong', text: formatted_phone)
+    it 'keeps the next steps and attempts in the intro, without the entered number' do
+      expect(rendered).not_to have_text(formatted_phone)
       expect(rendered).to have_css(
-        '.auth__form-page-body a[target=_blank]',
-        text: t('idv.failure.phone.warning.learn_more_link'),
+        '.auth__intro-description',
+        text: t('nds.idv_status.phone_warning.intro'),
       )
+      expect(rendered).not_to have_css('.auth__intro-description a')
     end
 
-    it 'does not render the verify-by-mail block when unavailable' do
-      expect(rendered).not_to have_css('h2', text: t('idv.failure.phone.warning.gpo.heading'))
+    it 'does not offer verify by mail when unavailable' do
+      expect(rendered).not_to have_link(t('nds.phone_errors.gpo_button'))
     end
 
     context 'with gpo letter available' do
       let(:gpo_letter_available) { true }
 
-      it 'renders the verify-by-mail heading, copy and secondary button' do
-        expect(rendered).to have_css('h2', text: t('idv.failure.phone.warning.gpo.heading'))
-        expect(rendered).to have_text(t('idv.failure.phone.warning.gpo.explanation'))
+      it 'renders verify by mail as a secondary button' do
         expect(rendered).to have_css(
           "a.usa-button--secondary[href='#{idv_request_letter_path}']",
-          text: t('idv.failure.phone.warning.gpo.button'),
+          text: t('nds.phone_errors.gpo_button'),
         )
       end
     end
