@@ -265,4 +265,32 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       hash_including(step: 'incode_document_capture', success: true),
     )
   end
+
+  it 'shows the failure retry screen on failed submission and rate limits after max attempts' do
+    sign_in_and_2fa_user(user)
+    complete_doc_auth_steps_before_hybrid_handoff_step
+    complete_choose_id_type_step
+
+    expect(page).to have_current_path(idv_incode_document_capture_path)
+
+    visit idv_incode_document_capture_update_path
+
+    expect(page).to have_current_path(idv_incode_document_capture_errors_path)
+    expect(page).to have_content(t('doc_auth.headers.unreadable_id'))
+    expect(page).to have_link(
+      t('idv.failure.button.warning'),
+      href: idv_incode_document_capture_path,
+    )
+
+    click_link t('idv.failure.button.warning')
+    expect(page).to have_current_path(idv_incode_document_capture_path)
+
+    rate_limiter = RateLimiter.new(user:, rate_limit_type: :idv_doc_auth)
+    (RateLimiter.max_attempts(:idv_doc_auth) - 2).times { rate_limiter.increment! }
+
+    visit idv_incode_document_capture_update_path
+
+    expect(page).to have_current_path(idv_session_errors_rate_limited_path)
+    expect(page).to have_content(t('doc_auth.errors.rate_limited_heading'))
+  end
 end

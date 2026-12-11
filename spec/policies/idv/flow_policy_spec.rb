@@ -389,6 +389,7 @@ RSpec.describe 'Idv::FlowPolicy' do
         document_capture: %i[ssn ipp_state_id ipp_choose_id_type],
         clear1_session: %i[enter_password],
         incode_document_capture: %i[ssn ipp_state_id ipp_choose_id_type],
+        incode_errors: %i[final],
         socure_document_capture: %i[ssn ipp_ssn],
         socure_errors: %i[final],
         ipp_choose_id_type: %i[ipp_state_id ipp_passport],

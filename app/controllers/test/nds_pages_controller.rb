@@ -1705,6 +1705,13 @@ module Test
       { step_indicator_steps: Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
     end
 
+    def setup_incode_errors
+      @remaining_submit_attempts = 3
+      @try_again_path = idv_incode_document_capture_path
+      @step_indicator_steps = Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
+      {}
+    end
+
     def setup_socure_errors(flow_path: :standard)
       @presenter = SocureErrorPresenter.new(
         error_code: (params[:code] || :network).to_sym,
