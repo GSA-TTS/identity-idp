@@ -323,10 +323,6 @@ module OpenidConnect
         .join(' ').presence
     end
 
-    def confirm_user_is_not_suspended
-      redirect_to user_please_call_url if current_user.suspended?
-    end
-
     def needs_to_reproof?
       reproofing_policy.needs_to_reproof?
     end
