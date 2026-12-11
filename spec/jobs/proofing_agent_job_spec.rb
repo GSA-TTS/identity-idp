@@ -284,11 +284,11 @@ RSpec.describe ProofingAgentJob, type: :job do
                     result: nil } } },
               biographical_info:
               { birth_year: 1938,
-                 state: 'MT',
-                 identity_doc_address_state: 'MT',
-                 state_id_jurisdiction: 'ND',
-                 account_drivers_license_issuer: 'ND',
-                 state_id_number: '#############',
+                state: 'MT',
+                identity_doc_address_state: 'MT',
+                state_id_jurisdiction: 'ND',
+                account_drivers_license_issuer: 'ND',
+                state_id_number: '#############',
                 ipp_current_address_matches_id: true,
                 phone:
                 { area_code: '202',
