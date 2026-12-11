@@ -52,8 +52,11 @@ RSpec.describe 'idv/phone_errors/_warning.html.erb' do
     let(:nds_layout) { true }
 
     it 'renders the heading, the block text and a try again link' do
-      expect(rendered).to have_css('.auth--form-page h1', text: t('idv.failure.phone.heading'))
-      expect(rendered).to have_css('.auth__form-page-body', text: text)
+      expect(rendered).to have_css(
+        '.auth--form-page h1',
+        text: t('nds.idv_status.phone_check_heading'),
+      )
+      expect(rendered).to have_css('.auth__intro-description', text: text)
       expect(rendered).to have_link(t('idv.failure.button.warning'), href: idv_phone_path)
     end
 

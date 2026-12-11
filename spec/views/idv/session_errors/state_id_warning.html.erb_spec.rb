@@ -42,8 +42,8 @@ RSpec.describe 'idv/session_errors/state_id_warning.html.erb' do
 
     it 'shows the explanation and both actions without the next-steps list' do
       expect(rendered).to have_css(
-        '.auth__form-page-body p',
-        text: t('idv.warning.state_id.explanation'),
+        '.auth__intro-description',
+        text: t('nds.idv_status.state_id.intro'),
       )
       expect(rendered).not_to have_text(strip_tags(t('idv.warning.state_id.next_steps.preamble')))
       expect(rendered).not_to have_css('.auth__form-page-body ul')
@@ -52,8 +52,8 @@ RSpec.describe 'idv/session_errors/state_id_warning.html.erb' do
         text: t('idv.warning.state_id.try_again_button'),
       )
       expect(rendered).to have_css(
-        '.auth__actions a.usa-button--secondary',
-        text: t('idv.warning.state_id.cancel_button', app_name: APP_NAME),
+        '.auth__actions a.usa-button--tertiary',
+        text: t('links.exit_login', app_name: APP_NAME),
       )
     end
   end

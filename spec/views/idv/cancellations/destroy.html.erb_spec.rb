@@ -34,16 +34,16 @@ RSpec.describe 'idv/cancellations/destroy.html.erb' do
     end
 
     it 'has a title matching the canceled heading' do
-      expect(view.content_for(:title)).to eq(t('idv.cancel.headings.confirmation.hybrid'))
+      expect(view.content_for(:title)).to eq(t('nds.idv_status.upload_canceled.heading'))
     end
 
     it 'renders the form-page card with the heading and switch back instructions' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector('h1', count: 1)
-      expect(rendered).to have_selector('h1', text: t('idv.cancel.headings.confirmation.hybrid'))
+      expect(rendered).to have_selector('h1', text: t('nds.idv_status.upload_canceled.heading'))
       expect(rendered).to have_selector(
         '.auth__intro-description',
-        text: t('doc_auth.instructions.switch_back'),
+        text: t('nds.idv_status.upload_canceled.intro'),
       )
     end
 
