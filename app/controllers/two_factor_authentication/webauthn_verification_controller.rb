@@ -5,6 +5,7 @@ module TwoFactorAuthentication
   class WebauthnVerificationController < ApplicationController
     include TwoFactorAuthenticatable
 
+    before_action :confirm_user_is_not_suspended
     before_action :confirm_webauthn_enabled, only: :show
 
     def show
