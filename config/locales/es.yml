@@ -1793,6 +1793,12 @@ nds.idv_errors.passport_heading: No encontramos registros que coincidan con la i
 nds.idv_errors.passport_warning: Revise la información que ingresó y vuelva a intentarlo. Los errores más comunes suelen ser un número de pasaporte o una fecha de vencimiento incorrectos.
 nds.idv_errors.try_again_in_html: <strong>Vuelva a intentarlo en %{timeout}.</strong>
 nds.idv_phone.info: Ingrese un número de teléfono de EE. UU. Le enviaremos un mensaje de texto o lo llamaremos con un código de 6 dígitos. Solo líneas telefónicas estándar; no se admiten números VoIP ni premium. Pueden aplicarse tarifas de mensajes y datos.
+nds.idv_status.exit_heading: ¿Salir de %{app_name}?
+nds.idv_status.exit_sp: Si sale, %{sp_name} no recibirá su información y no podrá usar %{app_name} para acceder a sus servicios. Su cuenta de %{app_name} seguirá abierta.
+nds.idv_status.outage_heading: Tenemos problemas técnicos
+nds.idv_status.outage_intro: No podemos verificar su identidad en este momento. Inténtelo más tarde.
+nds.idv_status.outage_phone_intro: No podemos verificar números de teléfono en este momento. Inténtelo más tarde.
+nds.idv_status.status_page: Consultar nuestra página de estado
 nds.idv_welcome.consent_html: Al marcar esta casilla, usted permite que %{app_name} solicite, use, conserve y comparta su información personal. La usaremos para verificar su identidad. Lea sobre nuestras medidas de %{link_html}.
 nds.idv_welcome.consent_link: privacidad y seguridad
 nds.idv_welcome.how_we_protect_heading: Cómo protegemos sus datos
@@ -1848,6 +1854,7 @@ nds.personal_key.acknowledgment: Guardé mi clave personal en un lugar seguro
 nds.personal_key.copied: Clave personal copiada
 nds.personal_key.generated_on: Generada el %{date}
 nds.personal_key.info: Su clave personal es la única forma de acceder a su cuenta verificada si restablece su contraseña. Si pierde esta clave y olvida su contraseña, tendrá que verificar su identidad de nuevo.
+nds.phone_errors.gpo_button: Verifique por correo postal
 nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.
 nds.phone_required.info: Actualmente, para verificar su identidad se requiere un número de teléfono de EE. UU. Estamos trabajando para agregar otras opciones y actualizaremos esta página cuando estén disponibles.
 nds.phone_setup.delivery.sms: Mensaje de texto
@@ -1878,7 +1885,7 @@ nds.post_office.search.subtitle: Buscaremos oficinas de correos participantes de
 nds.post_office.search.zipcode_label: Código postal
 nds.protocol_errors.sign_in_heading: No pudimos iniciar su sesión
 nds.protocol_errors.sign_out_heading: No pudimos cerrar su sesión
-nds.reactivate_account.info: Cuando creó su cuenta y verificó su identidad, recibió un código único de 16 caracteres.
+nds.reactivate_account.info: Cuando creó y verificó su identidad, recibió un código único de 16 dígitos.
 nds.request_letter.heading: Verifique por correo postal
 nds.request_letter.info: Para verificar su identidad, le enviaremos por correo una carta con un código de verificación e instrucciones a su dirección. Debería llegar en 5 a 10 días. Siga las instrucciones de la carta para terminar de verificar su identidad.
 nds.reset_password.email_heading: Ingrese su correo electrónico
@@ -1888,6 +1895,7 @@ nds.reset_password.personal_key_info: Si verificó su identidad, necesitará su 
 nds.reset_password.request_new_link: Ingrese su correo electrónico para recibir un nuevo vínculo.
 nds.reset_password.token_expired_heading: Su vínculo para restablecer la contraseña venció.
 nds.second_mfa_reminder.skip: Omitir
+nds.security_check_failed.learn_more: Obtenga más información sobre las comprobaciones de seguridad
 nds.sign_in.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 nds.sign_up.create_account_with_sp: Cree su cuenta de %{app_name} para %{sp}
 nds.socure_errors.in_person_heading: O, intente verificar su identidad en persona
@@ -1985,7 +1993,6 @@ openid_connect.logout.errors.id_token_hint_present: Esta aplicación está mal c
 openid_connect.logout.errors.no_client_id_or_id_token_hint: Esta aplicación está mal configurada y debe enviar client_id o id_token_hint. Consulte nuestra documentación en https://developers.login.gov/oidc/logout/
 openid_connect.logout.heading: ¿Desea cerrar sesión en %{app_name}?
 openid_connect.logout.heading_with_sp: ¿Desea cerrar sesión en %{app_name} y volver a %{service_provider_name}?
-
 openid_connect.token.errors.expired_code: venció. Consulte nuestra documentación en https://developers.login.gov/support/#token-expired
 openid_connect.token.errors.invalid_aud: Notificación de audiencia no válida, %{url} prevista. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: El cliente debe autenticarse a través de PKCE o private_key_jwt, omitiendo code_challenge o client_assertion. Consulte nuestra documentación en https://developers.login.gov/support/#pkce-or-private-key

@@ -1795,6 +1795,12 @@ nds.idv_errors.passport_heading: 我们找不到与你护照信息匹配的记�
 nds.idv_errors.passport_warning: 请检查一下你输入的信息，然后再试一下。常见错误包括护照号码或过期日期不对。
 nds.idv_errors.try_again_in_html: <strong>%{timeout}后再试。</strong>
 nds.idv_phone.info: 请输入美国电话号码。我们将通过短信或电话向您发送 6 位数验证码。仅支持标准电话线路，不支持 VoIP 或增值号码。可能产生短信和数据费用。
+nds.idv_status.exit_heading: 要退出 %{app_name} 吗？
+nds.idv_status.exit_sp: 如果退出，%{sp_name} 将不会收到你的信息，你也无法使用 %{app_name} 访问其服务。你的 %{app_name} 账户仍然有效。
+nds.idv_status.outage_heading: 我们遇到了技术问题
+nds.idv_status.outage_intro: 我们目前无法验证您的身份。请稍后再试。
+nds.idv_status.outage_phone_intro: 我们目前无法验证电话号码。请稍后再试。
+nds.idv_status.status_page: 查看我们的状态页面
 nds.idv_welcome.consent_html: 勾选此框即表示您允许%{app_name}索取、使用、保存和共享您的个人信息。我们将用它来验证您的身份。请阅读我们的%{link_html}措施。
 nds.idv_welcome.consent_link: 隐私和安全
 nds.idv_welcome.how_we_protect_heading: 我们如何保护您的数据
@@ -1850,6 +1856,7 @@ nds.personal_key.acknowledgment: 我已将个人密钥保存在安全的地方
 nds.personal_key.copied: 个人密钥已复制
 nds.personal_key.generated_on: 生成于 %{date}
 nds.personal_key.info: 如果您重置密码，个人密钥是访问已验证账户的唯一方式。如果您丢失此密钥并忘记密码，则需要重新验证身份。
+nds.phone_errors.gpo_button: 改为通过邮寄验证
 nds.phone_required.heading: 需要美国电话号码
 nds.phone_required.info: 目前，验证身份需要美国电话号码。我们正在努力增加其他选项，并会在可用时更新此页面。
 nds.phone_setup.delivery.sms: 短信
@@ -1880,7 +1887,7 @@ nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美�
 nds.post_office.search.zipcode_label: 邮编
 nds.protocol_errors.sign_in_heading: 我们无法让您登录
 nds.protocol_errors.sign_out_heading: 我们无法让您退出登录
-nds.reactivate_account.info: 您在创建账户并验证身份时，收到了一个由 16 个字符组成的唯一代码。
+nds.reactivate_account.info: 您在创建并验证身份时，收到了一个 16 位的唯一代码。
 nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 为验证您的身份，我们会向您的地址邮寄一封包含验证码和说明的信件，预计 5 到 10 天内送达。请按照信中的说明完成身份验证。
 nds.reset_password.email_heading: 输入您的电子邮件
@@ -1890,6 +1897,7 @@ nds.reset_password.personal_key_info: 如果您验证过身份，则需要使用
 nds.reset_password.request_new_link: 输入您的电子邮件以获取新链接。
 nds.reset_password.token_expired_heading: 您的重置密码链接已过期。
 nds.second_mfa_reminder.skip: 跳过
+nds.security_check_failed.learn_more: 了解安全检查的更多信息
 nds.sign_in.piv_cac: 使用政府雇员身份证件登录
 nds.sign_up.create_account_with_sp: 为 %{sp} 设立你的 %{app_name} 账户
 nds.socure_errors.in_person_heading: 或者，尝试亲身去验证身份证件

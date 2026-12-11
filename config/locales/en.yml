@@ -1782,6 +1782,12 @@ nds.idv_errors.passport_heading: We couldn’t find records matching your passpo
 nds.idv_errors.passport_warning: Please check the information you entered and try again. Common mistakes are an incorrect passport number or expiration date.
 nds.idv_errors.try_again_in_html: <strong>Try again in %{timeout}.</strong>
 nds.idv_phone.info: Enter a U.S. phone number. We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
+nds.idv_status.exit_heading: Exit %{app_name}?
+nds.idv_status.exit_sp: If you exit, %{sp_name} won’t get your information and you can’t use %{app_name} to access their services. Your %{app_name} account stays open.
+nds.idv_status.outage_heading: We’re having technical problems
+nds.idv_status.outage_intro: We can’t verify your identity right now. Try again later.
+nds.idv_status.outage_phone_intro: We can’t verify phone numbers right now. Try again later.
+nds.idv_status.status_page: Check our status page
 nds.idv_welcome.consent_html: By checking this box, you are letting %{app_name} ask for, use, keep and share your personal information. We will use it to verify your identity. Read about our %{link_html} measures.
 nds.idv_welcome.consent_link: privacy and security
 nds.idv_welcome.how_we_protect_heading: How we protect your data
@@ -1837,6 +1843,7 @@ nds.personal_key.acknowledgment: I’ve saved my personal key in a safe place
 nds.personal_key.copied: Personal key copied
 nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
+nds.phone_errors.gpo_button: Verify by mail instead
 nds.phone_required.heading: A U.S. phone number is required
 nds.phone_required.info: Currently, verifying your identity requires a U.S. phone number. We’re working on adding other options and will update this page when they’re available.
 nds.phone_setup.delivery.sms: Text message
@@ -1867,7 +1874,7 @@ nds.post_office.search.subtitle: We’ll find nearby participating United States
 nds.post_office.search.zipcode_label: Zip code
 nds.protocol_errors.sign_in_heading: We couldn’t sign you in
 nds.protocol_errors.sign_out_heading: We couldn’t sign you out
-nds.reactivate_account.info: When you created your account and verified your identity, you received a unique 16-character code.
+nds.reactivate_account.info: When you created and verified your identity, you received a unique 16-digit code.
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: To verify your identity, we’ll mail a letter with a verification code and instructions to your address. It should arrive in 5 to 10 days. Follow the instructions in the letter to finish verifying your identity.
 nds.reset_password.email_heading: Enter your email
@@ -1877,6 +1884,7 @@ nds.reset_password.personal_key_info: If you verified your identity, you’ll ne
 nds.reset_password.request_new_link: Enter your email to get a new link.
 nds.reset_password.token_expired_heading: Your reset password link has expired.
 nds.second_mfa_reminder.skip: Skip
+nds.security_check_failed.learn_more: Learn more about security checks
 nds.sign_in.piv_cac: Log in with government employee ID
 nds.sign_up.create_account_with_sp: Create your %{app_name} account for %{sp}
 nds.socure_errors.in_person_heading: Or, try verifying your ID in person
