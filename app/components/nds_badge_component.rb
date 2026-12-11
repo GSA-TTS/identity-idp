@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 # NDS badge. Renders a <span class="badge badge--<variant>"> with an optional
-# icon and content. Instantiated by BadgeComponent when a render resolves to
+# icon and content. A standalone component (no legacy BadgeComponent
+# inheritance, so its legacy sidecar stylesheet and ::IconComponent never load
+# in the NDS bucket). Instantiated by BadgeComponent when a render resolves to
 # the NDS bucket; call sites always use BadgeComponent directly.
-class NDSBadgeComponent < BadgeComponent
+class NDSBadgeComponent < BaseComponent
   VARIANTS = {
     primary: 'badge--primary',
     secondary: 'badge--secondary',
@@ -13,6 +15,14 @@ class NDSBadgeComponent < BadgeComponent
     warning: 'badge--warning',
     info: 'badge--info',
   }.freeze
+
+  attr_reader :icon, :variant, :tag_options
+
+  def initialize(icon: nil, variant: :primary, **tag_options)
+    @icon = icon&.to_sym
+    @variant = variant.to_sym
+    @tag_options = tag_options
+  end
 
   def css_class
     classes = ['badge', VARIANTS.fetch(variant), *tag_options[:class]]
@@ -27,7 +37,7 @@ class NDSBadgeComponent < BadgeComponent
   end
 
   def icon_content
-    render IconComponent.new(icon:) if icon
+    render NDS::IconComponent.new(icon:, size: 16) if icon
   end
 
   private

@@ -142,9 +142,9 @@ anonymous_mailer.password_reset_missing_user.info_request_different: You can req
 anonymous_mailer.password_reset_missing_user.subject: Email not found
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
-auth_entry.body: Sign in once to reach benefits, records and applications across participating agencies. No separate passwords for every government website.
+auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
-auth_entry.whats_new_intro: Welcome to the new and improved %{app_name}
+auth_entry.whats_new_intro: '%{app_name} has a new look'
 auth_entry.whats_new_link: See what’s new
 banned_user.details: We are unable to authenticate you at this time.
 banned_user.title: Access is restricted
@@ -182,6 +182,8 @@ components.manageable_authenticator.rename: Rename
 components.manageable_authenticator.renamed: Successfully renamed your authentication method
 components.manageable_authenticator.save: Save
 components.manageable_authenticator.saving: Saving…
+components.manageable_authenticator.toast_deleted: Successfully deleted
+components.manageable_authenticator.toast_updated: Successfully updated
 components.memorable_date.day: Day
 components.memorable_date.errors.invalid_date: The entry is not a valid date
 components.memorable_date.errors.invalid_day: Enter a day between 1 and 31
@@ -931,6 +933,7 @@ errors.webauthn_platform_setup.unique_name: That name is already taken. Please c
 errors.webauthn_setup.additional_methods_link: choose another authentication method
 errors.webauthn_setup.already_registered: You have already linked this security key to your account. Please try a different security key.
 errors.webauthn_setup.general_error_html: We were unable to add the security key. Check that your security key is properly inserted and try again or %{link_html}.
+errors.webauthn_setup.nds_general_error: We were unable to add your security key. Check that your key is properly inserted and try again.
 errors.webauthn_setup.not_supported: Your browser doesn’t support security keys. Update to the latest version of Google Chrome, Microsoft Edge, Mozilla Firefox or Safari and try again.
 errors.webauthn_setup.unique_name: That device nickname is already being used. Choose a different device nickname.
 event_disavowals.errors.event_already_disavowed: You have already used that link to change your password. Sign in to change your password.
@@ -1665,18 +1668,22 @@ nds.account_nav.account: Account
 nds.account_nav.account_menu: Account menu
 nds.account_nav.home: Home
 nds.account_nav.security: Security
+nds.animated_media.pause: Pause animation
+nds.animated_media.play: Play animation
 nds.backup_codes.acknowledgment: I’ve saved my backup codes in a safe place
 nds.backup_codes.info: Backup codes let you sign in if you ever lose access to your phone or other sign-in methods. Each code works only once. Do not share these codes.
 nds.backup_codes.title: Save your backup codes
 nds.capture_complete.info: Identity document successfully verified. Return to your computer to finish the identity verification process.
+nds.choose_id_type.id_types_link: Learn which ID types you can use
 nds.choose_id_type.option_drivers_license: U.S. driver’s license or state ID
 nds.choose_id_type.option_mdl: Mobile driver’s license
 nds.choose_id_type.option_passport: U.S. passport book
 nds.choose_id_type.option_passport_card: U.S. passport card
 nds.choose_id_type.or: or
-nds.choose_id_type.subtitle: Take a photo of your ID and a quick selfie to verify your identity online.
-nds.choose_id_type.title: Choose a valid ID type to verify
+nds.choose_id_type.subtitle_html: Take photos of your ID to verify your identity online. %{link_html}.
+nds.choose_id_type.title: Choose your ID type
 nds.choose_id_type.verify_in_person: Verify in person
+nds.clipboard_button.copied: Copied
 nds.completions.heading_idv: Identity verified
 nds.completions.intro_html: By selecting Continue, you agree to share the information below with %{sp_html} and go to their site.
 nds.completions.nist_alt: 'NIST seal: Encrypted. Protected. Proven. National Institute of Standards and Technology'
@@ -1725,10 +1732,12 @@ nds.destructive_account_reset.request.email2_body: After %{interval} of the init
 nds.destructive_account_reset.request.email2_heading: Email 2
 nds.destructive_account_reset.request.emails_heading: 'If you continue, you will receive two emails:'
 nds.destructive_account_reset.request.intro: If you can’t sign in with the authentication methods you set up, you can regain access by deleting your account and creating a new one. Deleting your account won’t delete any information stored with other government agencies.
+nds.document_capture.heading: Add photos of your ID
 nds.document_capture.mdl_alert_body: Other digital wallets will be supported later this year.
 nds.document_capture.mdl_alert_title: Currently supported with Google Wallet and Samsung Wallet.
 nds.document_capture.mdl_heading: Add your mobile driver’s license information
 nds.document_capture.mdl_subtitle: We’ll verify your mobile driver’s license using a trusted service provider, Socure.
+nds.document_capture.socure_intro: We use a trusted partner, Socure, to check your driver’s license or state ID. Continue to take photos with Socure, then come back here.
 nds.duplicate_profiles_detected.cant_access: I can’t access an account
 nds.duplicate_profiles_detected.connected_agencies: 'Connected agencies: %{count}'
 nds.duplicate_profiles_detected.created_at_html: 'Created: %{timestamp_html}'
@@ -1756,9 +1765,11 @@ nds.enter_password.info: Your information is encrypted with your password. This 
 nds.errors.cancel_verification: Cancel verification
 nds.errors.return_home: Return home
 nds.errors.start_over_warning: You will need to verify your identity from the beginning
+nds.footer.accessibility_statement: Accessibility Statement
 nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
 nds.footer.experience_notice_label: Interface preference
 nds.footer.experience_notice_link: our refreshed interface
+nds.footer.powered_by_gsa: Powered by the U.S. General Services Administration
 nds.footer.switch_to_legacy: Switch to legacy
 nds.forgot_password.body_html: We sent a link to <strong>%{email}</strong> with instructions on how to reset your password. If you don’t receive an email shortly, check your spam or junk folder.
 nds.forgot_password.resend: Resend link
@@ -1781,6 +1792,10 @@ nds.idv_welcome.what_youll_need: What you’ll need
 nds.link_sent.heading: Continue on your phone
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this window open.
+nds.links.cancel_account_creation: Cancel account creation
+nds.masked_value.hidden_label: Hidden
+nds.masked_value.phone_label: phone number ending in %{last_four}
+nds.masked_value.ssn_label: Social Security number ending in %{last_four}
 nds.mfa_confirmation.add_method: Add authentication method
 nds.mfa_confirmation.heading: Add a backup authentication method
 nds.mfa_confirmation.skip: Skip
@@ -1805,6 +1820,8 @@ nds.mfa_setup.options.webauthn_platform: Passkey
 nds.mfa_setup.options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in. Nothing to remember, nothing for hackers to steal.
 nds.mfa.choose_another_method: Choose another method
 nds.mfa.remember_device_info: Select this to skip authentication on supported sites. Do not select this if you are on a public or shared device.
+nds.nist_badge.subtitle: National Institute of Standards and Technology
+nds.nist_badge.title: Encrypted. Protected. Proven.
 nds.otp_verification.do_not_share_html: 'Do not share this code. If someone calls, texts or emails asking for this code, it may be a scam. %{link_html}'
 nds.otp_verification.invalid_otp_body: That code is invalid. Try again or request a new code.
 nds.otp_verification.invalid_otp_heading: Invalid one-time code
@@ -1817,6 +1834,7 @@ nds.personal_key_verification.invalid_body: That personal key is invalid. Check 
 nds.personal_key_verification.invalid_heading: Invalid personal key
 nds.personal_key_verification.prompt: Enter the 16-character personal key you saved for your account.
 nds.personal_key.acknowledgment: I’ve saved my personal key in a safe place
+nds.personal_key.copied: Personal key copied
 nds.personal_key.generated_on: Generated on %{date}
 nds.personal_key.info: Your personal key is the only way to access your verified account if you reset your password. If you lose this key and forget your password, you’ll need to verify your identity again.
 nds.phone_required.heading: A U.S. phone number is required
@@ -1825,6 +1843,7 @@ nds.phone_setup.delivery.sms: Text message
 nds.phone_setup.delivery.voice: Phone call
 nds.phone_setup.heading: Enter your phone number
 nds.phone_setup.info: We’ll text or call you with a 6-digit code. Standard phone lines only. No VoIP or premium numbers. Message and data rates may apply.
+nds.piv_cac_setup.animation_alt: A PIV/CAC card being inserted into a card reader
 nds.piv_cac_setup.nickname: ID nickname
 nds.piv_cac_setup.step_1: Enter a nickname
 nds.piv_cac_setup.step_2: Insert your PIV or CAC into your card reader
@@ -1864,7 +1883,10 @@ nds.socure_errors.in_person_heading: Or, try verifying your ID in person
 nds.socure_errors.rate_limit_html.one: You can try <strong>1 more time.</strong> Then, you must wait 6 hours before trying again.
 nds.socure_errors.rate_limit_html.other: You can try <strong>%{count} more times.</strong> Then, you must wait 6 hours before trying again.
 nds.sp_handoff_bounced.instructions_html: Your sign in was successful, but %{sp_name} sent you back to %{app_name}. Please contact %{sp_link_html} for help.
-nds.ssn.info: Your Social Security number verifies your identity across %{app_name} services and stays encrypted, never shared without your consent.
+nds.ssn.heading_html: 'Enter your <span class="nowrap">Social Security number</span>'
+nds.ssn.info: We use it to verify your identity. It’s encrypted and never shared without your permission.
+nds.ssn.return_to_account: Return to your account
+nds.ssn.return_to_sp: Return to %{sp_name}
 nds.totp_setup.new.code_label: Code
 nds.totp_setup.new.heading: Set up an authentication app
 nds.totp_setup.new.nickname_label: App nickname

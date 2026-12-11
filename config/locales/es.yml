@@ -142,9 +142,9 @@ anonymous_mailer.password_reset_missing_user.info_request_different: Puedes soli
 anonymous_mailer.password_reset_missing_user.subject: El correo electrónico no encontrado
 anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una dirección de correo electrónico diferente
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
-auth_entry.body: Inicie sesión una vez para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
+auth_entry.body: Use la misma cuenta para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
 auth_entry.headline: Una cuenta para todos sus servicios gubernamentales
-auth_entry.whats_new_intro: Bienvenido al nuevo y mejorado %{app_name}
+auth_entry.whats_new_intro: '%{app_name} tiene un nuevo diseño'
 auth_entry.whats_new_link: Vea las novedades
 banned_user.details: No podemos autenticarle en este momento.
 banned_user.title: Acceso restringido
@@ -182,6 +182,8 @@ components.manageable_authenticator.rename: Cambiar nombre
 components.manageable_authenticator.renamed: Cambió el nombre de su método de autenticación
 components.manageable_authenticator.save: Guardar
 components.manageable_authenticator.saving: Guardando…
+components.manageable_authenticator.toast_deleted: Eliminado correctamente
+components.manageable_authenticator.toast_updated: Actualizado correctamente
 components.memorable_date.day: Día
 components.memorable_date.errors.invalid_date: La fecha introducida no es válida
 components.memorable_date.errors.invalid_day: Introducir un día entre el 1 y el 31
@@ -942,6 +944,7 @@ errors.webauthn_platform_setup.unique_name: Ese nombre ya fue seleccionado. Elij
 errors.webauthn_setup.additional_methods_link: elija otro método de autenticación
 errors.webauthn_setup.already_registered: Ya vinculó esta clave de seguridad a su cuenta. Pruebe con otra clave de seguridad.
 errors.webauthn_setup.general_error_html: No pudimos agregar la clave de seguridad. Revise si su clave de seguridad se ingresó adecuadamente e inténtelo de nuevo, o bien %{link_html}.
+errors.webauthn_setup.nds_general_error: No pudimos agregar su clave de seguridad. Revise si su clave se ingresó adecuadamente e inténtelo de nuevo.
 errors.webauthn_setup.not_supported: Su navegador no es compatible con claves de seguridad. Actualice a la última versión de Google Chrome, Microsoft Edge, Mozilla Firefox o Safari. Después, inténtelo de nuevo.
 errors.webauthn_setup.unique_name: Este apodo de dispositivo ya está en uso. Elija otro apodo de dispositivo.
 event_disavowals.errors.event_already_disavowed: Ya usó ese vínculo para cambiar su contraseña. Inicie sesión para cambiar su contraseña.
@@ -1676,18 +1679,22 @@ nds.account_nav.account: Cuenta
 nds.account_nav.account_menu: Menú de la cuenta
 nds.account_nav.home: Inicio
 nds.account_nav.security: Seguridad
+nds.animated_media.pause: Pausar animación
+nds.animated_media.play: Reproducir animación
 nds.backup_codes.acknowledgment: Guardé mis códigos de recuperación en un lugar seguro
 nds.backup_codes.info: Los códigos de recuperación le permiten iniciar sesión si alguna vez pierde el acceso a su teléfono u otros métodos de inicio de sesión. Cada código funciona solo una vez. No comparta estos códigos.
 nds.backup_codes.title: Guarde sus códigos de recuperación
 nds.capture_complete.info: Su documento de identidad se verificó correctamente. Vuelva a su computadora para terminar el proceso de verificación de identidad.
+nds.choose_id_type.id_types_link: Vea qué identificaciones puede usar
 nds.choose_id_type.option_drivers_license: Licencia de conducir o identificación estatal de los EE. UU.
 nds.choose_id_type.option_mdl: Licencia de conducir móvil
 nds.choose_id_type.option_passport: Libreta de pasaporte de los EE. UU.
 nds.choose_id_type.option_passport_card: Tarjeta de pasaporte de los EE. UU.
 nds.choose_id_type.or: o
-nds.choose_id_type.subtitle: Tome una foto de su identificación y una selfie rápida para verificar su identidad en línea.
-nds.choose_id_type.title: Elija un tipo de identificación válido para verificar
+nds.choose_id_type.subtitle_html: Tome fotos de su identificación para verificar su identidad en línea. %{link_html}.
+nds.choose_id_type.title: Elija su tipo de identificación
 nds.choose_id_type.verify_in_person: Verificar en persona
+nds.clipboard_button.copied: Copiado
 nds.completions.heading_idv: Identidad verificada
 nds.completions.intro_html: Al seleccionar Continuar, acepta compartir la siguiente información con %{sp_html} e ir a su sitio.
 nds.completions.nist_alt: 'Sello del NIST: Cifrado. Protegido. Comprobado. Instituto Nacional de Estándares y Tecnología'
@@ -1736,10 +1743,12 @@ nds.destructive_account_reset.request.email2_body: '%{interval} después del men
 nds.destructive_account_reset.request.email2_heading: Correo electrónico 2
 nds.destructive_account_reset.request.emails_heading: 'Si continúa, recibirá dos mensajes de correo electrónico:'
 nds.destructive_account_reset.request.intro: Si no puede iniciar sesión usando los métodos de autenticación que configuró, puede recuperar el acceso eliminando su cuenta y creando una nueva. Si elimina su cuenta, no perderá la información que tenga almacenada en otras agencias gubernamentales.
+nds.document_capture.heading: Agregue fotos de su identificación
 nds.document_capture.mdl_alert_body: Se añadirán otras billeteras digitales a finales de este año.
 nds.document_capture.mdl_alert_title: Actualmente disponible con Google Wallet y Samsung Wallet.
 nds.document_capture.mdl_heading: Añada la información de su licencia de conducir móvil
 nds.document_capture.mdl_subtitle: 'Verificaremos su licencia de conducir móvil mediante un proveedor de servicios de confianza: Socure.'
+nds.document_capture.socure_intro: Usamos un socio de confianza, Socure, para revisar su licencia de conducir o identificación estatal. Continúe para tomar las fotos con Socure y luego regrese aquí.
 nds.duplicate_profiles_detected.cant_access: No puedo acceder a una cuenta
 nds.duplicate_profiles_detected.connected_agencies: 'Agencias conectadas: %{count}'
 nds.duplicate_profiles_detected.created_at_html: 'Creado: %{timestamp_html}'
@@ -1767,10 +1776,12 @@ nds.enter_password.info: Su información está cifrada con su contraseña. Esto 
 nds.errors.cancel_verification: Cancelar la verificación
 nds.errors.return_home: Volver al inicio
 nds.errors.start_over_warning: Deberá verificar su identidad desde el principio
-nds.footer.experience_notice_html: You’re part of a group experiencing %{link_html}.
-nds.footer.experience_notice_label: Interface preference
-nds.footer.experience_notice_link: our refreshed interface
-nds.footer.switch_to_legacy: Switch to legacy
+nds.footer.accessibility_statement: Declaración de accesibilidad
+nds.footer.experience_notice_html: Forma parte de un grupo que está probando %{link_html}.
+nds.footer.experience_notice_label: Preferencia de interfaz
+nds.footer.experience_notice_link: nuestra interfaz renovada
+nds.footer.powered_by_gsa: Con la tecnología de la Administración General de Servicios de los EE. UU.
+nds.footer.switch_to_legacy: Volver a la versión anterior
 nds.forgot_password.body_html: Le enviamos un vínculo a <strong>%{email}</strong> con instrucciones para restablecer su contraseña. Si no recibe un correo electrónico en breve, revise su carpeta de correo no deseado.
 nds.forgot_password.resend: Volver a enviar el vínculo
 nds.hybrid_handoff.heading: Ingrese su número de teléfono
@@ -1792,6 +1803,10 @@ nds.idv_welcome.what_youll_need: Lo que necesitará
 nds.link_sent.heading: Continúe en su teléfono
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta ventana abierta.
+nds.links.cancel_account_creation: Cancelar la creación de cuenta
+nds.masked_value.hidden_label: Oculto
+nds.masked_value.phone_label: número de teléfono que termina en %{last_four}
+nds.masked_value.ssn_label: número de Seguro Social que termina en %{last_four}
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.skip: Omitir
@@ -1816,6 +1831,8 @@ nds.mfa_setup.options.webauthn_platform: Clave de acceso
 nds.mfa_setup.options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión. Nada que recordar, nada que los piratas informáticos puedan robar.
 nds.mfa.choose_another_method: Elija otro método
 nds.mfa.remember_device_info: Seleccione esto para omitir la autenticación en los sitios compatibles. No seleccione esto si se encuentra en un dispositivo público o compartido.
+nds.nist_badge.subtitle: Instituto Nacional de Estándares y Tecnología
+nds.nist_badge.title: Cifrado. Protegido. Comprobado.
 nds.otp_verification.do_not_share_html: 'No comparta este código. Si alguien lo llama, le envía mensajes de texto o correos electrónicos para pedirle este código, podría ser una estafa. %{link_html}'
 nds.otp_verification.invalid_otp_body: Ese código no es válido. Inténtelo de nuevo o solicite un nuevo código.
 nds.otp_verification.invalid_otp_heading: Código de un solo uso no válido
@@ -1828,6 +1845,7 @@ nds.personal_key_verification.invalid_body: Esa clave personal no es válida. Re
 nds.personal_key_verification.invalid_heading: Clave personal no válida
 nds.personal_key_verification.prompt: Ingrese la clave personal de 16 caracteres que guardó para su cuenta.
 nds.personal_key.acknowledgment: Guardé mi clave personal en un lugar seguro
+nds.personal_key.copied: Clave personal copiada
 nds.personal_key.generated_on: Generada el %{date}
 nds.personal_key.info: Su clave personal es la única forma de acceder a su cuenta verificada si restablece su contraseña. Si pierde esta clave y olvida su contraseña, tendrá que verificar su identidad de nuevo.
 nds.phone_required.heading: Se requiere un número de teléfono de EE. UU.
@@ -1836,6 +1854,7 @@ nds.phone_setup.delivery.sms: Mensaje de texto
 nds.phone_setup.delivery.voice: Llamada telefónica
 nds.phone_setup.heading: Ingrese su número de teléfono
 nds.phone_setup.info: Le enviaremos un código de 6 dígitos por mensaje de texto o llamada. Solo líneas telefónicas estándar. Nada de VoIP ni números premium. Pueden aplicarse tarifas de mensajes y datos.
+nds.piv_cac_setup.animation_alt: Una tarjeta PIV/CAC insertada en un lector de tarjetas
 nds.piv_cac_setup.nickname: Alias de la identificación
 nds.piv_cac_setup.step_1: Ingrese un alias
 nds.piv_cac_setup.step_2: Inserte su tarjeta PIV o CAC en su lector de tarjetas
@@ -1875,7 +1894,10 @@ nds.socure_errors.in_person_heading: O, intente verificar su identidad en person
 nds.socure_errors.rate_limit_html.one: Puede intentarlo <strong>una vez más.</strong> Luego, debe esperar 6 horas antes de volver a intentarlo.
 nds.socure_errors.rate_limit_html.other: Puede intentarlo <strong>%{count} veces más.</strong> Luego, debe esperar 6 horas antes de volver a intentarlo.
 nds.sp_handoff_bounced.instructions_html: Logró iniciar sesión, pero %{sp_name} lo envió de nuevo a %{app_name}. Contacte con %{sp_link_html} para obtener ayuda.
-nds.ssn.info: Su número de Seguro Social verifica su identidad en los servicios de %{app_name} y permanece cifrado; nunca se comparte sin su consentimiento.
+nds.ssn.heading_html: 'Ingrese su número de <span class="nowrap">Seguro Social</span>'
+nds.ssn.info: Lo usamos para verificar su identidad. Está cifrado y nunca se comparte sin su permiso.
+nds.ssn.return_to_account: Volver a su cuenta
+nds.ssn.return_to_sp: Volver a %{sp_name}
 nds.totp_setup.new.code_label: Código
 nds.totp_setup.new.heading: Configure una aplicación de autenticación
 nds.totp_setup.new.nickname_label: Sobrenombre de la aplicación

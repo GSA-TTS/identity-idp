@@ -5,15 +5,16 @@ class WebauthnVisitForm
   include ActionView::Helpers::UrlHelper
   include Rails.application.routes.url_helpers
 
-  attr_reader :url_options, :in_mfa_selection_flow
+  attr_reader :url_options, :in_mfa_selection_flow, :nds_layout
 
   INVALID_STATE_ERROR = 'InvalidStateError'
   NOT_SUPPORTED_ERROR = 'NotSupportedError'
 
-  def initialize(user:, url_options:, in_mfa_selection_flow:)
+  def initialize(user:, url_options:, in_mfa_selection_flow:, nds_layout: false)
     @user = user
     @url_options = url_options
     @in_mfa_selection_flow = in_mfa_selection_flow
+    @nds_layout = nds_layout
   end
 
   def submit(params)
@@ -87,7 +88,9 @@ class WebauthnVisitForm
   end
 
   def webauthn_general_error
-    if current_mfa_setup_path == account_path
+    if nds_layout
+      I18n.t('errors.webauthn_setup.nds_general_error')
+    elsif current_mfa_setup_path == account_path
       I18n.t(
         'errors.webauthn_setup.general_error_html',
         link_html: I18n.t('errors.webauthn_setup.additional_methods_link'),

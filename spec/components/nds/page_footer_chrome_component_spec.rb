@@ -28,6 +28,9 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
 
   it 'renders the agency identifier with unprefixed classes' do
     expect(rendered).to have_css('.page-footer__agency .page-footer__agency-name')
+    expect(rendered).to have_css(
+      '.page-footer__agency-name', text: t('nds.footer.powered_by_gsa')
+    )
   end
 
   it 'renders a localized experience notice with a same-page legacy link' do
@@ -38,7 +41,7 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered).to have_link(
       t('nds.footer.experience_notice_link'),
       href: NDS::PageFooterChromeComponent::NEW_USER_INTERFACE_URL,
-      class: 'usa-link link--nowrap',
+      class: 'link link--nowrap',
     )
     expect(rendered).to have_button(
       t('nds.footer.switch_to_legacy'),
@@ -54,6 +57,13 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
       'details.page-footer__menu > summary.usa-button.usa-button--quaternary',
       count: 2,
     )
+    # DS icon-button markup: a wrapped label before a trailing icon, no
+    # idp-only icon-position modifier.
+    expect(rendered).to have_css(
+      'summary.usa-button > span:first-child + svg.usa-icon:last-child',
+      count: 2,
+    )
+    expect(rendered).not_to have_css('.usa-button--icon-right')
     expect(rendered).to have_css(
       '.popover-menu .popover-menu__item[lang="en"]', text: 'English', visible: :all
     )
@@ -76,5 +86,35 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
 
   it 'does not render legacy native select controls' do
     expect(rendered).not_to have_css('select.page-footer__select')
+  end
+
+  it 'marks the current language with aria-current and a trailing checkmark' do
+    current = rendered.css('.popover-menu__item[aria-current="true"]')
+    expect(current.size).to eq(1)
+    expect(current.first['lang']).to eq(I18n.locale.to_s)
+    expect(current.first).to have_css('.display-flex.flex-justify svg.usa-icon[aria-hidden="true"]')
+    expect(rendered.css('.popover-menu__item:not([aria-current]) svg')).to be_empty
+  end
+
+  it 'repeats Help inside More as the design-system overflow item' do
+    expect(rendered).to have_css(
+      '.page-footer__popover a.popover-menu__item.page-footer__overflow-help',
+      text: t('links.help'),
+      visible: :all,
+    )
+    expect(rendered).to have_css(
+      '.page-footer__actions > a.page-footer__help',
+      text: t('links.help'),
+    )
+  end
+
+  it 'lists only Contact and Accessibility Statement in More, as in Product Flows' do
+    items = '.page-footer__popover .popover-menu__item:not(.page-footer__overflow-help)'
+    labels = rendered.css(items)
+      .map do |item|
+      item.text.strip
+    end
+    expect(labels).to eq([t('links.contact'), t('nds.footer.accessibility_statement')])
+    expect(rendered).not_to have_text(t('notices.privacy.privacy_act_statement'))
   end
 end

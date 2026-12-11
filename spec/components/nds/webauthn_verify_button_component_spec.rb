@@ -17,7 +17,10 @@ RSpec.describe NDS::WebauthnVerifyButtonComponent, type: :component do
 
     expect(element.attr('data-credentials')).to eq('[]')
     expect(element.attr('data-user-challenge')).to eq('[]')
-    expect(rendered).to have_css('lg-submit-button', text: content)
+    expect(rendered).to have_css(
+      'lg-submit-button > button.webauthn-verify-button__button', text: content
+    )
+    expect(described_class.scripts).to include('submit_button_component')
   end
 
   it 'renders the hidden spinner the custom element toggles' do
@@ -28,11 +31,19 @@ RSpec.describe NDS::WebauthnVerifyButtonComponent, type: :component do
     )
   end
 
+  it 'uses the design system spinner with visible text, not the legacy loading badge' do
+    expect(rendered).to have_css(
+      '.webauthn-verify-button__spinner[role="status"] > span.nds-spinner[aria-hidden="true"]',
+      visible: :all,
+    )
+    expect(rendered).not_to have_css('img, .text-bold', visible: :all)
+  end
+
   it 'renders the submit button without the default spacing classes' do
     button = rendered.css('button.webauthn-verify-button__button[type=submit]').first
 
     expect(button.text.strip).to eq(content)
-    expect(button.classes).to_not include('display-block', 'margin-y-3')
+    expect(button.classes).to eq(%w[usa-button usa-button--lg webauthn-verify-button__button])
   end
 
   it 'renders hidden fields' do

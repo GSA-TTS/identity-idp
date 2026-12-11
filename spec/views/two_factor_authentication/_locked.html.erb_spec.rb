@@ -69,7 +69,7 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
 
       expect(rendered).to have_css('.auth__header--with-media .nds-status-icon--error')
       expect(rendered).to have_css('.nds-status-icon--error .usa-icon')
-      expect(rendered).to include(NDS::IconComponent.markup_for('nds/icons/lock/24.svg'))
+      expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('lock')}")
     end
 
     it 'renders a divider above the lockout reason' do

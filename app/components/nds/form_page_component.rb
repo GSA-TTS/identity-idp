@@ -10,11 +10,28 @@ module NDS
     renders_one :body
     renders_one :actions
 
-    attr_reader :title, :subtitle, :alert_position, :divider, :class_name, :html_options
+    # status: renders the matching status icon above the centered intro, with the body as
+    # muted copy.
+    STATUS_ICONS = {
+      error: :error,
+      warning: :warning,
+      success: :check_circle,
+      info: :info,
+    }.freeze
 
+    attr_reader :title, :subtitle, :subtitle_emphasis, :status, :alert_position,
+                :divider, :class_name, :html_options
+
+    validates :status, inclusion: { in: STATUS_ICONS.keys }, allow_nil: true
+
+    # @param [Boolean] subtitle_emphasis Keeps <strong> text in the subtitle bold.
+    # @param [Symbol, nil] status :error, :warning, :success or :info renders the status icon in
+    #   place of the media slot, and wraps the body in muted copy.
     def initialize(
       title:,
       subtitle: nil,
+      subtitle_emphasis: false,
+      status: nil,
       alert_position: :above,
       divider: false,
       class_name: nil,
@@ -22,6 +39,8 @@ module NDS
     )
       @title = title
       @subtitle = subtitle
+      @subtitle_emphasis = subtitle_emphasis
+      @status = status&.to_sym
       @alert_position = alert_position.to_sym
       @divider = divider
       @class_name = class_name
@@ -34,6 +53,10 @@ module NDS
 
     def css_class
       ['auth', 'auth--form-page', class_name, html_options[:class]].compact
+    end
+
+    def status_page?
+      status.present?
     end
 
     def flash_component

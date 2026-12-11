@@ -93,16 +93,30 @@ RSpec.describe ModalComponent, type: :component do
         allow_any_instance_of(ModalComponent).to receive(:nds_bucket?).and_return(true)
       end
 
-      it 'renders lg-modal > dialog.modal with a close button by default' do
+      it 'renders lg-modal > dialog.modal with the DS close button by default' do
         rendered = render_inline(ModalComponent.new) { body_text }
 
-        expect(rendered).to have_css('lg-modal > dialog.modal[data-nds-modal]', visible: false)
+        expect(rendered).to have_css('lg-modal > dialog.modal[autofocus]', visible: false)
         expect(rendered).to have_css(
-          'dialog.modal > button.modal__close[data-nds-modal-close]',
+          'dialog.modal > .modal__body > .modal__heading > ' \
+          'button.usa-button.usa-button--secondary.usa-button--icon-only.modal__close' \
+          '[data-close-modal][aria-label] > svg.usa-icon',
           visible: false,
         )
         expect(rendered).to have_css(
-          '.modal__body .modal__content', text: body_text, visible: false
+          '.modal__body > .modal__content', text: body_text, visible: false
+        )
+      end
+
+      it 'renders the title and close button in the DS modal header' do
+        rendered = render_inline(ModalComponent.new) do |c|
+          c.with_title { title_text }
+          body_text
+        end
+
+        expect(rendered).to have_css(
+          '.modal__heading > h2.modal__title:first-child + .modal__close:last-child',
+          visible: false,
         )
       end
 
@@ -121,10 +135,7 @@ RSpec.describe ModalComponent, type: :component do
         it 'omits the close button' do
           rendered = render_inline(ModalComponent.new(dismissible: false)) { body_text }
           expect(rendered).not_to have_css('.modal__close')
-          expect(rendered).to have_css(
-            'dialog.modal[data-nds-modal-dismissible="false"]',
-            visible: false,
-          )
+          expect(rendered).not_to have_css('.modal__heading', visible: false)
         end
       end
 
@@ -141,6 +152,14 @@ RSpec.describe ModalComponent, type: :component do
 
           expect(rendered).to have_css('lg-modal.example > dialog.modal', visible: false)
           expect(rendered).not_to have_css('dialog.example', visible: false)
+        end
+      end
+
+      context 'with a dialog_class option' do
+        it 'adds the classes to the dialog' do
+          rendered = render_inline(ModalComponent.new(dialog_class: 'example')) { body_text }
+
+          expect(rendered).to have_css('lg-modal > dialog.modal.example', visible: false)
         end
       end
 
@@ -176,10 +195,14 @@ RSpec.describe ModalComponent, type: :component do
             '.modal__heading > h2.modal__title', text: title_text, visible: false
           )
           expect(rendered).to have_css(
-            '.modal__description', text: description_text, visible: false
+            '.modal__content > p.modal__description:first-child',
+            text: description_text,
+            visible: false,
           )
           expect(rendered).to have_css('.modal__content', text: body_text, visible: false)
-          expect(rendered).to have_css('.modal__actions', text: footer_text, visible: false)
+          expect(rendered).to have_css(
+            '.modal__content > .modal__actions:last-child', text: footer_text, visible: false
+          )
 
           dialog = rendered.css('dialog').first
           title_id = rendered.css('.modal__title').first['id']
@@ -194,9 +217,15 @@ RSpec.describe ModalComponent, type: :component do
             c.with_title { title_text }
             body_text
           end
-          expect(rendered).to have_css('.modal__body.modal__body--media', visible: false)
+          expect(rendered).to have_css(
+            '.modal__body.modal__body--media > .modal__close:first-child + ' \
+            '.modal__media-scroll[data-modal-scroll] > .modal__media + .modal__body-inner',
+            visible: false,
+          )
           expect(rendered).to have_css('.modal__media', text: media_text, visible: false)
-          expect(rendered).to have_css('.modal__body-inner', visible: false)
+          expect(rendered).to have_css(
+            '.modal__body-inner > .modal__heading > .modal__title', visible: false
+          )
         end
       end
     end
