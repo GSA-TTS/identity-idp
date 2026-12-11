@@ -1782,6 +1782,12 @@ nds.idv_errors.passport_heading: Nous n’avons pas trouvé de dossiers correspo
 nds.idv_errors.passport_warning: Veuillez vérifier les informations que vous avez saisies et réessayer. Les erreurs les plus courantes sont un numéro de passeport ou une date d’expiration incorrects.
 nds.idv_errors.try_again_in_html: <strong>Réessayez dans %{timeout}.</strong>
 nds.idv_phone.info: Saisissez un numéro de téléphone américain. Nous vous enverrons un SMS ou vous appellerons avec un code à 6 chiffres. Lignes téléphoniques standard uniquement ; pas de numéros VoIP ni surtaxés. Des frais de messagerie et de données peuvent s’appliquer.
+nds.idv_status.exit_heading: Quitter %{app_name} ?
+nds.idv_status.exit_sp: Si vous quittez, %{sp_name} ne recevra pas vos informations et vous ne pourrez pas utiliser %{app_name} pour accéder à ses services. Votre compte %{app_name} reste ouvert.
+nds.idv_status.outage_heading: Nous rencontrons des problèmes techniques
+nds.idv_status.outage_intro: Nous ne pouvons pas vérifier votre identité pour le moment. Réessayez plus tard.
+nds.idv_status.outage_phone_intro: Nous ne pouvons pas vérifier les numéros de téléphone pour le moment. Réessayez plus tard.
+nds.idv_status.status_page: Consulter notre page d’état
 nds.idv_welcome.consent_html: En cochant cette case, vous autorisez %{app_name} à demander, utiliser, conserver et partager vos renseignements personnels. Nous les utiliserons pour vérifier votre identité. Consultez nos mesures de %{link_html}.
 nds.idv_welcome.consent_link: confidentialité et de sécurité
 nds.idv_welcome.how_we_protect_heading: Comment nous protégeons vos données
@@ -1837,6 +1843,7 @@ nds.personal_key.acknowledgment: J’ai enregistré ma clé personnelle dans un 
 nds.personal_key.copied: Clé personnelle copiée
 nds.personal_key.generated_on: Générée le %{date}
 nds.personal_key.info: Votre clé personnelle est le seul moyen d’accéder à votre compte vérifié si vous réinitialisez votre mot de passe. Si vous perdez cette clé et oubliez votre mot de passe, vous devrez vérifier à nouveau votre identité.
+nds.phone_errors.gpo_button: Vérifiez plutôt par courrier
 nds.phone_required.heading: Un numéro de téléphone américain est requis
 nds.phone_required.info: Actuellement, la vérification de votre identité nécessite un numéro de téléphone américain. Nous travaillons à ajouter d’autres options et mettrons cette page à jour lorsqu’elles seront disponibles.
 nds.phone_setup.delivery.sms: Message texte
@@ -1867,7 +1874,7 @@ nds.post_office.search.subtitle: Nous trouverons des bureaux de poste américain
 nds.post_office.search.zipcode_label: Code postal
 nds.protocol_errors.sign_in_heading: Nous n’avons pas pu vous connecter
 nds.protocol_errors.sign_out_heading: Nous n’avons pas pu vous déconnecter
-nds.reactivate_account.info: Lorsque vous avez créé votre compte et vérifié votre identité, vous avez reçu un code unique de 16 caractères.
+nds.reactivate_account.info: Lorsque vous avez créé et vérifié votre identité, vous avez reçu un code unique de 16 chiffres.
 nds.request_letter.heading: Vérifiez plutôt par courrier
 nds.request_letter.info: Pour vérifier votre identité, nous enverrons à votre adresse une lettre contenant un code de vérification et des instructions. Elle devrait arriver sous 5 à 10 jours. Suivez les instructions de la lettre pour terminer la vérification de votre identité.
 nds.reset_password.email_heading: Saisissez votre adresse e-mail
@@ -1877,6 +1884,7 @@ nds.reset_password.personal_key_info: Si vous avez vérifié votre identité, vo
 nds.reset_password.request_new_link: Saisissez votre adresse e-mail pour recevoir un nouveau lien.
 nds.reset_password.token_expired_heading: Votre lien de réinitialisation de mot de passe a expiré.
 nds.second_mfa_reminder.skip: Ignorer
+nds.security_check_failed.learn_more: En savoir plus sur les tests de sécurité
 nds.sign_in.piv_cac: Connectez-vous avec votre identifiant d’employé fédéral
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}
 nds.socure_errors.in_person_heading: Ou, essayez de confirmer votre identité en personne
@@ -1974,7 +1982,6 @@ openid_connect.logout.errors.id_token_hint_present: Cette application est mal co
 openid_connect.logout.errors.no_client_id_or_id_token_hint: Cette application est mal configurée et doit envoyer client_id ou id_token_hint. Veuillez consulter notre documentation à https://developers.login.gov/oidc/logout/
 openid_connect.logout.heading: Voulez-vous vous déconnecter de %{app_name}?
 openid_connect.logout.heading_with_sp: Souhaitez-vous vous déconnecter de %{app_name} et revenir à %{service_provider_name}?
-
 openid_connect.token.errors.expired_code: est expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#token-expired
 openid_connect.token.errors.invalid_aud: Affirmation liée à l’auditoire non valide, attendu %{url}. Veuillez consulter notre documentation à https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: Le client doit s’authentifier par PKCE ou private_key_jwt, code_challenge ou client_assertion manquant. Veuillez consulter notre documentation à https://developers.login.gov/support/#pkce-or-private-key

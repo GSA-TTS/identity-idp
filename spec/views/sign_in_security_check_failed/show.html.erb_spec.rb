@@ -25,7 +25,7 @@ RSpec.describe 'sign_in_security_check_failed/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the heading' do
+    it 'renders the form page with the heading' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
@@ -38,28 +38,26 @@ RSpec.describe 'sign_in_security_check_failed/show.html.erb' do
       expect(rendered).to have_selector('.nds-status-icon--warning .usa-icon')
     end
 
-    it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+    it 'renders no divider under the heading' do
+      expect(rendered).not_to have_selector('hr.divider')
     end
 
     it 'renders the details, learn-more link, and info list' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body',
+        '.auth__intro-description',
         text: t('security_check_failed.details'),
       )
       expect(rendered).to have_selector(
-        '.auth__form-page-body a[target=_blank]',
-        text: t('security_check_failed.learn_more', app_name: APP_NAME),
+        '.auth__intro-description a[target=_blank]',
+        text: t('nds.security_check_failed.learn_more'),
       )
-      expect(rendered).to have_selector('.auth__form-page-body ul.usa-list li', count: 3)
+      expect(rendered).to have_selector('.auth__form-page-body .copy--muted ul.list li', count: 3)
     end
 
-    it 'renders the contact and back actions' do
-      expect(rendered).to have_selector(
-        '.auth__actions a[target=_blank][href="' + contact_redirect_url + '"]',
-        text: t('security_check_failed.contact', app_name: APP_NAME),
-      )
-      expect(rendered).to have_link(t('forms.buttons.back'), href: root_url)
+    it 'omits the contact and back actions, as in Product Flows' do
+      expect(rendered).to_not have_selector('.auth__actions')
+      expect(rendered).to_not have_content(t('security_check_failed.contact', app_name: APP_NAME))
+      expect(rendered).to_not have_link(t('forms.buttons.back'))
     end
 
     it 'does not render any l13n markers' do
