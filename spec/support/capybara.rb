@@ -29,7 +29,6 @@ Capybara.register_driver :headless_chrome do |app|
   options.add_argument('--disable-dev-shm-usage')
   options.add_argument('--disable-features=DeferRendererTasksAfterInput')
   options.add_argument("--proxy-server=127.0.0.1:#{Capybara::Webmock.port_number}")
-  options.browser_version = '157'
 
   Capybara::Selenium::Driver.new app,
                                  browser: :chrome,
@@ -54,7 +53,6 @@ Capybara.register_driver(:headless_chrome_mobile) do |app|
   options.add_argument("--user-agent='#{user_agent_string}'")
   options.add_argument('--use-fake-device-for-media-stream')
   options.add_argument("--proxy-server=127.0.0.1:#{Capybara::Webmock.port_number}")
-  options.browser_version = '157'
 
   Capybara::Selenium::Driver.new app,
                                  browser: :chrome,

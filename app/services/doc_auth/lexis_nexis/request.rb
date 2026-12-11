@@ -37,7 +37,7 @@ module DocAuth
         )
       end
 
-      def connection(retry_options:)
+      def connection(retry_options)
         Faraday.new(url: endpoint, headers: request_headers) do |conn|
           conn.request :retry, retry_options
           conn.request :instrumentation, name: 'request_metric.faraday'

@@ -42,7 +42,20 @@ class DocAuth::BaseRequest
   end
 
   def faraday_connection
-    retry_options = {
+    connection(retry_options)
+  end
+
+  def connection(retry_options)
+    Faraday.new(url: endpoint, headers: request_headers) do |conn|
+      conn.request :retry, retry_options
+      conn.request :instrumentation, name: 'request_metric.faraday'
+      conn.adapter :net_http
+      conn.options.timeout = timeout
+    end
+  end
+
+  def retry_options
+    {
       max: max_retries,
       interval: 0.05,
       interval_randomness: 0.5,
@@ -56,17 +69,6 @@ class DocAuth::BaseRequest
         NewRelic::Agent.notice_error(exception, custom_params: { retry: retry_count })
       end,
     }
-
-    connection(retry_options:)
-  end
-
-  def connection(retry_options:)
-    Faraday.new(url: endpoint, headers: request_headers) do |conn|
-      conn.request :retry, retry_options
-      conn.request :instrumentation, name: 'request_metric.faraday'
-      conn.adapter :net_http
-      conn.options.timeout = timeout
-    end
   end
 
   def metric_name
@@ -108,7 +110,7 @@ class DocAuth::BaseRequest
       'Unexpected HTTP response',
       http_response.status,
     ].join(' ')
-    exception = DocAuth::RequestError.new(message, http_response.status)
+    exception = request_error(message, http_response.status)
 
     response_body = begin
       http_response.body.present? ? JSON.parse(http_response.body) : {}
@@ -117,6 +119,10 @@ class DocAuth::BaseRequest
     end
 
     return exception, response_body
+  end
+
+  def request_error(message, error_code)
+    DocAuth::RequestError.new(message, error_code)
   end
 
   def handle_invalid_response_hook(exception:, response_body: nil, http_response: nil)
