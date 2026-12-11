@@ -1409,6 +1409,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
           expect(response).to redirect_to(sts_consent_url)
           expect(controller.session[:sp][:sts_target_issuer]).to eq('passport-issuer')
           expect(controller.session[:sp][:sts_actor_issuer]).to eq(actor_issuer)
+          expect(controller.session[:sp][:sts_resource]).to eq(resource)
         end
       end
 
