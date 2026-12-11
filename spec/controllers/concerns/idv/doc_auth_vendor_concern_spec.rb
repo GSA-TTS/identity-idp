@@ -32,7 +32,7 @@ RSpec.describe Idv::DocAuthVendorConcern, :controller do
       .and_return(document_capture_session)
   end
 
-  describe '#udpate_doc_auth_vendor' do
+  describe '#update_doc_auth_vendor' do
     context 'facial match not required' do
       context 'passport has not been requested' do
         before do
