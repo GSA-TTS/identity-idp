@@ -3,9 +3,11 @@
 module NDS
   # Net-new NDS password strength meter, rendered only in the NDS bucket. Emits
   # the host lg-nds-password-strength.password-strength (with data-score and
-  # data-open, hidden by default) wrapping __inner/__row/__track/__bar/__feedback
-  # elements. The default PasswordStrengthComponent is unaffected; this variant is
-  # only rendered on NDS pages.
+  # data-open, hidden by default) wrapping __inner/__row/__track/__bar, the DS
+  # __feedback-set status badges (selected by data-score), and a visually hidden
+  # polite __feedback region that carries the full feedback text. The default
+  # PasswordStrengthComponent is unaffected; this variant is only rendered on
+  # NDS pages.
   class PasswordStrengthComponent < BaseComponent
     attr_reader :input_id, :forbidden_passwords, :minimum_length, :tag_options
 

@@ -66,11 +66,11 @@ describe('ModalElement', () => {
     expect(modal.hide).to.have.been.called();
   });
 
-  it('hides when clicking the icon of an icon-only close button', () => {
+  it('hides when clicking the icon of a design system data-close-modal button', () => {
     const dialog = modal.querySelector('dialog')!;
     dialog.insertAdjacentHTML(
       'beforeend',
-      '<button type="button" class="modal__close" data-nds-modal-close aria-label="Close">' +
+      '<button type="button" class="modal__close" data-close-modal aria-label="Close">' +
         '<svg class="usa-icon" aria-hidden="true"><use href="#close"></use></svg></button>',
     );
     modal.show();

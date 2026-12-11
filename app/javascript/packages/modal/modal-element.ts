@@ -79,7 +79,7 @@ class ModalElement extends HTMLElement {
   #handleDismiss = (event: MouseEvent) => {
     if (
       event.target instanceof Element &&
-      (event.target.closest('[data-dismiss]') || event.target.closest('[data-nds-modal-close]'))
+      (event.target.closest('[data-dismiss]') || event.target.closest('[data-close-modal]'))
     ) {
       this.hide();
     }

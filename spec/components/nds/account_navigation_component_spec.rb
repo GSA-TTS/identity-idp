@@ -32,23 +32,8 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
     )
   end
 
-  it 'restores the legacy Delete account and Forget all browsers links as child items' do
-    children = rendered.css('a.account-nav__link.account-nav__link--child')
-
-    expect(children.map { |link| [link.text.squish, link[:href]] }).to eq(
-      [
-        [t('account.navigation.delete_account'), routes.account_delete_path],
-        [t('account.navigation.forget_browsers'), routes.forget_all_browsers_path],
-      ],
-    )
-    expect(rendered).to have_css(
-      '.account-nav__item:nth-child(2) .account-nav__list a.account-nav__link--child',
-      text: t('account.navigation.delete_account'),
-    )
-    expect(rendered).to have_css(
-      '.account-nav__item:nth-child(4) .account-nav__list a.account-nav__link--child',
-      text: t('account.navigation.forget_browsers'),
-    )
+  it 'renders no child links, as in Product Flows' do
+    expect(rendered).not_to have_css('a.account-nav__link--child')
   end
 
   it 'renders an icon in every item' do
@@ -82,29 +67,24 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
       end
     end
 
-    it 'marks a child link as the current page on its own page' do
+    it 'marks the section item on a sub-page without a nav link of its own' do
       with_request_url(routes.forget_all_browsers_path) do
         expect(rendered).to have_css(
-          '.account-nav__link--child.account-nav__link--current[aria-current="page"]',
-          text: t('account.navigation.forget_browsers'),
-        )
-        expect(rendered).to have_css(
-          '.account-nav__link:not(.account-nav__link--child)[aria-current="true"]',
+          '.account-nav__link--current[aria-current="true"]',
           text: t('account.navigation.history'),
         )
+        expect(rendered).to have_css('[aria-current]', count: 1)
       end
     end
 
     it 'swaps in the filled icon for the current item only' do
       icons = rendered.css('.account-nav__link svg').map(&:inner_html)
 
-      expect(icons).to eq(
-        %w[house profile_circle lock clock_filled].map do |icon|
-          Nokogiri::HTML.fragment(
-            NDS::IconComponent.markup_for("nds/icons/#{icon}/20.svg"),
-          ).to_html
-        end,
-      )
+      expected = %i[house profile_circle lock clock_filled].map do |icon|
+        render_inline(NDS::IconComponent.new(icon:, size: 20)).at_css('svg').inner_html
+      end
+
+      expect(icons).to eq(expected)
     end
   end
 
@@ -152,6 +132,21 @@ RSpec.describe NDS::AccountNavigationComponent, type: :component do
 
     it 'adds the mobile modifier' do
       expect(rendered).to have_css('nav.account-nav.account-nav--mobile')
+    end
+
+    context 'with a current item' do
+      let(:options) { { mobile: true, current: 'history' } }
+
+      it 'keeps the outline icon for the current item' do
+        icons = rendered.css('.account-nav__link svg').map(&:inner_html)
+
+        expected = %i[house profile_circle lock clock].map do |icon|
+          render_inline(NDS::IconComponent.new(icon:, size: 20)).at_css('svg').inner_html
+        end
+
+        expect(icons).to eq(expected)
+        expect(rendered).to have_css('[aria-current]', count: 1)
+      end
     end
   end
 end

@@ -5,6 +5,8 @@ RSpec.describe AccordionComponent, type: :component do
   let(:tag_options) { {} }
   let(:options) { { bordered:, **tag_options }.compact }
 
+  before { allow(vc_test_controller).to receive(:nds_layout?).and_return(false) }
+
   subject(:rendered) do
     render_inline(described_class.new(**options)) do |c|
       c.with_header { 'heading' }
@@ -16,6 +18,19 @@ RSpec.describe AccordionComponent, type: :component do
     expect(rendered).to have_css('.usa-accordion.usa-accordion--bordered')
     expect(rendered).to have_css('.usa-accordion__heading', text: 'heading')
     expect(rendered).to have_css('.usa-accordion__content', text: 'content')
+  end
+
+  it 'leaves the panel visible for the accordion script in the legacy layout' do
+    expect(rendered).to have_css('.usa-accordion__content:not([hidden])')
+  end
+
+  context 'in the refreshed layout' do
+    before { allow(vc_test_controller).to receive(:nds_layout?).and_return(true) }
+
+    it 'renders the panel collapsed' do
+      expect(rendered).to have_css('.usa-accordion__button[aria-expanded="false"]')
+      expect(rendered).to have_css('.usa-accordion__content[hidden]', visible: :all)
+    end
   end
 
   it 'assigns a unique id' do
