@@ -1224,6 +1224,7 @@ idv.failure.phone.warning.you_entered_html: "Nous n’avons pas trouvé de donn�
 idv.failure.sessions.exception: Une erreur interne s’est produite lors du traitement de votre demande.
 idv.failure.sessions.fail_html: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier des renseignements personnels en ligne. <strong>Réessayez dans %{timeout}.</strong>
 idv.failure.sessions.heading: Nous n’avons pas trouvé de dossiers correspondant à vos informations personnelles
+idv.failure.sessions.stepdown_attempts_html: Vous avez encore <strong>un essai.</strong> Si nous ne trouvons toujours pas de dossiers correspondant à vos informations, nous vous redirigerons vers %{sp_name} avec les informations que vous avez saisies, sans vérifier votre identité.
 idv.failure.sessions.warning: Veuillez vérifier les informations que vous avez saisies et réessayer. Les erreurs les plus courantes sont un numéro de sécurité sociale ou un code postal incorrect.
 idv.failure.setup.fail_date_html: Appelez notre centre de contact avant le <strong>%{date_html}</strong> pour continuer à vérifier votre identité.
 idv.failure.setup.fail_html: Appelez le <strong>%{contact_number}</strong> et indiquez le <br/>code d’erreur <strong>%{support_code}</strong>.

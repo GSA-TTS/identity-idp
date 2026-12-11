@@ -1224,6 +1224,7 @@ idv.failure.phone.warning.you_entered_html: "We couldn’t find a record of you 
 idv.failure.sessions.exception: There was an internal error processing your request.
 idv.failure.sessions.fail_html: For your security, we limit the number of times you can attempt to verify personal information online. <strong>Try again in %{timeout}.</strong>
 idv.failure.sessions.heading: We couldn’t find records matching your personal information
+idv.failure.sessions.stepdown_attempts_html: You can try <strong>1 more time.</strong> If we still can’t find records matching your information, we’ll send you and the information you entered to %{sp_name} without verifying your identity.
 idv.failure.sessions.warning: Please check the information you entered and try again. Common mistakes are an incorrect Social Security number or ZIP Code.
 idv.failure.setup.fail_date_html: Call our contact center by <strong>%{date_html}</strong> to continue verifying your identity.
 idv.failure.setup.fail_html: Call <strong>%{contact_number}</strong> and provide them with the error <br/>code <strong>%{support_code}</strong>.
