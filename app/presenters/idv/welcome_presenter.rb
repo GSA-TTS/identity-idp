@@ -53,10 +53,12 @@ module Idv
       end
     end
 
-    def bullet_points
+    # nds: true uses the Product Flows wording for the ID bullet (529:12768 drops "(mDL)");
+    # the legacy page keeps calling bullet_points with no argument.
+    def bullet_points(nds: false)
       [
         bullet_point(
-          id_type_copy,
+          id_type_copy(nds:),
           t('doc_auth.instructions.text1'),
         ),
 
@@ -85,7 +87,8 @@ module Idv
       decorated_sp_session&.current_user
     end
 
-    def id_type_copy
+    def id_type_copy(nds: false)
+      return t('nds.idv_welcome.id_types_mdl_and_passport_card') if mdl_enabled && nds
       return t('doc_auth.instructions.bullet1_mdl_and_passport_card') if mdl_enabled
       t('doc_auth.instructions.bullet1')
     end

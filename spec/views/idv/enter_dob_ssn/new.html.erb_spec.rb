@@ -61,10 +61,13 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
 
     it 'renders the form-page card with the heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_selector('.auth--form-page h1', text: t('doc_auth.headings.dob_ssn'))
+      expect(rendered).to have_selector(
+        '.auth--form-page h1',
+        text: strip_tags(t('nds.enter_dob_ssn.heading_html')),
+      )
       expect(rendered).to have_selector(
         '.auth__intro-description',
-        text: t('doc_auth.info.dob_ssn'),
+        text: t('nds.enter_dob_ssn.intro'),
       )
     end
 
@@ -119,8 +122,8 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       rendered
 
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
-        text: '7 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 5, total: 12),
       )
     end
 
