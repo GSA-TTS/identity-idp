@@ -66,6 +66,23 @@ describe('ModalElement', () => {
     expect(modal.hide).to.have.been.called();
   });
 
+  it('hides when clicking the icon of an icon-only close button', () => {
+    const dialog = modal.querySelector('dialog')!;
+    dialog.insertAdjacentHTML(
+      'beforeend',
+      '<button type="button" class="modal__close" data-nds-modal-close aria-label="Close">' +
+        '<svg class="usa-icon" aria-hidden="true"><use href="#close"></use></svg></button>',
+    );
+    modal.show();
+    sinon.spy(modal, 'hide');
+
+    dialog
+      .querySelector('.modal__close use')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(modal.hide).to.have.been.called();
+  });
+
   describe('#show', () => {
     it('toggles visible', () => {
       modal.show();

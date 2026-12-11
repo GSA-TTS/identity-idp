@@ -652,6 +652,7 @@ doc_auth.forms.id_type_preference.drivers_license: 美国驾照或州身份证�
 doc_auth.forms.id_type_preference.mdl: 移动驾驶执照 （mDL）
 doc_auth.forms.id_type_preference.passport: 美国护照本
 doc_auth.forms.id_type_preference.passport_card: 美国护照卡
+doc_auth.forms.remove_file: 删除
 doc_auth.forms.selected_file: 被选文件
 doc_auth.headers.expired_id: 你的身份证件可能已过期
 doc_auth.headers.general.network_error: 我们目前遇到技术困难
@@ -676,6 +677,7 @@ doc_auth.headings.document_capture_passport: 你的护照
 doc_auth.headings.document_capture_passport_card: 你的护照卡
 doc_auth.headings.document_capture_passport_card_back: 护照卡的背面
 doc_auth.headings.document_capture_selfie: 自拍照
+doc_auth.headings.document_capture_short: 添加你身份证件的照片
 doc_auth.headings.document_capture_subheader_selfie: 拍一张自拍照
 doc_auth.headings.document_capture_subheader_selfie_review: 自拍照
 doc_auth.headings.front: 驾照或州政府颁发身份证件的正面
@@ -691,7 +693,9 @@ doc_auth.headings.passport: 你的护照
 doc_auth.headings.passport_capture: 添加一张你护照的照片
 doc_auth.headings.passport_card: 你的护照卡
 doc_auth.headings.passport_card_back: 护照卡的背面
+doc_auth.headings.passport_card_back_short: 护照卡背面
 doc_auth.headings.passport_card_capture: 添加一张你护照卡的照片
+doc_auth.headings.passport_card_front_short: 护照卡正面
 doc_auth.headings.passport_instructions.howto: '如何拍摄你本人的照片：'
 doc_auth.headings.review_issues: 检查一下你的图片并再试一次
 doc_auth.headings.review_issues_passport: 检查一下你的照片并再试一次
@@ -728,6 +732,7 @@ doc_auth.info.getting_started_html: '%{sp_name} 需要确保你是你，而不�
 doc_auth.info.getting_started_learn_more: 了解有关验证你身份的更多信息
 doc_auth.info.hybrid_handoff_no_selfie: 拍摄你 ID 的照片，然后切换回这台电脑。
 doc_auth.info.hybrid_handoff_selfie: 拍一张自拍照，并拍摄你 ID的照片, 然后切换回这台电脑。
+doc_auth.info.id_capture: 拍摄你驾照或州政府颁发身份证件的正面和背面照片。正面有你的照片和个人信息。
 doc_auth.info.id_types_learn_more: 了解有关你能使用的身份证件类型的更多信息
 doc_auth.info.image_loaded: 图像已加载
 doc_auth.info.image_loading: 图像加载中
@@ -815,6 +820,7 @@ doc_auth.tips.document_capture_selfie_text1: 摘掉任何遮盖您面孔的东�
 doc_auth.tips.document_capture_selfie_text2: 在光线明亮的地方拍照
 doc_auth.tips.document_capture_selfie_text3: 保持中性表情
 doc_auth.tips.document_capture_selfie_text4: 确保您整个面孔都可以在绿色圆圈里看到
+doc_auth.tips.photo_tips_and_requirements: 照片提示和要求
 duplicate_profiles_detected.accounts_list.heading: 以下账户具有相同的已验证信息
 duplicate_profiles_detected.cant_access: '我无法访问某个帐户'
 duplicate_profiles_detected.connected_acct_html: '<strong> 互联服务: </strong> %{count}'
@@ -1850,6 +1856,7 @@ nds.post_office.search.hours: 营业时间
 nds.post_office.search.hours_saturday: 周六：%{hours}
 nds.post_office.search.hours_sunday: 周日：%{hours}
 nds.post_office.search.hours_weekday: 周一到周五：%{hours}
+nds.post_office.search.results_heading: 附近的邮局
 nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美国邮局，你可以在那里亲身验证身份。
 nds.post_office.search.zipcode_label: 邮编
 nds.protocol_errors.sign_in_heading: 我们无法让您登录

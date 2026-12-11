@@ -24,13 +24,22 @@ const getHintTextForDisabledDeliveryOption = (
   // i18n-tasks-use t('two_factor_authentication.otp_delivery_preference.sms_unsupported')
   t(`two_factor_authentication.otp_delivery_preference.${delivery}_unsupported`, { location });
 
-function setHintText(
-  hintText: string = t('two_factor_authentication.otp_delivery_preference.instruction'),
-) {
-  const hintElement = document.querySelector('#otp_delivery_preference_instruction');
-  if (hintElement) {
-    hintElement.textContent = hintText;
+function setHintText(hintText?: string) {
+  const hintElement = document.querySelector<HTMLElement>('#otp_delivery_preference_instruction');
+  if (!hintElement) {
+    return;
   }
+
+  // NDS (Product Flows) shows no default instruction under the delivery options, only the
+  // conditional "unsupported" message; the element opts in with data-hide-default-instruction.
+  if (hintElement.hasAttribute('data-hide-default-instruction')) {
+    hintElement.textContent = hintText ?? '';
+    hintElement.hidden = !hintText;
+    return;
+  }
+
+  hintElement.textContent =
+    hintText ?? t('two_factor_authentication.otp_delivery_preference.instruction');
 }
 
 /**
