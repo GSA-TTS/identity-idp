@@ -40,7 +40,10 @@ module Idv
           return
         end
 
-        render :show, locals: extra_view_variables(incode_session_token: session_response[:token])
+        render :show, locals: extra_view_variables(
+          incode_session_token: session_response[:token],
+          incode_interview_id: session_response[:interview_id],
+        )
       end
 
       def update
@@ -91,11 +94,13 @@ module Idv
 
       private
 
-      def extra_view_variables(incode_session_token:)
+      def extra_view_variables(incode_session_token:, incode_interview_id: nil)
         {
           id_type: document_type_requested,
           incode_api_url: IdentityConfig.store.incode_api_url,
           incode_sdk_url: IdentityConfig.store.incode_sdk_url,
+          incode_flow_id: IdentityConfig.store.incode_flow_id,
+          incode_interview_id: incode_interview_id,
           incode_session_token: incode_session_token,
           update_url: idv_incode_document_capture_update_url,
         }
