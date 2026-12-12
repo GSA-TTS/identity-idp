@@ -655,12 +655,8 @@ class ApplicationController < ActionController::Base
     redirect_to banned_user_url
   end
 
-  def handle_suspended_user
-    return unless user_signed_in?
-    return unless current_user&.suspended?
-    return if request.path == user_please_call_path
-
-    redirect_to user_please_call_url
+  def confirm_user_is_not_suspended
+    redirect_to user_please_call_url if current_user&.suspended?
   end
 
   def confirm_password_change_not_required

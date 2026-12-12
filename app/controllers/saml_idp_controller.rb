@@ -310,8 +310,4 @@ class SamlIdpController < ApplicationController
   def req_attrs_regexp
     Regexp.escape(Saml::Idp::Constants::REQUESTED_ATTRIBUTES_CLASSREF)
   end
-
-  def confirm_user_is_not_suspended
-    redirect_to user_please_call_url if current_user.suspended?
-  end
 end
