@@ -1716,6 +1716,19 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
           expect(response).to redirect_to(capture_password_url)
         end
+
+        it 'preserves authorization confirmation on the first SSO visit after password capture' do
+          user.identities.last.update!(verified_attributes: ['site_key'], last_consented_at: Time.zone.now)
+          allow(controller).to receive(:auth_count).and_call_original
+
+          action
+          expect(response).to redirect_to(capture_password_url)
+
+          vault.unlock(user.password)
+          get :index, params: params
+
+          expect(response).to redirect_to(user_authorization_confirmation_url)
+        end
       end
 
       context 'when the client is not listed for site keys' do
