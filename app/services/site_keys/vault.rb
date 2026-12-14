@@ -24,9 +24,11 @@ module SiteKeys
     # @return [String, nil] the 32-byte key
     # @raise [MismatchError, Encryption::EncryptionError]
     def unlock(password, create: false)
-      private_key = if record&.encrypted_private_key
+      private_key = if record&.encrypted_private_key.present?
                       cipher.unwrap(record.encrypted_private_key, password)
-                    elsif record.nil? && create
+                    elsif record
+                      raise Encryption::EncryptionError, 'site key wrap is missing'
+                    elsif create
                       create!(password)
                     end
       cache(private_key) if private_key
@@ -37,12 +39,20 @@ module SiteKeys
     # while the key was locked in every session), unless another session changed the row since,
     # then opens or creates as `unlock` does.
     def replace!(password, create:)
-      SiteKey.transaction do
-        current = SiteKey.lock.find_by(user_id: user.id)
-        current.forget_password! if current && fingerprint_of(current) == fingerprint
+      if create
+        new_private_key = SecureRandom.random_bytes(KEY_BYTES)
+        new_encrypted_key = cipher.wrap(new_private_key, password)
       end
+
+      raced_current = replace_in_transaction!(new_encrypted_key, create:)
       user.reload_site_key
-      unlock(password, create:)
+
+      if raced_current
+        cache(cipher.unwrap(raced_current.encrypted_private_key, password))
+      elsif create
+        analytics&.site_key_created
+        cache(new_private_key)
+      end
     end
 
     # @return [String, nil] the key wrapped under the new password; nil while it is locked here
@@ -80,10 +90,6 @@ module SiteKeys
       record&.encrypted_private_key.present? && !unlocked?
     end
 
-    def needs_password?
-      locked? && !unavailable?
-    end
-
     def unavailable?
       user_session[UNAVAILABLE_SESSION_KEY].present?
     end
@@ -111,6 +117,24 @@ module SiteKeys
 
     def cipher
       @cipher ||= Cipher.new(user)
+    end
+
+    # Deletes the stale row and inserts its replacement in one savepointed transaction so a DB
+    # failure never leaves a half-deleted row, returning any row another session wrote meanwhile.
+    def replace_in_transaction!(new_encrypted_key, create:)
+      raced_current = nil
+      SiteKey.transaction(requires_new: true) do
+        current = SiteKey.lock.find_by(user_id: user.id)
+        if current && fingerprint_of(current) != fingerprint
+          raced_current = current
+        else
+          current&.forget_password!
+          SiteKey.create!(user:, encrypted_private_key: new_encrypted_key) if create
+        end
+      end
+      raced_current
+    rescue ActiveRecord::RecordNotUnique
+      user.reload_site_key
     end
 
     # The savepoint keeps a lost race with another session from poisoning an enclosing

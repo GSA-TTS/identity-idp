@@ -4,6 +4,8 @@
 class SiteKey < ApplicationRecord
   belongs_to :user
 
+  validates :encrypted_private_key, presence: true
+
   # A password reset cannot rewrap the key, and nothing else can open it, so the row goes and
   # the next sign-in to a listed client makes a new key.
   def forget_password!

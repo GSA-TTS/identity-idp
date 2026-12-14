@@ -55,6 +55,15 @@ RSpec.describe SiteKeys::Vault do
         expect(vault.unlock(password, create: true)).to eq(created.private_key)
         expect(SiteKey.where(user:).count).to eq(1)
       end
+
+      it 'raises an encryption error instead of stranding a row with a missing wrap' do
+        allow(user).to receive(:site_key).and_return(
+          build(:site_key, user:, encrypted_private_key: nil),
+        )
+
+        expect { vault.unlock(password, create: true) }
+          .to raise_error(Encryption::EncryptionError, 'site key wrap is missing')
+      end
     end
   end
 
@@ -89,6 +98,26 @@ RSpec.describe SiteKeys::Vault do
 
       expect(vault.replace!(password, create: false)).to be_nil
       expect(SiteKey.where(user:).count).to eq(0)
+    end
+
+    it 'keeps the existing row when wrapping the replacement key fails transiently' do
+      allow(Encryption::KmsClient).to receive(:new).and_wrap_original do |original, **kwargs|
+        client = original.call(**kwargs)
+        allow(client).to receive(:encrypt).and_raise(Encryption::EncryptionError, 'kms down')
+        client
+      end
+
+      expect { vault.replace!(password, create: true) }
+        .to raise_error(Encryption::EncryptionError, 'kms down')
+      expect(user.reload.site_key).to eq(created.record)
+    end
+
+    it 'rolls back the delete when creating the replacement row fails' do
+      allow(SiteKey).to receive(:create!).and_raise(ActiveRecord::StatementInvalid, 'db error')
+
+      expect { vault.replace!(password, create: true) }
+        .to raise_error(ActiveRecord::StatementInvalid, 'db error')
+      expect(user.reload.site_key).to eq(created.record)
     end
   end
 
@@ -143,29 +172,29 @@ RSpec.describe SiteKeys::Vault do
     end
   end
 
-  describe '#needs_password?' do
+  describe '#locked?' do
     it 'is true while the key is locked' do
       create_site_key(user)
 
-      expect(vault.needs_password?).to eq(true)
+      expect(vault.locked?).to eq(true)
     end
 
-    it 'is false after a transient failure' do
+    it 'is false once the key is unlocked' do
       create_site_key(user)
-      vault.mark_unavailable
+      vault.unlock(password)
 
-      expect(vault.needs_password?).to eq(false)
+      expect(vault.locked?).to eq(false)
     end
 
     it 'is false for a user without a key' do
-      expect(vault.needs_password?).to eq(false)
+      expect(vault.locked?).to eq(false)
     end
   end
 
   describe '#private_key' do
     let!(:created) { create_site_key(user) }
 
-    it 'returns the private scalar while the key is unlocked' do
+    it 'returns the 32-byte key while the key is unlocked' do
       vault.unlock(password)
 
       expect(vault.private_key).to eq(created.private_key)

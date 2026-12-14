@@ -32,13 +32,16 @@ module SiteKeyConcern
   # A wrap that fails under a password the person has just proven is stale: the password changed
   # while the key was locked. Unless a concurrent password change explains it, start over.
   def replace_site_key(password, create:, error:)
-    replace = User.find(current_user.id).valid_password?(password)
-    analytics.site_key_unlock_failed(error: error.message, replaced: replace)
-    return site_key_vault.mark_unavailable unless replace
+    unless User.find(current_user.id).valid_password?(password)
+      analytics.site_key_unlock_failed(error: error.message, replaced: false)
+      return site_key_vault.mark_unavailable
+    end
 
-    site_key_vault.replace!(password, create:)
+    replaced = site_key_vault.replace!(password, create:).present?
+    analytics.site_key_unlock_failed(error: error.message, replaced:)
     site_key_vault.clear_unavailable
   rescue Encryption::EncryptionError, ActiveRecord::ActiveRecordError
+    analytics.site_key_unlock_failed(error: error.message, replaced: false)
     site_key_vault.mark_unavailable
   end
 end

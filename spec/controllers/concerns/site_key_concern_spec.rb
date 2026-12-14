@@ -91,6 +91,9 @@ RSpec.describe SiteKeyConcern do
         controller.unlock_site_key(user.password)
 
         expect(vault.unavailable?).to eq(true)
+        expect(analytics).to have_logged_event(
+          :site_key_unlock_failed, error: kind_of(String), replaced: false
+        )
       end
     end
 
