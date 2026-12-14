@@ -46,8 +46,10 @@
     </p>
 
     <p class="margin-y-0">
-       <%= new_tab_link_to("#{t('sts_consent.learn_more')} #{t("sts_consent.resources.#{@translation_key}.name")}",
-        t("sts_consent.resources.#{@translation_key}.learn_link")) %>
+      <%= new_tab_link_to(
+            "#{t('sts_consent.learn_more')} #{t("sts_consent.resources.#{@translation_key}.name")}",
+            t("sts_consent.resources.#{@translation_key}.learn_link"),
+          ) %>
     </p>
   <% end %>
 
@@ -114,8 +116,10 @@
   </p>
 
   <p class="margin-y-0">
-    <%= new_tab_link_to("#{t('sts_consent.learn_more')} #{t("sts_consent.resources.#{@translation_key}.name")}",
-    t("sts_consent.resources.#{@translation_key}.learn_link")) %>
+    <%= new_tab_link_to(
+          "#{t('sts_consent.learn_more')} #{t("sts_consent.resources.#{@translation_key}.name")}",
+          t("sts_consent.resources.#{@translation_key}.learn_link"),
+        ) %>
   </p>
 <% end %>
 
