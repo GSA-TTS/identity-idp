@@ -1,11 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe SiteKeys::Sealer do
-  let(:recipient_pair) { SiteKeys::KeyPair.generate }
-  let(:recipient) { recipient_pair.public_key }
+  let(:recipient_key) { OpenSSL::PKey::EC.generate('prime256v1') }
+  let(:recipient) { OpenSSL::PKey::EC.new(recipient_key.public_to_der) }
   let(:client_id) { 'urn:gov:gsa:openidconnect:sp:mybenefits' }
   let(:payload) do
-    { 'kty' => 'EC', 'crv' => 'P-256', 'x' => 'xx', 'y' => 'yy', 'd' => 'dd' }.to_json
+    { 'kty' => 'oct', 'k' => 'kk', 'alg' => 'A256GCM' }.to_json
   end
 
   # Opens a compact JWE the way a recipient page would: ECDH-ES to the epk, the Concat KDF, then
@@ -40,7 +40,7 @@ RSpec.describe SiteKeys::Sealer do
   end
 
   it 'names the algorithm, content type and recipient key in the protected header' do
-    header, = open_sealed(sealed, recipient_key: recipient_pair.key, client_id:)
+    header, = open_sealed(sealed, recipient_key:, client_id:)
     expect(header).to include(
       'alg' => 'ECDH-ES', 'enc' => 'A256GCM', 'cty' => 'jwk+json',
       'kid' => DpopProofForm.thumbprint(recipient)
@@ -49,20 +49,20 @@ RSpec.describe SiteKeys::Sealer do
   end
 
   it 'the recipient recovers the exact payload' do
-    _header, plaintext = open_sealed(sealed, recipient_key: recipient_pair.key, client_id:)
+    _header, plaintext = open_sealed(sealed, recipient_key:, client_id:)
     expect(plaintext).to eq(payload)
   end
 
   it 'cannot be opened under another client identifier' do
-    _header, = open_sealed(sealed, recipient_key: recipient_pair.key, client_id:)
+    _header, = open_sealed(sealed, recipient_key:, client_id:)
     expect do
-      open_sealed(sealed, recipient_key: recipient_pair.key, client_id: 'urn:someone:else')
+      open_sealed(sealed, recipient_key:, client_id: 'urn:someone:else')
     end.to raise_error(OpenSSL::Cipher::CipherError)
   end
 
-  it 'cannot be opened by another key pair' do
+  it 'cannot be opened by another key' do
     expect do
-      open_sealed(sealed, recipient_key: SiteKeys::KeyPair.generate.key, client_id:)
+      open_sealed(sealed, recipient_key: OpenSSL::PKey::EC.generate('prime256v1'), client_id:)
     end.to raise_error(OpenSSL::Cipher::CipherError)
   end
 

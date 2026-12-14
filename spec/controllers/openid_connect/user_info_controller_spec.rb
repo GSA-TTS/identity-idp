@@ -364,7 +364,7 @@ RSpec.describe OpenidConnect::UserInfoController do
         )
       end
 
-      it 'returns the private key sealed to the proof key, openable only by that key' do
+      it 'returns the AES-256 key sealed to the proof key, openable only by that key' do
         action
 
         expect(response).to be_ok
@@ -375,13 +375,17 @@ RSpec.describe OpenidConnect::UserInfoController do
                     client_id: service_provider.issuer
           ),
         )
-        expect(opened).to eq(JSON.parse(SiteKeys::KeyPair.from_private_bytes(site_key.private_key).private_jwk.to_json))
+        expect(opened).to eq(
+          'kty' => 'oct',
+          'k' => Base64.urlsafe_encode64(site_key.private_key, padding: false),
+          'alg' => 'A256GCM',
+        )
       end
 
-      it 'returns the public key beside it' do
+      it 'returns no public key beside it' do
         action
 
-        expect(json_response[:site_key_public]).to eq(JSON.parse(user.reload.site_key.public_key))
+        expect(json_response).not_to have_key(:site_key_public)
       end
 
       it 'cannot be opened with another key' do
