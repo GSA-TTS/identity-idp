@@ -287,6 +287,7 @@ module OpenidConnect
         redirect_user(site_key_error_redirect_uri)
       else
         user_session[:site_key_password_prompt] = site_key_request_digest
+        delete_auth_count(sp_session[:request_id]) if auth_count == 1
         redirect_to capture_password_url
       end
     end

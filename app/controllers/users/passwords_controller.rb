@@ -43,10 +43,22 @@ module Users
     private
 
     def capture_password_if_pii_or_site_key_locked
-      return unless pii_locked? || site_key_vault.needs_password?
+      return if !pii_locked? && !prompt_for_site_key_unlock?
 
       user_session[:stored_location] = request.url
       redirect_to capture_password_url
+    end
+
+    def prompt_for_site_key_unlock?
+      unless site_key_vault.locked?
+        user_session.delete(:site_key_manage_password_prompt)
+        return false
+      end
+
+      return false if user_session[:site_key_manage_password_prompt]
+
+      user_session[:site_key_manage_password_prompt] = true
+      true
     end
 
     def pii_locked?
@@ -67,6 +79,7 @@ module Users
 
       # Clear the flag for required password change if it was set.
       session.delete(:redirect_to_change_password) if required_password_change?
+      user_session.delete(:site_key_manage_password_prompt)
 
       flash[:success] = t('notices.password_changed')
 
