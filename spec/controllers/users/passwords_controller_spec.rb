@@ -413,12 +413,32 @@ RSpec.describe Users::PasswordsController do
         expect(response).to render_template(:edit)
       end
 
-      it 'renders form when the site key is unavailable in the session' do
+      it 'prompts once when the site key was marked unavailable before rendering the form' do
         SiteKeys::Vault.new(user:, user_session: controller.user_session).mark_unavailable
 
         get :edit
 
+        expect(response).to redirect_to(capture_password_path)
+
+        get :edit
+
         expect(response).to render_template(:edit)
+      end
+
+      it 'allows password update if the site key remains locked after the one-shot prompt' do
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).mark_unavailable
+
+        get :edit
+        expect(response).to redirect_to(capture_password_path)
+
+        patch :update, params: {
+          update_user_password_form: {
+            password: 'salty pickles #2',
+            password_confirmation: 'salty pickles #2',
+          },
+        }
+
+        expect(response).to redirect_to(account_path)
       end
     end
   end

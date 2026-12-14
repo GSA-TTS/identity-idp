@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 module SiteKeys
-  # Opens a person's site key with their password and keeps the private scalar KMS-encrypted in
+  # Opens a person's site key with their password and keeps the key KMS-encrypted in
   # the session, beside a fingerprint of the stored wrap so this session treats the key as locked
   # again when another session rewraps or deletes it.
   class Vault
     SESSION_KEY = :encrypted_site_key
     FINGERPRINT_SESSION_KEY = :site_key_fingerprint
     UNAVAILABLE_SESSION_KEY = :site_key_unavailable
+    # An AES-256 key (FIPS 197) that the service provider's page imports into WebCrypto.
+    KEY_BYTES = 32
 
     attr_reader :user, :user_session
 
@@ -19,12 +21,14 @@ module SiteKeys
 
     # Opens the key with the password just entered. A key is created only when `create` is set,
     # so a person who never signs in to a listed client never gets one.
-    # @return [String, nil] the private scalar
+    # @return [String, nil] the 32-byte key
     # @raise [MismatchError, Encryption::EncryptionError]
     def unlock(password, create: false)
-      private_key = if record&.encrypted_private_key
+      private_key = if record&.encrypted_private_key.present?
                       cipher.unwrap(record.encrypted_private_key, password)
-                    elsif record.nil? && create
+                    elsif record
+                      raise Encryption::EncryptionError, 'site key wrap is missing'
+                    elsif create
                       create!(password)
                     end
       cache(private_key) if private_key
@@ -35,12 +39,20 @@ module SiteKeys
     # while the key was locked in every session), unless another session changed the row since,
     # then opens or creates as `unlock` does.
     def replace!(password, create:)
-      SiteKey.transaction do
-        current = SiteKey.lock.find_by(user_id: user.id)
-        current.forget_password! if current && fingerprint_of(current) == fingerprint
+      if create
+        new_private_key = SecureRandom.random_bytes(KEY_BYTES)
+        new_encrypted_key = cipher.wrap(new_private_key, password)
       end
+
+      raced_current = replace_in_transaction!(new_encrypted_key, create:)
       user.reload_site_key
-      unlock(password, create:)
+
+      if raced_current
+        cache(cipher.unwrap(raced_current.encrypted_private_key, password))
+      elsif create
+        analytics&.site_key_created
+        cache(new_private_key)
+      end
     end
 
     # @return [String, nil] the key wrapped under the new password; nil while it is locked here
@@ -78,10 +90,6 @@ module SiteKeys
       record&.encrypted_private_key.present? && !unlocked?
     end
 
-    def needs_password?
-      locked? && !unavailable?
-    end
-
     def unavailable?
       user_session[UNAVAILABLE_SESSION_KEY].present?
     end
@@ -103,7 +111,7 @@ module SiteKeys
       :needs_password
     end
 
-    # @return [String, nil] the private scalar, while it is unlocked in this session
+    # @return [String, nil] the 32-byte key, while it is unlocked in this session
     def private_key
       cached_private_key
     end
@@ -120,15 +128,31 @@ module SiteKeys
       @cipher ||= Cipher.new(user)
     end
 
+    # Deletes the stale row and inserts its replacement in one savepointed transaction so a DB
+    # failure never leaves a half-deleted row, returning any row another session wrote meanwhile.
+    def replace_in_transaction!(new_encrypted_key, create:)
+      raced_current = nil
+      SiteKey.transaction(requires_new: true) do
+        current = SiteKey.lock.find_by(user_id: user.id)
+        if current && fingerprint_of(current) != fingerprint
+          raced_current = current
+        else
+          current&.forget_password!
+          SiteKey.create!(user:, encrypted_private_key: new_encrypted_key) if create
+        end
+      end
+      raced_current
+    rescue ActiveRecord::RecordNotUnique
+      user.reload_site_key
+    end
+
     # The savepoint keeps a lost race with another session from poisoning an enclosing
     # transaction; the winner's key is opened instead.
     def create!(password)
-      key_pair = KeyPair.generate
-      private_key = key_pair.private_bytes
+      private_key = SecureRandom.random_bytes(KEY_BYTES)
       SiteKey.transaction(requires_new: true) do
         SiteKey.create!(
           user:,
-          public_key: key_pair.public_jwk.to_json,
           encrypted_private_key: cipher.wrap(private_key, password),
         )
       end
