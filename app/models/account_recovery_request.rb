@@ -13,6 +13,19 @@ class AccountRecoveryRequest < ApplicationRecord
   CANCELLED = 'cancelled'
   EXPIRED = 'expired'
 
+  # Keep state changes behind the locked transition methods, not enum bang methods.
+  enum :state, {
+    requested: REQUESTED,
+    waiting: WAITING,
+    granted: GRANTED,
+    link_verified: LINK_VERIFIED,
+    password_verified: PASSWORD_VERIFIED,
+    replacement_mfa_pending: REPLACEMENT_MFA_PENDING,
+    completed: COMPLETED,
+    cancelled: CANCELLED,
+    expired: EXPIRED,
+  }, validate: true, instance_methods: false
+
   ACTIVE_STATES = [
     REQUESTED,
     WAITING,
@@ -26,8 +39,6 @@ class AccountRecoveryRequest < ApplicationRecord
 
   # States in which existing MFA is suspended while the user adds a replacement.
   REPLACEMENT_MFA_WINDOW_STATES = [PASSWORD_VERIFIED, REPLACEMENT_MFA_PENDING].freeze
-
-  STATES = (ACTIVE_STATES + TERMINAL_STATES).freeze
 
   CANCEL_REASON_USER_CANCELLED = 'user_cancelled'
   CANCEL_REASON_MFA_USED = 'mfa_used'
@@ -53,8 +64,6 @@ class AccountRecoveryRequest < ApplicationRecord
     CANCELLED => :cancelled_at,
     EXPIRED => :expired_at,
   }.freeze
-
-  validates :state, inclusion: { in: STATES }
 
   scope :active, -> {
     where(
@@ -102,11 +111,12 @@ class AccountRecoveryRequest < ApplicationRecord
   end
 
   def can_transition_to?(next_state)
-    TRANSITIONS.fetch(state, []).include?(next_state)
+    TRANSITIONS.fetch(state, []).include?(next_state.to_s)
   end
 
   def transition_to!(next_state, **attributes)
-    raise ArgumentError, "unknown state: #{next_state}" unless STATES.include?(next_state)
+    next_state = next_state.to_s
+    raise ArgumentError, "unknown state: #{next_state}" unless self.class.states.key?(next_state)
 
     change_state!(next_state, **attributes) { can_transition_to?(next_state) }
   end

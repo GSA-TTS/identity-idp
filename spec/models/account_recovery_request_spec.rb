@@ -5,6 +5,25 @@ RSpec.describe AccountRecoveryRequest do
 
   let(:user) { create(:user, :fully_registered) }
 
+  describe 'state enum' do
+    it 'persists and queries symbolic states using the existing stored strings' do
+      request = create(:account_recovery_request, user: user, state: :waiting)
+
+      expect(request.reload.state).to eq('waiting')
+      expect(request.state_before_type_cast).to eq('waiting')
+      expect(described_class.waiting).to include(request)
+      expect(described_class.granted).not_to include(request)
+    end
+
+    it 'does not expose enum bang methods that bypass transition guards' do
+      request = build(:account_recovery_request)
+
+      described_class.states.each_key do |state|
+        expect(request).not_to respond_to(:"#{state}!")
+      end
+    end
+  end
+
   describe 'state predicates' do
     it 'reports active states as active and not terminal' do
       AccountRecoveryRequest::ACTIVE_STATES.each do |state|
@@ -62,6 +81,21 @@ RSpec.describe AccountRecoveryRequest do
       expect(request.link_verified_at).to be_present
     end
 
+    it 'accepts symbolic transitions without bypassing guards or timestamping' do
+      request = create(:account_recovery_request, :granted, user: user)
+
+      expect(request.can_transition_to?(:link_verified)).to eq(true)
+      expect(request.transition_to!(:link_verified)).to eq(true)
+      expect(request.reload).to have_attributes(
+        state: 'link_verified',
+        link_verified_at: be_present,
+      )
+
+      expect(request.can_transition_to?(:completed)).to eq(false)
+      expect { expect(request.transition_to!(:completed)).to eq(false) }
+        .not_to change { request.reload.attributes }
+    end
+
     it 'refuses a disallowed transition without mutating the record' do
       request = create(:account_recovery_request, user: user)
 
@@ -80,7 +114,7 @@ RSpec.describe AccountRecoveryRequest do
           state: terminal_state,
         )
 
-        AccountRecoveryRequest::STATES.each do |next_state|
+        described_class.states.each_key do |next_state|
           expect(request.transition_to!(next_state)).to eq(false),
                                                         "#{terminal_state} -> #{next_state}"
         end
@@ -114,7 +148,7 @@ RSpec.describe AccountRecoveryRequest do
 
     it 'only permits the transitions listed in the state machine' do
       AccountRecoveryRequest::TRANSITIONS.each do |from_state, allowed_states|
-        AccountRecoveryRequest::STATES.each do |to_state|
+        described_class.states.each_key do |to_state|
           request = build(:account_recovery_request, state: from_state)
 
           expect(request.can_transition_to?(to_state)).to eq(allowed_states.include?(to_state)),
@@ -356,6 +390,13 @@ RSpec.describe AccountRecoveryRequest do
       request = build(:account_recovery_request, state: 'nonsense')
 
       expect(request).to_not be_valid
+      expect(request.errors[:state]).to be_present
+    end
+
+    it 'rejects a missing state' do
+      request = build(:account_recovery_request, state: nil)
+
+      expect(request).not_to be_valid
       expect(request.errors[:state]).to be_present
     end
 
