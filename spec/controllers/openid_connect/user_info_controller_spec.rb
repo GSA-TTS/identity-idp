@@ -435,18 +435,24 @@ RSpec.describe OpenidConnect::UserInfoController do
       end
 
       context 'when decrypting the cached session key fails transiently' do
+        let(:presenter_analytics) { FakeAnalytics.new(user:) }
+
         before do
+          allow(Analytics).to receive(:new).and_return(presenter_analytics)
           allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
             .and_raise(Encryption::EncryptionError, 'kms down')
         end
 
-        it 'omits the site key claims instead of returning 500' do
+        it 'omits the site key claims instead of returning 500 and logs unlock failure' do
           action
 
           expect(response).to be_ok
           expect(json_response).not_to have_key(:site_key)
           expect(json_response).not_to have_key(:site_key_public)
           expect(json_response[:sub]).to eq(identity.uuid)
+          expect(presenter_analytics).to have_logged_event(
+            :site_key_unlock_failed, error: 'kms down', replaced: false
+          )
         end
       end
 

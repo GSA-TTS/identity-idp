@@ -248,6 +248,32 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       expect(unsealed_2).to eq(expected_jwk)
     end
 
+    it 'still shows authorization confirmation after password capture on an SSO first visit' do
+      run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
+      # Remove site_key so the next direct Login.gov sign-in leaves site_key locked (simulating
+      # passwordless SSO or an existing SP user visiting with site_key for the first time).
+      user.site_key.destroy!
+
+      reset!
+      post new_user_session_path, params: { user: { email: user.email, password: } }
+      complete_2fa(user)
+
+      code_verifier, code_challenge = pkce_pair
+      params = authorize_params_for(client_dpop_key: dpop_key_device_2, code_challenge:)
+      handoff = complete_authorize_and_extract_code(params, user_password: password)
+
+      expect(handoff[:visited_paths]).to include(
+        capture_password_path,
+        user_authorization_confirmation_path,
+      )
+      device_2 = exchange_token_and_fetch_userinfo(
+        code: handoff[:code],
+        code_verifier:,
+        client_dpop_key: dpop_key_device_2,
+      )
+      expect(device_2[:userinfo]['site_key']).to be_present
+    end
+
     it 'destroys the site key on password reset and issues a fresh key on the next SP sign-in' do
       device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
       old_key = open_site_key_jwe(device_1[:userinfo]['site_key'], recipient_key: dpop_key_device_1)
@@ -295,6 +321,55 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       expect(response).to redirect_to(account_path)
 
       # Next SP sign-in unlocks with the new password directly
+      reset!
+      device_2 = run_mock_rp_signin(
+        client_dpop_key: dpop_key_device_2,
+        user_password: new_password,
+      )
+      expect(device_2[:visited_paths]).not_to include(capture_password_path)
+      unsealed_2 = open_site_key_jwe(
+        device_2[:userinfo]['site_key'],
+        recipient_key: dpop_key_device_2,
+      )
+      expect(unsealed_2).to eq(expected_jwk)
+    end
+
+    it 'preserves the site key across password change after a transient sign-in failure' do
+      device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
+      expected_jwk = open_site_key_jwe(
+        device_1[:userinfo]['site_key'],
+        recipient_key: dpop_key_device_1,
+      )
+
+      # Simulate a transient KMS failure during sign-in, leaving site_key marked unavailable.
+      reset!
+      failed_once = false
+      allow(SiteKeys::Cipher).to receive(:new).and_wrap_original do |original, *args|
+        cipher = original.call(*args)
+        unless failed_once
+          failed_once = true
+          allow(cipher).to receive(:unwrap).and_raise(Encryption::EncryptionError, 'kms glitch')
+        end
+        cipher
+      end
+      post new_user_session_path, params: { user: { email: user.email, password: } }
+      complete_2fa(user)
+
+      # Visiting /manage/password prompts once so the healed site key is unlocked and rewrapped.
+      get manage_password_path
+      expect(response).to redirect_to(capture_password_path)
+      post capture_password_path, params: { user: { password: } }
+      expect(response).to redirect_to(manage_password_url)
+
+      get manage_password_path
+      expect(response).to have_http_status(:ok)
+
+      new_password = 'N3w Strong Passw0rd!'
+      patch manage_password_path, params: {
+        update_user_password_form: { password: new_password, password_confirmation: new_password },
+      }
+      expect(response).to redirect_to(account_path)
+
       reset!
       device_2 = run_mock_rp_signin(
         client_dpop_key: dpop_key_device_2,

@@ -44,14 +44,14 @@ class OutOfBandSessionAccessor
     session_data.dig('warden.user.user.session', :web_locale)
   end
 
-  # @return [String, nil] the person's site key private scalar, cached KMS-encrypted in the
+  # @return [String, nil] the person's 32-byte site key, cached KMS-encrypted in the
   # session while it is unlocked and matching the current stored wraps; nil when locked, stale,
   # or transiently unreadable.
-  def load_site_key(user:)
+  def load_site_key(user:, analytics: nil)
     session = session_data.dig('warden.user.user.session')
     return unless user && session
 
-    SiteKeys::Vault.new(user:, user_session: session).private_key
+    SiteKeys::Vault.new(user:, user_session: session, analytics:).private_key
   end
 
   # @return [X509::Attributes]

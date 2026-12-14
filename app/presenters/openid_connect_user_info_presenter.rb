@@ -45,7 +45,7 @@ class OpenidConnectUserInfoPresenter
   private
 
   def analytics
-    Analytics.new(user: identity.user, request: nil, session: {}, sp: nil)
+    @analytics ||= Analytics.new(user: identity.user, request: nil, session: {}, sp: nil)
   end
 
   def requested_aal_value
@@ -266,6 +266,9 @@ class OpenidConnectUserInfoPresenter
   def site_key_private_key
     return @site_key_private_key if defined?(@site_key_private_key)
 
-    @site_key_private_key = out_of_band_session_accessor.load_site_key(user: identity.user)
+    @site_key_private_key = out_of_band_session_accessor.load_site_key(
+      user: identity.user,
+      analytics:,
+    )
   end
 end
