@@ -650,7 +650,7 @@ doc_auth.forms.choose_file_html: Arrastrar el archivo aquí o <lg-underline>sele
 doc_auth.forms.doc_success: Verificamos su información
 doc_auth.forms.id_type_preference.drivers_license: Licencia de conducir de los EE. UU. o identificación estatal
 doc_auth.forms.id_type_preference.mdl: Licencia de conducir móvil (mDL)
-doc_auth.forms.id_type_preference.passport: Pasaporte estadounidense
+doc_auth.forms.id_type_preference.passport: Pasaporte estadounidense vigente
 doc_auth.forms.id_type_preference.passport_card: Tarjeta de pasaporte de los EE. UU.
 doc_auth.forms.selected_file: Archivo seleccionado
 doc_auth.headers.expired_id: Su identificación puede estar vencida
