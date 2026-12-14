@@ -1176,6 +1176,8 @@ idv.cancel.headings.prompt.standard: Cancel verifying your identity?
 idv.cancel.headings.prompt.start_over: Start over verifying your identity?
 idv.cancel.headings.start_over: Start over verifying your identity
 idv.errors.incorrect_password: The password you entered is not correct.
+idv.errors.pattern_mismatch.itin: Enter a nine-digit Individual Taxpayer Identification Number
+idv.errors.pattern_mismatch.itin_start: Individual Taxpayer Identification Number must start with a 9
 idv.errors.pattern_mismatch.ssn: Enter a nine-digit Social Security number
 idv.errors.pattern_mismatch.zipcode: Enter a 5 or 9 digit ZIP Code
 idv.errors.pattern_mismatch.zipcode_five: Enter a 5 digit ZIP Code
@@ -2038,17 +2040,13 @@ step_indicator.status.complete: Completed
 step_indicator.status.current: Current step
 step_indicator.status.not_complete: Not completed
 step_indicator.substep: Substep %{current} of %{total}
-sts_consent.about_description: Use MyTravelGov to apply for, renew, or track a U.S. passport online
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
 sts_consent.content: '%{america_gov_name}’s Super Intelligence will do this task for you. It only uses the services you approve, and it doesn’t store your personal information.'
 sts_consent.heading: Let %{america_gov_name} act for you
-sts_consent.learn_more: Learn more about MyTravelGov
-sts_consent.permissions_description: See and change your passport applications. See your uploaded documents (but not change them).
+sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
-sts_consent.service_permission: Start and submit your passport renewal
-sts_consent.shared_information_description: Full name, date of birth, Social Security number, mailing address
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
 time.am: AM
 time.formats.event_date: '%B %-d, %Y'
