@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class AddAccountRecoverySuspensionToMfaConfigurations < ActiveRecord::Migration[8.1]
-  disable_ddl_transaction!
-
   def change
     %i[
       phone_configurations auth_app_configurations webauthn_configurations
