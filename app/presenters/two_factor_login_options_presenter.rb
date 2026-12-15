@@ -19,9 +19,9 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
   }.freeze
 
   NDS_OPTION_ICONS = {
-    'webauthn_platform' => :fingerprint,
+    'webauthn_platform' => :fido_passkey,
     'sms' => :chat,
-    'voice' => :chat,
+    'voice' => :cell_phone,
     'phone' => :chat,
     'auth_app' => :qr,
     'webauthn' => :key,
@@ -69,6 +69,14 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     else
       t('two_factor_authentication.login_options_title')
     end
+  end
+
+  # Product Flows (1223:31913, 1309:56806) title the sign-in options page "Select authentication
+  # method"; the reauthentication heading keeps its own copy.
+  def nds_heading
+    return heading if reauthentication_context?
+
+    t('nds.mfa_options.heading')
   end
 
   def info
@@ -119,6 +127,22 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
     return unless AccountRecovery::EligibilityPolicy.new(user: user).legacy_reset_allowed?
 
     account_reset_link
+  end
+
+  # NDS shows a pending reset's cancel link as text; otherwise an info alert
+  # offers account deletion.
+  def nds_account_reset_cancel_link
+    account_reset_cancel_link if account_reset_token_valid?
+  end
+
+  def nds_account_reset_action
+    return if account_reset_token_valid?
+    return unless AccountRecovery::EligibilityPolicy.new(user: user).legacy_reset_allowed?
+
+    {
+      label: t('nds.mfa_options.account_reset_action'),
+      url: account_reset_url(locale: LinkLocaleResolver.locale),
+    }
   end
 
   def account_recovery_pending?
@@ -189,10 +213,20 @@ class TwoFactorLoginOptionsPresenter < TwoFactorAuthCode::GenericDeliveryPresent
 
   def nds_description(option, kind)
     case kind
+    when 'webauthn' then t('nds.mfa_options.webauthn_info')
     when 'webauthn_platform' then t('nds.mfa_options.webauthn_platform_info')
     when 'piv_cac' then t('nds.mfa_setup.options.piv_cac_info')
+    when 'sms', 'voice' then nds_phone_description(option, kind)
     else option.info
     end
+  end
+
+  # Product Flows (1223:31913, 1309:56806) phone card copy.
+  def nds_phone_description(option, kind)
+    phone = NDSMaskedValue.phone_html(option.configuration.try(:phone))
+    return option.info if phone.blank?
+
+    t("nds.mfa_options.#{kind}_info_html", phone:)
   end
 
   def show_all_options?
