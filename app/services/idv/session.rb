@@ -23,6 +23,8 @@ module Idv
   # @attr idv_consent_given [Boolean, nil]
   # @attr idv_consent_given_at [String, nil]
   # @attr idv_phone_step_document_capture_session_uuid [String, nil]
+  # @attr incode_interview_id [String, nil]
+  # @attr incode_session_token [String, nil]
   # @attr ipp_aamva_document_capture_session_uuid [String, nil]
   # @attr ipp_aamva_pending_state_id_pii [Hash, nil]
   # @attr ipp_aamva_redirect_url [String, nil]
@@ -93,6 +95,8 @@ module Idv
       idv_consent_given
       idv_consent_given_at
       idv_phone_step_document_capture_session_uuid
+      incode_interview_id
+      incode_session_token
       ipp_aamva_document_capture_session_uuid
       ipp_aamva_pending_state_id_pii
       ipp_aamva_redirect_url

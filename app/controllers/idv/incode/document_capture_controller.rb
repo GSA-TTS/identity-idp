@@ -37,6 +37,11 @@ module Idv
           return
         end
 
+        # Persist the interview id + session token so #update can fetch the
+        # processed result back from Incode once the WebSDK finishes capture.
+        idv_session.incode_interview_id = session_response[:interview_id]
+        idv_session.incode_session_token = session_response[:token]
+
         render :show, locals: extra_view_variables(incode_session_token: session_response[:token])
       end
 
@@ -45,6 +50,8 @@ module Idv
         idv_session.redo_document_capture = nil # done with this redo
         # Not used in standard flow, here for data consistency with hybrid flow.
         document_capture_session.confirm_ocr
+
+        fetch_and_store_incode_result
 
         result = handle_stored_result
         analytics.idv_doc_auth_document_capture_submitted(**result.to_h.merge(analytics_arguments))
@@ -79,11 +86,124 @@ module Idv
             idv_session.selfie_check_performed = nil
             idv_session.source_check_vendor = nil
             idv_session.aamva_verified_attributes = nil
+            idv_session.incode_interview_id = nil
+            idv_session.incode_session_token = nil
           end,
         )
       end
 
       private
+
+      # Fetch the processed document result back from Incode, validate the PII,
+      # run U.S. state IDs through AAMVA, and store the result for the session.
+      # Mirrors the synchronous Socure/TrueID (ApiImageUploadForm) pipeline.
+      def fetch_and_store_incode_result
+        client_response = DocAuth::Incode::DocumentCaptureClient.new(
+          interview_id: idv_session.incode_interview_id,
+          session_token: idv_session.incode_session_token,
+        ).fetch
+
+        unless client_response.success?
+          return store_failed_incode_result(
+            client_response:,
+            errors: client_response.errors,
+            doc_auth_success: false,
+          )
+        end
+
+        doc_pii_response = validate_pii_from_doc(client_response)
+        unless doc_pii_response.success?
+          return store_failed_incode_result(
+            client_response:,
+            errors: { pii_validation: 'failed' },
+          )
+        end
+
+        aamva_response = validate_aamva(doc_pii_response.pii_from_doc)
+        if aamva_response && !aamva_response.success?
+          return store_failed_incode_result(
+            client_response:,
+            errors: aamva_response.errors,
+            aamva_status: :failed,
+          )
+        end
+
+        document_capture_session.store_result_from_response(
+          client_response, aamva_response:, attempt: submit_attempts
+        )
+      end
+
+      def store_failed_incode_result(client_response:, errors:, doc_auth_success: true,
+                                     aamva_status: :not_processed)
+        document_capture_session.store_failed_auth_data(
+          doc_auth_success:,
+          selfie_status: client_response.selfie_status,
+          errors:,
+          front_image_fingerprint: nil,
+          back_image_fingerprint: nil,
+          passport_image_fingerprint: nil,
+          selfie_image_fingerprint: nil,
+          aamva_status:,
+          attempt: submit_attempts,
+        )
+      end
+
+      def validate_pii_from_doc(client_response)
+        response = Idv::DocPiiForm.new(
+          pii: client_response.pii_from_doc.to_h,
+          attention_with_barcode: client_response.attention_with_barcode?,
+        ).submit
+
+        analytics.idv_doc_auth_submitted_pii_validation(
+          **response.to_h.merge(
+            submit_attempts:,
+            remaining_submit_attempts:,
+            flow_path:,
+            liveness_checking_required: resolved_authn_context_result.facial_match?,
+            document_type_received: client_response.pii_from_doc.document_type_received,
+          ),
+        )
+
+        response
+      end
+
+      def validate_aamva(pii)
+        return unless document_capture_session.state_id_requested?
+
+        aamva_verifier.call(
+          applicant_pii: pii.merge(additional_aamva_attributes),
+          current_sp:,
+          ipp_enrollment_in_progress: false,
+          timer: JobHelpers::Timer.new,
+          analytics:,
+        ).to_doc_auth_response
+      end
+
+      def additional_aamva_attributes
+        {
+          uuid: current_user.uuid,
+          uuid_prefix: current_sp&.app_id,
+        }
+      end
+
+      def aamva_verifier
+        DocAuth::Aamva::Verifier.new
+      end
+
+      def submit_attempts
+        rate_limiter&.attempts
+      end
+
+      def remaining_submit_attempts
+        rate_limiter&.remaining_count
+      end
+
+      def rate_limiter
+        @rate_limiter ||= RateLimiter.new(
+          user: current_user,
+          rate_limit_type: :idv_doc_auth,
+        )
+      end
 
       def extra_view_variables(incode_session_token:)
         {
