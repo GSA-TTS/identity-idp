@@ -309,6 +309,14 @@ module Idp
       MOCK_IDV_APPLICANT_WITH_SSN.dup
     end
 
+    MOCK_IDV_APPLICANT_WITH_ITIN = MOCK_IDV_APPLICANT.merge(
+      ssn: '900661234',
+      national_id_type: NationalIdType::ITIN,
+    ).freeze
+    def self.mock_idv_applicant_with_itin
+      MOCK_IDV_APPLICANT_WITH_ITIN.dup
+    end
+
     MOCK_IDV_APPLICANT_FULL_IDENTITY_DOC_ADDRESS_STATE = 'Virginia'
     MOCK_IDV_APPLICANT_STATE_ID_ADDRESS = MOCK_IDV_APPLICANT_WITH_SSN.merge(
       identity_doc_address1: '123 Way St',
