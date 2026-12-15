@@ -6,10 +6,11 @@ class UpdateUserPasswordForm
 
   delegate :personal_key, to: :encryptor
 
-  def initialize(user:, user_session: nil, required_password_change: false)
+  def initialize(user:, user_session: nil, required_password_change: false, analytics: nil)
     @user = user
     @user_session = user_session
     @required_password_change = required_password_change
+    @analytics = analytics
     @validate_confirmation = true
   end
 
@@ -23,10 +24,10 @@ class UpdateUserPasswordForm
 
   private
 
-  attr_reader :user, :user_session, :required_password_change
+  attr_reader :user, :user_session, :required_password_change, :analytics
 
   def process_valid_submission
-    vault = SiteKeys::Vault.new(user:, user_session: user_session || {})
+    vault = SiteKeys::Vault.new(user:, user_session: user_session || {}, analytics:)
     expected_fingerprint = vault.stored_fingerprint
     rewrapped_site_key = rewrap_site_key(vault)
     ActiveRecord::Base.transaction do

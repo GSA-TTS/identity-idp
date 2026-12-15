@@ -71,17 +71,20 @@ RSpec.describe SiteKeys::Vault do
     let!(:created) { create_site_key(user, password: 'some other password') }
 
     it 'drops the stale wrap and makes a new key for a listed client' do
-      private_key = vault.replace!(password, create: true)
+      expect(vault.replace!(password, create: true)).to eq(:replaced)
 
-      expect(private_key).not_to eq(created.private_key)
+      expect(vault.private_key.bytesize).to eq(32)
+      expect(vault.private_key).not_to eq(created.private_key)
+      expect(analytics).to have_logged_event(:site_key_created)
       expect(SiteKey.where(user:).count).to eq(1)
       expect(user.reload.site_key.id).not_to eq(created.record.id)
       expect(vault.unlocked?).to eq(true)
     end
 
     it 'drops the stale wrap and makes nothing for another client' do
-      expect(vault.replace!(password, create: false)).to be_nil
+      expect(vault.replace!(password, create: false)).to eq(:removed)
       expect(SiteKey.where(user:).count).to eq(0)
+      expect(vault.unlocked?).to eq(false)
     end
 
     it 'opens a key another session rewrapped since instead of replacing it' do
@@ -89,14 +92,28 @@ RSpec.describe SiteKeys::Vault do
       other.unlock('some other password')
       rewrap(other, password)
 
-      expect(vault.replace!(password, create: true)).to eq(created.private_key)
+      expect(vault.replace!(password, create: true)).to eq(:reopened)
+      expect(vault.private_key).to eq(created.private_key)
       expect(user.reload.site_key.id).to eq(created.record.id)
+      expect(analytics).to_not have_logged_event(:site_key_created)
     end
 
-    it 'does nothing when another session deleted the key' do
+    it 'opens a key another session inserted at the same moment' do
+      other = fresh_vault
+      other.unlock('some other password')
+      rewrap(other, password)
+      # The row is not there yet when this session looks, so its insert hits the unique index.
+      allow(SiteKey).to receive(:lock).and_return(SiteKey.none)
+
+      expect(vault.replace!(password, create: true)).to eq(:reopened)
+      expect(vault.private_key).to eq(created.private_key)
+      expect(SiteKey.where(user:).count).to eq(1)
+    end
+
+    it 'makes nothing for another client when another session deleted the key' do
       SiteKey.where(user:).delete_all
 
-      expect(vault.replace!(password, create: false)).to be_nil
+      expect(vault.replace!(password, create: false)).to eq(:removed)
       expect(SiteKey.where(user:).count).to eq(0)
     end
 

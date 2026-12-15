@@ -41,6 +41,31 @@ RSpec.describe PasswordCaptureController do
 
         expect(SiteKeys::Vault.new(user:, user_session: controller.user_session).unlocked?)
           .to eq(true)
+        expect(controller.user_session).to_not have_key(:site_key_unlock_attempted)
+      end
+
+      it 'clears an earlier failed attempt once the key opens' do
+        controller.user_session[:site_key_unlock_attempted] = true
+
+        patch :create, params: { user: { password: 'a really long sekrit' } }
+
+        expect(controller.user_session).to_not have_key(:site_key_unlock_attempted)
+      end
+
+      it 'records the attempt when the key stays locked' do
+        allow_any_instance_of(SiteKeys::Cipher).to receive(:unwrap)
+          .and_raise(Encryption::EncryptionError, 'malformed wrap')
+
+        patch :create, params: { user: { password: 'a really long sekrit' } }
+
+        expect(controller.user_session[:site_key_unlock_attempted]).to eq(true)
+      end
+
+      it 'does not record an attempt when the password is wrong' do
+        get :new
+        patch :create, params: { user: { password: 'a wrong password' } }
+
+        expect(controller.user_session).to_not have_key(:site_key_unlock_attempted)
       end
     end
 
