@@ -90,7 +90,7 @@ RSpec.describe Reports::FraudMetricsReport do
   it 'sends out a report to just to team agnes' do
     expect(ReportMailer).to receive(:tables_report).once.with(
       to: anything,
-      subject: 'Fraud Metrics Report - 2021-03-02',
+      subject: 'Fraud metrics · March 2021',
       reports: anything,
       message: report.preamble,
       attachment_format: :xlsx,
@@ -105,7 +105,7 @@ RSpec.describe Reports::FraudMetricsReport do
     it 'sends out a report to everybody' do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: anything,
-        subject: 'Fraud Metrics Report - 2021-02-28',
+        subject: 'Fraud metrics · February 2021',
         reports: anything,
         message: report.preamble,
         attachment_format: :xlsx,

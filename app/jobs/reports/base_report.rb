@@ -6,6 +6,14 @@ module Reports
   class BaseReport < ApplicationJob
     queue_as :long_running
 
+    def preamble(env: Identity::Hostdata.env || 'local', monthly_metrics: false)
+      ReportMailer.new.render_to_string(
+        partial: 'report_mailer/preamble',
+        formats: [:html],
+        locals: { env:, monthly_metrics: },
+      )
+    end
+
     def self.transaction_with_timeout(rails_env = Rails.env)
       # rspec-rails's use_transactional_tests does not seem to act as expected when switching
       # connections mid-test, so we just skip for now :[
@@ -21,6 +29,10 @@ module Reports
     end
 
     private
+
+    def report_period(range)
+      "#{range.begin.to_date} to #{range.end.to_date}"
+    end
 
     def public_bucket_name
       if (prefix = IdentityConfig.store.s3_report_public_bucket_prefix)

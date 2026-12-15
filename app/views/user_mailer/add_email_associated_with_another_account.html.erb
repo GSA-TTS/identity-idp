@@ -1,3 +1,4 @@
+<% content_for :email_heading, t('user_mailer.add_email_associated_with_another_account.heading') %>
 <p class="lead">
   <%= t(
         'user_mailer.add_email_associated_with_another_account.intro_html',
@@ -5,50 +6,11 @@
       ) %>
 </p>
 
-<table class="button expanded large radius">
-  <tbody>
-    <tr>
-      <td>
-        <table>
-          <tbody>
-            <tr>
-              <td>
-                <center>
-                  <%= link_to t('.link_text', app_name: APP_NAME),
-                              @root_url, target: '_blank',
-                                         class: 'float-center', align: 'center', rel: 'noopener' %>
-                </center>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </td>
-      <td class="expander">
-      </td>
-    </tr>
-  </tbody>
-</table>
+<%= render 'shared/email_action',
+           label: t('user_mailer.add_email_associated_with_another_account.link_text', app_name: APP_NAME),
+           url: @root_url %>
 
-<p>
-  <%= link_to @root_url, @root_url, target: '_blank', rel: 'noopener' %>
-</p>
-
-<table class="spacer">
-  <tbody>
-    <tr>
-      <td class="s10" height="10px">
-        &nbsp;
-      </td>
-    </tr>
-  </tbody>
-</table>
-<table class="hr">
-  <tr>
-    <th>
-      &nbsp;
-    </th>
-  </tr>
-</table>
+<hr>
 
 <p>
   <%= t(
@@ -60,8 +22,7 @@
 <p>
   <%= t(
         'user_mailer.add_email_associated_with_another_account.help_html',
-        app_name_html: link_to(APP_NAME, IdentityConfig.store.mailer_domain_name, class: 'gray'),
-        help_link_html: link_to(t('user_mailer.help_link_text'), MarketingSite.help_url),
+        help_link_html: link_to(t('user_mailer.help_link_text', app_name: APP_NAME), MarketingSite.help_url),
         contact_link_html: link_to(t('user_mailer.contact_link_text'), MarketingSite.contact_url),
       ) %>
 </p>

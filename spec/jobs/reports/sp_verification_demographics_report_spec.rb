@@ -128,7 +128,7 @@ RSpec.describe Reports::SpVerificationDemographicsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: partner_emails,
         bcc: internal_emails,
-        subject: "#{agency_abbreviation} Verification Demographics Report - 2025-06-30",
+        subject: "#{agency_abbreviation} verification demographics · 2025-04-01 to 2025-06-30",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -147,7 +147,7 @@ RSpec.describe Reports::SpVerificationDemographicsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: internal_emails,
         bcc: [],
-        subject: "#{agency_abbreviation} Verification Demographics Report - 2025-09-26",
+        subject: "#{agency_abbreviation} verification demographics · 2025-07-01 to 2025-09-30",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -173,7 +173,7 @@ RSpec.describe Reports::SpVerificationDemographicsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: internal_emails,
         bcc: [],
-        subject: "#{agency_abbreviation} Verification Demographics Report - 2025-06-30",
+        subject: "#{agency_abbreviation} verification demographics · 2025-04-01 to 2025-06-30",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,

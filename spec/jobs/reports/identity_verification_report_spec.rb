@@ -54,7 +54,7 @@ RSpec.describe Reports::IdentityVerificationReport do
 
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: IdentityConfig.store.team_ada_email,
-        subject: 'Daily Identity Verification Report - 2023-12-12',
+        subject: 'Daily identity verification · 2023-12-12',
         reports: anything,
         message: anything,
         attachment_format: :xlsx,

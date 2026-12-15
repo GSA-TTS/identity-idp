@@ -28,9 +28,6 @@ RSpec.describe UserMailer, type: :mailer do
             expect(mail.subject).to eq(
               I18n.t('user_mailer.account_recovery_request.subject', app_name: APP_NAME),
             )
-            expect(mail.html_part.body).to have_content(
-              I18n.t('user_mailer.account_recovery_request.intro', app_name: APP_NAME),
-            )
             expect(mail.html_part.body).to have_css(
               'h1',
               text: I18n.t('user_mailer.account_recovery_request.header', app_name: APP_NAME),
@@ -42,9 +39,10 @@ RSpec.describe UserMailer, type: :mailer do
               ),
             )
             expect(mail.html_part.body).to have_link(
-              I18n.t('user_mailer.contact_link_text'), href: MarketingSite.contact_url
+              I18n.t('user_mailer.account_recovery_request.report_link'),
+              href: MarketingSite.contact_url,
             )
-            expect(mail.html_part.body).to have_css('table.process-list tr', count: 2)
+            expect(mail.html_part.body).to have_css('ol > li', count: 2)
             expect(mail.html_part.body).to have_css('ul li', count: 4)
             expect(mail.html_part.body).not_to have_link(href: /account_recovery\/verify/)
           end

@@ -29,30 +29,11 @@ module Reports
 
       ReportMailer.tables_report(
         to: email_addresses,
-        subject: "API Transaction Count Report - #{report_date.to_date}",
+        subject: "API transactions · #{report_period(previous_week_range)}",
         reports: reports,
         message: preamble,
         attachment_format: :csv,
       ).deliver_now
-    end
-
-    # Explanatory text to go before the report in the email
-    # @return [String]
-    def preamble(env: Identity::Hostdata.env || 'local')
-      ERB.new(<<~ERB).result(binding).html_safe # rubocop:disable Rails/OutputSafety
-        <% if env != 'prod' %>
-          <div class="usa-alert usa-alert--info usa-alert--email">
-            <div class="usa-alert__body">
-              <h2 class="usa-alert__heading">
-                Non-Production Report
-              </h2>
-              <p class="usa-alert__text">
-                This was generated in the <strong><%= env %></strong> environment.
-              </p>
-            </div>
-          </div>
-        <% end %>
-      ERB
     end
 
     def reports

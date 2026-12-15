@@ -138,9 +138,9 @@ account.verified_information.ssn: Numéro de sécurité sociale
 account.welcome: Bienvenue
 anonymous_mailer.password_reset_missing_user.create_new_account: créer un nouveau compte
 anonymous_mailer.password_reset_missing_user.info_no_account: Vous avez essayé de réinitialiser le mot de passe de votre compte %{app_name}, mais nous ne possédons pas de compte associé à cette adresse courriel.
-anonymous_mailer.password_reset_missing_user.info_request_different: Vous pouvez demander votre mot de passe en utilisant une adresse e-mail différente qui est connectée à votre compte %{app_name}.
+anonymous_mailer.password_reset_missing_user.info_request_different: 'Pour réinitialiser votre mot de passe, essayez l’adresse courriel que vous utilisez pour %{app_name}.'
 anonymous_mailer.password_reset_missing_user.subject: Email non trouvé
-anonymous_mailer.password_reset_missing_user.try_different_email: Essayez une autre adresse e-mail
+anonymous_mailer.password_reset_missing_user.try_different_email: Essayer un autre e-mail
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Ou utilisez cet e-mail et %{create_account_link_html}.
 auth_entry.body: Connectez-vous une seule fois pour accéder aux prestations, dossiers et demandes des organismes participants. Plus besoin d’un mot de passe distinct pour chaque site gouvernemental.
 auth_entry.headline: Un compte pour tous vos services gouvernementaux
@@ -1638,13 +1638,12 @@ login_cancel.bullet2_html: Vous aurez néanmoins toujours un compte %{app_name} 
 login_cancel.exit: Quitter %{app_name}
 login_cancel.header: 'Si vous quittez %{app_name} maintenant:'
 login_cancel.keep_going: Non, continuer
-mailer.about: À propos de %{app_name}
 mailer.email_reuse_notice.subject: Cette adresse e-mail est déjà associée à un compte.
-mailer.help_html: Si vous avez besoin d’aide, rendez-vous sur %{link_html}
+mailer.event_timestamp: '%-d %B %Y à %-l h %M %p'
+mailer.help_html: Besoin d’aide ? %{link_html}
+mailer.help_link: Consultez notre centre d’aide
 mailer.logo: logo %{app_name}
-mailer.no_reply: Veuillez ne pas répondre à ce message.
-mailer.privacy_policy: Politique de confidentialité
-mailer.sent_at: Envoyé à %{formatted_timestamp}
+mailer.official_communication: 'Communication officielle de : %{agency}.'
 mfa.account_info: L’ajout d’une autre méthode d’authentification vous évite de vous faire bloquer de votre compte si vous perdez l’une de vos méthodes.
 mfa.add: Ajouter une autre méthode
 mfa.info: Ajoutez une couche supplémentaire de sécurité à votre compte %{app_name} en sélectionnant une méthode d’authentification multi-facteurs.
@@ -1961,6 +1960,7 @@ pages.page_took_too_long.body: Nous vous recommandons de patienter quelques minu
 pages.page_took_too_long.header: Le serveur a mis trop de temps à traiter votre demande.
 profiling_failed.details_html: 'Appelez notre centre de contact au <strong>(844) 875-6446</strong> en fournissant le code d’erreur <strong>LG22</strong>.'
 profiling_failed.title: Nous n’avons pas pu vous connecter à votre compte
+report_mailer.deleted_accounts_report.attachment: 'Le fichier CSV joint répertorie les comptes supprimés.'
 report_mailer.deleted_accounts_report.issuers: Émetteurs
 report_mailer.deleted_accounts_report.name: Nom
 report_mailer.deleted_accounts_report.subject: Rapport sur les comptes supprimés
@@ -2304,93 +2304,93 @@ user_mailer.account_connected_to_sp.sign_in_link: connectez-vous à votre compte
 user_mailer.account_connected_to_sp.subject: Vous avez connecté votre compte à %{sp_name}
 user_mailer.account_disconnected_from_sp.intro: Rendez-vous sur %{sp_name} si vous souhaitez réactiver votre compte.
 user_mailer.account_disconnected_from_sp.subject: Vous avez déconnecté %{sp_name} de votre compte.
-user_mailer.account_recovery_cancelled.details: Your account and authentication methods have not been changed.
-user_mailer.account_recovery_cancelled.intro: You signed in to your %{app_name} account and your account recovery request was canceled.
-user_mailer.account_recovery_cancelled.subject: Your account recovery request was canceled
-user_mailer.account_recovery_cancelled.unrequested_html: If you did not sign in, %{contact_link_html} immediately and secure your account.
-user_mailer.account_recovery_granted.button: Recover my account
-user_mailer.account_recovery_granted.cancel_link_text: Sign in and authenticate with your %{app_name} to cancel your account recovery request
-user_mailer.account_recovery_granted.expires: This link expires in %{interval}.
-user_mailer.account_recovery_granted.header: Recover your %{app_name} account
-user_mailer.account_recovery_granted.intro: The waiting period for your %{app_name} account recovery request is over. Use the link below to add new authentication methods.
-user_mailer.account_recovery_granted.password_reminder: You will be asked to enter your password before you can add new authentication methods.
-user_mailer.account_recovery_granted.subject: Recover your %{app_name} account
-user_mailer.account_recovery_granted.unrequested_html: 'Don’t need to recover your account? %{cancel_link_html}.'
-user_mailer.account_recovery_request.change_password: Immediately change your password.
-user_mailer.account_recovery_request.header: How to recover your %{app_name} account
-user_mailer.account_recovery_request.intro: For your security, %{app_name} has a two-step process to recover your account.
-user_mailer.account_recovery_request.report_html: Report suspicious activity by contacting %{contact_link_html}.
-user_mailer.account_recovery_request.review_history: Check your account activity by going to the “History” page in the side menu.
-user_mailer.account_recovery_request.review_methods: Review your authentication methods to ensure they are up to date and secure.
-user_mailer.account_recovery_request.step_one.body: This delay gives you time to find your authentication method or take action if you did not make the request.
-user_mailer.account_recovery_request.step_one.title: Wait %{interval}
-user_mailer.account_recovery_request.step_two.body: After %{interval}, you will receive a link to add new authentication methods and recover your account.
-user_mailer.account_recovery_request.step_two.title: Recover your account
-user_mailer.account_recovery_request.subject: Your request to recover your %{app_name} account
-user_mailer.account_recovery_request.unrequested_html: '<strong>If this wasn’t you:</strong> Do not use any recovery links. Sign in and authenticate with your %{app_name} account to cancel your account recovery request, then:'
+user_mailer.account_recovery_cancelled.details: Votre compte et vos méthodes d’authentification n’ont pas changé.
+user_mailer.account_recovery_cancelled.header: 'Votre demande de récupération a été annulée'
+user_mailer.account_recovery_cancelled.intro: Vous vous êtes connecté à votre compte %{app_name}. Votre demande de récupération a donc été annulée.
+user_mailer.account_recovery_cancelled.subject: Votre demande de récupération de compte a été annulée
+user_mailer.account_recovery_cancelled.unrequested_html: Si vous ne vous êtes pas connecté, veuillez %{contact_link_html} immédiatement et sécuriser votre compte.
+user_mailer.account_recovery_granted.button: Récupérer mon compte
+user_mailer.account_recovery_granted.cancel_link_text: Connectez-vous à %{app_name} et authentifiez-vous pour annuler votre demande
+user_mailer.account_recovery_granted.expires: Ce lien expire dans %{interval}.
+user_mailer.account_recovery_granted.header: Récupérez votre compte %{app_name}
+user_mailer.account_recovery_granted.intro: Le délai d’attente pour récupérer votre compte %{app_name} est écoulé. Utilisez le lien ci-dessous pour ajouter de nouvelles méthodes d’authentification.
+user_mailer.account_recovery_granted.password_reminder: Vous devrez saisir votre mot de passe avant d’ajouter de nouvelles méthodes d’authentification.
+user_mailer.account_recovery_granted.subject: Récupérez votre compte %{app_name}
+user_mailer.account_recovery_granted.unrequested_html: Vous n’avez plus besoin de récupérer votre compte ? %{cancel_link_html}.
+user_mailer.account_recovery_request.change_password: Changez immédiatement votre mot de passe.
+user_mailer.account_recovery_request.header: Comment récupérer votre compte %{app_name}
+user_mailer.account_recovery_request.report_link: Contactez-nous pour signaler toute activité suspecte.
+user_mailer.account_recovery_request.review_history: Dans le menu latéral, sélectionnez « Historique » pour consulter l’activité de votre compte.
+user_mailer.account_recovery_request.review_methods: Vérifiez que vos méthodes d’authentification sont à jour et sécurisées.
+user_mailer.account_recovery_request.step_one.body: Ce délai vous permet de retrouver votre méthode d’authentification ou d’agir si vous n’avez pas fait cette demande.
+user_mailer.account_recovery_request.step_one.title: Attendez %{interval}
+user_mailer.account_recovery_request.step_two.body: Après %{interval}, vous recevrez un lien pour ajouter de nouvelles méthodes d’authentification et récupérer votre compte.
+user_mailer.account_recovery_request.step_two.title: Récupérez votre compte
+user_mailer.account_recovery_request.subject: Votre demande de récupération de compte %{app_name}
+user_mailer.account_recovery_request.unrequested_html: '<strong>Si vous n’avez pas fait cette demande :</strong> N’utilisez aucun lien de récupération. Connectez-vous à votre compte %{app_name} et authentifiez-vous pour annuler la demande. Ensuite :'
 user_mailer.account_reinstated.subject: Votre compte est déverrouillé
 user_mailer.account_reinstated.we_have_finished_reviewing: Nous avons terminé l’examen de votre compte %{app_name} et vous pouvez maintenant vous reconnecter avec les informations de votre compte.
-user_mailer.account_rejected.intro: Nous n’avons pas pu vérifier votre identité avec %{app_name}. Veuillez contacter l’organisme dont vous essayez d’accéder au service.
+user_mailer.account_rejected.intro: Veuillez contacter l’organisme dont vous essayez d’accéder au service.
 user_mailer.account_rejected.subject: Nous n’avons pas pu vérifier votre identité
-user_mailer.account_reset_cancel.intro_html: Cet e-mail confirme que vous avez annulé votre demande de suppression de votre compte %{app_name_html}.<br/><br/> Vous pouvez continuer d’utiliser votre compte %{app_name_html} ou créer une nouvelle demande de suppression de compte.
+user_mailer.account_reset_cancel.header: 'Votre demande de suppression a été annulée'
+user_mailer.account_reset_cancel.intro_html: Cet e-mail confirme que vous avez annulé votre demande de suppression de votre compte %{app_name_html}.
 user_mailer.account_reset_cancel.subject: 'Annulation de la demande de suppression de compte %{app_name}'
 user_mailer.account_reset_complete.intro_html: Le présent e-mail confirme que vous avez supprimé votre compte %{app_name_html}.
 user_mailer.account_reset_complete.subject: Compte supprimé
-user_mailer.account_reset_granted.button: Confirmer la suppression du compte
+user_mailer.account_reset_granted.button: Confirmer la suppression
 user_mailer.account_reset_granted.cancel_link_text: veuillez annuler
+user_mailer.account_reset_granted.header: 'Confirmer la suppression du compte'
 user_mailer.account_reset_granted.help_html: Si vous ne souhaitez pas supprimer votre compte, %{cancel_account_reset_html}.
-user_mailer.account_reset_granted.intro_html: Votre délai d’attente de %{waiting_period} est terminé. Veuillez terminer l’étape 2 du processus.<br><br> Si vous ne parvenez pas à localiser vos méthodes d’authentification, sélectionnez « Confirmer la suppression du compte » pour supprimer votre compte %{app_name}.<br><br> À l’avenir, si vous devez accéder aux sites Web gouvernementaux participants qui utilisent %{app_name}, vous pouvez créer un nouveau compte %{app_name} en utilisant la même adresse e-mail après la suppression de votre compte.<br><br>
+user_mailer.account_reset_granted.intro_html: 'Le délai d’attente de %{waiting_period} est terminé.<br><br>Si vous ne pouvez toujours pas utiliser vos méthodes d’authentification, vous pouvez maintenant supprimer votre compte %{app_name}.<br><br>Après la suppression, vous pourrez créer un nouveau compte avec la même adresse e-mail.'
 user_mailer.account_reset_granted.subject: Supprimer votre compte %{app_name}
-user_mailer.account_reset_request.cancel: Vous ne voulez pas supprimer votre compte ? Connectez-vous à votre compte %{app_name} pour annuler.
+user_mailer.account_reset_request.cancel: Vous ne voulez pas supprimer votre compte ? Connectez-vous à votre compte pour annuler.
+user_mailer.account_reset_request.header: 'Votre compte n’a pas été supprimé'
 user_mailer.account_reset_request.intro: 'Pour votre sécurité, %{app_name} utilise une procédure en deux étapes pour supprimer votre compte :'
 user_mailer.account_reset_request.step_one.body: Ce délai vous permet d’annuler la suppression si vous retrouvez votre méthode d’authentification ou si vous n’en êtes pas l’auteur.
 user_mailer.account_reset_request.step_one.title: Attendre %{waiting_period}
-user_mailer.account_reset_request.step_two.body_html: 'Après %{waiting_period}, vous recevrez un second courriel. <strong>Vous disposerez alors de 24 heures supplémentaires pour finaliser la suppression de votre compte à partir de ce second courriel.</strong> Passé ce délai, la suppression ne sera pas effective.'
+user_mailer.account_reset_request.step_two.body_html: 'Utilisez le lien du deuxième courriel <strong>dans un délai de %{lifetime}</strong>. Sinon, votre compte ne sera pas supprimé.'
 user_mailer.account_reset_request.step_two.title: Supprimer votre compte
 user_mailer.account_reset_request.subject: Comment supprimer votre compte %{app_name}
-user_mailer.account_verified.change_password_link: réinitialiser votre mot de passe
+user_mailer.account_verified.change_password_link: réinitialisez votre mot de passe
 user_mailer.account_verified.contact_link: contactez le service d’assistance de %{app_name}
-user_mailer.account_verified.greeting: Bonjour,
-user_mailer.account_verified.intro: Vous avez réussi à confirmer votre identité le %{date}.
-user_mailer.account_verified.next_sign_in.with_sp.with_cta: Maintenant, cliquez sur le bouton ou copiez le lien ci-dessous pour accéder à %{sp_name} et vous connecter.
+user_mailer.account_verified.intro: Votre identité a été vérifiée le %{date}
+user_mailer.account_verified.next_sign_in.with_sp.with_cta: Connectez-vous pour accéder à %{sp_name}.
 user_mailer.account_verified.next_sign_in.with_sp.without_cta: Vous pouvez désormais vous connecter depuis le site Web de %{sp_name}.
-user_mailer.account_verified.next_sign_in.without_sp: Maintenant, cliquez sur le bouton ou copiez le lien ci-dessous pour vous connecter à %{app_name}.
+user_mailer.account_verified.next_sign_in.without_sp: Connectez-vous à %{app_name}.
 user_mailer.account_verified.sign_in: Se connecter
 user_mailer.account_verified.subject: Vous avez réussi à vérifier votre identité avec %{app_name}
-user_mailer.account_verified.warning_contact_us_html: Si vous n’avez pas essayé de confirmer votre identité, veuillez vous connecter pour %{change_password_link_html}. Pour signaler ce problème, %{contact_link_html}.
-user_mailer.add_email_associated_with_another_account.help_html: Si vous n’avez pas demandé de nouvel e-mail ou suspectez une erreur, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
+user_mailer.account_verified.warning_contact_us_html: Si vous n’avez pas tenté de vérifier votre identité, %{change_password_link_html} et %{contact_link_html}.
+user_mailer.add_email_associated_with_another_account.heading: Cette adresse e-mail est déjà associée à un autre compte
+user_mailer.add_email_associated_with_another_account.help_html: Si vous n’avez pas demandé de nouvel e-mail ou suspectez une erreur, veuillez visiter le %{help_link_html} ou %{contact_link_html}.
 user_mailer.add_email_associated_with_another_account.intro_html: Cette adresse e-mail est déjà associée à un compte %{app_name_html}, nous ne pouvons donc pas l’ajouter à un autre compte. Vous devez d’abord la supprimer ou la retirer du compte auquel elle est associée. Pour ce faire, suivez le lien ci-dessous et connectez-vous avec cette adresse e-mail. Si vous n’essayez pas d’ajouter cette adresse e-mail à un compte, vous pouvez ignorer ce message.
 user_mailer.add_email_associated_with_another_account.link_text: Allez sur %{app_name}
 user_mailer.add_email_associated_with_another_account.reset_password_html: Si vous ne vous souvenez plus de votre mot de passe, allez sur %{app_name_html} pour le réinitialiser.
-user_mailer.add_email.footer: Ce lien expirera dans %{confirmation_period}.
-user_mailer.add_email.header: Merci d’avoir ajouté une adresse e-mail. Veuillez cliquer sur le lien ci-dessous ou faire un copier-coller de l’ensemble du lien dans votre navigateur.
+user_mailer.add_email.footer: 'Vous n’êtes pas à l’origine de cette demande? Ignorez ce courriel.'
+user_mailer.add_email.header: Confirmez cette adresse e-mail pour l’ajouter à votre compte %{app_name}.
 user_mailer.add_email.subject: Confirmer votre adresse e-mail
-user_mailer.agent_proofing_failure.body: 'La vérification de votre identité n’a pas pu être finalisée lors de votre visite en personne le %{visited_at}. Nous comprenons que cette situation puisse être frustrante et sommes là pour vous aider à mener ce processus à terme.'
-user_mailer.agent_proofing_failure.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_failure.change_password_link: réinitialiser votre mot de passe
 user_mailer.agent_proofing_failure.contact_link: nous contacter
-user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et vous connecter pour %{change_password_link_html}.
-user_mailer.agent_proofing_failure.header: Nous n’avons pas pu vérifier votre identité pour le moment
+user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html}.
+user_mailer.agent_proofing_failure.header: 'Nous n’avons pas pu vérifier votre identité lors de votre visite du %{visited_at}'
 user_mailer.agent_proofing_failure.help_center_html: Veuillez consulter notre %{help_center_link_html} pour obtenir des instructions étape par étape.
 user_mailer.agent_proofing_failure.help_center_link: 'centre d’aide de %{app_name}'
 user_mailer.agent_proofing_failure.subject: Finalisons la vérification de votre identité
 user_mailer.agent_proofing_succeeded.alert_lead: Ne tardez pas
-user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html} : confirmez votre compte d’ici la fin de la journée du %{deadline} pour accéder à vos services gouvernementaux.'
-user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité le %{verified_at}. La confirmation de votre compte vous permet de :'
-user_mailer.agent_proofing_succeeded.bullet1: 'Accéder à votre compte « My Social Security » ainsi qu’à d’autres services gouvernementaux avec un compte sécurisé unique.'
-user_mailer.agent_proofing_succeeded.bullet2: Protéger vos informations personnelles ;
-user_mailer.agent_proofing_succeeded.bullet3: Simplifier la gestion de vos interactions en ligne avec les services gouvernementaux.
-user_mailer.agent_proofing_succeeded.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_succeeded.banner: Confirmez votre compte d’ici la fin de la journée du %{deadline} pour accéder à vos services gouvernementaux.
+user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité le %{verified_at}. Il reste une étape avant d’accéder aux services publics.'
+user_mailer.agent_proofing_succeeded.change_password_link: réinitialiser votre mot de passe
 user_mailer.agent_proofing_succeeded.contact_link: nous contacter
 user_mailer.agent_proofing_succeeded.cta: Confirmer le compte
-user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html} en vous connectant à votre compte.'
-user_mailer.agent_proofing_succeeded.header: Vous avez completé la vérification de votre identité avec succès.
-user_mailer.agent_proofing_succeeded.reminder_subject: 'Action requise : Plus que 24 heures pour confirmer votre compte vérifié'
-user_mailer.agent_proofing_succeeded.subject: 'Action requise : Confirmez votre compte vérifié'
+user_mailer.agent_proofing_succeeded.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html}.
+user_mailer.agent_proofing_succeeded.header: 'Confirmez votre compte %{app_name}'
+user_mailer.agent_proofing_succeeded.reminder_subject: 'Rappel : confirmez votre compte %{app_name} au plus tard le %{deadline}'
+user_mailer.agent_proofing_succeeded.subject: 'Confirmez votre compte %{app_name} au plus tard le %{deadline}'
 user_mailer.contact_link_text: nous contacter
-user_mailer.device_profiling_error_cleared.info: L’erreur concernant votre compte (LG22) a été résolue. Vous pouvez désormais vous connecter au site web de l’agence avec votre compte.
+user_mailer.device_profiling_error_cleared.info: Vous pouvez désormais vous connecter au site web de l’agence avec votre compte %{app_name}.
 user_mailer.device_profiling_error_cleared.subject: Vous pouvez vous reconnecter à votre compte
 user_mailer.dupe_profile.created.description: Quelqu’un a utilisé vos renseignements personnels pour confirmer un autre compte %{app_name}. Pour votre sécurité, nous avons restreint votre accès sur tous les comptes comportant des informations identiques et ayant accès à %{sp_or_app_name}.
 user_mailer.dupe_profile.created.description2_html: Si c’est vous qui avez confirmé un autre compte, veuillez supprimer le compte en double en suivant %{steps_link_html}. Si vous n’avez pas effectué cette action, veuillez prendre contact avec le %{help_center_link_html}.
+user_mailer.dupe_profile.created.header: 'Vos renseignements ont servi à vérifier un autre compte'
 user_mailer.dupe_profile.created.heading: Vos renseignements personnels ont été confirmés pour un autre compte %{app_name}
 user_mailer.dupe_profile.created.help_center_link: 'service d’assistance de %{app_name}'
 user_mailer.dupe_profile.created.steps_link: les étapes présentées ici
@@ -2402,75 +2402,99 @@ user_mailer.dupe_profile.review_complete.unable_heading: Nous ne pouvons pas vou
 user_mailer.dupe_profile.review_complete.unable_info: Nous avons passé vos comptes en revue et ne pouvons pas vous y connecter. Pour toute assistance supplémentaire, veuillez contacter %{sp_or_app_name}.
 user_mailer.dupe_profile.sign_in.description: Quelqu’un vient de se connecter sur un compte %{app_name} qui avait été confirmé à l’aide de vos renseignements personnels. Pour votre sécurité, nous avons restreint votre accès sur tous les comptes comportant des informations identiques et ayant accès à %{sp_or_app_name}.
 user_mailer.dupe_profile.sign_in.description2_html: Si vous êtes à l’origine de cette action, vous devez supprimer le compte en double en suivant %{steps_link_html} et n’en utiliser qu’un seul pour votre sécurité. Si vous n’êtes pas à l’origine de cette action, veuillez prendre contact avec %{help_center_link_html}.
+user_mailer.dupe_profile.sign_in.header: 'Quelqu’un s’est connecté à un autre compte lié à vos renseignements'
 user_mailer.dupe_profile.sign_in.heading: Quelqu’un s’est connecté à un autre compte utilisant vos renseignements personnels.
 user_mailer.dupe_profile.sign_in.help_center_link: 'le service d’assistance de %{app_name}'
 user_mailer.dupe_profile.sign_in.steps_link: les étapes présentées ici
-user_mailer.email_added.header: Une nouvelle adresse e-mail a été ajoutée à votre profil %{app_name}.
-user_mailer.email_added.help: Si vous n’avez pas apporté cette modification, connectez-vous à votre profil et gérez vos adresses e-mail. Nous vous recommandons de changer également votre mot de passe.
+user_mailer.email_added.header: 'Si vous ne l’avez pas ajoutée, connectez-vous à %{app_name} pour vérifier vos adresses courriel et modifier votre mot de passe.'
+user_mailer.email_added.help: 'Si vous l’avez ajoutée, vous n’avez rien à faire.'
+user_mailer.email_added.review_account: Consulter votre compte
 user_mailer.email_added.subject: Nouvelle adresse e-mail ajoutée
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: Vous tentez de changer votre adresse e-mail ?
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Merci d’avoir envoyé votre adresse e-mail.
 user_mailer.email_confirmation_instructions.footer: Ce lien expirera dans %{confirmation_period}.
-user_mailer.email_confirmation_instructions.header: '%{intro} Veuillez cliquer sur le lien ci-dessous ou faire un copier-coller de l’ensemble du lien dans votre navigateur.'
-user_mailer.email_confirmation_instructions.link_text: Confirmer votre adresse e-mail
+user_mailer.email_confirmation_instructions.header: '%{intro} Confirmez votre adresse e-mail pour protéger votre compte et recevoir les avis importants.'
+user_mailer.email_confirmation_instructions.link_text: Confirmer mon e-mail
 user_mailer.email_confirmation_instructions.subject: Confirmer votre adresse e-mail
 user_mailer.email_deleted.header: Une adresse e-mail a été supprimée de votre profil %{app_name}.
-user_mailer.email_deleted.help_html: Si vous ne souhaitez pas supprimer cette adresse e-mail, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
+user_mailer.email_deleted.help_html: Si vous ne souhaitez pas supprimer cette adresse e-mail, veuillez visiter le %{help_link_html} ou %{contact_link_html}.
 user_mailer.email_deleted.subject: Adresse e-mail supprimée
-user_mailer.help_link_text: Centre d’aide
+user_mailer.help_link_text: 'Centre d’aide de %{app_name}'
 user_mailer.idv_please_call.body.contact_message_html: Appelez le <strong>%{contact_number}</strong> et indiquez le code d’erreur <strong>%{support_code}</strong>.
-user_mailer.idv_please_call.body.intro_html: Appelez notre centre de contact avant le <strong>%{date}</strong> pour continuer à vérifier votre identité.
-user_mailer.idv_please_call.header: S’il vous plaît, appelez-nous
-user_mailer.idv_please_call.subject: Appeler %{app_name} afin de poursuivre la vérification de votre identité
-user_mailer.in_person_completion_survey.body.cta.callout: Cliquez sur le bouton ci-dessous pour commencer.
+user_mailer.idv_please_call.header: 'Appelez %{app_name} au plus tard le %{date}'
+user_mailer.idv_please_call.subject: 'Appelez %{app_name} au plus tard le %{date} pour poursuivre la vérification de votre identité'
 user_mailer.in_person_completion_survey.body.cta.label: Répondez à notre enquête
-user_mailer.in_person_completion_survey.body.greeting: Bonjour,
-user_mailer.in_person_completion_survey.body.intent: Nous voulons connaître votre expérience en matière de vérification de votre identité en personne au bureau de poste.
 user_mailer.in_person_completion_survey.body.privacy_html: Vos réponses à cette enquête seront protégées conformément aux <a href="%{url}">normes de confidentialité et de sécurité</a> suivantes.
 user_mailer.in_person_completion_survey.body.request_description: Répondez à une courte enquête anonyme et nous utiliserons vos commentaires pour nous aider à mieux répondre à vos besoins.
-user_mailer.in_person_completion_survey.body.thanks: Merci d’utiliser %{app_name}.
 user_mailer.in_person_completion_survey.header: Faites-nous part rapidement de vos impressions
-user_mailer.in_person_completion_survey.subject: Parlez-nous de votre expérience récente avec %{app_name}
-user_mailer.in_person_deadline_passed.body.canceled: Le délai imparti pour confirmer votre identité en personne a expiré. Nous avons automatiquement annulé votre demande afin de protéger vos données personnelles.
+user_mailer.in_person_completion_survey.subject: 'Comment s’est passée votre visite au bureau de poste?'
+user_mailer.in_person_deadline_passed.body.canceled: Votre code-barres a expiré le %{deadline}. Nous avons annulé votre demande pour protéger vos données personnelles.
 user_mailer.in_person_deadline_passed.body.cta: Recommencer
-user_mailer.in_person_deadline_passed.body.greeting: Bonjour,
 user_mailer.in_person_deadline_passed.body.restart: Vous pouvez commencer une nouvelle demande de vérification de votre identité auprès de %{partner_agency}.
-user_mailer.in_person_deadline_passed.header: Le délai imparti pour vérifier votre identité en personne a expiré
+user_mailer.in_person_deadline_passed.header: Votre code-barres pour la poste a expiré
 user_mailer.in_person_deadline_passed.subject: Votre demande de vérification de votre identité en personne a expiré
-user_mailer.in_person_failed_suspected_fraud.body.help_center_html: Si vous avez besoin d’aide supplémentaire, vous pouvez <a href="%{help_center_url}">consulter notre centre d’aide</a> ou contacter l’organisme auquel vous essayez d’accéder.
-user_mailer.in_person_failed_suspected_fraud.body.intro: Vous avez tenté de confirmer votre identité par le biais de %{app_name}, mais votre identité n’a pas pu être confirmée au bureau de poste de %{location} le %{date}.
-user_mailer.in_person_failed_suspected_fraud.greeting: Bonjour,
+user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'Pour obtenir de l’aide, consultez le <a href="%{help_center_url}">centre d’aide de %{app_name}</a> ou contactez l’agence concernée.'
+user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visite au bureau de poste de %{location} le %{date}'
 user_mailer.in_person_failed_suspected_fraud.subject: Votre identité n’a pas pu être vérifiée en personne
-user_mailer.in_person_failed.body.with_cta: Cliquez sur le bouton ou copiez le lien ci-dessous pour réessayer de confirmer votre identité par le biais de %{sp_or_app_name}. Si vous rencontrez toujours des difficultés, veuillez contacter l’organisme auquel vous essayez d’accéder.
+user_mailer.in_person_failed.body.with_cta: Recommencez la vérification de votre identité avec %{sp_or_app_name}. Nous vous enverrons un nouveau code-barres par e-mail.
 user_mailer.in_person_failed.body.without_cta: Veuillez réessayer de confirmer votre identité sur le site Web de %{sp_name}. Si vous rencontrez toujours des difficultés, veuillez contacter l’organisme auquel vous essayez d’accéder.
 user_mailer.in_person_failed.intro: Votre identité n’a pas pu être vérifiée au bureau de poste de %{location} le %{date}.
 user_mailer.in_person_failed.subject: Votre identité n’a pas pu être vérifiée en personne
-user_mailer.in_person_failed.verifying_identity: 'Lors de la vérification de votre identité :'
-user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
+user_mailer.in_person_failed.verifying_identity: Avant de réessayer
 user_mailer.in_person_failed.verifying_step_not_expired: Votre carte d’identité délivrée par l’État ou votre permis de conduire ne doit pas être périmé. Nous n’acceptons actuellement aucune autre pièce d’identité, comme les passeports et les cartes d’identité militaires.
-user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
-user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
-user_mailer.in_person_ready_to_verify_reminder.greeting: Bonjour,
+user_mailer.in_person_failed.verifying_step_passports_enabledb1: Vérifiez que votre pièce d’identité n’a pas expiré.
+user_mailer.in_person_failed.verifying_step_passports_enabledb2: 'Utilisez un permis de conduire, une carte d’identité de l’État ou un livret de passeport américain, et non une carte militaire.'
+user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: 'Apportez la <strong>même pièce d’identité</strong> que celle utilisée sur %{app_name} pour obtenir le nouveau code-barres.'
+user_mailer.in_person_ready_to_verify.after_visit: 'Après votre visite'
+user_mailer.in_person_ready_to_verify.change_location_html: 'Ce code-barres est valable dans tous les bureaux de poste participants. %{find_other_locations_link_html}.'
+user_mailer.in_person_ready_to_verify.check_location: 'Avant de partir, vérifiez que le bureau de poste participe. Aucun rendez-vous nécessaire.'
+user_mailer.in_person_ready_to_verify.documents_heading: 'Documents complémentaires'
+user_mailer.in_person_ready_to_verify.line: 'Prenez n’importe quelle file. Dites au personnel que vous venez vérifier votre identité pour %{app_name}. Au besoin, demandez à parler à un responsable.'
+user_mailer.in_person_ready_to_verify.no_appointment: 'Aucun rendez-vous nécessaire.'
+user_mailer.in_person_ready_to_verify.other_location: 'Trouver un autre bureau'
+user_mailer.in_person_ready_to_verify.outage.body: 'Vous pouvez toujours vous rendre dans un bureau de poste participant. En cas d’urgence, contactez directement votre agence.'
+user_mailer.in_person_ready_to_verify.outage.results_html: 'Surveillez les courriels de no-reply@login.gov. Si vous n’avez pas reçu vos résultats au %{date}, <a href="%{url}">contactez l’assistance de %{app_name}</a>.'
+user_mailer.in_person_ready_to_verify.outage.title: 'Vos résultats pourraient être retardés jusqu’au %{date}.'
+user_mailer.in_person_ready_to_verify.passport: 'Présentez votre livret de passeport américain. Aucune autre pièce d’identité, y compris militaire, n’est acceptée lors de cette visite.'
+user_mailer.in_person_ready_to_verify.passport_heading: 'Apportez ce code-barres et votre livret de passeport américain'
+user_mailer.in_person_ready_to_verify.restart: 'Après cette date, votre code-barres ne fonctionnera plus. Vous devrez recommencer.'
+user_mailer.in_person_ready_to_verify.scan: 'Présentez le code-barres sur votre téléphone ou sur papier.'
+user_mailer.in_person_ready_to_verify.state_id.intro: 'Apportez votre permis de conduire ou votre carte d’identité standard de l’État et l’un des éléments suivants :'
+user_mailer.in_person_ready_to_verify.state_id_only: 'Présentez votre permis de conduire ou votre carte d’identité de l’État en cours de validité. Les autres pièces d’identité, y compris les passeports et les cartes militaires, ne sont pas acceptées.'
+user_mailer.in_person_ready_to_verify.what_to_bring: 'Ce qu’il faut apporter : une pièce d’identité en cours de validité'
 user_mailer.in_person_ready_to_verify_reminder.heading.one: Il vous reste %{count} jour pour vérifier votre identité en personne
 user_mailer.in_person_ready_to_verify_reminder.heading.other: Il vous reste %{count} jours pour vérifier votre identité en personne
-user_mailer.in_person_ready_to_verify_reminder.intro: Ne ratez pas l’occasion de vérifier votre identité dans votre bureau de poste. Effectuez cette étape pour accéder à %{sp_name}.
-user_mailer.in_person_ready_to_verify_reminder.subject.one: Vérifiez votre identité dans un bureau de poste au cours des prochaines 24 heures
-user_mailer.in_person_ready_to_verify_reminder.subject.other: Vérifiez votre identité dans un bureau de poste au cours des %{count} prochains jours
-user_mailer.in_person_ready_to_verify.subject: Vous êtes prêt à vérifier votre identité avec %{app_name} en personne
-user_mailer.in_person_verified.greeting: Bonjour,
+user_mailer.in_person_ready_to_verify.deadline: Présentez ce code-barres dans un bureau de poste participant au plus tard le %{deadline} pour terminer la vérification de votre identité pour %{sp_name}.
+user_mailer.in_person_ready_to_verify.documents_html: 'Si votre option exige deux <a href="%{url}">documents complémentaires</a>, choisissez-en deux dans cette liste :'
+user_mailer.in_person_ready_to_verify.find_location: Trouver un bureau de poste
+user_mailer.in_person_ready_to_verify.heading: Présentez ce code-barres à la poste pour vérifier votre identité.
+user_mailer.in_person_ready_to_verify.hours: Horaires
+user_mailer.in_person_ready_to_verify.id_heading: Présentez ce code-barres et votre pièce d’identité délivrée par l’État à la poste
+user_mailer.in_person_ready_to_verify.location: 'Votre bureau de poste'
+user_mailer.in_person_ready_to_verify.real_id.current_address: 'Apportez votre permis de conduire ou votre carte d’identité REAL ID. Si votre adresse actuelle n’y figure pas, apportez également deux documents complémentaires de la liste ci-dessous.'
+user_mailer.in_person_ready_to_verify.real_id.heading: 'Option 1 : REAL ID'
+user_mailer.in_person_ready_to_verify.results: Vous recevrez un e-mail dans les 24 heures suivant votre visite dans un bureau de poste. Nous vous informerons si la vérification de votre identité a réussi ou échoué. Vérifiez si vous avez reçu un message de no-reply@login.gov dans votre messagerie.
+user_mailer.in_person_ready_to_verify.state_id.documents: 'Deux documents complémentaires de la liste ci-dessous'
+user_mailer.in_person_ready_to_verify.state_id.heading: 'Option 2 : permis de conduire ou carte d’identité standard de l’État'
+user_mailer.in_person_ready_to_verify.state_id.military_id: 'Une carte d’identité militaire'
+user_mailer.in_person_ready_to_verify.state_id.passport: 'Un passeport ou une carte de passeport'
+user_mailer.in_person_ready_to_verify.subject: 'Présentez ce code-barres dans un bureau de poste au plus tard le %{deadline}'
+user_mailer.in_person_ready_to_verify_reminder.subject: 'Rappel : rendez-vous dans un bureau de poste au plus tard le %{deadline}'
+user_mailer.in_person_verified.header: 'Nous avons vérifié votre identité'
 user_mailer.in_person_verified.intro: Vous avez réussi à vérifier votre identité au bureau de poste de %{location} le %{date}.
 user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: Connectez-vous et associez vos informations vérifiées à %{sp_name}.
 user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: Connectez-vous depuis le site Web de %{sp_name} pour associer vos informations vérifiées.
 user_mailer.in_person_verified.next_sign_in.without_sp: Connectez-vous à %{app_name}.
 user_mailer.in_person_verified.sign_in: Se connecter
 user_mailer.in_person_verified.subject: Vous avez réussi à vérifier votre identité avec %{app_name}
-user_mailer.in_person_verified.warning_contact_us_html: Si vous n’avez pas essayé de confirmer votre identité en personne, veuillez vous connecter pour <a href="%{reset_password_url}">réinitialiser votre mot de passe</a>. Pour signaler ce problème, <a href="%{contact_us_url}">contactez l’assistance de %{app_name}</a>.
+user_mailer.in_person_verified.warning_contact_us_html: Si vous n’avez pas tenté de vérifier votre identité en personne, <a href="%{reset_password_url}">réinitialisez votre mot de passe</a> et <a href="%{contact_us_url}">contactez l’assistance de %{app_name}</a>.
 user_mailer.letter_reminder_14_days.body_html: '<p>Vous avez demandé une lettre avec un code de vérification le <strong>%{date_letter_was_sent}</strong>.</p><p>Reconnectez-vous à %{app_name} et saisissez le code de vérification pour terminer la vérification de votre identité. %{help_link}.</p>'
 user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: Si vous n’avez pas reçu cette lettre, %{another_letter_link_html}.
-user_mailer.letter_reminder_14_days.finish: Terminer la vérification de votre identité
+user_mailer.letter_reminder_14_days.finish: Terminer la vérification
+user_mailer.letter_reminder_14_days.header: 'Saisissez le code indiqué dans votre lettre'
 user_mailer.letter_reminder_14_days.sign_in_and_request_another_letter: connectez-vous pour en demander une autre
 user_mailer.letter_reminder_14_days.subject: Terminer la vérification de votre identité
+user_mailer.multi_factor_authentication.added_subject: 'Méthode d’authentification ajoutée à %{app_name}'
 user_mailer.multi_factor_authentication.auth_app_added: Une application d’authentification a été ajoutée en tant que méthode d’authentification
 user_mailer.multi_factor_authentication.auth_app_deleted: Une application d’authentification a été supprimée de vos méthodes d’authentification
 user_mailer.multi_factor_authentication.authentication_methods_link: méthodes d’authentification
@@ -2478,43 +2502,45 @@ user_mailer.multi_factor_authentication.backup_codes_added: Des codes de sauvega
 user_mailer.multi_factor_authentication.backup_codes_deleted: Des codes de sauvegarde ont été supprimés de vos méthodes d’authentification
 user_mailer.multi_factor_authentication.change_password_link: réinitialiser votre mot de passe
 user_mailer.multi_factor_authentication.instructions_html: Si ce n’est pas vous, %{change_password_link_html} et modifiez immédiatement vos %{authentication_methods_link_html}.
-user_mailer.multi_factor_authentication.new_auth_added: Une nouvelle méthode d’authentification a été ajoutée à votre compte %{app_name}
 user_mailer.multi_factor_authentication.phone_added: Un numéro de téléphone a été ajouté comme méthode d’authentification
 user_mailer.multi_factor_authentication.phone_deleted: Un numéro de téléphone a été supprimé de vos méthodes d’authentification
 user_mailer.multi_factor_authentication.piv_card_added: Une carte d’employé fédéral a été ajoutée comme méthode d’authentification
 user_mailer.multi_factor_authentication.piv_card_deleted: Une carte d’employé fédéral a été supprimée de vos méthodes d’authentification
+user_mailer.multi_factor_authentication.removed_subject: 'Méthode d’authentification retirée de %{app_name}'
 user_mailer.multi_factor_authentication.webauthn_added: Une clé de sécurité a été ajoutée comme méthode d’authentification
 user_mailer.multi_factor_authentication.webauthn_deleted: Une clé de sécurité a été supprimée de vos méthodes d’authentification
-user_mailer.multi_factor_authentication.webauthn_platform_added: Le déverrouillage faciale ou tactile a été ajouté en tant que méthode d’authentification
-user_mailer.multi_factor_authentication.webauthn_platform_deleted: Le déverrouillage faciale ou tactile a été supprimé de vos méthodes d’authentification
+user_mailer.multi_factor_authentication.webauthn_platform_added: Le déverrouillage facial ou tactile a été ajouté en tant que méthode d’authentification
+user_mailer.multi_factor_authentication.webauthn_platform_deleted: Le déverrouillage facial ou tactile a été supprimé de vos méthodes d’authentification
 user_mailer.new_device_sign_in_after_2fa.authentication_methods: méthodes d’authentification
+user_mailer.new_device_sign_in_after_2fa.header: 'Connexion réussie sur un nouvel appareil'
 user_mailer.new_device_sign_in_after_2fa.info_p1: Votre e-mail et mot de passe %{app_name} ont été utilisés pour se connecter et s’authentifier sur un nouvel appareil.
 user_mailer.new_device_sign_in_after_2fa.info_p2: Si vous reconnaissez cette activité, vous n’avez rien à faire.
 user_mailer.new_device_sign_in_after_2fa.info_p3_html: Si ce n’est pas vous, %{reset_password_link_html} et modifiez immédiatement vos %{authentication_methods_link_html}.
 user_mailer.new_device_sign_in_after_2fa.reset_password: réinitialisez votre mot de passe
 user_mailer.new_device_sign_in_after_2fa.subject: Nouvelle connexion et authentification avec votre compte %{app_name}
 user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: Compte verrouillé
-user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: Authentification réussie
-user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Connecté avec mot de passe
-user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Échec de l’authentification
-user_mailer.new_device_sign_in_attempts.new_sign_in_from: Nouvelle connexion potentiellement localisée à %{location}
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué %{count} reprises</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué</strong>.
+user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: Connexion réussie
+user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Mot de passe accepté
+user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Échec de la deuxième étape
+user_mailer.new_device_sign_in_attempts.new_sign_in_from: 'Lieu approximatif : %{location}'
+user_mailer.new_device_sign_in_before_2fa.header: 'Tentative de connexion sur un nouvel appareil'
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: Quelqu’un a saisi votre adresse courriel et votre mot de passe %{app_name} sur un nouvel appareil. La deuxième étape <strong>a échoué une fois</strong>.
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Quelqu’un a saisi votre adresse courriel et votre mot de passe %{app_name} sur un nouvel appareil. La deuxième étape <strong>a échoué %{count} fois</strong>.
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: 'Quelqu’un a saisi votre adresse courriel et votre mot de passe %{app_name} sur un nouvel appareil, mais <strong>n’a pas terminé la connexion</strong>.'
 user_mailer.new_device_sign_in_before_2fa.info_p2: Si vous reconnaissez cette activité, vous n’avez rien à faire.
 user_mailer.new_device_sign_in_before_2fa.info_p3_html: L’authentification à deux facteurs protège votre compte des accès non autorisés. Si vous n’êtes pas à l’origine de cette action, %{reset_password_link_html}.
-user_mailer.new_device_sign_in_before_2fa.reset_password: veuillez réinitialiser immédiatement votre mot de passe.
-user_mailer.new_device_sign_in_before_2fa.subject: Nouvelle connexion avec votre compte %{app_name}
+user_mailer.new_device_sign_in_before_2fa.reset_password: veuillez réinitialiser immédiatement votre mot de passe
+user_mailer.new_device_sign_in_before_2fa.subject: 'Tentative de connexion à %{app_name} sur un nouvel appareil'
 user_mailer.password_changed.disavowal_link: réinitialisez votre mot de passe
-user_mailer.password_changed.help_html: Si vous n’avez pas effectué ce changement, %{disavowal_link_html}. Pour plus d’aide, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
-user_mailer.password_changed.intro_html: Vous avez un nouveau mot de passe pour votre compte %{app_name_html}.
-user_mailer.personal_key_regenerated.help_html: <p>Votre compte %{app_name} vient de recevoir une nouvelle clé personnelle de 16 caractères. Le but de cet e-mail est de s’assurer que c’est bien vous qui en êtes à l’origine.</p><p>Si vous venez de vous connecter et de réinitialiser votre clé personnelle, c’est parfait ! Vous n’avez rien à faire.</p><p>Si vous ne venez pas de réinitialiser votre clé personnelle, ou si vous n’êtes pas sûr, veuillez prendre immédiatement les mesures suivantes pour sécuriser votre compte :<ol><li><strong><a href="%{reset_password_url}">Modifiez votre mot de passe</a>.</strong> Choisissez un mot de passe que vous n’avez pas encore utilisé avec ce compte.</li><li><strong><a href="%{account_url}">Connectez-vous à votre compte %{app_name}</a></strong> et assurez-vous de reconnaître toutes les informations de la page de votre compte, y compris les méthodes que vous utilisez pour l’authentification à deux facteurs, comme le numéro de téléphone, l’appli d’authentification ou la clé de sécurité.</li><li><strong>Sur votre <a href="%{account_url}">page de compte %{app_name}</a>, demandez une nouvelle clé personnelle.</strong> N’oubliez pas de ne jamais la partager, à moins que vous ne l’utilisiez pour vous connecter à un site Web de confiance qui utilise %{app_name}.</li></ol></p><br>Merci,<br>L’équipe %{app_name}
+user_mailer.password_changed.help_html: Si vous n’avez pas effectué ce changement, %{disavowal_link_html}. Pour plus d’aide, veuillez visiter le %{help_link_html} ou %{contact_link_html}.
+user_mailer.personal_key_regenerated.help_html: <p>Votre compte %{app_name} vient de recevoir une nouvelle clé personnelle de 16 caractères. Le but de cet e-mail est de s’assurer que c’est bien vous qui en êtes à l’origine. Si vous venez de vous connecter et de réinitialiser votre clé personnelle, c’est parfait ! Vous n’avez rien à faire.</p><p>Si vous ne venez pas de réinitialiser votre clé personnelle, ou si vous n’êtes pas sûr, veuillez prendre immédiatement les mesures suivantes pour sécuriser votre compte :</p><ol><li><a href="%{reset_password_url}">Modifiez votre mot de passe</a>. Choisissez un mot de passe que vous n’avez pas encore utilisé avec ce compte.</li><li><a href="%{account_url}">Connectez-vous à votre compte %{app_name}</a> et assurez-vous de reconnaître toutes les informations de la page de votre compte, y compris les méthodes que vous utilisez pour l’authentification à deux facteurs, comme le numéro de téléphone, l’appli d’authentification ou la clé de sécurité.</li><li>Sur votre <a href="%{account_url}">page de compte %{app_name}</a>, demandez une nouvelle clé personnelle. N’oubliez pas de ne jamais la partager, à moins que vous ne l’utilisiez pour vous connecter à un site Web de confiance qui utilise %{app_name}.</li></ol>
 user_mailer.personal_key_regenerated.intro: Nouvelle clé personnelle émise
 user_mailer.personal_key_regenerated.subject: Alerte de sécurité du compte
-user_mailer.personal_key_sign_in.help_html: <p>Une connexion à votre compte %{app_name} à l’aide de votre clé personnelle vient de se produire. Le but de cet e-mail est de s’assurer que c’est bien vous qui en êtes à l’origine.</p><p>Si vous venez de vous connecter avec votre clé personnelle, c’est parfait ! Il n’y a rien que vous deviez faire.</p><p>Si vous ne vous êtes pas connecté avec une clé personnelle ou si vous n’êtes pas sûr, veuillez prendre immédiatement les mesures suivantes pour sécuriser votre compte :<ol><li><strong><a href="%{reset_password_url}">Changez votre mot de passe</a>.</strong> Choisissez un mot de passe que vous n’avez pas encore utilisé avec ce compte.</li><li><strong><a href="%{account_url}">Connectez-vous à votre compte %{app_name}</a></strong> et assurez-vous de reconnaître toutes les informations de la page de votre compte, y compris les méthodes que vous utilisez pour l’authentification à deux facteurs, comme le numéro de téléphone, l’appli d’authentification ou la clé de sécurité.</li><li><strong>Sur votre <a href="%{account_url}">page de compte %{app_name}</a>, demandez une nouvelle clé personnelle.</strong> N’oubliez pas de ne jamais la partager, à moins que vous ne l’utilisiez pour vous connecter à un site Web de confiance qui utilise %{app_name}.</li></ol></p><br>Merci,<br>L’équipe %{app_name}
-user_mailer.personal_key_sign_in.intro: Clé personnelle utilisée pour la connexion
+user_mailer.personal_key_sign_in.help_html: '<p>Si vous venez de vous connecter à %{app_name} avec votre clé personnelle de 16 caractères, vous n’avez rien à faire.</p><p>Si vous n’êtes pas à l’origine de cette connexion ou si vous avez un doute, suivez immédiatement ces étapes pour protéger votre compte :</p><ol><li><a href="%{reset_password_url}">Changez votre mot de passe</a>. Choisissez-en un que vous n’avez jamais utilisé pour ce compte.</li><li><a href="%{account_url}">Connectez-vous à votre compte</a>. Vérifiez que vous reconnaissez toutes vos informations, y compris vos méthodes d’authentification à deux facteurs.</li><li><a href="%{account_url}">Demandez une nouvelle clé personnelle</a>. Ne la communiquez à personne. Utilisez-la uniquement pour vous connecter à un site de confiance qui utilise %{app_name}.</li></ol>'
+user_mailer.personal_key_sign_in.intro: Votre clé personnelle a été utilisée pour une connexion
 user_mailer.personal_key_sign_in.subject: Alerte de sécurité du compte
 user_mailer.please_reset_password.call_to_action: 'Par précaution, nous avons désactivé votre mot de passe pour conserver vos informations en sécurité. Veuillez suivre les étapes ci-dessous pour réinitialiser votre mot de passe et sécuriser votre compte :'
+user_mailer.please_reset_password.header: 'Nous avons désactivé votre mot de passe'
 user_mailer.please_reset_password.intro: Nous avons détecté une activité inhabituelle sur votre compte %{app_name}. Nous nous inquiétons que quelqu’un d’autre que vous pourrait être en train d’essayer d’accéder à vos informations.
 user_mailer.please_reset_password.learn_more_link_text: En savoir plus sur les options qui s’offrent à vous
 user_mailer.please_reset_password.reminder_html: Pour rappel, <strong>%{app_name} ne vous demandera jamais vos identifiants de connexion par téléphone ou par e-mail</strong>. Vous pouvez prendre des mesures supplémentaires pour sécuriser votre compte en activant l’authentification à deux facteurs.
@@ -2525,10 +2551,13 @@ user_mailer.please_reset_password.subject: Activité inhabituelle — réinitial
 user_mailer.reset_password_instructions.footer: Ce lien expire dans %{expires} minutes.
 user_mailer.reset_password_instructions.gpo_letter_description: Si vous réinitialisez votre mot de passe, le code de vérification contenu dans votre lettre ne fonctionnera plus et vous devrez reconfirmer votre identité.
 user_mailer.reset_password_instructions.gpo_letter_header: Votre lettre est en route
-user_mailer.reset_password_instructions.header_html: 'Si vous avez fait cette demande, cliquez sur «&nbsp;Réinitialiser votre mot de passe&nbsp;» pour continuer.<br/><br/>Si vous n’avez pas fait cette demande, ne changez pas votre mot de passe. Signalez toute activité suspecte à notre centre d’aide.<br/><br/>Nous ne vous demanderons jamais de partager votre mot de passe, vos codes de sécurité ou d’autres informations sensibles par courriel, téléphone ou message texte.'
-user_mailer.reset_password_instructions.link_text: Réinitialiser votre mot de passe
+user_mailer.reset_password_instructions.ignore: Si vous n’avez pas fait cette demande, ignorez cet e-mail.
+user_mailer.reset_password_instructions.intro: Vous avez demandé à réinitialiser votre mot de passe.
+user_mailer.reset_password_instructions.link_text: Changer le mot de passe
 user_mailer.reset_password_instructions.subject: Réinitialisation du mot de passe demandée pour votre compte %{app_name}
-user_mailer.signup_with_your_email.help_html: Si vous n’avez pas demandé un nouveau compte ou soupçonnez qu’une erreur s’est produite, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
+user_mailer.reset_password_instructions.warning_html: 'Signalez toute activité suspecte au <a href="%{url}">centre d’aide de %{app_name}</a>. Nous ne vous demanderons jamais votre mot de passe, vos codes de sécurité ou d’autres données sensibles par courriel, téléphone ou texto.'
+user_mailer.signup_with_your_email.heading: Vous avez déjà un compte avec cette adresse e-mail
+user_mailer.signup_with_your_email.help_html: Si vous n’avez pas demandé un nouveau compte ou soupçonnez qu’une erreur s’est produite, veuillez visiter le %{help_link_html} ou %{contact_link_html}.
 user_mailer.signup_with_your_email.intro_html: Cette adresse courriel est déjà associée à un compte %{app_name_html}, nous ne pouvons donc pas l’utiliser pour créer un nouveau compte. Pour vous connecter à votre compte existant, suivez le lien ci-dessous. Si vous ne tentez pas de vous connecter avec cette adresse courriel, vous pouvez ignorer ce message.
 user_mailer.signup_with_your_email.link_text: Aller sur %{app_name}
 user_mailer.signup_with_your_email.reset_password_html: Si vous ne vous souvenez plus de votre mot de passe, allez sur %{app_name_html} pour le réinitialiser.

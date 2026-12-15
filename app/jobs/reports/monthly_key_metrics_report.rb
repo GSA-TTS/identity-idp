@@ -30,39 +30,17 @@ module Reports
 
       ReportMailer.tables_report(
         to: email_addresses,
-        subject: "Monthly Key Metrics Report - #{date.to_date}",
+        subject: "#{APP_NAME} key metrics · #{date.strftime('%B %Y')}",
         reports: reports,
         message: preamble,
+        summary_table_count: 2, # Current active users and all-time user totals.
+        summary_description: 'This email shows active users and all-time user totals.',
         attachment_format: :xlsx,
       ).deliver_now
     end
 
-    # Explanatory text to go before the report in the email
-    # @return [String]
     def preamble(env: Identity::Hostdata.env || 'local')
-      ERB.new(<<~ERB).result(binding).html_safe # rubocop:disable Rails/OutputSafety
-        <% if env != 'prod' %>
-          <div class="usa-alert usa-alert--info usa-alert--email">
-            <div class="usa-alert__body">
-              <%#
-                NOTE: our AlertComponent doesn't support heading content like this uses,
-                so for a one-off outside the Rails pipeline it was easier to inline the HTML here.
-              %>
-              <h2 class="usa-alert__heading">
-                Non-Production Report
-              </h2>
-              <p class="usa-alert__text">
-                This was generated in the <strong><%= env %></strong> environment.
-              </p>
-            </div>
-          </div>
-        <% end %>
-        <p>
-          For more information on how each of these metrics are calculated, take a look at our
-          <a href="https://handbook.login.gov/articles/monthly-key-metrics-explainer.html">
-          Monthly Key Metrics Report Explainer document</a>.
-        </p>
-      ERB
+      super(env:, monthly_metrics: true)
     end
 
     def reports

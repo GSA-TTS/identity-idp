@@ -55,11 +55,8 @@ class ReportMailerPreview < ActionMailer::Preview
 
     ReportMailer.tables_report(
       to: 'email@example.com',
-      subject: "A/B Tests Report - reCAPTCHA at Sign-In - #{Time.zone.now.to_date}",
-      message: [
-        "A/B Tests Report - reCAPTCHA at Sign-In - #{Time.zone.now.to_date}",
-        report.participants_message,
-      ].compact,
+      subject: "reCAPTCHA at Sign-In test results · #{Time.zone.today}",
+      message: report.participants_message,
       reports: report.as_emailable_reports,
       attachment_format: :csv,
     )
@@ -73,8 +70,10 @@ class ReportMailerPreview < ActionMailer::Preview
 
     ReportMailer.tables_report(
       to: 'test@example.com',
-      subject: "Example Key Metrics Report - #{Time.zone.now.to_date}",
+      subject: "#{APP_NAME} key metrics · #{Time.zone.yesterday.strftime('%B %Y')}",
       message: monthly_key_metrics_report.preamble,
+      summary_description: 'This email shows active users and all-time user totals.',
+      summary_table_count: 2,
       attachment_format: :xlsx,
       reports: monthly_key_metrics_report.reports,
     )
@@ -312,7 +311,8 @@ class ReportMailerPreview < ActionMailer::Preview
 
     ReportMailer.tables_report(
       to: 'test@example.com',
-      subject: "Example Partner Monthly Credential Metrics - #{report_date.to_date}",
+      subject: "#{config['agency_abbreviation']} credential metrics · " \
+        "#{report_date.strftime('%B %Y')}",
       message: report.preamble,
       reports: emailable_reports,
       attachment_format: :csv,
@@ -363,6 +363,7 @@ class ReportMailerPreview < ActionMailer::Preview
     ReportMailer.tables_report(
       to: 'test@example.com',
       subject: 'Example MFA Report With Decommission Notice',
+      decommission_notice: true,
       message: report.message,
       attachment_format: :csv,
       reports: [
@@ -380,6 +381,7 @@ class ReportMailerPreview < ActionMailer::Preview
     ReportMailer.tables_report(
       to: 'test@example.com',
       subject: 'Example Authentication Report With Decommission Notice',
+      decommission_notice: true,
       message: report.message,
       attachment_format: :csv,
       reports: [
@@ -396,6 +398,7 @@ class ReportMailerPreview < ActionMailer::Preview
     ReportMailer.tables_report(
       to: 'test@example.com',
       subject: 'Example SP Issuer User Counts Report With Decommission Notice',
+      decommission_notice: true,
       message: report.message,
       attachment_format: :csv,
       reports: [
@@ -407,12 +410,11 @@ class ReportMailerPreview < ActionMailer::Preview
   def drop_off_report_with_decommission_notice
     require 'reporting/cloudwatch_query_quoting'
 
-    report = Reports::DropOffReport.new
-
     ReportMailer.tables_report(
       to: 'test@example.com',
       subject: 'Example Drop Off Report With Decommission Notice',
-      message: report.preamble,
+      message: 'Drop Off Report',
+      decommission_notice: true,
       attachment_format: :csv,
       reports: [
         Reporting::EmailableReport.new(table: [['Metric', 'Value'], ['Metric name 1', '1,000']]),

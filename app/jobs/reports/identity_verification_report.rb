@@ -24,7 +24,7 @@ module Reports
 
       ReportMailer.tables_report(
         to: email,
-        subject: "Daily Identity Verification Report - #{report_date.to_date}",
+        subject: "Daily identity verification · #{report_date.to_date}",
         reports: reports,
         message: message,
         attachment_format: :xlsx,

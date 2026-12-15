@@ -28,30 +28,13 @@ RSpec.describe 'layouts/mailer.html.erb' do
       expect(rendered).to have_content @mail.subject
     end
 
-    it 'includes a request to not reply to this messsage' do
-      expect(rendered).to have_content(t('mailer.no_reply'))
-    end
-
-    it 'includes the support text and link' do
-      expect(rendered).to have_content(t('mailer.no_reply'))
-      expect(rendered).to have_content(
-        t('mailer.help_html', app_name: APP_NAME, link_html: MarketingSite.nice_help_url),
+    it 'identifies GSA and links only to the Help Center in the footer' do
+      footer = Capybara.string(rendered).find('.email-footer__copy')
+      expect(footer).to have_text(
+        t('mailer.official_communication', agency: t('shared.footer_lite.gsa')),
       )
-      expect(rendered).to have_link(MarketingSite.nice_help_url, href: MarketingSite.help_url)
-    end
-
-    it 'includes link to About Login.gov' do
-      expect(rendered).to have_link(
-        t('mailer.about', app_name: APP_NAME),
-        href: MarketingSite.base_url,
-      )
-    end
-
-    it 'includes link to the privacy policy' do
-      expect(rendered).to have_link(
-        t('mailer.privacy_policy'),
-        href: MarketingSite.security_and_privacy_practices_url,
-      )
+      expect(footer).to have_link(t('mailer.help_link'), href: MarketingSite.help_url)
+      expect(footer).to have_css('a', count: 1)
     end
   end
 
@@ -77,7 +60,7 @@ RSpec.describe 'layouts/mailer.html.erb' do
         render
       end
 
-      it_behaves_like 'a barcode email', @sp_name
+      it_behaves_like 'a barcode email'
     end
 
     context 'ready to verify reminder emails' do
@@ -94,7 +77,7 @@ RSpec.describe 'layouts/mailer.html.erb' do
         render
       end
 
-      it_behaves_like 'a barcode email', @sp_name
+      it_behaves_like 'a barcode email'
     end
   end
 end

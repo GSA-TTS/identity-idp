@@ -57,7 +57,7 @@ RSpec.describe Reports::MonthlySpVerificationReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_partner@example.com'],
         bcc: ['mock_internal@example.com'],
-        subject: "Monthly #{agency_abbreviation} Verification Report - 2025-09-30",
+        subject: "#{agency_abbreviation} monthly verification report · September 2025",
         reports: anything, # we don’t care about shape here
         message: report.preamble,
         attachment_format: :csv,
@@ -75,7 +75,7 @@ RSpec.describe Reports::MonthlySpVerificationReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_internal@example.com'],
         bcc: [],
-        subject: "Monthly #{agency_abbreviation} Verification Report - 2025-09-26",
+        subject: "#{agency_abbreviation} monthly verification report · September 2025",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -106,7 +106,7 @@ RSpec.describe Reports::MonthlySpVerificationReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_internal@example.com'],
         bcc: [],
-        subject: "Monthly #{agency_abbreviation} Verification Report - 2025-06-30",
+        subject: "#{agency_abbreviation} monthly verification report · June 2025",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,

@@ -30,6 +30,12 @@ RSpec.describe ReportMailer, type: :mailer do
       expect(mail.html_part.body).to have_content('issuer1')
       expect(mail.html_part.body).to have_content('issuer2')
     end
+
+    it 'includes the decommission date and partner portal link in the warning' do
+      warning = Capybara.string(mail.html_part.body.decoded).find('table.usa-alert--warning')
+      expect(warning).to have_text(IdentityConfig.store.decommissioned_reports_notice_date)
+      expect(warning).to have_link('partner portal', href: 'https://portal.login.gov')
+    end
   end
 
   describe '#warn_error' do
@@ -50,11 +56,14 @@ RSpec.describe ReportMailer, type: :mailer do
       expect(mail.subject).to include('prod')
       expect(mail.subject).to include('RuntimeError')
 
-      expect(mail.text_part.body).to include('this is my test')
+      expect(mail.mime_type).to eq('text/plain')
+      expect(mail.attachments).to be_empty
+      expect(mail.body.decoded).to include("Message:\nthis is my test")
     end
   end
 
   describe '#tables_report' do
+    let(:decommission_notice) { false }
     let(:env) { 'prod' }
     let(:attachment_format) { :csv }
 
@@ -68,10 +77,10 @@ RSpec.describe ReportMailer, type: :mailer do
 
     let(:second_table) do
       [
-        ['Float', 'Int', 'Float'],
-        ['Row 1', 1, 0.5],
-        ['Row 2', 1, 1.5],
-        ['Row 3', 1, Float::NAN],
+        ['Int', 'Float'],
+        [1, 0.5],
+        [2, 1.5],
+        [3, Float::NAN],
       ]
     end
 
@@ -90,6 +99,7 @@ RSpec.describe ReportMailer, type: :mailer do
         cc: 'test_cc@example.com',
         subject: 'My Report',
         message: 'My Report - Today',
+        decommission_notice:,
         env: env,
         attachment_format: attachment_format,
         reports: [
@@ -106,6 +116,37 @@ RSpec.describe ReportMailer, type: :mailer do
           ),
         ],
       )
+    end
+
+    it 'omits the warning for continuing reports' do
+      expect(mail.html_part.body.decoded).not_to include('partners@login.gov')
+    end
+
+    context 'when the report is too large to email in full' do
+      let(:first_table) do
+        [%w[Period Total Change Share]] + 100.times.map { |i| ["Period #{i}", i, i, 0.5] }
+      end
+
+      it 'stacks wide rows, limits the preview and retains the full attachment' do
+        doc = Capybara.string(mail.html_part.decoded)
+        expect(doc).to have_css('.email-report__field', text: 'Period 0')
+        expect(doc).not_to have_text('Period 99')
+        expect(CSV.parse(mail.attachments.first.read).last.first).to eq('Period 99')
+      end
+    end
+
+    context 'when the report is being retired' do
+      let(:decommission_notice) { true }
+
+      it 'places the portal notice between the preamble and the data' do
+        doc = Capybara.string(mail.html_part.body.decoded)
+        warning = doc.find('p.email-alert-intro + table.usa-alert--warning')
+        expect(warning).to have_text(IdentityConfig.store.decommissioned_reports_notice_date)
+        expect(warning).to have_link('partner portal', href: 'https://portal.login.gov')
+        expect(warning).to have_link('partners@login.gov', href: 'mailto:partners@login.gov')
+        expect(doc).to have_css('.usa-alert--warning ~ .email-card table.usa-table', count: 2)
+        expect(doc).to have_css('.usa-alert--warning ~ .email-card .email-report__field', count: 6)
+      end
     end
 
     it 'sets bcc recipients' do
@@ -126,7 +167,9 @@ RSpec.describe ReportMailer, type: :mailer do
       expect(doc.css('h2').map(&:text))
         .to eq(['Table 1', 'Custom Table 2', 'Custom Table 3 With Very Long Name'])
 
-      _first_table, percent_table, float_table = doc.css('table')
+      _first_table, percent_table = doc.css('table.usa-table')
+      headings = percent_table.css('th.table-number').map { |th| th.text.strip }
+      expect(headings).to eq(['Int', 'Float'])
 
       percent_cell = percent_table.at_css('tbody tr:nth-child(1) td:last-child')
       expect(percent_cell.text.strip).to eq('50.00%')
@@ -137,15 +180,28 @@ RSpec.describe ReportMailer, type: :mailer do
       expect(percent_exceeding_100_cell['class']).to eq('table-number')
 
       percent_float_nan_cell = percent_table.at_css('tbody tr:nth-child(3) td:last-child')
-      expect(percent_float_nan_cell.text.strip).to eq('NaN')
+      expect(percent_float_nan_cell.text.strip).to eq('Not available')
       expect(percent_float_nan_cell['class']).to eq('table-number')
 
-      float_cell = float_table.at_css('tbody tr:nth-child(1) td:last-child')
-      expect(float_cell.text.strip).to eq('1.0')
-      expect(percent_cell['class']).to eq('table-number')
+      fields = doc.css('.email-report__field').map { |field| field.text.squish }
+      expect(fields).to eq(
+        ['Float As Percent Row 1', 'Gigantic Int 100,000,000', 'Float 1.0',
+         'Float As Percent Row 2', 'Gigantic Int 123,456,789', 'Float 1.5'],
+      )
+    end
 
-      big_int_cell = float_table.at_css('tbody tr:nth-child(1) td:nth-child(2)')
-      expect(big_int_cell.text.strip).to eq('100,000,000')
+    context 'with a date range in the column heading' do
+      let(:first_table) do
+        [['Report Timeframe', '2026-12-01 to 2026-12-31'], ['Generated', '2026-12-15']]
+      end
+
+      it 'lets the range wrap between dates without breaking either date' do
+        doc = Nokogiri::HTML(mail.html_part.decoded)
+        dates = doc.css('th span[style*="white-space: nowrap"]')
+        expect(dates.map(&:text)).to eq(['2026-12-01', '2026-12-31'])
+        Premailer::Rails::Hook.perform(mail.message)
+        expect(mail.text_part.decoded).to include('2026-12-01 to 2026-12-31')
+      end
     end
 
     context 'with attachment_format: :csv' do

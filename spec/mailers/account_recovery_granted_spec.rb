@@ -86,7 +86,7 @@ RSpec.describe UserMailer, type: :mailer do
     # The granted email is deliberately simpler than the request email, which
     # carries the two-step waiting period explanation.
     it 'does not repeat the waiting period process list' do
-      expect(mail.html_part.body).to_not have_css('table.process-list')
+      expect(mail.html_part.body).to_not have_css('ol')
     end
   end
 

@@ -36,29 +36,6 @@ module Reports
       ).deliver_now
     end
 
-    # Explanatory text to go before the report in the email
-    # @return [String]
-    def preamble(env: Identity::Hostdata.env || 'local')
-      ERB.new(<<~ERB).result(binding).html_safe # rubocop:disable Rails/OutputSafety
-        <% if env != 'prod' %>
-          <div class="usa-alert usa-alert--info usa-alert--email">
-            <div class="usa-alert__body">
-              <%#
-                NOTE: our AlertComponent doesn't support heading content like this uses,
-                so for a one-off outside the Rails pipeline it was easier to inline the HTML here.
-              %>
-              <h2 class="usa-alert__heading">
-                Non-Production Report
-              </h2>
-              <p class="usa-alert__text">
-                This was generated in the <strong><%= env %></strong> environment.
-              </p>
-            </div>
-          </div>
-        <% end %>
-      ERB
-    end
-
     def reports
       @reports ||= fraud_metrics_lg99_report_s3.as_emailable_reports
     end

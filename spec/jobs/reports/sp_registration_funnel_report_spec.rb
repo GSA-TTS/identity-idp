@@ -91,7 +91,7 @@ RSpec.describe Reports::SpRegistrationFunnelReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: internal_emails,
         bcc: [],
-        subject: "#{agency_abbreviation} Registration Funnel Report - 2025-10-19",
+        subject: "#{agency_abbreviation} registration funnel · 2025-10-12 to 2025-10-18",
         reports: kind_of(Array),
         message: report.preamble,
         attachment_format: :csv,
@@ -125,7 +125,7 @@ RSpec.describe Reports::SpRegistrationFunnelReport do
     expect(ReportMailer).to receive(:tables_report).once.with(
       to: ['mock_internal@example.com'],
       bcc: [],
-      subject: "#{agency_abbreviation} Registration Funnel Report - 2021-03-02",
+      subject: "#{agency_abbreviation} registration funnel · 2021-02-21 to 2021-02-27",
       reports: kind_of(Array),
       message: report.preamble,
       attachment_format: :csv,
@@ -175,7 +175,7 @@ RSpec.describe Reports::SpRegistrationFunnelReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_partner@example.com'],
         bcc: ['mock_internal@example.com'],
-        subject: "#{agency_abbreviation} Registration Funnel Report - 2025-10-19",
+        subject: "#{agency_abbreviation} registration funnel · 2025-10-12 to 2025-10-18",
         reports: kind_of(Array),
         message: report.preamble,
         attachment_format: :csv,

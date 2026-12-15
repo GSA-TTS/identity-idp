@@ -1,9 +1,6 @@
+<% content_for :email_heading, t('user_mailer.new_device_sign_in_after_2fa.header') %>
 <p class="margin-bottom-2">
   <%= t('user_mailer.new_device_sign_in_after_2fa.info_p1', app_name: APP_NAME) %>
-</p>
-
-<p class="margin-bottom-2">
-  <%= t('user_mailer.new_device_sign_in_after_2fa.info_p2') %>
 </p>
 
 <p>
@@ -23,4 +20,5 @@
       ) %>
 </p>
 
+<p><%= t('user_mailer.new_device_sign_in_after_2fa.info_p2') %></p>
 <%= render 'user_mailer/shared/new_device_sign_in_attempts' %>

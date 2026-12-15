@@ -137,8 +137,8 @@ account.verified_information.phone_number: 电话号码
 account.verified_information.ssn: 社会保障号码
 account.welcome: 欢迎。
 anonymous_mailer.password_reset_missing_user.create_new_account: 设立新帐户
-anonymous_mailer.password_reset_missing_user.info_no_account: 你试图重设 %{app_name} 密码，但我们没有与此电邮地址相连接的账户。
-anonymous_mailer.password_reset_missing_user.info_request_different: 你可以使用与你 %{app_name} 账户连接的一个不同电邮地址来要求重设密码。
+anonymous_mailer.password_reset_missing_user.info_no_account: 未找到与此邮箱地址关联的 %{app_name} 账户
+anonymous_mailer.password_reset_missing_user.info_request_different: '如要重置密码，请尝试使用你登录 %{app_name} 时使用的邮箱地址。'
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
@@ -1651,13 +1651,12 @@ login_cancel.bullet2_html: 在你%{link_html}，将仍有一个 %{app_name} 账�
 login_cancel.exit: 退出 %{app_name}
 login_cancel.header: 如果你现在退出 %{app_name}：
 login_cancel.keep_going: 不，继续下去
-mailer.about: 关于 %{app_name}
 mailer.email_reuse_notice.subject: 该电邮地址已与一个账户相关。
-mailer.help_html: 如果需要帮助，请访问 %{link_html}
+mailer.event_timestamp: '%Y年%B%-d日 %p%-l:%M'
+mailer.help_html: 需要帮助？%{link_html}
+mailer.help_link: 访问我们的帮助中心
 mailer.logo: '%{app_name} 标志'
-mailer.no_reply: 请勿对该信息作出回复。
-mailer.privacy_policy: 隐私政策
-mailer.sent_at: 在 %{formatted_timestamp}时发出
+mailer.official_communication: '这是%{agency}发出的正式通知。'
 mfa.account_info: 添加另外一个身份证实方法可以预防你在失去其他方法后被锁在账户外。
 mfa.add: 添加另外一个方法
 mfa.info: 通过选择多因素身份证实方法来为您的 %{app_name} 帐户添加额外一层安全保障。
@@ -1973,6 +1972,7 @@ pages.page_took_too_long.body: 你也许想等几分钟后再试。（503）
 pages.page_took_too_long.header: 服务器处理你请求的时间过长。
 profiling_failed.details_html: '请拨打<strong>（844）875-6446</strong> 致电我们的联系中心并提供出错代码 <strong>LG22</strong>。'
 profiling_failed.title: 我们无法把你登入你的帐户。
+report_mailer.deleted_accounts_report.attachment: '所附的 CSV 文件列出了已删除的账户。'
 report_mailer.deleted_accounts_report.issuers: 发放方
 report_mailer.deleted_accounts_report.name: 姓名
 report_mailer.deleted_accounts_report.subject: 已删除账户报告
@@ -2316,93 +2316,93 @@ user_mailer.account_connected_to_sp.sign_in_link: 请登录您的帐户
 user_mailer.account_connected_to_sp.subject: 您已将您的帐户关联到 %{sp_name}。
 user_mailer.account_disconnected_from_sp.intro: 如果您想重新关联您的账户，请访问%{sp_name}。
 user_mailer.account_disconnected_from_sp.subject: 您已将%{sp_name}从您的帐户中移除。
-user_mailer.account_recovery_cancelled.details: Your account and authentication methods have not been changed.
-user_mailer.account_recovery_cancelled.intro: You signed in to your %{app_name} account and your account recovery request was canceled.
-user_mailer.account_recovery_cancelled.subject: Your account recovery request was canceled
-user_mailer.account_recovery_cancelled.unrequested_html: If you did not sign in, %{contact_link_html} immediately and secure your account.
-user_mailer.account_recovery_granted.button: Recover my account
-user_mailer.account_recovery_granted.cancel_link_text: Sign in and authenticate with your %{app_name} to cancel your account recovery request
-user_mailer.account_recovery_granted.expires: This link expires in %{interval}.
-user_mailer.account_recovery_granted.header: Recover your %{app_name} account
-user_mailer.account_recovery_granted.intro: The waiting period for your %{app_name} account recovery request is over. Use the link below to add new authentication methods.
-user_mailer.account_recovery_granted.password_reminder: You will be asked to enter your password before you can add new authentication methods.
-user_mailer.account_recovery_granted.subject: Recover your %{app_name} account
-user_mailer.account_recovery_granted.unrequested_html: 'Don’t need to recover your account? %{cancel_link_html}.'
-user_mailer.account_recovery_request.change_password: Immediately change your password.
-user_mailer.account_recovery_request.header: How to recover your %{app_name} account
-user_mailer.account_recovery_request.intro: For your security, %{app_name} has a two-step process to recover your account.
-user_mailer.account_recovery_request.report_html: Report suspicious activity by contacting %{contact_link_html}.
-user_mailer.account_recovery_request.review_history: Check your account activity by going to the “History” page in the side menu.
-user_mailer.account_recovery_request.review_methods: Review your authentication methods to ensure they are up to date and secure.
-user_mailer.account_recovery_request.step_one.body: This delay gives you time to find your authentication method or take action if you did not make the request.
-user_mailer.account_recovery_request.step_one.title: Wait %{interval}
-user_mailer.account_recovery_request.step_two.body: After %{interval}, you will receive a link to add new authentication methods and recover your account.
-user_mailer.account_recovery_request.step_two.title: Recover your account
-user_mailer.account_recovery_request.subject: Your request to recover your %{app_name} account
-user_mailer.account_recovery_request.unrequested_html: '<strong>If this wasn’t you:</strong> Do not use any recovery links. Sign in and authenticate with your %{app_name} account to cancel your account recovery request, then:'
+user_mailer.account_recovery_cancelled.details: 你的账户和身份验证方式均未更改。
+user_mailer.account_recovery_cancelled.header: '你的恢复请求已取消'
+user_mailer.account_recovery_cancelled.intro: 你已登录 %{app_name} 账户，因此账户恢复申请已取消。
+user_mailer.account_recovery_cancelled.subject: 你的账户恢复申请已取消
+user_mailer.account_recovery_cancelled.unrequested_html: 如果不是你本人登录，请立即%{contact_link_html}并采取措施保护你的账户。
+user_mailer.account_recovery_granted.button: 恢复我的账户
+user_mailer.account_recovery_granted.cancel_link_text: 登录 %{app_name} 并完成身份验证以取消申请
+user_mailer.account_recovery_granted.expires: 此链接将在 %{interval}后失效。
+user_mailer.account_recovery_granted.header: 恢复你的 %{app_name} 账户
+user_mailer.account_recovery_granted.intro: 恢复 %{app_name} 账户的等待期已结束。请使用以下链接添加新的身份验证方式。
+user_mailer.account_recovery_granted.password_reminder: 添加新的身份验证方式之前，你需要输入密码。
+user_mailer.account_recovery_granted.subject: 恢复你的 %{app_name} 账户
+user_mailer.account_recovery_granted.unrequested_html: 不再需要恢复账户？请%{cancel_link_html}。
+user_mailer.account_recovery_request.change_password: 立即更改密码。
+user_mailer.account_recovery_request.header: 如何恢复你的 %{app_name} 账户
+user_mailer.account_recovery_request.report_link: 联系我们报告可疑活动。
+user_mailer.account_recovery_request.review_history: 在侧边菜单中选择“历史记录”，查看账户活动。
+user_mailer.account_recovery_request.review_methods: 检查你的身份验证方式，确保其安全且为最新状态。
+user_mailer.account_recovery_request.step_one.body: 在此期间，你可以找回身份验证方式。如果申请并非由你本人提交，你也有时间采取措施。
+user_mailer.account_recovery_request.step_one.title: 等待 %{interval}
+user_mailer.account_recovery_request.step_two.body: '%{interval}后，你将收到一个链接，用于添加新的身份验证方式并恢复账户。'
+user_mailer.account_recovery_request.step_two.title: 恢复你的账户
+user_mailer.account_recovery_request.subject: 你申请恢复 %{app_name} 账户
+user_mailer.account_recovery_request.unrequested_html: <strong>如果你没有提交此申请：</strong>请勿使用任何账户恢复链接。请登录你的 %{app_name} 账户并完成身份验证以取消申请，然后执行以下操作：
 user_mailer.account_reinstated.subject: 你的账户已解锁
 user_mailer.account_reinstated.we_have_finished_reviewing: 我们已完成对你%{app_name}账户的审查，你现在能使用账户信息登录了。
-user_mailer.account_rejected.intro: 我们无法在%{app_name}验证你的身份。请联系你试图访问其服务的那个机构。
+user_mailer.account_rejected.intro: 请联系你试图访问其服务的那个机构。
 user_mailer.account_rejected.subject: 我们无法验证你的身份。
-user_mailer.account_reset_cancel.intro_html: 这封电邮确认你已取消删除你 %{app_name_html} 账户的请求。<br/><br/> 你可以继续使用你的 %{app_name_html} 帐户，或提出新的删除帐户请求。
+user_mailer.account_reset_cancel.header: '你的删除请求已取消'
+user_mailer.account_reset_cancel.intro_html: 这封电邮确认你已取消删除你 %{app_name_html} 账户的请求。
 user_mailer.account_reset_cancel.subject: '%{app_name} 帐户删除请求已取消'
 user_mailer.account_reset_complete.intro_html: 这封电邮确认你已删除你的 %{app_name_html} 账户。
 user_mailer.account_reset_complete.subject: 账户已删除
 user_mailer.account_reset_granted.button: 确认删除账户
 user_mailer.account_reset_granted.cancel_link_text: 请取消
+user_mailer.account_reset_granted.header: '确认删除账户'
 user_mailer.account_reset_granted.help_html: 如果你不想删除你的账户，%{cancel_account_reset_html}。
-user_mailer.account_reset_granted.intro_html: 你%{waiting_period}的等待期已结束。请完成流程的第 2 步。<br><br> 如果您无法找到你的身份证实方法，请选择“确认删除账户”以删除你的 %{app_name} 帐户。<br><br> 如果你将来需要访问使用 %{app_name} 的参与政府网站，可以在帐户删除后使用相同的电子邮件地址创建一个新的 %{app_name} 帐户.<br><br>
+user_mailer.account_reset_granted.intro_html: '为期 %{waiting_period} 的等待期已结束。<br><br>如果你仍无法使用身份验证方式，现在可以删除你的 %{app_name} 账户。<br><br>删除后，你可以使用同一邮箱地址创建新账户。'
 user_mailer.account_reset_granted.subject: 删除你的 %{app_name} 账户
-user_mailer.account_reset_request.cancel: 不想删除你的账户？登入你的 %{app_name} 账户来取消。
-user_mailer.account_reset_request.intro: '为了您的安全，%{app_name} 提供两步删除账户流程：'
-user_mailer.account_reset_request.step_one.body: 这段等待时间可以让您在找到您的身份验证方式或您并非发起删除请求的情况下取消操作。
+user_mailer.account_reset_request.cancel: 不想删除你的账户？登录你的账户来取消。
+user_mailer.account_reset_request.header: '你的账户尚未删除'
+user_mailer.account_reset_request.intro: '为了保障你的安全，删除 %{app_name} 账户需要两个步骤：'
+user_mailer.account_reset_request.step_one.body: 如果你找回了身份验证方式，或并未申请删除账户，可在等待期间取消申请。
 user_mailer.account_reset_request.step_one.title: 等待 %{waiting_period}
-user_mailer.account_reset_request.step_two.body_html: '%{waiting_period}后，您将收到第二封电子邮件。<strong>您需要在 24 小时内完成第二封邮件中提到的账户删除操作</strong>，否则账户将无法删除'
-user_mailer.account_reset_request.step_two.title: 删除您的账户
+user_mailer.account_reset_request.step_two.body_html: '请在 <strong>%{lifetime}</strong>内使用第二封邮件中的链接确认删除。否则，我们不会删除你的账户。'
+user_mailer.account_reset_request.step_two.title: 确认删除账户
 user_mailer.account_reset_request.subject: 如何删除你的 %{app_name} 账户
-user_mailer.account_verified.change_password_link: 更改密码
-user_mailer.account_verified.contact_link: 请联系 %{app_name}支持
-user_mailer.account_verified.greeting: 你好，
+user_mailer.account_verified.change_password_link: 重置密码
+user_mailer.account_verified.contact_link: 联系 %{app_name} 支持团队
 user_mailer.account_verified.intro: 你在 %{date} 成功地验证了身份。
-user_mailer.account_verified.next_sign_in.with_sp.with_cta: 接下来请点击按钮或复制下面的连接来访问 %{sp_name} 并登录。
+user_mailer.account_verified.next_sign_in.with_sp.with_cta: 请登录以继续访问 %{sp_name}。
 user_mailer.account_verified.next_sign_in.with_sp.without_cta: 你现在可以从 %{sp_name} 的网站登录。
-user_mailer.account_verified.next_sign_in.without_sp: 接下来请点击按钮或复制下面的连接来登录 %{app_name}。
+user_mailer.account_verified.next_sign_in.without_sp: 请登录 %{app_name}。
 user_mailer.account_verified.sign_in: 登录
 user_mailer.account_verified.subject: 你在 %{app_name} 成功地验证了身份
-user_mailer.account_verified.warning_contact_us_html: 如果你没有试图验证过身份，请登录来%{change_password_link_html}。要报告这件事，%{contact_link_html}。
-user_mailer.add_email_associated_with_another_account.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{app_name_html}的 %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.account_verified.warning_contact_us_html: 如果你没有尝试验证身份，请%{change_password_link_html}并%{contact_link_html}。
+user_mailer.add_email_associated_with_another_account.heading: 这个电邮地址已与另一个账户关联
+user_mailer.add_email_associated_with_another_account.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.add_email_associated_with_another_account.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能把它加到另外一个账户上。你必须首先将其从与之相关的账户中删除或去掉。要做到这一点，点击以下链接并用该电邮地址登录。如果你没有试图将此电邮地址加到一个账户，可忽略这一信息。
 user_mailer.add_email_associated_with_another_account.link_text: 请到 %{app_name}
 user_mailer.add_email_associated_with_another_account.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
-user_mailer.add_email.footer: 这个链接会在 %{confirmation_period} 后作废。
-user_mailer.add_email.header: 感谢添加电邮。请点击下面的链接或把整个链接复制并黏贴进浏览器。
+user_mailer.add_email.footer: '如果你没有提出此请求，请忽略这封邮件。'
+user_mailer.add_email.header: 请确认此电邮地址，以便将其添加到你的 %{app_name} 账户。
 user_mailer.add_email.subject: 确认你的电邮
-user_mailer.agent_proofing_failure.body: 在您于 %{visited_at} 亲临办理期间，未能完成您的身份验证。我们深知这可能会让您感到困扰，我们在此随时为您提供协助，助您顺利完成此流程。
-user_mailer.agent_proofing_failure.change_password_link: 更改您的密码
+user_mailer.agent_proofing_failure.change_password_link: 重置您的密码
 user_mailer.agent_proofing_failure.contact_link: 联系我们
-user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并登录以%{change_password_link_html}。
-user_mailer.agent_proofing_failure.header: 目前我们无法验证您的身份
+user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并%{change_password_link_html}。
+user_mailer.agent_proofing_failure.header: '我们未能在你于 %{visited_at} 到访时验证你的身份'
 user_mailer.agent_proofing_failure.help_center_html: 请访问我们的%{help_center_link_html}，获取分步操作指南。
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} 帮助中心'
 user_mailer.agent_proofing_failure.subject: 让我们来完成您的身份验证
 user_mailer.agent_proofing_succeeded.alert_lead: 刻不容缓
-user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html} —— 请务必在 %{deadline} 当天结束前确认您的账户，以便开始使用各项政府服务。'
-user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证了您的身份。确认您的账户后，您将能够：'
-user_mailer.agent_proofing_succeeded.bullet1: '通过一个安全的账户，访问您的“我的社会保障”（My Social Security）账户及其他政府服务。'
-user_mailer.agent_proofing_succeeded.bullet2: 保护您的个人信息安全
-user_mailer.agent_proofing_succeeded.bullet3: 简化您管理在线政府服务体验的流程
-user_mailer.agent_proofing_succeeded.change_password_link: 更改密码
+user_mailer.agent_proofing_succeeded.banner: 请务必在 %{deadline} 当天结束前确认您的账户，以便开始使用各项政府服务。
+user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证了你的身份。再完成一步即可使用政府服务。'
+user_mailer.agent_proofing_succeeded.change_password_link: 重置您的密码
 user_mailer.agent_proofing_succeeded.contact_link: 联系我们
 user_mailer.agent_proofing_succeeded.cta: 确认账户
-user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}，并登录您的账户以%{change_password_link_html}。
-user_mailer.agent_proofing_succeeded.header: 您已成功完成身份验证
-user_mailer.agent_proofing_succeeded.reminder_subject: 请勿错失权限：请在 24 小时内确认您的验证账户
-user_mailer.agent_proofing_succeeded.subject: 需采取行动：确认您的已验证账户
+user_mailer.agent_proofing_succeeded.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并%{change_password_link_html}。
+user_mailer.agent_proofing_succeeded.header: '确认你的 %{app_name} 账户'
+user_mailer.agent_proofing_succeeded.reminder_subject: '提醒：请在 %{deadline} 前确认你的 %{app_name} 账户'
+user_mailer.agent_proofing_succeeded.subject: '请在 %{deadline} 前确认你的 %{app_name} 账户'
 user_mailer.contact_link_text: 联系我们
-user_mailer.device_profiling_error_cleared.info: 您的账户（LG22）错误已解决。您现在可以使用您的账户登录机构网站。
+user_mailer.device_profiling_error_cleared.info: 你现在可以使用你的 %{app_name} 账户登录机构网站。
 user_mailer.device_profiling_error_cleared.subject: 您可以使用 帐户重新登录。
 user_mailer.dupe_profile.created.description: 有人使用你的个人信息验证了另一个 %{app_name} 账户。 为了你的安全，我们已限制了具有同样信息的所有账户的访问权以及对 %{sp_or_app_name} 的访问权.
 user_mailer.dupe_profile.created.description2_html: 如果另一个账户是你本人验证的，请按照这里列出的 %{steps_link_html}。如果不是你本人，请联系 %{help_center_link_html}.
+user_mailer.dupe_profile.created.header: '你的信息被用于验证另一个账户'
 user_mailer.dupe_profile.created.heading: 你的个人信息在另一个 %{app_name} 账户上得到了验证
 user_mailer.dupe_profile.created.help_center_link: '%{app_name} 帮助中心。'
 user_mailer.dupe_profile.created.steps_link: 步骤删除那个重复账户
@@ -2414,75 +2414,99 @@ user_mailer.dupe_profile.review_complete.unable_heading: 我们无法让你登�
 user_mailer.dupe_profile.review_complete.unable_info: 我们完成了对你帐户的审核，但无法让你登录。 请联系 %{sp_or_app_name} 获取进一步帮助。
 user_mailer.dupe_profile.sign_in.description: 有人刚刚登录进入了一个以前使用你的个人信息验证过的 %{app_name} 账户。为了你的安全，我们已限制了具有同样信息的所有账户的访问权以及对 %{sp_or_app_name} 的访问权。
 user_mailer.dupe_profile.sign_in.description2_html: 如果刚才登录的是你本人，请按照这里列出的 %{steps_link_html}, 并且为了你的安全以后只使用一个帐户。如果刚才登录的不是你本人，请联系 %{help_center_link_html}。
+user_mailer.dupe_profile.sign_in.header: '有人登录了与你的信息相关联的另一个账户'
 user_mailer.dupe_profile.sign_in.heading: 另一个使用你个人信息的账户已做了登录
 user_mailer.dupe_profile.sign_in.help_center_link: '%{app_name} 帮助中心'
 user_mailer.dupe_profile.sign_in.steps_link: 步骤删除重复帐户
-user_mailer.email_added.header: 一个新电邮地址加进了你的 %{app_name} 用户资料中。
-user_mailer.email_added.help: 如果你没有作此更改，请登录你的用户资料来管理电邮地址。我们推荐你也更改密码。
+user_mailer.email_added.header: '如果不是你添加的，请登录 %{app_name} 检查你的邮箱地址并更改密码。'
+user_mailer.email_added.help: '如果是你添加的，则无需采取任何操作。'
+user_mailer.email_added.review_account: 查看你的账户
 user_mailer.email_added.subject: 新电邮地址已添加
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: 试图更改你电邮地址？
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 感谢提交你的电邮地址。
 user_mailer.email_confirmation_instructions.footer: 这一链接会在 %{confirmation_period}后作废。
-user_mailer.email_confirmation_instructions.header: '%{intro}请点击下面的链接或把整个链接复制并黏贴进浏览器。'
+user_mailer.email_confirmation_instructions.header: '%{intro}请确认你的电邮地址，以保护账户并接收重要通知。'
 user_mailer.email_confirmation_instructions.link_text: 确认电邮地址
 user_mailer.email_confirmation_instructions.subject: 确认你的电邮
 user_mailer.email_deleted.header: 一个电邮地址被从你的 %{app_name} 用户资料中删除。
-user_mailer.email_deleted.help_html: 如果你没有想删除这一电邮地址，请访问 %{app_name_html} %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.email_deleted.help_html: 如果你没有想删除这一电邮地址，请访问 %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.email_deleted.subject: 电邮地址已删除
-user_mailer.help_link_text: 帮助中心
+user_mailer.help_link_text: '%{app_name} 帮助中心'
 user_mailer.idv_please_call.body.contact_message_html: 打电话给 <strong>%{contact_number}</strong> 并向他们提供错误 代码 <strong>%{support_code}</strong>。
-user_mailer.idv_please_call.body.intro_html: 请在 <strong>%{date}</strong> 之前给我们的联系中心打电话，以继续验证你的身份。
-user_mailer.idv_please_call.header: 请给我们打个电话
-user_mailer.idv_please_call.subject: 致电 %{app_name} 继续进行身份验证
-user_mailer.in_person_completion_survey.body.cta.callout: 点击下面的按钮来开始
+user_mailer.idv_please_call.header: '请在 %{date} 前致电 %{app_name}'
+user_mailer.idv_please_call.subject: '请在 %{date} 前致电 %{app_name} 以继续验证你的身份'
 user_mailer.in_person_completion_survey.body.cta.label: 填写我们的意见调查
-user_mailer.in_person_completion_survey.body.greeting: 你好，
-user_mailer.in_person_completion_survey.body.intent: 我们想听听你在邮局亲身验证身份的经历。
 user_mailer.in_person_completion_survey.body.privacy_html: 你对这份意见调查的回复将会依照下面的 <a href="%{url}">隐私和安全标准</a>得到保护。
 user_mailer.in_person_completion_survey.body.request_description: 填写一个简短、匿名的调查问卷，你的意见会帮助我们更好满足你的需求。
-user_mailer.in_person_completion_survey.body.thanks: 感谢使用 %{app_name}。
 user_mailer.in_person_completion_survey.header: 花点时间告诉我们，我们表现如何
-user_mailer.in_person_completion_survey.subject: 讲讲你最近在 %{app_name} 的经历
-user_mailer.in_person_deadline_passed.body.canceled: 亲身验证身份的截止日期已过，为了保护你的个人数据，我们自动取消了你的请求。
+user_mailer.in_person_completion_survey.subject: '你在邮局的体验如何？'
+user_mailer.in_person_deadline_passed.body.canceled: 你的条形码已于%{deadline}过期。为了保护你的个人数据，我们取消了你的请求。
 user_mailer.in_person_deadline_passed.body.cta: 重新开始
-user_mailer.in_person_deadline_passed.body.greeting: 你好，
 user_mailer.in_person_deadline_passed.body.restart: 你可以开始提出在 %{partner_agency}验证身份的新请求。
 user_mailer.in_person_deadline_passed.header: 亲身验证身份的截止日期已过。
 user_mailer.in_person_deadline_passed.subject: 你亲身验证身份的要求已过期。
-user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 如需要更多帮助，可以<a href="%{help_center_url}">访问我们的帮助中心</a>或寻求你试图访问的机构的帮助。
-user_mailer.in_person_failed_suspected_fraud.body.intro: 我们知道你曾经试图通过 %{app_name} 验证身份，但是你的身份于 %{date}在 %{location} 邮局未能得到验证。
-user_mailer.in_person_failed_suspected_fraud.greeting: 你好，
+user_mailer.in_person_failed_suspected_fraud.body.help_center_html: '如需帮助，请访问<a href="%{help_center_url}">%{app_name} 帮助中心</a>或联系相关机构。'
+user_mailer.in_person_failed_suspected_fraud.body.intro: '到访地点：%{location} 邮局，日期：%{date}'
 user_mailer.in_person_failed_suspected_fraud.subject: 你的身份未能亲身被验证。
-user_mailer.in_person_failed.body.with_cta: 点击按钮或复制下面的链接，尝试通过 %{sp_or_app_name} 再次验证你的身份。
+user_mailer.in_person_failed.body.with_cta: 请通过 %{sp_or_app_name} 重新开始身份验证。我们会通过电子邮件发送新的条形码。
 user_mailer.in_person_failed.body.without_cta: 请尝试从 %{sp_name}的网站再次验证你的身份。如果你仍然遇到问题，请联系你要访问的政府机构。
 user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
-user_mailer.in_person_failed.verifying_identity: '验证你的身份时:'
-user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
-user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照绝对没有过期。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
-user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
-user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
-user_mailer.in_person_ready_to_verify_reminder.greeting: 你好，
-user_mailer.in_person_ready_to_verify_reminder.heading.one: 你距离亲身验证身份截止日期还有 %{count} 天
-user_mailer.in_person_ready_to_verify_reminder.heading.other: 你距离亲身验证身份截止日期还有 %{count} 天
-user_mailer.in_person_ready_to_verify_reminder.intro: 不要错过到你附近邮局验证身份的机会。完成这一步以访问 %{sp_name}。
-user_mailer.in_person_ready_to_verify_reminder.subject.one: 第二天去邮局验证身份。
-user_mailer.in_person_ready_to_verify_reminder.subject.other: 过%{count} 天去邮局验证身份。
-user_mailer.in_person_ready_to_verify.subject: 你可以在 %{app_name} 亲身验证身份了
-user_mailer.in_person_verified.greeting: 你好，
+user_mailer.in_person_failed.verifying_identity: 重试前的注意事项
+user_mailer.in_person_failed.verifying_step_not_expired: 请确认你的驾照或州身份证尚未过期。护照和军人证件不能用作主要身份证件。
+user_mailer.in_person_failed.verifying_step_passports_enabledb1: 请确认你的身份证件尚未过期。
+user_mailer.in_person_failed.verifying_step_passports_enabledb2: '请使用驾照、州身份证或美国护照簿，不能使用军人证件。'
+user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: '请携带你在 %{app_name} 获取新条形码时使用的<strong>同一件身份证件</strong>。'
+user_mailer.in_person_ready_to_verify.after_visit: '到访后'
+user_mailer.in_person_ready_to_verify.change_location_html: '此条形码可在任何参与的邮局使用。%{find_other_locations_link_html}。'
+user_mailer.in_person_ready_to_verify.check_location: '出发前，请确认邮局参与此项服务。无需预约。'
+user_mailer.in_person_ready_to_verify.documents_heading: '支持性文件'
+user_mailer.in_person_ready_to_verify.line: '请排任意一队。告诉工作人员你是来为 %{app_name} 验证身份的。如有需要，请找主管。'
+user_mailer.in_person_ready_to_verify.no_appointment: '无需预约。'
+user_mailer.in_person_ready_to_verify.other_location: '查找其他地点'
+user_mailer.in_person_ready_to_verify.outage.body: '你仍可前往参与的邮局。如急需服务，请直接联系相关机构。'
+user_mailer.in_person_ready_to_verify.outage.results_html: '请留意来自 no-reply@login.gov 的邮件。如果到 %{date} 仍未收到结果，请<a href="%{url}">联系 %{app_name} 支持团队</a>。'
+user_mailer.in_person_ready_to_verify.outage.title: '你的结果可能会延迟至 %{date}。'
+user_mailer.in_person_ready_to_verify.passport: '请出示美国护照簿。此次不接受其他身份证件，包括军人证件。'
+user_mailer.in_person_ready_to_verify.passport_heading: '请携带此条形码和你的美国护照簿'
+user_mailer.in_person_ready_to_verify.restart: '过了此日期，条形码将失效。你需要重新开始。'
+user_mailer.in_person_ready_to_verify.scan: '请出示手机上的条形码或打印件。'
+user_mailer.in_person_ready_to_verify.state_id.intro: '请携带普通驾照或州身份证，并携带以下任一项：'
+user_mailer.in_person_ready_to_verify.state_id_only: '请出示有效的驾照或州身份证。此次不接受其他身份证件，包括护照和军人证件。'
+user_mailer.in_person_ready_to_verify.what_to_bring: '需要携带的物品：有效身份证件'
+user_mailer.in_person_ready_to_verify_reminder.heading.one: 请在 %{count} 天内亲自验证身份
+user_mailer.in_person_ready_to_verify_reminder.heading.other: 请在 %{count} 天内亲自验证身份
+user_mailer.in_person_ready_to_verify.deadline: 请最迟于 %{deadline} 在任一参与身份验证的邮局出示此条形码，完成 %{sp_name} 要求的身份验证。
+user_mailer.in_person_ready_to_verify.documents_html: '如果你的选项要求提供两份<a href="%{url}">支持性文件</a>，请从下列文件中选两份：'
+user_mailer.in_person_ready_to_verify.find_location: 查找邮局
+user_mailer.in_person_ready_to_verify.heading: 请在邮局出示此条形码以完成身份验证。
+user_mailer.in_person_ready_to_verify.hours: 营业时间
+user_mailer.in_person_ready_to_verify.id_heading: 请在邮局出示此条形码和州身份证
+user_mailer.in_person_ready_to_verify.location: '你选择的邮局'
+user_mailer.in_person_ready_to_verify.real_id.current_address: '请携带你的 REAL ID 驾照或身份证。如果上面不是你的当前地址，还需携带下列两份支持性文件。'
+user_mailer.in_person_ready_to_verify.real_id.heading: 选项一：REAL ID
+user_mailer.in_person_ready_to_verify.results: 你去邮局后 24 小时内会收到一封电邮，告知你身份验证是否成功。请留意来自 no-reply@login.gov 的电邮。
+user_mailer.in_person_ready_to_verify.state_id.documents: '以下列表中的两份支持性文件'
+user_mailer.in_person_ready_to_verify.state_id.heading: '选项二：普通驾照或州身份证'
+user_mailer.in_person_ready_to_verify.state_id.military_id: '军人证件'
+user_mailer.in_person_ready_to_verify.state_id.passport: '护照或护照卡'
+user_mailer.in_person_ready_to_verify.subject: '请在 %{deadline} 前携带此条形码前往邮局'
+user_mailer.in_person_ready_to_verify_reminder.subject: '提醒：请在 %{deadline} 前前往邮局'
+user_mailer.in_person_verified.header: '我们已验证你的身份'
 user_mailer.in_person_verified.intro: 你于 %{date}在 %{location} 邮局成功地验证了身份。
 user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: 登录并将你的已验证信息与 %{sp_name} 关联。
 user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: 从 %{sp_name} 的网站登录，以关联你的已验证信息。
 user_mailer.in_person_verified.next_sign_in.without_sp: 登录 %{app_name}。
 user_mailer.in_person_verified.sign_in: 登录
 user_mailer.in_person_verified.subject: 你在 %{app_name} 成功地验证了身份
-user_mailer.in_person_verified.warning_contact_us_html: 如果你没有试图亲身验证身份，请登入 <a href="%{reset_password_url}"> 重设密码</a>。要报告这件事，<a href="%{contact_us_url}">联系 %{app_name} 支持 %{app_name}</a>。
+user_mailer.in_person_verified.warning_contact_us_html: 如果你没有尝试现场验证身份，请<a href="%{reset_password_url}">重置密码</a>并<a href="%{contact_us_url}">联系 %{app_name} 支持团队</a>。
 user_mailer.letter_reminder_14_days.body_html: '<p><strong>%{date_letter_was_sent} 日你要求了带有验证码的信</strong>。</p><p>登录%{app_name} 并输入验证码来完成验证你的身份。 %{help_link}.</p>'
 user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: 如果你没有收到这封信， %{another_letter_link_html}。
 user_mailer.letter_reminder_14_days.finish: 完成验证你的身份
+user_mailer.letter_reminder_14_days.header: '输入信中的验证码'
 user_mailer.letter_reminder_14_days.sign_in_and_request_another_letter: 登录要求再发一封信
 user_mailer.letter_reminder_14_days.subject: 完成验证你的身份
+user_mailer.multi_factor_authentication.added_subject: '已添加 %{app_name} 身份验证方式'
 user_mailer.multi_factor_authentication.auth_app_added: 已添加身份验证应用程序作为身份验证方法
 user_mailer.multi_factor_authentication.auth_app_deleted: 您的身份验证方法中已删除了一个身份验证应用
 user_mailer.multi_factor_authentication.authentication_methods_link: 身份证实方法
@@ -2490,43 +2514,45 @@ user_mailer.multi_factor_authentication.backup_codes_added: 备用码已作为�
 user_mailer.multi_factor_authentication.backup_codes_deleted: 备用码已从您的身份验证方式中移除
 user_mailer.multi_factor_authentication.change_password_link: 更改密码
 user_mailer.multi_factor_authentication.instructions_html: 如果不是您本人，%{change_password_link_html} 并立即改变您的%{authentication_methods_link_html}。
-user_mailer.multi_factor_authentication.new_auth_added: 您的 %{app_name} 帐户已添加新的身份验证方法
 user_mailer.multi_factor_authentication.phone_added: 已添加电话号码作为身份验证方式
 user_mailer.multi_factor_authentication.phone_deleted: 您的身份验证方式中已删除一个电话号码
 user_mailer.multi_factor_authentication.piv_card_added: 政府雇员 ID 已添加为一种身份验证方式
 user_mailer.multi_factor_authentication.piv_card_deleted: 您的身份验证方法中已删除了一个政府雇员 ID
+user_mailer.multi_factor_authentication.removed_subject: '已移除 %{app_name} 身份验证方式'
 user_mailer.multi_factor_authentication.webauthn_added: 已添加安全密钥作为身份验证方法
 user_mailer.multi_factor_authentication.webauthn_deleted: 您的身份验证方法中已删除了一把安全密钥
-user_mailer.multi_factor_authentication.webauthn_platform_added: 面部或触控解锁已从您的身份验证方式中移除
-user_mailer.multi_factor_authentication.webauthn_platform_deleted: 面部或触控解锁已作为一种身份验证方式添加
-user_mailer.new_device_sign_in_after_2fa.authentication_methods: 身份证实方法
+user_mailer.multi_factor_authentication.webauthn_platform_added: 面部或触控解锁已作为一种身份验证方式添加
+user_mailer.multi_factor_authentication.webauthn_platform_deleted: 面部或触控解锁已从您的身份验证方式中移除
+user_mailer.new_device_sign_in_after_2fa.authentication_methods: 身份验证方式
+user_mailer.new_device_sign_in_after_2fa.header: '已在新设备上登录'
 user_mailer.new_device_sign_in_after_2fa.info_p1: 你的 %{app_name} 电邮和密码在一个新设备上被用来登录和进行身份验证。
 user_mailer.new_device_sign_in_after_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
-user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你，%{reset_password_link_html} 并立即改变你的验%{authentication_methods_link_html}。
+user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你本人登录，请立即%{reset_password_link_html}并更改你的%{authentication_methods_link_html}。
 user_mailer.new_device_sign_in_after_2fa.reset_password: 重设密码
 user_mailer.new_device_sign_in_after_2fa.subject: '%{app_name} 账户有新的登录和身份验证'
-user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: 帳戶已被鎖定
-user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: 身份已证实
-user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: 使用密码登录
-user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 身份证实失败
-user_mailer.new_device_sign_in_attempts.new_sign_in_from: 新登录可能是在 %{location}
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>%{count}次都没通过身份证实</strong>。
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: 你的 %{app_name} 点邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
+user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: 账户已锁定
+user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: 已完成登录
+user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: 密码正确
+user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 第二步验证失败
+user_mailer.new_device_sign_in_attempts.new_sign_in_from: '大致位置：%{location}'
+user_mailer.new_device_sign_in_before_2fa.header: '有人尝试在新设备上登录'
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: 有人在新设备上输入了你的 %{app_name} 邮箱和密码。第二步验证<strong>失败了 1 次</strong>。
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: 有人在新设备上输入了你的 %{app_name} 邮箱和密码。第二步验证<strong>失败了 %{count} 次</strong>。
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: '有人在新设备上输入了你的 %{app_name} 邮箱和密码，但<strong>未完成登录</strong>。'
 user_mailer.new_device_sign_in_before_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
-user_mailer.new_device_sign_in_before_2fa.info_p3_html: 双重身份验证保护你账户不受未经授权的访问。如果不是你，请马上 %{reset_password_link_html}.
+user_mailer.new_device_sign_in_before_2fa.info_p3_html: 如果不是你本人操作，请立即%{reset_password_link_html}。
 user_mailer.new_device_sign_in_before_2fa.reset_password: 重设密码
-user_mailer.new_device_sign_in_before_2fa.subject: 你 %{app_name} 账户有新的登录
+user_mailer.new_device_sign_in_before_2fa.subject: '有人尝试在新设备上登录 %{app_name}'
 user_mailer.password_changed.disavowal_link: 重设你的密码
-user_mailer.password_changed.help_html: 如果你没做此更改， %{disavowal_link_html}。要得到更多帮助，请访问 %{app_name_html} %{help_link_html} 或者 %{contact_link_html}。
-user_mailer.password_changed.intro_html: 你的 %{app_name_html} 账户有了新密码。
-user_mailer.personal_key_regenerated.help_html: <p>你的 %{app_name} 账户刚得到了一个新的 16 字符的个人密钥。你收到这一电邮是为了确保就是你。</p><p>如果你刚刚登入并重设了个人密钥，没问题！你无需做任何事情。</p><p>如果你刚才没有重设个人密钥，或者你不确定，请立即采取以下步骤来保护你账户安全：<ol><li><strong><a href="%{reset_password_url}">更改你的密码</a>。</strong>选择一个你在该账户没用过的密码。</li><li><strong><a href="%{account_url}">登录你的 %{app_name} 账户</a></strong>并确保你账户页面上的信息你都能认出，包括你进行双因素身份证实的方法，比如电话号码、身份证实 app 或安全密钥。</li><li><strong>在你的<a href="%{account_url}">%{app_name} 账户页面</a>，请求新个人密钥。</strong>请记住，除非你在用该密钥登录一个使用 %{app_name} 的受到信任的网站，绝对不要将其与人分享。</li></ol></p><br>谢谢，<br> %{app_name} 团队
+user_mailer.password_changed.help_html: 如果你没做此更改， %{disavowal_link_html}。要得到更多帮助，请访问 %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.personal_key_regenerated.help_html: <p>你的 %{app_name} 账户刚得到了一个新的 16 字符的个人密钥。你收到这一电邮是为了确保就是你。 如果你刚刚登入并重设了个人密钥，没问题！你无需做任何事情。</p><p>如果你刚才没有重设个人密钥，或者你不确定，请立即采取以下步骤来保护你账户安全：</p><ol><li><a href="%{reset_password_url}">更改你的密码</a>。选择一个你在该账户没用过的密码。</li><li><a href="%{account_url}">登录你的 %{app_name} 账户</a>并确保你账户页面上的信息你都能认出，包括你进行双因素身份证实的方法，比如电话号码、身份证实 app 或安全密钥。</li><li>在你的<a href="%{account_url}">%{app_name} 账户页面</a>，请求新个人密钥。请记住，除非你在用该密钥登录一个使用 %{app_name} 的受到信任的网站，绝对不要将其与人分享。</li></ol>
 user_mailer.personal_key_regenerated.intro: 新个人密钥已发放
 user_mailer.personal_key_regenerated.subject: 账户安全警告
-user_mailer.personal_key_sign_in.help_html: <p>你的 16 字符的个人密钥刚被用来登录你的 %{app_name} 账户。你收到这一电邮是为了确保就是你。</p><p>如果你刚用自己的个人密钥登入，没问题！你无需做任何事情。</p><p>如果你没用个人密钥登录，或者你不确定，请立即采取以下步骤来保护你账户安全：<ol><li><strong><a href="%{reset_password_url}">更改你的密码</a>。</strong>选择一个你在该账户没用过的密码。</li><li><strong><a href="%{account_url}"> 登录你的 %{app_name} 账户</a></strong>并确保你账户页面上的信息你都能认出，包括你进行双因素身份证实的方法，比如电话号码、身份证实 app 或者安全密钥。</li><li><strong>在你的<a href="%{account_url}">%{app_name} 账户页面</a>，请求新个人密钥。</strong>请记住，除非你在用密钥登入一个使用%{app_name}的受到信任的网站，绝对不要将其与人分享。</li></ol></p><br>谢谢，<br>%{app_name} 团队
-user_mailer.personal_key_sign_in.intro: 个人密钥被用来登录
+user_mailer.personal_key_sign_in.help_html: '<p>如果你刚刚使用由 16 个字符组成的个人密钥登录了 %{app_name}，则无需采取任何操作。</p><p>如果不是你本人登录，或者你不确定，请立即采取以下步骤保护你的账户：</p><ol><li><a href="%{reset_password_url}">更改密码</a>。请选择一个未在此账户上使用过的密码。</li><li><a href="%{account_url}">登录你的账户</a>。请核对所有账户信息，包括你的双因素身份验证方式。</li><li><a href="%{account_url}">申请新的个人密钥</a>。切勿与他人分享密钥。仅在登录使用 %{app_name} 的可信网站时使用密钥。</li></ol>'
+user_mailer.personal_key_sign_in.intro: 有人用你的个人密钥登录了账户
 user_mailer.personal_key_sign_in.subject: 账户安全警告
 user_mailer.please_reset_password.call_to_action: 为了谨慎起见，我们已禁用你的密码以保护你信息的安全。请按照以下步骤重设你的密码和保护你账户安全：
+user_mailer.please_reset_password.header: '我们已停用你的密码'
 user_mailer.please_reset_password.intro: 我们在你的 %{app_name} 账户上探查到了异常活动。我们担心别人（不是你）在试图访问你的信息。
 user_mailer.please_reset_password.learn_more_link_text: 了解更多有关你选项的信息。
 user_mailer.please_reset_password.reminder_html: 提醒一下， <strong>%{app_name} 永远不会通过电话或电邮索要你的登录凭证</strong>。你可以通过启动双因素身份证实，采取额外步骤来保护你账户安全。
@@ -2537,10 +2563,13 @@ user_mailer.please_reset_password.subject: 异常活动 — 重设你的 %{app_n
 user_mailer.reset_password_instructions.footer: 此链接将在 %{expires} 分钟后失效。
 user_mailer.reset_password_instructions.gpo_letter_description: 如果你重设密码，信件中的一次性代码就会失效，你需要再次验证身份。
 user_mailer.reset_password_instructions.gpo_letter_header: 你的信件已寄出。
-user_mailer.reset_password_instructions.header_html: '如果您提出了此请求，请点击重置您的密码继续。<br/><br/>如果您没有提出此请求，请勿更改您的密码。请向我们的帮助中心报告任何可疑活动。<br/><br/>我们绝不会通过电子邮件、电话或短信要求您分享您的密码、安全代码或其他敏感信息。'
+user_mailer.reset_password_instructions.ignore: 如果你没有提出此请求，请忽略这封电邮。
+user_mailer.reset_password_instructions.intro: 你申请了重设密码。
 user_mailer.reset_password_instructions.link_text: 重设你的密码
-user_mailer.reset_password_instructions.subject: 您的 %{app_name} 账户已请求重置密码
-user_mailer.signup_with_your_email.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{app_name_html}的 %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.reset_password_instructions.subject: 重置你的 %{app_name} 密码
+user_mailer.reset_password_instructions.warning_html: '请向<a href="%{url}">%{app_name} 帮助中心</a>报告可疑活动。我们绝不会通过电子邮件、电话或短信索取你的密码、安全码或其他敏感信息。'
+user_mailer.signup_with_your_email.heading: 你已用这个电邮地址注册了账户
+user_mailer.signup_with_your_email.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.signup_with_your_email.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能用它设立新账户。要使用你现有账户登录，请点击以下链接。 如果你未试图用此电邮地址登录，可以忽略这一信息。
 user_mailer.signup_with_your_email.link_text: 请到 %{app_name}
 user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
