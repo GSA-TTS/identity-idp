@@ -1187,6 +1187,8 @@ idv.cancel.headings.prompt.standard: '¿Cancelar la verificación de su identida
 idv.cancel.headings.prompt.start_over: '¿Empezar de nuevo a verificar su identidad?'
 idv.cancel.headings.start_over: Empiece de nuevo a verificar su identidad
 idv.errors.incorrect_password: La contraseña que ingresó no es la correcta.
+idv.errors.pattern_mismatch.itin: Ingrese un número de Identificación Personal del Contribuyente de nueve dígitos
+idv.errors.pattern_mismatch.itin_start: El número de Identificación Personal del Contribuyente debe comenzar con un 9
 idv.errors.pattern_mismatch.ssn: Ingrese un número de Seguro Social de nueve dígitos.
 idv.errors.pattern_mismatch.zipcode: Ingrese un código postal de 5 o 9 dígitos.
 idv.errors.pattern_mismatch.zipcode_five: Ingrese un código postal de 5 dígitos.
@@ -2050,17 +2052,13 @@ step_indicator.status.complete: Completado
 step_indicator.status.current: Este paso
 step_indicator.status.not_complete: No completado
 step_indicator.substep: Subpaso %{current} de %{total}
-sts_consent.about_description: Use MyTravelGov to apply for, renew, or track a U.S. passport online
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
 sts_consent.content: '%{america_gov_name}’s Super Intelligence will do this task for you. It only uses the services you approve, and it doesn’t store your personal information.'
 sts_consent.heading: Let %{america_gov_name} act for you
-sts_consent.learn_more: Learn more about MyTravelGov
-sts_consent.permissions_description: See and change your passport applications. See your uploaded documents (but not change them).
+sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
-sts_consent.service_permission: Start and submit your passport renewal
-sts_consent.shared_information_description: Full name, date of birth, Social Security number, mailing address
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
 time.am: a. m.
 time.formats.event_date: '%-d de %B de %Y'

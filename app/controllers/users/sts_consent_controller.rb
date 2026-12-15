@@ -12,10 +12,12 @@ module Users
     def new
       analytics.sts_consent_visited
       @sts_consent_form = build_form
+      @translation_key = target_config[:consent_i18n_key]
     end
 
     def create
       @sts_consent_form = build_form
+      @translation_key = target_config[:consent_i18n_key]
 
       result = @sts_consent_form.submit(permitted_params)
 
@@ -42,8 +44,18 @@ module Users
       StsConsentForm.new(user: current_user, target_issuer:, actor_issuer:)
     end
 
+    def target_config
+      IdentityConfig.store.token_exchange_allowed_targets.find do |target|
+        target[:resource] == resource
+      end
+    end
+
     def target_issuer
       sp_session[:sts_target_issuer]
+    end
+
+    def resource
+      sp_session[:sts_resource]
     end
 
     def sp_return_url_resolver
@@ -65,7 +77,10 @@ module Users
     end
 
     def ensure_sp_in_session_with_request_url
-      return if sp_session&.dig(:request_url) && target_issuer.present? && actor_issuer.present?
+      return if sp_session&.dig(:request_url) &&
+                target_issuer.present? &&
+                actor_issuer.present? &&
+                resource.present?
 
       redirect_to account_url
     end

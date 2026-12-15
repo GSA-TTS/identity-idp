@@ -73,7 +73,7 @@ module OpenidConnect
     end
 
     def check_sp_handoff_bounced
-      return unless sp_handoff_bouncer.bounced?
+      return unless sp_handoff_bouncer.bounced?(issuer: issuer)
       analytics.sp_handoff_bounced_detected
       redirect_to bounced_url
       true
@@ -128,6 +128,7 @@ module OpenidConnect
     def redirect_to_sts_consent
       sp_session[:sts_target_issuer] = target_issuer
       sp_session[:sts_actor_issuer] = issuer
+      sp_session[:sts_resource] = token_exchange_resource
       redirect_to sts_consent_url
     end
 

@@ -4,13 +4,22 @@ module Idv
   class SsnPresenter
     include ActionView::Helpers::TranslationHelper
 
-    attr_reader :sp_name, :ssn_form, :step_indicator_steps
+    attr_reader :sp_name, :ssn_form, :itin_form, :step_indicator_steps, :active_tab
 
-    def initialize(sp_name:, ssn_form:, step_indicator_steps:, itin_enabled: false)
+    def initialize(
+      sp_name:,
+      ssn_form:,
+      step_indicator_steps:,
+      itin_enabled: false,
+      itin_form: Idv::ItinFormatForm.new(nil),
+      active_tab: :ssn
+    )
       @sp_name = sp_name
       @ssn_form = ssn_form
+      @itin_form = itin_form
       @step_indicator_steps = step_indicator_steps
       @itin_enabled = itin_enabled
+      @active_tab = active_tab
     end
 
     def exit_text
