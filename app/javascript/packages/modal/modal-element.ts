@@ -74,9 +74,11 @@ class ModalElement extends HTMLElement {
     return this.querySelector('dialog')!;
   }
 
+  // `Element`, not `HTMLElement`: a click on an icon-only close button lands on
+  // its <svg>/<use>, which are SVG elements.
   #handleDismiss = (event: MouseEvent) => {
     if (
-      event.target instanceof HTMLElement &&
+      event.target instanceof Element &&
       (event.target.closest('[data-dismiss]') || event.target.closest('[data-nds-modal-close]'))
     ) {
       this.hide();

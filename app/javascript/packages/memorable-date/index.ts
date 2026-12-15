@@ -1,3 +1,5 @@
+import { SingleFieldDateElement } from './single-field-element';
+
 /**
  * Keys to lookup error messages for different states
  * of the MemorableDate element
@@ -423,4 +425,8 @@ declare global {
 
 if (!customElements.get('lg-memorable-date')) {
   customElements.define('lg-memorable-date', MemorableDateElement);
+}
+
+if (!customElements.get('lg-nds-date-field')) {
+  customElements.define('lg-nds-date-field', SingleFieldDateElement);
 }

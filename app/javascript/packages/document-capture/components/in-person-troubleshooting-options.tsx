@@ -17,7 +17,8 @@ interface InPersonTroubleshootingOptionsProps {
 
   /**
    * Render the NDS (UI refresh) markup instead of the default markup: the server-rendered
-   * `NDS::TroubleshootingOptionsComponent` contract, a heading over a stack of tertiary buttons.
+   * `NDS::TroubleshootingOptionsComponent` contract: the design system's `.troubleshooting-options`
+   * heading over a list of tertiary buttons.
    */
   nds?: boolean;
 }
@@ -53,22 +54,25 @@ function InPersonTroubleshootingOptions({
 
   if (nds) {
     return (
-      <div className="actions actions--align-stretch nds-troubleshooting-options margin-top-4">
-        <h2 className="heading-s text-center">
+      <div className="troubleshooting-options margin-top-4">
+        <h2 className="troubleshooting-options__heading">
           {heading ?? t('components.troubleshooting_options.default_heading')}
         </h2>
-        {options.map(({ url, text }) => (
-          <a
-            key={url}
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="usa-button usa-button--tertiary usa-button--lg"
-          >
-            {text}
-            <span className="usa-sr-only">{t('links.new_tab')}</span>
-          </a>
-        ))}
+        <ul className="troubleshooting-options__options usa-list usa-list--unstyled">
+          {options.map(({ url, text }) => (
+            <li key={url}>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="usa-button usa-button--tertiary usa-button--lg"
+              >
+                {text}
+                <span className="usa-sr-only">{t('links.new_tab')}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     );
   }

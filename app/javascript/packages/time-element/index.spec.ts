@@ -22,7 +22,16 @@ describe('TimeElement', () => {
       timestamp: new Date(2020, 3, 21, 14, 3, 24).toISOString(),
     });
 
-    expect(element.textContent).to.equal('April 21, 2020 at 2:03 PM');
+    expect(element.textContent).to.equal('April 21, 2020 at 2:03\u00A0PM');
+  });
+
+  it('keeps a spaced time together', () => {
+    const element = createElement({
+      format: '%{day} %{month} %{year} à %{hour} h %{minute}',
+      timestamp: new Date(2020, 3, 21, 14, 3, 24).toISOString(),
+    });
+
+    expect(element.textContent).to.match(/ à 14\u00A0h\u00A003$/);
   });
 
   context('unassigned document lang', () => {
@@ -34,7 +43,7 @@ describe('TimeElement', () => {
         timestamp: new Date(2020, 3, 21, 14, 3, 24).toISOString(),
       });
 
-      expect(element.textContent).to.equal('April 21, 2020 at 2:03 PM');
+      expect(element.textContent).to.equal('April 21, 2020 at 2:03\u00A0PM');
     });
   });
 

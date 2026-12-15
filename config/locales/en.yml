@@ -641,6 +641,7 @@ doc_auth.forms.id_type_preference.drivers_license: U.S. driver’s license or st
 doc_auth.forms.id_type_preference.mdl: Mobile driver’s license (mDL)
 doc_auth.forms.id_type_preference.passport: U.S. passport book
 doc_auth.forms.id_type_preference.passport_card: U.S. passport card
+doc_auth.forms.remove_file: Remove
 doc_auth.forms.selected_file: Selected file
 doc_auth.headers.expired_id: Your ID may have expired
 doc_auth.headers.general.network_error: We are having technical difficulties
@@ -665,6 +666,7 @@ doc_auth.headings.document_capture_passport: Your passport
 doc_auth.headings.document_capture_passport_card: Your passport card
 doc_auth.headings.document_capture_passport_card_back: Back of your passport card
 doc_auth.headings.document_capture_selfie: Selfie
+doc_auth.headings.document_capture_short: Add photos of your ID
 doc_auth.headings.document_capture_subheader_selfie: Take a selfie
 doc_auth.headings.document_capture_subheader_selfie_review: Selfie
 doc_auth.headings.front: Front of your driver’s license or state ID
@@ -680,7 +682,9 @@ doc_auth.headings.passport: Your passport
 doc_auth.headings.passport_capture: Add a photo of your passport
 doc_auth.headings.passport_card: Your passport card
 doc_auth.headings.passport_card_back: Back of your passport card
+doc_auth.headings.passport_card_back_short: Back of passport card
 doc_auth.headings.passport_card_capture: Add a photo of your passport card
+doc_auth.headings.passport_card_front_short: Front of passport card
 doc_auth.headings.passport_instructions.howto: How to take your photo
 doc_auth.headings.review_issues: Check your images and try again
 doc_auth.headings.review_issues_passport: Check your photo and try again
@@ -717,6 +721,7 @@ doc_auth.info.getting_started_html: '%{sp_name} needs to make sure you are you �
 doc_auth.info.getting_started_learn_more: Learn more about verifying your identity
 doc_auth.info.hybrid_handoff_no_selfie: Take photos of your ID, then switch back to this computer.
 doc_auth.info.hybrid_handoff_selfie: Take a selfie and photos of your ID, then switch back to this computer.
+doc_auth.info.id_capture: Take photos of the front and back of your driver’s license or state ID. The front has your photo and personal information.
 doc_auth.info.id_types_learn_more: Learn about which ID types you can use
 doc_auth.info.image_loaded: Image loaded
 doc_auth.info.image_loading: Image loading
@@ -804,6 +809,7 @@ doc_auth.tips.document_capture_selfie_text1: Remove any items covering your face
 doc_auth.tips.document_capture_selfie_text2: Take photo in a well-lit place
 doc_auth.tips.document_capture_selfie_text3: Keep your expression neutral
 doc_auth.tips.document_capture_selfie_text4: Make sure your whole face is visible within the green circle
+doc_auth.tips.photo_tips_and_requirements: Photo tips and requirements
 duplicate_profiles_detected.accounts_list.heading: Accounts with the same verified information
 duplicate_profiles_detected.cant_access: 'I can’t access an account'
 duplicate_profiles_detected.connected_acct_html: '<strong> Connected services: </strong> %{count}'
@@ -1837,6 +1843,7 @@ nds.post_office.search.hours: Hours
 nds.post_office.search.hours_saturday: 'Saturday: %{hours}'
 nds.post_office.search.hours_sunday: 'Sunday: %{hours}'
 nds.post_office.search.hours_weekday: 'Monday to Friday: %{hours}'
+nds.post_office.search.results_heading: Nearby Post Offices
 nds.post_office.search.subtitle: We’ll find nearby participating United States Post Offices where you can verify your identity in person.
 nds.post_office.search.zipcode_label: Zip code
 nds.protocol_errors.sign_in_heading: We couldn’t sign you in
