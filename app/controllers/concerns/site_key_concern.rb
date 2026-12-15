@@ -37,8 +37,8 @@ module SiteKeyConcern
       return site_key_vault.mark_unavailable
     end
 
-    replaced = site_key_vault.replace!(password, create:).present?
-    analytics.site_key_unlock_failed(error: error.message, replaced:)
+    outcome = site_key_vault.replace!(password, create:)
+    analytics.site_key_unlock_failed(error: error.message, replaced: outcome == :replaced)
     site_key_vault.clear_unavailable
   rescue Encryption::EncryptionError, ActiveRecord::ActiveRecordError
     analytics.site_key_unlock_failed(error: error.message, replaced: false)

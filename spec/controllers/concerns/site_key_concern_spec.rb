@@ -72,6 +72,34 @@ RSpec.describe SiteKeyConcern do
         )
       end
 
+      it 'does not report a replacement when another session changed the key first' do
+        controller.current_user.site_key
+        SiteKey.find(created.record.id).update!(
+          encrypted_private_key: SiteKeys::Cipher.new(user).wrap(
+            created.private_key,
+            user.password,
+          ),
+        )
+
+        controller.unlock_site_key(user.password)
+
+        expect(controller.site_key_vault.private_key).to eq(created.private_key)
+        expect(user.reload.site_key.id).to eq(created.record.id)
+        expect(analytics).to have_logged_event(
+          :site_key_unlock_failed, error: kind_of(String), replaced: false
+        )
+        expect(analytics).to_not have_logged_event(:site_key_created)
+      end
+
+      it 'does not report a replacement when the stale key is only removed' do
+        controller.unlock_site_key(user.password, create: false)
+
+        expect(user.reload.site_key).to be_nil
+        expect(analytics).to have_logged_event(
+          :site_key_unlock_failed, error: kind_of(String), replaced: false
+        )
+      end
+
       it 'only marks it unavailable before the second factor' do
         controller.unlock_site_key(user.password, repair: false)
 
