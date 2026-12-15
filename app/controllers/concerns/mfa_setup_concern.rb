@@ -3,6 +3,15 @@
 module MfaSetupConcern
   extend ActiveSupport::Concern
 
+  def flash_mfa_added(method, legacy_message)
+    if nds_layout?
+      flash[:success] = t("nds.mfa_added.#{method}")
+      flash[:success_title] = t('nds.mfa_added.title')
+    else
+      flash[:success] = legacy_message
+    end
+  end
+
   def next_setup_path
     if next_setup_choice
       confirmation_path

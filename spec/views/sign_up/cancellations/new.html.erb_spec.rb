@@ -44,16 +44,16 @@ RSpec.describe 'sign_up/cancellations/new.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--warning')
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__intro h1', text: t('headings.cancellations.prompt'))
+      expect(rendered).to have_css(
+        '.auth__intro h1',
+        text: t('headings.cancellations.prompt'),
+      )
     end
 
-    it 'renders the divider and the four consequences' do
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css(
-        '.auth__form-page-body p strong',
-        text: t('sign_up.cancel.warning_header'),
-      )
-      expect(rendered).to have_css('.auth__form-page-body ul.usa-list li', count: 4)
+    it 'renders the four consequences without a divider or warning header' do
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).not_to have_content(t('sign_up.cancel.warning_header'))
+      expect(rendered).to have_css('.auth__form-page-body .copy--muted ul.list li', count: 4)
       expect(rendered).to have_css(
         '.auth__form-page-body li',
         text: t('users.delete.bullet_2_basic'),

@@ -10,6 +10,10 @@ module TwoFactorAuthentication
       user.auth_app_configurations.count
     end
 
+    def max_configurations
+      IdentityConfig.store.max_auth_apps_per_account
+    end
+
     def label
       t('two_factor_authentication.two_factor_choice_options.auth_app')
     end
