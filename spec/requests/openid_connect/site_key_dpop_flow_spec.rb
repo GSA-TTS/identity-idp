@@ -383,6 +383,74 @@ RSpec.describe 'Site key + OIDC PKCE + DPoP 3-PR stack flow', type: :request do
       expect(unsealed_2).to eq(expected_jwk)
     end
 
+    it 'prompts again after an abandoned prompt so a password change keeps the site key' do
+      device_1 = run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
+      expected_jwk = open_site_key_jwe(
+        device_1[:userinfo]['site_key'],
+        recipient_key: dpop_key_device_1,
+      )
+
+      # Leave the key locked after sign-in.
+      reset!
+      allow_any_instance_of(SiteKeys::Cipher).to receive(:unwrap)
+        .and_raise(Encryption::EncryptionError, 'kms glitch')
+      post new_user_session_path, params: { user: { email: user.email, password: } }
+      complete_2fa(user)
+      allow_any_instance_of(SiteKeys::Cipher).to receive(:unwrap).and_call_original
+
+      # The person leaves the password page without submitting it, then comes back.
+      get manage_password_path
+      expect(response).to redirect_to(capture_password_path)
+      get account_path
+
+      new_password = 'N3w Strong Passw0rd!'
+      change_password = lambda do
+        patch manage_password_path, params: {
+          update_user_password_form: {
+            password: new_password,
+            password_confirmation: new_password,
+          },
+        }
+      end
+      change_password.call
+      expect(response).to redirect_to(capture_password_path)
+      expect(user.reload.valid_password?(password)).to eq(true)
+
+      post capture_password_path, params: { user: { password: } }
+      expect(response).to redirect_to(manage_password_url)
+      change_password.call
+      expect(response).to redirect_to(account_path)
+
+      reset!
+      device_2 = run_mock_rp_signin(
+        client_dpop_key: dpop_key_device_2,
+        user_password: new_password,
+      )
+      unsealed_2 = open_site_key_jwe(
+        device_2[:userinfo]['site_key'],
+        recipient_key: dpop_key_device_2,
+      )
+      expect(unsealed_2).to eq(expected_jwk)
+    end
+
+    it 'does not loop on the password prompt when the site key cannot be opened' do
+      run_mock_rp_signin(client_dpop_key: dpop_key_device_1)
+
+      reset!
+      allow_any_instance_of(SiteKeys::Cipher).to receive(:unwrap)
+        .and_raise(Encryption::EncryptionError, 'malformed wrap')
+      post new_user_session_path, params: { user: { email: user.email, password: } }
+      complete_2fa(user)
+
+      get manage_password_path
+      expect(response).to redirect_to(capture_password_path)
+      post capture_password_path, params: { user: { password: } }
+      expect(response).to redirect_to(manage_password_url)
+
+      get manage_password_path
+      expect(response).to have_http_status(:ok)
+    end
+
     it 'omits site_key at /userinfo when another SP session replaced the key' do
       second_redirect_uri = 'https://other.gov/auth/callback'
       second_sp = create(
