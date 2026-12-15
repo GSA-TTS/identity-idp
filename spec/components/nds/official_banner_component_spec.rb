@@ -7,13 +7,23 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
 
   it 'renders the .official-banner section with flag and how button' do
     expect(rendered).to have_css('section.official-banner[aria-label]')
-    expect(rendered).to have_css('.official-banner__content .official-banner__flag .usa-icon')
+    expect(rendered).to have_css(
+      '.official-banner__content svg.official-banner__flag[aria-hidden="true"]',
+    )
     expect(rendered).to have_css('.official-banner__text', text: t('shared.banner.official_site'))
     expect(rendered).to have_css(
-      'button.link.official-banner__how[data-nds-modal-open]' \
+      '.official-banner__content > p.official-banner__text + ' \
+      'button.official-banner__how[data-nds-modal-open][aria-haspopup="dialog"]' \
       '[aria-controls="official-banner-modal"]',
-      text: t('shared.banner.how'),
     )
+  end
+
+  it 'renders the how button as an info-16 icon-only button labelled by aria-label' do
+    button = rendered.css('button.official-banner__how').first
+    expect(button['aria-label']).to eq(t('shared.banner.how'))
+    expect(button['class']).to eq('official-banner__how')
+    expect(button.text.strip).to be_empty
+    expect(button).to have_css('svg.usa-icon[aria-hidden="true"][width="16"] path')
   end
 
   it 'renders the explainer through NDS::ModalComponent as .modal' do
@@ -21,7 +31,17 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
     allow_any_instance_of(ModalComponent).to receive(:nds_bucket?).and_return(true)
     rendered = render_inline(NDS::OfficialBannerComponent.new)
 
-    expect(rendered).to have_css('dialog.modal#official-banner-modal', visible: :all)
+    expect(rendered).to have_css(
+      'dialog.modal.official-banner-modal#official-banner-modal' \
+      '[aria-labelledby="official-banner-modal-title"][autofocus]',
+      visible: :all,
+    )
+    expect(rendered).to have_css(
+      '.modal__body > .modal__heading > h2.modal__title#official-banner-modal-title + ' \
+      'button.usa-button.usa-button--secondary.usa-button--icon-only.modal__close' \
+      '[data-close-modal][aria-label]',
+      visible: :all,
+    )
     expect(rendered).to have_css(
       '.modal__title',
       text: t('shared.banner.modal_title'),
@@ -33,10 +53,11 @@ RSpec.describe NDS::OfficialBannerComponent, type: :component do
       visible: :all,
     )
     expect(rendered).to have_css(
-      '.official-banner-modal__description',
+      '.modal__content .official-banner-modal__item > p.modal__description',
       text: t('shared.banner.gov_description'),
       visible: :all,
     )
+    expect(rendered).not_to have_css('.official-banner-modal__description', visible: :all)
     expect(rendered).to have_css('hr.official-banner-modal__rule', visible: :all)
     expect(rendered).to have_css(
       '.official-banner-modal__heading',

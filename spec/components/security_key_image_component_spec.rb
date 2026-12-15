@@ -33,7 +33,7 @@ RSpec.describe SecurityKeyImageComponent, type: :component do
     end
 
     it 'adds classes via class option' do
-      expect(rendered).to have_css('.width-full.height-auto.foo-bar.foo-baz')
+      expect(rendered).to have_css('svg.foo-bar.foo-baz')
     end
 
     context 'with HTML-unsafe content added via attributes' do
