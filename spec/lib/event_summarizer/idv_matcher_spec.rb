@@ -21,7 +21,11 @@ RSpec.describe EventSummarizer::IdvMatcher do
       end
     end
 
-    def socure_submission(success:, reason_codes: [])
+    def socure_submission(
+      success:,
+      reason_codes: [],
+      document_type_key: 'document_metadata'
+    )
       {
         '@timestamp' => Time.zone.now,
         'name' => 'idv_socure_verification_data_requested',
@@ -30,7 +34,7 @@ RSpec.describe EventSummarizer::IdvMatcher do
             'event_properties' => {
               'success' => success,
               'vendor' => 'Socure',
-              'document_metadata' => { 'type' => 'Drivers License' },
+              document_type_key => { 'type' => 'Drivers License' },
               'reason_codes' => reason_codes,
             },
           },
@@ -573,14 +577,9 @@ RSpec.describe EventSummarizer::IdvMatcher do
         end
 
         context 'with the historical document type field' do
-          let(:event) do
-            socure_submission(success:).tap do |submission|
-              properties = submission.dig('@message', 'properties', 'event_properties')
-              properties['document_type'] = properties.delete('document_metadata')
-            end
-          end
+          let(:event) { socure_submission(success:, document_type_key: 'document_type') }
 
-          it 'says the images were accepted' do
+          it 'reads the document type from the historical field' do
             expect(significant_events).to include(
               have_attributes(
                 type: :document_images_accepted,
