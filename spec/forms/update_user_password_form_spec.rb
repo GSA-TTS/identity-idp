@@ -86,13 +86,51 @@ RSpec.describe UpdateUserPasswordForm, type: :model do
         expect(user.reload.valid_password?('old strong password')).to eq(true)
       end
 
-      it 'leaves the wrap alone when the session copy cannot be decrypted' do
+      it 'keeps the old password and wrap when the session copy cannot be decrypted' do
         allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
           .and_raise(Encryption::EncryptionError)
         wrap = user.site_key.encrypted_private_key
 
-        expect(subject.submit(params).success?).to eq(true)
+        result = subject.submit(params)
+
+        expect(result.success?).to eq(false)
+        expect(result.to_h[:error_details]).to eq(password: { site_key_rewrap_failed: true })
+        expect(User.find(user.id).valid_password?('old strong password')).to eq(true)
         expect(user.reload.site_key.encrypted_private_key).to eq(wrap)
+      end
+
+      it 'keeps the old password and wrap when the key cannot be wrapped under the new one' do
+        wrap = user.site_key.encrypted_private_key
+        allow_any_instance_of(SiteKeys::Cipher).to receive(:wrap)
+          .and_raise(Encryption::EncryptionError, 'KMS is unavailable')
+        expect(UserProfilesEncryptor).not_to receive(:new)
+
+        result = subject.submit(params)
+
+        expect(result.success?).to eq(false)
+        expect(result.to_h[:error_details]).to eq(password: { site_key_rewrap_failed: true })
+        expect(User.find(user.id).valid_password?('old strong password')).to eq(true)
+        expect(user.reload.site_key.encrypted_private_key).to eq(wrap)
+      end
+
+      it 'keeps the old password when another session rewraps the key mid-change' do
+        other_wrap = SiteKeys::Cipher.new(user).wrap(
+          SecureRandom.random_bytes(SiteKeys::Vault::KEY_BYTES), 'other session password'
+        )
+        allow_any_instance_of(SiteKeys::Vault).to receive(:wrap_cached_key)
+          .and_wrap_original do |original, new_password|
+            original.call(new_password).tap do
+              SiteKey.where(user_id: user.id).update_all(encrypted_private_key: other_wrap)
+            end
+          end
+        expect(UserProfilesEncryptor).not_to receive(:new)
+
+        result = subject.submit(params)
+
+        expect(result.success?).to eq(false)
+        expect(result.to_h[:error_details]).to eq(password: { site_key_changed: true })
+        expect(User.find(user.id).valid_password?('old strong password')).to eq(true)
+        expect(user.reload.site_key.encrypted_private_key).to eq(other_wrap)
       end
 
       it 'leaves a key another session replaced in the meantime alone' do

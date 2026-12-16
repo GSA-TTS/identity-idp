@@ -438,20 +438,22 @@ RSpec.describe Users::PasswordsController do
         expect(response).to redirect_to(capture_password_path)
       end
 
-      it 'logs when the cached site key cannot be decrypted during the password change' do
+      it 'keeps the password and logs when the cached site key cannot be decrypted' do
         stub_analytics
         SiteKeys::Vault.new(user:, user_session: controller.user_session).unlock(user.password)
         allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
           .and_raise(Encryption::EncryptionError, 'cannot decrypt')
 
-        patch :update, params: {
-          update_user_password_form: {
-            password: 'salty pickles #2',
-            password_confirmation: 'salty pickles #2',
-          },
-        }
+        expect do
+          patch :update, params: {
+            update_user_password_form: {
+              password: 'salty pickles #2',
+              password_confirmation: 'salty pickles #2',
+            },
+          }
+        end.to_not(change { user.reload.encrypted_password_digest })
 
-        expect(response).to redirect_to(account_path)
+        expect(response).to render_template(:edit)
         expect(@analytics).to have_logged_event(
           :site_key_unlock_failed, error: 'cannot decrypt', replaced: false
         )
