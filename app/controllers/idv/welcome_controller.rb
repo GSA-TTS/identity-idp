@@ -13,8 +13,9 @@ module Idv
     before_action :check_for_pending_agent_proofed_user, only: :show
 
     def show
+      return redirect_stepped_down_request if request_has_stepped_down?
+
       analytics.idv_doc_auth_welcome_visited(**analytics_arguments.except(:proofing_components))
-      handle_identity_resolution_stepdown and return if request_has_stepped_down?
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
         .call('welcome', :view, true)
@@ -62,6 +63,14 @@ module Idv
     end
 
     private
+
+    # The person already stepped down to an auth-only sign-in for this service provider, so
+    # send them back to it with the data stored then instead of starting identity verification
+    # again. This must not store new step-down data: the IdV session here holds nothing.
+    def redirect_stepped_down_request
+      idv_session.clear
+      redirect_to sp_session_request_url_with_updated_params, allow_other_host: true
+    end
 
     def update_nds
       @consent_form = Idv::ConsentForm.new(idv_consent_given: idv_session.idv_consent_given?)

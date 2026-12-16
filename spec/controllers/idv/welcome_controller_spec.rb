@@ -180,7 +180,7 @@ RSpec.describe Idv::WelcomeController do
           request_url: idv_resolution_stepdown_request_url,
         }
       end
-      let(:user_session) do
+      let(:stepdown_data) do
         {
           issuer:,
           encrypted_pii: SessionEncryptor.new.kms_encrypt(
@@ -195,7 +195,7 @@ RSpec.describe Idv::WelcomeController do
         allow(controller).to receive(:sp_session).and_return(service_provider_session)
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
           .and_return([service_provider.issuer])
-        controller.user_session[:idv_resolution_stepdown] = user_session
+        controller.user_session[:idv_resolution_stepdown] = stepdown_data
         subject.idv_session.pii_from_doc = Pii::StateId.new(
           **Idp::Constants::MOCK_IDV_APPLICANT,
         )
@@ -213,8 +213,33 @@ RSpec.describe Idv::WelcomeController do
         expect(controller.idv_session.pii_from_doc).to be_nil
       end
 
+      it 'does not overwrite the stored stepdown data' do
+        get :show
+
+        expect(controller.user_session[:idv_resolution_stepdown]).to eq(stepdown_data)
+      end
+
+      it 'does not log the welcome visit' do
+        get :show
+
+        expect(@analytics).not_to have_logged_event('IdV: doc auth welcome visited')
+      end
+
       context 'when stored stepdown data is for another service provider' do
         let(:issuer) { 'urn:gov:gsa:openidconnect:other' }
+
+        it 'renders the welcome page' do
+          get :show
+
+          expect(response).to render_template(:show)
+        end
+      end
+
+      context 'when the request is not eligible to step down' do
+        before do
+          allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+            .and_return([])
+        end
 
         it 'renders the welcome page' do
           get :show

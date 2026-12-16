@@ -193,32 +193,6 @@ RSpec.describe IdvResolutionStepdownConcern do
       expect(decrypted_pii).to eq(first_name: 'Jane')
     end
 
-    context 'with stored stepdown data for the current service provider' do
-      let(:stepped_down_at) { 1.hour.ago.iso8601 }
-
-      before do
-        controller.user_session[:idv_resolution_stepdown] = {
-          issuer:,
-          encrypted_pii:,
-          stepped_down_at:,
-          document_capture_session_uuid: 'existing-document-capture-session-uuid',
-        }
-      end
-
-      it 'does not overwrite stepdown data' do
-        expect(controller).not_to receive(:pii_to_be_stored)
-
-        handle_identity_resolution_stepdown
-
-        expect(controller.user_session[:idv_resolution_stepdown]).to include(
-          issuer:,
-          encrypted_pii:,
-          stepped_down_at:,
-          document_capture_session_uuid: 'existing-document-capture-session-uuid',
-        )
-      end
-    end
-
     it 'clears the idv session' do
       handle_identity_resolution_stepdown
 
