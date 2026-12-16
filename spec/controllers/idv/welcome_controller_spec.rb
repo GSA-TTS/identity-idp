@@ -180,7 +180,7 @@ RSpec.describe Idv::WelcomeController do
           request_url: idv_resolution_stepdown_request_url,
         }
       end
-      let(:user_session) do
+      let(:stepdown_data) do
         {
           issuer:,
           encrypted_pii: SessionEncryptor.new.kms_encrypt(
@@ -195,7 +195,7 @@ RSpec.describe Idv::WelcomeController do
         allow(controller).to receive(:sp_session).and_return(service_provider_session)
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
           .and_return([service_provider.issuer])
-        controller.user_session[:idv_resolution_stepdown] = user_session
+        controller.user_session[:idv_resolution_stepdown] = stepdown_data
         subject.idv_session.pii_from_doc = Pii::StateId.new(
           **Idp::Constants::MOCK_IDV_APPLICANT,
         )
