@@ -571,6 +571,24 @@ RSpec.describe EventSummarizer::IdvMatcher do
             have_attributes(description: a_string_including('successfully verified')),
           )
         end
+
+        context 'with the historical document type field' do
+          let(:event) do
+            socure_submission(success:).tap do |submission|
+              properties = submission.dig('@message', 'properties', 'event_properties')
+              properties['document_type'] = properties.delete('document_metadata')
+            end
+          end
+
+          it 'says the images were accepted' do
+            expect(significant_events).to include(
+              have_attributes(
+                type: :document_images_accepted,
+                description: "Socure DocV accepted the user's drivers license images",
+              ),
+            )
+          end
+        end
       end
 
       context 'when the vendor rejected the images' do
