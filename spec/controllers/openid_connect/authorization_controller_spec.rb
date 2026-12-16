@@ -1729,6 +1729,24 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
           expect(response).to redirect_to(user_authorization_confirmation_url)
         end
+
+        it 'still confirms the authorization when the client retries after the error' do
+          user.identities.last.update!(verified_attributes: ['site_key'], last_consented_at: Time.zone.now)
+          allow(controller).to receive(:auth_count).and_call_original
+
+          action
+          get :index, params: params
+          expect(redirect_target).to include('error=temporarily_unavailable')
+
+          retry_params = params.merge(state: SecureRandom.hex)
+          get :index, params: retry_params
+          expect(response).to redirect_to(capture_password_url)
+
+          vault.unlock(user.password)
+          get :index, params: retry_params
+
+          expect(response).to redirect_to(user_authorization_confirmation_url)
+        end
       end
 
       context 'when the client is not listed for site keys' do

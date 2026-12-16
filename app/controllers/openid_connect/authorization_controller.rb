@@ -284,6 +284,7 @@ module OpenidConnect
       if site_key_vault.status == :ready
         user_session.delete(:site_key_password_prompt)
       elsif user_session.delete(:site_key_password_prompt) == site_key_request_digest
+        delete_auth_count(sp_session[:request_id])
         redirect_user(site_key_error_redirect_uri)
       else
         user_session[:site_key_password_prompt] = site_key_request_digest
