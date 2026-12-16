@@ -35,18 +35,37 @@ RSpec.describe AccountRecovery::CompleteReplacementMfa do
     expect(replacement.reload).to be_mfa_enabled
   end
 
+  it 'emails every confirmed address about the removed methods' do
+    create(:email_address, user: user)
+    emails = user.reload.confirmed_email_addresses.map(&:email)
+
+    expect { service.call }.to change { ActionMailer::Base.deliveries.count }.by(emails.count)
+
+    notices = ActionMailer::Base.deliveries.last(emails.count)
+    expect(notices.flat_map(&:to)).to match_array(emails)
+    expect(notices.map(&:subject).uniq).to eq(
+      [t('user_mailer.account_recovery_completed.subject', app_name: APP_NAME)],
+    )
+    expect(notices.first.html_part.body.to_s)
+      .to include(t('account_recovery.mfa_methods.phone'))
+  end
+
   it 'is a no-op once the request is no longer awaiting replacement MFA' do
     replacement = create(:auth_app_configuration, user: user)
     service.call
+    delivery_count = ActionMailer::Base.deliveries.count
 
     expect(service.call).to eq(false)
     expect(replacement.class.exists?(replacement.id)).to eq(true)
+    expect(ActionMailer::Base.deliveries.count).to eq(delivery_count)
   end
 
   it 'rolls deletion back if completion fails' do
     allow(recovery_request).to receive(:transition_to!).and_raise(ActiveRecord::RecordInvalid)
+    delivery_count = ActionMailer::Base.deliveries.count
 
     expect { service.call }.to raise_error(ActiveRecord::RecordInvalid)
     expect(user.phone_configurations).not_to be_empty
+    expect(ActionMailer::Base.deliveries.count).to eq(delivery_count)
   end
 end

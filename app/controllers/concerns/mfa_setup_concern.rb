@@ -2,7 +2,7 @@
 
 module MfaSetupConcern
   extend ActiveSupport::Concern
-  include AccountRecoveryConcern
+  include AccountRecovery::MfaConcern
 
   def next_setup_path
     return next_account_recovery_setup_path if user_session[:account_recovery_completed]

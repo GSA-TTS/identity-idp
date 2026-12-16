@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class UserSmsTextMailer < ActionMailer::Base
-  include AccountRecoveryConcern
   include ActionView::Helpers::DateHelper
   include Rails.application.routes.url_helpers
 
@@ -22,7 +21,7 @@ class UserSmsTextMailer < ActionMailer::Base
   end
 
   def account_recovery_notice
-    @interval = account_recovery_wait_period_interval
+    @interval = AccountRecovery::TimeIntervals.wait_period_interval
     mail_to
   end
 

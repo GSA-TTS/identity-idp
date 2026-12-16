@@ -2,8 +2,6 @@
 
 module AccountRecovery
   class CreateRequest
-    include AccountRecoveryConcern
-
     INELIGIBLE = :ineligible
     REQUEST_NOT_PERSISTED = :request_not_persisted
 
@@ -59,7 +57,7 @@ module AccountRecovery
       response = Telephony.send_account_recovery_notice(
         to: phone,
         country_code: Phonelib.parse(phone).country,
-        interval: account_recovery_wait_period_interval,
+        interval: AccountRecovery::TimeIntervals.wait_period_interval,
       )
       if !response.success? && response.error.is_a?(Telephony::OptOutError)
         PhoneNumberOptOut.mark_opted_out(phone)

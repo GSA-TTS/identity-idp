@@ -11,6 +11,16 @@ module AccountRecovery
 
     # @return [Boolean] whether the request was completed
     def call
+      completed = complete_request
+      notify_user if completed
+      completed
+    end
+
+    private
+
+    attr_reader :account_recovery_request
+
+    def complete_request
       account_recovery_request.with_lock do
         return false unless account_recovery_request.replacement_mfa_pending?
 
@@ -22,9 +32,14 @@ module AccountRecovery
       end
     end
 
-    private
+    def notify_user
+      removed_mfa_methods = removed_mfa_method_counts.keys.map(&:to_s).sort
 
-    attr_reader :account_recovery_request
+      user.confirmed_email_addresses.each do |email_address|
+        UserMailer.with(user:, email_address:)
+          .account_recovery_completed(removed_mfa_methods:).deliver_now_or_later
+      end
+    end
 
     # @return [Hash{Symbol=>Integer}]
     def destroy_suspended_configurations

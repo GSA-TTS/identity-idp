@@ -10,7 +10,7 @@ module AccountRecovery
 
     def show
       analytics.account_recovery_options_visit
-      @waiting_period_interval = account_recovery_wait_period_interval
+      @waiting_period_interval = AccountRecovery::TimeIntervals.wait_period_interval
     end
 
     def create
@@ -61,6 +61,13 @@ module AccountRecovery
 
       flash[:error] = t('account_recovery.start.rate_limited')
       redirect_to account_recovery_start_url
+    end
+
+    def account_recovery_rate_limiter
+      @account_recovery_rate_limiter ||= RateLimiter.new(
+        user: current_user,
+        rate_limit_type: :account_recovery_request,
+      )
     end
   end
 end
