@@ -157,11 +157,16 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
 
     page.execute_script(<<~JS)
       window.capturedSides = [];
+      window.capturedToken = null;
       window.OnBoarding = {
-        create: function() {
+        create: function(config) {
+          window.capturedCreateConfig = config;
           return {
             initialize: function() { return Promise.resolve(); },
-            sendFingerprint: function() { return Promise.resolve(); },
+            sendFingerprint: function(opts) {
+              window.capturedToken = opts.token;
+              return Promise.resolve();
+            },
             renderCamera: function(side, container, options) {
               window.capturedSides.push(side);
               window.completePassportCapture = options.onSuccess;
@@ -175,6 +180,8 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       window.initializeIncodeDocumentCapture();
     JS
 
+    expect(page.evaluate_script('window.capturedCreateConfig')).to eq('apiURL' => incode_api_url)
+    expect(page.evaluate_script('window.capturedToken')).to eq(incode_session_token)
     expect(page.evaluate_script('window.capturedSides')).to eq(['passport'])
 
     page.execute_script('window.completePassportCapture()')
