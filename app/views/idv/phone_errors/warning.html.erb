@@ -133,6 +133,23 @@
               ).with_content(t('idv.failure.phone.warning.gpo.button')) %>
         </div>
       <% end %>
+
+      <% if @multi_evidence_available %>
+        <hr>
+
+        <h2>Verify with second ID</h2>
+
+        <p>If you don’t have another phone number to try, you can verify your identity using a different ID than the one you already used.</p>
+
+        <div class="margin-y-5">
+          <%= render ButtonComponent.new(
+                url: idv_choose_id_type_url(multi: true),
+                big: true,
+                wide: true,
+                outline: true,
+              ).with_content('Use another ID') %>
+        </div>
+      <% end %>
 <% end %>
 <%= render('idv/doc_auth/cancel', step: 'phone') %>
 <% end %>

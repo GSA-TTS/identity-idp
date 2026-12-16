@@ -289,6 +289,7 @@ idv_resolution_vendor_switching_enabled: false
 idv_send_link_attempt_window_in_minutes: 10
 idv_send_link_max_attempts: 5
 idv_socure_docv_flow_id_only: ''
+idv_socure_docv_flow_id_only_multi: ''
 idv_socure_docv_flow_id_w_selfie: ''
 idv_socure_docv_flow_id_w_selfie_image_sharing: ''
 idv_socure_kyc_auto_failure_reason_codes: '[]'
@@ -548,6 +549,7 @@ sign_in_user_id_per_ip_max_attempts: 50
 skip_encryption_allowed_list: '["urn:gov:gsa:SAML:2.0.profiles:sp:sso:dev", "urn:gov:gsa:SAML:2.0.profiles:sp:sso:int"]'
 socure_docv_document_request_endpoint: ''
 socure_docv_enabled: false
+socure_docv_multi_evidence_enabled: false
 socure_docv_image_retrieval_job_wait_seconds: 15
 socure_docv_images_request_endpoint: ''
 socure_docv_verification_data_test_mode: false

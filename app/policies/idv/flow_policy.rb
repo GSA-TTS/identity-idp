@@ -36,6 +36,7 @@ module Idv
         phone: Idv::PhoneController.step_info,
         phone_errors: Idv::PhoneErrorsController.step_info,
         otp_verification: Idv::OtpVerificationController.step_info,
+        multi_socure_document_capture: Idv::Socure::MultiDocumentCaptureController.step_info,
         request_letter: Idv::ByMail::RequestLetterController.step_info,
         enter_password: Idv::EnterPasswordController.step_info,
         personal_key: Idv::PersonalKeyController.step_info,

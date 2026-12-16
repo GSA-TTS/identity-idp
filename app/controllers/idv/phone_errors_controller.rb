@@ -11,6 +11,7 @@ module Idv
 
     before_action :confirm_step_allowed, except: [:failure]
     before_action :set_gpo_letter_available
+    before_action :set_multi_evidence_available
     before_action :ignore_form_step_wait_requests
 
     def warning
@@ -79,6 +80,10 @@ module Idv
 
     def set_gpo_letter_available
       @gpo_letter_available = gpo_verify_by_mail_policy.send_letter_available?
+    end
+
+    def set_multi_evidence_available
+      @multi_evidence_available = resolved_authn_context_result.facial_match?
     end
   end
 end

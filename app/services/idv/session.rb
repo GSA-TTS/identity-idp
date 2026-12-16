@@ -28,6 +28,8 @@ module Idv
   # @attr ipp_aamva_redirect_url [String, nil]
   # @attr ipp_aamva_result [Hash, nil]
   # @attr mail_only_warning_shown [Boolean, nil]
+  # @attr multi_document_capture_session_uuid [String, nil]
+  # @attr multi_evidence_proofed [Boolean, nil]
   # @attr opted_in_to_in_person_proofing [Boolean, nil]
   # @attr passport_requested [Boolean, nil]
   # @attr personal_key [String, nil]
@@ -98,6 +100,8 @@ module Idv
       ipp_aamva_redirect_url
       ipp_aamva_result
       mail_only_warning_shown
+      multi_document_capture_session_uuid
+      multi_evidence_proofed
       opted_in_to_in_person_proofing
       personal_key
       phone_confirmation_manually_reviewed
@@ -407,6 +411,10 @@ module Idv
 
     def inherited_proofed?
       !!clear1_allowed && !!clear1_verified
+    end
+
+    def multi_evidence_proofed?
+      multi_evidence_proofed == true
     end
 
     def address_mechanism_chosen?

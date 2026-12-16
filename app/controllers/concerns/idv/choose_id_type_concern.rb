@@ -10,21 +10,49 @@ module Idv
       Idp::Constants::DocumentTypes::PASSPORT_TYPES.include?(chosen_id_type)
     end
 
-    def set_document_type_requested
+    def set_document_type_requested(multi: false)
+      if multi
+        dcs = multi_document_capture_session
+      else
+        dcs = document_capture_session
+      end
+
       case chosen_id_type
       when Idp::Constants::DocumentTypes::PASSPORT
-        document_capture_session.request_passport_book!
+        dcs.request_passport_book!
       when Idp::Constants::DocumentTypes::PASSPORT_CARD
-        document_capture_session.request_passport_card!
+        dcs.request_passport_card!
       when Idp::Constants::DocumentTypes::MDL
-        document_capture_session.request_mdl!
+        dcs.request_mdl!
       when *Idp::Constants::DocumentTypes::SUPPORTED_STATE_ID_TYPES
-        document_capture_session.request_state_id!
+        dcs.request_state_id!
       end
     end
 
     def choose_id_type_form_params
       params.require(:doc_auth).permit(:choose_id_type_preference)
+    end
+
+    def multi_evidence?
+      @multi_evidence ||= params.permit(:multi).present? &&
+                          params[:multi] == 'true'
+    end
+
+    def multi_document_capture_session
+      @multi_document_capture_session ||= begin
+        if idv_session.multi_document_capture_session_uuid.present?
+          DocumentCaptureSession.find_by(uuid: idv_session.multi_document_capture_session_uuid)
+        else
+          dcs = DocumentCaptureSession.create(
+            user_id: current_user.id,
+            issuer: sp_session[:issuer],
+            doc_auth_vendor: Idp::Constants::Vendors::SOCURE,
+            requested_at: Time.zone.now,
+          )
+          idv_session.multi_document_capture_session_uuid = dcs.uuid
+          dcs
+        end
+      end
     end
 
     def selected_id_type
@@ -60,6 +88,10 @@ module Idv
         mdl_enabled: mdl_enabled?,
         disable_mdl: mdl_disabled?,
         show_verify_in_person:,
+        multi_state_id_disabled: multi_state_id_disabled?,
+        multi_passport_disabled: multi_passport_disabled?,
+        multi_mdl_disabled: multi_mdl_disabled?,
+        multi_passport_card_disabled: multi_passport_card_disabled?,
       }
     end
 
@@ -106,6 +138,22 @@ module Idv
 
     def mdl_disabled?
       params.permit(:disable_mdl)[:disable_mdl].present?
+    end
+
+    def multi_state_id_disabled?
+      multi_evidence? && document_capture_session.state_id_requested?
+    end
+
+    def multi_passport_disabled?
+      multi_evidence? && document_capture_session.passport_book_requested?
+    end
+
+    def multi_mdl_disabled?
+      multi_evidence? && document_capture_session.mdl_requested?
+    end
+
+    def multi_passport_card_disabled?
+      multi_evidence? && document_capture_session.passport_card_requested?
     end
   end
 end

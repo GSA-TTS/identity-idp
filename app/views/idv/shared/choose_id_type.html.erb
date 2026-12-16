@@ -152,10 +152,10 @@
       <%= render ValidatedFieldComponent.new(
             as: :radio_buttons,
             collection: [
-              [t('doc_auth.forms.id_type_preference.drivers_license'), :state_id_card],
-              [t('doc_auth.forms.id_type_preference.passport'), :passport, disabled: disable_passports],
-              (passport_cards_enabled ? [t('doc_auth.forms.id_type_preference.passport_card'), :passport_card, disabled: disable_passports] : nil),
-              (mdl_enabled || disable_mdl ? [t('doc_auth.forms.id_type_preference.mdl'), :mobile_drivers_license, disabled: disable_mdl] : nil),
+              (!multi_state_id_disabled ? [t('doc_auth.forms.id_type_preference.drivers_license'), :state_id_card] : nil),
+              (!multi_passport_disabled ? [t('doc_auth.forms.id_type_preference.passport'), :passport, disabled: disable_passports] : nil),
+              (passport_cards_enabled && !multi_passport_card_disabled ? [t('doc_auth.forms.id_type_preference.passport_card'), :passport_card, disabled: disable_passports] : nil),
+              (!multi_mdl_disabled ? [t('doc_auth.forms.id_type_preference.mdl'), :mobile_drivers_license, disabled: disable_mdl] : nil),
             ].compact,
             form: f,
             input_html: { class: 'usa-radio__input--tile' },

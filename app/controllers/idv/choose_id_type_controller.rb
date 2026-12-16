@@ -12,17 +12,24 @@ module Idv
     def show
       analytics.idv_doc_auth_choose_id_type_visited(**analytics_arguments)
 
+      if multi_evidence?
+        if idv_session.multi_document_capture_session_uuid.present?
+          redirect_to idv_socure_multi_document_capture_url(multi: true) and return
+        end
+        # Todo: disble previous document tpe
+      end
+
       render 'idv/shared/choose_id_type',
              locals: locals_attrs(
                presenter: Idv::ChooseIdTypePresenter.new,
-               form_submit_url: idv_choose_id_type_path,
+               form_submit_url: idv_choose_id_type_path(multi: multi_evidence?),
                show_verify_in_person: in_person_opt_in_available?,
              ),
              layout: true
     end
 
     def update
-      clear_future_steps!
+      clear_future_steps! unless multi_evidence?
 
       if params[:verify_in_person].present? && in_person_opt_in_available?
         idv_session.opted_in_to_in_person_proofing = true
@@ -46,8 +53,12 @@ module Idv
          !dos_passport_api_healthy?(analytics:, step: 'choose_id_type')
         redirect_to idv_choose_id_type_url(passports: false)
       elsif result.success?
-        set_document_type_requested
-        redirect_to next_step
+        # if idv_session.multi_document_capture_session_uuid.present?
+          set_document_type_requested(multi: multi_evidence?)
+        # else
+          # set_document_type_requested
+          redirect_to next_step
+        # end
       else
         redirect_to idv_choose_id_type_url
       end
@@ -85,6 +96,8 @@ module Idv
     def next_step
       if idv_session.phone_first_flow? && !idv_session.skip_hybrid_handoff?
         idv_hybrid_handoff_url
+      elsif multi_evidence?
+        idv_socure_multi_document_capture_url(multi: true)
       else
         idv_document_capture_url
       end

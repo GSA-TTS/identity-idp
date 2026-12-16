@@ -18,7 +18,7 @@ class SocureDocvResultsJob < ApplicationJob
     docv_result_response = timer.time('vendor_request') do
       socure_document_verification_result
     end
-
+puts "socure_docv_results_job docv_result_response: #{docv_result_response.inspect}"
     log_verification_request(
       docv_result_response:,
       vendor_request_time_in_ms: timer.results['vendor_request'],

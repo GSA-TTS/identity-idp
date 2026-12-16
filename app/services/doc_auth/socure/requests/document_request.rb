@@ -5,7 +5,7 @@ module DocAuth
     module Requests
       class DocumentRequest < DocAuth::Socure::Request
         attr_reader :customer_user_id, :redirect_url, :language, :error_redirect_url,
-                    :liveness_checking_required, :document_capture_session
+                    :liveness_checking_required, :document_capture_session, :previous_reference_id
 
         PASSPORT_DOCUMENT_TYPE = 'passport'
         DRIVERS_LICENSE_DOCUMENT_TYPE = 'license'
@@ -17,7 +17,8 @@ module DocAuth
           language:,
           document_capture_session:,
           liveness_checking_required: false,
-          error_redirect_url: nil
+          error_redirect_url: nil,
+          previous_reference_id: nil
         )
           @customer_user_id = customer_user_id
           @redirect_url = redirect_url
@@ -25,6 +26,7 @@ module DocAuth
           @liveness_checking_required = liveness_checking_required
           @document_capture_session = document_capture_session
           @error_redirect_url = error_redirect_url
+          @previous_reference_id = previous_reference_id
         end
 
         def body
@@ -52,7 +54,8 @@ module DocAuth
           {
             config:,
             customerUserId: customer_user_id,
-          }.to_json
+            previousReferenceId: previous_reference_id,
+          }.compact.to_json
         end
 
         private
@@ -83,6 +86,8 @@ module DocAuth
         end
 
         def use_case_key
+          return IdentityConfig.store.idv_socure_docv_flow_id_only_multi_evidence if previous_reference_id.present?
+
           if document_capture_session.mdl_requested?
             IdentityConfig.store.idv_socure_docv_flow_id_only
           elsif liveness_checking_required
