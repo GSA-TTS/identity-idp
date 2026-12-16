@@ -26,7 +26,8 @@ const PRIVATE_JWK: JsonWebKey = {
 const CLIENT_ID = 'urn:gov:gsa:openidconnect:sp:mybenefits';
 const SEALED =
   'eyJhbGciOiJFQ0RILUVTIiwiZW5jIjoiQTI1NkdDTSIsImN0eSI6Imp3aytqc29uIiwiYXB2IjoiZFhKdU9tZHZkanBuYzJFNmIzQmxibWxrWTI5dWJtVmpkRHB6Y0RwdGVXSmxibVZtYVhSeiIsImtpZCI6IlNnWjRBZzRDSTdmX242Q1ZNb2x0TFJuMTJPbWV6MmRCYjA5Z1FIOXlHQXciLCJlcGsiOnsia3R5IjoiRUMiLCJjcnYiOiJQLTI1NiIsIngiOiJXaEhjOW95eUNxV3YzZURKYUJ2cUw0dVVzN2lTQ1dXeXNfVk04R1ZuWElJIiwieSI6Ink2SzByNlU1ZnRVRGZkSkhBc2Y2SXdoWTZQd0g3UHRIRngxOVdJbG5zUE0ifX0..-lfXLlNEMzQDQv2N.Q0NBLQ2e2t8gwW2YsuwA9w7a6e_Nd_3LQpsArc_pmgr9doO9rA_DogYSiZx1hHQbAbqT2McpZ6axAIH9ojeC3Uau0cHsla2oeL1E8_M2RA.c7vHO-mqcd4u8sl9Bd8-Ng';
-const EXPECTED_SITE_KEY = '5Y0uhUuT8HiUkJYzc_BirXjtuBM0rx0ScHGD7KLzlDE';
+// A random test value, not a credential.
+const EXPECTED_SITE_KEY = '5Y0uhUuT8HiUkJYzc_BirXjtuBM0rx0ScHGD7KLzlDE'; // gitleaks:allow
 
 const encoder = new TextEncoder();
 const fromBase64Url = (value: string) => new Uint8Array(Buffer.from(value, 'base64url'));
