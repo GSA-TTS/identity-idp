@@ -21,11 +21,7 @@ RSpec.describe EventSummarizer::IdvMatcher do
       end
     end
 
-    def socure_submission(
-      success:,
-      reason_codes: [],
-      document_type_key: 'document_metadata'
-    )
+    def socure_submission(success:, reason_codes: [])
       {
         '@timestamp' => Time.zone.now,
         'name' => 'idv_socure_verification_data_requested',
@@ -34,7 +30,7 @@ RSpec.describe EventSummarizer::IdvMatcher do
             'event_properties' => {
               'success' => success,
               'vendor' => 'Socure',
-              document_type_key => { 'type' => 'Drivers License' },
+              'document_metadata' => { 'type' => 'Drivers License' },
               'reason_codes' => reason_codes,
             },
           },
@@ -564,20 +560,38 @@ RSpec.describe EventSummarizer::IdvMatcher do
       end
 
       context 'when the vendor accepted the images' do
-        it 'says the images were accepted, not that the user was verified' do
-          expect(significant_events).to include(
-            have_attributes(
-              type: :document_images_accepted,
-              description: "Socure DocV accepted the user's drivers license images",
-            ),
-          )
-          expect(significant_events).not_to include(
-            have_attributes(description: a_string_including('successfully verified')),
-          )
+        context 'with the current document metadata field' do
+          it 'says the images were accepted, not that the user was verified' do
+            expect(significant_events).to include(
+              have_attributes(
+                type: :document_images_accepted,
+                description: "Socure DocV accepted the user's drivers license images",
+              ),
+            )
+            expect(significant_events).not_to include(
+              have_attributes(description: a_string_including('successfully verified')),
+            )
+          end
         end
 
         context 'with the historical document type field' do
-          let(:event) { socure_submission(success:, document_type_key: 'document_type') }
+          let(:timestamp) { Time.zone.parse('2025-06-11 16:07:22.632') }
+          let(:event) do
+            {
+              '@timestamp' => timestamp,
+              'name' => 'idv_socure_verification_data_requested',
+              '@message' => {
+                'properties' => {
+                  'event_properties' => {
+                    'success' => success,
+                    'vendor' => 'Socure',
+                    'document_type' => { 'type' => 'Drivers License' },
+                    'reason_codes' => [],
+                  },
+                },
+              },
+            }
+          end
 
           it 'reads the document type from the historical field' do
             expect(significant_events).to include(
