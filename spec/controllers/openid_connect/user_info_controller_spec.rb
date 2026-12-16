@@ -434,6 +434,21 @@ RSpec.describe OpenidConnect::UserInfoController do
         end
       end
 
+      context 'when the client is taken off the site key list after the token was issued' do
+        before do
+          allow(IdentityConfig.store).to receive(:site_key_allowed_issuers).and_return([])
+        end
+
+        it 'omits the site key claims but still answers' do
+          action
+
+          expect(response).to be_ok
+          expect(json_response).not_to have_key(:site_key)
+          expect(json_response).not_to have_key(:site_key_public)
+          expect(json_response[:sub]).to eq(identity.uuid)
+        end
+      end
+
       context 'when decrypting the cached session key fails transiently' do
         let(:presenter_analytics) { FakeAnalytics.new(user:) }
 

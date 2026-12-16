@@ -230,12 +230,13 @@ class OpenidConnectUserInfoPresenter
     @out_of_band_session_accessor ||= OutOfBandSessionAccessor.new(identity.rails_session_id)
   end
 
-  # The site key is released only when the request proved possession of the key it is sealed to
-  # (the DPoP key, passed in by the controller) and the key is still open in the person's
-  # session. A request that granted the scope but cannot meet both leaves the claims out, so the
-  # service provider re-authorizes rather than receiving a key it cannot use.
   def site_key_releasable?
-    p256_recipient? && site_key_record.present? && site_key_private_key.present?
+    site_key_allowed? &&
+      p256_recipient? && site_key_record.present? && site_key_private_key.present?
+  end
+
+  def site_key_allowed?
+    identity.service_provider_record&.site_key_allowed? == true
   end
 
   def p256_recipient?
