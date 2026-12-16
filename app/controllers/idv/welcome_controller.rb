@@ -5,6 +5,7 @@ module Idv
     include Idv::AvailabilityConcern
     include IdvStepConcern
     include StepIndicatorConcern
+    include IdvResolutionStepdownConcern
 
     before_action :confirm_user_is_not_suspended
     before_action :confirm_step_allowed
@@ -14,6 +15,7 @@ module Idv
 
     def show
       analytics.idv_doc_auth_welcome_visited(**analytics_arguments.except(:proofing_components))
+      handle_identity_resolution_stepdown and return if request_has_stepped_down?
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
         .call('welcome', :view, true)
