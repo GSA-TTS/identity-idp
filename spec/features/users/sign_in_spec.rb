@@ -63,7 +63,7 @@ RSpec.feature 'Sign in' do
   end
 
   context 'when the device is remembered' do
-    def remember_device_and_sign_out_user
+    let(:user) do
       user = user_with_2fa
       sign_in_user(user)
       check t('forms.messages.remember_device')
@@ -72,8 +72,6 @@ RSpec.feature 'Sign in' do
       first(:button, t('links.sign_out')).click
       user
     end
-
-    let(:user) { remember_device_and_sign_out_user }
 
     context 'when the user is subsequently suspended' do
       before do
