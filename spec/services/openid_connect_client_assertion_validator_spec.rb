@@ -158,7 +158,12 @@ RSpec.describe OpenidConnectClientAssertionValidator do
     end
 
     context 'with no expiration claim' do
-      before { jwt_payload.delete(:exp) }
+      before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_claim,
+        ).and_return(true)
+        jwt_payload.delete(:exp)
+      end
 
       it 'is invalid' do
         expect(validator.valid?).to eq(false)
@@ -171,7 +176,12 @@ RSpec.describe OpenidConnectClientAssertionValidator do
     end
 
     context 'with an expiration further from the issued at claim than the maximum lifetime' do
-      before { jwt_payload[:exp] = 1.hour.from_now.to_i }
+      before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_claim,
+        ).and_return(true)
+        jwt_payload[:exp] = 1.hour.from_now.to_i
+      end
 
       it 'is invalid' do
         expect(validator.valid?).to eq(false)
@@ -186,8 +196,24 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       end
     end
 
+    context 'with an expiration further than the max allowed, but validation is turned off' do
+      before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_claim,
+        ).and_return(false)
+        jwt_payload[:exp] = 1.hour.from_now.to_i
+      end
+
+      it 'is valid' do
+        expect(validator.valid?).to eq(true)
+      end
+    end
+
     context 'with no issued at claim and an expiration beyond the maximum lifetime from now' do
       before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_claim,
+        ).and_return(true)
         jwt_payload.delete(:iat)
         jwt_payload[:exp] = 1.hour.from_now.to_i
       end
@@ -195,6 +221,21 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       it 'is invalid' do
         expect(validator.valid?).to eq(false)
         expect(validator.errors.first).to have_attributes(type: :invalid_exp)
+      end
+    end
+
+    context 'with no issued at claim and an expiration slightly beyond the maximum lifetime' do
+      # this accounts for clock skew between servers and we currently allow 10 seconds of leeway
+      before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_claim,
+        ).and_return(true)
+        jwt_payload.delete(:iat)
+        jwt_payload[:exp] = 310.seconds.from_now.to_i
+      end
+
+      it 'is valid' do
+        expect(validator.valid?).to eq(true)
       end
     end
 

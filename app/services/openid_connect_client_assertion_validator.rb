@@ -86,6 +86,8 @@ class OpenidConnectClientAssertionValidator
   end
 
   def validate_exp(payload)
+    return unless IdentityConfig.store.validate_private_key_jwt_exp_claim
+
     exp = payload['exp']
     unless exp.is_a?(Numeric)
       add_error(MISSING_EXP_MESSAGE, :missing_exp)
@@ -94,7 +96,7 @@ class OpenidConnectClientAssertionValidator
 
     issued_at = payload['iat'].is_a?(Numeric) ? payload['iat'].to_i : Time.zone.now.to_i
     max_lifetime = IdentityConfig.store.client_assertion_max_lifetime_seconds
-    return if exp.to_i - issued_at <= max_lifetime
+    return if exp.to_i - issued_at <= max_lifetime + ISSUED_AT_LEEWAY_SECONDS
 
     add_error(format(INVALID_EXP_MESSAGE, max_lifetime), :invalid_exp)
   end
