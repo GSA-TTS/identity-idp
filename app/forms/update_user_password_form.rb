@@ -17,8 +17,7 @@ class UpdateUserPasswordForm
   def submit(params)
     @password = params[:password]
     @password_confirmation = params[:password_confirmation]
-    success = valid?
-    process_valid_submission if success
+    success = valid? && process_valid_submission
     FormResponse.new(success: success, errors: errors, extra: extra_analytics_attributes)
   end
 
@@ -30,18 +29,34 @@ class UpdateUserPasswordForm
     vault = SiteKeys::Vault.new(user:, user_session: user_session || {}, analytics:)
     expected_fingerprint = vault.stored_fingerprint
     rewrapped_site_key = rewrap_site_key(vault)
+    return false if errors.any?
+
     ActiveRecord::Base.transaction do
       user.update!(password: password)
       vault.store_rewrapped!(rewrapped_site_key, expected_fingerprint:)
     end
     encrypt_user_profiles
+    true
+  rescue SiteKeys::ConcurrentChangeError
+    # The password change rolled back, so the password and the key still match.
+    errors.add(:password, I18n.t('errors.general'), type: :site_key_changed)
+    false
   end
 
-  # A key whose session copy cannot be read right now keeps its old wrap; the next sign-in finds
-  # it stale and starts over.
+  # A key that is not unlocked here has nothing to re-wrap, and the change goes ahead. If the key
+  # is unlocked but its session copy cannot be read, or wrapping it under the new password fails,
+  # the change stops here and the person can try again.
   def rewrap_site_key(vault)
-    vault.wrap_cached_key(password)
+    return unless vault.unlocked?
+
+    rewrapped = vault.wrap_cached_key(password)
+    if rewrapped.nil?
+      raise Encryption::EncryptionError, 'cached site key could not be read'
+    end
+
+    rewrapped
   rescue Encryption::EncryptionError
+    errors.add(:password, I18n.t('errors.general'), type: :site_key_rewrap_failed)
     nil
   end
 

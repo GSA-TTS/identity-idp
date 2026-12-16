@@ -60,14 +60,17 @@ module SiteKeys
       cipher.wrap(private_key, new_password) if private_key
     end
 
-    # Stores the wrap `wrap_cached_key` made, inside the transaction that changes the password,
-    # unless another session changed the row since. A key locked in this session keeps its old
-    # wrap; the next sign-in finds it stale and starts over.
+    # Stores the wrap `wrap_cached_key` made, inside the transaction that changes the password.
+    # A key locked in this session keeps its old wrap; the next sign-in finds it stale and starts
+    # over. A key deleted since needs nothing.
+    # @raise [ConcurrentChangeError] when another session changed the key since, so the password
+    #   change rolls back instead of leaving the key under a different password
     def store_rewrapped!(encrypted_private_key, expected_fingerprint:)
       return if encrypted_private_key.nil?
 
       current = SiteKey.lock.find_by(user_id: user.id)
-      return if current.nil? || fingerprint_of(current) != expected_fingerprint
+      return if current.nil?
+      raise ConcurrentChangeError if fingerprint_of(current) != expected_fingerprint
 
       current.update!(encrypted_private_key:)
       user.association(:site_key).target = current

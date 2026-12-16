@@ -152,14 +152,18 @@ RSpec.describe SiteKeys::Vault do
       expect(vault.wrap_cached_key('a brand new password')).to be_nil
     end
 
-    it 'leaves a key another session rewrapped since alone' do
+    it 'raises and leaves alone a key another session rewrapped since' do
       expected_fingerprint = vault.stored_fingerprint
       vault.unlock(password)
       other = fresh_vault
       other.unlock(password)
       rewrap(other, 'other session password')
 
-      vault.store_rewrapped!(vault.wrap_cached_key('a brand new password'), expected_fingerprint:)
+      expect do
+        vault.store_rewrapped!(
+          vault.wrap_cached_key('a brand new password'), expected_fingerprint:
+        )
+      end.to raise_error(SiteKeys::ConcurrentChangeError)
 
       expect(fresh_vault.unlock('other session password')).to eq(created.private_key)
     end
