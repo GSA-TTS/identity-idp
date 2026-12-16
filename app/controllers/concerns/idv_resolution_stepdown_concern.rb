@@ -5,7 +5,7 @@ module IdvResolutionStepdownConcern
 
   def request_has_stepped_down?
     resolved_authn_context_result&.idv_resolution_stepdown_eligible? &&
-      user_session[:idv_resolution_stepdown].present?
+      user_session.dig(:idv_resolution_stepdown, :issuer) == current_sp.issuer
   end
 
   def idv_resolution_stepdown_pii
@@ -30,14 +30,16 @@ module IdvResolutionStepdownConcern
   end
 
   def handle_identity_resolution_stepdown
-    user_session[:idv_resolution_stepdown] = {
-      issuer: current_sp.issuer,
-      encrypted_pii: SessionEncryptor.new.kms_encrypt(pii_to_be_stored.to_json),
-      # The consent the person gives on the next screen must be newer than this, so an older
-      # consent to the same service provider never approves the stepped-down attributes.
-      stepped_down_at: Time.zone.now.iso8601,
-      document_capture_session_uuid: idv_session.document_capture_session_uuid,
-    }
+    if idv_resolution_stepdown_time.blank?
+      user_session[:idv_resolution_stepdown] = {
+        issuer: current_sp.issuer,
+        encrypted_pii: SessionEncryptor.new.kms_encrypt(pii_to_be_stored.to_json),
+        # The consent the person gives on the next screen must be newer than this, so an older
+        # consent to the same service provider never approves the stepped-down attributes.
+        stepped_down_at: Time.zone.now.iso8601,
+        document_capture_session_uuid: idv_session.document_capture_session_uuid,
+      }
+    end
 
     idv_session.clear
 
