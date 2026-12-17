@@ -348,18 +348,14 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         render
 
         disclosure = Capybara.string(rendered).find('p.copy--muted')
-        expect(disclosure).to have_content(
-          t('notices.sign_in.recaptcha.disclosure_statement')
-        )
+        expect(disclosure).to have_content(t('notices.sign_in.recaptcha.disclosure_statement'))
       end
     end
 
     it 'does not render the recaptcha disclosure when recaptcha is disabled' do
       render
 
-      expect(rendered).not_to have_content(
-        t('notices.sign_in.recaptcha.disclosure_statement')
-      )
+      expect(rendered).not_to have_content(t('notices.sign_in.recaptcha.disclosure_statement'))
     end
 
     context 'with a service provider' do

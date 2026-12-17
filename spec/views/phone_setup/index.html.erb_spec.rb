@@ -44,9 +44,7 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
     it 'contains link to Google policy page' do
       render
 
-      expect(rendered).to have_content(
-        t('notices.sign_in.recaptcha.disclosure_statement')
-      )
+      expect(rendered).to have_content(t('notices.sign_in.recaptcha.disclosure_statement'))
     end
   end
 
