@@ -74,6 +74,9 @@ class RecaptchaEnterpriseForm
       ja3_fingerprint:,
       ja4_fingerprint:,
     )
+  rescue Google::Cloud::Error => error
+    log_analytics(error:)
+    nil
   end
 
   def log_analytics(result: nil, error: nil)

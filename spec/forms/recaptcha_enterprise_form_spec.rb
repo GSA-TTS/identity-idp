@@ -368,6 +368,52 @@ RSpec.describe RecaptchaEnterpriseForm do
         end
       end
     end
+
+    context 'when RecaptchaService raises a Google::Cloud::Error' do
+      let(:token) { 'token' }
+      let(:recaptcha_action) { 'ACTION' }
+      let(:recaptcha_service) { instance_double(RecaptchaService) }
+      let(:error) { Google::Cloud::UnavailableError.new('unavailable') }
+
+      before do
+        allow(RecaptchaService).to receive(:new).and_return(recaptcha_service)
+        allow(recaptcha_service).to receive(:create_assessment).and_raise(error)
+      end
+
+      [
+        Google::Cloud::UnavailableError,
+        Google::Cloud::DeadlineExceededError,
+        Google::Cloud::InvalidArgumentError,
+        Google::Cloud::Error,
+      ].each do |error_class|
+        context "when #{error_class} is raised" do
+          let(:error) { error_class.new('error message') }
+
+          it 'fails open with nil assessment id' do
+            response, assessment_id = result
+
+            expect(response.to_h).to eq(success: true)
+            expect(assessment_id).to be_nil
+          end
+
+          it 'logs analytics with the exception class' do
+            result
+
+            expect(analytics).to have_logged_event(
+              'reCAPTCHA verify result received',
+              evaluated_as_valid: true,
+              exception_class: error_class.name,
+              score_threshold: score_threshold,
+              form_class: 'RecaptchaEnterpriseForm',
+              recaptcha_action:,
+              ja3_present: true,
+              ja4_present: true,
+              recaptcha_enterprise_additional_context_enabled: false,
+            )
+          end
+        end
+      end
+    end
   end
 
   def stub_recaptcha_response(body:, action:, site_key: recaptcha_site_key, token: nil)
