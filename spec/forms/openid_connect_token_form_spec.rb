@@ -422,7 +422,7 @@ RSpec.describe OpenidConnectTokenForm do
         context 'with no expiration' do
           before do
             allow(IdentityConfig.store).to receive(
-              :validate_private_key_jwt_exp_claim,
+              :validate_private_key_jwt_exp_and_jti,
             ).and_return(true)
             jwt_payload.except!(:exp)
           end
@@ -438,7 +438,7 @@ RSpec.describe OpenidConnectTokenForm do
         context 'with no expiration and validation is turned off' do
           before do
             allow(IdentityConfig.store).to receive(
-              :validate_private_key_jwt_exp_claim,
+              :validate_private_key_jwt_exp_and_jti,
             ).and_return(false)
             jwt_payload.except!(:exp)
           end
@@ -451,7 +451,7 @@ RSpec.describe OpenidConnectTokenForm do
         context 'with an expiration further out than the maximum lifetime' do
           before do
             allow(IdentityConfig.store).to receive(
-              :validate_private_key_jwt_exp_claim,
+              :validate_private_key_jwt_exp_and_jti,
             ).and_return(true)
             jwt_payload[:exp] = 1.hour.from_now.to_i
           end
@@ -471,7 +471,7 @@ RSpec.describe OpenidConnectTokenForm do
           # this accounts for clock skew between servers and we currently allow 10 seconds
           before do
             allow(IdentityConfig.store).to receive(
-              :validate_private_key_jwt_exp_claim,
+              :validate_private_key_jwt_exp_and_jti,
             ).and_return(true)
             jwt_payload[:exp] = 310.seconds.from_now.to_i
           end
@@ -484,7 +484,7 @@ RSpec.describe OpenidConnectTokenForm do
         context 'with an expiration less than the maximum lifetime' do
           before do
             allow(IdentityConfig.store).to receive(
-              :validate_private_key_jwt_exp_claim,
+              :validate_private_key_jwt_exp_and_jti,
             ).and_return(true)
             jwt_payload[:exp] = 200.seconds.from_now.to_i
           end
@@ -497,7 +497,7 @@ RSpec.describe OpenidConnectTokenForm do
         context 'with an expiration greater than max allowed and validation turned off' do
           before do
             allow(IdentityConfig.store).to receive(
-              :validate_private_key_jwt_exp_claim,
+              :validate_private_key_jwt_exp_and_jti,
             ).and_return(false)
             jwt_payload[:exp] = 400.seconds.from_now.to_i
           end
@@ -508,9 +508,12 @@ RSpec.describe OpenidConnectTokenForm do
         end
 
         context 'with no jti' do
-          before { jwt_payload.except!(:jti) }
-
           it 'is invalid' do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload.except!(:jti)
+
             expect(valid?).to eq(false)
             expect(form.errors[:client_assertion]).to include(
               OpenidConnectClientAssertionValidator::MISSING_JTI_MESSAGE,
@@ -520,6 +523,10 @@ RSpec.describe OpenidConnectTokenForm do
 
         context 'when the same client assertion is presented again' do
           it 'accepts the first request and refuses the replay' do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+
             expect(form.submit.success?).to eq(true)
             expect(form.response).to include(:access_token)
 

@@ -126,6 +126,10 @@ RSpec.describe DocumentImagesForm do
       end
 
       it 'is invalid' do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(true)
+
         expect(response).to_not be_success
         expect(form.errors.details[:client_assertion]).to include(
           error: OpenidConnectClientAssertionValidator::MISSING_EXP_MESSAGE,
@@ -140,6 +144,10 @@ RSpec.describe DocumentImagesForm do
       end
 
       it 'accepts the first request and refuses the replay' do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(true)
+
         expect(response).to be_success
         expect(replay.submit).to_not be_success
         expect(replay.errors.details[:client_assertion]).to include(

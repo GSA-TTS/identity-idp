@@ -160,7 +160,7 @@ RSpec.describe OpenidConnectClientAssertionValidator do
     context 'with no expiration claim' do
       before do
         allow(IdentityConfig.store).to receive(
-          :validate_private_key_jwt_exp_claim,
+          :validate_private_key_jwt_exp_and_jti,
         ).and_return(true)
         jwt_payload.delete(:exp)
       end
@@ -178,7 +178,7 @@ RSpec.describe OpenidConnectClientAssertionValidator do
     context 'with an expiration further from the issued at claim than the maximum lifetime' do
       before do
         allow(IdentityConfig.store).to receive(
-          :validate_private_key_jwt_exp_claim,
+          :validate_private_key_jwt_exp_and_jti,
         ).and_return(true)
         jwt_payload[:exp] = 1.hour.from_now.to_i
       end
@@ -199,7 +199,7 @@ RSpec.describe OpenidConnectClientAssertionValidator do
     context 'with an expiration further than the max allowed, but validation is turned off' do
       before do
         allow(IdentityConfig.store).to receive(
-          :validate_private_key_jwt_exp_claim,
+          :validate_private_key_jwt_exp_and_jti,
         ).and_return(false)
         jwt_payload[:exp] = 1.hour.from_now.to_i
       end
@@ -212,7 +212,7 @@ RSpec.describe OpenidConnectClientAssertionValidator do
     context 'with no issued at claim and an expiration beyond the maximum lifetime from now' do
       before do
         allow(IdentityConfig.store).to receive(
-          :validate_private_key_jwt_exp_claim,
+          :validate_private_key_jwt_exp_and_jti,
         ).and_return(true)
         jwt_payload.delete(:iat)
         jwt_payload[:exp] = 1.hour.from_now.to_i
@@ -228,7 +228,7 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       # this accounts for clock skew between servers and we currently allow 10 seconds of leeway
       before do
         allow(IdentityConfig.store).to receive(
-          :validate_private_key_jwt_exp_claim,
+          :validate_private_key_jwt_exp_and_jti,
         ).and_return(true)
         jwt_payload.delete(:iat)
         jwt_payload[:exp] = 310.seconds.from_now.to_i
@@ -250,10 +250,13 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       end
     end
 
-    context 'with no jti claim' do
-      before { jwt_payload.delete(:jti) }
-
+    context 'with no jti claim and validation is turned on' do
       it 'is invalid' do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(true)
+        jwt_payload.delete(:jti)
+
         expect(validator.valid?).to eq(false)
         expect(validator.errors.first).to have_attributes(
           attribute: :client_assertion,
@@ -263,9 +266,26 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       end
     end
 
+    context 'with no jti claim and validation is turned off' do
+      it 'is valid' do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(false)
+        jwt_payload.delete(:jti)
+
+        expect(validator.valid?).to eq(true)
+      end
+    end
+
     context 'when the same assertion is presented a second time' do
       let(:second_validator) do
         described_class.new(client_assertion:, client_id:, service_provider:, audience_url:)
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(true)
       end
 
       it 'accepts the first presentation and refuses the replay' do

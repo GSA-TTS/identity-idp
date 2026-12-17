@@ -86,7 +86,7 @@ class OpenidConnectClientAssertionValidator
   end
 
   def validate_exp(payload)
-    return unless IdentityConfig.store.validate_private_key_jwt_exp_claim
+    return unless IdentityConfig.store.validate_private_key_jwt_exp_and_jti
 
     exp = payload['exp']
     unless exp.is_a?(Numeric)
@@ -103,6 +103,8 @@ class OpenidConnectClientAssertionValidator
 
   # `jti`s can only be used once, to prevent replays
   def validate_jti_unused(payload)
+    return unless IdentityConfig.store.validate_private_key_jwt_exp_and_jti
+
     jti = payload['jti']
     unless jti.is_a?(String) && jti.present?
       add_error(MISSING_JTI_MESSAGE, :missing_jti)
