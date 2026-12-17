@@ -4,14 +4,6 @@
 
 <p><%= t('account_recovery.confirm_request.notification_html', email: email) %></p>
 
-<% if flash[:success].present? %>
-  <%= render AlertComponent.new(type: :success, message: flash[:success]) %>
-<% end %>
-
-<% if flash[:error].present? %>
-  <%= render AlertComponent.new(type: :error, message: flash[:error]) %>
-<% end %>
-
 <%= render TroubleshootingOptionsComponent.new do |c| %>
   <% c.with_header { t('components.troubleshooting_options.default_heading') } %>
   <% if @resend_token.present? %>
@@ -26,6 +18,10 @@
     <% end %>
   <% end %>
   <% c.with_option(
-       url: '#',
+       url: MarketingSite.help_center_article_url(
+         category: 'trouble-signing-in',
+         article: 'issues-with-authentication-methods',
+       ),
+       new_tab: true,
      ).with_content(t('account_recovery.confirm_request.how_it_works')) %>
 <% end %>

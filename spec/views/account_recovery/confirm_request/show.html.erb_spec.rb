@@ -12,11 +12,11 @@ RSpec.describe 'account_recovery/confirm_request/show.html.erb' do
   end
 
   %i[en es fr zh].each do |locale|
-    it "keeps the confirmation content in #{locale}" do
+    it "renders the confirmation with a help link in #{locale}" do
       I18n.with_locale(locale) do
         render
 
-        expect(rendered).to have_css('h1', text: 'We received your account recovery request')
+        expect(rendered).to have_css('h1', text: 'Check your email')
         expect(rendered).to have_css('strong', text: 'signed-in@example.com')
         expect(rendered).to have_css(
           'p',
@@ -25,6 +25,18 @@ RSpec.describe 'account_recovery/confirm_request/show.html.erb' do
           count: 1,
         )
         expect(rendered).to have_css('p', count: 1)
+        expect(rendered).to have_css(
+          'h2',
+          text: t('components.troubleshooting_options.default_heading'),
+        )
+        help_url = MarketingSite.help_center_article_url(
+          category: 'trouble-signing-in',
+          article: 'issues-with-authentication-methods',
+        )
+        expect(rendered).to have_css(
+          "a[href='#{help_url}'][target='_blank']",
+          text: 'How account recovery works',
+        )
       end
     end
   end
@@ -38,20 +50,16 @@ RSpec.describe 'account_recovery/confirm_request/show.html.erb' do
     expect(rendered).to include('&lt;script&gt;')
   end
 
-  it 'offers a resend action and a placeholder help-center link' do
+  it 'offers a resend action ahead of the help link' do
     assign(:resend_token, 'signed-resend-token')
 
     render
 
-    expect(rendered).to have_link(
-      t('account_recovery.confirm_request.resend_email'),
-      href: '#',
-    )
-    expect(rendered).to have_link(
-      t('account_recovery.confirm_request.how_it_works'),
-      href: '#',
-    )
     expect(rendered).to have_css('.troubleshooting-options__options > li', count: 2)
+    expect(rendered).to have_css(
+      '.troubleshooting-options__options > li:first-child a[href="#"]',
+      text: t('account_recovery.confirm_request.resend_email'),
+    )
     expect(rendered).to have_css(
       'form[action="/account_recovery/resend_request"][method="post"]',
     )
@@ -59,9 +67,11 @@ RSpec.describe 'account_recovery/confirm_request/show.html.erb' do
     expect(rendered).not_to have_link(href: account_path)
   end
 
-  it 'does not render a resend action without a signed token' do
+  it 'offers only the help link without a signed token' do
     render
 
     expect(rendered).not_to have_link(t('account_recovery.confirm_request.resend_email'))
+    expect(rendered).not_to have_css('form, button')
+    expect(rendered).to have_css('a', count: 1)
   end
 end

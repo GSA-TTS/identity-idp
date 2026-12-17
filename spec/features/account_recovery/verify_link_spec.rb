@@ -53,6 +53,36 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
     expect(recovery_request.password_verified_at).to be_present
   end
 
+  it 'resends the request email from the confirmation page' do
+    request_account_recovery
+    reset_email
+
+    click_button t('account_recovery.confirm_request.resend_email')
+
+    expect(page).to have_current_path(account_recovery_confirm_request_path)
+    expect(page).to have_content(t('account_recovery.confirm_request.resend_success'), count: 1)
+    expect(page).to have_button(t('account_recovery.confirm_request.resend_email'))
+    expect(ActionMailer::Base.deliveries.map(&:subject)).to eq(
+      [t('user_mailer.account_recovery_request.subject', app_name: APP_NAME)],
+    )
+    expect(last_email.to).to eq([user_email])
+    expect(AccountRecoveryRequest.active_for_user(user).state)
+      .to eq(AccountRecoveryRequest::WAITING)
+  end
+
+  it 'shows an error and sends nothing when the resend is rate limited' do
+    allow(IdentityConfig.store).to receive(:account_recovery_request_max_attempts).and_return(1)
+    request_account_recovery
+    reset_email
+
+    click_button t('account_recovery.confirm_request.resend_email')
+
+    expect(page).to have_current_path(account_recovery_confirm_request_path)
+    expect(page).to have_content(t('account_recovery.confirm_request.resend_error'), count: 1)
+    expect(page).not_to have_content(t('account_recovery.confirm_request.resend_success'))
+    expect(ActionMailer::Base.deliveries).to be_empty
+  end
+
   it 'does not grant a fully authenticated session' do
     request_account_recovery
     reset_email

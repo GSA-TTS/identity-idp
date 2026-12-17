@@ -1,5 +1,5 @@
 ---
-account_recovery.confirm_request.header: We received your account recovery request
+account_recovery.confirm_request.header: Check your email
 account_recovery.confirm_request.how_it_works: How account recovery works
 account_recovery.confirm_request.notification_html: We sent an email to <strong>%{email}</strong> with instructions to recover your account.
 account_recovery.confirm_request.resend_email: Resend the recovery email
