@@ -171,8 +171,8 @@ RSpec.describe Idv::InPerson::StateIdController do
       context 'when the user chose in-person proofing on their phone in the hybrid flow' do
         before { controller.idv_session.flow_path = 'hybrid' }
 
-        it 'returns to the page that waits for the phone' do
-          expect(back_path).to eq(idv_link_sent_path)
+        it 'returns to hybrid handoff, the last step the user took on the computer' do
+          expect(back_path).to eq(idv_hybrid_handoff_path)
         end
       end
 

@@ -77,9 +77,10 @@ module Idv
       def back_path
         return idv_in_person_verify_info_path if updating_state_id?
         return idv_in_person_choose_id_type_path if in_person_passports_allowed?
-        # In the hybrid flow the Post Office search happened on the phone. The step before this
-        # one on the computer is the page that waits for the phone.
-        return idv_link_sent_path if idv_session.flow_path == 'hybrid'
+        # In the hybrid flow the Post Office search happened on the phone. The last step the user
+        # took on the computer was hybrid handoff. The link sent page between them polls the
+        # phone and would send the user straight back here.
+        return idv_hybrid_handoff_path if idv_session.flow_path == 'hybrid'
 
         idv_document_capture_path(step: in_person_entry_step)
       end
