@@ -1900,7 +1900,7 @@ notices.privacy.security_and_privacy_practices: Déclaration relatives à la loi
 notices.resend_confirmation_email.success: Nous avons envoyé un autre e-mail de confirmation.
 notices.session_cleared: Pour votre sécurité, nous effaçons les informations que vous avez saisies si vous ne passez pas à une nouvelle page dans les %{minutes} minutes.
 notices.session_timedout: Nous vous avons déconnecté. Pour votre sécurité, %{app_name} désactive votre session si vous n’êtes pas passé à une nouvelle page après %{minutes} minutes.
-notices.sign_in.recaptcha.disclosure_statement_html: Ce site est protégé par reCAPTCHA. Les %{google_policy_link_html} et %{google_tos_link_html} de Google s’appliquent.
+notices.sign_in.recaptcha.disclosure_statement: Ce site web est protégé par reCAPTCHA.
 notices.signed_up_and_confirmed.first_paragraph_end: avec un lien pour confirmer votre adresse e-mail. Suivez le lien pour continuer à ajouter cet adresse e-mail à votre compte.
 notices.signed_up_and_confirmed.first_paragraph_start: Nous avons envoyé un e-mail à
 notices.signed_up_and_confirmed.no_email_sent_explanation_start: Vous n’avez pas reçu d’e-mail ?
@@ -2243,10 +2243,6 @@ two_factor_authentication.piv_cac.nickname: Pseudo
 two_factor_authentication.piv_cac.renamed: Votre méthode PIV/CAC a été renommée avec succès
 two_factor_authentication.please_try_again_html: Veuillez réessayer dans <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: En savoir plus sur l’authentification à deux facteurs
-two_factor_authentication.recaptcha.disclosure_statement_html: Ce site est protégé par reCAPTCHA. Les %{google_policy_link_html} et %{google_tos_link_html} de Google s’appliquent. Lire les %{login_tos_link_html} de %{app_name}.
-two_factor_authentication.recaptcha.google_policy_link: politique de confidentialité
-two_factor_authentication.recaptcha.google_tos_link: conditions de service
-two_factor_authentication.recaptcha.login_tos_link: conditions d’utilisation mobile
 two_factor_authentication.recommended: Recommandation
 two_factor_authentication.totp_header_text: Saisir votre code d’appli d’authentification
 two_factor_authentication.two_factor_aal3_choice: Authentification supplémentaire requise
