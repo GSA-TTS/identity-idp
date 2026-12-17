@@ -23,7 +23,8 @@ module TwoFactorAuthentication
     end
 
     def mfa_configuration_count
-      user.webauthn_configurations.where(platform_authenticator: [false, nil]).count
+      user.webauthn_configurations.available_for_authentication
+        .where(platform_authenticator: [false, nil]).count
     end
   end
 end
