@@ -2242,8 +2242,6 @@ two_factor_authentication.piv_cac.nickname: Nickname
 two_factor_authentication.piv_cac.renamed: Successfully renamed your PIV/CAC method
 two_factor_authentication.please_try_again_html: Please try again in <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: Read about two-factor authentication
-two_factor_authentication.recaptcha.disclosure_statement_html: This site is protected by reCAPTCHA and the Google %{google_policy_link_html} and %{google_tos_link_html} apply. Read %{app_name}’s %{login_tos_link_html}.
-two_factor_authentication.recaptcha.login_tos_link: Mobile Terms of Use
 two_factor_authentication.recommended: Recommended
 two_factor_authentication.totp_header_text: Enter your authentication app code
 two_factor_authentication.two_factor_aal3_choice: Additional authentication required

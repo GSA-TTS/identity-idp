@@ -2255,8 +2255,6 @@ two_factor_authentication.piv_cac.nickname: 昵称
 two_factor_authentication.piv_cac.renamed: 成功重新命名了你的 PIV/CAC 方法
 two_factor_authentication.please_try_again_html: 请在 <strong>%{countdown}</strong> 后再试一次。
 two_factor_authentication.read_about_two_factor_authentication: 阅读有关双因素身份证实的内容
-two_factor_authentication.recaptcha.disclosure_statement_html: 该网站由 reCAPTCHA 保护而且谷歌的 %{google_policy_link_html} 和 %{google_tos_link_html} 都适用。阅读 %{app_name}的 %{login_tos_link_html}。
-two_factor_authentication.recaptcha.login_tos_link: 移动使用条款
 two_factor_authentication.recommended: 建议
 two_factor_authentication.totp_header_text: 输入你的身份证实应用程序代码
 two_factor_authentication.two_factor_aal3_choice: 要求额外的身份证实

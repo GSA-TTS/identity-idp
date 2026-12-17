@@ -2243,8 +2243,6 @@ two_factor_authentication.piv_cac.nickname: Pseudo
 two_factor_authentication.piv_cac.renamed: Votre méthode PIV/CAC a été renommée avec succès
 two_factor_authentication.please_try_again_html: Veuillez réessayer dans <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: En savoir plus sur l’authentification à deux facteurs
-two_factor_authentication.recaptcha.disclosure_statement_html: Ce site est protégé par reCAPTCHA. Les %{google_policy_link_html} et %{google_tos_link_html} de Google s’appliquent. Lire les %{login_tos_link_html} de %{app_name}.
-two_factor_authentication.recaptcha.login_tos_link: conditions d’utilisation mobile
 two_factor_authentication.recommended: Recommandation
 two_factor_authentication.totp_header_text: Saisir votre code d’appli d’authentification
 two_factor_authentication.two_factor_aal3_choice: Authentification supplémentaire requise
