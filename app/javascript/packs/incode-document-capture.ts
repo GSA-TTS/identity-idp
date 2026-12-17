@@ -15,7 +15,6 @@ export interface IncodeCameraOptions {
 export interface IncodeSdkInstance {
   initialize?: () => Promise<void>;
   sendFingerprint?: (options: { token: string }) => Promise<unknown>;
-  sendGeolocation?: (options: { token: string }) => Promise<unknown>;
   renderCamera: (
     side: 'front' | 'back' | 'passport',
     container: HTMLElement,
@@ -61,19 +60,6 @@ function extractErrorCodes(error: unknown): string[] | undefined {
     const candidate = err.code ?? err.type ?? err.message;
     if (candidate) {
       return [String(candidate)];
-    }
-  }
-  return undefined;
-}
-
-function extractStringMetadata(value: unknown, key: string): string | undefined {
-  if (typeof value === 'string') {
-    return value;
-  }
-  if (value && typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    if (typeof record[key] === 'string') {
-      return record[key];
     }
   }
   return undefined;
@@ -127,23 +113,13 @@ export async function initialize({
     return;
   }
 
-  let fingerprint: string | undefined;
   if (typeof incode.sendFingerprint === 'function') {
-    const fpResult = await incode.sendFingerprint({ token: sessionToken }).catch(() => undefined);
-    fingerprint = extractStringMetadata(fpResult, 'fingerprint');
-  }
-
-  let geolocation: string | undefined;
-  if (typeof incode.sendGeolocation === 'function') {
-    const geoResult = await incode.sendGeolocation({ token: sessionToken }).catch(() => undefined);
-    geolocation = extractStringMetadata(geoResult, 'location');
+    await incode.sendFingerprint({ token: sessionToken }).catch(() => undefined);
   }
 
   trackEvent('idv_incode_sdk_initialized', {
     ...basePayload,
     success: true,
-    fingerprint,
-    geolocation,
   });
 
   const session: IncodeSession = { token: sessionToken };

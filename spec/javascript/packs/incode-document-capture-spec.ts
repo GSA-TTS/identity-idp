@@ -41,7 +41,6 @@ describe('incode-document-capture', () => {
     const sdkInstance = {
       initialize: sinon.stub().resolves(),
       sendFingerprint: sinon.stub().resolves({ fingerprint: 'fp-123' }),
-      sendGeolocation: sinon.stub().resolves({ location: 'US' }),
       renderCamera: sinon.stub(),
       processId: sinon.stub().resolves({ success: true }),
     };
@@ -53,7 +52,7 @@ describe('incode-document-capture', () => {
     return { onBoarding, sdkInstance };
   }
 
-  it('initializes the Incode SDK with apiURL only, sends fingerprint/geolocation, and logs initialized event', async () => {
+  it('initializes the Incode SDK with apiURL only, sends fingerprint, and logs initialized event', async () => {
     buildPage();
     const { onBoarding, sdkInstance } = createMockOnBoarding();
     const navigate = sinon.stub();
@@ -68,16 +67,11 @@ describe('incode-document-capture', () => {
     expect(sdkInstance.sendFingerprint).to.have.been.calledOnceWithExactly({
       token: sessionToken,
     });
-    expect(sdkInstance.sendGeolocation).to.have.been.calledOnceWithExactly({
-      token: sessionToken,
-    });
     expect(trackEvent).to.have.been.calledWithExactly('idv_incode_sdk_initialized', {
       id_type: 'state_id_card',
       flow_id: flowId,
       interview_id: interviewId,
       success: true,
-      fingerprint: 'fp-123',
-      geolocation: 'US',
     });
   });
 

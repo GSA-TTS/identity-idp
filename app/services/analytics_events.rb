@@ -4747,16 +4747,12 @@ module AnalyticsEvents
   # @param [String, nil] id_type Requested document type
   # @param [String, nil] flow_id Incode configuration flow ID
   # @param [String, nil] interview_id Incode interview session ID
-  # @param [String, nil] fingerprint Device fingerprint metadata returned by Incode SDK
-  # @param [String, nil] geolocation Geolocation metadata returned by Incode SDK
   # @param [Array<String>, nil] error_codes Error codes returned if initialization failed
   def idv_incode_sdk_initialized(
     success: nil,
     id_type: nil,
     flow_id: nil,
     interview_id: nil,
-    fingerprint: nil,
-    geolocation: nil,
     error_codes: nil,
     **extra
   )
@@ -4766,8 +4762,6 @@ module AnalyticsEvents
       id_type:,
       flow_id:,
       interview_id:,
-      fingerprint:,
-      geolocation:,
       error_codes:,
       **extra,
     )
