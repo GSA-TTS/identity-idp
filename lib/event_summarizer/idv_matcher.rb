@@ -578,7 +578,8 @@ module EventSummarizer
     def handle_socure_verification_data_requested(event:)
       timestamp = event['@timestamp']
       success = event.dig(*EVENT_PROPERTIES, 'success')
-      doc_type = event.dig(*EVENT_PROPERTIES, 'document_metadata', 'type')
+      doc_type = event.dig(*EVENT_PROPERTIES, 'document_metadata', 'type') ||
+                 event.dig(*EVENT_PROPERTIES, 'document_type', 'type')
 
       @submission_awaiting_outcome = true
 
