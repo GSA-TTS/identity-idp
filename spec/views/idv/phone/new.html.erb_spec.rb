@@ -89,8 +89,29 @@ RSpec.describe 'idv/phone/new.html.erb', type: :view do
       expect(rendered).to have_css('form[data-form-steps-wait]')
     end
 
+    context 'after verifying information' do
+      before { flash[:success] = t('doc_auth.forms.doc_success') }
+
+      it 'shows the success as a toast instead of an alert' do
+        expect(rendered).to have_css(
+          'lg-toast.toast', text: t('nds.idv_phone.info_verified'), visible: :all
+        )
+        expect(rendered).not_to have_css('.usa-alert--success', visible: :all)
+        expect(flash[:success]).to eq(t('doc_auth.forms.doc_success'))
+      end
+    end
+
+    context 'with an error flash' do
+      before { flash.now[:error] = t('idv.failure.timeout') }
+
+      it 'keeps it as an alert' do
+        expect(rendered).to have_css('.usa-alert--error', text: t('idv.failure.timeout'))
+      end
+    end
+
     it 'does not offer verify by mail without a letter' do
-      expect(rendered).not_to have_link(t('idv.troubleshooting.options.verify_by_mail'))
+      expect(rendered).not_to have_link(t('nds.idv_phone.verify_by_mail'))
+      expect(rendered).not_to have_css('.separator')
     end
 
     it 'renders the failed-number alert hidden, wired for the toggle script' do
@@ -129,10 +150,10 @@ RSpec.describe 'idv/phone/new.html.erb', type: :view do
     context 'gpo letter available' do
       let(:gpo_letter_available) { true }
 
-      it 'offers verify by mail as a tertiary action' do
+      it 'offers verify by mail as a secondary action after an or separator' do
         expect(rendered).to have_css(
-          '.auth__actions a.usa-button--tertiary',
-          text: t('idv.troubleshooting.options.verify_by_mail'),
+          '.auth__actions .separator + a.usa-button--secondary',
+          text: t('nds.idv_phone.verify_by_mail'),
         )
       end
     end
@@ -140,8 +161,21 @@ RSpec.describe 'idv/phone/new.html.erb', type: :view do
     it 'sets the verification header progress' do
       rendered
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    it 'keeps the empty wait alert target out of the page stack (Figma 1040:17493)' do
+      expect(rendered).to have_css('form .auth__form-page-body #form-steps-wait-alert')
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress (Figma 1040:17493)' do
+        rendered
+        expect(view.content_for(:nds_header_progress)).to be_blank
+      end
     end
   end
 end

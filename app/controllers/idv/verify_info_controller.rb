@@ -21,6 +21,8 @@ module Idv
         .call('verify', :view, true)
 
       @had_barcode_read_failure = idv_session.had_barcode_read_failure
+      @resolution_warning = flash[:resolution_warning]
+      @resolution_warning_attempts = flash[:resolution_warning_attempts]
       process_async_state(load_async_state)
     end
 

@@ -127,6 +127,74 @@ RSpec.describe Idv::InPerson::StateIdController do
         :address1,
       )
     end
+
+    describe 'back_path' do
+      let(:back_path) { controller.back_path }
+
+      before do
+        # Development and test admit any standard-flow user to document capture. Production
+        # does not, so check the paths a production user is allowed to follow.
+        allow(IdentityConfig.store).to receive(:doc_auth_desktop_test_mode).and_return(false)
+        controller.idv_session.flow_path = 'standard'
+      end
+
+      context 'when the user opted in to in-person proofing from hybrid handoff' do
+        before { controller.idv_session.skip_doc_auth_from_handoff = true }
+
+        it 'returns to the Post Office search the way the user arrived' do
+          expect(back_path).to eq(idv_document_capture_path(step: :hybrid_handoff))
+        end
+      end
+
+      context 'when the user opted in to in-person proofing from How to verify' do
+        before { controller.idv_session.skip_doc_auth_from_how_to_verify = true }
+
+        it 'returns to the Post Office search the way the user arrived' do
+          expect(back_path).to eq(idv_document_capture_path(step: :how_to_verify))
+        end
+      end
+
+      context 'when the user chose in-person proofing from document capture on a computer' do
+        it 'returns to document capture through its direct in-person entry' do
+          expect(back_path).to eq(idv_document_capture_path(step: :idv_doc_auth))
+        end
+      end
+
+      context 'when the user skipped hybrid handoff on a phone' do
+        before { controller.idv_session.skip_hybrid_handoff = true }
+
+        it 'returns to document capture' do
+          expect(back_path).to eq(idv_document_capture_path)
+        end
+      end
+
+      context 'when the user chose in-person proofing on their phone in the hybrid flow' do
+        before { controller.idv_session.flow_path = 'hybrid' }
+
+        it 'returns to hybrid handoff, the last step the user took on the computer' do
+          expect(back_path).to eq(idv_hybrid_handoff_path)
+        end
+      end
+
+      context 'when in-person passports are offered' do
+        before do
+          allow(controller).to receive(:in_person_passports_allowed?).and_return(true)
+          controller.idv_session.flow_path = 'hybrid'
+        end
+
+        it 'returns to choosing an ID type' do
+          expect(back_path).to eq(idv_in_person_choose_id_type_path)
+        end
+      end
+
+      context 'when the user is updating their ID from Verify your information' do
+        before { controller.idv_session.ssn = '900-66-1234' }
+
+        it 'returns to Verify your information' do
+          expect(back_path).to eq(idv_in_person_verify_info_path)
+        end
+      end
+    end
   end
 
   describe '#update' do

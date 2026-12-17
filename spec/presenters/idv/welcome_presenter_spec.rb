@@ -131,6 +131,12 @@ RSpec.describe Idv::WelcomePresenter do
           t('doc_auth.instructions.bullet1_mdl_and_passport_card'),
         )
       end
+
+      it 'uses the Product Flows ID bullet without "(mDL)" for the NDS page' do
+        expect(presenter.bullet_points(nds: true)[0].bullet).to eq(
+          t('nds.idv_welcome.id_types_mdl_and_passport_card'),
+        )
+      end
     end
 
     it 'uses the bullet point 1 text' do
