@@ -2569,6 +2569,7 @@ module Test
         expiration_option: (Idv::StateIdForm::EXPIRATION_MILITARY if military),
         expiration_edge_cases_enabled: params[:expiration].present? || military,
         updating_state_id: saved,
+        back_path: "/test/nds/idv-in-person-#{saved ? 'verify-info' : 'post-office-search'}",
       }
     end
 
