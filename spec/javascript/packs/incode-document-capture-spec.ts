@@ -115,6 +115,46 @@ describe('incode-document-capture', () => {
     expect(navigate).to.have.been.calledOnceWithExactly(updateUrl);
   });
 
+  it('captures front and back of a passport card using sessionToken, processes ID, and redirects to updateUrl', async () => {
+    const { cameraContainer } = buildPage(sessionToken, 'passport_card');
+    const { onBoarding, sdkInstance } = createMockOnBoarding();
+    const navigate = sinon.stub();
+
+    await initialize({ onBoarding, navigate });
+
+    expect(sdkInstance.renderCamera).to.have.been.calledOnce();
+    expect(sdkInstance.renderCamera.firstCall.args[0]).to.equal('front');
+    expect(sdkInstance.renderCamera.firstCall.args[1]).to.equal(cameraContainer);
+
+    const frontOptions = sdkInstance.renderCamera.firstCall.args[2] as IncodeCameraOptions;
+    expect(frontOptions.token).to.deep.equal({ token: sessionToken });
+    frontOptions.onSuccess();
+
+    expect(sdkInstance.renderCamera).to.have.been.calledTwice();
+    expect(sdkInstance.renderCamera.secondCall.args[0]).to.equal('back');
+    expect(sdkInstance.renderCamera.secondCall.args[1]).to.equal(cameraContainer);
+
+    const backOptions = sdkInstance.renderCamera.secondCall.args[2] as IncodeCameraOptions;
+    expect(backOptions.token).to.deep.equal({ token: sessionToken });
+    await backOptions.onSuccess();
+
+    expect(sdkInstance.processId).to.have.been.calledOnceWithExactly({
+      token: sessionToken,
+    });
+    expect(navigate).to.have.been.calledOnceWithExactly(updateUrl);
+  });
+
+  it('does not render camera for an unsupported idType', async () => {
+    buildPage(sessionToken, 'unsupported_id_type');
+    const { onBoarding, sdkInstance } = createMockOnBoarding();
+    const navigate = sinon.stub();
+
+    await initialize({ onBoarding, navigate });
+
+    expect(sdkInstance.renderCamera).not.to.have.been.called();
+    expect(navigate).not.to.have.been.called();
+  });
+
   it('is a no-op when required DOM elements, sessionToken, or OnBoarding SDK are not present', async () => {
     buildPage('');
     const { onBoarding, sdkInstance } = createMockOnBoarding();

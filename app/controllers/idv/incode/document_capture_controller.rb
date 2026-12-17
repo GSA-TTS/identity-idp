@@ -13,6 +13,9 @@ module Idv
       check_or_render_not_found -> { IdentityConfig.store.incode_enabled }
 
       before_action :confirm_not_rate_limited, except: :update
+      before_action -> do
+        confirm_not_rate_limited(check_last_submission: true)
+      end, only: :update
       before_action :confirm_step_allowed
       before_action :update_doc_auth_vendor, only: :show
       before_action :override_csp_to_allow_incode, only: :show
@@ -46,6 +49,7 @@ module Idv
         # Not used in standard flow, here for data consistency with hybrid flow.
         document_capture_session.confirm_ocr
 
+        rate_limiter.increment!
         result = handle_stored_result
         analytics.idv_doc_auth_document_capture_submitted(**result.to_h.merge(analytics_arguments))
 
@@ -54,8 +58,10 @@ module Idv
 
         if result.success?
           redirect_to idv_ssn_url
+        elsif rate_limiter.limited?
+          rate_limit_redirect!(:idv_doc_auth, step_name: 'incode_document_capture')
         else
-          redirect_to idv_incode_document_capture_url
+          redirect_to idv_incode_document_capture_errors_url
         end
       end
 
@@ -160,6 +166,13 @@ module Idv
         "#{uri.scheme}://#{uri.host}#{":#{uri.port}" if uri.port != uri.default_port}"
       rescue URI::InvalidURIError
         nil
+      end
+
+      def rate_limiter
+        @rate_limiter ||= RateLimiter.new(
+          user: current_user,
+          rate_limit_type: :idv_doc_auth,
+        )
       end
     end
   end
