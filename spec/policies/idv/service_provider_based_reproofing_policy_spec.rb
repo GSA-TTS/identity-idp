@@ -7,9 +7,14 @@ RSpec.describe Idv::ServiceProviderBasedReproofingPolicy do
   let(:service_provider) { nil }
 
   let(:facial_match) { true }
+  let(:idv_resolution_stepdown_eligible) { false }
   let(:resolved_authn_context_result) do
     if service_provider
-      double(service_provider: service_provider, facial_match?: facial_match)
+      double(
+        service_provider: service_provider,
+        facial_match?: facial_match,
+        idv_resolution_stepdown_eligible?: idv_resolution_stepdown_eligible,
+      )
     end
   end
 
@@ -166,7 +171,12 @@ RSpec.describe Idv::ServiceProviderBasedReproofingPolicy do
         allow(IdentityConfig.store)
           .to receive(:document_images_sharing_service_providers)
           .and_return(document_images_sharing_service_providers)
+        allow(IdentityConfig.store)
+          .to receive(:document_images_sharing_enabled)
+          .and_return(document_images_sharing_enabled)
       end
+
+      let(:document_images_sharing_enabled) { true }
 
       context 'when the SP is not in document_images_sharing_service_providers' do
         let(:document_images_sharing_service_providers) { ['some-other-issuer'] }
@@ -190,6 +200,14 @@ RSpec.describe Idv::ServiceProviderBasedReproofingPolicy do
         context 'when there are no document artifacts' do
           it 'returns true' do
             expect(policy.needs_to_reproof?).to eq true
+          end
+        end
+
+        context 'when document images sharing is globally disabled' do
+          let(:document_images_sharing_enabled) { false }
+
+          it 'returns false because artifacts could never have been shared' do
+            expect(policy.needs_to_reproof?).to eq false
           end
         end
 
@@ -218,6 +236,30 @@ RSpec.describe Idv::ServiceProviderBasedReproofingPolicy do
 
           it 'returns true' do
             expect(policy.needs_to_reproof?).to eq true
+          end
+        end
+
+        context 'when there are no document artifacts and the SP allows stepdown' do
+          let(:idv_resolution_stepdown_eligible) { true }
+
+          it 'returns false' do
+            expect(policy.needs_to_reproof?).to eq false
+          end
+        end
+
+        context 'when the document artifacts have expired and the SP allows stepdown' do
+          let(:idv_resolution_stepdown_eligible) { true }
+
+          before do
+            create(
+              :document_artifact,
+              created_at: retention_cutoff - 1.hour,
+              profile: active_profile,
+            )
+          end
+
+          it 'returns false' do
+            expect(policy.needs_to_reproof?).to eq false
           end
         end
       end

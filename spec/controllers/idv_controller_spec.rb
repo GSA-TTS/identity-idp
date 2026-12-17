@@ -184,6 +184,9 @@ RSpec.describe IdvController do
           allow(IdentityConfig.store)
             .to receive(:document_images_sharing_service_providers)
             .and_return([service_provider.issuer])
+          allow(IdentityConfig.store)
+            .to receive(:document_images_sharing_enabled)
+            .and_return(true)
           stub_sign_in(user)
           session[:sp] =
             {

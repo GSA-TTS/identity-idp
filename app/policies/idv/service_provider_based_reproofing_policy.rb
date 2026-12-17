@@ -62,8 +62,10 @@ module Idv
     end
 
     def reproof_for_expired_documents?
-      IdentityConfig.store.document_images_sharing_service_providers
-        .include?(service_provider.issuer) && active_profile.document_artifacts.retained.empty?
+      return false if resolved_authn_context_result&.idv_resolution_stepdown_eligible?
+
+      service_provider.document_images_sharing_allowed? &&
+        active_profile.document_artifacts.retained.empty?
     end
   end
 end
