@@ -3,12 +3,6 @@ require 'rails_helper'
 RSpec.describe DocAuth::Socure::Request do
   subject(:request) { described_class.new }
 
-  describe 'a new request' do
-    it 'exists' do
-      expect(request).to be
-    end
-  end
-
   describe '#fetch' do
     let(:fake_socure_endpoint) { 'https://fake-socure.test/' }
     let(:fake_metric_name) { 'fake metric' }

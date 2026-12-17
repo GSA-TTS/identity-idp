@@ -25,6 +25,8 @@ RSpec.describe DocAuth::Dos::Requests::MrzRequest do
   end
   let(:http_status) { 200 }
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   before do
     allow(IdentityConfig.store).to receive(:dos_passport_mrz_endpoint).and_return(mrz_endpoint)
     allow(IdentityConfig.store).to receive(:dos_passport_client_id).and_return(client_id)

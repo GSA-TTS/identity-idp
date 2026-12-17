@@ -39,6 +39,8 @@ RSpec.describe DocAuth::Socure::Requests::ImagesRequest do
     }
   end
 
+  it_behaves_like 'an implemented GET DocAuth::Request'
+
   describe '#fetch' do
     before do
       allow(Analytics).to receive(:new).and_return(analytics)

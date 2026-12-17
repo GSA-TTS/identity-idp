@@ -18,6 +18,8 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
     )
   end
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   before do
     allow(IdentityConfig.store).to receive_messages(
       incode_api_key:,
