@@ -150,6 +150,14 @@ RSpec.describe Users::TwoFactorAuthenticationSetupController do
       end
     end
 
+    it 'exposes in_account_creation_flow? to the view' do
+      controller.user_session[:in_account_creation_flow] = true
+
+      get :index
+
+      expect(controller.view_context.in_account_creation_flow?).to eq(true)
+    end
+
     context 'already two factor enabled but not fully authenticated' do
       let(:user) { build(:user, :fully_registered) }
 
@@ -167,8 +175,6 @@ RSpec.describe Users::TwoFactorAuthenticationSetupController do
         allow(FeatureManagement).to receive(:account_creation_passkey_auto_prompt_enabled?)
           .and_return(true)
         controller.user_session[:in_account_creation_flow] = true
-        allow(controller).to receive(:ab_test_bucket)
-          .with(:NDS_LOOK_AND_FEEL, any_args)
         allow(controller).to receive(:ab_test_bucket)
           .with(:PASSKEY_AUTO_PROMPT)
           .and_return(rollout_bucket)

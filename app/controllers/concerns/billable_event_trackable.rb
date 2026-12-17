@@ -19,13 +19,17 @@ module BillableEventTrackable
       request_id: request_id,
       user: current_user,
       billable: billable,
-      ial: ial_context.bill_for_ial_1_or_2,
+      ial: sp_return_log_ial,
       issuer: current_sp.issuer,
       profile_id: ial_context.bill_for_ial_1_or_2 > 1 ? current_user.active_profile&.id : nil,
       profile_verified_at: ial_context.bill_for_ial_1_or_2 > 1 ?
         current_user.active_profile&.verified_at : nil,
       profile_requested_issuer: ial_context.bill_for_ial_1_or_2 > 1 ?
         current_user.active_profile&.initiating_service_provider_issuer : nil,
+      profile_idv_level: ial_context.bill_for_ial_1_or_2 > 1 ?
+         current_user.active_profile&.idv_level : nil,
+      asserted_aal_acr:,
+      asserted_ial_acr:,
       returned_at: Time.zone.now,
     )
   rescue ActiveRecord::RecordNotUnique
@@ -67,6 +71,16 @@ module BillableEventTrackable
     nil
   end
 
+  # method is overwritten in the SamlIdpController and the OpenidConnect::AuthorizationController
+  def asserted_aal_acr
+    nil
+  end
+
+  # method is overwritten in the SamlIdpController and the OpenidConnect::AuthorizationController
+  def asserted_ial_acr
+    nil
+  end
+
   def current_session_has_been_billed?
     user_session[session_has_been_billed_flag_key] == true
   end
@@ -92,5 +106,11 @@ module BillableEventTrackable
     issuer = sp_session[:issuer]
     # check if the user has visited this SP at either IAL1 or IAL2 in this session
     !user_session["auth_counted_#{issuer}ial1"] && !user_session["auth_counted_#{issuer}"]
+  end
+
+  def sp_return_log_ial
+    return 1 if current_user.active_profile.blank?
+
+    ial_context.bill_for_ial_1_or_2
   end
 end
