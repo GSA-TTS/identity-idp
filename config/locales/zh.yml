@@ -138,7 +138,6 @@ account.verified_information.ssn: 社会保障号码
 account.welcome: 欢迎。
 anonymous_mailer.password_reset_missing_user.create_new_account: 设立新帐户
 anonymous_mailer.password_reset_missing_user.info_no_account: 你试图重设 %{app_name} 密码，但我们没有与此电邮地址相连接的账户。
-anonymous_mailer.password_reset_missing_user.info_request_different: 你可以使用与你 %{app_name} 账户连接的一个不同电邮地址来要求重设密码。
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
