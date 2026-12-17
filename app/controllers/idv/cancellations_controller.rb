@@ -6,6 +6,7 @@ module Idv
     include IdvSessionConcern
     include GoBackHelper
 
+    before_action :confirm_user_is_not_suspended
     before_action :confirm_idv_needed
 
     def new
