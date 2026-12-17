@@ -44,8 +44,9 @@ in
     };
     javascript = {
       enable = true;
-      package = pkgs-unstable.nodejs-slim;
-      npm.enable = true;
+      # Match .nvmrc. nodejs_22 bundles npm; nodejs-slim cannot be overridden with enableNpm.
+      package = pkgs-unstable.nodejs_22;
+      npm.enable = false;
     };
   };
 
