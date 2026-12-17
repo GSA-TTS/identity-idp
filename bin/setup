@@ -23,6 +23,15 @@ Dir.chdir APP_ROOT do
                  /____/                 /____/
   ]
 
+  required_ruby = Gem::Version.new(File.read('.ruby-version').strip)
+  unless Gem::Requirement.new("~> #{required_ruby}").satisfied_by?(Gem::Version.new(RUBY_VERSION))
+    abort <<~MSG
+      Ruby #{required_ruby} is required (see .ruby-version), but this is Ruby #{RUBY_VERSION}.
+      Enter the dev shell with `dev` (devenv provides the right Ruby), or install it
+      with a Ruby version manager such as rbenv (`rbenv install #{required_ruby}`).
+    MSG
+  end
+
   puts '== Setting up config overrides =='
   default_application_yml = { 'development' => { 'config_key' => nil } }
   File.write('config/application.yml', default_application_yml.to_yaml) unless File.exist?('config/application.yml')
@@ -59,7 +68,8 @@ Dir.chdir APP_ROOT do
     run 'gem install bundler --conservative'
   end
   run 'gem install foreman --conservative && gem update foreman'
-  run "bundle check || bundle install --without deploy production"
+  run "bundle config set --local without 'deploy production'"
+  run "bundle check || bundle install"
   run "npm install"
 
   puts "\n== Stopping running services to ensure clean start =="
@@ -67,7 +77,7 @@ Dir.chdir APP_ROOT do
 
   puts "\n== Starting services =="
   run "brew services start redis" if brew_installed
-  run "brew services start postgresql@14" if brew_installed
+  run "brew services start postgresql@16" if brew_installed
 
   puts "\n== Preparing database =="
   run 'make clobber_db'
