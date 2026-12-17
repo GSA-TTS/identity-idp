@@ -90,6 +90,7 @@ module Idv
         residential_resolution_check:,
         resolution_check:,
         address_check:,
+        national_id_type:,
         threatmetrix:,
         threatmetrix_review_status:,
         hybrid_mobile_threatmetrix:,
