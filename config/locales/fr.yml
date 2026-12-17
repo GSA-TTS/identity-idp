@@ -639,7 +639,7 @@ doc_auth.forms.choose_file_html: Faites glisser le fichier ici ou <lg-underline>
 doc_auth.forms.doc_success: Nous avons vérifié vos informations
 doc_auth.forms.id_type_preference.drivers_license: Permis de conduire ou carte d’identité d’un État
 doc_auth.forms.id_type_preference.mdl: Permis de conduire mobile (mDL)
-doc_auth.forms.id_type_preference.passport: Passeport américain
+doc_auth.forms.id_type_preference.passport: Passeport américain non expiré
 doc_auth.forms.id_type_preference.passport_card: Carte de passeport américain
 doc_auth.forms.selected_file: Fichier sélectionné
 doc_auth.headers.expired_id: Votre pièce d’identité est peut-être périmée
