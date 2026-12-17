@@ -13,7 +13,7 @@ function InPersonLocationFullAddressEntryPostOfficeSearchStep({
   toPreviousStep,
   registerField,
 }) {
-  const { inPersonURL, locationsURL, usStatesTerritories } = useContext(InPersonContext);
+  const { inPersonURL, locationsURL, usStatesTerritories, ndsLayout } = useContext(InPersonContext);
   const [inProgress, setInProgress] = useState<boolean>(false);
   const [autoSubmit, setAutoSubmit] = useState<boolean>(false);
   const { trackEvent, setSubmitEventMetadata } = useContext(AnalyticsContext);
@@ -104,6 +104,24 @@ function InPersonLocationFullAddressEntryPostOfficeSearchStep({
     },
     [locationResults, inProgress],
   );
+
+  if (ndsLayout) {
+    // The NDS frames have no Back control on this step, but legacy has one and it's the only
+    // in-page way back to the prepare step, so it's kept as a tertiary button below Search.
+    return (
+      <FullAddressSearch
+        registerField={registerField}
+        onFoundLocations={setLocationResults}
+        disabled={disabledAddressSearch}
+        locationsURL={locationsURL}
+        handleLocationSelect={handleLocationSelect}
+        usStatesTerritories={usStatesTerritories}
+        usesErrorComponent
+        nds
+        onBack={toPreviousStep}
+      />
+    );
+  }
 
   return (
     <>

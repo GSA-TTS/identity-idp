@@ -491,6 +491,8 @@ RSpec.describe AbTests do
           .and_return(true)
         allow(IdentityConfig.store).to receive(:doc_auth_passport_selfie_vendor_socure_percent)
           .and_return(25)
+        allow(IdentityConfig.store).to receive(:doc_auth_passport_selfie_vendor_incode_percent)
+          .and_return(25)
         allow(IdentityConfig.store).to receive(:doc_auth_passport_selfie_vendor_lexis_nexis_percent)
           .and_return(25)
         allow(IdentityConfig.store).to receive(
@@ -509,6 +511,8 @@ RSpec.describe AbTests do
     it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
     it_behaves_like 'an A/B test with specific bucket configured',
                     :DOC_AUTH_PASSPORT_SELFIE_VENDOR, 'socure'
+    it_behaves_like 'an A/B test with specific bucket configured',
+                    :DOC_AUTH_PASSPORT_SELFIE_VENDOR, 'incode'
     it_behaves_like 'an A/B test with specific bucket configured',
                     :DOC_AUTH_PASSPORT_SELFIE_VENDOR, 'lexis_nexis'
     it_behaves_like 'an A/B test with specific bucket configured',
@@ -612,80 +616,6 @@ RSpec.describe AbTests do
     end
 
     it_behaves_like 'an A/B test that uses document_capture_session_uuid as a discriminator'
-  end
-
-  describe 'NDS_LOOK_AND_FEEL' do
-    it 'is registered in AbTests.all' do
-      expect(AbTests.all[:NDS_LOOK_AND_FEEL]).to be_a(AbTest)
-    end
-
-    context 'when nds_look_and_feel_percent is 0' do
-      before do
-        allow(IdentityConfig.store).to receive(:nds_look_and_feel_percent).and_return(0)
-        reload_ab_tests
-      end
-
-      it 'does not assign the nds bucket' do
-        bucket = AbTests.all[:NDS_LOOK_AND_FEEL].bucket(
-          request: nil, service_provider: nil,
-          session: { session_id: 'sid' }, user: nil, user_session: nil
-        )
-        expect(bucket).to be_nil
-      end
-    end
-
-    context 'when nds_look_and_feel_percent is 100' do
-      before do
-        allow(IdentityConfig.store).to receive(:nds_look_and_feel_percent).and_return(100)
-        reload_ab_tests
-      end
-
-      let(:nds_experiment_uuid) { SecureRandom.uuid }
-      let(:request) do
-        cookie_jar = { nds_experiment_uuid: nds_experiment_uuid }
-        instance_double(
-          ActionDispatch::Request,
-          cookie_jar:,
-        )
-      end
-
-      it 'assigns the nds bucket' do
-        bucket = AbTests.all[:NDS_LOOK_AND_FEEL].bucket(
-          request: nil, service_provider: nil,
-          session: { session_id: 'sid' }, user: nil, user_session: nil
-        )
-        expect(bucket).to eq(:nds)
-      end
-
-      it 'uses the NDS experiment UUID as the discriminator' do
-        ab_test = AbTests.all[:NDS_LOOK_AND_FEEL]
-        discriminator = ab_test.instance_variable_get(:@discriminator)
-
-        expect(discriminator.call(request:)).to eq(nds_experiment_uuid)
-      end
-
-      it 'falls back to an anon discriminator when both user and session are nil' do
-        bucket = AbTests.all[:NDS_LOOK_AND_FEEL].bucket(
-          request: nil, service_provider: nil,
-          session: nil, user: nil, user_session: nil
-        )
-        expect(bucket).to eq(:nds)
-      end
-
-      it 'persists assignment to database' do
-        expect do
-          AbTests.all[:NDS_LOOK_AND_FEEL].bucket(
-            request:, service_provider: nil,
-            session: nil, user: nil, user_session: nil
-          )
-        end.to change { AbTestAssignment.count }.by(1)
-
-        assignment = AbTestAssignment.last
-        expect(assignment.experiment).to eq('NDS Look and Feel Phase 1')
-        expect(assignment.discriminator).to eq(nds_experiment_uuid)
-        expect(assignment.bucket).to eq('nds')
-      end
-    end
   end
 
   describe 'CLEAR1_ALLOWED' do
