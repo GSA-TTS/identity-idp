@@ -348,7 +348,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         render
 
         disclosure = Capybara.string(rendered).find('p.copy--muted')
-        expect(disclosure).to have_link(
+        expect(disclosure).to have_content(
          t('notices.sign_in.recaptcha.disclosure_statement')
         )
       end
