@@ -1018,7 +1018,7 @@ RSpec.describe Idv::VerifyInfoController do
             success: true,
             errors: {},
             exception: nil,
-            vendor_name: 'test-phone-vendor',
+            vendor_name: 'socure_phonerisk',
             phone_verified: true,
           ).to_h,
           device_profiling_result: Proofing::DdpResult.new(success: true),
@@ -1050,6 +1050,12 @@ RSpec.describe Idv::VerifyInfoController do
         expect(subject.idv_session.address_verification_mechanism).to eq('phone')
         expect(subject.idv_session.phone_confirmed?).to eq(true)
         expect(subject.idv_session.user_phone_confirmation_session).to be_nil
+      end
+
+      it 'saves the phone precheck vendor as the address verification vendor' do
+        get :show
+
+        expect(subject.idv_session.phone_precheck_vendor).to eq('socure_address')
       end
     end
 
@@ -1474,11 +1480,26 @@ RSpec.describe Idv::VerifyInfoController do
       context 'after resolution failover' do
         let(:resolution_vendor_name) { 'socure_kyc' }
         let(:failover_available) { true }
+        let(:logged_event) do
+          @analytics.events.fetch('IdV: doc auth verify proofing results').sole
+        end
+        let(:proofing_results) { logged_event.fetch(:proofing_results) }
+        let(:resolution_stage) do
+          proofing_results.dig(:context, :stages, :resolution)
+        end
+        let(:instant_verify_attempt) do
+          resolution_stage.dig(:attempts, :instant_verify_ddp)
+        end
+        let(:socure_attempt) do
+          resolution_stage.dig(:attempts, :socure_kyc)
+        end
         let(:resolution_attempts) do
           {
             instant_verify_ddp: {
               resolution_result: Proofing::Resolution::Result.new(
                 success: false, vendor_name: 'lexisnexis:instant_verify_ddp',
+                request_id: 'instant-verify-request-id',
+                response_description: 'Error: Invalid Transaction Initiate',
                 errors: { ssn: ['Unverified SSN.'] }
               ),
               residential_resolution_result: Proofing::Resolution::Result.new(
@@ -1496,31 +1517,33 @@ RSpec.describe Idv::VerifyInfoController do
           }
         end
 
-        it 'saves the selected vendor and logs every attempt from encrypted storage' do
+        before do
           get :show
+        end
 
+        it 'saves the selected vendor' do
           expect(controller.idv_session.resolution_vendor).to eq('socure_kyc')
-          expect(@analytics).to have_logged_event(
-            'IdV: doc auth verify proofing results',
-            hash_including(
-              proofing_results: hash_including(
-                context: hash_including(
-                  stages: hash_including(
-                    resolution: hash_including(
-                      vendor_name: 'socure_kyc',
-                      attempted_vendors: ['instant_verify_ddp', 'socure_kyc'],
-                      failover_available: true,
-                      failover_used: true,
-                      attempts: hash_including(
-                        instant_verify_ddp: hash_including(success: false),
-                        socure_kyc: hash_including(success: true),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+        end
+
+        it 'logs resolution failover details' do
+          expect(resolution_stage).to include(
+            vendor_name: 'socure_kyc',
+            attempted_vendors: ['instant_verify_ddp', 'socure_kyc'],
+            failover_available: true,
+            failover_used: true,
           )
+        end
+
+        it 'logs the InstantVerify response metadata' do
+          expect(instant_verify_attempt).to include(
+            success: false,
+            request_id: 'instant-verify-request-id',
+            response_description: 'Error: Invalid Transaction Initiate',
+          )
+        end
+
+        it 'logs the successful Socure attempt' do
+          expect(socure_attempt).to include(success: true)
         end
       end
     end
