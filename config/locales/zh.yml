@@ -1237,6 +1237,7 @@ idv.failure.phone.warning.you_entered_html: "我们找不到你使用: <strong c
 idv.failure.sessions.exception: 处理你的请求时内部出错。
 idv.failure.sessions.fail_html: 出于安全考虑，我们限制你在网上尝试验证个人信息的次数。<strong> %{timeout}后再试。</strong>
 idv.failure.sessions.heading: 我们找不到与你个人信息匹配的记录
+idv.failure.sessions.stepdown_attempts_html: 你可以再试<strong>1次。</strong>如果我们仍然找不到与你信息匹配的记录，我们会将你以及你输入的信息转至 %{sp_name}，而不验证你的身份。
 idv.failure.sessions.warning: 请检查一下你输入的信息，然后再试一下。常见错误包括社会保障号码或邮编不对。
 idv.failure.setup.fail_date_html: 请给我们的联系中心在<strong>%{date_html}</strong> 之前打电话以继续验证你的身份。
 idv.failure.setup.fail_html: 打电话给 <strong>%{contact_number}</strong> 并向他们提供错误 <br/>代码 <strong>%{support_code}</strong>。

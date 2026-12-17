@@ -1235,6 +1235,7 @@ idv.failure.phone.warning.you_entered_html: "No pudimos encontrar su registro co
 idv.failure.sessions.exception: Hubo un error interno al procesar su solicitud.
 idv.failure.sessions.fail_html: Por su seguridad, limitamos el número de veces que puede intentar verificar la información personal en línea. <strong>Vuelva a intentarlo en %{timeout}.</strong>
 idv.failure.sessions.heading: No encontramos registros que coincidan con sus datos personales
+idv.failure.sessions.stepdown_attempts_html: Puede intentarlo <strong>una vez más.</strong> Si aún no encontramos registros que coincidan con sus datos, le enviaremos a %{sp_name} junto con la información que ingresó, sin verificar su identidad.
 idv.failure.sessions.warning: Revise la información que ingresó y vuelva a intentarlo. Los errores más comunes suelen ser un número de Seguro Social o un código postal incorrecto.
 idv.failure.setup.fail_date_html: Llame a nuestro centro de atención antes del <strong>%{date_html}</strong> para seguir verificando su identidad.
 idv.failure.setup.fail_html: Llame al <strong>%{contact_number}</strong> y facilíteles el código de <br/>error <strong>%{support_code}</strong>.

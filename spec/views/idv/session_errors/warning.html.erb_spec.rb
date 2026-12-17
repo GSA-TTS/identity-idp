@@ -7,6 +7,7 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
   let(:user_session) { {} }
   let(:nds_layout) { false }
   let(:passport) { false }
+  let(:stepdown_retry) { false }
 
   def attempts_strong_text(count)
     Nokogiri::HTML.fragment(
@@ -25,6 +26,7 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
 
     assign(:remaining_submit_attempts, remaining_submit_attempts)
     assign(:passport, passport)
+    assign(:stepdown_retry, stepdown_retry)
     assign(:try_again_path, try_again_path)
 
     @step_indicator_steps = Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
@@ -180,6 +182,43 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
     it 'keeps the legacy copy' do
       expect(rendered).to have_content(t('idv.warning.sessions.heading'))
       expect(rendered).not_to have_content(t('nds.idv_errors.passport_heading'))
+    end
+  end
+
+  context 'with an identity resolution stepdown retry' do
+    let(:stepdown_retry) { true }
+    let(:remaining_submit_attempts) { 1 }
+    let(:sp_name) { 'Example SP' }
+    let(:stepdown_text) do
+      strip_tags(t('idv.failure.sessions.stepdown_attempts_html', sp_name:))
+    end
+
+    it 'shows the stepdown attempts copy instead of the rate limit copy' do
+      expect(rendered).to have_text(stepdown_text)
+      expect(rendered).not_to have_text(
+        strip_tags(t('idv.failure.attempts_html', count: remaining_submit_attempts)),
+      )
+    end
+
+    context 'in the NDS layout' do
+      let(:nds_layout) { true }
+
+      it 'shows the stepdown attempts copy in the body' do
+        expect(rendered).to have_selector('.auth__form-page-body', text: stepdown_text)
+      end
+
+      context 'when the user is verifying with a passport' do
+        let(:passport) { true }
+
+        it 'shows the stepdown attempts copy instead of the passport attempts copy' do
+          expect(rendered).to have_selector('.auth__form-page-body', text: stepdown_text)
+          expect(rendered).not_to have_text(
+            strip_tags(
+              t('nds.idv_errors.passport_attempts_html', count: remaining_submit_attempts),
+            ),
+          )
+        end
+      end
     end
   end
 end
