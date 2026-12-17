@@ -507,6 +507,7 @@ module Idv
 
     def gpo_verification_needed?
       return false if clear1_allowed && clear1_verified
+      return false if multi_evidence_proofed
 
       !phone_confirmed? || verify_by_mail?
     end
