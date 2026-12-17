@@ -4,12 +4,12 @@ RSpec.describe GrantAccountRecoveryRequestsAndSendEmailsJob do
   let(:user) { create(:user, :fully_registered) }
   let(:user2) { create(:user, :fully_registered) }
   let(:now) { Time.zone.now }
-  let(:wait_period_days) { 1 }
+  let(:wait_period_hours) { 24 }
 
   before do
     allow(IdentityConfig.store).to receive(:account_recovery_v2_enabled).and_return(true)
-    allow(IdentityConfig.store).to receive(:account_recovery_wait_period_days)
-      .and_return(wait_period_days)
+    allow(IdentityConfig.store).to receive(:account_recovery_wait_period_hours)
+      .and_return(wait_period_hours)
     allow(IdentityConfig.store).to receive(:deliver_mail_async).and_return(false)
   end
 
@@ -158,7 +158,7 @@ RSpec.describe GrantAccountRecoveryRequestsAndSendEmailsJob do
     end
 
     context 'with a longer configured waiting period' do
-      let(:wait_period_days) { 7 }
+      let(:wait_period_hours) { 7 * 24 }
 
       it 'respects the configured period' do
         create_waiting_request_for(user, requested_at: now - 2.days)

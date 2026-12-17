@@ -26,7 +26,7 @@ module TwoFactorAuthentication
     end
 
     def mfa_configuration_count
-      user.backup_code_configurations.unused.count
+      user.backup_code_configurations.available_for_authentication.unused.count
     end
   end
 end

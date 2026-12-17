@@ -1,0 +1,34 @@
+<p class="lead">
+  <%= t(
+        'user_mailer.account_recovery_expired.intro',
+        app_name: APP_NAME,
+        interval: @replacement_mfa_window,
+      ) %>
+</p>
+
+<p><%= t('user_mailer.account_recovery_expired.details') %></p>
+
+<p>
+  <%= t(
+        'user_mailer.account_recovery_expired.restart_html',
+        sign_in_link_html: link_to(
+          t('user_mailer.account_recovery_expired.sign_in_link_text', app_name: APP_NAME),
+          new_user_session_url,
+        ),
+      ) %>
+</p>
+
+<table class="hr">
+  <tr>
+    <th>
+      &nbsp;
+    </th>
+  </tr>
+</table>
+
+<p>
+  <%= t(
+        'user_mailer.account_recovery_expired.unrequested_html',
+        contact_link_html: link_to(t('user_mailer.contact_link_text'), MarketingSite.contact_url),
+      ) %>
+</p>

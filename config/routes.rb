@@ -144,12 +144,13 @@ Rails.application.routes.draw do
       get '/account_reset/pending' => 'destructive_account_reset/pending#show'
       post '/account_reset/pending/cancel' => 'destructive_account_reset/pending#cancel'
       # Account-preserving MFA recovery.
-      # `new_mfa_setup#create` is committed but inert until replacement MFA is added.
       scope 'account_recovery' do
         get '/start' => 'account_recovery/start#show', as: :account_recovery_start
         post '/start' => 'account_recovery/start#create'
         get '/confirm_request' => 'account_recovery/confirm_request#show',
             as: :account_recovery_confirm_request
+        post '/resend_request' => 'account_recovery/resend_request#create',
+             as: :account_recovery_resend_request
         get '/verify' => 'account_recovery/verify#show', as: :account_recovery_verify
         post '/verify' => 'account_recovery/verify#create'
         get '/new_mfa_setup' => 'account_recovery/new_mfa_setup#show',

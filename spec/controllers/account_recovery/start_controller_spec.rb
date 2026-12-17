@@ -171,6 +171,12 @@ RSpec.describe AccountRecovery::StartController do
         expect(request.state).to eq(AccountRecoveryRequest::WAITING)
         expect(response).to redirect_to account_recovery_confirm_request_url
         expect(flash[:email]).to eq(user.last_sign_in_email_address.email)
+        expect(
+          AccountRecoveryRequest.find_signed(
+            flash[:account_recovery_resend_token],
+            purpose: AccountRecovery::ResendRequestNotice::SIGNED_ID_PURPOSE,
+          ),
+        ).to eq(request)
       end
 
       it 'logs the request event with the requesting user’s account and MFA profile' do
