@@ -5,6 +5,8 @@ module Accounts
     class SelectedEmailController < ApplicationController
       include RenderConditionConcern
 
+      account_shell_layout 'application'
+
       before_action :confirm_two_factor_authenticated
       before_action :validate_identity
 
