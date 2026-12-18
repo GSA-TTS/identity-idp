@@ -6,6 +6,7 @@ RSpec.describe IdvStepdownConcern do
   end
 
   let(:user) { create(:user) }
+  let(:idv_stepdown_eligible) { true }
   before do
     stub_sign_in(user)
     allow(controller).to receive(:resolved_authn_context_result)
@@ -28,7 +29,7 @@ RSpec.describe IdvStepdownConcern do
   describe '#request_has_stepped_down?' do
     subject(:request_has_stepped_down) { controller.request_has_stepped_down? }
     before do
-      controller.user_session[:idv_resolution_stepdown] = {
+      controller.user_session[:idv_stepdown] = {
         issuer:,
         encrypted_pii:,
       }
@@ -60,7 +61,7 @@ RSpec.describe IdvStepdownConcern do
 
       context 'without stored data' do
         before do
-          controller.user_session[:idv_resolution_stepdown] = nil
+          controller.user_session[:idv_stepdown] = nil
         end
         it 'returns false' do
           expect(request_has_stepped_down).to be false
@@ -164,8 +165,8 @@ RSpec.describe IdvStepdownConcern do
     end
   end
 
-  describe '#handle_identity_resolution_stepdown' do
-    subject(:handle_identity_resolution_stepdown) { controller.handle_identity_resolution_stepdown }
+  describe '#handle_idv_stepdown' do
+    subject(:handle_idv_stepdown) { controller.handle_idv_stepdown }
 
     let(:idv_resolution_stepdown_eligible) { true }
     let(:redirect_url) { 'https://example.com/authorize' }
@@ -186,9 +187,9 @@ RSpec.describe IdvStepdownConcern do
     end
 
     it 'stores stepdown data' do
-      handle_identity_resolution_stepdown
+      handle_idv_stepdown
 
-      stepdown = controller.user_session[:idv_resolution_stepdown]
+      stepdown = controller.user_session[:idv_stepdown]
       decrypted_pii = JSON.parse(
         SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
         symbolize_names: true,
@@ -202,13 +203,13 @@ RSpec.describe IdvStepdownConcern do
     end
 
     it 'clears the idv session' do
-      handle_identity_resolution_stepdown
+      handle_idv_stepdown
 
       expect(idv_session).to have_received(:clear)
     end
 
     it 'redirects to the service provider request' do
-      handle_identity_resolution_stepdown
+      handle_idv_stepdown
 
       expect(controller).to have_received(:redirect_to).with(redirect_url, allow_other_host: true)
     end

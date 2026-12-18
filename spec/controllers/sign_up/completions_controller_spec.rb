@@ -140,7 +140,7 @@ RSpec.describe SignUp::CompletionsController do
               .and_return([current_sp.issuer])
             subject.session[:sp][:acr_values] =
               Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR
-            controller.user_session[:idv_resolution_stepdown] = {
+            controller.user_session[:idv_stepdown] = {
               issuer: 'urn:gov:gsa:openidconnect:other',
               encrypted_pii: SessionEncryptor.new.kms_encrypt(
                 { first_name: 'Jane' }.to_json,
@@ -169,13 +169,8 @@ RSpec.describe SignUp::CompletionsController do
                 .and_return([current_sp.issuer])
               subject.session[:sp][:acr_values] =
                 Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR
-<<<<<<< HEAD
-              controller.user_session[:idv_resolution_stepdown] = {
-                issuer:,
-=======
               controller.user_session[:idv_stepdown] = {
-                issuer: current_sp.issuer,
->>>>>>> 67d018f43c (changelog: Internal, Analytics, Renaming analytics fields and code to be more accurate)
+                issuer:,
                 encrypted_pii: SessionEncryptor.new.kms_encrypt(
                   { first_name: 'Jane' }.to_json,
                 ),
@@ -197,23 +192,7 @@ RSpec.describe SignUp::CompletionsController do
           end
 
           context 'with stored identity resolution stepdown data for another issuer' do
-<<<<<<< HEAD
             let(:issuer) { 'different-issuer' }
-=======
-            before do
-              allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
-                .and_return([current_sp.issuer])
-              subject.session[:sp][:acr_values] =
-                Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR
-              controller.user_session[:idv_stepdown] = {
-                issuer: 'urn:gov:gsa:openidconnect:other',
-                encrypted_pii: SessionEncryptor.new.kms_encrypt(
-                  { first_name: 'Jane' }.to_json,
-                ),
-              }
-              get :show
-            end
->>>>>>> 67d018f43c (changelog: Internal, Analytics, Renaming analytics fields and code to be more accurate)
 
             it 'returns the user to idv_url' do
               expect(response).to redirect_to(idv_url)

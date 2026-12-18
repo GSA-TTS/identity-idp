@@ -4,7 +4,7 @@ module IdvStepdownConcern
   extend ActiveSupport::Concern
 
   def request_has_stepped_down?
-    resolved_authn_context_result&.idv_resolution_stepdown_eligible? &&
+    resolved_authn_context_result&.idv_stepdown_eligible? &&
       user_session.dig(:idv_stepdown, :issuer) == current_sp.issuer
   end
 
@@ -29,7 +29,7 @@ module IdvStepdownConcern
     Time.zone.parse(data[:stepped_down_at].to_s) if data[:stepped_down_at].present?
   end
 
-  def handle_identity_resolution_stepdown
+  def handle_idv_stepdown
     user_session[:idv_stepdown] = {
       issuer: current_sp.issuer,
       encrypted_pii: SessionEncryptor.new.kms_encrypt(pii_to_be_stored.to_json),

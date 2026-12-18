@@ -158,7 +158,7 @@ module Idv
 
     def handle_proofing_failure
       if identity_stepdown_eligible?
-        return handle_identity_resolution_stepdown unless retry_stepdown?
+        return handle_idv_stepdown unless retry_stepdown?
       end
 
       redirect_to failure_url(step.failure_reason)
