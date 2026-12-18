@@ -11,7 +11,7 @@ module OpenidConnect
     include ForcedReauthenticationConcern
     include OpenidConnectRedirectConcern
     include SignInDurationConcern
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
     include VerifySpAttributesConcern
 
     before_action :build_authorize_form_from_params, only: [:index]
@@ -281,7 +281,7 @@ module OpenidConnect
         acr_values: sp_session[:acr_values],
         asserted_ial_acr:,
         asserted_aal_acr:,
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_stepdown: request_has_stepped_down?,
         sign_in_duration_seconds:,
       )
 
