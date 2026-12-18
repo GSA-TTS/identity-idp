@@ -5,7 +5,7 @@ module IdvResolutionStepdownConcern
 
   def request_has_stepped_down?
     resolved_authn_context_result&.idv_resolution_stepdown_eligible? &&
-      user_session[:idv_resolution_stepdown].present?
+      user_session.dig(:idv_resolution_stepdown, :issuer) == current_sp.issuer
   end
 
   def idv_resolution_stepdown_pii
