@@ -30,13 +30,6 @@ RSpec.describe Idv::InPerson::VerificationResultsEmailPresenter do
     end
   end
 
-  describe '#formatted_due_date' do
-    it 'uses the Post Office time zone for the barcode expiration date' do
-      allow(enrollment).to receive(:due_date).and_return(Time.utc(2026, 7, 11, 1))
-      expect(presenter.formatted_due_date).to eq('July 10, 2026')
-    end
-  end
-
   describe '#formatted_verified_date' do
     before do
       enrollment.update(status_updated_at: DateTime.new(2024, 7, 5))

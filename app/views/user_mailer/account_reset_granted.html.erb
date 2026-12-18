@@ -1,6 +1,6 @@
-<% content_for :email_heading, t('user_mailer.account_reset_granted.header') %>
+<% content_for :email_heading, t('user_mailer.account_reset_granted.header', app_name: APP_NAME) %>
 <p class="lead">
-  <%= t('user_mailer.account_reset_granted.intro_html', waiting_period: @account_reset_deletion_period_interval, app_name: link_to(APP_NAME, IdentityConfig.store.mailer_domain_name, class: 'gray')) %>
+  <%= t('user_mailer.account_reset_granted.intro_html', waiting_period: @account_reset_deletion_period_interval, app_name: APP_NAME) %>
 </p>
 
 <%= render 'shared/email_action',

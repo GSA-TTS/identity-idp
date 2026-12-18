@@ -25,5 +25,19 @@
     line-height: $text-line-height-body !important;
   }
 }
+// Outlook.com and the Outlook mobile apps mark the elements they recolor in dark mode.
+[data-ogsb] table.button table td {
+  background-color: $background-primary !important;
+}
+
+[data-ogsc] table.button table td a {
+  color: $text-primary !important;
+}
+
+[data-ogsc] h1,
+[data-ogsc] h2,
+[data-ogsc] h3 {
+  color: $background-primary !important;
+}
 // stylelint-enable declaration-no-important
 // stylelint-enable media-feature-range-notation

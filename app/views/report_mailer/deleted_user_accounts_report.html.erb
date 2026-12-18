@@ -1,7 +1,7 @@
-<p class="email-alert-intro">
+<p>
   <%= t('report_mailer.deleted_accounts_report.name') %>: <%= @name %><br>
   <%= t('report_mailer.deleted_accounts_report.issuers') %>: <%= @issuers.join(',') %>
 </p>
 
-<p><%= t('report_mailer.deleted_accounts_report.attachment') %></p>
+<p class="email-alert-intro"><%= t('report_mailer.deleted_accounts_report.attachment') %></p>
 <%= render 'report_mailer/decommission_notice' %>

@@ -98,12 +98,6 @@ RSpec.describe GrantAccountRecoveryRequestsAndSendEmailsJob do
       expect(Capybara.string(mail.html_part.body.to_s)).to have_link(
         href: %r{/account_recovery/verify\?.*token=},
       )
-      expect(Capybara.string(mail.html_part.body.to_s)).to have_link(
-        I18n.t(
-          'user_mailer.account_recovery_granted.cancel_link_text',
-          app_name: APP_NAME,
-        ),
-      )
     end
 
     it 'delivers the email synchronously so raw tokens are never enqueued' do

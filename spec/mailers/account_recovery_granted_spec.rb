@@ -31,13 +31,6 @@ RSpec.describe UserMailer, type: :mailer do
       )
     end
 
-    it 'directs cancellation to sign in' do
-      expect(mail.html_part.body).to have_link(
-        I18n.t('user_mailer.account_recovery_granted.cancel_link_text', app_name: APP_NAME),
-        href: new_user_session_url,
-      )
-    end
-
     %i[en es fr zh].each do |locale|
       context "with #{locale} as the preferred language" do
         before { user.update!(email_language: locale.to_s) }
@@ -66,18 +59,10 @@ RSpec.describe UserMailer, type: :mailer do
             expect(mail.html_part.body).to have_content(
               I18n.t(
                 'user_mailer.account_recovery_granted.unrequested_html',
-                cancel_link_html: I18n.t(
-                  'user_mailer.account_recovery_granted.cancel_link_text',
-                  app_name: APP_NAME,
-                ),
+                app_name_html: APP_NAME,
               ),
             )
-            expect(mail.html_part.body).to have_link(
-              I18n.t(
-                'user_mailer.account_recovery_granted.cancel_link_text',
-                app_name: APP_NAME,
-              ),
-            )
+            expect(mail.html_part.body).to_not have_css("p a[href='#{MarketingSite.base_url}']")
           end
         end
       end

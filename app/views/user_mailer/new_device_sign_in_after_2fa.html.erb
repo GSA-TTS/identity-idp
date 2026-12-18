@@ -1,6 +1,9 @@
 <% content_for :email_heading, t('user_mailer.new_device_sign_in_after_2fa.header') %>
-<p class="margin-bottom-2">
-  <%= t('user_mailer.new_device_sign_in_after_2fa.info_p1', app_name: APP_NAME) %>
+<p>
+  <%= t(
+        'user_mailer.new_device_sign_in_after_2fa.info_p1_html',
+        app_name_html: APP_NAME,
+      ) %>
 </p>
 
 <p>

@@ -1,7 +1,7 @@
 @use 'foundation-emails/scss/components/normalize';
 @use 'variables/email' as *;
 
-$section-gap: $space-48;
+$section-gap: $space-40;
 $verification-gap: $space-40;
 $card-gap: $space-32;
 $detail-gap: $space-20;
@@ -72,19 +72,18 @@ li {
 
 .email-header {
   padding-bottom: $section-gap;
+}
 
-  > img {
+.email-header__logo {
+  display: inline-block;
+  text-decoration: none;
+
+  img {
     font-size: $text-body-s;
     line-height: $text-line-height-body;
     width: 179px;
     height: auto;
   }
-}
-
-.email-partner {
-  padding-top: $space-16;
-  line-height: $text-body-m * $text-line-height-body;
-  overflow-wrap: anywhere;
 }
 
 .email-content {
@@ -102,6 +101,10 @@ li {
     width: 61px;
     height: 61px;
   }
+}
+
+.email-footer__copy {
+  padding-top: $space-24;
 }
 
 .email-footer,
@@ -147,6 +150,7 @@ ol {
   padding-left: $space-24;
 }
 
+ul > li + li,
 ol > li + li {
   margin-top: $space-12;
 }
@@ -163,16 +167,24 @@ hr {
   margin-top: 0;
 }
 
+.email-preheader {
+  display: none;
+  font-size: 1px;
+  line-height: 1px;
+  max-height: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  /* stylelint-disable-next-line property-no-unknown -- Hides preview text in Outlook for Windows. */
+  mso-hide: all;
+}
+
 .email-action {
   table-layout: fixed;
 }
 
 .email-action__button {
   padding-top: $section-gap - $paragraph-margin-bottom;
-}
-
-.email-action + p {
-  margin-top: $section-gap;
 }
 
 .button table {
@@ -207,24 +219,6 @@ hr {
   padding: $space-20 $space-24;
   text-align: center;
   text-decoration: none;
-}
-
-.email-shell--in-person {
-  .email-header {
-    padding-bottom: $verification-gap;
-  }
-
-  .email-footer__logo {
-    padding-top: $verification-gap;
-  }
-
-  .email-action__button {
-    padding-top: $verification-gap - $paragraph-margin-bottom;
-  }
-
-  hr {
-    margin: $verification-gap 0 ($verification-gap - $stroke-hairline);
-  }
 }
 
 .email-card,

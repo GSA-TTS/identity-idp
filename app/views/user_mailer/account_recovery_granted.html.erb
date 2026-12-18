@@ -15,9 +15,6 @@
 <p>
   <%= t(
         'user_mailer.account_recovery_granted.unrequested_html',
-        cancel_link_html: link_to(
-          t('user_mailer.account_recovery_granted.cancel_link_text', app_name: APP_NAME),
-          new_user_session_url,
-        ),
+        app_name_html: APP_NAME,
       ) %>
 </p>

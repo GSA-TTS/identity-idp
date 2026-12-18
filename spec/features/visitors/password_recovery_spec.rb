@@ -53,7 +53,7 @@ RSpec.feature 'Password Recovery' do
       expect_delivered_email_count(1)
       expect_delivered_email(
         to: [user.email],
-        subject: t('anonymous_mailer.password_reset_missing_user.subject'),
+        subject: t('anonymous_mailer.password_reset_missing_user.subject', app_name: APP_NAME),
       )
     end
   end

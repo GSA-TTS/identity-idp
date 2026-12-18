@@ -1,18 +1,22 @@
 <p class="lead">
-  <%= t('user_mailer.account_reset_request.intro', app_name: APP_NAME, waiting_period: @account_reset_deletion_period_interval) %>
+  <%= t('user_mailer.account_reset_request.intro', app_name: APP_NAME) %>
 </p>
 
 <ol class="email-steps">
   <li>
-    <strong><%= t('user_mailer.account_reset_request.step_one.title', waiting_period: @account_reset_deletion_period_interval) %></strong><br>
+    <%= t('user_mailer.account_reset_request.step_one.title', waiting_period: @account_reset_deletion_period_interval) %><br>
     <%= t('user_mailer.account_reset_request.step_one.body') %>
   </li>
   <li>
-    <strong><%= t('user_mailer.account_reset_request.step_two.title') %></strong><br>
-    <%= t('user_mailer.account_reset_request.step_two.body_html', lifetime: @account_reset_token_valid_period) %>
+    <%= t('user_mailer.account_reset_request.step_two.title') %><br>
+    <%= t(
+          'user_mailer.account_reset_request.step_two.body',
+          waiting_period: @account_reset_deletion_period_interval,
+          lifetime: @account_reset_token_valid_period,
+        ) %>
   </li>
 </ol>
 
 <p class="lead">
-  <%= t('user_mailer.account_reset_request.cancel') %>
+  <%= t('user_mailer.account_reset_request.cancel', app_name: APP_NAME) %>
 </p>

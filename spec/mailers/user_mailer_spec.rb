@@ -80,7 +80,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq t('user_mailer.email_deleted.subject')
+      expect(mail.subject).to eq t('user_mailer.email_deleted.subject', app_name: APP_NAME)
     end
 
     it 'renders the body' do
@@ -105,7 +105,10 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq t('mailer.email_reuse_notice.subject')
+      expect(mail.subject).to eq t(
+        'user_mailer.add_email_associated_with_another_account.heading',
+        app_name: APP_NAME,
+      )
     end
 
     it 'renders the body' do
@@ -244,6 +247,26 @@ RSpec.describe UserMailer, type: :mailer do
             request_id: request_id,
           ),
         )
+      end
+    end
+  end
+
+  %i[account_connected_to_sp account_disconnected_from_sp].each do |method_name|
+    describe "##{method_name}" do
+      let(:sp_name) { 'Example Agency' }
+      let(:mail) do
+        UserMailer.with(user:, email_address:).public_send(
+          method_name,
+          sp_name:,
+          disavowal_token: '123abc',
+        )
+      end
+
+      it 'names the partner in the content without co-branding the header' do
+        body = Capybara.string(mail.html_part.body.to_s)
+        expect(mail.subject).to eq t("user_mailer.#{method_name}.subject", sp_name:)
+        expect(body).to have_css('.email-content', text: sp_name)
+        expect(body).not_to have_css('.email-partner')
       end
     end
   end
@@ -387,7 +410,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq t('mailer.email_reuse_notice.subject')
+      expect(mail.subject).to eq t('user_mailer.signup_with_your_email.heading', app_name: APP_NAME)
     end
 
     it 'renders the body' do
@@ -424,8 +447,6 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     let(:account_reset) { user.account_reset_request }
-    let(:interval) { '24 hours' }
-    let(:account_reset_deletion_period_hours) { '24 hours' }
 
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
@@ -438,14 +459,18 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.subject).to eq t('user_mailer.account_reset_request.subject', app_name: APP_NAME)
     end
 
-    it 'renders the body' do
+    it 'distinguishes the wait for the second email from the time to confirm deletion' do
+      allow(IdentityConfig.store).to receive(:account_reset_wait_period_days).and_return(7)
+      allow(IdentityConfig.store).to receive(:account_reset_token_valid_for_days).and_return(2)
+
       expect(mail.html_part.body).to have_content(
-        strip_tags(
-          t(
-            'user_mailer.account_reset_request.intro', app_name: APP_NAME,
-                                                       waiting_period:
-                                                              account_reset_deletion_period_hours
-          ),
+        t('user_mailer.account_reset_request.intro', app_name: APP_NAME),
+      )
+      expect(mail.html_part.body).to have_content(
+        t(
+          'user_mailer.account_reset_request.step_two.body',
+          waiting_period: WaitPeriodFormatter.call(7.days),
+          lifetime: WaitPeriodFormatter.call(2.days),
         ),
       )
     end
@@ -736,6 +761,13 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the subject' do
       expect(mail.subject).to eq t('user_mailer.account_verified.subject', app_name: APP_NAME)
+    end
+
+    it 'shows the verification date' do
+      date = I18n.l(profile.verified_at, format: :event_date)
+      expect(mail.html_part.body).to have_content(
+        t('user_mailer.account_verified.verified_on', date:),
+      )
     end
 
     it 'links to the forgot password page' do
@@ -1124,10 +1156,12 @@ RSpec.describe UserMailer, type: :mailer do
 
         it 'renders the barcode deadline banner' do
           expect(mail.html_part.body).to have_content(
-            t(
-              'user_mailer.in_person_ready_to_verify.deadline',
-              deadline: formatted_date,
-              sp_name: sp_name,
+            strip_tags(
+              t(
+                'user_mailer.in_person_ready_to_verify.deadline_html',
+                deadline: formatted_date,
+                sp_name: sp_name,
+              ),
             ),
           )
           expect(mail.html_part.body).to have_content(
@@ -1140,7 +1174,7 @@ RSpec.describe UserMailer, type: :mailer do
             t('in_person_proofing.body.barcode.questions'),
           ).once
           expect(mail.html_part.body).to have_link(
-            t('in_person_proofing.body.barcode.learn_more'),
+            t('user_mailer.in_person_ready_to_verify.bring_link'),
             href: MarketingSite.help_center_article_url(
               category: 'verify-your-identity',
               article: 'verify-your-identity-in-person',
@@ -1227,11 +1261,14 @@ RSpec.describe UserMailer, type: :mailer do
         end
 
         it 'shows a single deadline with the agency and date' do
-          expect(mail.html_part.body).to have_content(
-            t(
-              'user_mailer.in_person_ready_to_verify.deadline',
-              deadline: formatted_date,
-              sp_name: sp_name,
+          content = Capybara.string(mail.html_part.body.to_s).find('.email-content')
+          expect(content).to have_content(
+            strip_tags(
+              t(
+                'user_mailer.in_person_ready_to_verify.deadline_html',
+                deadline: formatted_date,
+                sp_name: sp_name,
+              ),
             ),
           ).once
           expect(mail.html_part.body).to have_content(
@@ -1579,7 +1616,7 @@ RSpec.describe UserMailer, type: :mailer do
           )
         expect(mail.html_part.body)
           .to have_selector(
-            "a[href='#{MarketingSite.security_and_privacy_practices_url}']",
+            ".email-content a[href='#{MarketingSite.security_and_privacy_practices_url}']",
           )
       end
 
@@ -1729,7 +1766,7 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the body' do
       expected_help_link = ActionController::Base.helpers.link_to(
-        t('idv.troubleshooting.options.learn_more_verify_by_mail'),
+        t('user_mailer.letter_reminder_14_days.help_link'),
         help_center_redirect_url(
           category: 'verify-your-identity',
           article: 'verify-your-address-by-mail',
@@ -1760,14 +1797,14 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the did not get it link' do
       expect(mail.html_part.body).to have_link(
-        t('user_mailer.letter_reminder_14_days.sign_in_and_request_another_letter'),
+        t('user_mailer.letter_reminder_14_days.sign_in'),
         href: idv_verify_by_mail_enter_code_url(did_not_receive_letter: 1),
       )
     end
 
     it 'renders the help link' do
       expect(mail.html_part.body).to have_link(
-        t('idv.troubleshooting.options.learn_more_verify_by_mail'),
+        t('user_mailer.letter_reminder_14_days.help_link'),
         href: help_center_redirect_url(
           category: 'verify-your-identity',
           article: 'verify-your-address-by-mail',

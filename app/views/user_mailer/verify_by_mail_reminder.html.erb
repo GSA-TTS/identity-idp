@@ -4,7 +4,7 @@
       date_letter_was_sent: @gpo_verification_pending_at,
       app_name: APP_NAME,
       help_link: link_to(
-        t('idv.troubleshooting.options.learn_more_verify_by_mail'),
+        t('user_mailer.letter_reminder_14_days.help_link'),
         help_center_redirect_url(
           category: 'verify-your-identity',
           article: 'verify-your-address-by-mail',
@@ -18,11 +18,13 @@
            label: t('user_mailer.letter_reminder_14_days.finish'),
            url: idv_verify_by_mail_enter_code_url %>
 
+<hr>
+
 <p>
   <%= t(
         'user_mailer.letter_reminder_14_days.did_not_get_a_letter_html',
         another_letter_link_html: link_to(
-          t('user_mailer.letter_reminder_14_days.sign_in_and_request_another_letter'),
+          t('user_mailer.letter_reminder_14_days.sign_in'),
           idv_verify_by_mail_enter_code_url(did_not_receive_letter: 1),
         ),
       ) %>

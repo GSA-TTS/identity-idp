@@ -1,9 +1,12 @@
 <%= render EmailAlertComponent.new(
       type: :warning,
-      title: safe_join([
-        'Report retirement start date:',
-        tag.span(IdentityConfig.store.decommissioned_reports_notice_date, style: 'display: inline-block;'),
-      ], ' '),
+      title: safe_join(
+        [
+          'Report retirement start date:',
+          tag.span(IdentityConfig.store.decommissioned_reports_notice_date, style: 'display: inline-block;'),
+        ],
+        ' ',
+      ),
     ) do %>
   Visit the <a href="https://portal.login.gov">partner portal</a> for the latest reports.
   You need an Admin or Reports-only role to view them. Ask an Admin to add you as a

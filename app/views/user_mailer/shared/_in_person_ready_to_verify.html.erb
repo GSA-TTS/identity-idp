@@ -1,4 +1,3 @@
-<% content_for :email_variant, 'email-shell--in-person' %>
 <% if @presenter.outage_message_enabled? %>
   <%= render EmailAlertComponent.new(
         type: :warning,
@@ -18,6 +17,7 @@
       <%= render BarcodeComponent.new(
             barcode_data: @presenter.enrollment_code,
             barcode_image_url: @presenter.barcode_image_url,
+            image_width: 216,
             label: nil,
             label_formatter: Idv::InPerson::EnrollmentCodeFormatter.method(:format),
           ) %>
@@ -25,7 +25,7 @@
   </tr>
   <tr>
     <td class="email-barcode__deadline">
-      <strong><%= t('user_mailer.in_person_ready_to_verify.deadline', deadline: @presenter.formatted_due_date, sp_name: @presenter.sp_name) %></strong><br>
+      <%= t('user_mailer.in_person_ready_to_verify.deadline_html', deadline: @presenter.formatted_due_date, sp_name: @presenter.sp_name) %><br>
       <%= t('user_mailer.in_person_ready_to_verify.restart') %>
     </td>
   </tr>
@@ -79,7 +79,10 @@
   </ol>
   <p>
     <%= t('in_person_proofing.body.barcode.questions') %>
-    <%= link_to(t('in_person_proofing.body.barcode.learn_more'), help_url) %>
+    <%= t(
+          'user_mailer.in_person_ready_to_verify.learn_more_html',
+          bring_link_html: link_to(t('user_mailer.in_person_ready_to_verify.bring_link'), help_url),
+        ) %>
   </p>
 <% end %>
 

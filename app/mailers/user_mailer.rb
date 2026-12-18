@@ -58,7 +58,10 @@ class UserMailer < ActionMailer::Base
   def signup_with_your_email(request_id:)
     with_user_locale(user) do
       @root_url = root_url(locale: locale_url_param, request_id: request_id)
-      mail(to: email_address.email, subject: t('mailer.email_reuse_notice.subject'))
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.signup_with_your_email.heading', app_name: APP_NAME),
+      )
     end
   end
 
@@ -165,7 +168,7 @@ class UserMailer < ActionMailer::Base
     with_user_locale(user) do
       @token = account_reset&.request_token
       @account_reset_deletion_period_interval = account_reset_deletion_period_interval(user)
-      @header = t('user_mailer.account_reset_request.header')
+      @header = t('user_mailer.account_reset_request.header', app_name: APP_NAME)
       @account_reset_token_valid_period = account_reset_token_valid_period
       mail(
         to: email_address.email,
@@ -254,14 +257,23 @@ class UserMailer < ActionMailer::Base
 
   def email_deleted
     with_user_locale(user) do
-      mail(to: email_address.email, subject: t('user_mailer.email_deleted.subject'))
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.email_deleted.subject', app_name: APP_NAME),
+      )
     end
   end
 
   def add_email_associated_with_another_account
     with_user_locale(user) do
       @root_url = root_url(locale: locale_url_param)
-      mail(to: email_address.email, subject: t('mailer.email_reuse_notice.subject'))
+      mail(
+        to: email_address.email,
+        subject: t(
+          'user_mailer.add_email_associated_with_another_account.heading',
+          app_name: APP_NAME,
+        ),
+      )
     end
   end
 
@@ -395,13 +407,6 @@ class UserMailer < ActionMailer::Base
         @header = t('user_mailer.in_person_ready_to_verify.id_heading')
       end
 
-      if enrollment&.service_provider&.logo_is_email_compatible?
-        @logo_url = enrollment.service_provider.logo_url
-      else
-        @logo_url = nil
-      end
-      @sp_name = @presenter.sp_name
-
       mail(
         to: email_address.email,
         subject: t(
@@ -422,12 +427,6 @@ class UserMailer < ActionMailer::Base
         enrollment: enrollment,
         barcode_image_url: attachments['barcode.png'].url,
       )
-      if enrollment&.service_provider&.logo_is_email_compatible?
-        @logo_url = enrollment.service_provider.logo_url
-      else
-        @logo_url = nil
-      end
-      @sp_name = @presenter.sp_name
       @hide_title = @presenter.outage_message_enabled?
       @header = t(
         'user_mailer.in_person_ready_to_verify_reminder.heading',
@@ -505,7 +504,7 @@ class UserMailer < ActionMailer::Base
 
   def account_connected_to_sp(sp_name:, disavowal_token:)
     with_user_locale(user) do
-      @sp_name = sp_name
+      @connected_sp_name = sp_name
       @disavowal_token = disavowal_token
       mail(
         to: email_address.email,
@@ -516,7 +515,7 @@ class UserMailer < ActionMailer::Base
 
   def account_disconnected_from_sp(sp_name:, disavowal_token:)
     with_user_locale(user) do
-      @sp_name = sp_name
+      @connected_sp_name = sp_name
       @disavowal_token = disavowal_token
       mail(
         to: email_address.email,

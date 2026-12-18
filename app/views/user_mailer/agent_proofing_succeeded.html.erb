@@ -10,9 +10,17 @@
   <%= t('user_mailer.agent_proofing_succeeded.body', verified_at: @verified_at_display) %>
 </p>
 
+<ul>
+  <li><%= t('user_mailer.agent_proofing_succeeded.bullet1') %></li>
+  <li><%= t('user_mailer.agent_proofing_succeeded.bullet2') %></li>
+  <li><%= t('user_mailer.agent_proofing_succeeded.bullet3') %></li>
+</ul>
+
 <%= render 'shared/email_action',
            label: t('user_mailer.agent_proofing_succeeded.cta'),
            url: @presenter.confirmation_url %>
+
+<hr>
 
 <p>
   <%= t(

@@ -1,8 +1,8 @@
-<% content_for :email_heading, t('user_mailer.add_email_associated_with_another_account.heading') %>
+<% content_for :email_heading, t('user_mailer.add_email_associated_with_another_account.heading', app_name: APP_NAME) %>
 <p class="lead">
   <%= t(
         'user_mailer.add_email_associated_with_another_account.intro_html',
-        app_name_html: link_to(APP_NAME, IdentityConfig.store.mailer_domain_name, class: 'gray'),
+        app_name_html: APP_NAME,
       ) %>
 </p>
 
@@ -15,7 +15,7 @@
 <p>
   <%= t(
         'user_mailer.add_email_associated_with_another_account.reset_password_html',
-        app_name_html: link_to(APP_NAME, IdentityConfig.store.mailer_domain_name, class: 'gray'),
+        app_name_html: APP_NAME,
       ) %>
 </p>
 

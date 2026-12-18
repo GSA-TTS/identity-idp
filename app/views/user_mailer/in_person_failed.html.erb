@@ -13,12 +13,13 @@
   <% end %>
 </p>
 
-<p><strong><%= t('user_mailer.in_person_failed.verifying_identity') %></strong></p>
+<hr>
+<h2><%= t('user_mailer.in_person_failed.verifying_identity') %></h2>
 <ul class="usa-list">
   <% if @presenter.passports_enabled? %>
     <li><%= t('user_mailer.in_person_failed.verifying_step_passports_enabledb1') %></li>
     <li><%= t('user_mailer.in_person_failed.verifying_step_passports_enabledb2') %></li>
-    <li><%= t('user_mailer.in_person_failed.verifying_step_passports_enabledb3_html', app_name: APP_NAME) %></li>
+    <li><%= t('user_mailer.in_person_failed.verifying_step_passports_enabledb3', app_name: APP_NAME) %></li>
   <% else %>
     <li><%= t('user_mailer.in_person_failed.verifying_step_not_expired') %></li>
   <% end %>

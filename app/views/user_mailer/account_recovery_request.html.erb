@@ -9,11 +9,19 @@
   </li>
 </ol>
 
-<p><%= t('user_mailer.account_recovery_request.unrequested_html', app_name: APP_NAME) %></p>
+<p><%= t('user_mailer.account_recovery_request.unrequested', app_name: APP_NAME) %></p>
 
 <ul>
   <li><%= t('user_mailer.account_recovery_request.change_password') %></li>
   <li><%= t('user_mailer.account_recovery_request.review_methods') %></li>
   <li><%= t('user_mailer.account_recovery_request.review_history') %></li>
-  <li><%= link_to(t('user_mailer.account_recovery_request.report_link'), MarketingSite.contact_url) %></li>
+  <li>
+    <%= t(
+          'user_mailer.account_recovery_request.report_html',
+          contact_link_html: link_to(
+            t('user_mailer.account_recovery_request.report_link'),
+            MarketingSite.contact_url,
+          ),
+        ) %>
+  </li>
 </ul>
