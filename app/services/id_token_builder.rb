@@ -35,7 +35,7 @@ class IdTokenBuilder
       .user_info
       .merge(id_token_claims)
       .merge(timestamp_claims)
-      .merge(idv_resolution_stepdown_claims)
+      .merge(idv_stepdown_claims)
   end
 
   def id_token_claims
@@ -49,7 +49,7 @@ class IdTokenBuilder
     }
   end
 
-  def idv_resolution_stepdown_claims
+  def idv_stepdown_claims
     return {} unless resolved_authn_context.result_is_stepped_down?
     {
       identity_resolution: 'failed',

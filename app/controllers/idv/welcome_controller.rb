@@ -5,7 +5,7 @@ module Idv
     include Idv::AvailabilityConcern
     include IdvStepConcern
     include StepIndicatorConcern
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
 
     before_action :confirm_user_is_not_suspended
     before_action :confirm_step_allowed
