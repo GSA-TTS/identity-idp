@@ -9259,8 +9259,8 @@ module AnalyticsEvents
   # Tracks when the STS (token exchange) consent form is visited
   # @param [String] actor_issuer Issuer of the actor app the consent is for
   # @param [String] target_issuer Issuer of the target app the consent is for
-  def sts_consent_visited(actor_issuer:, target_issuer:)
-    track_event(:sts_consent_visited, actor_issuer:, target_issuer:)
+  def sts_consent_visited(actor_issuer:, target_issuer:, **extra)
+    track_event(:sts_consent_visited, actor_issuer:, target_issuer:, **extra)
   end
 
   # Tracks when a user's STS (token exchange) consent is revoked
