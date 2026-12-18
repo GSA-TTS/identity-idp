@@ -46,6 +46,7 @@ module Api
           analytics.rate_limit_reached(limiter_type: :idv_resolution, step_name: 'proof_user')
           analytics.rate_limit_reached(limiter_type: :proof_ssn, step_name: 'proof_user')
           attempts_api_tracker.idv_rate_limited(limiter_type: :idv_resolution)
+          fraud_ops_tracker.idv_rate_limited(limiter_type: :idv_resolution)
           ::ProofingAgent::FailureEmailSender.new(user: user, analytics: analytics).call(
             visited_at: Time.zone.now.iso8601,
             reason: 'maximum_attempts_reached',
@@ -428,7 +429,7 @@ module Api
       end
 
       def track_attempt(success:, transaction_id: nil, failure_reason: nil)
-        attempts_api_tracker.idv_proofing_agent_verification_requested(
+        attributes = {
           success:,
           agent_info: {
             agent_id:,
@@ -438,7 +439,9 @@ module Api
           pii: attempts_api_pii,
           transaction_id:,
           failure_reason:,
-        )
+        }
+        attempts_api_tracker.idv_proofing_agent_verification_requested(**attributes)
+        fraud_ops_tracker.idv_proofing_agent_verification_requested(**attributes)
       end
 
       def attempts_api_tracker
@@ -455,6 +458,15 @@ module Api
 
       def service_provider
         @service_provider ||= ServiceProvider.find_by(issuer:)
+      end
+
+      def fraud_ops_tracker
+        @fraud_ops_tracker ||= FraudOps::Tracker.new(
+          request:,
+          user:,
+          sp: service_provider,
+          cookie_device_uuid: nil,
+        )
       end
 
       def attempts_api_pii
