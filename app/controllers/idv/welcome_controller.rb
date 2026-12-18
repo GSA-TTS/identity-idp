@@ -14,8 +14,8 @@ module Idv
     before_action :check_for_pending_agent_proofed_user, only: :show
 
     def show
-      analytics.idv_doc_auth_welcome_visited(**analytics_arguments.except(:proofing_components))
       return redirect_stepped_down_request if request_has_stepped_down?
+      analytics.idv_doc_auth_welcome_visited(**analytics_arguments.except(:proofing_components))
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
         .call('welcome', :view, true)
