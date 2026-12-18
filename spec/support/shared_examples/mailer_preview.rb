@@ -15,7 +15,7 @@ RSpec.shared_examples 'a mailer preview' do
   described_class.instance_methods(false).each do |mailer_method|
     describe "##{mailer_method}" do
       subject(:mail) { described_class.new.public_send(mailer_method) }
-      let(:body) { mail.parts.find { |part| part.content_type.start_with?('text/') }.body }
+      let(:body) { (mail.multipart? ? mail.html_part || mail.text_part : mail).body }
 
       it 'generates a preview without blowing up' do
         expect { body }.to_not raise_error

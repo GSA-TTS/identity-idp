@@ -121,7 +121,7 @@ RSpec.describe Reports::IdentityVerificationOutcomesReport do
   it 'sends out a report to just to team data' do
     expect(ReportMailer).to receive(:tables_report).once.with(
       to: anything,
-      subject: 'Identity Verification Outcomes Report - 2021-03-02',
+      subject: 'Identity verification results · March 2021',
       reports: anything,
       message: report.preamble,
       attachment_format: :csv,

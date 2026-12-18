@@ -341,37 +341,6 @@ RSpec.describe ServiceProvider do
     end
   end
 
-  describe '#logo_is_email_compatible?' do
-    subject { ServiceProvider.new(logo: logo) }
-    before do
-      allow(FeatureManagement).to receive(:logo_upload_enabled?).and_return(true)
-    end
-
-    context 'service provider has a png logo' do
-      let(:logo) { 'gsa.png' }
-
-      it 'returns true' do
-        expect(subject.logo_is_email_compatible?).to be(true)
-      end
-    end
-
-    context 'service provider has a svg logo' do
-      let(:logo) { '18f.svg' }
-
-      it 'returns false' do
-        expect(subject.logo_is_email_compatible?).to be(false)
-      end
-    end
-
-    context 'service provider has no logo' do
-      let(:logo) { nil }
-
-      it 'returns false' do
-        expect(subject.logo_is_email_compatible?).to be(false)
-      end
-    end
-  end
-
   describe '#logo_url' do
     subject { ServiceProvider.new }
     let(:logo_url_mock) { LogoUrl.new(subject.logo, subject.remote_logo_key) }

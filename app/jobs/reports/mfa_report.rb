@@ -4,8 +4,6 @@ require 'reporting/mfa_report'
 
 module Reports
   class MfaReport < BaseReport
-    include DecommissionNotice
-
     REPORT_NAME = 'mfa-report'
 
     attr_accessor :report_date
@@ -14,7 +12,7 @@ module Reports
       return unless IdentityConfig.store.s3_reports_enabled
 
       self.report_date = report_date
-      subject = "Monthly MFA Report - #{report_date}"
+      subject = "Monthly multi-factor authentication report · #{report_date.strftime('%B %Y')}"
 
       report_configs.each do |report_hash|
         reports = monthly_mfa_emailable_reports(report_hash['issuers'])
@@ -24,6 +22,7 @@ module Reports
             to: email,
             subject:,
             message:,
+            decommission_notice: true,
             reports:,
             attachment_format: :csv,
           ).deliver_now
@@ -32,7 +31,7 @@ module Reports
     end
 
     def message
-      "Report: #{REPORT_NAME} #{report_date}#{decommission_notice}".html_safe # rubocop:disable Rails/OutputSafety
+      "Generated: #{Time.zone.today}"
     end
 
     private

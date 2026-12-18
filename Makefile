@@ -101,6 +101,7 @@ endif
 	@echo "--- check assets are optimized ---"
 	make lint_optimized_assets
 	@echo "--- stylelint ---"
+	node scripts/generate-email-tokens.mjs --check-snapshot
 	npm run lint:css
 	@echo "--- README.md ---"
 	make lint_readme

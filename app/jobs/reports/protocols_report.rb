@@ -12,8 +12,8 @@ module Reports
       return unless IdentityConfig.store.s3_reports_enabled
 
       @report_date = date
-      message = "Report: #{REPORT_NAME} #{report_date}"
-      subject = "Weekly Protocols Report - #{report_date}"
+      message = "Generated: #{Time.zone.today}"
+      subject = "Authentication protocols · #{report_period(report_date.all_week)}"
 
       report_configs.each do |report_hash|
         reports = weekly_protocols_emailable_reports

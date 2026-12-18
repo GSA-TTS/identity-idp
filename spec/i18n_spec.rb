@@ -59,9 +59,6 @@ module I18n
       # rubocop:disable Layout/LineLength
       ALLOWED_UNTRANSLATED_KEYS = [
         { key: /^account_recovery\./, locales: %i[es fr zh] }, # Recovery translations pending
-        { key: /^user_mailer\.account_recovery_cancelled\./, locales: %i[es fr zh] }, # Recovery translations pending
-        { key: /^user_mailer\.account_recovery_granted\./, locales: %i[es fr zh] }, # Recovery translations pending
-        { key: /^user_mailer\.account_recovery_request\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^two_factor_authentication\.account_recovery\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: 'telephony.account_recovery_notice.sms', locales: %i[es fr zh] }, # Recovery translations pending
         { key: 'two_factor_authentication.piv_cac_mismatch.instructions_recovery', locales: %i[es fr zh] }, # Recovery translations pending
@@ -118,12 +115,7 @@ module I18n
         { key: 'telephony.format_length.ten', locales: %i[zh] }, # numeral is not translated
         { key: 'time.formats.event_time', locales: %i[es zh] },
         { key: 'time.formats.event_timestamp', locales: %i[zh] },
-        { key: 'time.formats.full_date', locales: %i[es] }, # format is the same in Spanish and English
         { key: 'time.formats.sms_date' }, # for us date format
-        { key: 'user_mailer.in_person_failed.verifying_identity_passports_enabled' }, # for failed proofing emails
-        { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb1' }, # for failed proofing emails
-        { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb2' }, # for failed proofing emails
-        { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb3_html' }, # for failed proofing emails
         { key: 'webauthn_platform_setup.info_html' },
         { key: 'webauthn_platform_setup.instructions' },
         { key: 'webauthn_platform_setup.ft_unlock' },
@@ -221,7 +213,6 @@ RSpec.describe 'I18n' do
     it "keeps pending account recovery translations identical to English in #{locale}" do
       recovery_prefixes = [
         'account_recovery.',
-        'user_mailer.account_recovery_',
         'two_factor_authentication.account_recovery.',
       ]
       english = YAML.load_file(Rails.root.join('config', 'locales', 'en.yml'))

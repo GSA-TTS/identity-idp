@@ -1,28 +1,13 @@
-RSpec.shared_examples 'a barcode email' do |service_provider_name|
-  context 'when the partner agency logo is a png' do
-    let(:logo) { 'gsa.png' }
-    let(:logo_url) { '/assets/sp-logos/gsa.png' }
-
-    it 'displays the partner agency logo' do
-      expect(rendered).to have_css("img[src*='gsa.png']")
-    end
+RSpec.shared_examples 'a barcode email' do
+  it 'names GSA, not the partner, in the agency statement' do
+    expect(rendered).to have_css(
+      '.email-footer__copy',
+      text: t('mailer.official_communication', agency: t('mailer.gsa_name')),
+    )
   end
 
-  context 'when the partner agency logo is a svg' do
-    let(:logo) { 'generic.svg' }
-    let(:logo_url) { nil }
-
-    it 'displays the partner agency name' do
-      expect(rendered).to have_content(service_provider_name)
-    end
-  end
-
-  context 'when there is no partner agency logo' do
-    let(:logo) { nil }
-    let(:logo_url) { nil }
-
-    it 'displays the partner agency name' do
-      expect(rendered).to have_content(service_provider_name)
-    end
+  it 'leaves the partner agency out of the header' do
+    expect(rendered).not_to have_css('.email-partner')
+    expect(rendered).not_to have_css('.email-header', text: sp_name)
   end
 end

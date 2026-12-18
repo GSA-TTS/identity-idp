@@ -5,19 +5,21 @@ require 'barby/barcode/code_128'
 require 'barby/outputter/html_outputter'
 
 class BarcodeComponent < BaseComponent
-  attr_reader :barcode_data, :label, :label_formatter, :tag_options
+  attr_reader :barcode_data, :label, :label_formatter, :image_width, :tag_options
 
   def initialize(
     barcode_data:,
     label:,
     label_formatter: nil,
     barcode_image_url: nil,
+    image_width: nil,
     **tag_options
   )
     @barcode_data = barcode_data
     @label = label
     @label_formatter = label_formatter
     @barcode_image_url = barcode_image_url
+    @image_width = image_width
     @tag_options = tag_options
   end
 

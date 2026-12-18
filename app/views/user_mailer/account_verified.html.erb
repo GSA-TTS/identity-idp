@@ -1,22 +1,7 @@
-<%= image_tag(
-      attachments['verified.png'].url,
-      width: 140,
-      height: 177,
-      alt: '',
-      role: 'img',
-      class: 'float-center padding-bottom-4',
-    ) %>
-
-<h1><%= message.subject %></h1>
+<h1><%= t('user_mailer.account_verified.intro', date: @date) %></h1>
 
 <p>
-  <%= t('user_mailer.account_verified.greeting') %>
-</p>
-<p>
-  <%= t('user_mailer.account_verified.intro', date: @date) %>
-</p>
-
-<p>
+<%= t('user_mailer.account_verified.verified_on', date: @date) %>
 <% if @presenter.service_provider.present? %>
   <% if @presenter.show_cta? %>
     <%= t('user_mailer.account_verified.next_sign_in.with_sp.with_cta', sp_name: @presenter.service_provider.friendly_name) %>
@@ -29,27 +14,10 @@
 </p>
 
 <% if @presenter.show_cta? %>
-  <table class="button expanded large radius">
-    <tbody>
-    <tr>
-      <td>
-        <table>
-          <tbody>
-          <tr>
-            <td>
-              <%= link_to t('user_mailer.account_verified.sign_in'), @presenter.sign_in_url,
-                          target: '_blank', class: 'btn-warn', rel: 'noopener' %>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </td>
-    </tr>
-    </tbody>
-  </table>
-  <p>
-    <%= link_to(@presenter.displayed_sign_in_url, @presenter.sign_in_url, target: '_blank', rel: 'noopener') %>
-  </p>
+  <%= render 'shared/email_action',
+             label: t('user_mailer.account_verified.sign_in'),
+             url: @presenter.sign_in_url %>
+  <hr>
 <% end %>
 
 <p>
@@ -63,21 +31,3 @@
       )
   %>
 </p>
-
-<table class="spacer">
-  <tbody>
-    <tr>
-      <td class="s10" height="10px">
-          &nbsp;
-      </td>
-    </tr>
-  </tbody>
-</table>
-
-<table class="hr">
-  <tr>
-    <th>
-      &nbsp;
-    </th>
-  </tr>
-</table>

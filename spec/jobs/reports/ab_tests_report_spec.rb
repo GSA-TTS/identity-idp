@@ -73,11 +73,8 @@ RSpec.describe Reports::AbTestsReport do
     it 'emails the table report with csv' do
       expect(ReportMailer).to receive(:tables_report).with(
         to: email,
-        subject: "A/B Tests Report - Account Creation Threat Metrix Processed - #{report_date}",
-        message: [
-          "A/B Tests Report - Account Creation Threat Metrix Processed - #{report_date}",
-          'Total participants: 0 (of 10,000 maximum)',
-        ],
+        subject: "Account Creation Threat Metrix Processed test results · #{report_date.to_date}",
+        message: 'Total participants: 0 (of 10,000 maximum)',
         reports: emailable_reports,
         attachment_format: :csv,
       )

@@ -36,7 +36,7 @@ RSpec.describe Idv::ProofingAgent::AgentProofingFailurePresenter do
   describe '#change_password_url' do
     it 'returns the edit user password URL' do
       expect(presenter.change_password_url)
-        .to eq(Rails.application.routes.url_helpers.edit_user_password_url(url_options))
+        .to eq(Rails.application.routes.url_helpers.new_user_password_url(url_options))
     end
   end
 end

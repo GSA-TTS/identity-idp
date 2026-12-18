@@ -31,10 +31,6 @@ module Idv
       )
     end
 
-    def displayed_sign_in_url
-      service_provider_post_idv_follow_up_url || root_url
-    end
-
     def service_provider_post_idv_follow_up_url
       sp_return_url_resolver.post_idv_follow_up_url if service_provider
     end

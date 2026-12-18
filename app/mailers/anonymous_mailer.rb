@@ -38,7 +38,7 @@ class AnonymousMailer < ActionMailer::Base
 
     mail(
       to: email,
-      subject: t('anonymous_mailer.password_reset_missing_user.subject'),
+      subject: t('anonymous_mailer.password_reset_missing_user.subject', app_name: APP_NAME),
     )
   end
 

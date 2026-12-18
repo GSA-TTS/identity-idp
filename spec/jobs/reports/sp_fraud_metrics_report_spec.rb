@@ -88,7 +88,7 @@ RSpec.describe Reports::SpFraudMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_feds@example.com', 'mock_contractors@example.com'],
         bcc: ['mock_internal@example.com'],
-        subject: 'Test_Agency Fraud Metrics Report - 2025-09-30',
+        subject: 'Test_Agency fraud metrics · September 2025',
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -122,7 +122,7 @@ RSpec.describe Reports::SpFraudMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_internal@example.com'],
         bcc: [],
-        subject: 'Test_Agency Fraud Metrics Report - 2025-09-30',
+        subject: 'Test_Agency fraud metrics · September 2025',
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -168,7 +168,7 @@ RSpec.describe Reports::SpFraudMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_feds@example.com', 'mock_contractors@example.com'],
         bcc: ['mock_internal@example.com'],
-        subject: "#{agency_abbreviation} Fraud Metrics Report - 2021-02-28",
+        subject: "#{agency_abbreviation} fraud metrics · February 2021",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -186,7 +186,7 @@ RSpec.describe Reports::SpFraudMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: ['mock_internal@example.com'],
         bcc: [],
-        subject: 'Test_Agency Fraud Metrics Report - 2025-09-26',
+        subject: 'Test_Agency fraud metrics · September 2025',
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,

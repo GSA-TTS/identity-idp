@@ -226,12 +226,12 @@ RSpec.describe Users::EmailsController do
 
       expect(@analytics).to have_logged_event('Resend Add Email Requested', success: true)
       expect(last_email_sent).to have_subject(
-        t('user_mailer.email_confirmation_instructions.subject'),
+        t('user_mailer.add_email.subject'),
       )
 
       expect(response).to redirect_to(add_email_verify_email_url)
       expect(last_email_sent).to have_subject(
-        t('user_mailer.email_confirmation_instructions.subject'),
+        t('user_mailer.add_email.subject'),
       )
       expect(ActionMailer::Base.deliveries.count).to eq 1
     end
@@ -319,7 +319,7 @@ RSpec.describe Users::EmailsController do
         email_addresses.each do |email_address|
           expect_delivered_email(
             to: [email_address.email],
-            subject: t('user_mailer.email_deleted.subject'),
+            subject: t('user_mailer.email_deleted.subject', app_name: APP_NAME),
           )
         end
       end

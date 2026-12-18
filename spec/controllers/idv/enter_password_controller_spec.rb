@@ -768,7 +768,11 @@ RSpec.describe Idv::EnterPasswordController do
           put :create, params: { user: { password: ControllerHelper::VALID_PASSWORD } }
           expect_delivered_email(
             to: user.last_sign_in_email_address.email,
-            subject: t('user_mailer.idv_please_call.subject', app_name: APP_NAME),
+            subject: t(
+              'user_mailer.idv_please_call.subject',
+              app_name: APP_NAME,
+              date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
+            ),
           )
         end
 
@@ -784,7 +788,11 @@ RSpec.describe Idv::EnterPasswordController do
           it 'does not send the idv_please_call email' do
             put :create, params: { user: { password: ControllerHelper::VALID_PASSWORD } }
             expect_email_not_delivered(
-              subject: t('user_mailer.idv_please_call.subject'),
+              subject: t(
+                'user_mailer.idv_please_call.subject',
+                app_name: APP_NAME,
+                date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
+              ),
             )
           end
           it 'sends the account_verified email' do
@@ -866,7 +874,13 @@ RSpec.describe Idv::EnterPasswordController do
           expect_delivered_email_count(1)
           expect_delivered_email(
             to: [user.email_addresses.first.email],
-            subject: t('user_mailer.in_person_ready_to_verify.subject', app_name: APP_NAME),
+            subject: t(
+              'user_mailer.in_person_ready_to_verify.subject',
+              deadline: Idv::InPerson::ReadyToVerifyPresenter.new(
+                enrollment: user.reload.pending_in_person_enrollment,
+                barcode_image_url: nil,
+              ).formatted_due_date,
+            ),
           )
         end
 
@@ -876,7 +890,11 @@ RSpec.describe Idv::EnterPasswordController do
           it 'does not send the idv_please_call email' do
             put :create, params: { user: { password: ControllerHelper::VALID_PASSWORD } }
             expect_email_not_delivered(
-              subject: t('user_mailer.idv_please_call.subject'),
+              subject: t(
+                'user_mailer.idv_please_call.subject',
+                app_name: APP_NAME,
+                date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
+              ),
             )
           end
         end
@@ -1426,7 +1444,11 @@ RSpec.describe Idv::EnterPasswordController do
         it 'does not send the idv_please_call email' do
           put :create, params: { user: { password: ControllerHelper::VALID_PASSWORD } }
           expect_email_not_delivered(
-            subject: t('user_mailer.idv_please_call.subject'),
+            subject: t(
+              'user_mailer.idv_please_call.subject',
+              app_name: APP_NAME,
+              date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
+            ),
           )
         end
 
@@ -1435,7 +1457,11 @@ RSpec.describe Idv::EnterPasswordController do
           it 'does not send the idv_please_call email' do
             put :create, params: { user: { password: ControllerHelper::VALID_PASSWORD } }
             expect_email_not_delivered(
-              subject: t('user_mailer.idv_please_call.subject'),
+              subject: t(
+                'user_mailer.idv_please_call.subject',
+                app_name: APP_NAME,
+                date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
+              ),
             )
           end
         end

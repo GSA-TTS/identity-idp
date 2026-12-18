@@ -1,0 +1,7 @@
+<% if cell.is_a?(Float) && cell.nan? %>
+  Not available
+<% elsif cell.is_a?(Float) && report.float_as_percent? && cell.finite? %>
+  <%= number_to_percentage(cell * 100, precision: report.precision || 2) %>
+<% else %>
+  <%= number_with_delimiter(cell) %>
+<% end %>

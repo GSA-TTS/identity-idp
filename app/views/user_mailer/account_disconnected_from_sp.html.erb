@@ -1,14 +1,7 @@
 <p class="lead">
   <%= t(
-        'user_mailer.account_disconnected_from_sp.intro',
-        sp_name: @sp_name,
-      ) %>
-</p>
-
-<p class="lead">
-  <%= t(
         'user_mailer.sp_connection.instructions_html',
-        sp_name: @sp_name,
+        sp_name: @connected_sp_name,
         reset_password_html: link_to(
           t('user_mailer.sp_connection.reset_password'),
           event_disavowal_url(disavowal_token: @disavowal_token),
@@ -17,5 +10,12 @@
           t('user_mailer.sp_connection.auth_method'),
           account_two_factor_authentication_url,
         ),
+      ) %>
+</p>
+
+<p class="lead">
+  <%= t(
+        'user_mailer.account_disconnected_from_sp.intro',
+        sp_name: @connected_sp_name,
       ) %>
 </p>

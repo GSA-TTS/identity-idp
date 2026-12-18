@@ -137,11 +137,11 @@ account.verified_information.phone_number: Phone number
 account.verified_information.ssn: Social Security number
 account.welcome: Welcome
 anonymous_mailer.password_reset_missing_user.create_new_account: create a new account
-anonymous_mailer.password_reset_missing_user.info_no_account: You tried to reset your %{app_name} password but we don’t have an account linked to this email address.
-anonymous_mailer.password_reset_missing_user.info_request_different: You can request your password using a different email address that is connected to your %{app_name} account.
-anonymous_mailer.password_reset_missing_user.subject: Email not found
+anonymous_mailer.password_reset_missing_user.info_no_account: 'We couldn’t find a %{app_name} account for this email address'
+anonymous_mailer.password_reset_missing_user.info_request_different: 'To reset your password, try the email address you use for %{app_name}.'
+anonymous_mailer.password_reset_missing_user.subject: 'We couldn’t find a %{app_name} account for this email address'
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
-anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
+anonymous_mailer.password_reset_missing_user.use_this_email_html: 'You can also %{create_account_link_html} with this address.'
 auth_entry.body: Sign in once to reach benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
 auth_entry.whats_new_intro: Welcome to the new and improved %{app_name}
@@ -531,7 +531,7 @@ devise.failure.session_limited: Your login credentials were used in another brow
 devise.failure.timeout: Your session has expired. Please sign in again to continue.
 devise.failure.unauthenticated: Your session has expired. Please sign in again to continue.
 devise.failure.unconfirmed: You need to confirm your email address before continuing.
-devise.mailer.password_updated.subject: Your password has been changed
+devise.mailer.password_updated.subject: 'Your password changed'
 devise.passwords.choose_new_password: Choose a new password.
 devise.passwords.invalid_token: The reset password token is invalid. Try again.
 devise.passwords.no_token: To reset your password please use the link in the Password Reset email you received. If you’re pasting the link into your browser, please make sure you’ve pasted the entire link.
@@ -1329,7 +1329,6 @@ idv.titles.unavailable: We are working to resolve an error
 idv.troubleshooting.headings.need_assistance: 'Need immediate assistance? Here’s how to get help:'
 idv.troubleshooting.options.contact_support: Contact %{app_name} Support
 idv.troubleshooting.options.doc_capture_tips: Tips for taking clear photos of your ID
-idv.troubleshooting.options.learn_more_verify_by_mail: Learn more about verifying your address by mail
 idv.troubleshooting.options.learn_more_verify_by_phone: Learn more about what phone number to use
 idv.troubleshooting.options.learn_more_verify_by_phone_in_person: Learn more about verifying your phone number
 idv.troubleshooting.options.learn_more_verify_in_person: Learn more about verifying in person
@@ -1525,7 +1524,7 @@ in_person_proofing.process.eipp_state_id_supporting_docs.info_list:
   - Lease
   - Mortgage
   - Deed of trust
-  - Voters registration card
+  - Voter registration card
   - Vehicle registration card
   - Home insurance policy
   - Vehicle insurance policy
@@ -1638,13 +1637,11 @@ login_cancel.bullet2_html: You’ll still have a %{app_name} account which you c
 login_cancel.exit: Exit %{app_name}
 login_cancel.header: 'If you exit %{app_name} now:'
 login_cancel.keep_going: No, keep going
-mailer.about: About %{app_name}
-mailer.email_reuse_notice.subject: This email address is already associated with an account.
-mailer.help_html: If you need help, visit %{link_html}
-mailer.logo: '%{app_name} logo'
-mailer.no_reply: Please do not reply to this message.
-mailer.privacy_policy: Privacy policy
-mailer.sent_at: Sent at %{formatted_timestamp}
+mailer.event_timestamp: '%B %-d, %Y at %-l:%M %p'
+mailer.gsa_name: "U.S.\u00a0General\u00a0Services\u00a0Administration"
+mailer.help_link: Help Center
+mailer.official_communication: This is an official communication of the %{agency}.
+mailer.privacy_link: Privacy policy
 mfa.account_info: Adding another authentication method prevents you from getting locked out of your account if you lose one of your methods.
 mfa.add: Add another method
 mfa.info: Add an additional layer of protection to your %{app_name} account by selecting a multi-factor authentication method.
@@ -1960,8 +1957,9 @@ pages.page_took_too_long.body: You might want to wait a few minutes and try agai
 pages.page_took_too_long.header: The server took too long to process your request.
 profiling_failed.details_html: 'Call our contact center at <strong>(844) 875-6446</strong> and provide them with the error code <strong>LG22</strong>.'
 profiling_failed.title: We couldn’t sign you into your account
+report_mailer.deleted_accounts_report.attachment: 'The attached CSV lists deleted accounts.'
 report_mailer.deleted_accounts_report.issuers: Issuers
-report_mailer.deleted_accounts_report.name: Name
+report_mailer.deleted_accounts_report.name: 'Partner'
 report_mailer.deleted_accounts_report.subject: Deleted accounts report
 risc.security_event.errors.alg_unsupported: unsupported algorithm, must be signed with %{expected_alg}
 risc.security_event.errors.aud_invalid: invalid aud claim, expected %{url}
@@ -2294,253 +2292,288 @@ user_authorization_confirmation.continue: Continue
 user_authorization_confirmation.currently_logged_in: 'You are already signed in with the following email:'
 user_authorization_confirmation.or: Or
 user_authorization_confirmation.sign_in: Switch emails
-user_mailer.account_connected_to_sp.intro_html: To disconnect your account from %{sp_name}, %{sign_in_link_html}, go to “Your connected services” in the sidebar and click “Disconnect” underneath the service.
-user_mailer.account_connected_to_sp.sign_in_link: sign in to your account
-user_mailer.account_connected_to_sp.subject: You connected your account to %{sp_name}
-user_mailer.account_disconnected_from_sp.intro: Visit %{sp_name} if you want to reconnect your account.
-user_mailer.account_disconnected_from_sp.subject: You disconnected %{sp_name} from your account
-user_mailer.account_recovery_cancelled.details: Your account and authentication methods have not been changed.
-user_mailer.account_recovery_cancelled.intro: You signed in to your %{app_name} account and your account recovery request was canceled.
+user_mailer.account_connected_to_sp.intro_html: 'To disconnect, %{sign_in_link_html} and open “Your connected services.” Select “Disconnect” under %{sp_name}.'
+user_mailer.account_connected_to_sp.sign_in_link: 'sign in'
+user_mailer.account_connected_to_sp.subject: '%{sp_name} is connected to your account'
+user_mailer.account_disconnected_from_sp.intro: 'To reconnect, visit %{sp_name}’s website.'
+user_mailer.account_disconnected_from_sp.subject: '%{sp_name} is no longer connected to your account'
+user_mailer.account_recovery_cancelled.details: 'Your account and authentication methods haven’t changed.'
+user_mailer.account_recovery_cancelled.header: 'Your account recovery request was canceled'
+user_mailer.account_recovery_cancelled.intro: 'A sign-in to your %{app_name} account canceled the request.'
 user_mailer.account_recovery_cancelled.subject: Your account recovery request was canceled
-user_mailer.account_recovery_cancelled.unrequested_html: If you did not sign in, %{contact_link_html} immediately and secure your account.
+user_mailer.account_recovery_cancelled.unrequested_html: 'Didn’t sign in? Secure your account and %{contact_link_html} now.'
 user_mailer.account_recovery_granted.button: Recover my account
-user_mailer.account_recovery_granted.cancel_link_text: Sign in and authenticate with your %{app_name} to cancel your account recovery request
 user_mailer.account_recovery_granted.expires: This link expires in %{interval}.
-user_mailer.account_recovery_granted.header: Recover your %{app_name} account
-user_mailer.account_recovery_granted.intro: The waiting period for your %{app_name} account recovery request is over. Use the link below to add new authentication methods.
-user_mailer.account_recovery_granted.password_reminder: You will be asked to enter your password before you can add new authentication methods.
-user_mailer.account_recovery_granted.subject: Recover your %{app_name} account
-user_mailer.account_recovery_granted.unrequested_html: 'Don’t need to recover your account? %{cancel_link_html}.'
-user_mailer.account_recovery_request.change_password: Immediately change your password.
-user_mailer.account_recovery_request.header: How to recover your %{app_name} account
-user_mailer.account_recovery_request.intro: For your security, %{app_name} has a two-step process to recover your account.
-user_mailer.account_recovery_request.report_html: Report suspicious activity by contacting %{contact_link_html}.
-user_mailer.account_recovery_request.review_history: Check your account activity by going to the “History” page in the side menu.
-user_mailer.account_recovery_request.review_methods: Review your authentication methods to ensure they are up to date and secure.
-user_mailer.account_recovery_request.step_one.body: This delay gives you time to find your authentication method or take action if you did not make the request.
+user_mailer.account_recovery_granted.header: 'You can now recover your %{app_name} account'
+user_mailer.account_recovery_granted.intro: 'The wait to recover your %{app_name} account is over.'
+user_mailer.account_recovery_granted.password_reminder: 'Enter your password to add new authentication methods.'
+user_mailer.account_recovery_granted.subject: 'You can now recover your %{app_name} account'
+user_mailer.account_recovery_granted.unrequested_html: 'Didn’t request account recovery or no longer need it? Sign in to %{app_name_html} and complete two-factor authentication to cancel this request.'
+user_mailer.account_recovery_request.change_password: 'Change your password now.'
+user_mailer.account_recovery_request.header: 'We received a request to recover your %{app_name} account'
+user_mailer.account_recovery_request.report_html: '%{contact_link_html} to report suspicious activity.'
+user_mailer.account_recovery_request.report_link: Contact us
+user_mailer.account_recovery_request.review_history: 'Check your account activity by going to the “History” page in the side menu.'
+user_mailer.account_recovery_request.review_methods: 'Check that your authentication methods are up to date and belong to you.'
+user_mailer.account_recovery_request.step_one.body: 'This gives you time to find your authentication method or cancel the request.'
 user_mailer.account_recovery_request.step_one.title: Wait %{interval}
-user_mailer.account_recovery_request.step_two.body: After %{interval}, you will receive a link to add new authentication methods and recover your account.
-user_mailer.account_recovery_request.step_two.title: Recover your account
-user_mailer.account_recovery_request.subject: Your request to recover your %{app_name} account
-user_mailer.account_recovery_request.unrequested_html: '<strong>If this wasn’t you:</strong> Do not use any recovery links. Sign in and authenticate with your %{app_name} account to cancel your account recovery request, then:'
+user_mailer.account_recovery_request.step_two.body: 'After %{interval}, we’ll email you a link to add new authentication methods and recover your account.'
+user_mailer.account_recovery_request.step_two.title: 'Check your email'
+user_mailer.account_recovery_request.subject: 'We received a request to recover your %{app_name} account'
+user_mailer.account_recovery_request.unrequested: 'Didn’t request this? Don’t use any recovery links. Sign in to %{app_name} and complete two-factor authentication to cancel. Then:'
 user_mailer.account_reinstated.subject: Your account is unlocked
-user_mailer.account_reinstated.we_have_finished_reviewing: We have finished reviewing your %{app_name} account and you can now log back in with your account information.
-user_mailer.account_rejected.intro: We couldn’t verify your identity with %{app_name}. Please contact the agency whose service you are trying to access.
+user_mailer.account_reinstated.we_have_finished_reviewing: 'We finished our review. You can sign in to %{app_name} again.'
+user_mailer.account_rejected.intro: 'For help, contact the agency you’re trying to access.'
 user_mailer.account_rejected.subject: We couldn’t verify your identity
-user_mailer.account_reset_cancel.intro_html: This email confirms you have canceled your request to delete your %{app_name_html} account.<br/><br/> You may continue using your %{app_name_html} account, or create a new account deletion request.
-user_mailer.account_reset_cancel.subject: '%{app_name} account deletion request canceled'
-user_mailer.account_reset_complete.intro_html: This email confirms you have deleted your %{app_name_html} account.
+user_mailer.account_reset_cancel.header: 'Your %{app_name} account deletion request was canceled'
+user_mailer.account_reset_cancel.intro_html: 'Your %{app_name_html} account wasn’t deleted.'
+user_mailer.account_reset_cancel.subject: 'Your %{app_name} account deletion request was canceled'
+user_mailer.account_reset_complete.intro_html: 'Your %{app_name_html} account was deleted.'
 user_mailer.account_reset_complete.subject: Account deleted
 user_mailer.account_reset_granted.button: Confirm account deletion
-user_mailer.account_reset_granted.cancel_link_text: please cancel
-user_mailer.account_reset_granted.help_html: If you don’t want to delete your account, %{cancel_account_reset_html}.
-user_mailer.account_reset_granted.intro_html: Your waiting period of %{waiting_period} has ended. Please complete step 2 of the process.<br><br> If you’ve been unable to locate your authentication methods, select “confirm account deletion” to delete your %{app_name} account.<br><br> In the future, if you need to access participating government websites who use %{app_name}, you can create a new %{app_name} account using the same email address after your account is deleted.<br><br>
-user_mailer.account_reset_granted.subject: Delete your %{app_name} account
-user_mailer.account_reset_request.cancel: Don’t want to delete your account? Sign in to your %{app_name} account to cancel.
+user_mailer.account_reset_granted.cancel_link_text: 'Cancel your request'
+user_mailer.account_reset_granted.header: 'You can now confirm your %{app_name} account deletion'
+user_mailer.account_reset_granted.help_html: 'Want to keep your account? %{cancel_account_reset_html}.'
+user_mailer.account_reset_granted.intro_html: 'You’ve waited %{waiting_period}.<br><br>If you still can’t use your authentication methods, you can now delete your %{app_name} account.<br><br>After deletion, you can create a new account with the same email address.'
+user_mailer.account_reset_granted.subject: 'You can now confirm your %{app_name} account deletion'
+user_mailer.account_reset_request.cancel: 'Don’t want to delete your account? Sign in to your %{app_name} account to cancel.'
+user_mailer.account_reset_request.header: 'How to delete your %{app_name} account'
 user_mailer.account_reset_request.intro: 'For your security, %{app_name} has a two-step process to delete your account:'
-user_mailer.account_reset_request.step_one.body: This delay lets you cancel if you find your authentication method or if you didn’t make the request.
-user_mailer.account_reset_request.step_one.title: Wait %{waiting_period}
-user_mailer.account_reset_request.step_two.body_html: 'After %{waiting_period}, you will get a second email. <strong>You will have 24 hours to finish deleting your account from this second email</strong> or it will not be deleted.'
-user_mailer.account_reset_request.step_two.title: Delete your account
-user_mailer.account_reset_request.subject: How to delete your %{app_name} account
-user_mailer.account_verified.change_password_link: change your password
-user_mailer.account_verified.contact_link: contact %{app_name} support
-user_mailer.account_verified.greeting: Hello,
-user_mailer.account_verified.intro: You successfully verified your identity on %{date}.
-user_mailer.account_verified.next_sign_in.with_sp.with_cta: Next, click the button or copy the link below to access %{sp_name} and sign in.
-user_mailer.account_verified.next_sign_in.with_sp.without_cta: You can now sign in from %{sp_name}’s website.
-user_mailer.account_verified.next_sign_in.without_sp: Next, click the button or copy the link below to sign in to %{app_name}.
+user_mailer.account_reset_request.step_one.body: 'This delay lets you cancel if you find your authentication method or if you didn’t make the request.'
+user_mailer.account_reset_request.step_one.title: 'Wait %{waiting_period}'
+user_mailer.account_reset_request.step_two.body: 'After %{waiting_period}, you will get a second email. You will have %{lifetime} to finish deleting your account from this second email or it will not be deleted.'
+user_mailer.account_reset_request.step_two.title: 'Delete your account'
+user_mailer.account_reset_request.subject: 'How to delete your %{app_name} account'
+user_mailer.account_verified.change_password_link: 'Reset your password'
+user_mailer.account_verified.contact_link: 'contact us'
+user_mailer.account_verified.intro: 'We verified your identity'
+user_mailer.account_verified.next_sign_in.with_sp.with_cta: 'Sign in to continue to %{sp_name}.'
+user_mailer.account_verified.next_sign_in.with_sp.without_cta: 'Go to %{sp_name}’s website and sign in.'
+user_mailer.account_verified.next_sign_in.without_sp: 'Sign in to %{app_name}.'
 user_mailer.account_verified.sign_in: Sign in
-user_mailer.account_verified.subject: You successfully verified your identity with %{app_name}
-user_mailer.account_verified.warning_contact_us_html: If you did not attempt to verify your identity, please sign in to %{change_password_link_html}. To report this, %{contact_link_html}.
-user_mailer.add_email_associated_with_another_account.help_html: If you did not request a new email or suspect an error, please visit the %{app_name_html} %{help_link_html} or %{contact_link_html}.
-user_mailer.add_email_associated_with_another_account.intro_html: This email address is already associated with a %{app_name_html} account, so we can’t add it to another account. You must first delete or remove it from the account it is associated with. To do this, follow the link below and sign in with this email address. If you are not trying to add this email address to an account, you can ignore this message.
+user_mailer.account_verified.subject: 'We verified your identity'
+user_mailer.account_verified.verified_on: 'Your identity was verified on %{date}.'
+user_mailer.account_verified.warning_contact_us_html: 'Didn’t try to verify your identity? %{change_password_link_html} and %{contact_link_html}.'
+user_mailer.add_email_associated_with_another_account.heading: 'This email address is already associated with another %{app_name} account'
+user_mailer.add_email_associated_with_another_account.help_html: 'Didn’t try to add this address? Ignore this email. For help, visit the %{help_link_html} or %{contact_link_html}.'
+user_mailer.add_email_associated_with_another_account.intro_html: 'This email address is already associated with another %{app_name_html} account. To remove this association, sign in with this email address to the other account and delete the account or remove the email association.'
 user_mailer.add_email_associated_with_another_account.link_text: Go to %{app_name}
-user_mailer.add_email_associated_with_another_account.reset_password_html: If you can’t remember your password, go to %{app_name_html} to reset it.
-user_mailer.add_email.footer: This link will expire in %{confirmation_period}.
-user_mailer.add_email.header: Thanks for adding an email. Please click the link below or copy and paste the entire link into your browser.
-user_mailer.add_email.subject: Confirm your email
-user_mailer.agent_proofing_failure.body: 'Your identity verification could not be completed during your in-person visit on %{visited_at}. We understand this may be frustrating and are here to help you complete this process.'
-user_mailer.agent_proofing_failure.change_password_link: change your password
-user_mailer.agent_proofing_failure.contact_link: contact us
-user_mailer.agent_proofing_failure.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and sign in to %{change_password_link_html}.
-user_mailer.agent_proofing_failure.header: We were unable to verify your identity at this time
-user_mailer.agent_proofing_failure.help_center_html: Please visit our %{help_center_link_html} to get step-by-step guidance.
+user_mailer.add_email_associated_with_another_account.reset_password_html: 'Forgot your password? Reset it on the %{app_name_html} sign-in page.'
+user_mailer.add_email.footer: 'Didn’t request this? Ignore this email.'
+user_mailer.add_email.header: 'Add this address to your %{app_name} account.'
+user_mailer.add_email.subject: Confirm your new email address
+user_mailer.agent_proofing_failure.change_password_link: reset your password
+user_mailer.agent_proofing_failure.contact_link: 'Contact us'
+user_mailer.agent_proofing_failure.footer_html: 'Didn’t try to verify your identity in person? %{contact_link_html} and %{change_password_link_html}.'
+user_mailer.agent_proofing_failure.header: 'We couldn’t verify your identity during your visit on %{visited_at}'
+user_mailer.agent_proofing_failure.help_center_html: 'Visit the %{help_center_link_html} for next steps.'
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} Help Center'
-user_mailer.agent_proofing_failure.subject: 'Let’s complete your identity verification'
-user_mailer.agent_proofing_succeeded.alert_lead: Don’t delay
-user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html} - confirm your account by end of day %{deadline} to start accessing your government services'
-user_mailer.agent_proofing_succeeded.body: 'We verified your identity on %{verified_at}. Confirming your account allows you to,'
+user_mailer.agent_proofing_failure.subject: 'We couldn’t verify your identity during your visit'
+user_mailer.agent_proofing_succeeded.alert_lead: 'Confirmation deadline'
+user_mailer.agent_proofing_succeeded.banner: 'Confirm your account by the end of the day on %{deadline}.'
+user_mailer.agent_proofing_succeeded.body: 'We verified your identity on %{verified_at}. There’s one more step before you can access government services.'
 user_mailer.agent_proofing_succeeded.bullet1: 'Access your “My Social Security” account and other government services with one secure account'
 user_mailer.agent_proofing_succeeded.bullet2: Protect your personal information
 user_mailer.agent_proofing_succeeded.bullet3: Simplify how you manage your online government experiences
-user_mailer.agent_proofing_succeeded.change_password_link: change your password
-user_mailer.agent_proofing_succeeded.contact_link: contact us
+user_mailer.agent_proofing_succeeded.change_password_link: reset your password
+user_mailer.agent_proofing_succeeded.contact_link: 'Contact us'
 user_mailer.agent_proofing_succeeded.cta: Confirm account
-user_mailer.agent_proofing_succeeded.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and sign in to %{change_password_link_html}.
-user_mailer.agent_proofing_succeeded.header: You have successfully completed identity verification
-user_mailer.agent_proofing_succeeded.reminder_subject: 'Don’t lose access: Confirm your verified account within 24 hours'
-user_mailer.agent_proofing_succeeded.subject: 'Action Required: Confirm Your Verified Account'
+user_mailer.agent_proofing_succeeded.footer_html: 'Didn’t try to verify your identity in person? %{contact_link_html} and %{change_password_link_html}.'
+user_mailer.agent_proofing_succeeded.header: 'Confirm your %{app_name} account'
+user_mailer.agent_proofing_succeeded.reminder_subject: 'Reminder: Confirm your %{app_name} account by %{deadline}'
+user_mailer.agent_proofing_succeeded.subject: 'Action required: Confirm your %{app_name} account by %{deadline}'
 user_mailer.contact_link_text: contact us
-user_mailer.device_profiling_error_cleared.info: The error on your account (LG22) has been resolved. You can now sign into the agency website with your account.
-user_mailer.device_profiling_error_cleared.subject: You can sign back in with your account
-user_mailer.dupe_profile.created.description: Someone has verified another %{app_name} account using your personal information. For your safety, we have restricted access on all accounts with matching information and access to %{sp_or_app_name}.
-user_mailer.dupe_profile.created.description2_html: If this was you verifying another account, delete the duplicate account by following the %{steps_link_html}. If this wasn’t you contact the %{help_center_link_html}.
-user_mailer.dupe_profile.created.heading: Your personal information was verified on another %{app_name} account
-user_mailer.dupe_profile.created.help_center_link: '%{app_name} Help Center'
-user_mailer.dupe_profile.created.steps_link: steps outlined here
-user_mailer.dupe_profile.review_complete.locked_heading: This account is now locked
-user_mailer.dupe_profile.review_complete.locked_info: We completed a review of your accounts and this account has been locked. Please contact %{sp_or_app_name} for further assistance.
-user_mailer.dupe_profile.review_complete.success_heading: You can sign back in with this account
-user_mailer.dupe_profile.review_complete.success_info: We completed a review of your accounts and you can now sign back into %{sp_or_app_name} with this account.
-user_mailer.dupe_profile.review_complete.unable_heading: We are not able to sign you in
-user_mailer.dupe_profile.review_complete.unable_info: We completed a review of your accounts and are not able to sign you in. Please contact %{sp_or_app_name} for further assistance.
-user_mailer.dupe_profile.sign_in.description: Someone just signed into a %{app_name} account that had previously been verified with your personal information. For your safety we have restricted access on all accounts with matching information and access to %{sp_or_app_name}.
-user_mailer.dupe_profile.sign_in.description2_html: If this was you, you should delete the duplicate account by following the %{steps_link_html} and use only one account for your security. If this wasn’t you, contact the %{help_center_link_html}.
-user_mailer.dupe_profile.sign_in.heading: Another account using your personal information has signed in
-user_mailer.dupe_profile.sign_in.help_center_link: '%{app_name} Help Center'
-user_mailer.dupe_profile.sign_in.steps_link: steps outlined here
-user_mailer.email_added.header: A new email address was added to your %{app_name} profile.
-user_mailer.email_added.help: If you did not make this change, sign in to your profile and manage your email addresses. We recommend that you also change your password.
-user_mailer.email_added.subject: New email address added
-user_mailer.email_confirmation_instructions.first_sentence.confirmed: Trying to change your email address?
-user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Thanks for submitting your email address.
-user_mailer.email_confirmation_instructions.footer: This link will expire in %{confirmation_period}.
-user_mailer.email_confirmation_instructions.header: '%{intro} Please click the link below or copy and paste the entire link into your browser.'
+user_mailer.device_profiling_error_cleared.info: 'Go to the agency’s website and sign in with %{app_name}.'
+user_mailer.device_profiling_error_cleared.subject: 'You can sign in again'
+user_mailer.dupe_profile.created.description: 'To protect you, we restricted access to %{sp_or_app_name} and all %{app_name} accounts with matching information.'
+user_mailer.dupe_profile.created.description2_html: 'If you verified both accounts, follow the %{steps_link_html}. If you didn’t, %{help_center_link_html}.'
+user_mailer.dupe_profile.created.header: 'Your information was used to verify another account'
+user_mailer.dupe_profile.created.heading: 'Your information was used to verify another account'
+user_mailer.dupe_profile.created.help_center_link: 'contact us'
+user_mailer.dupe_profile.created.steps_link: 'steps to delete the duplicate account'
+user_mailer.dupe_profile.review_complete.locked_heading: 'This account is now locked'
+user_mailer.dupe_profile.review_complete.locked_info: 'We reviewed your accounts. Contact %{sp_or_app_name} for help.'
+user_mailer.dupe_profile.review_complete.success_heading: 'You can sign in again with this account'
+user_mailer.dupe_profile.review_complete.success_info: 'We finished reviewing your accounts. Use this account to sign in to %{sp_or_app_name}.'
+user_mailer.dupe_profile.review_complete.unable_heading: 'You still can’t sign in with this account'
+user_mailer.dupe_profile.review_complete.unable_info: 'We finished reviewing your accounts. Contact %{sp_or_app_name} for help.'
+user_mailer.dupe_profile.sign_in.description: 'That %{app_name} account was verified with your personal information. To protect you, we restricted access to %{sp_or_app_name} and all accounts with matching information.'
+user_mailer.dupe_profile.sign_in.description2_html: 'If you signed in, follow the %{steps_link_html}. Use only one account. If you didn’t sign in, %{help_center_link_html}.'
+user_mailer.dupe_profile.sign_in.heading: 'Sign-in to another account linked to your information'
+user_mailer.dupe_profile.sign_in.help_center_link: 'contact us'
+user_mailer.dupe_profile.sign_in.steps_link: 'steps to delete the duplicate account'
+user_mailer.email_added.header: 'If you didn’t add it, sign in to %{app_name} to review your email addresses and change your password.'
+user_mailer.email_added.help: 'If you added it, you don’t need to do anything.'
+user_mailer.email_added.review_account: Review your account
+user_mailer.email_added.subject: 'An email address was added to your account'
+user_mailer.email_confirmation_instructions.first_sentence.confirmed: 'Confirm your new email address'
+user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 'Confirm your email address'
+user_mailer.email_confirmation_instructions.footer: This link expires in %{confirmation_period}.
+user_mailer.email_confirmation_instructions.header: '%{intro} to protect your account and receive important notices.'
 user_mailer.email_confirmation_instructions.link_text: Confirm email address
-user_mailer.email_confirmation_instructions.subject: Confirm your email
-user_mailer.email_deleted.header: An email address was deleted from your %{app_name} profile.
-user_mailer.email_deleted.help_html: If you did not want to delete this email address, please visit the %{app_name_html} %{help_link_html} or %{contact_link_html}.
-user_mailer.email_deleted.subject: Email address deleted
-user_mailer.help_link_text: Help Center
-user_mailer.idv_please_call.body.contact_message_html: Call <strong>%{contact_number}</strong> and provide them with the error code <strong>%{support_code}</strong>.
-user_mailer.idv_please_call.body.intro_html: Call our contact center by <strong>%{date}</strong> to continue verifying your identity.
-user_mailer.idv_please_call.header: Please give us a call
-user_mailer.idv_please_call.subject: Call %{app_name} to continue with your identity verification
-user_mailer.in_person_completion_survey.body.cta.callout: Click the button below to get started.
+user_mailer.email_confirmation_instructions.subject: 'Confirm your email address'
+user_mailer.email_deleted.header: 'An email address was removed from your %{app_name} account'
+user_mailer.email_deleted.help_html: 'Didn’t mean to remove it? Visit the %{help_link_html} or %{contact_link_html}.'
+user_mailer.email_deleted.subject: 'An email address was removed from your %{app_name} account'
+user_mailer.help_link_text: '%{app_name} Help Center'
+user_mailer.idv_please_call.body.contact_message_html: 'To continue verifying your identity, call <strong>%{contact_number}</strong>. Give the agent this support code: <strong>%{support_code}</strong>.'
+user_mailer.idv_please_call.header: 'Call %{app_name} by %{date}'
+user_mailer.idv_please_call.subject: 'Call %{app_name} by %{date} to continue verifying your identity'
 user_mailer.in_person_completion_survey.body.cta.label: Take our survey
-user_mailer.in_person_completion_survey.body.greeting: Hello,
-user_mailer.in_person_completion_survey.body.intent: We want to hear about your experience verifying your identity in person at the Post Office.
-user_mailer.in_person_completion_survey.body.privacy_html: Your answers to this survey will be protected according to the following <a href="%{url}">privacy and security standards</a>.
-user_mailer.in_person_completion_survey.body.request_description: Fill out a short, anonymous survey and we’ll use your input to help us get better at serving your needs.
-user_mailer.in_person_completion_survey.body.thanks: Thanks for using %{app_name}.
-user_mailer.in_person_completion_survey.header: Take a minute to tell us how we did
-user_mailer.in_person_completion_survey.subject: Tell us about your recent experience with %{app_name}
+user_mailer.in_person_completion_survey.body.privacy_html: Your answers are <a href="%{url}">anonymous</a> and help us improve the process.
+user_mailer.in_person_completion_survey.body.request_description: 'Take a short survey about verifying your identity in person.'
+user_mailer.in_person_completion_survey.header: How was your Post Office visit?
+user_mailer.in_person_completion_survey.subject: 'How was your Post Office visit?'
 user_mailer.in_person_deadline_passed.body.canceled: The deadline to verify your identity in person has passed and we automatically canceled your request in order to protect your personal data.
-user_mailer.in_person_deadline_passed.body.cta: Start over
-user_mailer.in_person_deadline_passed.body.greeting: Hello,
+user_mailer.in_person_deadline_passed.body.cta: Start a new request
 user_mailer.in_person_deadline_passed.body.restart: You can start a new request to verify your identity with %{partner_agency}.
 user_mailer.in_person_deadline_passed.header: The deadline to verify your identity in person has passed
-user_mailer.in_person_deadline_passed.subject: Your request to verify your identity in person has expired
-user_mailer.in_person_failed_suspected_fraud.body.help_center_html: If you need further help, you can <a href="%{help_center_url}">visit our Help Center</a> or reach out to the agency you are trying to access.
-user_mailer.in_person_failed_suspected_fraud.body.intro: We understand that you were attempting to verify your identity through %{app_name}, however your identity could not be verified at the %{location} Post Office on %{date}.
-user_mailer.in_person_failed_suspected_fraud.greeting: Hello,
-user_mailer.in_person_failed_suspected_fraud.subject: Your identity could not be verified in person
-user_mailer.in_person_failed.body.with_cta: Click the button or copy the link below to try verifying your identity again through %{sp_or_app_name}. If you are still experiencing issues, please contact the agency you are trying to access.
-user_mailer.in_person_failed.body.without_cta: Please try verifying your identity again from %{sp_name}’s website. If you are still experiencing issues, please contact the agency you are trying to access.
-user_mailer.in_person_failed.intro: Your identity could not be verified at the %{location} Post Office on %{date}.
-user_mailer.in_person_failed.subject: Your identity could not be verified in person
-user_mailer.in_person_failed.verifying_identity: 'When verifying your identity:'
-user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
-user_mailer.in_person_failed.verifying_step_not_expired: Your state‑issued ID or driver’s license must not be expired. We do not currently accept any other forms of identification, such as passports and military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
-user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
-user_mailer.in_person_ready_to_verify_reminder.greeting: Hello,
-user_mailer.in_person_ready_to_verify_reminder.heading.one: You have %{count} day left to verify your identity in person
-user_mailer.in_person_ready_to_verify_reminder.heading.other: You have %{count} days left to verify your identity in person
-user_mailer.in_person_ready_to_verify_reminder.intro: Don’t miss the chance to verify your identity at your local Post Office. Complete this step to access %{sp_name}.
-user_mailer.in_person_ready_to_verify_reminder.subject.one: Verify your identity at a Post Office in the next day
-user_mailer.in_person_ready_to_verify_reminder.subject.other: Verify your identity at a Post Office in the next %{count} days
-user_mailer.in_person_ready_to_verify.subject: You’re ready to verify your identity with %{app_name} in person
-user_mailer.in_person_verified.greeting: Hello,
-user_mailer.in_person_verified.intro: You successfully verified your identity at the %{location} Post Office on %{date}.
-user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: Sign in and connect your verified information with %{sp_name}.
-user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: Sign in from %{sp_name}’s website to connect your verified information.
-user_mailer.in_person_verified.next_sign_in.without_sp: Sign in to %{app_name}.
+user_mailer.in_person_deadline_passed.subject: The deadline to verify your identity in person has passed
+user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'For help, visit the <a href="%{help_center_url}">%{app_name} Help Center</a> or contact the agency you’re trying to access.'
+user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visit: %{location} Post Office, %{date}'
+user_mailer.in_person_failed_suspected_fraud.subject: We couldn’t verify your identity at the Post Office
+user_mailer.in_person_failed.body.with_cta: 'Restart verification with %{sp_or_app_name}. We’ll email you a new barcode.'
+user_mailer.in_person_failed.body.without_cta: 'Restart verification on %{sp_name}’s website. We’ll email you a new barcode.'
+user_mailer.in_person_failed.intro: 'Visit: %{location} Post Office, %{date}'
+user_mailer.in_person_failed.subject: We couldn’t verify your identity at the Post Office
+user_mailer.in_person_failed.verifying_identity: Before you try again
+user_mailer.in_person_failed.verifying_step_not_expired: 'Check that your driver’s license or state ID card hasn’t expired. You can’t use a passport or military ID as your main ID.'
+user_mailer.in_person_failed.verifying_step_passports_enabledb1: Check that your ID hasn’t expired.
+user_mailer.in_person_failed.verifying_step_passports_enabledb2: 'Use a driver’s license, state ID card or U.S. passport book, not a military ID.'
+user_mailer.in_person_failed.verifying_step_passports_enabledb3: 'Bring the same ID you used on %{app_name} to get your new barcode.'
+user_mailer.in_person_ready_to_verify.after_visit: 'After your visit'
+user_mailer.in_person_ready_to_verify.bring_link: 'what to bring'
+user_mailer.in_person_ready_to_verify.change_location_html: 'You can use this barcode at any participating Post Office. %{find_other_locations_link_html}.'
+user_mailer.in_person_ready_to_verify.check_location: 'Before you go, check that the Post Office participates. No appointment needed for verifying your identity.'
+user_mailer.in_person_ready_to_verify.documents_heading: 'Supporting documents'
+user_mailer.in_person_ready_to_verify.learn_more_html: 'Learn more about %{bring_link_html}.'
+user_mailer.in_person_ready_to_verify.line: 'Join any line. Tell the clerk you’re there to verify your identity for %{app_name}. Ask for a supervisor if needed.'
+user_mailer.in_person_ready_to_verify.no_appointment: 'No appointment needed for verifying your identity.'
+user_mailer.in_person_ready_to_verify.other_location: 'Find another location'
+user_mailer.in_person_ready_to_verify.outage.body: 'You can still visit a participating Post Office. If you need services urgently, contact your agency directly.'
+user_mailer.in_person_ready_to_verify.outage.results_html: 'Look for an email from no-reply@login.gov. If you haven’t received your results by %{date}, <a href="%{url}">contact us</a>.'
+user_mailer.in_person_ready_to_verify.outage.title: 'Your results may be delayed until %{date}.'
+user_mailer.in_person_ready_to_verify.passport: 'Show your U.S. passport book. Other forms of ID, including military IDs, aren’t accepted for this visit.'
+user_mailer.in_person_ready_to_verify.passport_heading: 'Bring this barcode and your U.S. passport book'
+user_mailer.in_person_ready_to_verify.restart: 'After that date, your barcode won’t work. You’ll need to start again.'
+user_mailer.in_person_ready_to_verify.scan: 'Show the barcode on your phone or a printout.'
+user_mailer.in_person_ready_to_verify.state_id.intro: 'Bring your standard driver’s license or state ID card and one of the following:'
+user_mailer.in_person_ready_to_verify.state_id_only: 'Show your unexpired driver’s license or state ID card. Other IDs, including passports and military IDs, aren’t accepted for this visit.'
+user_mailer.in_person_ready_to_verify.what_to_bring: 'What to bring: an unexpired ID'
+user_mailer.in_person_ready_to_verify_reminder.heading.one: '%{count} day left to verify your identity in person'
+user_mailer.in_person_ready_to_verify_reminder.heading.other: '%{count} days left to verify your identity in person'
+user_mailer.in_person_ready_to_verify.deadline_html: 'Show this barcode at a participating Post Office by <strong>%{deadline}</strong> to verify your identity for %{sp_name}.'
+user_mailer.in_person_ready_to_verify.documents_html: 'If your option requires two <a href="%{url}">supporting documents</a>, choose two from this list:'
+user_mailer.in_person_ready_to_verify.find_location: Find a Post Office
+user_mailer.in_person_ready_to_verify.heading: 'Verify your identity at a Post Office'
+user_mailer.in_person_ready_to_verify.hours: Hours
+user_mailer.in_person_ready_to_verify.id_heading: 'Bring this barcode and your unexpired driver’s license or state ID card'
+user_mailer.in_person_ready_to_verify.location: 'Your Post Office'
+user_mailer.in_person_ready_to_verify.real_id.current_address: 'Bring your REAL ID driver’s license or ID card. If it shows your current address, that’s all you need. If it doesn’t, also bring two supporting documents from the list below.'
+user_mailer.in_person_ready_to_verify.real_id.heading: 'Option 1: REAL ID'
+user_mailer.in_person_ready_to_verify.results: 'Look for an email from no-reply@login.gov within 24 hours. It will tell you whether we verified your identity.'
+user_mailer.in_person_ready_to_verify.state_id.documents: 'Two supporting documents from the list below'
+user_mailer.in_person_ready_to_verify.state_id.heading: 'Option 2: Standard driver’s license or state ID card'
+user_mailer.in_person_ready_to_verify.state_id.military_id: 'A military ID'
+user_mailer.in_person_ready_to_verify.state_id.passport: 'A passport or passport card'
+user_mailer.in_person_ready_to_verify.subject: 'Bring this barcode to a Post Office by %{deadline}'
+user_mailer.in_person_ready_to_verify_reminder.subject: 'Reminder: Visit a Post Office by %{deadline}'
+user_mailer.in_person_verified.header: 'We verified your identity at the Post Office'
+user_mailer.in_person_verified.intro: 'Post Office: %{location}. Date: %{date}.'
+user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: 'Sign in to continue to %{sp_name}.'
+user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: 'Go to %{sp_name}’s website and sign in.'
+user_mailer.in_person_verified.next_sign_in.without_sp: 'Sign in to %{app_name}.'
 user_mailer.in_person_verified.sign_in: Sign in
-user_mailer.in_person_verified.subject: You successfully verified your identity with %{app_name}
-user_mailer.in_person_verified.warning_contact_us_html: If you did not attempt to verify your identity in person, please sign in to <a href="%{reset_password_url}">reset your password</a>. To report this, <a href="%{contact_us_url}">contact %{app_name} support</a>.
-user_mailer.letter_reminder_14_days.body_html: '<p>You requested a letter with a verification code on <strong>%{date_letter_was_sent}</strong>.</p><p>Sign back in to %{app_name} and enter the verification code to finish verifying your identity. %{help_link}.</p>'
-user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: If you didn’t get this letter, %{another_letter_link_html}.
-user_mailer.letter_reminder_14_days.finish: Finish verifying your identity
-user_mailer.letter_reminder_14_days.sign_in_and_request_another_letter: sign in to request another letter
-user_mailer.letter_reminder_14_days.subject: Finish verifying your identity
-user_mailer.multi_factor_authentication.auth_app_added: An authentication application was added as an authentication method
-user_mailer.multi_factor_authentication.auth_app_deleted: An authentication application was deleted from your authentication methods
+user_mailer.in_person_verified.subject: 'We verified your identity at the Post Office'
+user_mailer.in_person_verified.warning_contact_us_html: 'Didn’t try to verify your identity in person? <a href="%{reset_password_url}">Reset your password</a> and <a href="%{contact_us_url}">contact us</a>.'
+user_mailer.letter_reminder_14_days.body_html: '<p>You requested a verification letter on %{date_letter_was_sent}.</p><p>Sign in to %{app_name} and enter the code to finish verifying your identity. Learn more about %{help_link}.</p>'
+user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: 'Didn’t get your letter? %{another_letter_link_html} to request another one.'
+user_mailer.letter_reminder_14_days.finish: 'Enter verification code'
+user_mailer.letter_reminder_14_days.header: 'Enter the code from your letter'
+user_mailer.letter_reminder_14_days.help_link: 'verifying your address by mail'
+user_mailer.letter_reminder_14_days.sign_in: 'Sign in'
+user_mailer.letter_reminder_14_days.subject: 'Enter the code from your letter'
+user_mailer.multi_factor_authentication.added_subject: '%{app_name} authentication method added'
+user_mailer.multi_factor_authentication.auth_app_added: 'An authenticator app was added to your account'
+user_mailer.multi_factor_authentication.auth_app_deleted: 'An authenticator app was removed from your account'
 user_mailer.multi_factor_authentication.authentication_methods_link: authentication methods
-user_mailer.multi_factor_authentication.backup_codes_added: Backup codes were added as an authentication method
-user_mailer.multi_factor_authentication.backup_codes_deleted: Backup codes were deleted from your authentication methods
+user_mailer.multi_factor_authentication.backup_codes_added: 'Backup codes were added to your account'
+user_mailer.multi_factor_authentication.backup_codes_deleted: 'Backup codes were removed from your account'
 user_mailer.multi_factor_authentication.change_password_link: change your password
-user_mailer.multi_factor_authentication.instructions_html: If this wasn’t you, %{change_password_link_html} and change your %{authentication_methods_link_html} immediately.
-user_mailer.multi_factor_authentication.new_auth_added: A new authentication method was added to your %{app_name} account
-user_mailer.multi_factor_authentication.phone_added: A phone number was added as an authentication method
-user_mailer.multi_factor_authentication.phone_deleted: A phone number was deleted from your authentication methods
-user_mailer.multi_factor_authentication.piv_card_added: A government employee ID was added as an authentication method
-user_mailer.multi_factor_authentication.piv_card_deleted: A government employee ID was deleted from your authentication methods
-user_mailer.multi_factor_authentication.webauthn_added: A security key was added as an authentication method
-user_mailer.multi_factor_authentication.webauthn_deleted: A security key was deleted from your authentication methods
-user_mailer.multi_factor_authentication.webauthn_platform_added: Face or touch unlock was added as an authentication method
-user_mailer.multi_factor_authentication.webauthn_platform_deleted: Face or touch unlock was deleted from your authentication methods
+user_mailer.multi_factor_authentication.instructions_html: 'If you didn’t make this change, %{change_password_link_html} and your %{authentication_methods_link_html} now.'
+user_mailer.multi_factor_authentication.phone_added: 'A phone number was added to your account'
+user_mailer.multi_factor_authentication.phone_deleted: 'A phone number was removed from your account'
+user_mailer.multi_factor_authentication.piv_card_added: 'A government employee ID was added to your account'
+user_mailer.multi_factor_authentication.piv_card_deleted: 'A government employee ID was removed from your account'
+user_mailer.multi_factor_authentication.removed_subject: '%{app_name} authentication method removed'
+user_mailer.multi_factor_authentication.webauthn_added: 'A security key was added to your account'
+user_mailer.multi_factor_authentication.webauthn_deleted: 'A security key was removed from your account'
+user_mailer.multi_factor_authentication.webauthn_platform_added: 'Face or touch unlock was added to your account'
+user_mailer.multi_factor_authentication.webauthn_platform_deleted: 'Face or touch unlock was removed from your account'
 user_mailer.new_device_sign_in_after_2fa.authentication_methods: authentication methods
-user_mailer.new_device_sign_in_after_2fa.info_p1: Your %{app_name} email and password were used to sign-in and authenticate on a new device.
-user_mailer.new_device_sign_in_after_2fa.info_p2: If you recognize this activity, you don’t need to do anything.
-user_mailer.new_device_sign_in_after_2fa.info_p3_html: If this wasn’t you, %{reset_password_link_html} and change your %{authentication_methods_link_html} immediately.
+user_mailer.new_device_sign_in_after_2fa.header: 'Sign-in completed on a new device'
+user_mailer.new_device_sign_in_after_2fa.info_p1_html: 'Your %{app_name_html} email and password were used to sign in and authenticate on a new device.'
+user_mailer.new_device_sign_in_after_2fa.info_p2: 'If it was you, you don’t need to do anything.'
+user_mailer.new_device_sign_in_after_2fa.info_p3_html: 'If this wasn’t you, %{reset_password_link_html} and change your %{authentication_methods_link_html} now.'
 user_mailer.new_device_sign_in_after_2fa.reset_password: reset your password
-user_mailer.new_device_sign_in_after_2fa.subject: New sign-in and authentication with your %{app_name} account
+user_mailer.new_device_sign_in_after_2fa.subject: '%{app_name} sign-in completed on a new device'
 user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: Account locked
-user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: Authenticated
-user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Signed in with password
-user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Failed to authenticate
-user_mailer.new_device_sign_in_attempts.new_sign_in_from: New sign-in potentially located in %{location}
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: Your %{app_name} email and password were used to sign in from a new device but <strong>failed to authenticate</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Your %{app_name} email and password were used to sign in from a new device but <strong>failed to authenticate %{count} times</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: Your %{app_name} email and password were used to sign in from a new device but <strong>failed to authenticate</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p2: If you recognize this activity, you don’t need to do anything.
-user_mailer.new_device_sign_in_before_2fa.info_p3_html: Two-factor authentication protects your account from unauthorized access. If this wasn’t you, %{reset_password_link_html} immediately.
+user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: 'Sign-in completed'
+user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: 'Password accepted'
+user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 'Second step failed'
+user_mailer.new_device_sign_in_attempts.new_sign_in_from: 'Approximate location: %{location}'
+user_mailer.new_device_sign_in_before_2fa.header: 'Sign-in attempt on a new device'
+user_mailer.new_device_sign_in_before_2fa.info_p1.one: 'Your %{app_name} email and password were accepted on a new device. The second step failed once.'
+user_mailer.new_device_sign_in_before_2fa.info_p1.other: 'Your %{app_name} email and password were accepted on a new device. The second step failed %{count} times.'
+user_mailer.new_device_sign_in_before_2fa.info_p1.zero: 'Your %{app_name} email and password were accepted on a new device. The second step wasn’t completed.'
+user_mailer.new_device_sign_in_before_2fa.info_p2: 'If it was you, you don’t need to do anything.'
+user_mailer.new_device_sign_in_before_2fa.info_p3_html: 'If this wasn’t you, %{reset_password_link_html} now.'
 user_mailer.new_device_sign_in_before_2fa.reset_password: reset your password
-user_mailer.new_device_sign_in_before_2fa.subject: New sign-in with your %{app_name} account
+user_mailer.new_device_sign_in_before_2fa.subject: '%{app_name} sign-in attempt on a new device'
 user_mailer.password_changed.disavowal_link: reset your password
-user_mailer.password_changed.help_html: If you did not make this change, %{disavowal_link_html}. For more help, please visit the %{app_name_html} %{help_link_html} or %{contact_link_html}.
-user_mailer.password_changed.intro_html: You have a new password for your %{app_name_html} account.
-user_mailer.personal_key_regenerated.help_html: <p>Your %{app_name} account was just issued a new 16-character personal key. You’re getting this email to make sure it was you.</p><p>If you just signed in and reset your personal key, great! There’s nothing you need to do.</p><p>If you did not just reset your personal key, or if you’re not sure, please immediately take these steps to secure your account:<ol><li><strong><a href="%{reset_password_url}">Change your password</a>.</strong> Choose a password that you haven’t already used with this account.</li><li><strong><a href="%{account_url}">Sign in to your %{app_name} account</a></strong> and make sure you recognize all of the information on your account page, including the methods you use for two-factor authentication, such as phone number, authentication app, or security key.</li><li><strong>On your <a href="%{account_url}">%{app_name} account page</a>, request a new personal key.</strong> Remember, never share it unless you are using it to sign into a trusted website that uses %{app_name}.</li></ol></p><br>Thanks,<br>The %{app_name} team
-user_mailer.personal_key_regenerated.intro: New personal key issued
-user_mailer.personal_key_regenerated.subject: Account Security Alert
-user_mailer.personal_key_sign_in.help_html: <p>Your %{app_name} account was just signed into using your 16-character personal key. You’re getting this email to make sure it was you.</p> <p>If you just signed in using your personal key, great! There’s nothing you need to do.</p><p>If you did not sign in with a personal key, or if you’re not sure, please immediately take these steps to secure your account:<ol><li><strong><a href="%{reset_password_url}">Change your password</a>.</strong> Choose a password that you haven’t already used with this account.</li><li><strong><a href="%{account_url}">Sign in to your %{app_name} account</a></strong> and make sure you recognize all of the information on your account page, including the methods you use for two-factor authentication, such as phone number, authentication app, or security key.</li><li><strong>On your <a href="%{account_url}">%{app_name} account page</a>, request a new personal key.</strong> Remember, never share it unless you are using it to sign into a trusted website that uses %{app_name}.</li></ol></p> <br>Thanks,<br>The %{app_name} team
-user_mailer.personal_key_sign_in.intro: Personal key used to sign in
-user_mailer.personal_key_sign_in.subject: Account Security Alert
-user_mailer.please_reset_password.call_to_action: 'As a precaution, we’ve disabled your password to keep your information safe. Please follow the steps below to reset your password and secure your account:'
-user_mailer.please_reset_password.intro: We’ve detected unusual activity on your %{app_name} account. We are concerned someone other than you may be trying to access your information.
-user_mailer.please_reset_password.learn_more_link_text: Learn more about your options
-user_mailer.please_reset_password.reminder_html: As a reminder, <strong>%{app_name} will never ask for your login credentials by phone or email</strong>. You can take additional steps to secure your account by enabling two-factor authentication.
-user_mailer.please_reset_password.step_1: Visit the %{app_name} website and select sign in
-user_mailer.please_reset_password.step_2: Select “forgot your password?” at the bottom of the page
-user_mailer.please_reset_password.step_3: Follow the instructions to reset your password
-user_mailer.please_reset_password.subject: Unusual activity — reset your %{app_name} password
+user_mailer.password_changed.help_html: 'If you didn’t change it, %{disavowal_link_html} now. For help, visit the %{help_link_html} or %{contact_link_html}.'
+user_mailer.personal_key_regenerated.help_html: '<p>If you requested a new 16-character personal key for %{app_name}, you don’t need to do anything.</p><p>If you didn’t or you’re unsure, take these steps now:</p><ol><li><a href="%{reset_password_url}">Change your password</a>. Choose one you haven’t used for this account.</li><li><a href="%{account_url}">Sign in</a> and check your account information, including your two-factor authentication methods.</li><li><a href="%{account_url}">Request a new personal key</a> from your account page. Never share your key. Use it only to sign in to a trusted site that uses %{app_name}.</li></ol>'
+user_mailer.personal_key_regenerated.intro: 'A new personal key was issued'
+user_mailer.personal_key_regenerated.subject: 'A new personal key was issued'
+user_mailer.personal_key_sign_in.help_html: '<p>If you used your 16-character personal key to sign in to %{app_name}, you don’t need to do anything.</p><p>If you didn’t or you’re unsure, take these steps now:</p><ol><li><a href="%{reset_password_url}">Change your password</a>. Choose one you haven’t used for this account.</li><li><a href="%{account_url}">Sign in</a> and check your account information, including your two-factor authentication methods.</li><li><a href="%{account_url}">Request a new personal key</a> from your account page. Never share your key. Use it only to sign in to a trusted site that uses %{app_name}.</li></ol>'
+user_mailer.personal_key_sign_in.intro: 'Your personal key was used to sign in'
+user_mailer.personal_key_sign_in.subject: 'Account alert: Your personal key was used to sign in'
+user_mailer.please_reset_password.call_to_action: 'Reset your password now.'
+user_mailer.please_reset_password.header: 'We disabled your password'
+user_mailer.please_reset_password.intro: 'We noticed unusual activity on your %{app_name} account.'
+user_mailer.please_reset_password.learn_more_html: 'Visit the %{help_link_html} to learn how.'
+user_mailer.please_reset_password.reminder_html: '<strong>%{app_name} will never ask for your sign-in information by phone or email.</strong> Turn on two-factor authentication for extra protection.'
+user_mailer.please_reset_password.step_1: Go to %{app_name} and select “Sign in.”
+user_mailer.please_reset_password.step_2: 'Select “Forgot your password?”'
+user_mailer.please_reset_password.step_3: Follow the instructions to reset your password.
+user_mailer.please_reset_password.subject: 'Unusual activity: Reset your %{app_name} password'
 user_mailer.reset_password_instructions.footer: This link expires in %{expires} minutes.
-user_mailer.reset_password_instructions.gpo_letter_description: If you reset your password, the verification code in your letter will no longer work and you’ll have to verify your identity again.
-user_mailer.reset_password_instructions.gpo_letter_header: Your letter is on the way
-user_mailer.reset_password_instructions.header_html: 'If you made this request, click “Reset your password” to continue.<br/><br/>If you didn’t make this request, do not change your password. Report any suspicious activity to our help center.<br/><br/>We’ll never ask you to share your password, security codes, or other sensitive information by email, phone, or text.'
+user_mailer.reset_password_instructions.gpo_letter_description: 'If you reset your password, you’ll need to verify your identity again.'
+user_mailer.reset_password_instructions.gpo_letter_header: 'Resetting your password will cancel the code in your letter'
+user_mailer.reset_password_instructions.ignore: 'Didn’t request this? Ignore this email.'
+user_mailer.reset_password_instructions.intro: 'We received a request to reset your %{app_name} password.'
 user_mailer.reset_password_instructions.link_text: Reset your password
-user_mailer.reset_password_instructions.subject: Password reset requested for your %{app_name} account
-user_mailer.signup_with_your_email.help_html: If you did not request a new account or suspect an error, please visit the %{app_name_html} %{help_link_html} or %{contact_link_html}.
-user_mailer.signup_with_your_email.intro_html: This email address is already associated with a %{app_name_html} account, so we can’t use it to create a new account. To sign in with your existing account, follow the link below. If you are not trying to sign in with this email address, you can ignore this message.
+user_mailer.reset_password_instructions.subject: Reset your %{app_name} password
+user_mailer.reset_password_instructions.warning_html: 'Report suspicious activity to the <a href="%{url}">%{app_name} Help Center</a>. We’ll never ask for your password, security codes or other sensitive information by email, phone or text.'
+user_mailer.signup_with_your_email.heading: 'You already have a %{app_name} account'
+user_mailer.signup_with_your_email.help_html: 'Didn’t try to create an account? Ignore this email. For help, visit the %{help_link_html} or %{contact_link_html}.'
+user_mailer.signup_with_your_email.intro_html: 'Sign in to %{app_name_html} with this email address instead of creating a new account.'
 user_mailer.signup_with_your_email.link_text: Go to %{app_name}
-user_mailer.signup_with_your_email.reset_password_html: If you can’t remember your password, go to %{app_name_html} to reset it.
+user_mailer.signup_with_your_email.reset_password_html: 'Forgot your password? Reset it on the %{app_name_html} sign-in page.'
 user_mailer.sp_connection.auth_method: authentication methods
-user_mailer.sp_connection.instructions_html: If this wasn’t you, %{reset_password_html} and change your %{auth_method_html} immediately.
+user_mailer.sp_connection.instructions_html: 'If you didn’t make this change, %{reset_password_html} and change your %{auth_method_html} now.'
 user_mailer.sp_connection.reset_password: reset your password
-user_mailer.suspended_create_account.message: There was an issue creating your %{app_name} account with this email address. Please give our contact center a call at %{contact_number} and provide this code - %{support_code}.
-user_mailer.suspended_create_account.subject: We can’t create your account
-user_mailer.suspended_reset_password.message: There was an issue resetting your password. Please give our contact center a call at %{contact_number} and provide this code - %{support_code}.
+user_mailer.suspended_create_account.message: 'For help creating a %{app_name} account with this email address, call %{contact_number}. Give the agent this support code: %{support_code}.'
+user_mailer.suspended_create_account.subject: 'We couldn’t create your account'
+user_mailer.suspended_reset_password.message: 'Call %{contact_number} for help. Give the agent this support code: %{support_code}.'
 user_mailer.suspended_reset_password.subject: We couldn’t reset your password
-user_mailer.suspension_confirmed.contact_agency: Please contact the agency whose service you are trying to access.
-user_mailer.suspension_confirmed.remain_locked: We have completed our review of your %{app_name} account and your account will remain locked.
-user_mailer.suspension_confirmed.subject: Your account is locked
-user_mailer.verify_by_mail_letter_requested.cta.sign_in: Sign in
-user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contact %{friendly_name} if you need to access their services before your letter arrives.
-user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Sign back in and enter the verification code when your letter arrives.
-user_mailer.verify_by_mail_letter_requested.intro_html: You’ll get a letter in the mail from %{app_name} in <strong>5 to 10</strong> days at the address we verified and associated with you.
+user_mailer.suspension_confirmed.contact_agency: For help, contact the agency you’re trying to access.
+user_mailer.suspension_confirmed.remain_locked: 'We finished reviewing your %{app_name} account.'
+user_mailer.suspension_confirmed.subject: 'Your account will stay locked'
+user_mailer.verify_by_mail_letter_requested.cta.sign_in: 'Sign in'
+user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: 'Need services sooner? Contact %{friendly_name}.'
+user_mailer.verify_by_mail_letter_requested.instructions.sign_in: 'When it arrives, sign in and enter the code from the letter.'
+user_mailer.verify_by_mail_letter_requested.intro_html: 'Your %{app_name} letter should arrive at your verified address in <strong>5 to 10 days</strong>.'
 user_mailer.verify_by_mail_letter_requested.subject: Your letter is on the way
 users.delete.actions.cancel: Back to profile
 users.delete.actions.delete: Delete account
