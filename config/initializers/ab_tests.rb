@@ -174,6 +174,22 @@ module AbTests
     user&.uuid
   end.freeze
 
+  # Splits users between Socure's legacy ID+/DocV APIs and the RiskOS Evaluation API during the
+  # RiskOS migration. One assignment per user, so a user's DocV, KYC and Phone Risk calls all use
+  # the same API. Read through Proofing::Socure::ApiSelector, which also applies the per-product
+  # socure_riskos_*_enabled switches.
+  SOCURE_API = AbTest.new(
+    experiment_name: 'Socure API',
+    should_log: /^idv/i,
+    default_bucket: :legacy,
+    buckets: {
+      riskos: IdentityConfig.store.socure_riskos_enabled ?
+        IdentityConfig.store.socure_riskos_percent : 0,
+    },
+  ) do |user:, **|
+    user&.uuid
+  end.freeze
+
   PHONE_FINDER_RDP_VERSION = AbTest.new(
     experiment_name: 'phone_finder_rdp_version',
     should_log: /^idv/i,
