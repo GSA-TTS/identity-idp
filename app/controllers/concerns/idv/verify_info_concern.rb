@@ -5,7 +5,7 @@ module Idv
   module VerifyInfoConcern
     extend ActiveSupport::Concern
 
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
 
     STEP_NAME = 'verify_info'
 
@@ -126,7 +126,7 @@ module Idv
             (!failures.has_exception? && failures.resolution_failed?)
 
         idv_failure_log_warning
-        if identity_resolution_stepdown_eligible?
+        if identity_stepdown_eligible?
           increment_stepdown_counter
           return handle_identity_resolution_stepdown unless retry_stepdown?
         end

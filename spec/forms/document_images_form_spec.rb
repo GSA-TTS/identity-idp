@@ -202,7 +202,7 @@ RSpec.describe DocumentImagesForm do
       before do
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
           .and_return([identity.service_provider])
-        OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_resolution_stepdown(
+        OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_stepdown(
           issuer: identity.service_provider,
           pii: Pii::Attributes.new_from_hash(first_name: 'Jane'),
           document_capture_session_uuid: document_capture_session.uuid,
@@ -274,7 +274,7 @@ RSpec.describe DocumentImagesForm do
 
       context 'with stored stepdown data for another issuer' do
         before do
-          OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_resolution_stepdown(
+          OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_stepdown(
             issuer: 'urn:gov:gsa:openidconnect:other',
             pii: Pii::Attributes.new_from_hash(first_name: 'Jane'),
             document_capture_session_uuid: document_capture_session.uuid,

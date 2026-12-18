@@ -1,8 +1,8 @@
 require 'rails_helper'
 
-RSpec.describe IdvResolutionStepdownConcern do
+RSpec.describe IdvStepdownConcern do
   controller ApplicationController do
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
   end
 
   let(:user) { create(:user) }
@@ -18,7 +18,7 @@ RSpec.describe IdvResolutionStepdownConcern do
   let(:authn_context_result) do
     instance_double(
       Component::Parser::Result,
-      idv_resolution_stepdown_eligible?: idv_resolution_stepdown_eligible,
+      idv_stepdown_eligible?: idv_stepdown_eligible,
     )
   end
   let(:encrypted_pii) do
@@ -35,8 +35,16 @@ RSpec.describe IdvResolutionStepdownConcern do
     end
 
     context 'when request is stepdown eligible' do
-      let(:idv_resolution_stepdown_eligible) { true }
+      let(:idv_stepdown_eligible) { true }
+
       context 'with stored data for the current service provider' do
+        before do
+          controller.user_session[:idv_stepdown] = {
+            issuer:,
+            encrypted_pii:,
+          }
+        end
+
         it 'returns true' do
           expect(request_has_stepped_down).to be true
         end
@@ -61,10 +69,10 @@ RSpec.describe IdvResolutionStepdownConcern do
     end
 
     context 'without resolver eligibility' do
-      let(:idv_resolution_stepdown_eligible) { false }
+      let(:idv_stepdown_eligible) { false }
 
       before do
-        controller.user_session[:idv_resolution_stepdown] = {
+        controller.user_session[:idv_stepdown] = {
           issuer:,
           encrypted_pii:,
         }
@@ -76,57 +84,57 @@ RSpec.describe IdvResolutionStepdownConcern do
     end
   end
 
-  describe '#idv_resolution_stepdown_pii' do
-    subject(:idv_resolution_stepdown_pii) { controller.idv_resolution_stepdown_pii }
-    let(:idv_resolution_stepdown_eligible) { true }
+  describe '#idv_stepdown_pii' do
+    subject(:idv_stepdown_pii) { controller.idv_stepdown_pii }
+    let(:idv_stepdown_eligible) { true }
 
     context 'with stored data' do
       before do
-        controller.user_session[:idv_resolution_stepdown] = {
+        controller.user_session[:idv_stepdown] = {
           issuer:,
           encrypted_pii:,
         }
       end
 
       it 'returns decrypted PII' do
-        expect(idv_resolution_stepdown_pii.first_name).to eq('Jane')
+        expect(idv_stepdown_pii.first_name).to eq('Jane')
       end
 
       context 'with another issuer' do
         before do
-          controller.user_session[:idv_resolution_stepdown] = {
+          controller.user_session[:idv_stepdown] = {
             issuer: 'urn:gov:gsa:openidconnect:other',
             encrypted_pii:,
           }
         end
 
         it 'returns false' do
-          expect(idv_resolution_stepdown_pii).to be nil
+          expect(idv_stepdown_pii).to be nil
         end
       end
 
       context 'without encrypted PII' do
         before do
-          controller.user_session[:idv_resolution_stepdown] = {
+          controller.user_session[:idv_stepdown] = {
             issuer:,
             encrypted_pii: nil,
           }
         end
 
         it 'returns false' do
-          expect(idv_resolution_stepdown_pii).to be nil
+          expect(idv_stepdown_pii).to be nil
         end
       end
     end
   end
 
-  describe '#idv_resolution_stepdown_time' do
-    subject(:idv_resolution_stepdown_time) { controller.idv_resolution_stepdown_time }
-    let(:idv_resolution_stepdown_eligible) { true }
+  describe '#idv_stepdown_time' do
+    subject(:idv_stepdown_time) { controller.idv_stepdown_time }
+    let(:idv_stepdown_eligible) { true }
     let(:stepped_down_at) { Time.zone.parse('2026-11-25T14:30:00Z') }
 
     before do
-      controller.user_session[:idv_resolution_stepdown] = {
+      controller.user_session[:idv_stepdown] = {
         issuer:,
         encrypted_pii:,
         stepped_down_at: stepped_down_at&.iso8601,
@@ -135,7 +143,7 @@ RSpec.describe IdvResolutionStepdownConcern do
 
     context 'when the person stepped down for the current service provider' do
       it 'returns the time of the step-down' do
-        expect(idv_resolution_stepdown_time).to eq(stepped_down_at)
+        expect(idv_stepdown_time).to eq(stepped_down_at)
       end
     end
 
@@ -143,7 +151,7 @@ RSpec.describe IdvResolutionStepdownConcern do
       let(:issuer) { 'urn:gov:gsa:openidconnect:other' }
 
       it 'returns nil' do
-        expect(idv_resolution_stepdown_time).to be_nil
+        expect(idv_stepdown_time).to be_nil
       end
     end
 
@@ -151,7 +159,7 @@ RSpec.describe IdvResolutionStepdownConcern do
       let(:stepped_down_at) { nil }
 
       it 'returns nil' do
-        expect(idv_resolution_stepdown_time).to be_nil
+        expect(idv_stepdown_time).to be_nil
       end
     end
   end

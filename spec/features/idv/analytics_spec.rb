@@ -307,12 +307,12 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: doc auth verify visited' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: doc auth verify submitted' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       idv_threatmetrix_response_body: (
         if threatmetrix_response_body.present?
@@ -323,7 +323,7 @@ RSpec.feature 'Analytics Regression', :js do
         success: true, flow_path: 'standard', address_edited: false, address_line2_present: false, name_suffix_present: true, last_name_spaced: false, analytics_id: 'Doc Auth', step: 'verify',
         proofing_results: base_proofing_results,
         proofing_components: idv_phone_precheck_enabled ? address_proofing_components : base_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone of record visited' => {
         proofing_components: base_proofing_components,
@@ -335,7 +335,7 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: phone confirmation vendor' => {
         success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: address_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone confirmation otp sent' => {
         success: true, otp_delivery_preference: :sms, country_code: 'US', area_code: '202', adapter: :test, phone_fingerprint: anything, rate_limit_exceeded: false, telephony_response: anything,
@@ -442,12 +442,12 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: doc auth verify visited' => {
         flow_path: 'hybrid', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: doc auth verify submitted' => {
         flow_path: 'hybrid', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       idv_threatmetrix_response_body: (
         if threatmetrix_response_body.present?
@@ -458,7 +458,7 @@ RSpec.feature 'Analytics Regression', :js do
         success: true, flow_path: 'hybrid', address_edited: false, address_line2_present: false, name_suffix_present: true, last_name_spaced: false, analytics_id: 'Doc Auth', step: 'verify',
         proofing_results: base_proofing_results,
         proofing_components: base_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone of record visited' => {
         proofing_components: base_proofing_components,
@@ -470,7 +470,7 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: phone confirmation vendor' => {
         success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: true, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: address_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone confirmation otp sent' => {
         success: true, otp_delivery_preference: :sms, country_code: 'US', area_code: '202', adapter: :test, phone_fingerprint: anything, rate_limit_exceeded: false, telephony_response: anything,
@@ -575,12 +575,12 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: doc auth verify visited' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: doc auth verify submitted' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       idv_threatmetrix_response_body: (
         if threatmetrix_response_body.present?
@@ -591,7 +591,7 @@ RSpec.feature 'Analytics Regression', :js do
         success: true, flow_path: 'standard', address_edited: false, address_line2_present: false, name_suffix_present: true, last_name_spaced: false, analytics_id: 'Doc Auth', step: 'verify',
         proofing_results: base_proofing_results,
         proofing_components: base_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone of record visited' => {
         proofing_components: base_proofing_components,
@@ -726,7 +726,7 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: phone confirmation vendor' => {
         success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: { address_check: 'lexis_nexis_address', document_check: 'usps', resolution_check: 'ResolutionMock', residential_resolution_check: 'ResolutionMock', threatmetrix: threatmetrix, threatmetrix_review_status: 'pass', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        opted_in_to_in_person_proofing: boolean, idv_resolution_stepdown: boolean
+        opted_in_to_in_person_proofing: boolean, idv_stepdown: boolean
       },
       'IdV: phone confirmation otp sent' => {
         success: true, otp_delivery_preference: :sms, country_code: 'US', area_code: '202', adapter: :test, phone_fingerprint: anything, rate_limit_exceeded: false, telephony_response: anything,
@@ -841,12 +841,12 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: doc auth verify visited' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: doc auth verify submitted' => {
         flow_path: 'standard', step: 'verify', analytics_id: 'Doc Auth',
         proofing_components: { document_check: 'mock', document_type_received: 'drivers_license', source_check: 'StateIdMock', document_capture_session_uuid: an_instance_of(String) },
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       idv_threatmetrix_response_body: (
         if threatmetrix_response_body.present?
@@ -857,7 +857,7 @@ RSpec.feature 'Analytics Regression', :js do
         success: true, flow_path: 'standard', address_edited: false, address_line2_present: false, name_suffix_present: true, last_name_spaced: false, analytics_id: 'Doc Auth', step: 'verify',
         proofing_results: base_proofing_results,
         proofing_components: base_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone of record visited' => {
         proofing_components: base_proofing_components,
@@ -869,7 +869,7 @@ RSpec.feature 'Analytics Regression', :js do
       'IdV: phone confirmation vendor' => {
         success: true, vendor: { exception: nil, vendor_name: 'AddressMock', phone_verified: true, transaction_id: 'address-mock-transaction-id-123', timed_out: false, reference: '', result: nil }, new_phone_added: false, hybrid_handoff_phone_used: false, area_code: '202', country_code: 'US', phone_fingerprint: anything,
         proofing_components: address_proofing_components,
-        idv_resolution_stepdown: boolean
+        idv_stepdown: boolean
       },
       'IdV: phone confirmation otp sent' => {
         success: true, otp_delivery_preference: :sms, country_code: 'US', area_code: '202', adapter: :test, phone_fingerprint: anything, rate_limit_exceeded: false, telephony_response: anything,

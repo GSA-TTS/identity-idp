@@ -301,6 +301,8 @@ module IdentityConfig
       enum: [:instant_verify, :socure_kyc, :mock],
     )
     config.add(:idv_resolution_failover_enabled_percent, type: :integer)
+    config.add(:idv_stepdown_allowed_issuer, type: :json)
+    # to be removed in a prior pr to avoid 50-50 state issues
     config.add(:idv_resolution_stepdown_allowed_issuer, type: :json)
     config.add(:idv_resolution_vendor_instant_verify_percent, type: :integer)
     config.add(:idv_resolution_vendor_instant_verify_ddp_percent, type: :integer)

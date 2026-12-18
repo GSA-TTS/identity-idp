@@ -245,7 +245,7 @@ class SamlIdpController < ApplicationController
       acr_values: sp_session[:acr_values],
       asserted_ial_acr:,
       asserted_aal_acr:,
-      idv_resolution_stepdown: request_has_stepped_down?,
+      idv_stepdown: request_has_stepped_down?,
       sign_in_duration_seconds:,
     )
 
