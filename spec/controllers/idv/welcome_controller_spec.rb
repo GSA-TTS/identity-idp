@@ -195,7 +195,7 @@ RSpec.describe Idv::WelcomeController do
         allow(controller).to receive(:sp_session).and_return(service_provider_session)
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
           .and_return([service_provider.issuer])
-        controller.user_session[:idv_resolution_stepdown] = stepdown_data
+        controller.user_session[:idv_stepdown] = stepdown_data
         subject.idv_session.pii_from_doc = Pii::StateId.new(
           **Idp::Constants::MOCK_IDV_APPLICANT,
         )

@@ -160,7 +160,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
               acr_values: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
               asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
               asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
-              idv_resolution_stepdown: false,
+              idv_stepdown: false,
             )
 
             expect(@analytics).to_not have_logged_event(
@@ -275,7 +275,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
                 acr_values: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
                 asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
                 asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
-                idv_resolution_stepdown: false,
+                idv_stepdown: false,
               )
             end
 
@@ -299,7 +299,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
                     verified_attributes: %w[email],
                     last_consented_at: Time.zone.now,
                   )
-                  controller.user_session[:idv_resolution_stepdown] = {
+                  controller.user_session[:idv_stepdown] = {
                     issuer: service_provider.issuer,
                     encrypted_pii: SessionEncryptor.new.kms_encrypt(
                       { first_name: 'Jane' }.to_json,
@@ -327,7 +327,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
                   expect(SpReturnLog.find_by(issuer: client_id).ial).to eq(1)
                   expect(@analytics).to have_logged_event(
                     'SP redirect initiated',
-                    hash_including(ial: 1, billed_ial: 1, idv_resolution_stepdown: true),
+                    hash_including(ial: 1, billed_ial: 1, idv_stepdown: true),
                   )
                 end
               end
@@ -794,7 +794,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
                   acr_values: Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
                   asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
                   asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
-                  idv_resolution_stepdown: false,
+                  idv_stepdown: false,
                 )
               end
 
@@ -912,7 +912,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
                   acr_values: Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
                   asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
                   asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
-                  idv_resolution_stepdown: false,
+                  idv_stepdown: false,
                 )
               end
             end
@@ -1003,7 +1003,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
                   acr_values: Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
                   asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
                   asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
-                  idv_resolution_stepdown: false,
+                  idv_stepdown: false,
                 )
               end
             end

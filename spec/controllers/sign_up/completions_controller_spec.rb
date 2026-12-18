@@ -41,7 +41,7 @@ RSpec.describe SignUp::CompletionsController do
             'User registration: agency handoff visited',
             ial2: false,
             ialmax: false,
-            idv_resolution_stepdown: false,
+            idv_stepdown: false,
             service_provider_name: subject.decorated_sp_session.sp_name,
             page_occurence: '',
             needs_completion_screen_reason: :new_sp,
@@ -121,7 +121,7 @@ RSpec.describe SignUp::CompletionsController do
             'User registration: agency handoff visited',
             ial2: true,
             ialmax: false,
-            idv_resolution_stepdown: false,
+            idv_stepdown: false,
             service_provider_name: subject.decorated_sp_session.sp_name,
             page_occurence: '',
             needs_completion_screen_reason: :new_sp,
@@ -140,7 +140,7 @@ RSpec.describe SignUp::CompletionsController do
               .and_return([current_sp.issuer])
             subject.session[:sp][:acr_values] =
               Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR
-            controller.user_session[:idv_resolution_stepdown] = {
+            controller.user_session[:idv_stepdown] = {
               issuer: 'urn:gov:gsa:openidconnect:other',
               encrypted_pii: SessionEncryptor.new.kms_encrypt(
                 { first_name: 'Jane' }.to_json,
@@ -169,7 +169,7 @@ RSpec.describe SignUp::CompletionsController do
                 .and_return([current_sp.issuer])
               subject.session[:sp][:acr_values] =
                 Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR
-              controller.user_session[:idv_resolution_stepdown] = {
+              controller.user_session[:idv_stepdown] = {
                 issuer:,
                 encrypted_pii: SessionEncryptor.new.kms_encrypt(
                   { first_name: 'Jane' }.to_json,
@@ -205,7 +205,7 @@ RSpec.describe SignUp::CompletionsController do
                 .and_return([current_sp.issuer])
               subject.session[:sp][:acr_values] =
                 Saml::Idp::Constants::IAL2_BIO_REQUIRED_AUTHN_CONTEXT_CLASSREF
-              controller.user_session[:idv_resolution_stepdown] = {
+              controller.user_session[:idv_stepdown] = {
                 issuer: current_sp.issuer,
                 encrypted_pii: nil,
               }
@@ -248,7 +248,7 @@ RSpec.describe SignUp::CompletionsController do
             'User registration: agency handoff visited',
             ial2: false,
             ialmax: true,
-            idv_resolution_stepdown: false,
+            idv_stepdown: false,
             service_provider_name: subject.decorated_sp_session.sp_name,
             page_occurence: '',
             needs_completion_screen_reason: :new_sp,
@@ -352,7 +352,7 @@ RSpec.describe SignUp::CompletionsController do
           'User registration: complete',
           ial2: false,
           ialmax: false,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
           page_occurence: 'agency-page',
           service_provider_name: current_sp.friendly_name,
           needs_completion_screen_reason: :new_sp,
@@ -573,7 +573,7 @@ RSpec.describe SignUp::CompletionsController do
           'User registration: complete',
           ial2: true,
           ialmax: false,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
           service_provider_name: subject.decorated_sp_session.sp_name,
           page_occurence: 'agency-page',
           needs_completion_screen_reason: :new_sp,
