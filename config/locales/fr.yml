@@ -2438,7 +2438,7 @@ user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'Pour obteni
 user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visite au bureau de poste de %{location} le %{date}'
 user_mailer.in_person_failed_suspected_fraud.subject: Votre identité n’a pas pu être vérifiée en personne
 user_mailer.in_person_failed.body.with_cta: Recommencez la vérification de votre identité avec %{sp_or_app_name}. Nous vous enverrons un nouveau code-barres par e-mail.
-user_mailer.in_person_failed.body.without_cta: Veuillez réessayer de confirmer votre identité sur le site Web de %{sp_name}. Si vous rencontrez toujours des difficultés, veuillez contacter l’organisme auquel vous essayez d’accéder.
+user_mailer.in_person_failed.body.without_cta: Recommencez la vérification de votre identité sur le site Web de %{sp_name}. Nous vous enverrons un nouveau code-barres par e-mail.
 user_mailer.in_person_failed.intro: Votre identité n’a pas pu être vérifiée au bureau de poste de %{location} le %{date}.
 user_mailer.in_person_failed.subject: Votre identité n’a pas pu être vérifiée en personne
 user_mailer.in_person_failed.verifying_identity: Avant de réessayer

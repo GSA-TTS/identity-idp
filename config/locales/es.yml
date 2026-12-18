@@ -2449,7 +2449,7 @@ user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'Para obtene
 user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visita: oficina de correos de %{location}, %{date}'
 user_mailer.in_person_failed_suspected_fraud.subject: No se pudo verificar su identidad en persona
 user_mailer.in_person_failed.body.with_cta: Vuelva a iniciar la verificación de identidad en %{sp_or_app_name}. Le enviaremos un nuevo código de barras por correo electrónico.
-user_mailer.in_person_failed.body.without_cta: Vuelva a intentar verificar su identidad en el sitio web de %{sp_name}. Si sigue teniendo problemas, contacte con la agencia a la que está intentando acceder.
+user_mailer.in_person_failed.body.without_cta: Vuelva a iniciar la verificación de identidad en el sitio web de %{sp_name}. Le enviaremos un nuevo código de barras por correo electrónico.
 user_mailer.in_person_failed.intro: No se pudo verificar su identidad en la oficina de correos de %{location} el %{date}.
 user_mailer.in_person_failed.subject: No se pudo verificar su identidad en persona
 user_mailer.in_person_failed.verifying_identity: Antes de volver a intentarlo

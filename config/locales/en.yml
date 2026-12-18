@@ -2437,7 +2437,7 @@ user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'For help, v
 user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visit: %{location} Post Office, %{date}'
 user_mailer.in_person_failed_suspected_fraud.subject: We couldn’t verify your identity at the Post Office
 user_mailer.in_person_failed.body.with_cta: 'Restart verification with %{sp_or_app_name}. We’ll email you a new barcode.'
-user_mailer.in_person_failed.body.without_cta: 'Start verification again on %{sp_name}’s website. We’ll email you a new barcode.'
+user_mailer.in_person_failed.body.without_cta: 'Restart verification on %{sp_name}’s website. We’ll email you a new barcode.'
 user_mailer.in_person_failed.intro: 'Visit: %{location} Post Office, %{date}'
 user_mailer.in_person_failed.subject: We couldn’t verify your identity at the Post Office
 user_mailer.in_person_failed.verifying_identity: Before you try again

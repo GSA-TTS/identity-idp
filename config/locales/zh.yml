@@ -2450,7 +2450,7 @@ user_mailer.in_person_failed_suspected_fraud.body.help_center_html: '如需帮�
 user_mailer.in_person_failed_suspected_fraud.body.intro: '到访地点：%{location} 邮局，日期：%{date}'
 user_mailer.in_person_failed_suspected_fraud.subject: 你的身份未能亲身被验证。
 user_mailer.in_person_failed.body.with_cta: 请通过 %{sp_or_app_name} 重新开始身份验证。我们会通过电子邮件发送新的条形码。
-user_mailer.in_person_failed.body.without_cta: 请尝试从 %{sp_name}的网站再次验证你的身份。如果你仍然遇到问题，请联系你要访问的政府机构。
+user_mailer.in_person_failed.body.without_cta: 请在 %{sp_name}的网站上重新开始身份验证。我们会通过电子邮件发送新的条形码。
 user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
 user_mailer.in_person_failed.verifying_identity: 重试前的注意事项
