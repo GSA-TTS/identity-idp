@@ -189,9 +189,6 @@ RSpec.describe SignUp::CompletionsController do
             it 'uses the stepdown PII in the presenter' do
               expect(assigns(:presenter).decrypted_pii.first_name).to eq('Jane')
             end
-
-            context 'when the data is for another issuer' do
-            end
           end
 
           context 'with stored identity resolution stepdown data for another issuer' do
