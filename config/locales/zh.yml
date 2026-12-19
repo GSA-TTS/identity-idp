@@ -2543,6 +2543,10 @@ user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码
 user_mailer.sp_connection.auth_method: 身份验证
 user_mailer.sp_connection.instructions_html: 如果这不是您本人操作，请%{reset_password_html}并更改您的%{auth_method_html}方式。
 user_mailer.sp_connection.reset_password: 立即重置密码
+user_mailer.sts_consent_granted.actor_services: Services %{actor_name} can use for you
+user_mailer.sts_consent_granted.instructions_html: To view or disconnect access for %{actor_name}, %{sign_in_link_html}. Go to “%{connected_services}” and scroll down to “%{actor_services}”.
+user_mailer.sts_consent_granted.sign_in_link: sign in to your account
+user_mailer.sts_consent_granted.subject: You allowed %{actor_name} to act for you on %{target_name}
 user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
 user_mailer.suspended_create_account.subject: 我们无法创建你的账户。
 user_mailer.suspended_reset_password.message: 重设你的密码出了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。

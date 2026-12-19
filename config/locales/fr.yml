@@ -2531,6 +2531,10 @@ user_mailer.signup_with_your_email.reset_password_html: Si vous ne vous souvenez
 user_mailer.sp_connection.auth_method: méthodes d’authentification
 user_mailer.sp_connection.instructions_html: Si ce n’est pas vous, %{reset_password_html} et modifiez immédiatement vos %{auth_method_html}.
 user_mailer.sp_connection.reset_password: réinitialisez votre mot de passe
+user_mailer.sts_consent_granted.actor_services: Services %{actor_name} can use for you
+user_mailer.sts_consent_granted.instructions_html: To view or disconnect access for %{actor_name}, %{sign_in_link_html}. Go to “%{connected_services}” and scroll down to “%{actor_services}”.
+user_mailer.sts_consent_granted.sign_in_link: sign in to your account
+user_mailer.sts_consent_granted.subject: You allowed %{actor_name} to act for you on %{target_name}
 user_mailer.suspended_create_account.message: 'Il y a eu un problème lors de la création de votre compte %{app_name} avec cette adresse e-mail. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'
 user_mailer.suspended_create_account.subject: Nous ne parvenons pas à créer votre compte
 user_mailer.suspended_reset_password.message: 'Une erreur s’est produite lors de la réinitialisation de votre mot de passe. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'

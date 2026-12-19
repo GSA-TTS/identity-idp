@@ -101,6 +101,62 @@ RSpec.describe Users::StsConsentController do
           success: true,
         )
       end
+
+      it 'sends a consent notification email to all confirmed emails on the account' do
+        create(:email_address, user:, email: 'second@example.com')
+        create(:email_address, user:, email: 'third@example.com')
+        create(:email_address, :unconfirmed, user:, email: 'unconfirmed@example.com')
+
+        confirmed_emails = user.confirmed_email_addresses.map(&:email)
+        expect(confirmed_emails).to match_array(
+          [user.email, 'second@example.com', 'third@example.com'],
+        )
+
+        expect do
+          post :create, params: { sts_consent_form: { consent_given: 'consented' } }
+        end.to change { ActionMailer::Base.deliveries.count }.by(confirmed_emails.count)
+
+        subject = t(
+          'user_mailer.sts_consent_granted.subject',
+          actor_name: actor_issuer,
+          target_name: target_issuer,
+        )
+        recipients = ActionMailer::Base.deliveries.flat_map(&:to)
+        expect(recipients).to match_array(confirmed_emails)
+
+        confirmed_emails.each do |email|
+          expect_delivered_email(to: [email], subject:)
+        end
+
+        expect_email_not_delivered(to: 'unconfirmed@example.com')
+      end
+
+      it 'creates a disavowable user event' do
+        expect do
+          post :create, params: { sts_consent_form: { consent_given: 'consented' } }
+        end.to change { user.events.where(event_type: :sp_user_consent_granted).count }.by(1)
+      end
+
+      context 'when the target and actor issuers resolve to registered service providers' do
+        let!(:target_sp) do
+          create(:service_provider, issuer: target_issuer, friendly_name: 'MyTravelGov')
+        end
+        let!(:actor_sp) do
+          create(:service_provider, issuer: actor_issuer, friendly_name: 'America.gov')
+        end
+
+        it 'uses the service provider friendly names in the email subject' do
+          post :create, params: { sts_consent_form: { consent_given: 'consented' } }
+
+          expect_delivered_email(
+            subject: t(
+              'user_mailer.sts_consent_granted.subject',
+              actor_name: 'America.gov',
+              target_name: 'MyTravelGov',
+            ),
+          )
+        end
+      end
     end
 
     context 'when consent is not given' do
@@ -115,6 +171,12 @@ RSpec.describe Users::StsConsentController do
           success: false,
           error_details: { consent_given: { required_checkbox: true } },
         )
+      end
+
+      it 'does not send a consent notification email' do
+        expect do
+          post :create, params: { sts_consent_form: { consent_given: '' } }
+        end.not_to change { ActionMailer::Base.deliveries.count }
       end
     end
 
