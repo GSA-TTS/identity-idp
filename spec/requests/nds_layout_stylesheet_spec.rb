@@ -49,13 +49,21 @@ RSpec.describe 'NDS layout stylesheet swap', type: :request do
       expect(response.body).not_to include('public-sans/PublicSans')
     end
 
-    it 'loads the nds_utilities and nds_print bundles, not the legacy variants' do
+    it 'loads the nds_print bundle, not the legacy utilities or print bundles' do
       get root_url, params: { ui_test_bucket: 'nds' }
 
-      expect(response.body).to match(%r{stylesheet["'][^>]*/assets/nds_utilities[-.]})
       expect(response.body).to match(%r{stylesheet["'][^>]*/assets/nds_print[-.]})
+      expect(response.body).not_to include('nds_utilities')
       expect(response.body).not_to match(%r{stylesheet["'][^>]*/assets/utilities[-.]})
       expect(response.body).not_to match(%r{stylesheet["'][^>]*/assets/print[-.]})
+    end
+
+    it 'loads only design-system stylesheets, not legacy component stylesheets' do
+      get root_url, params: { ui_test_bucket: 'nds' }
+      hrefs = Nokogiri::HTML(response.body).css('link[rel="stylesheet"]').map { |l| l['href'] }
+      names = hrefs.map { |href| File.basename(URI(href).path).sub(/-[0-9a-f]+\.css\z/, '') }
+
+      expect(names).to contain_exactly('nds_application', 'nds_print')
     end
 
     it 'renders the NDS page shell with the transition attribute on .auth-page' do
