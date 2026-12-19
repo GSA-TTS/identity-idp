@@ -31,18 +31,6 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
   end
   let(:document_capture_session_uuid) { document_capture_session&.uuid }
 
-  let(:stored_result) do
-    DocumentCaptureSessionResult.new(
-      id: SecureRandom.uuid,
-      success: doc_auth_success,
-      doc_auth_success: doc_auth_success,
-      selfie_status: :none,
-      pii: { first_name: 'Testy', last_name: 'Testerson', document_type_received: },
-      attention_with_barcode: false,
-      aamva_status: doc_auth_success ? :passed : :not_processed,
-    )
-  end
-
   before do
     stub_sign_in(user)
     stub_up_to(:hybrid_handoff, idv_session: subject.idv_session)
@@ -78,7 +66,6 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
 
     user_session = {}
     allow(subject).to receive(:user_session).and_return(user_session)
-    allow(subject).to receive(:stored_result).and_return(stored_result)
 
     stub_analytics
   end
@@ -242,10 +229,46 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
   end
 
   describe '#update' do
-    context 'when stored result is successful' do
-      it 'extracts pii, logs submitted event, and redirects to ssn' do
+    let(:pii_from_doc) do
+      Pii::StateId.new(**Idp::Constants::MOCK_IDV_APPLICANT.slice(*Pii::StateId.members))
+    end
+    let(:client_response) do
+      DocAuth::Response.new(
+        success: true,
+        pii_from_doc: pii_from_doc,
+        extra: { vendor: 'Incode', document_type_received: pii_from_doc.document_type_received },
+      )
+    end
+    let(:incode_client) { instance_double(DocAuth::Incode::DocumentCaptureClient) }
+    let(:aamva_verifier) { instance_double(DocAuth::Aamva::Verifier) }
+    let(:aamva_success) { true }
+    let(:aamva_result) do
+      DocAuth::StateIdResult.new(
+        success: aamva_success,
+        errors: aamva_success ? {} : { state_id_number: ['error'] },
+        vendor_name: 'aamva:state_id',
+        verified_attributes: [:first_name, :last_name, :dob],
+      )
+    end
+
+    before do
+      subject.idv_session.incode_interview_id = 'interview-123'
+      subject.idv_session.incode_session_token = incode_session_token
+      allow(DocAuth::Incode::DocumentCaptureClient).to receive(:new).and_return(incode_client)
+      allow(incode_client).to receive(:fetch).and_return(client_response)
+      allow(DocAuth::Aamva::Verifier).to receive(:new).and_return(aamva_verifier)
+      allow(aamva_verifier).to receive(:call).and_return(aamva_result)
+    end
+
+    context 'when the document passes doc auth and AAMVA' do
+      it 'runs the state ID through AAMVA, stores the result, and redirects to ssn' do
         get :update
 
+        expect(incode_client).to have_received(:fetch)
+        expect(aamva_verifier).to have_received(:call).with(
+          hash_including(ipp_enrollment_in_progress: false),
+        )
+        expect(document_capture_session.reload.load_result.aamva_status).to eq(:passed)
         expect(response).to redirect_to(idv_ssn_url)
         expect(subject.idv_session.pii_from_doc).to be_present
         expect(@analytics).to have_logged_event(
@@ -287,12 +310,13 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
       end
     end
 
-    context 'when stored result fails' do
-      let(:doc_auth_success) { false }
+    context 'when AAMVA verification fails' do
+      let(:aamva_success) { false }
 
-      it 'logs failed submission event and redirects back to incode document_capture' do
+      it 'stores an aamva failure and redirects back to incode document_capture' do
         get :update
 
+        expect(document_capture_session.reload.load_result.aamva_status).to eq(:failed)
         expect(response).to redirect_to(idv_incode_document_capture_url)
         expect(@analytics).to have_logged_event(
           'IdV: doc auth document_capture submitted',
@@ -302,6 +326,19 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
             flow_path: 'standard',
           ),
         )
+      end
+    end
+
+    context 'when the Incode result cannot be retrieved' do
+      let(:client_response) do
+        DocAuth::Response.new(success: false, errors: { network: true })
+      end
+
+      it 'does not call AAMVA and redirects back to incode document_capture' do
+        get :update
+
+        expect(aamva_verifier).not_to have_received(:call)
+        expect(response).to redirect_to(idv_incode_document_capture_url)
       end
     end
   end
