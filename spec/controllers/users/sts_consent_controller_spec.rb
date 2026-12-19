@@ -50,7 +50,11 @@ RSpec.describe Users::StsConsentController do
     before { get :new, params: { resource: } }
     it 'renders for a signed in user with an SP in session' do
       expect(response).to render_template(:new)
-      expect(@analytics).to have_logged_event(:sts_consent_visited)
+      expect(@analytics).to have_logged_event(
+        :sts_consent_visited,
+        actor_issuer:,
+        target_issuer:,
+      )
     end
 
     context 'when there is no STS resource in the sp session' do
@@ -99,6 +103,8 @@ RSpec.describe Users::StsConsentController do
         expect(@analytics).to have_logged_event(
           :sts_consent_submitted,
           success: true,
+          actor_issuer:,
+          target_issuer:,
         )
       end
 
@@ -170,6 +176,8 @@ RSpec.describe Users::StsConsentController do
           :sts_consent_submitted,
           success: false,
           error_details: { consent_given: { required_checkbox: true } },
+          actor_issuer:,
+          target_issuer:,
         )
       end
 
@@ -198,6 +206,8 @@ RSpec.describe Users::StsConsentController do
       expect(@analytics).to have_logged_event(
         :sts_consent_cancelled,
         redirect_url: sp.return_to_sp_url,
+        actor_issuer:,
+        target_issuer:,
       )
     end
 

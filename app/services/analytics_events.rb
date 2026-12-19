@@ -9228,10 +9228,14 @@ module AnalyticsEvents
   # Tracks when a user cancels the STS (token exchange) consent form and is redirected
   # back to the service provider
   # @param [String] redirect_url The url the user was redirected to
-  def sts_consent_cancelled(redirect_url:, **extra)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_cancelled(redirect_url:, actor_issuer:, target_issuer:, **extra)
     track_event(
       :sts_consent_cancelled,
       redirect_url:,
+      actor_issuer:,
+      target_issuer:,
       **extra,
     )
   end
@@ -9239,18 +9243,24 @@ module AnalyticsEvents
   # Tracks when the STS (token exchange) consent form is submitted
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
-  def sts_consent_submitted(success:, error_details: nil, **extra)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_submitted(success:, actor_issuer:, target_issuer:, error_details: nil, **extra)
     track_event(
       :sts_consent_submitted,
       success:,
       error_details:,
+      actor_issuer:,
+      target_issuer:,
       **extra,
     )
   end
 
   # Tracks when the STS (token exchange) consent form is visited
-  def sts_consent_visited
-    track_event(:sts_consent_visited)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_visited(actor_issuer:, target_issuer:, **extra)
+    track_event(:sts_consent_visited, actor_issuer:, target_issuer:, **extra)
   end
 
   # Tracks when a user's STS (token exchange) consent is revoked
