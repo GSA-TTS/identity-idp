@@ -1343,11 +1343,35 @@ RSpec.describe OpenidConnectAuthorizeForm, 'the site_key scope' do
     end
   end
 
+  context 'for a client listed for site keys but not key binding' do
+    before do
+      service_provider.update!(pkce: true)
+      allow(IdentityConfig.store).to receive(:site_key_allowed_issuers)
+        .and_return([service_provider.issuer])
+    end
+
+    it 'sends the client invalid_scope at its redirect address' do
+      result = form.submit
+
+      expect(result.success?).to eq(false)
+      expect(result.to_h[:redirect_uri])
+        .to start_with('gov.gsa.openidconnect.test://result?error=invalid_scope')
+    end
+  end
+
   context 'for a client not listed' do
     it 'refuses the scope and does not request a site key' do
       expect(form.valid?).to eq(false)
       expect(form.errors.attribute_names).to include(:scope)
       expect(form.site_key_requested?).to eq(false)
+    end
+
+    it 'sends the client invalid_scope at its redirect address' do
+      result = form.submit
+
+      expect(result.success?).to eq(false)
+      expect(result.to_h[:redirect_uri])
+        .to start_with('gov.gsa.openidconnect.test://result?error=invalid_scope')
     end
   end
 end

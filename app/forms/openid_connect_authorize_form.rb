@@ -312,8 +312,7 @@ class OpenidConnectAuthorizeForm
   end
 
   def validate_site_key_scope
-    return unless scope.include?('site_key')
-    return if service_provider&.site_key_allowed?
+    return unless site_key_refused?
 
     errors.add(
       :scope, t('openid_connect.authorization.errors.no_valid_scope'),
@@ -416,7 +415,12 @@ class OpenidConnectAuthorizeForm
   end
 
   def oauth_error_code
-    token_exchange_resource_invalid? ? 'invalid_scope' : 'invalid_request'
+    token_exchange_resource_invalid? || site_key_refused? ? 'invalid_scope' : 'invalid_request'
+  end
+
+  # A client that is not allowed site keys asked for one.
+  def site_key_refused?
+    scope.include?('site_key') && !service_provider&.site_key_allowed?
   end
 
   def scopes
