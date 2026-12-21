@@ -138,7 +138,6 @@ account.verified_information.ssn: Numéro de sécurité sociale
 account.welcome: Bienvenue
 anonymous_mailer.password_reset_missing_user.create_new_account: créer un nouveau compte
 anonymous_mailer.password_reset_missing_user.info_no_account: Vous avez essayé de réinitialiser le mot de passe de votre compte %{app_name}, mais nous ne possédons pas de compte associé à cette adresse courriel.
-anonymous_mailer.password_reset_missing_user.info_request_different: Vous pouvez demander votre mot de passe en utilisant une adresse e-mail différente qui est connectée à votre compte %{app_name}.
 anonymous_mailer.password_reset_missing_user.subject: Email non trouvé
 anonymous_mailer.password_reset_missing_user.try_different_email: Essayez une autre adresse e-mail
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Ou utilisez cet e-mail et %{create_account_link_html}.
