@@ -6,12 +6,14 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
   let(:nds_layout) { false }
   let(:pii) { Idp::Constants::MOCK_IDV_APPLICANT.dup }
   let(:ssn) { '900-12-1234' }
+  let(:itin) { false }
 
   before do
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
     allow(view).to receive(:user_signing_up?).and_return(false)
     @pii = pii
     @ssn = ssn
+    @itin = itin
     @step_indicator_steps = Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
     @had_barcode_read_failure = false
     render
@@ -20,6 +22,22 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
   it 'renders the legacy heading and submit' do
     expect(rendered).to have_css('h1', text: t('headings.verify'))
     expect(rendered).to have_button(t('forms.buttons.submit.default'))
+  end
+
+  it 'renders the SSN label and toggle' do
+    expect(rendered).to have_content(t('idv.form.ssn'))
+    expect(rendered).to have_css('label.usa-checkbox__label', text: t('forms.ssn.show'))
+    expect(rendered).not_to have_content(t('idv.form.itin_label'))
+  end
+
+  context 'when an ITIN was submitted' do
+    let(:itin) { true }
+
+    it 'renders the ITIN label and toggle' do
+      expect(rendered).to have_content(t('idv.form.itin_label'))
+      expect(rendered).to have_css('label.usa-checkbox__label', text: t('forms.itin.show'))
+      expect(rendered).not_to have_content(t('forms.ssn.show'))
+    end
   end
 
   context 'in the NDS layout' do
@@ -40,6 +58,25 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
                                                    visible: :all
       )
       expect(rendered).to have_css('button[data-nds-masked-toggle][aria-pressed="false"]')
+    end
+
+    it 'renders the SSN label and toggle' do
+      expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.ssn'))
+      expect(rendered).to have_css(
+        "button[data-nds-masked-toggle][aria-label='#{t('forms.ssn.show')}']",
+      )
+    end
+
+    context 'when an ITIN was submitted' do
+      let(:itin) { true }
+
+      it 'renders the ITIN label and toggle' do
+        expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.itin_label'))
+        expect(rendered).to have_css(
+          "button[data-nds-masked-toggle][aria-label='#{t('forms.itin.show')}']",
+        )
+        expect(rendered).not_to have_css('.nds-summary__label', text: t('idv.form.ssn'))
+      end
     end
 
     it 'keeps the form-steps-wait continue button' do

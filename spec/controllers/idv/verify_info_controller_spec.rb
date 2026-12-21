@@ -118,6 +118,22 @@ RSpec.describe Idv::VerifyInfoController do
       expect(response).to render_template :show
     end
 
+    it 'assigns @itin as false when an SSN was submitted' do
+      subject.idv_session.national_id_type = Idp::Constants::NationalIdType::SSN
+
+      get :show
+
+      expect(assigns(:itin)).to eq(false)
+    end
+
+    it 'assigns @itin as true when an ITIN was submitted' do
+      subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+
+      get :show
+
+      expect(assigns(:itin)).to eq(true)
+    end
+
     it 'sends analytics_visited event' do
       get :show
 
@@ -1569,6 +1585,73 @@ RSpec.describe Idv::VerifyInfoController do
       put :update
 
       expect(response).to redirect_to idv_verify_info_url
+    end
+
+    context '#proofing_vendor' do
+      let(:national_id_type) { Idp::Constants::NationalIdType::SSN }
+      let(:default_vendor) { :instant_verify_ddp }
+      let(:idv_resolution_vendor_switching_enabled) { false }
+      let(:idv_resolution_vendor_instant_verify_percent) { 0 }
+
+      before do
+        subject.idv_session.national_id_type = national_id_type
+        allow(IdentityConfig.store).to receive(:idv_resolution_default_vendor)
+          .and_return(default_vendor)
+        allow(IdentityConfig.store).to receive(:idv_resolution_vendor_switching_enabled)
+          .and_return(idv_resolution_vendor_switching_enabled)
+        allow(IdentityConfig.store).to receive(:idv_resolution_vendor_instant_verify_percent)
+          .and_return(idv_resolution_vendor_instant_verify_percent)
+        reload_ab_tests
+      end
+
+      after do
+        reload_ab_tests_with_real_config
+      end
+
+      def expect_proofing_vendor(vendor)
+        expect_any_instance_of(Idv::Agent).to receive(:proof_resolution)
+          .with(kind_of(DocumentCaptureSession), hash_including(proofing_vendor: vendor))
+
+        put :update
+      end
+
+      it 'uses the default vendor for an SSN' do
+        expect_proofing_vendor(:instant_verify_ddp)
+      end
+
+      context 'when the user submitted an ITIN' do
+        let(:national_id_type) { Idp::Constants::NationalIdType::ITIN }
+
+        it 'uses socure_kyc' do
+          expect_proofing_vendor(:socure_kyc)
+        end
+
+        it 'passes the national id type to the agent' do
+          agent = instance_double(Idv::Agent, proof_resolution: nil)
+          expect(Idv::Agent).to receive(:new).with(
+            hash_including(national_id_type: Idp::Constants::NationalIdType::ITIN),
+          ).and_return(agent)
+
+          put :update
+        end
+
+        context 'when the A/B test assigns instant_verify' do
+          let(:idv_resolution_vendor_switching_enabled) { true }
+          let(:idv_resolution_vendor_instant_verify_percent) { 100 }
+
+          it 'still uses socure_kyc' do
+            expect_proofing_vendor(:socure_kyc)
+          end
+        end
+
+        context 'when the default vendor is mock' do
+          let(:default_vendor) { :mock }
+
+          it 'uses mock' do
+            expect_proofing_vendor(:mock)
+          end
+        end
+      end
     end
 
     context 'has best effort phone' do
