@@ -93,6 +93,7 @@ account.links.delete_account: Eliminar
 account.links.regenerate_personal_key: Restablecer
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> requiere que vuelva a ingresar su correo electrónico y contraseña.'
 account.login.forgot_password: ¿Olvidó su contraseña?
+account.login.passkey: Inicie sesión con desbloqueo facial o táctil
 account.login.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 account.login.tab_navigation: Pestañas para creación de cuentas
 account.navigation.add_authentication_apps: Agregar aplicaciones de autenticación
@@ -928,6 +929,8 @@ errors.messages.wrong_length.one: tiene la longitud incorrecta (debe ser de 1 c
 errors.messages.wrong_length.other: tiene la longitud incorrecta (debe ser de %{count} caracteres)
 errors.piv_cac_setup.unique_name: Ese nombre ya fue seleccionado. Elija un nombre diferente.
 errors.registration.terms: Antes de continuar, debe darnos permiso. Marque la casilla a continuación y luego haga clic en continuar.
+errors.sign_in.passkey.general: No pudimos iniciar su sesión con desbloqueo facial o táctil. Vuelva a intentarlo o inicie sesión con su dirección de correo electrónico y contraseña.
+errors.sign_in.passkey.not_found: No pudimos encontrar una cuenta para esa clave de acceso. Inicie sesión con su dirección de correo electrónico y contraseña.
 errors.sign_in.sign_in_failure_limit: Superó el número máximo de intentos de inicio de sesión. Debe esperar %{time_left} antes de volver a intentarlo.
 errors.two_factor_auth_setup.must_select_additional_option: Seleccione un método de autenticación adicional.
 errors.two_factor_auth_setup.must_select_option: Seleccione un método de autenticación.
@@ -2031,6 +2034,7 @@ nds.sign_in.sign_in_failed_heading: No pudimos iniciar su sesión
 nds.sign_in.signed_out_heading: Cerramos su sesión
 nds.sign_in.signed_out_session_limited_body: Sus credenciales se usaron en otro navegador. Vuelva a iniciar sesión para continuar.
 nds.sign_in.signed_out_timeout_body: Por su seguridad, %{app_name} cierra su sesión después de %{minutes} minutos de inactividad.
+nds.sign_in.passkey: Inicie sesión con una clave de acceso
 nds.sign_up.create_account_with_sp: Cree su cuenta de %{app_name} para %{sp}
 nds.sms_opt_in.help_links_html: '%{options_link_html} o lea las %{terms_link_html}.'
 nds.sms_opt_in.learn_about_auth_options: Obtenga información sobre las opciones de autenticación
