@@ -2,11 +2,9 @@
 
 module Accounts
   module ConnectedServices
-    class SelectedEmailController < ApplicationController
+    class SelectedEmailController < UserController
       include RenderConditionConcern
 
-      before_action :confirm_two_factor_authenticated
-      before_action :confirm_user_is_not_suspended
       before_action :validate_identity
 
       def edit

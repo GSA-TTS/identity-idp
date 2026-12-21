@@ -1,11 +1,7 @@
 # frozen_string_literal: true
 
 module Accounts
-  class HistoryController < ApplicationController
-    include RememberDeviceConcern
-    before_action :confirm_two_factor_authenticated
-    before_action :confirm_user_is_not_suspended
-
+  class HistoryController < UserController
     account_shell_layout 'account_side_nav'
 
     def show
