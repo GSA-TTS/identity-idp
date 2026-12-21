@@ -179,6 +179,7 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           incode_sdk_url: incode_sdk_url,
           incode_flow_id: incode_flow_id,
           incode_interview_id: 'interview-123',
+          incode_language: 'en',
           incode_session_token: incode_session_token,
           update_url: idv_incode_document_capture_update_url,
         },
@@ -202,6 +203,33 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           analytics_id: 'Doc Auth',
         ),
       )
+    end
+
+    { en: 'en-US', es: 'es-ES', fr: nil, zh: nil }.each do |locale, expected_api_language|
+      context "when locale is #{locale}" do
+        it "creates the Incode session and renders show in #{locale}" do
+          expect(subject).to receive(:render).with(
+            :show,
+            locals: hash_including(incode_language: locale.to_s),
+          ).and_call_original
+
+          get :show, params: { locale: }
+
+          if expected_api_language
+            expect(
+              a_request(:post, "#{incode_api_url}/omni/start").with(
+                body: hash_including(language: expected_api_language),
+              ),
+            ).to have_been_made.once
+          else
+            expect(
+              a_request(:post, "#{incode_api_url}/omni/start").with do |req|
+                !JSON.parse(req.body).key?('language')
+              end,
+            ).to have_been_made.once
+          end
+        end
+      end
     end
 
     context 'when passport is requested' do

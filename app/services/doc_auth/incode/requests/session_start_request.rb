@@ -4,11 +4,17 @@ module DocAuth
   module Incode
     module Requests
       class SessionStartRequest
-        attr_reader :document_capture_session_uuid, :user_uuid
+        OMNI_START_LANGUAGES = {
+          'en' => 'en-US',
+          'es' => 'es-ES',
+        }.freeze
 
-        def initialize(document_capture_session_uuid:, user_uuid:)
+        attr_reader :document_capture_session_uuid, :user_uuid, :language
+
+        def initialize(document_capture_session_uuid:, user_uuid:, language: I18n.locale)
           @document_capture_session_uuid = document_capture_session_uuid
           @user_uuid = user_uuid
+          @language = language
         end
 
         def fetch
@@ -27,11 +33,12 @@ module DocAuth
             countryCode: 'ALL',
             configurationId: IdentityConfig.store.incode_flow_id,
             externalCustomerId: user_uuid,
+            language: OMNI_START_LANGUAGES[language.to_s],
             customFields: {
               externalId: document_capture_session_uuid,
               externalCustomerId: user_uuid,
             },
-          }.to_json
+          }.compact.to_json
         end
 
         private

@@ -8,6 +8,7 @@ RSpec.describe 'idv/incode/document_capture/show.html.erb' do
   let(:incode_sdk_url) { 'https://fake-incode-sdk.test/sdk/onBoarding.js' }
   let(:incode_flow_id) { 'test-flow-id' }
   let(:incode_interview_id) { 'interview-123' }
+  let(:incode_language) { 'es' }
   let(:incode_session_token) { 'incode-jwt-session-token' }
   let(:update_url) { 'https://example.test/verify/incode/document_capture_update' }
 
@@ -18,6 +19,7 @@ RSpec.describe 'idv/incode/document_capture/show.html.erb' do
       incode_sdk_url:,
       incode_flow_id:,
       incode_interview_id:,
+      incode_language:,
       incode_session_token:,
       update_url:,
     }
@@ -38,6 +40,9 @@ RSpec.describe 'idv/incode/document_capture/show.html.erb' do
     )
     expect(rendered).to have_css(
       "#incode-document-capture[data-interview-id='#{incode_interview_id}']",
+    )
+    expect(rendered).to have_css(
+      "#incode-document-capture[data-lang='#{incode_language}']",
     )
     expect(rendered).to have_css(
       "#incode-document-capture[data-session-token='#{incode_session_token}']",
