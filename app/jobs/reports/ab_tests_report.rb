@@ -22,13 +22,13 @@ module Reports
 
     def tables_report(ab_test)
       experiment_name = ab_test.experiment_name
-      subject = "A/B Tests Report - #{experiment_name} - #{report_date}"
+      subject = "#{experiment_name} test results · #{report_date.to_date}"
       report = ab_tests_report(ab_test)
 
       ReportMailer.tables_report(
         to: ab_test.report.email,
         subject:,
-        message: [subject, report.participants_message].compact,
+        message: report.participants_message,
         reports: report.as_emailable_reports,
         attachment_format: :csv,
       )

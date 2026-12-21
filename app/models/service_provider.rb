@@ -122,10 +122,6 @@ class ServiceProvider < ApplicationRecord
     LogoUrl.new(logo, remote_logo_key).url
   end
 
-  def logo_is_email_compatible?
-    logo_url.end_with?('.png')
-  end
-
   def receives_client_id_in_risc?
     IdentityConfig
       .store

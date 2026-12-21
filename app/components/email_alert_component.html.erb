@@ -1,0 +1,11 @@
+<table class="<%= css_class.join(' ') %>" role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td class="usa-alert__body">
+      <%= image_tag(asset_url("email/alert-#{type}.png"), size: '24x24', alt: '') %>
+      <% if title.present? %>
+        <div class="usa-alert__heading"><%= title %></div>
+      <% end %>
+      <div class="usa-alert__text"><%= content %></div>
+    </td>
+  </tr>
+</table>

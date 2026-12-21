@@ -230,7 +230,7 @@ module Reports
           configured_agency_abbreviation: configured_agency_abbreviation,
         ),
         reports: report_reader.as_emailable_reports,
-        message: verification_funnel_email_preamble,
+        message: preamble,
         attachment_format: :csv,
       ).deliver_now
     end
@@ -253,22 +253,6 @@ module Reports
       "#{service_provider_name.present? ? "#{service_provider_name} " : ''}"\
       "Verification Funnel Report "\
       "#{report_time_range_label_email_subject}"
-    end
-
-    def verification_funnel_email_preamble
-      ERB.new(<<~ERB).result(binding).html_safe # rubocop:disable Rails/OutputSafety
-        <% env = Identity::Hostdata.env || 'local' %>
-        <% if env != 'prod' %>
-          <div class="usa-alert usa-alert--info usa-alert--email">
-            <div class="usa-alert__body">
-              <h2 class="usa-alert__heading">Non-Production Report</h2>
-              <p class="usa-alert__text">
-                This was generated in the <strong><%= env %></strong> environment.
-              </p>
-            </div>
-          </div>
-        <% end %>
-      ERB
     end
 
     # Weeks are Sunday-Saturday to match the producer's all_week(:sunday); a

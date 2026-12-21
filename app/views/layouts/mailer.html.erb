@@ -1,210 +1,93 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html
-  xmlns="http://www.w3.org/1999/xhtml">
+<!doctype html>
+<html lang="<%= I18n.locale %>">
   <head>
-    <meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
-    <meta content="width=device-width" name="viewport" /><%= stylesheet_link_tag 'email' %>
-    <title><%= @header || message.subject %>
-    </title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <title><%= @header || message.subject %></title>
+    <%= stylesheet_link_tag 'email' %>
+    <%= render 'layouts/email_responsive' %>
+    <style data-premailer="ignore">
+      :root {
+        color-scheme: light only;
+        supported-color-schemes: light only;
+      }
+      a[x-apple-data-detectors] {
+        color: inherit !important;
+        font: inherit !important;
+        text-decoration: none !important;
+      }
+      @font-face {
+        font-family: 'Inter Variable';
+        font-weight: 100 900;
+        src: url('<%= asset_url('inter/InterVariable.woff2') %>') format('woff2');
+      }
+    </style>
+    <!--[if mso]>
+      <style>body, table, td, th, p, a, h1, h2, h3 { font-family: Arial, sans-serif !important; }</style>
+    <![endif]-->
   </head>
+  <% content = yield %>
+  <% preheader_source = Nokogiri::HTML5.fragment(content).at_css('p, .email-barcode__deadline') %>
+  <% preheader_source&.css('br')&.each { |line_break| line_break.replace(' ') } %>
+  <% preheader = preheader_source&.text&.squish %>
   <body>
-    <table class="body" data-made-with-foundation="">
-      <tbody>
-        <tr>
-          <td align="center" class="float-center" valign="top">
-            <center>
-              <table class="spacer">
-                <tbody>
-                  <tr>
-                    <td class="s10" height="10px">
-                      &nbsp;
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              <table class="container float-center">
-                <tbody>
-                  <tr>
-                    <td>
-                      <table class="spacer">
-                        <tbody>
-                          <tr>
-                            <td class="s60" height="60px">
-                              &nbsp;
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <table class="row">
-                        <tbody>
-                        <% if @sp_name %>
-                          <tr>
-                            <th class="small-12 large-12 columns first last">
-                              <table>
-                                <tr style="display: table">
-                                  <th width="142px" style="padding-right: 20px; vertical-align: middle; display: table-cell">
-                                    <%= image_tag(
-                                          attachments['logo.png'].url,
-                                          size: '142x19',
-                                          style: 'width: 142px; height: 19px;',
-                                          alt: t('mailer.logo', app_name: APP_NAME),
-                                        ) %>
-                                  </th>
-                                  <% if @logo_url %>
-                                    <th style="vertical-align: middle; display: table-cell; border-left-width: 1px; padding-left: 20px; border-left-style: solid; border-color: #3C3C3C"> <%= image_tag(@logo_url, height: 40, width: 'auto', alt: @sp_name) %> </th> 
-                                  <% else %>
-                                    <th style="vertical-align: middle; display: table-cell; border-left-width: 1px; padding-left: 20px; border-left-style: solid; border-color: #3C3C3C"> <%= @sp_name =%> </th> 
-                                  <% end %>
-                                  <th class="expander"></th>
-                                </tr>
-                              </table>
-                            </th>
-                          </tr>
-                        <% else %>
-                          <tr>
-                            <th class="small-12 large-12 columns first last">
-                              <table>
-                                <tr>
-                                  <th>
-                                    <%= image_tag(
-                                          attachments['logo.png'].url,
-                                          size: '142x19',
-                                          style: 'width: 142px; height: 19px;',
-                                          alt: t('mailer.logo', app_name: APP_NAME),
-                                        ) %>
-                                  </th>
-                                  <th class="expander"></th>
-                                </tr>
-                              </table>
-                            </th>
-                          </tr>
-                        <% end %>
-                        </tbody>
-                      </table>
-                      <table class="row">
-                        <tbody>
-                          <tr>
-                            <th class="small-12 large-12 columns first last">
-                              <table>
-                                <tr>
-                                  <th>
-                                    <table class="spacer">
-                                      <tbody>
-                                        <tr>
-                                          <td class="s30" height="30px">
-                                            &nbsp;
-                                          </td>
-                                        </tr>
-                                      </tbody>
-                                    </table>
-                                    <% unless @hide_title %>
-                                      <h1><%= @header || message.subject %></h1>
-                                    <% end %>
-                                    <%= yield %>
-                                    <table class="spacer">
-                                      <tbody>
-                                        <tr>
-                                          <td class="s30" height="30px">
-                                            &nbsp;
-                                          </td>
-                                        </tr>
-                                      </tbody>
-                                    </table>
-                                  </th>
-                                </tr>
-                              </table>
-                            </th>
-                          </tr>
-                        </tbody>
-                      </table>
-                      <table align="center" class="wrapper">
-                        <tr>
-                          <td class="wrapper-inner">
-                            <table class="row">
-                              <tbody>
-                                <tr>
-                                  <th class="small-12 large-12 columns first last">
-                                    <table>
-                                      <tr>
-                                        <th>
-                                          <p>
-                                            <%= t('mailer.no_reply') %>
-                                            <%= @help_text || t(
-                                                  'mailer.help_html',
-                                                  link_html: link_to(
-                                                    MarketingSite.nice_help_url,
-                                                    MarketingSite.help_url,
-                                                  ),
-                                                ) %>
-                                          </p>
-                                        </th>
-                                      </tr>
-                                    </table>
-                                  </th>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </td>
-                        </tr>
-                      </table>
-                      <table class="xwrapper">
-                        <tr>
-                          <td class="xwrapper-inner">
-                            <table class="row">
-                              <tbody>
-                                <tr>
-                                  <th class="small-12 large-12 columns first last">
-                                    <table class="hr">
-                                      <tr>
-                                        <th>
-                                          &nbsp;
-                                        </th>
-                                      </tr>
-                                    </table>
-                                    <table>
-                                      <tr>
-                                        <th>
-                                          <p>
-                                            <%= link_to(
-                                                  t('mailer.about', app_name: APP_NAME),
-                                                  MarketingSite.base_url,
-                                                  style: 'text-decoration: underline;',
-                                                ).html_safe %>
-                                            &nbsp;&nbsp;|&nbsp;&nbsp;
-                                            <%= link_to(
-                                                  t('mailer.privacy_policy'),
-                                                  MarketingSite.security_and_privacy_practices_url,
-                                                  style: 'text-decoration: underline;',
-                                                ).html_safe %>
-                                          </p>
-                                          <p>
-                                            <%= t('mailer.sent_at', formatted_timestamp: Time.zone.now.iso8601(6)) %>
-                                          </p>
-                                        </th>
-                                        <th class="expander"></th>
-                                      </tr>
-                                    </table>
-                                  </th>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </center>
-          </td>
-        </tr>
-      </tbody>
-      <!--prevent Gmail on iOS font size manipulation-->
-      <div style="display:none; white-space:nowrap; font:15px courier; line-height:0;">
-        &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0;
-        &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0; &#xA0;
-        &#xA0; &#xA0; &#xA0; &#xA0;
-      </div>
+    <% if preheader.present? %>
+      <!-- start text/html -->
+      <div class="email-preheader"><%= preheader %></div>
+      <div class="email-preheader"><%= safe_join(Array.new(80, "\u034f\u200c\u00a0")) %></div>
+      <!-- end text/html -->
+    <% end %>
+    <table class="body" role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center" class="email-wrapper">
+          <!--[if mso]><table role="presentation" width="568" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table class="email-shell" role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td class="email-header" align="center">
+                <%= link_to 'https://login.gov/', class: 'email-header__logo' do %>
+                  <%= image_tag(
+                        attachments['logo.png']&.url || asset_url('email/logo.png'),
+                        size: '179x28',
+                        alt: APP_NAME,
+                        border: 0,
+                      ) %>
+                <% end %>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-content">
+                <hr class="email-rule">
+                <% unless @hide_title %>
+                  <h1><%= content_for(:email_heading) || @header || message.subject %></h1>
+                <% end %>
+                <%= content %>
+                <hr class="email-rule">
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer email-footer__logo" align="center">
+                <%= link_to(
+                      image_tag(asset_url('email/gsa.png'), size: '61x61', alt: t('mailer.gsa_name'), border: 0),
+                      'https://www.gsa.gov/',
+                    ) %>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer email-footer__copy" align="center">
+                <%= t('mailer.official_communication', agency: t('mailer.gsa_name')) %>
+                <br><br>
+                <%= link_to(t('mailer.help_link'), MarketingSite.help_url) %>
+                <span aria-hidden="true">|</span>
+                <%= link_to(t('mailer.privacy_link'), MarketingSite.security_and_privacy_practices_url) %>
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
     </table>
   </body>
 </html>

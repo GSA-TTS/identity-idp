@@ -107,9 +107,11 @@ RSpec.describe Reports::MonthlyKeyMetricsS3Report do
   it 'sends out a report to just team agnes' do
     expect(ReportMailer).to receive(:tables_report).once.with(
       to: anything,
-      subject: 'Monthly Key Metrics Report - 2026-03-02',
+      subject: "#{APP_NAME} key metrics · March 2026",
       reports: anything,
       message: report.preamble,
+      summary_table_count: 2,
+      summary_description: 'This email shows active users and all-time user totals.',
       attachment_format: :xlsx,
     ).and_call_original
 
@@ -122,9 +124,11 @@ RSpec.describe Reports::MonthlyKeyMetricsS3Report do
     it 'sends out a report to everybody' do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: anything,
-        subject: 'Monthly Key Metrics Report - 2026-02-28',
+        subject: "#{APP_NAME} key metrics · February 2026",
         reports: anything,
         message: report.preamble,
+        summary_table_count: 2,
+        summary_description: 'This email shows active users and all-time user totals.',
         attachment_format: :xlsx,
       ).and_call_original
 

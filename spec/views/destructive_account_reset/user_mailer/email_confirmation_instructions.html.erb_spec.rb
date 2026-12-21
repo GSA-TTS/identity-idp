@@ -22,9 +22,10 @@ RSpec.describe 'user_mailer/email_confirmation_instructions.html.erb' do
     render
 
     expect(rendered).to have_link(
-      'http://test.host/sign_up/email/confirm?confirmation_token=foo',
+      t('user_mailer.email_confirmation_instructions.link_text'),
       href: 'http://test.host/sign_up/email/confirm?confirmation_token=foo',
     )
+    expect(rendered).not_to have_text('http://test.host/sign_up/email/confirm')
   end
 
   context 'in a non-default locale' do
@@ -36,7 +37,7 @@ RSpec.describe 'user_mailer/email_confirmation_instructions.html.erb' do
       render
 
       expect(rendered).to have_link(
-        'http://test.host/fr/sign_up/email/confirm?confirmation_token=foo',
+        t('user_mailer.email_confirmation_instructions.link_text'),
         href: 'http://test.host/fr/sign_up/email/confirm?confirmation_token=foo',
       )
     end

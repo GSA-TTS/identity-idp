@@ -24,6 +24,6 @@ RSpec.shared_examples 'an email that respects user email locale preference' do
   end
 
   it 'is in the correct locale' do
-    expect(mail.parts.first.body).to have_content(I18n.t('mailer.privacy_policy', locale: 'fr'))
+    expect(mail.parts.first.body).to have_link(I18n.t('mailer.help_link', locale: 'fr'))
   end
 end

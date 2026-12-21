@@ -1,0 +1,11 @@
+<% if env != 'prod' %>
+  <%= render EmailAlertComponent.new(type: :info, title: 'Non-Production Report') do %>
+    This was generated in the <strong><%= env %></strong> environment.
+  <% end %>
+<% end %>
+<% if monthly_metrics %>
+  <p>
+    Learn how these metrics are calculated in the
+    <a href="https://handbook.login.gov/articles/monthly-key-metrics-explainer.html">Monthly Key Metrics Report Explainer document</a>.
+  </p>
+<% end %>

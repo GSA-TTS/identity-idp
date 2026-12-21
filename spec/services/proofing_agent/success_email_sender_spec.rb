@@ -36,7 +36,14 @@ RSpec.describe ProofingAgent::SuccessEmailSender do
       user.confirmed_email_addresses.each_with_index do |email_address, idx|
         expect(deliveries[idx].to).to eq([email_address.email])
         expect(deliveries[idx].subject).to eq(
-          I18n.t('user_mailer.agent_proofing_succeeded.subject'),
+          I18n.t(
+            'user_mailer.agent_proofing_succeeded.subject',
+            app_name: APP_NAME,
+            deadline: I18n.l(
+              Idv::ProofingAgent::AgentProofingSucceededPresenter.deadline_for(verified_at:),
+              format: :event_date,
+            ),
+          ),
         )
       end
     end

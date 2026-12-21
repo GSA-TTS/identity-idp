@@ -2,13 +2,11 @@
 
 module Reports
   class SpIssuerUserCountsReport < BaseReport
-    include DecommissionNotice
-
     REPORT_NAME = 'sp-issuer-user-counts-report'
 
     def perform(_date)
       configs = IdentityConfig.store.sp_issuer_user_counts_report_configs
-      subject = 'Service provider user count report'
+      subject = "User counts by service provider · #{Time.zone.today}"
 
       configs.each do |report_hash|
         emails = report_hash['emails']
@@ -34,6 +32,7 @@ module Reports
             to: email,
             subject:,
             message:,
+            decommission_notice: true,
             reports:,
             attachment_format: :csv,
           ).deliver_now
@@ -42,7 +41,7 @@ module Reports
     end
 
     def message
-      "Report: #{REPORT_NAME}#{decommission_notice}".html_safe # rubocop:disable Rails/OutputSafety
+      "Generated: #{Time.zone.today}"
     end
 
     def overview_table(issuer)

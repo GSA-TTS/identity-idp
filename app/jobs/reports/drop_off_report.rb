@@ -4,8 +4,6 @@ require 'reporting/drop_off_report'
 
 module Reports
   class DropOffReport < BaseReport
-    include DecommissionNotice
-
     REPORT_NAME = 'drop-off-report'
 
     attr_accessor :report_date
@@ -15,7 +13,7 @@ module Reports
     def perform(report_date)
       self.report_date = report_date
 
-      subject = "Drop Off Report - #{report_date.to_date}"
+      subject = "Drop-off report · #{report_period(report_date.all_week)}"
       configs.each do |config|
         reports = [report_maker(config['issuers']).as_emailable_reports].flatten
         config['emails'].each do |email|
@@ -23,20 +21,12 @@ module Reports
             to: email,
             subject: subject,
             message: preamble,
+            decommission_notice: true,
             reports: reports,
             attachment_format: :csv,
           ).deliver_now
         end
       end
-    end
-
-    def preamble
-      <<~HTML.html_safe # rubocop:disable Rails/OutputSafety
-        <h2>
-          Drop Off Report
-        </h2>
-        #{decommission_notice}
-      HTML
     end
 
     def configs

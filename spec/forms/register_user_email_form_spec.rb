@@ -121,7 +121,7 @@ RSpec.describe RegisterUserEmailForm do
         expect_delivered_email_count(1)
         expect_delivered_email(
           to: [subject.email],
-          subject: t('mailer.email_reuse_notice.subject'),
+          subject: t('user_mailer.signup_with_your_email.heading', app_name: APP_NAME),
         )
       end
 

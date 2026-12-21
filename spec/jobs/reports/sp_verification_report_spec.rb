@@ -89,7 +89,7 @@ RSpec.describe Reports::SpVerificationReport do
       expect(ReportMailer).to receive(:tables_report).with(
         to: mock_partner_emails,
         bcc: mock_internal_emails,
-        subject: "#{mock_agency} Verification Report - #{report_date.to_date}",
+        subject: "#{mock_agency} verification report · 2025-11-02 to 2025-11-08",
         reports: emailable_reports,
         message: kind_of(String),
         attachment_format: :csv,
@@ -113,7 +113,7 @@ RSpec.describe Reports::SpVerificationReport do
       expect(ReportMailer).to receive(:tables_report).with(
         to: mock_internal_emails,
         bcc: [],
-        subject: "#{mock_agency} Verification Report - #{report_date.to_date}",
+        subject: "#{mock_agency} verification report · 2025-11-02 to 2025-11-08",
         reports: emailable_reports,
         message: kind_of(String),
         attachment_format: :csv,

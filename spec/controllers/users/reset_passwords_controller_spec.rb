@@ -650,7 +650,7 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
         end.to(change { ActionMailer::Base.deliveries.count }.by(1))
 
         expect(ActionMailer::Base.deliveries.last.subject)
-          .to eq t('anonymous_mailer.password_reset_missing_user.subject')
+          .to eq t('anonymous_mailer.password_reset_missing_user.subject', app_name: APP_NAME)
         expect(@analytics).to have_logged_event(
           'Password Reset: Email Submitted',
           success: true,
@@ -715,7 +715,7 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
         )
 
         expect(ActionMailer::Base.deliveries.last.subject)
-          .to eq t('anonymous_mailer.password_reset_missing_user.subject')
+          .to eq t('anonymous_mailer.password_reset_missing_user.subject', app_name: APP_NAME)
         expect(response).to redirect_to forgot_password_path
       end
     end

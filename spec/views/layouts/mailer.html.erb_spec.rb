@@ -16,42 +16,39 @@ RSpec.describe 'layouts/mailer.html.erb' do
       expect(rendered).to have_title @mail.subject
     end
 
-    it 'includes the app logo' do
-      expect(rendered).to have_css("img[src*='.mail']")
+    it 'links the attached app logo to the Login.gov homepage' do
+      expect(rendered).to have_css(".email-header a[href='https://login.gov/'] img[src*='.mail']")
     end
 
-    it 'includes alt text for app logo that reads Login.gov logo' do
-      expect(rendered).to have_css("img[alt='#{t('mailer.logo', app_name: APP_NAME)}']")
+    it 'includes alt text for app logo that reads Login.gov' do
+      expect(rendered).to have_css("img[alt='#{APP_NAME}']")
+    end
+
+    it 'previews the first paragraph in the inbox without repeating it in plain text' do
+      html = Capybara.string(@mail.html_part.body.to_s)
+      first_paragraph = html.first('.email-content p').text.squish
+      expect(html).to have_css('.email-preheader', text: first_paragraph, visible: :all)
+      plain_text = Premailer.new(@mail.html_part.body.to_s, with_html_string: true).to_plain_text
+      expect(plain_text.squish.scan(first_paragraph).size).to eq(1)
     end
 
     it 'includes the message subject in the body' do
       expect(rendered).to have_content @mail.subject
     end
 
-    it 'includes a request to not reply to this messsage' do
-      expect(rendered).to have_content(t('mailer.no_reply'))
-    end
-
-    it 'includes the support text and link' do
-      expect(rendered).to have_content(t('mailer.no_reply'))
-      expect(rendered).to have_content(
-        t('mailer.help_html', app_name: APP_NAME, link_html: MarketingSite.nice_help_url),
+    it 'identifies GSA and links to the Help Center and privacy policy in the footer' do
+      expect(rendered).to have_css(
+        ".email-footer__logo a[href='https://www.gsa.gov/'] img[alt='#{t('mailer.gsa_name')}']",
       )
-      expect(rendered).to have_link(MarketingSite.nice_help_url, href: MarketingSite.help_url)
-    end
-
-    it 'includes link to About Login.gov' do
-      expect(rendered).to have_link(
-        t('mailer.about', app_name: APP_NAME),
-        href: MarketingSite.base_url,
+      footer = Capybara.string(rendered).find('.email-footer__copy')
+      expect(footer).to have_text(
+        t('mailer.official_communication', agency: t('mailer.gsa_name')),
       )
-    end
-
-    it 'includes link to the privacy policy' do
-      expect(rendered).to have_link(
-        t('mailer.privacy_policy'),
-        href: MarketingSite.security_and_privacy_practices_url,
+      expect(footer).to have_link(t('mailer.help_link'), href: MarketingSite.help_url)
+      expect(footer).to have_link(
+        t('mailer.privacy_link'), href: MarketingSite.security_and_privacy_practices_url
       )
+      expect(footer).to have_css('a', count: 2)
     end
   end
 
@@ -59,7 +56,7 @@ RSpec.describe 'layouts/mailer.html.erb' do
     let(:user) { create(:user, :with_pending_in_person_enrollment) }
     let(:sp_name) { 'Friendly Service Provider' }
     let(:service_provider) do
-      create(:service_provider, logo: logo, friendly_name: sp_name)
+      create(:service_provider, friendly_name: sp_name)
     end
     let(:enrollment) { create(:in_person_enrollment, :pending, service_provider: service_provider) }
 
@@ -71,13 +68,11 @@ RSpec.describe 'layouts/mailer.html.erb' do
         ).in_person_ready_to_verify(enrollment:)
         allow(view).to receive(:message).and_return(@mail)
         allow(view).to receive(:attachments).and_return(@mail.attachments)
-        @sp_name = sp_name
-        @logo_url = logo_url
 
         render
       end
 
-      it_behaves_like 'a barcode email', @sp_name
+      it_behaves_like 'a barcode email'
     end
 
     context 'ready to verify reminder emails' do
@@ -88,13 +83,11 @@ RSpec.describe 'layouts/mailer.html.erb' do
         ).in_person_ready_to_verify_reminder(enrollment:)
         allow(view).to receive(:message).and_return(@mail)
         allow(view).to receive(:attachments).and_return(@mail.attachments)
-        @sp_name = sp_name
-        @logo_url = logo_url
 
         render
       end
 
-      it_behaves_like 'a barcode email', @sp_name
+      it_behaves_like 'a barcode email'
     end
   end
 end

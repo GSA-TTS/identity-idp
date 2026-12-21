@@ -1,0 +1,19 @@
+<table class="email-action" role="presentation" width="100%" cellpadding="0" cellspacing="0">
+  <tr>
+    <td class="email-action__button">
+      <table class="button radius <%= 'alert' if local_assigns[:destructive] %>" role="presentation" cellpadding="0" cellspacing="0">
+        <tr>
+          <td>
+            <table role="presentation" cellpadding="0" cellspacing="0">
+              <tr>
+                <td>
+                  <%= link_to label, url, target: '_blank', rel: 'noopener' %>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
