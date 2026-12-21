@@ -1871,7 +1871,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
           action
 
           expect(response).not_to redirect_to(capture_password_url)
-          expect(redirect_target).to include('error=invalid_request')
+          expect(redirect_target).to include('error=invalid_scope')
         end
       end
     end
