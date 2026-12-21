@@ -89,6 +89,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           'document_capture_session_uuid' => an_instance_of(String),
           'threatmetrix' => true,
           'threatmetrix_review_status' => 'pass',
+          'national_id_type' => 'SSN',
         )
       end
     end
@@ -165,6 +166,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           'document_capture_session_uuid' => an_instance_of(String),
           'threatmetrix' => true,
           'threatmetrix_review_status' => 'pass',
+          'national_id_type' => 'SSN',
         )
       end
     end
@@ -288,6 +290,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           'document_capture_session_uuid' => an_instance_of(String),
           'threatmetrix' => true,
           'threatmetrix_review_status' => 'pass',
+          'national_id_type' => 'SSN',
         )
       end
     end
@@ -360,6 +363,7 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
           'document_capture_session_uuid' => an_instance_of(String),
           'threatmetrix' => true,
           'threatmetrix_review_status' => 'pass',
+          'national_id_type' => 'SSN',
         )
       end
     end

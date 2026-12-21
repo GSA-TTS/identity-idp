@@ -527,6 +527,7 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
             'address_check' => 'lexis_nexis_address',
             'threatmetrix' => true,
             'threatmetrix_review_status' => 'pass',
+            'national_id_type' => 'SSN',
           )
           expect(profile.decrypt_pii(user.password)).to have_attributes(
             first_name: 'Dwayne',
