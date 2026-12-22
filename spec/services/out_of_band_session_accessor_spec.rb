@@ -239,6 +239,29 @@ RSpec.describe OutOfBandSessionAccessor do
     end
   end
 
+  describe '#load_site_key' do
+    let(:user) { create(:user) }
+    let(:created) { create_site_key(user) }
+
+    it 'loads the cached site key when the fingerprint matches' do
+      writer_instance.put_site_key(created.private_key, 5.minutes.in_seconds, user:)
+
+      expect(store.load_site_key(user:)).to eq(created.private_key)
+    end
+
+    it 'forwards analytics when cached key decryption fails' do
+      writer_instance.put_site_key(created.private_key, 5.minutes.in_seconds, user:)
+      analytics = FakeAnalytics.new
+      allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
+        .and_raise(Encryption::EncryptionError, 'kms down')
+
+      expect(store.load_site_key(user:, analytics:)).to be_nil
+      expect(analytics).to have_logged_event(
+        :site_key_unlock_failed, error: 'kms down', replaced: false
+      )
+    end
+  end
+
   describe '#destroy' do
     it 'destroys the session' do
       writer_instance.put_pii(
