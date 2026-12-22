@@ -527,6 +527,22 @@ class UserMailer < ActionMailer::Base
     end
   end
 
+  def sts_consent_granted(actor_friendly_name:, target_friendly_name:, disavowal_token:)
+    I18n.with_locale(:en) do
+      @actor_friendly_name = actor_friendly_name
+      @target_friendly_name = target_friendly_name
+      @disavowal_token = disavowal_token
+      mail(
+        to: email_address.email,
+        subject: t(
+          'user_mailer.sts_consent_granted.subject',
+          actor_name: actor_friendly_name,
+          target_name: target_friendly_name,
+        ),
+      )
+    end
+  end
+
   def account_rejected
     with_user_locale(user) do
       mail(
