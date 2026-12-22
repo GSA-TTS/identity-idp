@@ -19,7 +19,10 @@ namespace :manual_phone_review do
     user_uuid = user.uuid
     manually_reviewed_phone_user_set = Idv::ManuallyReviewedPhoneUserSet.new
     manually_reviewed_phone_user_set.add_user!(user_uuid: user_uuid)
-    puts "User #{user_uuid} added to manually reviewed users"
+    duration = IdentityConfig.store.idv_phone_confirmation_manual_review_validity_hours.hours.to_i
+    score = manually_reviewed_phone_user_set.fetch_member_score(user_uuid: user_uuid)
+    expiration = score + duration
+    puts "User #{user_uuid} added to manually reviewed users. Expiration: #{Time.zone.at(expiration)}"
   end
 
   desc 'Remove manual phone review for a user'
@@ -69,7 +72,10 @@ namespace :manual_phone_review do
     duration = IdentityConfig.store.idv_phone_confirmation_manual_review_validity_hours.hours.to_i
     user_uuid = user.uuid
     manually_reviewed_phone_user_set = Idv::ManuallyReviewedPhoneUserSet.new
-    if (score = manually_reviewed_phone_user_set.fetch_member_score(user_uuid: user_uuid))
+    if user.active_profile?
+      profile = User.active_profile
+      puts "User #{user_uuid} was verified at #{profile.verified_at} with an IdV level of #{profile.idv_level}."
+    elsif (score = manually_reviewed_phone_user_set.fetch_member_score(user_uuid: user_uuid))
       expiration = score + duration
       puts "User #{user_uuid} found. Expiration: #{Time.zone.at(expiration)}"
     else
