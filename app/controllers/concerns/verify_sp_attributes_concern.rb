@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module VerifySpAttributesConcern
-  include IdvResolutionStepdownConcern
+  include IdvStepdownConcern
   AUTH_ONLY_VERIFIED_ATTRIBUTES = %w[
     email
     all_emails
@@ -153,7 +153,7 @@ module VerifySpAttributesConcern
   # the step-down: the completion screen shows them once, and the next authorization request
   # continues to the service provider.
   def stepped_down_attributes_consented?(sp_session_identity)
-    stepped_down_at = idv_resolution_stepdown_time
+    stepped_down_at = idv_stepdown_time
     consented_at = sp_session_identity.last_consented_at
 
     stepped_down_at.present? && consented_at.present? && consented_at >= stepped_down_at

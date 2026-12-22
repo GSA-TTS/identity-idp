@@ -45,6 +45,7 @@ RSpec.describe Idv::SsnController do
         analytics_id: 'Doc Auth',
         flow_path: 'standard',
         step: 'ssn',
+        proofing_components: a_kind_of(Hash),
       }
     end
 
@@ -111,6 +112,37 @@ RSpec.describe Idv::SsnController do
       end
     end
 
+    context 'with an itin in idv_session' do
+      let(:itin_bucket) { :idv_itin_enabled }
+
+      before do
+        allow(controller).to receive(:ab_test_bucket).and_call_original
+        allow(controller).to receive(:ab_test_bucket).with(:ITIN_ENABLED).and_return(itin_bucket)
+        controller.idv_session.ssn = '900701234'
+        controller.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+      end
+
+      it 'selects the itin tab and pre-fills only the itin form' do
+        get :show
+
+        presenter = controller.ssn_presenter
+        expect(presenter.active_tab).to eq(:itin)
+        expect(presenter.itin_form.itin).to eq('900701234')
+        expect(presenter.ssn_form.ssn).to be_nil
+        expect(presenter.updating_ssn?).to eq(true)
+      end
+
+      context 'when itin is not enabled' do
+        let(:itin_bucket) { :default }
+
+        it 'falls back to the ssn tab' do
+          get :show
+
+          expect(controller.ssn_presenter.active_tab).to eq(:ssn)
+        end
+      end
+    end
+
     context 'with an ssn in idv_session' do
       before do
         controller.idv_session.ssn = ssn
@@ -160,6 +192,7 @@ RSpec.describe Idv::SsnController do
           flow_path: 'standard',
           step: 'ssn',
           success: true,
+          proofing_components: a_kind_of(Hash),
         }
       end
 
@@ -171,6 +204,7 @@ RSpec.describe Idv::SsnController do
         )
         expect { put :update, params: params }.to change { subject.idv_session.ssn }
           .from(nil).to(ssn)
+        expect(subject.idv_session.national_id_type).to eq(Idp::Constants::NationalIdType::SSN)
         expect(@analytics).to have_logged_event(analytics_name, analytics_args)
       end
 
@@ -191,6 +225,7 @@ RSpec.describe Idv::SsnController do
             step: 'ssn',
             success: true,
             previous_ssn_edit_distance: 6,
+            proofing_components: a_kind_of(Hash),
           }
         end
 
@@ -285,6 +320,7 @@ RSpec.describe Idv::SsnController do
           step: 'ssn',
           success: false,
           error_details: { ssn: { invalid: true } },
+          proofing_components: a_kind_of(Hash),
         }
       end
 
@@ -318,7 +354,11 @@ RSpec.describe Idv::SsnController do
         let(:params) { { doc_auth: { itin: '123-45-6789' } } }
 
         it 'renders the show template with an error and the itin tab active' do
-          expect(@attempts_api_tracker).not_to receive(:idv_ssn_submitted)
+          expect(@attempts_api_tracker).to receive(:idv_ssn_submitted).with(
+            success: false,
+            ssn: '123-45-6789',
+            failure_reason: { itin: [:invalid] },
+          )
 
           put :update, params: params
 
@@ -326,26 +366,70 @@ RSpec.describe Idv::SsnController do
           expect(controller.ssn_presenter.active_tab).to eq(:itin)
           expect(response.body).to include(t('idv.errors.pattern_mismatch.itin_start'))
           expect(subject.idv_session.ssn).to be_nil
+          expect(subject.idv_session.national_id_type).to be_nil
           expect(@analytics).to have_logged_event(
             'IdV: doc auth ssn submitted',
             hash_including(success: false, error_details: { itin: { invalid: true } }),
           )
         end
+
+        context 'when the user is updating a previously submitted itin' do
+          before do
+            subject.idv_session.ssn = '900701234'
+            subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+          end
+
+          it 'renders the update version of the page with the itin tab active' do
+            put :update, params: params
+
+            expect(controller.ssn_presenter.active_tab).to eq(:itin)
+            expect(controller.ssn_presenter.updating_ssn?).to eq(true)
+          end
+        end
       end
 
       context 'with a valid itin' do
-        let(:params) { { doc_auth: { itin: '900-70-1234' } } }
+        let(:itin) { '900-70-1234' }
+        let(:params) { { doc_auth: { itin: itin } } }
 
-        # only validates itin. submission will happen in another ticket
-        it 'validates the itin does not persist the or advance' do
+        it 'saves the normalized itin as the ssn and records the national id type' do
+          expect(@attempts_api_tracker).to receive(:idv_ssn_submitted).with(
+            success: true,
+            ssn: itin,
+            failure_reason: nil,
+          )
+
           put :update, params: params
 
-          expect(response).to have_rendered('idv/shared/ssn')
-          expect(subject.idv_session.ssn).to be_nil
+          expect(response).to redirect_to(idv_verify_info_url)
+          expect(subject.idv_session.ssn).to eq('900701234')
+          expect(subject.idv_session.national_id_type).to eq(Idp::Constants::NationalIdType::ITIN)
           expect(@analytics).to have_logged_event(
             'IdV: doc auth ssn submitted',
             hash_including(success: true),
           )
+        end
+
+        it 'sets previous_ssn to the previously submitted value' do
+          subject.idv_session.ssn = '900957890'
+
+          put :update, params: params
+
+          expect(subject.idv_session.previous_ssn).to eq('900957890')
+        end
+
+        context 'with a Puerto Rico address' do
+          before do
+            subject.idv_session.pii_from_doc = Pii::Attributes.new_from_hash(
+              subject.idv_session.pii_from_doc.to_h.merge(state: 'PR'),
+            )
+          end
+
+          it 'redirects to the address controller' do
+            put :update, params: params
+
+            expect(response).to redirect_to(idv_address_url)
+          end
         end
       end
 

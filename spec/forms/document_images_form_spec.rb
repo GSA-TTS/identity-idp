@@ -114,6 +114,49 @@ RSpec.describe DocumentImagesForm do
       end
     end
 
+    context 'with a client assertion that has no expiration' do
+      let(:assertion_payload) do
+        {
+          iss: identity.service_provider,
+          sub: identity.service_provider,
+          aud:,
+          jti: SecureRandom.hex,
+          iat: Time.zone.now.to_i,
+        }
+      end
+
+      it 'is invalid' do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(true)
+
+        expect(response).to_not be_success
+        expect(form.errors.details[:client_assertion]).to include(
+          error: OpenidConnectClientAssertionValidator::MISSING_EXP_MESSAGE,
+          type: :missing_exp,
+        )
+      end
+    end
+
+    context 'when the same client assertion is presented a second time' do
+      let(:replay) do
+        described_class.new(identity:, document_images_params:, audience_url: aud, doc_reader:)
+      end
+
+      it 'accepts the first request and refuses the replay' do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(true)
+
+        expect(response).to be_success
+        expect(replay.submit).to_not be_success
+        expect(replay.errors.details[:client_assertion]).to include(
+          error: OpenidConnectClientAssertionValidator::REPLAYED_JTI_MESSAGE,
+          type: :replayed_jti,
+        )
+      end
+    end
+
     context 'when the document_images scope was not granted' do
       let(:scope) { 'openid profile' }
 
@@ -159,7 +202,7 @@ RSpec.describe DocumentImagesForm do
       before do
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
           .and_return([identity.service_provider])
-        OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_resolution_stepdown(
+        OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_stepdown(
           issuer: identity.service_provider,
           pii: Pii::Attributes.new_from_hash(first_name: 'Jane'),
           document_capture_session_uuid: document_capture_session.uuid,
@@ -231,7 +274,7 @@ RSpec.describe DocumentImagesForm do
 
       context 'with stored stepdown data for another issuer' do
         before do
-          OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_resolution_stepdown(
+          OutOfBandSessionAccessor.new(identity.rails_session_id).put_idv_stepdown(
             issuer: 'urn:gov:gsa:openidconnect:other',
             pii: Pii::Attributes.new_from_hash(first_name: 'Jane'),
             document_capture_session_uuid: document_capture_session.uuid,

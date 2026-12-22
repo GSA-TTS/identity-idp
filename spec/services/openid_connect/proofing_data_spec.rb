@@ -44,7 +44,7 @@ RSpec.describe OpenidConnect::ProofingData do
       end
 
       before do
-        writer_session_accessor.put_idv_resolution_stepdown(
+        writer_session_accessor.put_idv_stepdown(
           issuer:,
           pii: { first_name: 'Jane', ssn: '666661234' },
           document_capture_session_uuid: document_capture_session.uuid,
@@ -72,7 +72,7 @@ RSpec.describe OpenidConnect::ProofingData do
       let(:document_capture_session) { create(:document_capture_session, issuer:, user:) }
 
       before do
-        writer_session_accessor.put_idv_resolution_stepdown(
+        writer_session_accessor.put_idv_stepdown(
           issuer:,
           pii: { first_name: 'Jane' },
           document_capture_session_uuid: document_capture_session.uuid,
@@ -87,7 +87,7 @@ RSpec.describe OpenidConnect::ProofingData do
 
     context 'with stepdown data for another issuer' do
       before do
-        writer_session_accessor.put_idv_resolution_stepdown(
+        writer_session_accessor.put_idv_stepdown(
           issuer: 'urn:gov:gsa:openidconnect:other',
           pii: { first_name: 'Jane' },
           document_capture_session_uuid: SecureRandom.uuid,
@@ -131,7 +131,7 @@ RSpec.describe OpenidConnect::ProofingData do
       end
 
       before do
-        writer_session_accessor.put_idv_resolution_stepdown(
+        writer_session_accessor.put_idv_stepdown(
           issuer:,
           pii: { first_name: 'Jane' },
           document_capture_session_uuid: document_capture_session.uuid,
@@ -183,7 +183,7 @@ RSpec.describe OpenidConnect::ProofingData do
 
       before do
         identity.biometric_sharing_consent_at = 1.hour.ago
-        writer_session_accessor.put_idv_resolution_stepdown(
+        writer_session_accessor.put_idv_stepdown(
           issuer:,
           pii: { first_name: 'Jane' },
           document_capture_session_uuid: document_capture_session.uuid,
@@ -244,7 +244,7 @@ RSpec.describe OpenidConnect::ProofingData do
       end
 
       before do
-        writer_session_accessor.put_idv_resolution_stepdown(
+        writer_session_accessor.put_idv_stepdown(
           issuer:,
           pii: { first_name: 'Jane' },
           document_capture_session_uuid: document_capture_session.uuid,

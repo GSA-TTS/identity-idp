@@ -124,11 +124,7 @@
 
           <% if FeatureManagement.sign_in_recaptcha_enabled? %>
             <p class="copy copy--muted copy--centered">
-              <%= t(
-                    'notices.sign_in.recaptcha.disclosure_statement_html',
-                    google_policy_link_html: new_tab_link_to(t('two_factor_authentication.recaptcha.google_policy_link'), GooglePolicySite.privacy_url),
-                    google_tos_link_html: new_tab_link_to(t('two_factor_authentication.recaptcha.google_tos_link'), GooglePolicySite.terms_url),
-                  ) %>
+              <%= t('notices.sign_in.recaptcha.disclosure_statement') %>
             </p>
           <% end %>
         <% end %>
@@ -256,11 +252,7 @@
   </p>
   <% if FeatureManagement.sign_in_recaptcha_enabled? %>
     <p class="margin-top-4">
-      <%= t(
-            'notices.sign_in.recaptcha.disclosure_statement_html',
-            google_policy_link_html: new_tab_link_to(t('two_factor_authentication.recaptcha.google_policy_link'), GooglePolicySite.privacy_url),
-            google_tos_link_html: new_tab_link_to(t('two_factor_authentication.recaptcha.google_tos_link'), GooglePolicySite.terms_url),
-          ) %>
+      <%= t('notices.sign_in.recaptcha.disclosure_statement') %>
     </p>
   <% end %>
 <% end %>

@@ -2174,6 +2174,7 @@ module Test
       @sts_consent_form = StsConsentForm.new(
         user:, target_issuer: 'urn:gov:gsa:test:nds-explorer-sts', actor_issuer: DEV_SP_ISSUER,
       )
+      @translation_key = 'state_passport'
       {}
     end
 

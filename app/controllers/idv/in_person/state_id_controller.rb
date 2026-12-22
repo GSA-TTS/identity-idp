@@ -76,8 +76,13 @@ module Idv
       # one: choosing an ID type when passports are offered, or the Post Office search.
       def back_path
         return idv_in_person_verify_info_path if updating_state_id?
+        return idv_in_person_choose_id_type_path if in_person_passports_allowed?
+        # In the hybrid flow the Post Office search happened on the phone. The last step the user
+        # took on the computer was hybrid handoff. The link sent page between them polls the
+        # phone and would send the user straight back here.
+        return idv_hybrid_handoff_path if idv_session.flow_path == 'hybrid'
 
-        in_person_passports_allowed? ? idv_in_person_choose_id_type_path : idv_document_capture_path
+        idv_document_capture_path(step: in_person_entry_step)
       end
 
       def self.step_info
@@ -99,6 +104,19 @@ module Idv
       end
 
       private
+
+      # Document capture admits a user who skipped hybrid handoff (on a phone) without a step.
+      # Anyone else gets back in the way they first arrived, with the step they opted in to
+      # in-person proofing from (see DocumentCaptureController#allow_direct_ipp?).
+      def in_person_entry_step
+        if idv_session.skip_doc_auth_from_handoff
+          :hybrid_handoff
+        elsif idv_session.skip_doc_auth_from_how_to_verify
+          :how_to_verify
+        elsif !idv_session.skip_hybrid_handoff?
+          :idv_doc_auth
+        end
+      end
 
       def build_pending_pii
         pending = pii_from_user.dup
