@@ -43,7 +43,7 @@ class AuthnContextResolver
   end
 
   def result_is_stepped_down?
-    result.idv_resolution_stepdown_eligible? && user&.active_profile.blank?
+    result.idv_stepdown_eligible? && user&.active_profile.blank?
   end
 
   private
@@ -102,10 +102,10 @@ class AuthnContextResolver
   end
 
   def result_with_stepdown_eligibility(result)
-    if service_provider&.idv_resolution_stepdown_allowed? &&
+    if service_provider&.idv_stepdown_allowed? &&
        facial_match_is_required?(result) &&
        user&.active_profile.blank?
-      result.with(idv_resolution_stepdown_eligible?: true)
+      result.with(idv_stepdown_eligible?: true)
     else
       result
     end
