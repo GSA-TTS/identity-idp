@@ -8,6 +8,7 @@ module Accounts
       account_shell_layout 'application'
 
       before_action :confirm_two_factor_authenticated
+      before_action :confirm_user_is_not_suspended
       before_action :validate_identity
 
       def edit

@@ -8,10 +8,14 @@ module NDS
   # JavaScript. The icon slots follow Figma: "not visible, hide" while masked,
   # "visible, show" while revealed.
   class MaskedTextComponent < BaseComponent
-    attr_reader :ssn, :tag_options
+    attr_reader :ssn, :toggle_label, :tag_options
 
-    def initialize(ssn:, **tag_options)
+    # @param ssn [String] the number to mask
+    # @param toggle_label [String, nil] accessible name of the show/hide
+    #   toggle. Defaults to the Social Security number wording.
+    def initialize(ssn:, toggle_label: nil, **tag_options)
       @ssn = ssn
+      @toggle_label = toggle_label
       @tag_options = tag_options
     end
 

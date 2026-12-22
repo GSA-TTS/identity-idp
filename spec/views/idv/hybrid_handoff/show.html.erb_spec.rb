@@ -140,7 +140,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
       rendered
     end
 
-    it 'renders the phone card with a send-link primary action and no Cancel' do
+    it 'renders the phone card with a send-link primary action and Cancel' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.hybrid_handoff.heading'))
       expect(rendered).to have_css(
@@ -156,7 +156,10 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
         '.auth__actions button[type=submit]:not(.usa-button--secondary)',
         text: t('forms.buttons.send_link'),
       )
-      expect(rendered).not_to have_link(t('links.cancel'))
+      expect(rendered).to have_css(
+        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: 'hybrid_handoff')}']",
+        text: t('links.cancel'),
+      )
     end
 
     it 'sets the verification header progress to the hybrid handoff substep' do
@@ -235,6 +238,15 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
         expect(rendered).to have_css(
           "#{secondary_submit}[formaction='#{url_for(type: :desktop)}']",
           text: t('doc_auth.headings.upload_from_computer'),
+        )
+      end
+
+      it 'keeps Cancel as the last action, after the alternatives' do
+        expect(rendered).to have_css(
+          ".auth__actions .actions > a.usa-button--tertiary:last-child" \
+          "[href='#{idv_cancel_path(step: 'hybrid_handoff')}']",
+          text: t('links.cancel'),
+          count: 1,
         )
       end
     end

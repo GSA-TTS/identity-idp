@@ -45,6 +45,11 @@ module Idp
       SUPERIOR_EVIDENCE_DOCUMENT_TYPES = [MDL].freeze
     end
 
+    module NationalIdType
+      SSN = 'SSN'
+      ITIN = 'ITIN'
+    end
+
     SUPPORTED_PASSPORT_ISSUING_COUNTRY_CODES = %w[US USA].freeze
 
     # US State and Territory codes are
@@ -302,6 +307,14 @@ module Idp
     ).freeze
     def self.mock_idv_applicant_with_ssn
       MOCK_IDV_APPLICANT_WITH_SSN.dup
+    end
+
+    MOCK_IDV_APPLICANT_WITH_ITIN = MOCK_IDV_APPLICANT.merge(
+      ssn: '900661234',
+      national_id_type: NationalIdType::ITIN,
+    ).freeze
+    def self.mock_idv_applicant_with_itin
+      MOCK_IDV_APPLICANT_WITH_ITIN.dup
     end
 
     MOCK_IDV_APPLICANT_FULL_IDENTITY_DOC_ADDRESS_STATE = 'Virginia'

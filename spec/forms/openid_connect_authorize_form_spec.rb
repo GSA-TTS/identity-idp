@@ -740,6 +740,54 @@ RSpec.describe OpenidConnectAuthorizeForm do
         ).and_return(true)
       end
 
+      context 'when the partner is excluded from optional PKCE' do
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return([client_id])
+        end
+
+        context 'with a legacy challenge format' do
+          let(:code_challenge) { 'abcdef' }
+
+          it 'preserves acceptance without the new challenge validation' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with a method but no challenge' do
+          let(:code_challenge) { nil }
+
+          it 'preserves acceptance without the new parameter-pair validation' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an unsupported challenge method' do
+          let(:code_challenge_method) { 'plain' }
+
+          it 'still applies the existing method validation' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:code_challenge_method]).to be_present
+          end
+        end
+      end
+
+      context 'when only a similar client ID is excluded' do
+        let(:code_challenge) { 'abcdef' }
+
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return(["#{client_id}:other"])
+        end
+
+        it 'continues enforcing PKCE for the non-excluded partner' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:code_challenge]).to be_present
+        end
+      end
+
       it 'accepts a complete S256 challenge' do
         expect(valid?).to eq(true)
       end
@@ -1103,6 +1151,41 @@ RSpec.describe OpenidConnectAuthorizeForm do
         ).and_return(true)
       end
 
+      context 'when the partner is on the exclusion list' do
+        let(:excluded_issuers) { [client_id] }
+        let(:link_params) do
+          { current_user: user,
+            ial: 1,
+            rails_session_id: rails_session_id,
+            email_address_id: nil }
+        end
+
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return(excluded_issuers)
+        end
+
+        it 'issues a legacy code while excluded' do
+          form.link_identity_to_service_provider(**link_params)
+
+          identity = user.identities.find_by!(service_provider: client_id)
+          expect(identity.session_uuid).not_to start_with('pkce_')
+          expect(identity.code_challenge).to eq(code_challenge)
+        end
+
+        it 'issues a protected code after the exclusion is removed' do
+          form.link_identity_to_service_provider(**link_params)
+          excluded_issuers.clear
+
+          form.link_identity_to_service_provider(**link_params)
+
+          identity = user.identities.find_by!(service_provider: client_id)
+          expect(identity.session_uuid).to start_with('pkce_')
+          expect(identity.code_challenge).to eq(code_challenge)
+        end
+      end
+
       it 'issues an unprefixed code when the next authorization is issued with the flag off' do
         link_params = { current_user: user,
                         ial: 1,
@@ -1221,6 +1304,74 @@ RSpec.describe OpenidConnectAuthorizeForm do
       it 'returns false' do
         expect(form.initiate_user_registration?).to be false
       end
+    end
+  end
+end
+
+RSpec.describe OpenidConnectAuthorizeForm, 'the site_key scope' do
+  subject(:form) do
+    OpenidConnectAuthorizeForm.new(
+      acr_values: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+      client_id: 'urn:gov:gsa:openidconnect:test',
+      nonce: SecureRandom.hex,
+      prompt: 'select_account',
+      redirect_uri: 'gov.gsa.openidconnect.test://result',
+      response_type: 'code',
+      scope: 'openid site_key',
+      state: SecureRandom.hex,
+      code_challenge: Digest::SHA256.urlsafe_base64digest(SecureRandom.urlsafe_base64(32)),
+      code_challenge_method: 'S256',
+      # A site-key client is key-bound, so its page sends the DPoP key thumbprint.
+      dpop_jkt: Base64.urlsafe_encode64(SecureRandom.random_bytes(32), padding: false),
+    )
+  end
+
+  let(:service_provider) { form.service_provider }
+
+  context 'for a client listed for site keys and key binding' do
+    before do
+      service_provider.update!(pkce: true)
+      allow(IdentityConfig.store).to receive(:site_key_allowed_issuers)
+        .and_return([service_provider.issuer])
+      allow(IdentityConfig.store).to receive(:dpop_required_issuers)
+        .and_return([service_provider.issuer])
+    end
+
+    it 'is valid and requests a site key' do
+      expect(form.valid?).to eq(true)
+      expect(form.site_key_requested?).to eq(true)
+    end
+  end
+
+  context 'for a client listed for site keys but not key binding' do
+    before do
+      service_provider.update!(pkce: true)
+      allow(IdentityConfig.store).to receive(:site_key_allowed_issuers)
+        .and_return([service_provider.issuer])
+    end
+
+    it 'sends the client invalid_scope at its redirect address' do
+      result = form.submit
+
+      expect(result.success?).to eq(false)
+      expect(result.to_h[:redirect_uri])
+        .to start_with('gov.gsa.openidconnect.test://result?error=invalid_scope')
+    end
+  end
+
+  context 'for a client not listed' do
+    it 'refuses the scope and does not request a site key' do
+      expect(form.valid?).to eq(false)
+      expect(form.errors.attribute_names).to include(:scope)
+      expect(form.site_key_requested?).to eq(false)
+    end
+
+    it 'sends the client invalid_scope at its redirect address' do
+      result = form.submit
+
+      expect(result.success?).to eq(false)
+      expect(result.to_h[:redirect_uri])
+        .to start_with('gov.gsa.openidconnect.test://result?error=invalid_scope')
     end
   end
 end

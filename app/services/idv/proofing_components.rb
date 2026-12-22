@@ -10,6 +10,10 @@ module Idv
       idv_session.agent_proofed
     end
 
+    def document_capture_session_uuid
+      idv_session.document_capture_session&.uuid
+    end
+
     def document_check
       if idv_session.ipp_state_id_complete? || idv_session.ipp_aamva_pending_state_id_pii.present?
         Idp::Constants::Vendors::USPS
@@ -40,6 +44,10 @@ module Idv
       if idv_session.verify_info_step_complete? || idv_session.agent_proofed
         idv_session.resolution_vendor
       end
+    end
+
+    def national_id_type
+      idv_session.national_id_type
     end
 
     def address_check
@@ -75,12 +83,14 @@ module Idv
     def to_h
       {
         agent_proofed:,
+        document_capture_session_uuid:,
         document_check:,
         document_type_received:,
         source_check:,
         residential_resolution_check:,
         resolution_check:,
         address_check:,
+        national_id_type:,
         threatmetrix:,
         threatmetrix_review_status:,
         hybrid_mobile_threatmetrix:,

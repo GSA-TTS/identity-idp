@@ -70,7 +70,10 @@
                       full_width: true,
                     ).with_content(t('doc_auth.headings.upload_from_computer')) %>
               <% end %>
+              <%= render 'idv/shared/nds_cancel', step: 'hybrid_handoff' %>
             <% end %>
+          <% else %>
+            <%= render 'idv/shared/nds_cancel', step: 'hybrid_handoff' %>
           <% end %>
         <% end %>
       <% end %>
