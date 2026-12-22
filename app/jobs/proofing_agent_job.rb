@@ -556,7 +556,7 @@ class ProofingAgentJob < ApplicationJob
   end
 
   def track_attempt(user_id:, success:, pii:, transaction_id:, failure_reason:)
-    attempts_api_tracker.idv_proofing_agent_verification_submitted(
+    attributes = {
       user_id:,
       success:,
       transaction_id:,
@@ -574,6 +574,17 @@ class ProofingAgentJob < ApplicationJob
         **document_pii(pii),
       },
       failure_reason:,
+    }
+    attempts_api_tracker.idv_proofing_agent_verification_submitted(**attributes)
+    fraud_ops_tracker.idv_proofing_agent_verification_submitted(**attributes)
+  end
+
+  def fraud_ops_tracker
+    @fraud_ops_tracker ||= FraudOps::Tracker.new(
+      request: nil,
+      user:,
+      sp: service_provider,
+      cookie_device_uuid: nil,
     )
   end
 
