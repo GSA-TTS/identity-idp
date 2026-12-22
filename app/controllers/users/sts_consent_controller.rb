@@ -10,7 +10,7 @@ module Users
     before_action :apply_secure_headers_override, only: [:new]
 
     def new
-      analytics.sts_consent_visited
+      analytics.sts_consent_visited(actor_issuer:, target_issuer:)
       @sts_consent_form = build_form
       @translation_key = target_config[:consent_i18n_key]
     end
@@ -21,7 +21,7 @@ module Users
 
       result = @sts_consent_form.submit(permitted_params)
 
-      analytics.sts_consent_submitted(**result)
+      analytics.sts_consent_submitted(actor_issuer:, target_issuer:, **result)
 
       if result.success?
         notify_user_of_sts_consent
@@ -34,7 +34,7 @@ module Users
     def cancel
       redirect_url = sp_return_url_resolver.return_to_sp_url
 
-      analytics.sts_consent_cancelled(redirect_url:)
+      analytics.sts_consent_cancelled(redirect_url:, actor_issuer:, target_issuer:)
 
       redirect_to redirect_url, allow_other_host: true
     end
