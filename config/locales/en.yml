@@ -2375,7 +2375,7 @@ user_mailer.agent_proofing_failure.help_center_link: '%{app_name} Help Center'
 user_mailer.agent_proofing_failure.subject: 'We couldn’t verify your identity during your visit'
 user_mailer.agent_proofing_succeeded.alert_lead: 'Confirmation deadline'
 user_mailer.agent_proofing_succeeded.banner: 'Confirm your account by the end of the day on %{deadline}.'
-user_mailer.agent_proofing_succeeded.body: 'We verified your identity on %{verified_at}. There’s one more step before you can access government services.'
+user_mailer.agent_proofing_succeeded.body: 'We verified your identity on %{verified_at}. Confirm your account to:'
 user_mailer.agent_proofing_succeeded.bullet1: 'Access your “My Social Security” account and other government services with one secure account'
 user_mailer.agent_proofing_succeeded.bullet2: Protect your personal information
 user_mailer.agent_proofing_succeeded.bullet3: Simplify how you manage your online government experiences

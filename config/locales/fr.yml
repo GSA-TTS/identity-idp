@@ -2376,7 +2376,7 @@ user_mailer.agent_proofing_failure.help_center_link: 'centre d’aide de %{app_n
 user_mailer.agent_proofing_failure.subject: Finalisons la vérification de votre identité
 user_mailer.agent_proofing_succeeded.alert_lead: Ne tardez pas
 user_mailer.agent_proofing_succeeded.banner: Confirmez votre compte d’ici la fin de la journée du %{deadline} pour accéder à vos services gouvernementaux.
-user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité le %{verified_at}. Il reste une étape avant d’accéder aux services publics.'
+user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité le %{verified_at}. La confirmation de votre compte vous permet de :'
 user_mailer.agent_proofing_succeeded.bullet1: 'Accéder à votre compte « My Social Security » ainsi qu’à d’autres services gouvernementaux avec un compte sécurisé unique.'
 user_mailer.agent_proofing_succeeded.bullet2: Protéger vos informations personnelles ;
 user_mailer.agent_proofing_succeeded.bullet3: Simplifier la gestion de vos interactions en ligne avec les services gouvernementaux.

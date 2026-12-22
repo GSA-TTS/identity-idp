@@ -2388,7 +2388,7 @@ user_mailer.agent_proofing_failure.help_center_link: '%{app_name} 帮助中心'
 user_mailer.agent_proofing_failure.subject: 让我们来完成您的身份验证
 user_mailer.agent_proofing_succeeded.alert_lead: 刻不容缓
 user_mailer.agent_proofing_succeeded.banner: 请务必在 %{deadline} 当天结束前确认您的账户，以便开始使用各项政府服务。
-user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证了你的身份。再完成一步即可使用政府服务。'
+user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证了你的身份。确认你的账户后，你将能够：'
 user_mailer.agent_proofing_succeeded.bullet1: '通过一个安全的账户，访问你的“我的社会保障”（My Social Security）账户及其他政府服务。'
 user_mailer.agent_proofing_succeeded.bullet2: 保护你的个人信息安全
 user_mailer.agent_proofing_succeeded.bullet3: 简化你管理在线政府服务体验的流程
