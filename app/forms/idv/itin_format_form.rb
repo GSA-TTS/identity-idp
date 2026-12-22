@@ -24,7 +24,6 @@ module Idv
         errors:,
         extra: {
           pii_like_keypaths: [
-            [:ipp_current_address_matches_id],
             [:errors, :itin],
             [:error_details, :itin],
           ],

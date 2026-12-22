@@ -41,6 +41,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.string "failure_reason", comment: "sensitive=false"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["state", "requested_at"], name: "index_account_recovery_requests_on_state_and_requested_at"
+    t.index ["token_fingerprint"], name: "index_account_recovery_requests_on_token_fingerprint", unique: true, where: "(token_fingerprint IS NOT NULL)"
     t.index ["user_id"], name: "index_account_recovery_requests_on_active_user_id", unique: true, where: "((completed_at IS NULL) AND (cancelled_at IS NULL) AND (expired_at IS NULL))"
     t.index ["user_id"], name: "index_account_recovery_requests_on_user_id"
   end
@@ -84,6 +86,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.integer "totp_timestamp", comment: "sensitive=false"
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_auth_app_configurations_on_user_id_and_created_at", unique: true
     t.index ["user_id", "name"], name: "index_auth_app_configurations_on_user_id_and_name", unique: true
   end
@@ -96,6 +99,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.string "salted_code_fingerprint", comment: "sensitive=false"
     t.string "code_salt", comment: "sensitive=true"
     t.string "code_cost", comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_backup_code_configurations_on_user_id_and_created_at"
     t.index ["user_id", "salted_code_fingerprint"], name: "index_backup_codes_on_user_id_and_salted_code_fingerprint"
   end
@@ -520,6 +524,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "made_default_at", precision: nil, comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "made_default_at", "created_at"], name: "index_phone_configurations_on_made_default_at"
   end
 
@@ -540,6 +545,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.string "x509_issuer", comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_piv_cac_configurations_on_user_id_and_created_at", unique: true
     t.index ["user_id", "name"], name: "index_piv_cac_configurations_on_user_id_and_name", unique: true
     t.index ["x509_dn_uuid"], name: "index_piv_cac_configurations_on_x509_dn_uuid", unique: true
@@ -656,6 +662,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
     t.index ["user_id", "service_provider"], name: "index_sign_in_restrictions_on_user_id_and_service_provider", unique: true
+  end
+
+  create_table "site_keys", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.text "encrypted_private_key", null: false, comment: "sensitive=true"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["user_id"], name: "index_site_keys_on_user_id", unique: true
   end
 
   create_table "socure_reason_codes", force: :cascade do |t|
@@ -807,6 +821,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.string "transports", comment: "sensitive=false", array: true
     t.jsonb "authenticator_data_flags", comment: "sensitive=false"
     t.string "aaguid", comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id"], name: "index_webauthn_configurations_on_user_id"
   end
 
@@ -831,5 +846,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
   add_foreign_key "integrations", "service_providers"
   add_foreign_key "partner_accounts", "agencies"
   add_foreign_key "partner_accounts", "partner_account_statuses"
+  add_foreign_key "site_keys", "users", on_delete: :cascade
   add_foreign_key "user_consent_sts", "users"
 end

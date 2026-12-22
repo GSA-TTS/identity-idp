@@ -9,10 +9,10 @@ RSpec.describe 'anonymous_mailer/password_reset_missing_user.html.erb' do
 
   subject(:rendered) { render }
 
-  it 'links to trying another email, maintaining request id' do
+  it 'links to the sign in screen, maintaining request id' do
     expect(rendered).to have_link(
       t('anonymous_mailer.password_reset_missing_user.try_different_email'),
-      href: new_user_password_url(request_id:),
+      href: new_user_session_url(request_id:),
     )
   end
 
