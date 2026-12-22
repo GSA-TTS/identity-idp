@@ -151,6 +151,7 @@ module I18n
         { key: 'sts_consent.permissions_heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'sts_consent.shared_information_heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'titles.sts_consent', locales: %i[es fr zh] }, # Translations pending
+        { key: /^user_mailer\.sts_consent_granted\./, locales: %i[es fr zh] }, # Email is always sent in English regardless of the user's locale preference
       ].freeze
       # rubocop:enable Layout/LineLength
 
