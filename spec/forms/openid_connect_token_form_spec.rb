@@ -419,6 +419,128 @@ RSpec.describe OpenidConnectTokenForm do
           end
         end
 
+        context 'with no expiration' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload.except!(:exp)
+          end
+
+          it 'is invalid' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:client_assertion]).to include(
+              OpenidConnectClientAssertionValidator::MISSING_EXP_MESSAGE,
+            )
+          end
+        end
+
+        context 'with no expiration and validation is turned off' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(false)
+            jwt_payload.except!(:exp)
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an expiration further out than the maximum lifetime' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload[:exp] = 1.hour.from_now.to_i
+          end
+
+          it 'is invalid' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:client_assertion]).to include(
+              format(
+                OpenidConnectClientAssertionValidator::INVALID_EXP_MESSAGE,
+                IdentityConfig.store.client_assertion_max_lifetime_seconds,
+              ),
+            )
+          end
+        end
+
+        context 'with an expiration greater than the maximum lifetime by the allowed leeway' do
+          # this accounts for clock skew between servers and we currently allow 10 seconds
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload[:exp] = 310.seconds.from_now.to_i
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an expiration less than the maximum lifetime' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload[:exp] = 200.seconds.from_now.to_i
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an expiration greater than max allowed and validation turned off' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(false)
+            jwt_payload[:exp] = 400.seconds.from_now.to_i
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with no jti' do
+          it 'is invalid' do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload.except!(:jti)
+
+            expect(valid?).to eq(false)
+            expect(form.errors[:client_assertion]).to include(
+              OpenidConnectClientAssertionValidator::MISSING_JTI_MESSAGE,
+            )
+          end
+        end
+
+        context 'when the same client assertion is presented again' do
+          it 'accepts the first request and refuses the replay' do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+
+            expect(form.submit.success?).to eq(true)
+            expect(form.response).to include(:access_token)
+
+            # A fresh authorization code, so the only thing the second request repeats is the
+            # client assertion.
+            identity.update!(session_uuid: SecureRandom.uuid)
+            replay = OpenidConnectTokenForm.new(params.merge(code: identity.session_uuid))
+            expect(replay.submit.success?).to eq(false)
+            expect(replay.errors[:client_assertion]).to include(
+              OpenidConnectClientAssertionValidator::REPLAYED_JTI_MESSAGE,
+            )
+          end
+        end
+
         context 'signed by a second key' do
           let(:client_private_key) do
             OpenSSL::PKey::RSA.new(Rails.root.join('keys', 'saml_test_sp2.key').read)

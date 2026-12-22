@@ -103,6 +103,7 @@ module IdentityConfig
     config.add(:broken_personal_key_window_finish, type: :timestamp)
     config.add(:broken_personal_key_window_start, type: :timestamp)
     config.add(:check_user_password_compromised_enabled, type: :boolean)
+    config.add(:client_assertion_max_lifetime_seconds, type: :integer)
     config.add(:component_previews_embed_frame_ancestors, type: :json)
     config.add(:component_previews_enabled, type: :boolean)
     config.add(:country_phone_number_overrides, type: :json)
@@ -158,6 +159,7 @@ module IdentityConfig
     config.add(:doc_auth_passport_vendor_switching_enabled, type: :boolean)
     config.add(:doc_auth_desktop_test_mode, type: :boolean)
     config.add(:doc_auth_passport_selfie_vendor_default, type: :string)
+    config.add(:doc_auth_passport_selfie_vendor_incode_percent, type: :integer)
     config.add(:doc_auth_passport_selfie_vendor_lexis_nexis_ddp_percent, type: :integer)
     config.add(:doc_auth_passport_selfie_vendor_lexis_nexis_percent, type: :integer)
     config.add(:doc_auth_passport_selfie_vendor_socure_percent, type: :integer)
@@ -299,6 +301,8 @@ module IdentityConfig
       enum: [:instant_verify, :socure_kyc, :mock],
     )
     config.add(:idv_resolution_failover_enabled_percent, type: :integer)
+    config.add(:idv_stepdown_allowed_issuer, type: :json)
+    # to be removed in a prior pr to avoid 50-50 state issues
     config.add(:idv_resolution_stepdown_allowed_issuer, type: :json)
     config.add(:idv_resolution_vendor_instant_verify_percent, type: :integer)
     config.add(:idv_resolution_vendor_instant_verify_ddp_percent, type: :integer)
@@ -653,6 +657,7 @@ module IdentityConfig
     config.add(:usps_upload_sftp_timeout, type: :integer)
     config.add(:usps_upload_sftp_username, type: :string)
     config.add(:valid_authn_contexts, type: :json)
+    config.add(:validate_private_key_jwt_exp_and_jti, type: :boolean)
     config.add(:vendor_status_lexisnexis_instant_verify, type: :symbol, enum: VENDOR_STATUS_OPTIONS)
     config.add(:vendor_status_lexisnexis_phone_finder, type: :symbol, enum: VENDOR_STATUS_OPTIONS)
     config.add(:vendor_status_lexisnexis_trueid, type: :symbol, enum: VENDOR_STATUS_OPTIONS)

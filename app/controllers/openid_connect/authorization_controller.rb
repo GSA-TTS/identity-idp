@@ -11,7 +11,7 @@ module OpenidConnect
     include ForcedReauthenticationConcern
     include OpenidConnectRedirectConcern
     include SignInDurationConcern
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
     include VerifySpAttributesConcern
 
     before_action :build_authorize_form_from_params, only: [:index]
@@ -281,7 +281,7 @@ module OpenidConnect
         acr_values: sp_session[:acr_values],
         asserted_ial_acr:,
         asserted_aal_acr:,
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_stepdown: request_has_stepped_down?,
         sign_in_duration_seconds:,
       )
 
@@ -322,10 +322,6 @@ module OpenidConnect
 
       (params[:acr_values].split - Saml::Idp::Constants::VALID_AUTHN_CONTEXTS)
         .join(' ').presence
-    end
-
-    def confirm_user_is_not_suspended
-      redirect_to user_please_call_url if current_user.suspended?
     end
 
     def needs_to_reproof?
