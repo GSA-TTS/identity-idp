@@ -185,6 +185,9 @@ RSpec.describe Idv::PhoneController do
 
     context 'when the document capture session has a doc auth result' do
       let(:phone) { '2025555555' }
+      let(:proofing_result) do
+        Proofing::Mock::AddressMockClient.new.proof(phone: phone)
+      end
 
       before do
         subject.idv_session.previous_phone_step_params = {
@@ -197,7 +200,6 @@ RSpec.describe Idv::PhoneController do
         document_capture_session.create_proofing_session
         subject.idv_session.idv_phone_step_document_capture_session_uuid =
           document_capture_session.uuid
-        proofing_result = Proofing::Mock::AddressMockClient.new.proof(phone: phone)
         document_capture_session.store_proofing_result(proofing_result)
       end
 
@@ -220,6 +222,54 @@ RSpec.describe Idv::PhoneController do
           )
 
           get :new
+        end
+
+        context 'when primary and alternate results contain LexIDs' do
+          let(:proofing_result) do
+            Proofing::AddressResult.new(
+              success: true,
+              vendor_name: 'lexisnexis:phone_finder_ddp',
+              phone_verified: true,
+              result: {
+                account_lex_id: 'primary-account-lex-id',
+                consumer_lexids: ['primary-consumer-lex-id'],
+              },
+            ).to_h.merge(
+              alternate_result: Proofing::AddressResult.new(
+                success: false,
+                vendor_name: 'lexisnexis:phone_finder_ddp',
+                phone_verified: false,
+                result: {
+                  account_lex_id: 'alternate-account-lex-id',
+                  consumer_lexids: ['alternate-consumer-lex-id'],
+                },
+              ).to_h,
+            )
+          end
+
+          it 'tracks both sets of LexIDs in the vendor event' do
+            get :new
+
+            expect(@analytics).to have_logged_event(
+              'IdV: phone confirmation vendor',
+              hash_including(
+                vendor: hash_including(
+                  result: {
+                    account_lex_id: 'primary-account-lex-id',
+                    consumer_lexids: ['primary-consumer-lex-id'],
+                  },
+                ),
+                alternate_result: hash_including(
+                  vendor: hash_including(
+                    result: {
+                      account_lex_id: 'alternate-account-lex-id',
+                      consumer_lexids: ['alternate-consumer-lex-id'],
+                    },
+                  ),
+                ),
+              ),
+            )
+          end
         end
 
         context 'the user submited their last attempt' do
