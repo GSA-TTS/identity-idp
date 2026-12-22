@@ -9,7 +9,7 @@ PATCH=${PATCH:-}
 DRY_RUN=${DRY_RUN:-0}
 CHANGELOG_FILE=${CHANGELOG_FILE:-tmp/.rc-changelog.md}
 FORMAT_CHANGELOG=${FORMAT_CHANGELOG:-}
-GH_REPO=${GH_REPO:-18f/identity-idp}
+GH_REPO=${GH_REPO:-gsa-tts/identity-idp}
 STATUS_PROMOTION_LABEL='status - promotion'
 
 function check_gh_configuration {
