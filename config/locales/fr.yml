@@ -138,7 +138,6 @@ account.verified_information.ssn: Numéro de sécurité sociale
 account.welcome: Bienvenue
 anonymous_mailer.password_reset_missing_user.create_new_account: créer un nouveau compte
 anonymous_mailer.password_reset_missing_user.info_no_account: Vous avez essayé de réinitialiser le mot de passe de votre compte %{app_name}, mais nous ne possédons pas de compte associé à cette adresse courriel.
-anonymous_mailer.password_reset_missing_user.info_request_different: Vous pouvez demander votre mot de passe en utilisant une adresse e-mail différente qui est connectée à votre compte %{app_name}.
 anonymous_mailer.password_reset_missing_user.subject: Email non trouvé
 anonymous_mailer.password_reset_missing_user.try_different_email: Essayez une autre adresse e-mail
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Ou utilisez cet e-mail et %{create_account_link_html}.
@@ -1960,7 +1959,7 @@ notices.privacy.security_and_privacy_practices: Déclaration relatives à la loi
 notices.resend_confirmation_email.success: Nous avons envoyé un autre e-mail de confirmation.
 notices.session_cleared: Pour votre sécurité, nous effaçons les informations que vous avez saisies si vous ne passez pas à une nouvelle page dans les %{minutes} minutes.
 notices.session_timedout: Nous vous avons déconnecté. Pour votre sécurité, %{app_name} désactive votre session si vous n’êtes pas passé à une nouvelle page après %{minutes} minutes.
-notices.sign_in.recaptcha.disclosure_statement_html: Ce site est protégé par reCAPTCHA. Les %{google_policy_link_html} et %{google_tos_link_html} de Google s’appliquent.
+notices.sign_in.recaptcha.disclosure_statement: Ce site web est protégé par reCAPTCHA.
 notices.signed_up_and_confirmed.first_paragraph_end: avec un lien pour confirmer votre adresse e-mail. Suivez le lien pour continuer à ajouter cet adresse e-mail à votre compte.
 notices.signed_up_and_confirmed.first_paragraph_start: Nous avons envoyé un e-mail à
 notices.signed_up_and_confirmed.no_email_sent_explanation_start: Vous n’avez pas reçu d’e-mail ?
@@ -1995,6 +1994,7 @@ openid_connect.authorization.errors.pkce_parameter_pair: code_challenge et code_
 openid_connect.authorization.errors.prompt_invalid: prompt est non valide. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-no-prompt
 openid_connect.authorization.errors.redirect_uri_invalid: redirect_uri est non valide. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-invalid-redirect
 openid_connect.authorization.errors.redirect_uri_no_match: redirect_uri ne correspond pas au redirect_uri enregistré. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-redirect-match
+openid_connect.authorization.errors.site_key_unavailable: Les clés de site sont temporairement indisponibles pour ce compte. Veuillez réessayer plus tard.
 openid_connect.authorization.errors.unauthorized_scope: Portée non autorisée. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-unauthotized-scope
 openid_connect.logout.confirm: Oui, déconnectez-vous de %{app_name}
 openid_connect.logout.deny: Non, allez sur la page de mon compte
@@ -2100,17 +2100,13 @@ step_indicator.status.complete: Étape effectuée
 step_indicator.status.current: Étape en cours
 step_indicator.status.not_complete: Étape non effectuée
 step_indicator.substep: Sous-étape %{current} sur %{total}
-sts_consent.about_description: Use MyTravelGov to apply for, renew, or track a U.S. passport online
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
 sts_consent.content: '%{america_gov_name}’s Super Intelligence will do this task for you. It only uses the services you approve, and it doesn’t store your personal information.'
 sts_consent.heading: Let %{america_gov_name} act for you
-sts_consent.learn_more: Learn more about MyTravelGov
-sts_consent.permissions_description: See and change your passport applications. See your uploaded documents (but not change them).
+sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
-sts_consent.service_permission: Start and submit your passport renewal
-sts_consent.shared_information_description: Full name, date of birth, Social Security number, mailing address
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
 time.am: A.M.
 time.formats.event_date: '%-d %B %Y'
@@ -2306,10 +2302,6 @@ two_factor_authentication.piv_cac.nickname: Pseudo
 two_factor_authentication.piv_cac.renamed: Votre méthode PIV/CAC a été renommée avec succès
 two_factor_authentication.please_try_again_html: Veuillez réessayer dans <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: En savoir plus sur l’authentification à deux facteurs
-two_factor_authentication.recaptcha.disclosure_statement_html: Ce site est protégé par reCAPTCHA. Les %{google_policy_link_html} et %{google_tos_link_html} de Google s’appliquent. Lire les %{login_tos_link_html} de %{app_name}.
-two_factor_authentication.recaptcha.google_policy_link: politique de confidentialité
-two_factor_authentication.recaptcha.google_tos_link: conditions de service
-two_factor_authentication.recaptcha.login_tos_link: conditions d’utilisation mobile
 two_factor_authentication.recommended: Recommandation
 two_factor_authentication.totp_header_text: Saisir votre code d’appli d’authentification
 two_factor_authentication.two_factor_aal3_choice: Authentification supplémentaire requise
@@ -2598,6 +2590,10 @@ user_mailer.signup_with_your_email.reset_password_html: Si vous ne vous souvenez
 user_mailer.sp_connection.auth_method: méthodes d’authentification
 user_mailer.sp_connection.instructions_html: Si ce n’est pas vous, %{reset_password_html} et modifiez immédiatement vos %{auth_method_html}.
 user_mailer.sp_connection.reset_password: réinitialisez votre mot de passe
+user_mailer.sts_consent_granted.actor_services: Services %{actor_name} can use for you
+user_mailer.sts_consent_granted.instructions_html: To view or disconnect access for %{actor_name}, %{sign_in_link_html}. Go to “%{connected_services}” and scroll down to “%{actor_services}”.
+user_mailer.sts_consent_granted.sign_in_link: sign in to your account
+user_mailer.sts_consent_granted.subject: You allowed %{actor_name} to act for you on %{target_name}
 user_mailer.suspended_create_account.message: 'Il y a eu un problème lors de la création de votre compte %{app_name} avec cette adresse e-mail. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'
 user_mailer.suspended_create_account.subject: Nous ne parvenons pas à créer votre compte
 user_mailer.suspended_reset_password.message: 'Une erreur s’est produite lors de la réinitialisation de votre mot de passe. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'

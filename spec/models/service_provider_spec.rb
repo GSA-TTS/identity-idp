@@ -81,7 +81,7 @@ RSpec.describe ServiceProvider do
     end
   end
 
-  describe '#idv_resolution_stepdown_allowed?' do
+  describe '#idv_stepdown_allowed?' do
     context 'when the issuer is allowlisted' do
       before do
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
@@ -89,7 +89,7 @@ RSpec.describe ServiceProvider do
       end
 
       it 'is true' do
-        expect(service_provider.idv_resolution_stepdown_allowed?).to be(true)
+        expect(service_provider.idv_stepdown_allowed?).to be(true)
       end
     end
 
@@ -100,7 +100,7 @@ RSpec.describe ServiceProvider do
       end
 
       it 'is false' do
-        expect(service_provider.idv_resolution_stepdown_allowed?).to be(false)
+        expect(service_provider.idv_stepdown_allowed?).to be(false)
       end
     end
   end
@@ -212,6 +212,27 @@ RSpec.describe ServiceProvider do
       it 'returns true' do
         expect(service_provider.create_prompt_allowed?).to be(true)
       end
+    end
+  end
+
+  describe '#site_key_allowed?' do
+    let(:service_provider) { create(:service_provider, pkce: true) }
+
+    it 'is false when the issuer is not listed' do
+      expect(service_provider.site_key_allowed?).to eq(false)
+    end
+
+    it 'is true when the issuer is listed for site keys and for key binding' do
+      allow_site_keys_for(service_provider)
+
+      expect(service_provider.site_key_allowed?).to eq(true)
+    end
+
+    it 'is false for a client listed for site keys but not for key binding' do
+      allow(IdentityConfig.store).to receive(:site_key_allowed_issuers)
+        .and_return([service_provider.issuer])
+
+      expect(service_provider.site_key_allowed?).to eq(false)
     end
   end
 

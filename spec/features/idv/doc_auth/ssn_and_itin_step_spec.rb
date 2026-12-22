@@ -45,6 +45,35 @@ RSpec.feature 'ssn/itin step', :js do
         expect(page).not_to have_text(t('doc_auth.headings.ssn'))
         expect(page).not_to have_field('doc_auth[ssn]')
       end
+
+      context 'user submits the form with a valid ITIN' do
+        before do
+          fill_out_itin_form_ok
+          click_idv_continue
+        end
+
+        it 'redirects to verify info page and shows the ITIN' do
+          expect(page).to have_current_path(idv_verify_info_url)
+          expect(page).to have_text(t('idv.form.itin_label'))
+        end
+
+        context 'when the user returns to edit the ITIN' do
+          before do
+            click_link t('idv.buttons.change_ssn_label')
+          end
+
+          it 'shows the ITIN tab selected with the ITIN pre-filled' do
+            normalized_itin = DocAuthHelper::GOOD_ITIN.gsub(/\D/, '')
+
+            expect(page).to have_current_path(idv_ssn_path)
+            expect(page).to have_button('ITIN', class: 'usa-button usa-button--big')
+            expect(page).to have_button('SSN', class: 'usa-button--outline')
+            expect(page).to have_field('doc_auth[itin]', with: normalized_itin)
+            expect(page).not_to have_field('doc_auth[ssn]')
+            expect(page).to have_button(t('forms.buttons.submit.update'))
+          end
+        end
+      end
     end
   end
 

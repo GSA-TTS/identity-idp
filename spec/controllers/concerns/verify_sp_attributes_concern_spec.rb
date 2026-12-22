@@ -131,7 +131,7 @@ RSpec.describe VerifySpAttributesConcern do
       allow(controller).to receive(:resolved_authn_context_result)
         .and_return(double(
           ialmax?: false, identity_proofing?: identity_proofing,
-          idv_resolution_stepdown_eligible?: stepdown_eligible
+          idv_stepdown_eligible?: stepdown_eligible
         ))
     end
 
@@ -217,7 +217,7 @@ RSpec.describe VerifySpAttributesConcern do
     let(:sp_session) { {} }
     let(:user) { build(:user) }
     let(:verified_attributes) { nil }
-    let(:idv_resolution_stepdown_eligible) { false }
+    let(:idv_stepdown_eligible) { false }
 
     subject(:needs_completion_screen_reason) { controller.needs_completion_screen_reason }
 
@@ -227,7 +227,7 @@ RSpec.describe VerifySpAttributesConcern do
       allow(controller).to receive(:resolved_authn_context_result)
         .and_return(double(
           ialmax?: false, identity_proofing?: false,
-          idv_resolution_stepdown_eligible?: idv_resolution_stepdown_eligible
+          idv_stepdown_eligible?: idv_stepdown_eligible
         ))
     end
 
@@ -279,7 +279,7 @@ RSpec.describe VerifySpAttributesConcern do
             before do
               allow(controller).to receive(:user_session).and_return(user_session)
             end
-            let(:idv_resolution_stepdown_eligible) { true }
+            let(:idv_stepdown_eligible) { true }
             let(:requested_attributes) { ['first_name', 'verified_at'] }
             let(:verified_attributes) { ['first_name', 'verified_at'] }
 
@@ -294,7 +294,7 @@ RSpec.describe VerifySpAttributesConcern do
         # A stepped-down identity records only the authentication-level attributes as verified,
         # so the identity attributes are approved by a consent given since the step-down.
         context 'when the user has stepped down' do
-          let(:idv_resolution_stepdown_eligible) { true }
+          let(:idv_stepdown_eligible) { true }
           let(:requested_attributes) { %w[email given_name social_security_number verified_at] }
           let(:verified_attributes) { %w[email] }
           let(:stepped_down_at) { 10.minutes.ago.change(usec: 0) }
@@ -308,7 +308,7 @@ RSpec.describe VerifySpAttributesConcern do
 
           before do
             allow(controller).to receive(:user_session)
-              .and_return(idv_resolution_stepdown: stepdown)
+              .and_return(idv_stepdown: stepdown)
             allow(controller).to receive(:current_sp)
               .and_return(build(:service_provider, issuer:))
           end
