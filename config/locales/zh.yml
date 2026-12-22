@@ -138,7 +138,6 @@ account.verified_information.ssn: 社会保障号码
 account.welcome: 欢迎。
 anonymous_mailer.password_reset_missing_user.create_new_account: 设立新帐户
 anonymous_mailer.password_reset_missing_user.info_no_account: 你试图重设 %{app_name} 密码，但我们没有与此电邮地址相连接的账户。
-anonymous_mailer.password_reset_missing_user.info_request_different: 你可以使用与你 %{app_name} 账户连接的一个不同电邮地址来要求重设密码。
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
@@ -2080,7 +2079,7 @@ notices.privacy.security_and_privacy_practices: 安全实践和隐私法声明
 notices.resend_confirmation_email.success: 我们发送了另外一个确认电邮。
 notices.session_cleared: 出于安全考虑，如果你在 %{minutes} 分钟内不移动到一个新页面，我们会清除你输入的内容。
 notices.session_timedout: 我们已将你登出。出于安全考虑，如果你在 %{minutes} 分钟内不移动到一个新页面，%{app_name} 会结束你此次访问。
-notices.sign_in.recaptcha.disclosure_statement_html: 该网站由 reCAPTCHA 保护而且谷歌的 %{google_policy_link_html} 和 %{google_tos_link_html} 都适用。
+notices.sign_in.recaptcha.disclosure_statement: 本网站受 reCAPTCHA 保护。
 notices.signed_up_and_confirmed.first_paragraph_end: 带有确认你的电邮地址的链接。点击链接去继续把这个电邮添加到你的账户。
 notices.signed_up_and_confirmed.first_paragraph_start: 我们已发电邮到
 notices.signed_up_and_confirmed.no_email_sent_explanation_start: 没有收到电邮？
@@ -2115,6 +2114,7 @@ openid_connect.authorization.errors.pkce_parameter_pair: code_challenge 和 code
 openid_connect.authorization.errors.prompt_invalid: 未找到有效的提示值。请参阅我们的文档：https://developers.login.gov/support/#oidc-no-prompt
 openid_connect.authorization.errors.redirect_uri_invalid: redirect_uri 有误。请参阅我们的文档：https://developers.login.gov/support/#oidc-invalid-redirect
 openid_connect.authorization.errors.redirect_uri_no_match: redirect_uri 与注册的 redirect_uri 不匹配。请参阅我们的文档：https://developers.login.gov/support/#oidc-redirect-match
+openid_connect.authorization.errors.site_key_unavailable: 此账户的站点密钥暂时不可用。请稍后再试。
 openid_connect.authorization.errors.unauthorized_scope: 未经授权的范围。请参阅我们的文档：https://developers.login.gov/support/#oidc-unauthotized-scope
 openid_connect.logout.confirm: 是的，登出 %{app_name}
 openid_connect.logout.deny: 不，到我的账户页面
@@ -2220,17 +2220,13 @@ step_indicator.status.complete: 完成了
 step_indicator.status.current: 目前步骤
 step_indicator.status.not_complete: 未完成
 step_indicator.substep: 子步骤 %{current} / %{total}
-sts_consent.about_description: Use MyTravelGov to apply for, renew, or track a U.S. passport online
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
 sts_consent.content: '%{america_gov_name}’s Super Intelligence will do this task for you. It only uses the services you approve, and it doesn’t store your personal information.'
 sts_consent.heading: Let %{america_gov_name} act for you
-sts_consent.learn_more: Learn more about MyTravelGov
-sts_consent.permissions_description: See and change your passport applications. See your uploaded documents （but not change them）.
+sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
-sts_consent.service_permission: Start and submit your passport renewal
-sts_consent.shared_information_description: Full name, date of birth, Social Security number, mailing address
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
 time.am: 上午
 time.formats.event_date: '%Y年%B%-d日'
@@ -2425,10 +2421,6 @@ two_factor_authentication.piv_cac.nickname: 昵称
 two_factor_authentication.piv_cac.renamed: 成功重新命名了你的 PIV/CAC 方法
 two_factor_authentication.please_try_again_html: 请在 <strong>%{countdown}</strong> 后再试一次。
 two_factor_authentication.read_about_two_factor_authentication: 阅读有关双因素身份证实的内容
-two_factor_authentication.recaptcha.disclosure_statement_html: 该网站由 reCAPTCHA 保护而且谷歌的 %{google_policy_link_html} 和 %{google_tos_link_html} 都适用。阅读 %{app_name}的 %{login_tos_link_html}。
-two_factor_authentication.recaptcha.google_policy_link: 隐私政策
-two_factor_authentication.recaptcha.google_tos_link: 服务条款
-two_factor_authentication.recaptcha.login_tos_link: 移动使用条款
 two_factor_authentication.recommended: 建议
 two_factor_authentication.totp_header_text: 输入你的身份证实应用程序代码
 two_factor_authentication.two_factor_aal3_choice: 要求额外的身份证实
@@ -2717,6 +2709,10 @@ user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码
 user_mailer.sp_connection.auth_method: 身份验证
 user_mailer.sp_connection.instructions_html: 如果这不是您本人操作，请%{reset_password_html}并更改您的%{auth_method_html}方式。
 user_mailer.sp_connection.reset_password: 立即重置密码
+user_mailer.sts_consent_granted.actor_services: Services %{actor_name} can use for you
+user_mailer.sts_consent_granted.instructions_html: To view or disconnect access for %{actor_name}, %{sign_in_link_html}. Go to “%{connected_services}” and scroll down to “%{actor_services}”.
+user_mailer.sts_consent_granted.sign_in_link: sign in to your account
+user_mailer.sts_consent_granted.subject: You allowed %{actor_name} to act for you on %{target_name}
 user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
 user_mailer.suspended_create_account.subject: 我们无法创建你的账户。
 user_mailer.suspended_reset_password.message: 重设你的密码出了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。

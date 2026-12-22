@@ -151,6 +151,10 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
           analytics_id: 'In Person Proofing',
           flow_path: 'standard',
           step: 'verify',
+          proofing_components: {
+            document_capture_session_uuid: an_instance_of(String),
+            document_check: 'usps',
+          },
         },
       )
     end
@@ -567,6 +571,7 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
               phone: '+1 415-555-0130',
             },
             aamva_verified_attributes: nil,
+            national_id_type: nil,
           ),
         ).and_call_original
         put :update
@@ -667,6 +672,22 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
           )
 
         put :update
+      end
+
+      context 'when the user submitted an ITIN' do
+        before do
+          subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+        end
+
+        it 'returns socure_kyc' do
+          expect_any_instance_of(Idv::Agent).to receive(:proof_resolution)
+            .with(
+              kind_of(DocumentCaptureSession),
+              hash_including(proofing_vendor: :socure_kyc),
+            )
+
+          put :update
+        end
       end
 
       context 'idv_resolution_vendor_switching_enabled is enabled' do

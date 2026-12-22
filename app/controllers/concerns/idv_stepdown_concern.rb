@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-module IdvResolutionStepdownConcern
+module IdvStepdownConcern
   extend ActiveSupport::Concern
 
   def request_has_stepped_down?
-    resolved_authn_context_result&.idv_resolution_stepdown_eligible? &&
-      user_session[:idv_resolution_stepdown].present?
+    resolved_authn_context_result&.idv_stepdown_eligible? &&
+      user_session.dig(:idv_stepdown, :issuer) == current_sp.issuer
   end
 
-  def idv_resolution_stepdown_pii
-    return @idv_resolution_stepdown_pii if defined?(@idv_resolution_stepdown_pii)
+  def idv_stepdown_pii
+    return @idv_stepdown_pii if defined?(@idv_stepdown_pii)
 
-    data = user_session[:idv_resolution_stepdown]
+    data = user_session[:idv_stepdown]
     return if data.blank?
     return if data[:issuer] != current_sp&.issuer
     return if data[:encrypted_pii].blank?
@@ -22,15 +22,15 @@ module IdvResolutionStepdownConcern
 
   # @return [ActiveSupport::TimeWithZone, nil] when the person stepped down for the current
   #   service provider
-  def idv_resolution_stepdown_time
-    data = user_session[:idv_resolution_stepdown]
+  def idv_stepdown_time
+    data = user_session[:idv_stepdown]
     return if data.blank? || data[:issuer] != current_sp&.issuer
 
     Time.zone.parse(data[:stepped_down_at].to_s) if data[:stepped_down_at].present?
   end
 
-  def handle_identity_resolution_stepdown
-    user_session[:idv_resolution_stepdown] = {
+  def handle_idv_stepdown
+    user_session[:idv_stepdown] = {
       issuer: current_sp.issuer,
       encrypted_pii: SessionEncryptor.new.kms_encrypt(pii_to_be_stored.to_json),
       # The consent the person gives on the next screen must be newer than this, so an older
@@ -59,7 +59,7 @@ module IdvResolutionStepdownConcern
     idv_session.stepdown_attempts = idv_session.stepdown_attempts.to_i + 1
   end
 
-  def identity_resolution_stepdown_eligible?
-    resolved_authn_context_result.idv_resolution_stepdown_eligible?
+  def identity_stepdown_eligible?
+    resolved_authn_context_result.idv_stepdown_eligible?
   end
 end

@@ -86,6 +86,7 @@ backup_code_user_id_per_ip_max_attempts: 50
 broken_personal_key_window_finish: '2021-09-22T00:00:00Z'
 broken_personal_key_window_start: '2021-07-29T00:00:00Z'
 check_user_password_compromised_enabled: false
+client_assertion_max_lifetime_seconds: 300
 component_previews_embed_frame_ancestors: '[]'
 component_previews_enabled: false
 country_phone_number_overrides: '{}'
@@ -134,6 +135,7 @@ doc_auth_max_capture_attempts_before_native_camera: 3
 doc_auth_max_submission_attempts_before_native_camera: 3
 doc_auth_mock_dos_api: false
 doc_auth_passport_selfie_vendor_default: 'mock'
+doc_auth_passport_selfie_vendor_incode_percent: 0
 doc_auth_passport_selfie_vendor_lexis_nexis_ddp_percent: 0
 doc_auth_passport_selfie_vendor_lexis_nexis_percent: 100
 doc_auth_passport_selfie_vendor_socure_percent: 0
@@ -147,6 +149,7 @@ doc_auth_passport_vendor_switching_enabled: false
 doc_auth_passports_enabled: true
 doc_auth_redirect_to_correct_vendor_disabled: false
 doc_auth_selfie_vendor_default: 'mock'
+doc_auth_selfie_vendor_incode_percent: 0
 doc_auth_selfie_vendor_lexis_nexis_ddp_percent: 0
 doc_auth_selfie_vendor_lexis_nexis_percent: 100 # note, LN is currently the default vendor
 doc_auth_selfie_vendor_socure_percent: 0
@@ -253,6 +256,7 @@ idv_doc_auth_mdl_enabled_percent: 0
 idv_failure_to_proof_oidc_state_enabled: false
 idv_gpo_verification_enabled: true
 idv_itin_enabled_percentage: 0
+idv_lexis_nexis_instant_verify_mdl_bypass_error_codes: '{}'
 idv_max_attempts: 5
 idv_min_age_years: 18
 idv_phone_confirmation_manual_review_validity_hours: 0
@@ -302,6 +306,7 @@ idv_socure_reason_codes_docv_selfie_fail: '[]'
 idv_socure_reason_codes_docv_selfie_not_processed: '[]'
 idv_socure_reason_codes_docv_selfie_pass: '[]'
 idv_sp_required: false
+idv_stepdown_allowed_issuer: '[]'
 idv_stepdown_max_attempts: 2
 idv_superior_evidence_skip_phone_verification_enabled_percent: 0
 in_person_completion_survey_delivery_enabled: false
@@ -333,6 +338,12 @@ in_person_proofing_opt_in_enabled: true
 in_person_results_delay_in_hours: 1
 in_person_send_proofing_notifications_enabled: false
 in_person_stop_expiring_enrollments: false
+incode_api_key: ''
+incode_api_url: ''
+incode_enabled: false
+incode_flow_id: ''
+incode_request_timeout_in_seconds: 10
+incode_sdk_url: ''
 invalid_gpo_confirmation_zipcode: '00001'
 key_metrics_external_emails: '[]'
 key_metrics_internal_emails: '[]'
@@ -412,6 +423,7 @@ newrelic_license_key: ''
 openid_connect_authorization_code_expiration_seconds: 300
 openid_connect_content_security_form_action_enabled: false
 openid_connect_private_key_jwt_pkce_enabled: false
+openid_connect_private_key_jwt_pkce_excluded_issuers: '[]'
 openid_connect_redirect: client_side_js
 otp_delivery_blocklist_findtime: 5
 otp_delivery_blocklist_maxretry: 10
@@ -545,6 +557,7 @@ sign_in_user_id_per_ip_attempt_window_exponential_factor: 1.1
 sign_in_user_id_per_ip_attempt_window_in_minutes: 720
 sign_in_user_id_per_ip_attempt_window_max_minutes: 43_200
 sign_in_user_id_per_ip_max_attempts: 50
+site_key_allowed_issuers: '[]'
 skip_encryption_allowed_list: '["urn:gov:gsa:SAML:2.0.profiles:sp:sso:dev", "urn:gov:gsa:SAML:2.0.profiles:sp:sso:int"]'
 socure_docv_document_request_endpoint: ''
 socure_docv_enabled: false
@@ -613,6 +626,7 @@ usps_upload_sftp_password: ''
 usps_upload_sftp_timeout: 5
 usps_upload_sftp_username: ''
 valid_authn_contexts: '["http://idmanagement.gov/ns/assurance/loa/1", "http://idmanagement.gov/ns/assurance/loa/3", "http://idmanagement.gov/ns/assurance/ial/1", "http://idmanagement.gov/ns/assurance/ial/2", "http://idmanagement.gov/ns/assurance/ial/0", "http://idmanagement.gov/ns/assurance/ial/2?strict=true", "http://idmanagement.gov/ns/assurance/ial/2?bio=preferred", "http://idmanagement.gov/ns/assurance/ial/2?bio=required", "urn:gov:gsa:ac:classes:sp:PasswordProtectedTransport:duo", "http://idmanagement.gov/ns/assurance/aal/2", "http://idmanagement.gov/ns/assurance/aal/3", "http://idmanagement.gov/ns/assurance/aal/3?hspd12=true","http://idmanagement.gov/ns/assurance/aal/2?phishing_resistant=true","http://idmanagement.gov/ns/assurance/aal/2?hspd12=true", "urn:acr.login.gov:auth-only", "urn:acr.login.gov:verified","urn:acr.login.gov:verified-facial-match-preferred","urn:acr.login.gov:verified-facial-match-required"]'
+validate_private_key_jwt_exp_and_jti: false
 vendor_status_idv_scheduled_maintenance_finish: ''
 vendor_status_idv_scheduled_maintenance_start: ''
 vendor_status_lexisnexis_instant_verify: 'operational'

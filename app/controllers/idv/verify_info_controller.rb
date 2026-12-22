@@ -15,6 +15,7 @@ module Idv
     def show
       @step_indicator_steps = step_indicator_steps
       @ssn = idv_session.ssn
+      @itin = idv_session.itin?
       @pii = pii
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
@@ -82,7 +83,7 @@ module Idv
         flow_path: flow_path,
         step: 'verify',
         analytics_id: 'Doc Auth',
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_stepdown: request_has_stepped_down?,
       }.merge(ab_test_analytics_buckets)
     end
 
