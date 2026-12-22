@@ -226,16 +226,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       it 'does not render the recaptcha disclaimer text' do
         expect(rendered).not_to have_content(
           strip_tags(
-            t(
-              'notices.sign_in.recaptcha.disclosure_statement_html',
-              google_policy_link_html: new_tab_link_to(
-                t('two_factor_authentication.recaptcha.google_policy_link'),
-                GooglePolicySite.privacy_url,
-              ),
-              google_tos_link_html: new_tab_link_to(
-                t('two_factor_authentication.recaptcha.google_tos_link'), GooglePolicySite.terms_url
-              ),
-            ),
+            t('notices.sign_in.recaptcha.disclosure_statement'),
           ),
         )
       end
@@ -261,16 +252,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       it 'renders recaptcha disclaimer text' do
         expect(rendered).to have_content(
           strip_tags(
-            t(
-              'notices.sign_in.recaptcha.disclosure_statement_html',
-              google_policy_link_html: new_tab_link_to(
-                t('two_factor_authentication.recaptcha.google_policy_link'),
-                GooglePolicySite.privacy_url,
-              ),
-              google_tos_link_html: new_tab_link_to(
-                t('two_factor_authentication.recaptcha.google_tos_link'), GooglePolicySite.terms_url
-              ),
-            ),
+            t('notices.sign_in.recaptcha.disclosure_statement'),
           ),
         )
       end
@@ -366,23 +348,14 @@ RSpec.describe 'devise/sessions/new.html.erb' do
         render
 
         disclosure = Capybara.string(rendered).find('p.copy--muted')
-        expect(disclosure).to have_link(
-          t('two_factor_authentication.recaptcha.google_policy_link'),
-          href: GooglePolicySite.privacy_url,
-        )
-        expect(disclosure).to have_link(
-          t('two_factor_authentication.recaptcha.google_tos_link'),
-          href: GooglePolicySite.terms_url,
-        )
+        expect(disclosure).to have_content(t('notices.sign_in.recaptcha.disclosure_statement'))
       end
     end
 
     it 'does not render the recaptcha disclosure when recaptcha is disabled' do
       render
 
-      expect(rendered).not_to have_content(
-        t('two_factor_authentication.recaptcha.google_policy_link'),
-      )
+      expect(rendered).not_to have_content(t('notices.sign_in.recaptcha.disclosure_statement'))
     end
 
     context 'with a service provider' do

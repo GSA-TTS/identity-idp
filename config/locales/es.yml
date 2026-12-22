@@ -138,7 +138,6 @@ account.verified_information.ssn: Número de Seguro Social
 account.welcome: Bienvenido
 anonymous_mailer.password_reset_missing_user.create_new_account: crea una cuenta nueva
 anonymous_mailer.password_reset_missing_user.info_no_account: Intentó restablecer su contraseña de %{app_name} pero no tenemos una cuenta vinculada a esta dirección de correo electrónico.
-anonymous_mailer.password_reset_missing_user.info_request_different: Puedes solicitar tu contraseña usando una dirección de correo electrónico diferente que está conectada a su cuenta %{app_name}.
 anonymous_mailer.password_reset_missing_user.subject: El correo electrónico no encontrado
 anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una dirección de correo electrónico diferente
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
@@ -1911,7 +1910,7 @@ notices.privacy.security_and_privacy_practices: Prácticas de seguridad y declar
 notices.resend_confirmation_email.success: Enviamos otro correo electrónico de confirmación.
 notices.session_cleared: Por su seguridad, borramos lo que usted ingresó si usted no pasa a una página nueva en %{minutes} minutos.
 notices.session_timedout: Cerramos su sesión. Por su seguridad, %{app_name} cierra su sesión cuando usted no pasa a una página nueva en %{minutes} minutos.
-notices.sign_in.recaptcha.disclosure_statement_html: Este sitio está protegido por reCAPTCHA y se aplican la %{google_policy_link_html} y las %{google_tos_link_html} de Google.
+notices.sign_in.recaptcha.disclosure_statement: Este sitio web está protegido por reCAPTCHA.
 notices.signed_up_and_confirmed.first_paragraph_end: con un vínculo para confirmar su dirección de correo electrónico. Siga el vínculo para continuar agregando este correo electrónico a su cuenta.
 notices.signed_up_and_confirmed.first_paragraph_start: Enviamos un correo electrónico a
 notices.signed_up_and_confirmed.no_email_sent_explanation_start: '¿No recibió un correo electrónico?'
@@ -2255,10 +2254,6 @@ two_factor_authentication.piv_cac.nickname: Apodo
 two_factor_authentication.piv_cac.renamed: Se ha cambiado correctamente el nombre de su método PIV/CAC
 two_factor_authentication.please_try_again_html: Inténtelo de nuevo en <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: Lea sobre la autenticación de dos factores
-two_factor_authentication.recaptcha.disclosure_statement_html: Este sitio está protegido por reCAPTCHA y se aplican la %{google_policy_link_html} y las %{google_tos_link_html} de Google. Lea %{login_tos_link_html} de %{app_name}.
-two_factor_authentication.recaptcha.google_policy_link: Política de privacidad
-two_factor_authentication.recaptcha.google_tos_link: Condiciones de servicio
-two_factor_authentication.recaptcha.login_tos_link: Condiciones de uso del servicio móvil
 two_factor_authentication.recommended: Recomendado
 two_factor_authentication.totp_header_text: Ingrese su código de la aplicación de autenticación
 two_factor_authentication.two_factor_aal3_choice: Se requiere autenticación adicional
@@ -2547,6 +2542,10 @@ user_mailer.signup_with_your_email.reset_password_html: Si no recuerda su contra
 user_mailer.sp_connection.auth_method: métodos de autenticación
 user_mailer.sp_connection.instructions_html: Si no fue usted, %{reset_password_html} y cambie sus %{auth_method_html} inmediatamente.
 user_mailer.sp_connection.reset_password: restablezca su contraseña
+user_mailer.sts_consent_granted.actor_services: Services %{actor_name} can use for you
+user_mailer.sts_consent_granted.instructions_html: To view or disconnect access for %{actor_name}, %{sign_in_link_html}. Go to “%{connected_services}” and scroll down to “%{actor_services}”.
+user_mailer.sts_consent_granted.sign_in_link: sign in to your account
+user_mailer.sts_consent_granted.subject: You allowed %{actor_name} to act for you on %{target_name}
 user_mailer.suspended_create_account.message: Hubo un problema al crear su cuenta de %{app_name} con esta dirección de correo electrónico. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
 user_mailer.suspended_create_account.subject: No podemos crear su cuenta
 user_mailer.suspended_reset_password.message: Hubo un problema al restablecer su contraseña. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.

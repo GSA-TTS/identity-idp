@@ -177,6 +177,8 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           id_type: Idp::Constants::DocumentTypes::STATE_ID_CARD,
           incode_api_url: incode_api_url,
           incode_sdk_url: incode_sdk_url,
+          incode_flow_id: incode_flow_id,
+          incode_interview_id: 'interview-123',
           incode_session_token: incode_session_token,
           update_url: idv_incode_document_capture_update_url,
         },

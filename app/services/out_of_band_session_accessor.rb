@@ -40,8 +40,8 @@ class OutOfBandSessionAccessor
   end
 
   # @return [Pii::Attributes, nil]
-  def load_idv_resolution_stepdown_pii(issuer:)
-    data = session_data.dig('warden.user.user.session', :idv_resolution_stepdown)
+  def load_idv_stepdown_pii(issuer:)
+    data = session_data.dig('warden.user.user.session', :idv_stepdown)
 
     return if data.blank? || data[:encrypted_pii].blank?
     return if data[:issuer] != issuer
@@ -52,7 +52,7 @@ class OutOfBandSessionAccessor
   end
 
   def load_stepdown_document_capture_session_uuid(issuer:)
-    data = session_data.dig('warden.user.user.session', :idv_resolution_stepdown)
+    data = session_data.dig('warden.user.user.session', :idv_stepdown)
 
     return if data.blank?
     return if data[:issuer] != issuer
@@ -61,7 +61,7 @@ class OutOfBandSessionAccessor
   end
 
   def load_idv_stepdown_time(issuer:)
-    data = session_data.dig('warden.user.user.session', :idv_resolution_stepdown)
+    data = session_data.dig('warden.user.user.session', :idv_stepdown)
     return if data.blank?
     return if data[:issuer] != issuer
 
@@ -126,10 +126,10 @@ class OutOfBandSessionAccessor
   # @param [Pii::Attributes] pii
   # @param [#to_s] document_capture_session_uuid
   # @param [#to_s] issuer string
-  def put_idv_resolution_stepdown(issuer:, document_capture_session_uuid:, pii:,
-                                  expiration: 5.minutes, stepped_down_at: Time.zone.now)
+  def put_idv_stepdown(issuer:, document_capture_session_uuid:, pii:,
+                       expiration: 5.minutes, stepped_down_at: Time.zone.now)
     data = {
-      idv_resolution_stepdown: {
+      idv_stepdown: {
         issuer:,
         encrypted_pii: SessionEncryptor.new.kms_encrypt(pii.to_h.to_json),
         document_capture_session_uuid:,

@@ -173,7 +173,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   def stepdown_ial2_attributes_available?
-    resolved_authn_context_result.idv_resolution_stepdown_eligible? && active_profile.blank?
+    resolved_authn_context_result.idv_stepdown_eligible? && active_profile.blank?
   end
 
   def resolved_authn_context_result
