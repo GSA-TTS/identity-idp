@@ -84,7 +84,8 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
     it 'renders the SSN label and toggle' do
       expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.ssn'))
       expect(rendered).to have_css(
-        "button[data-nds-masked-toggle][aria-label='#{t('forms.ssn.show')}']",
+        '.masked-text label.masked-text__icon-toggle .usa-sr-only',
+        text: t('forms.ssn.show'),
       )
     end
 
@@ -94,7 +95,8 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
       it 'renders the ITIN label and toggle' do
         expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.itin_label'))
         expect(rendered).to have_css(
-          "button[data-nds-masked-toggle][aria-label='#{t('forms.itin.show')}']",
+          '.masked-text label.masked-text__icon-toggle .usa-sr-only',
+          text: t('forms.itin.show'),
         )
         expect(rendered).not_to have_css('.nds-summary__label', text: t('idv.form.ssn'))
       end
