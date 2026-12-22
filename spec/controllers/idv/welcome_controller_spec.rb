@@ -159,6 +159,71 @@ RSpec.describe Idv::WelcomeController do
       )
     end
 
+    context 'when the request has stepped down' do
+      let(:service_provider) { create(:service_provider, :idv) }
+      let(:issuer) { service_provider.issuer }
+      let(:idv_resolution_stepdown_request_url) do
+        'http://test.host/openid_connect/authorize?' + {
+          client_id: service_provider.issuer,
+          redirect_uri: service_provider.redirect_uris.first,
+          response_type: 'code',
+          scope: 'openid profile social_security_number',
+          acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+          state: SecureRandom.hex,
+          nonce: SecureRandom.hex,
+        }.to_query
+      end
+      let(:service_provider_session) do
+        {
+          issuer: service_provider.issuer,
+          acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
+          request_url: idv_resolution_stepdown_request_url,
+        }
+      end
+      let(:stepdown_data) do
+        {
+          issuer:,
+          encrypted_pii: SessionEncryptor.new.kms_encrypt(
+            Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN.to_json,
+          ),
+          stepped_down_at: Time.zone.now.iso8601,
+          document_capture_session_uuid: 'document-capture-session-uuid',
+        }
+      end
+
+      before do
+        allow(controller).to receive(:sp_session).and_return(service_provider_session)
+        allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
+          .and_return([service_provider.issuer])
+        controller.user_session[:idv_stepdown] = stepdown_data
+        subject.idv_session.pii_from_doc = Pii::StateId.new(
+          **Idp::Constants::MOCK_IDV_APPLICANT,
+        )
+      end
+
+      it 'redirects back to authorize' do
+        get :show
+
+        expect(response).to redirect_to(idv_resolution_stepdown_request_url)
+      end
+
+      it 'clears the in-progress IdV session' do
+        get :show
+
+        expect(controller.idv_session.pii_from_doc).to be_nil
+      end
+
+      context 'when stored stepdown data is for another service provider' do
+        let(:issuer) { 'urn:gov:gsa:openidconnect:other' }
+
+        it 'renders the welcome page' do
+          get :show
+
+          expect(response).to render_template(:show)
+        end
+      end
+    end
+
     context 'welcome already visited' do
       before do
         subject.idv_session.welcome_visited = true
@@ -368,6 +433,7 @@ RSpec.describe Idv::WelcomeController do
       {
         step: 'welcome',
         analytics_id: 'Doc Auth',
+        proofing_components: a_kind_of(Hash),
       }
     end
 

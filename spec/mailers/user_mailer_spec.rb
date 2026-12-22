@@ -279,7 +279,61 @@ RSpec.describe UserMailer, type: :mailer do
       expect_email_body_to_have_help_and_contact_links
     end
   end
+  describe '#sts_consent_granted' do
+    let(:actor_friendly_name) { 'America.gov' }
+    let(:target_friendly_name) { 'MyTravelGov' }
+    let(:mail) do
+      UserMailer.with(user: user, email_address: email_address)
+        .sts_consent_granted(actor_friendly_name:, target_friendly_name:, disavowal_token: '123abc')
+    end
 
+    it_behaves_like 'a system email'
+
+    it 'sends to the current email' do
+      expect(mail.to).to eq [email_address.email]
+    end
+
+    it 'renders the subject with the actor and target names' do
+      expect(mail.subject).to eq(
+        t(
+          'user_mailer.sts_consent_granted.subject',
+          actor_name: actor_friendly_name,
+          target_name: target_friendly_name,
+        ),
+      )
+    end
+
+    it 'renders the body with instructions and the disavowal link' do
+      expect(mail.html_part.body).to have_content(actor_friendly_name)
+      expect(mail.html_part.body).to have_content(
+        t('account.navigation.connected_services'),
+      )
+      expect(mail.html_part.body).to include(
+        '/events/disavow?disavowal_token=123abc',
+      )
+    end
+
+    context 'when the user prefers a non-English email language' do
+      before do
+        user.email_language = 'fr'
+        user.save!
+      end
+
+      it 'still renders the email in English' do
+        expect(mail.subject).to eq(
+          t(
+            'user_mailer.sts_consent_granted.subject',
+            actor_name: actor_friendly_name,
+            target_name: target_friendly_name,
+            locale: :en,
+          ),
+        )
+        expect(mail.html_part.body).to have_content(
+          I18n.t('mailer.privacy_policy', locale: :en),
+        )
+      end
+    end
+  end
   describe '#personal_key_sign_in' do
     let(:mail) do
       UserMailer.with(user: user, email_address: user.email_addresses.first)
@@ -292,7 +346,6 @@ RSpec.describe UserMailer, type: :mailer do
     it 'sends to the current email' do
       expect(mail.to).to eq [user.email]
     end
-
     it 'renders the subject' do
       expect(mail.subject).to eq t('user_mailer.personal_key_sign_in.subject')
     end

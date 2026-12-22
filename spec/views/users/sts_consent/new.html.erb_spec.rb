@@ -9,6 +9,7 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
   before do
     allow(view).to receive(:current_user).and_return(user)
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
+    @translation_key = 'state_passport'
     @sts_consent_form = StsConsentForm.new(
       user: user, target_issuer: target_issuer,
       actor_issuer: actor_issuer
