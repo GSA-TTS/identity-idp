@@ -53,7 +53,7 @@ RSpec.describe OutOfBandSessionAccessor do
     end
   end
 
-  describe '#load_idv_resolution_stepdown_pii' do
+  describe '#load_idv_stepdown_pii' do
     let(:issuer) { 'urn:gov:gsa:openidconnect:test' }
     let(:other_issuer) { 'urn:gov:gsa:openidconnect:other' }
     let(:stepdown_pii) do
@@ -70,14 +70,14 @@ RSpec.describe OutOfBandSessionAccessor do
     end
 
     it 'loads identity resolution stepdown data for the matching issuer' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         expiration: 5.minutes.in_seconds,
         document_capture_session_uuid:,
       )
 
-      stepdown = store.load_idv_resolution_stepdown_pii(issuer:)
+      stepdown = store.load_idv_stepdown_pii(issuer:)
 
       aggregate_failures do
         expect(stepdown).to be_kind_of(Pii::Attributes)
@@ -87,7 +87,7 @@ RSpec.describe OutOfBandSessionAccessor do
     end
 
     it 'does not store raw PII in the user session' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         document_capture_session_uuid:,
@@ -96,7 +96,7 @@ RSpec.describe OutOfBandSessionAccessor do
 
       raw_session = store.send(:session_data).dig(
         'warden.user.user.session',
-        :idv_resolution_stepdown,
+        :idv_stepdown,
       )
 
       aggregate_failures do
@@ -111,31 +111,31 @@ RSpec.describe OutOfBandSessionAccessor do
       write_out_of_band_user_session(
         session_uuid:,
         user_session: {
-          idv_resolution_stepdown: {
+          idv_stepdown: {
             issuer:,
             encrypted_pii: nil,
           },
         },
       )
 
-      expect(store.load_idv_resolution_stepdown_pii(issuer:)).to be_nil
+      expect(store.load_idv_stepdown_pii(issuer:)).to be_nil
     end
 
     it 'does not load identity resolution stepdown data for another issuer' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         expiration: 5.minutes.in_seconds,
         document_capture_session_uuid:,
       )
 
-      expect(store.load_idv_resolution_stepdown_pii(issuer: other_issuer)).to be_nil
+      expect(store.load_idv_stepdown_pii(issuer: other_issuer)).to be_nil
     end
 
     it 'does not load identity resolution stepdown data without a stored handoff' do
       writer_instance.put_locale('en')
 
-      expect(store.load_idv_resolution_stepdown_pii(issuer:)).to be_nil
+      expect(store.load_idv_stepdown_pii(issuer:)).to be_nil
     end
   end
 
@@ -146,7 +146,7 @@ RSpec.describe OutOfBandSessionAccessor do
     let(:stepped_down_at) { Time.zone.parse('2026-11-27 12:00:00 UTC') }
 
     it 'loads the stepdown time' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         document_capture_session_uuid:,
@@ -158,7 +158,7 @@ RSpec.describe OutOfBandSessionAccessor do
     end
 
     it 'does not load the stepdown time for another issuer' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         document_capture_session_uuid:,
@@ -176,7 +176,7 @@ RSpec.describe OutOfBandSessionAccessor do
     let(:stepdown_pii) { { first_name: 'Jane' } }
 
     it 'loads the stepdown document capture session uuid' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         document_capture_session_uuid:,
@@ -188,7 +188,7 @@ RSpec.describe OutOfBandSessionAccessor do
     end
 
     it 'does not load the uuid for another issuer' do
-      writer_instance.put_idv_resolution_stepdown(
+      writer_instance.put_idv_stepdown(
         issuer:,
         pii: stepdown_pii,
         document_capture_session_uuid:,

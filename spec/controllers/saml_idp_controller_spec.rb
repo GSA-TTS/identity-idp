@@ -818,7 +818,7 @@ RSpec.describe SamlIdpController do
           acr_values: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
           asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
           asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
         )
       end
 
@@ -1013,7 +1013,7 @@ RSpec.describe SamlIdpController do
           acr_values: Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
           asserted_ial_acr: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
           asserted_aal_acr: Saml::Idp::Constants::AAL2_AUTHN_CONTEXT_CLASSREF,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
         )
       end
 
@@ -3015,7 +3015,7 @@ RSpec.describe SamlIdpController do
           ].join(' '),
           asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
           asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
         )
       end
     end
@@ -3074,7 +3074,7 @@ RSpec.describe SamlIdpController do
           ].join(' '),
           asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
           asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
         )
       end
     end

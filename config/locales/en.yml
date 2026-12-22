@@ -138,7 +138,6 @@ account.verified_information.ssn: Social Security number
 account.welcome: Welcome
 anonymous_mailer.password_reset_missing_user.create_new_account: create a new account
 anonymous_mailer.password_reset_missing_user.info_no_account: You tried to reset your %{app_name} password but we don’t have an account linked to this email address.
-anonymous_mailer.password_reset_missing_user.info_request_different: You can request your password using a different email address that is connected to your %{app_name} account.
 anonymous_mailer.password_reset_missing_user.subject: Email not found
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
@@ -1907,7 +1906,7 @@ notices.privacy.security_and_privacy_practices: Security Practices and Privacy A
 notices.resend_confirmation_email.success: We sent another confirmation email.
 notices.session_cleared: For your security, we clear what you entered if you don’t move to a new page within %{minutes} minutes.
 notices.session_timedout: We signed you out. For your security, %{app_name} ends your session when you haven’t moved to a new page for %{minutes} minutes.
-notices.sign_in.recaptcha.disclosure_statement_html: This site is protected by reCAPTCHA and the Google %{google_policy_link_html} and %{google_tos_link_html} apply.
+notices.sign_in.recaptcha.disclosure_statement: This site is protected by reCAPTCHA.
 notices.signed_up_and_confirmed.first_paragraph_end: with a link to confirm your email address. Follow the link to continue adding this email to your account.
 notices.signed_up_and_confirmed.first_paragraph_start: We sent an email to
 notices.signed_up_and_confirmed.no_email_sent_explanation_start: Didn’t receive an email?
@@ -1942,6 +1941,7 @@ openid_connect.authorization.errors.pkce_parameter_pair: code_challenge and code
 openid_connect.authorization.errors.prompt_invalid: No valid prompt values found. Please see our documentation at https://developers.login.gov/support/#oidc-no-prompt
 openid_connect.authorization.errors.redirect_uri_invalid: redirect_uri is invalid. Please see our documentation at https://developers.login.gov/support/#oidc-invalid-redirect
 openid_connect.authorization.errors.redirect_uri_no_match: redirect_uri does not match registered redirect_uri. Please see our documentation at https://developers.login.gov/support/#oidc-redirect-match
+openid_connect.authorization.errors.site_key_unavailable: Site keys are temporarily unavailable for this account. Please try again later.
 openid_connect.authorization.errors.unauthorized_scope: Unauthorized scope. Please see our documentation at https://developers.login.gov/support/#oidc-unauthotized-scope
 openid_connect.logout.confirm: Yes, sign out of %{app_name}
 openid_connect.logout.deny: No, go to my account page
@@ -2047,17 +2047,13 @@ step_indicator.status.complete: Completed
 step_indicator.status.current: Current step
 step_indicator.status.not_complete: Not completed
 step_indicator.substep: Substep %{current} of %{total}
-sts_consent.about_description: Use MyTravelGov to apply for, renew, or track a U.S. passport online
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
 sts_consent.content: '%{america_gov_name}’s Super Intelligence will do this task for you. It only uses the services you approve, and it doesn’t store your personal information.'
 sts_consent.heading: Let %{america_gov_name} act for you
-sts_consent.learn_more: Learn more about MyTravelGov
-sts_consent.permissions_description: See and change your passport applications. See your uploaded documents (but not change them).
+sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
-sts_consent.service_permission: Start and submit your passport renewal
-sts_consent.shared_information_description: Full name, date of birth, Social Security number, mailing address
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
 time.am: AM
 time.formats.event_date: '%B %-d, %Y'
@@ -2253,10 +2249,6 @@ two_factor_authentication.piv_cac.nickname: Nickname
 two_factor_authentication.piv_cac.renamed: Successfully renamed your PIV/CAC method
 two_factor_authentication.please_try_again_html: Please try again in <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: Read about two-factor authentication
-two_factor_authentication.recaptcha.disclosure_statement_html: This site is protected by reCAPTCHA and the Google %{google_policy_link_html} and %{google_tos_link_html} apply. Read %{app_name}’s %{login_tos_link_html}.
-two_factor_authentication.recaptcha.google_policy_link: Privacy Policy
-two_factor_authentication.recaptcha.google_tos_link: Terms of Service
-two_factor_authentication.recaptcha.login_tos_link: Mobile Terms of Use
 two_factor_authentication.recommended: Recommended
 two_factor_authentication.totp_header_text: Enter your authentication app code
 two_factor_authentication.two_factor_aal3_choice: Additional authentication required
@@ -2545,6 +2537,10 @@ user_mailer.signup_with_your_email.reset_password_html: If you can’t remember 
 user_mailer.sp_connection.auth_method: authentication methods
 user_mailer.sp_connection.instructions_html: If this wasn’t you, %{reset_password_html} and change your %{auth_method_html} immediately.
 user_mailer.sp_connection.reset_password: reset your password
+user_mailer.sts_consent_granted.actor_services: Services %{actor_name} can use for you
+user_mailer.sts_consent_granted.instructions_html: To view or disconnect access for %{actor_name}, %{sign_in_link_html}. Go to “%{connected_services}” and scroll down to “%{actor_services}”.
+user_mailer.sts_consent_granted.sign_in_link: sign in to your account
+user_mailer.sts_consent_granted.subject: You allowed %{actor_name} to act for you on %{target_name}
 user_mailer.suspended_create_account.message: There was an issue creating your %{app_name} account with this email address. Please give our contact center a call at %{contact_number} and provide this code - %{support_code}.
 user_mailer.suspended_create_account.subject: We can’t create your account
 user_mailer.suspended_reset_password.message: There was an issue resetting your password. Please give our contact center a call at %{contact_number} and provide this code - %{support_code}.

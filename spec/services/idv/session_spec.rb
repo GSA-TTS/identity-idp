@@ -98,6 +98,31 @@ RSpec.describe Idv::Session do
     end
   end
 
+  describe '#invalidate_ssn_step!' do
+    before do
+      subject.ssn = '900701234'
+      subject.national_id_type = Idp::Constants::NationalIdType::ITIN
+      subject.invalidate_ssn_step!
+    end
+
+    it 'clears the ssn and national id type' do
+      expect(subject.ssn).to be_nil
+      expect(subject.national_id_type).to be_nil
+    end
+  end
+
+  describe '#itin?' do
+    it 'is true only when the national id type is ITIN' do
+      expect(subject.itin?).to eq(false)
+
+      subject.national_id_type = Idp::Constants::NationalIdType::SSN
+      expect(subject.itin?).to eq(false)
+
+      subject.national_id_type = Idp::Constants::NationalIdType::ITIN
+      expect(subject.itin?).to eq(true)
+    end
+  end
+
   describe '#add_failed_phone_step_number' do
     it 'adds uniq phone numbers in e164 format' do
       subject.add_failed_phone_step_number('+1703-555-1212')

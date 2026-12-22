@@ -31,7 +31,7 @@ module Idv
     end
 
     def updating_ssn?
-      ssn_form.updating_ssn?
+      ssn_form.updating_ssn? || itin_form.updating_itin?
     end
 
     def itin_enabled?
