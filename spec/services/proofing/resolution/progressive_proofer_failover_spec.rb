@@ -129,6 +129,44 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
     end
   end
 
+  context 'with an ITIN applicant' do
+    let(:applicant_pii) do
+      super().merge(national_id_type: Idp::Constants::NationalIdType::ITIN)
+    end
+
+    it 'never fails over to another vendor' do
+      expect(primary_proofer).to receive(:proof)
+        .with(hash_not_including(:national_id_type)).and_return(primary_result)
+      expect(fallback_proofer).not_to receive(:proof)
+
+      expect(proof.resolution_result).to equal(primary_result)
+      expect(proof.adjudicated_result.success?).to eq(false)
+      expect(resolution_stage).to include(
+        attempts: { primary_vendor => primary_result.to_h },
+        attempted_vendors: [primary_vendor],
+        failover_available: false,
+        failover_used: false,
+      )
+    end
+
+    it 'does not roll for failover' do
+      expect(proofer).not_to receive(:rand)
+
+      proof
+    end
+  end
+
+  context 'with an SSN applicant' do
+    let(:applicant_pii) do
+      super().merge(national_id_type: Idp::Constants::NationalIdType::SSN)
+    end
+
+    it 'fails over' do
+      expect(proof.resolution_success?).to eq(true)
+      expect(resolution_stage).to include(failover_available: true, failover_used: true)
+    end
+  end
+
   context 'with the rollout at 0 percent' do
     let(:percent) { 0 }
 

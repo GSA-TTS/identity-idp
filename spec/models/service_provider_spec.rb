@@ -81,7 +81,7 @@ RSpec.describe ServiceProvider do
     end
   end
 
-  describe '#idv_resolution_stepdown_allowed?' do
+  describe '#idv_stepdown_allowed?' do
     context 'when the issuer is allowlisted' do
       before do
         allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
@@ -89,7 +89,7 @@ RSpec.describe ServiceProvider do
       end
 
       it 'is true' do
-        expect(service_provider.idv_resolution_stepdown_allowed?).to be(true)
+        expect(service_provider.idv_stepdown_allowed?).to be(true)
       end
     end
 
@@ -100,7 +100,7 @@ RSpec.describe ServiceProvider do
       end
 
       it 'is false' do
-        expect(service_provider.idv_resolution_stepdown_allowed?).to be(false)
+        expect(service_provider.idv_stepdown_allowed?).to be(false)
       end
     end
   end

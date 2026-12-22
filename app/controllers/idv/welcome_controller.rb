@@ -5,13 +5,16 @@ module Idv
     include Idv::AvailabilityConcern
     include IdvStepConcern
     include StepIndicatorConcern
+    include IdvStepdownConcern
 
+    before_action :confirm_user_is_not_suspended
     before_action :confirm_step_allowed
     before_action :confirm_not_rate_limited
     before_action :cancel_previous_in_person_enrollments, only: :update
     before_action :check_for_pending_agent_proofed_user, only: :show
 
     def show
+      return redirect_stepped_down_request if request_has_stepped_down?
       analytics.idv_doc_auth_welcome_visited(**analytics_arguments.except(:proofing_components))
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
@@ -150,6 +153,11 @@ module Idv
 
         ab_test_bucket(:CLEAR1_ALLOWED) == :idv_clear1_allowed
       end
+    end
+
+    def redirect_stepped_down_request
+      idv_session.clear
+      redirect_to sp_session_request_url_with_updated_params, allow_other_host: true
     end
   end
 end

@@ -64,7 +64,7 @@
           </div>
           <div class="nds-summary__row">
             <div class="nds-summary__cell">
-              <dt class="nds-summary__label"><%= t('idv.form.ssn') %></dt>
+              <dt class="nds-summary__label"><%= @itin ? t('idv.form.itin_label') : t('idv.form.ssn') %></dt>
               <dd class="nds-summary__value">
                 <span class="nds-masked" data-nds-masked>
                   <span class="masked-text__text" data-masked="true">
@@ -72,7 +72,7 @@
                     <span aria-hidden="true" class="text-no-wrap"><%= "•••-••-#{@ssn.to_s.delete('-')[-4..]}" %></span>
                   </span>
                   <span class="masked-text__text display-none text-no-wrap" data-masked="false"><%= SsnFormatter.format(@ssn) %></span>
-                  <button type="button" class="nds-masked__toggle" data-nds-masked-toggle aria-pressed="false" aria-label="<%= t('forms.ssn.show') %>">
+                  <button type="button" class="nds-masked__toggle" data-nds-masked-toggle aria-pressed="false" aria-label="<%= @itin ? t('forms.itin.show') : t('forms.ssn.show') %>">
                     <%= render NDS::IconComponent.new(icon: :visibility_off, size: 16, class: 'nds-masked__icon-show') %>
                     <%= render NDS::IconComponent.new(icon: :visibility, size: 16, class: 'nds-masked__icon-hide', hidden: true) %>
                   </button>
@@ -116,7 +116,8 @@
 locals:
   @step_indicator_steps - the correct Idv::Flows variable for this flow
   @pii - user's information
-  @ssn - user's ssn
+  @ssn - user's ssn or itin
+  @itin - true if the user submitted an itin instead of an ssn
   @had_barcode_read_failure - show warning if there's a barcode read error
 %>
 
@@ -212,7 +213,7 @@ locals:
   </div>
   <div class="grid-row grid-gap grid-gap-2 padding-top-1">
     <div class='grid-col-fill'>
-      <%= t('idv.form.ssn') %>:
+      <%= @itin ? t('idv.form.itin_label') : t('idv.form.ssn') %>:
       <%= render(
             'shared/masked_text',
             text: SsnFormatter.format(@ssn),
@@ -222,7 +223,7 @@ locals:
               first_number: @ssn[0],
               last_number: @ssn[-1],
             ),
-            toggle_label: t('forms.ssn.show'),
+            toggle_label: @itin ? t('forms.itin.show') : t('forms.ssn.show'),
           ) %>
     </div>
     <div class='grid-auto'>

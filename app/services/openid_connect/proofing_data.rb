@@ -62,7 +62,7 @@ module OpenidConnect
     end
 
     def stepdown_pii
-      @stepdown_pii ||= session_accessor.load_idv_resolution_stepdown_pii(
+      @stepdown_pii ||= session_accessor.load_idv_stepdown_pii(
         issuer: identity.service_provider,
       )
     end
