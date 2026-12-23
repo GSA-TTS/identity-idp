@@ -241,7 +241,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
 
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('.progress__step[aria-current="step"]', text: 'Security')
-        expect(progress).to have_content('1 / 2')
+        expect(progress).to have_content(t('step_indicator.substep', current: 1, total: 2))
       end
     end
 
@@ -252,7 +252,9 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'emits the Security stepper on the second substep' do
         render
 
-        expect(view.content_for(:nds_header_progress)).to have_content('2 / 2')
+        expect(view.content_for(:nds_header_progress)).to have_content(
+          t('step_indicator.substep', current: 2, total: 2),
+        )
       end
     end
 
@@ -465,7 +467,9 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       it 'displays the security key image' do
         render
 
-        expect(rendered).to have_css('.card svg.width-full:not(.security-key--mobile)')
+        expect(rendered).to have_css(
+          '.card svg:not(.security-key--mobile) .security-key-image__key',
+        )
       end
 
       context 'when on a mobile device' do

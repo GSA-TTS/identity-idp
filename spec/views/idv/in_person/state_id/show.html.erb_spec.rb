@@ -123,7 +123,10 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       render_template
 
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 4, total: 12),
+      )
     end
 
     it 'puts the same fields to the same path under the identity_doc param' do

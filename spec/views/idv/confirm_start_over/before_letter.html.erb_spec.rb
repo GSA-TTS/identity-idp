@@ -32,9 +32,9 @@ RSpec.describe 'idv/confirm_start_over/before_letter.html.erb' do
       expect(rendered).not_to have_button(t('idv.buttons.continue_plain'))
     end
 
-    it 'renders a secondary back action to the fallback path without the legacy back link' do
+    it 'renders a tertiary back action to the fallback path without the legacy back link' do
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--secondary[href='#{idv_request_letter_path}']",
+        ".auth__actions a.usa-button--tertiary[href='#{idv_request_letter_path}']",
         text: t('forms.buttons.back'),
       )
       expect(rendered).not_to have_css('.border-top')

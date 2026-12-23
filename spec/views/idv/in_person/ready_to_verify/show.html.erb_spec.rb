@@ -477,7 +477,10 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
       )
 
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '12 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 12, total: 12),
+      )
     end
 
     it 'renders the barcode, deadline and what to do at the Post Office' do

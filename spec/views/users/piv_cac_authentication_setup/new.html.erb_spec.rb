@@ -156,7 +156,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
         rendered
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css('.progress__step[aria-current="step"]', text: 'Security')
-        expect(progress).to have_content('1 / 2')
+        expect(progress).to have_content(t('step_indicator.substep', current: 1, total: 2))
       end
     end
 
@@ -166,7 +166,9 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
 
       it 'emits the Security stepper on the second substep' do
         rendered
-        expect(view.content_for(:nds_header_progress)).to have_content('2 / 2')
+        expect(view.content_for(:nds_header_progress)).to have_content(
+          t('step_indicator.substep', current: 2, total: 2),
+        )
       end
     end
 

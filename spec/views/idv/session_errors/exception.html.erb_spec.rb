@@ -57,9 +57,9 @@ RSpec.describe 'idv/session_errors/exception.html.erb' do
         '.auth--form-page h1',
         text: t('idv.failure.sessions.exception'),
       )
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
       expect(rendered).to have_css(
-        ".auth__form-page-body .copy--muted p a[href='#{contact_redirect_url}']",
+        ".auth__intro-description .copy--muted p a[href='#{contact_redirect_url}']",
         text: t('idv.failure.exceptions.link'),
       )
     end
@@ -77,7 +77,7 @@ RSpec.describe 'idv/session_errors/exception.html.erb' do
         ".auth__actions a.usa-button--tertiary[target=_blank][href='#{contact_redirect_url}']",
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
-      expect(rendered).to_not have_css('.nds-troubleshooting-options h2')
+      expect(rendered).to_not have_css('.troubleshooting-options h2')
     end
   end
 end

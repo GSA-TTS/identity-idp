@@ -60,17 +60,17 @@ RSpec.describe 'idv/phone_errors/timeout.html.erb' do
       expect(rendered).to have_css('.auth__header--with-media .nds-status-icon--warning')
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css('.auth--form-page h1', text: t('idv.failure.phone.heading'))
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
       expect(rendered).to have_css(
-        '.auth__form-page-body .copy--muted p',
+        '.auth__intro-description .copy--muted p',
         text: t('idv.failure.phone.timeout'),
       )
     end
 
     it 'sets the verification header progress to the phone substep' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '8 / 12',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 8, total: 12),
       )
     end
 
@@ -87,7 +87,7 @@ RSpec.describe 'idv/phone_errors/timeout.html.erb' do
         ".auth__actions a.usa-button--tertiary[target=_blank][href='#{contact_redirect_url}']",
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
-      expect(rendered).to_not have_css('.nds-troubleshooting-options h2')
+      expect(rendered).to_not have_css('.troubleshooting-options h2')
       expect(rendered).to_not have_link(t('idv.troubleshooting.options.learn_more_verify_by_phone'))
     end
 
