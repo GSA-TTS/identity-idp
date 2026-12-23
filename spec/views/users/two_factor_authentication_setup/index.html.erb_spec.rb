@@ -194,8 +194,21 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('nds.mfa_setup.heading'))
     end
 
-    it 'renders the mfa options card list container' do
-      expect(rendered).to have_css('.mfa-options[data-mfa-options]')
+    it 'renders the mfa options card list inside the form' do
+      expect(rendered).to have_css(
+        "form[action='#{authentication_methods_setup_path}'] .mfa-options",
+      )
+    end
+
+    it 'renders the subtitle as centered muted DS copy' do
+      expect(rendered).to have_css(
+        '.auth__intro-description p',
+        text: t('nds.mfa_setup.intro'),
+      )
+    end
+
+    it 'uses the DS mobile heading size for the form page' do
+      expect(rendered).to have_css('.auth--form-page .auth__intro h1')
     end
 
     it 'renders each option as a card submit control with a title' do
@@ -222,6 +235,11 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
     it 'renders the more options button when there are more than two options' do
       expect(rendered).to have_css('.mfa-options__more', text: t('mfa.more_options'))
+    end
+
+    it 'renders more options after the card list, not inside it' do
+      expect(rendered).to have_css('.mfa-options + .mfa-options__more')
+      expect(rendered).to have_no_css('.mfa-options .mfa-options__more')
     end
 
     it 'posts the form with :patch to authentication_methods_setup_path' do
@@ -251,15 +269,16 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       it 'sets the header progress to Security substep 1 / 2' do
         rendered
         progress = view.content_for(:nds_header_progress)
-        expect(progress).to have_css('nds-progress.progress')
+        expect(progress).to have_css('div.progress')
         expect(progress).to have_css(
           '.progress__step[aria-current="step"]',
           text: t('step_indicator.flows.account_creation.security'),
         )
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
+        expect(progress).to have_no_css('.progress__step-counter')
       end
     end
 
@@ -270,9 +289,23 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         rendered
         progress = view.content_for(:nds_header_progress)
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '2 / 2',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 2, total: 2),
         )
+        expect(progress).to have_no_css('.progress__step-counter')
+      end
+    end
+
+    context 'with a success flash from the previous setup step' do
+      before { flash[:success] = t('notices.phone_confirmed') }
+
+      it 'renders a text-only toast instead of a success alert' do
+        expect(rendered).to have_css(
+          'lg-toast.toast',
+          text: t('notices.phone_confirmed'),
+        )
+        expect(rendered).not_to have_css('lg-toast.toast .usa-icon')
+        expect(rendered).not_to have_css('.usa-alert--success')
       end
     end
 
@@ -293,12 +326,46 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(rendered).to have_content(t('nds.mfa_setup.intro_second'))
       end
 
-      it 'renders skip as a secondary button in the actions region, not a link' do
+      it 'lists every option without collapsing behind more options' do
+        expect(rendered).not_to have_css('.mfa-options__item--extra')
+        expect(rendered).not_to have_css('.mfa-options__more')
+      end
+
+      it 'renders skip as a tertiary button in the actions region' do
         expect(rendered).to have_css(
-          '.auth__actions a.usa-button.usa-button--secondary',
+          '.auth__actions a.usa-button.usa-button--tertiary',
           text: t('mfa.skip'),
         )
         expect(rendered).to have_no_link(t('links.cancel_account_creation'))
+      end
+    end
+
+    context 'when a single-use method is already configured' do
+      let(:user) { create(:user, :with_piv_or_cac) }
+
+      it 'omits the configured method instead of rendering a disabled card, as in Figma' do
+        expect(rendered).to have_css('.mfa-options .card--mfa')
+        expect(rendered).not_to have_css('.card--mfa[value="piv_cac"]')
+        expect(rendered).not_to have_css('.card--mfa[disabled]')
+      end
+    end
+
+    context 'when a method is at its per-account limit' do
+      let(:user) { create(:user, :with_authentication_app, :with_phone) }
+
+      before do
+        allow(IdentityConfig.store).to receive(:max_auth_apps_per_account).and_return(1)
+      end
+
+      it 'omits that method and keeps methods still under their limit' do
+        expect(rendered).not_to have_css('.card--mfa[value="auth_app"]')
+        expect(rendered).to have_css(
+          '.card--mfa[value="phone"]',
+          text: t(
+            'two_factor_authentication.two_factor_choice_options.configurations_added',
+            count: 1,
+          ),
+        )
       end
     end
 
@@ -306,7 +373,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       expect(rendered).not_to have_css('.nds-status-icon')
       expect(rendered).not_to have_content(t('mfa.recommendation'))
       expect(rendered).not_to have_css(
-        '.card__badge',
+        '.badge',
         text: t('two_factor_authentication.recommended'),
       )
     end
@@ -324,7 +391,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders the step-up heading with the status icon' do
         expect(rendered).to have_css(
-          '.auth--form-page h1',
+          'section.auth--form-page .auth__intro h1',
           text: t('nds.mfa_setup.heading_step_up'),
         )
         expect(rendered).to have_css(
@@ -333,14 +400,13 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         )
       end
 
-      it 'renders the phishing-resistant intro and recommendation below a divider' do
-        expect(rendered).not_to have_css('.auth__intro-description')
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      it 'renders the short phishing-resistant intro as the centered intro' do
+        expect(rendered).not_to have_css('hr.divider')
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy p',
-          text: t('two_factor_authentication.two_factor_aal3_choice_intro'),
+          '.auth__intro-description p',
+          text: t('nds.mfa_setup.intro_phishing_resistant'),
         )
-        expect(rendered).to have_css('.auth__form-page-body .copy p', text: t('mfa.recommendation'))
+        expect(rendered).not_to have_content(t('mfa.recommendation'))
       end
 
       it 'offers only phishing-resistant methods, all expanded' do
@@ -350,12 +416,10 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(rendered).not_to have_css('.mfa-options__more')
       end
 
-      it 'renders cancel back to the partner in the actions region' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{return_to_sp_cancel_path}']",
-          text: t('links.cancel'),
-        )
+      it 'does not render a cancel or skip action, as in Figma' do
+        expect(rendered).to have_no_link(t('links.cancel'))
         expect(rendered).to have_no_link(t('mfa.skip'))
+        expect(rendered).not_to have_css('.auth__actions')
       end
 
       it 'does not render the account creation progress' do
@@ -369,7 +433,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         it 'lists PIV/CAC first with a Recommended tag' do
           cards = Nokogiri::HTML(rendered).css('.mfa-options .card--mfa')
           expect(cards.first['value']).to eq('piv_cac')
-          expect(cards.first.at_css('.card__badge').text).to eq(
+          expect(cards.first.at_css('.badge.badge--primary').text).to eq(
             t('two_factor_authentication.recommended'),
           )
         end
@@ -391,11 +455,11 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(rendered).not_to have_css('.nds-status-icon')
       end
 
-      it 'renders the phishing-resistant intro below a divider' do
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      it 'renders the phishing-resistant intro as the centered intro' do
+        expect(rendered).not_to have_css('hr.divider')
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy p',
-          text: t('two_factor_authentication.two_factor_aal3_choice_intro'),
+          '.auth__intro-description p',
+          text: t('nds.mfa_setup.intro_phishing_resistant'),
         )
         expect(rendered).not_to have_content(t('nds.mfa_setup.intro'))
       end
@@ -410,8 +474,8 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       it 'keeps the account creation progress at Security 1 / 2' do
         rendered
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
       end
     end
@@ -428,7 +492,7 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
 
       it 'renders the step-up heading with the status icon' do
         expect(rendered).to have_css(
-          '.auth--form-page h1',
+          'section.auth--form-page .auth__intro h1',
           text: t('nds.mfa_setup.heading_step_up'),
         )
         expect(rendered).to have_css(
@@ -436,13 +500,13 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         )
       end
 
-      it 'renders the PIV/CAC intro and recommendation below a divider' do
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      it 'renders the short PIV/CAC intro as the centered intro' do
+        expect(rendered).not_to have_css('hr.divider')
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy p',
-          text: t('two_factor_authentication.two_factor_hspd12_choice_intro'),
+          '.auth__intro-description p',
+          text: t('nds.mfa_setup.intro_piv_cac'),
         )
-        expect(rendered).to have_css('.auth__form-page-body .copy p', text: t('mfa.recommendation'))
+        expect(rendered).not_to have_content(t('mfa.recommendation'))
       end
 
       it 'offers only PIV/CAC' do
@@ -450,11 +514,50 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
         expect(values).to eq(%w[piv_cac])
       end
 
-      it 'renders cancel back to the partner in the actions region' do
+      it 'does not render a cancel or skip action, as in Figma' do
+        expect(rendered).to have_no_link(t('links.cancel'))
+        expect(rendered).to have_no_link(t('mfa.skip'))
+        expect(rendered).not_to have_css('.auth__actions')
+      end
+    end
+
+    it 'does not render the personal key deprecation warning by default' do
+      expect(rendered).to_not have_content(t('mfa.personal_key_deprecation_warning'))
+    end
+
+    context 'when the personal key deprecation warning applies' do
+      before do
+        allow(@presenter).to receive(:show_personal_key_deprecation_warning?).and_return(true)
+      end
+
+      it 'renders a DS warning alert above the heading' do
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{return_to_sp_cancel_path}']",
-          text: t('links.cancel'),
+          'section.auth--form-page .usa-alert.usa-alert--warning',
+          text: t('mfa.personal_key_deprecation_warning'),
         )
+        expect(rendered.index(t('mfa.personal_key_deprecation_warning'))).to be <
+                                                                             rendered.index('<h1')
+      end
+
+      it 'has a title matching the Figma upsell heading' do
+        expect(view).to receive(:title=).with(t('users.second_mfa_reminder.heading'))
+
+        render
+      end
+
+      it 'renders the form page heading group with every option and no progress' do
+        expect(rendered).to have_css(
+          'section.auth--form-page .auth__intro h1',
+          text: t('users.second_mfa_reminder.heading'),
+        )
+        expect(rendered).not_to have_content(t('nds.mfa_setup.heading'))
+        expect(rendered).to have_css(
+          'section.auth--form-page .auth__intro h1 + .auth__intro-description p',
+          text: t('nds.mfa_setup.intro_personal_key'),
+        )
+        expect(rendered).not_to have_css('.mfa-options__item--extra')
+        expect(rendered).not_to have_css('.mfa-options__more')
+        expect(view.content_for(:nds_header_progress)).to be_blank
       end
     end
   end

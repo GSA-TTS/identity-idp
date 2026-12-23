@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe NDS::ToastComponent, type: :component do
   it 'renders lg-toast.toast with the announcement structure' do
-    rendered = render_inline(NDS::ToastComponent.new(message: 'Saved'))
+    rendered = render_inline(NDS::ToastComponent.new(message: 'Saved', icon: true))
 
     expect(rendered).to have_css('lg-toast.toast[data-open="false"]', visible: :all)
     expect(rendered).to have_css(
@@ -11,6 +11,17 @@ RSpec.describe NDS::ToastComponent, type: :component do
     )
     expect(rendered).to have_css('.toast__announcement .toast__icon .usa-icon', visible: :all)
     expect(rendered).to have_css('p.toast__text', text: 'Saved', visible: :all)
+  end
+
+  it 'renders the DS text-only toast without an icon by default' do
+    rendered = render_inline(NDS::ToastComponent.new(message: 'Saved'))
+
+    expect(rendered).not_to have_css('.toast__icon', visible: :all)
+    expect(rendered).to have_css(
+      '.toast__announcement > p.toast__text:only-child',
+      text: 'Saved',
+      visible: :all,
+    )
   end
 
   it 'renders content from a block when no message given' do

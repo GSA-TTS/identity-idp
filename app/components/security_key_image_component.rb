@@ -36,8 +36,6 @@ class SecurityKeyImageComponent < BaseComponent
 
   def css_class
     [
-      'width-full',
-      'height-auto',
       mobile? && 'security-key--mobile',
       *tag_options[:class],
     ].select(&:present?).join(' ')

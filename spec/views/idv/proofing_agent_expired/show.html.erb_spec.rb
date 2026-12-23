@@ -34,27 +34,28 @@ RSpec.describe 'idv/proofing_agent_expired/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the heading' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
+    it 'renders the form page with the heading' do
+      expect(rendered).to have_selector('section.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('idv.proofing_agent_expired.heading'),
+        text: t('nds.idv_status.link_expired_heading'),
       )
     end
 
-    it 'renders the warning status-icon badge above the heading' do
-      expect(rendered).to have_selector('.auth__header--with-media .nds-status-icon--warning')
-      expect(rendered).to have_selector('.nds-status-icon--warning .usa-icon')
-    end
-
-    it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
-    end
-
-    it 'renders the body copy' do
+    it 'renders the warning status-icon well above the heading' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: t('idv.proofing_agent_expired.body', validity_hours: hours),
+        '.auth__header--with-media .nds-status-icon--warning .usa-icon',
+      )
+    end
+
+    it 'renders no divider under the heading' do
+      expect(rendered).not_to have_selector('hr.divider')
+    end
+
+    it 'renders the copy as the intro' do
+      expect(rendered).to have_selector(
+        '.auth__intro-description',
+        text: t('nds.idv_status.proofing_agent_expired', validity_hours: hours),
       )
     end
 

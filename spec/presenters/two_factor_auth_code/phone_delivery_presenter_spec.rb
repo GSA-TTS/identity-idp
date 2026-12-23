@@ -129,6 +129,18 @@ RSpec.describe TwoFactorAuthCode::PhoneDeliveryPresenter do
     end
   end
 
+  describe '#nds_alert_countdown_phases' do
+    it 'names the NDS resend button in the expired phase and keeps the others' do
+      nds_phases = presenter.nds_alert_countdown_phases
+      legacy_phases = presenter.alert_countdown_phases
+
+      expect(nds_phases.last).to eq(
+        legacy_phases.last.merge(label: t('nds.otp_verification.code_expired_html')),
+      )
+      expect(nds_phases[0...-1]).to eq(legacy_phases[0...-1])
+    end
+  end
+
   describe '#phone_call_text' do
     let(:phone_call) { t('two_factor_authentication.otp_delivery_preference.phone_call') }
 

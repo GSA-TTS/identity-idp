@@ -34,8 +34,25 @@ RSpec.describe NDS::CardComponent, type: :component do
       c.with_trailing { 'TRAIL' }
       'Body'
     end
-    expect(rendered).to have_css('.card__inner > .card__trailing', text: 'TRAIL')
-    expect(rendered).to have_css('.card__inner > .card__body', text: 'Body')
+    expect(rendered).to have_css('div.card__inner > span.card__trailing', text: 'TRAIL')
+    expect(rendered).to have_css('div.card__inner > div.card__body', text: 'Body')
+  end
+
+  it 'uses phrasing-content spans inside a button card' do
+    rendered = render_inline(NDS::CardComponent.new(button: true)) do |c|
+      c.with_trailing { 'TRAIL' }
+      'Body'
+    end
+    expect(rendered).to have_css(
+      'button.card > span.card__inner > span.card__body + span.card__trailing',
+    )
+    expect(rendered).not_to have_css('button div')
+  end
+
+  it 'uses spans inside a non-GET url card rendered through button_to' do
+    rendered = render_inline(NDS::CardComponent.new(url: '/x', method: :post)) { 'Body' }
+    expect(rendered).to have_css('form.card-form button.card > span.card__inner > span.card__body')
+    expect(rendered).not_to have_css('button div')
   end
 
   it 'passes through custom classes (e.g. --mfa)' do

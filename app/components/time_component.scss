@@ -1,0 +1,12 @@
+// The server renders UTC; hide it until the element rewrites it in local time,
+// and reveal it after 2s in case the script never loads.
+.js lg-time:not(:defined) {
+  animation: lg-time-reveal 0s 2s forwards;
+  visibility: hidden;
+}
+
+@keyframes lg-time-reveal {
+  to {
+    visibility: visible;
+  }
+}

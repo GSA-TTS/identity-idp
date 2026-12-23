@@ -33,7 +33,10 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__intro h1', text: t('headings.verify_email'))
+      expect(rendered).to have_css(
+        '.auth__intro h1',
+        text: t('headings.verify_email'),
+      )
       expect(rendered).to have_css('.auth__intro-description strong', text: email)
     end
 
@@ -42,23 +45,25 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
 
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: 'This does not mean your account has been deleted.',
+        text: 'Your account isn’t deleted yet.',
       )
     end
 
-    it 'renders the heads up card with the waiting period and cancel notes' do
+    it 'renders the heads up info alert with the waiting period and cancel notes' do
       render
 
-      expect(rendered).to have_css(
-        '.card h2',
+      expect(rendered).not_to have_css('.card')
+      alert = Capybara.string(rendered).find('.usa-alert--info')
+      expect(alert).to have_css(
+        '.usa-alert__heading',
         text: t('nds.destructive_account_reset.confirm_request.heads_up'),
       )
-      expect(rendered).to have_css(
-        '.card p',
+      expect(alert).to have_css(
+        '.usa-alert__text',
         text: t('nds.destructive_account_reset.confirm_request.second_email', waiting_period:),
       )
-      expect(rendered).to have_css(
-        '.card p',
+      expect(alert).to have_css(
+        '.usa-alert__text',
         text: t('nds.destructive_account_reset.confirm_request.cancel_note'),
       )
       expect(rendered).to have_content(waiting_period)
@@ -67,28 +72,15 @@ RSpec.describe 'destructive_account_reset/confirm_request/show.html.erb' do
     it 'does not link the cancel note, since cancelling requires the emailed token' do
       render
 
-      expect(rendered).not_to have_css('.card a')
+      expect(rendered).not_to have_css('.usa-alert a')
     end
 
-    it 'renders the SMS security note' do
+    it 'omits the SMS security note, which Product Flows does not show' do
       render
 
-      expect(rendered).to have_css(
-        '.card p',
-        text: t('destructive_account_reset.confirm_request.security_note'),
+      expect(rendered).not_to have_content(
+        t('destructive_account_reset.confirm_request.security_note'),
       )
-    end
-
-    context 'without a phone configured' do
-      let(:sms_phone) { false }
-
-      it 'omits the SMS security note' do
-        render
-
-        expect(rendered).not_to have_content(
-          t('destructive_account_reset.confirm_request.security_note'),
-        )
-      end
     end
   end
 end

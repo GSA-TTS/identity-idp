@@ -118,6 +118,22 @@ RSpec.describe Idv::VerifyInfoController do
       expect(response).to render_template :show
     end
 
+    it 'assigns no resolution warning' do
+      get :show
+
+      expect(assigns(:resolution_warning)).to be_nil
+      expect(assigns(:resolution_warning_attempts)).to be_nil
+    end
+
+    context 'when a session error redirected here with a warning in the flash' do
+      it 'assigns the warning and the remaining attempts for the alert' do
+        get :show, flash: { resolution_warning: 'sessions', resolution_warning_attempts: 3 }
+
+        expect(assigns(:resolution_warning)).to eq('sessions')
+        expect(assigns(:resolution_warning_attempts)).to eq(3)
+      end
+    end
+
     it 'assigns @itin as false when an SSN was submitted' do
       subject.idv_session.national_id_type = Idp::Constants::NationalIdType::SSN
 

@@ -22,7 +22,7 @@ import { RetrySubmissionError } from './submission-complete';
 import SuspenseErrorBoundary from './suspense-error-boundary';
 import SubmissionInterstitial from './submission-interstitial';
 import withProps from '../higher-order/with-props';
-import { InPersonContext, SelfieCaptureContext } from '../context';
+import { InPersonContext, SelfieCaptureContext, SubmissionPendingContext } from '../context';
 
 interface DocumentCaptureProps {
   /**
@@ -59,12 +59,20 @@ function DocumentCapture({ onStepChange = () => {} }: DocumentCaptureProps) {
   const documentFormStep: FormStep = {
     name: 'documents',
     form: DocumentsStep,
-    title: t('doc_auth.headings.document_capture'),
+    title: ndsLayout
+      ? t('doc_auth.headings.document_capture_short')
+      : t('doc_auth.headings.document_capture'),
   };
   const passportFormStep: FormStep = {
     name: 'passport',
     form: PassportStep,
-    title: t('doc_auth.headings.document_capture_passport'),
+    title: ndsLayout
+      ? t(
+          idType === 'passport_card'
+            ? 'doc_auth.headings.passport_card_capture'
+            : 'doc_auth.headings.passport_capture',
+        )
+      : t('doc_auth.headings.document_capture_passport'),
   };
   const idFormStep: FormStep =
     idType === 'passport' || idType === 'passport_card' ? passportFormStep : documentFormStep;
@@ -152,14 +160,24 @@ function DocumentCapture({ onStepChange = () => {} }: DocumentCaptureProps) {
   const inPersonSteps: FormStep[] =
     inPersonURL === undefined
       ? []
-      : ([prepareFormStep, locationFormStep, flowPath === 'hybrid' && hybridFormStep].filter(
-          Boolean,
-        ) as FormStep[]);
+      : ([
+          // The refreshed flow goes straight to the Post Office search.
+          !ndsLayout && prepareFormStep,
+          locationFormStep,
+          flowPath === 'hybrid' && hybridFormStep,
+        ].filter(Boolean) as FormStep[]);
+
+  const isSubmissionPending =
+    !!submissionFormValues && (!submissionError || submissionError instanceof RetrySubmissionError);
+  // NDS keeps the upload step on screen while processing, so a status retry isn't a review error.
+  const hasReviewError = ndsLayout
+    ? !!submissionError && !(submissionError instanceof RetrySubmissionError)
+    : !!submissionError;
 
   let steps = documentsFormSteps;
   if (isInPersonStepEnabled) {
     steps = inPersonSteps;
-  } else if (submissionError) {
+  } else if (hasReviewError) {
     steps = [reviewFormStep, ...inPersonSteps];
   }
   // If the user got here by opting-in to in-person proofing, when skipDocAuthFromHowToVerify === true
@@ -170,29 +188,57 @@ function DocumentCapture({ onStepChange = () => {} }: DocumentCaptureProps) {
     (stepName && ['location', 'prepare', 'switch_back'].includes(stepName)) || isInPersonStepEnabled
       ? VerifyFlowPath.IN_PERSON
       : VerifyFlowPath.DEFAULT;
+  const submissionProcess = submissionFormValues && (
+    <SuspenseErrorBoundary
+      fallback={<PromptOnNavigate />}
+      onError={setSubmissionError}
+      handledError={submissionError}
+    >
+      {submissionError instanceof RetrySubmissionError ? (
+        <SubmissionStatus />
+      ) : (
+        <Submission payload={submissionFormValues} />
+      )}
+    </SuspenseErrorBoundary>
+  );
+
   return (
     <>
-      {/* The NDS in-person frames show no step indicator. */}
-      {!(ndsLayout && stepIndicatorPath === VerifyFlowPath.IN_PERSON) && (
+      {/* NDS pages show progress in the page header instead. */}
+      {!ndsLayout && (
         <VerifyFlowStepIndicator currentStep="document_capture" path={stepIndicatorPath} />
       )}
-      {submissionFormValues &&
-      (!submissionError || submissionError instanceof RetrySubmissionError) ? (
+      {ndsLayout && isSubmissionPending && submissionProcess}
+      {ndsLayout ? (
+        <>
+          {hasReviewError && !(submissionError instanceof UploadFormEntriesError) && (
+            <Alert type="error" className="margin-bottom-4">
+              {t('doc_auth.errors.general.network_error')}
+            </Alert>
+          )}
+          <SubmissionPendingContext.Provider value={isSubmissionPending}>
+            <FormSteps
+              key={hasReviewError ? 'review' : 'capture'}
+              steps={steps}
+              initialValues={initialValues}
+              initialActiveErrors={initialActiveErrors}
+              onComplete={submitForm}
+              onStepChange={setStepName}
+              onStepSubmit={trackSubmitEvent}
+              autoFocus={hasReviewError}
+              titleFormat={`%{step} - ${appName}`}
+              initialStep={isInPersonStepEnabled ? steps[0].name : undefined}
+            />
+          </SubmissionPendingContext.Provider>
+        </>
+      ) : null}
+      {!ndsLayout && isSubmissionPending && (
         <>
           <SubmissionInterstitial autoFocus />
-          <SuspenseErrorBoundary
-            fallback={<PromptOnNavigate />}
-            onError={setSubmissionError}
-            handledError={submissionError}
-          >
-            {submissionError instanceof RetrySubmissionError ? (
-              <SubmissionStatus />
-            ) : (
-              <Submission payload={submissionFormValues} />
-            )}
-          </SuspenseErrorBoundary>
+          {submissionProcess}
         </>
-      ) : (
+      )}
+      {!ndsLayout && !isSubmissionPending && (
         <>
           {submissionError && !(submissionError instanceof UploadFormEntriesError) && (
             <Alert type="error" className="margin-bottom-4">

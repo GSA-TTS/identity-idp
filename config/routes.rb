@@ -241,6 +241,9 @@ Rails.application.routes.draw do
         post '/nds/set_identity_level' => 'nds_pages#set_identity_level',
              as: :nds_set_identity_level
         post '/nds/sign_out' => 'nds_pages#sign_out_dev', as: :nds_sign_out
+        post '/nds/simulated_document_capture_failure' =>
+               'nds_pages#simulated_document_capture_failure',
+             as: :nds_simulated_document_capture_failure
         get '/nds/:page' => 'nds_pages#show', as: :nds_page
 
         get '/mock_socure/document_capture' => 'mock_socure#index'
