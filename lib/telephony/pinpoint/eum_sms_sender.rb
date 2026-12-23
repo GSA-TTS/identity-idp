@@ -42,6 +42,7 @@ module Telephony
           region: sms_config.region,
           credentials: AwsCredentialBuilder.new(sms_config).call,
           retry_limit: 0,
+          max_attempts: 1,
           log_formatter: LOG_FORMATTER,
           instance_profile_credentials_timeout: 1,
           instance_profile_credentials_retries: 5,
@@ -54,10 +55,21 @@ module Telephony
           return failure('UNKNOWN_FAILURE', 0, 'Missing origination identity', start: start)
         end
 
+        # Check E.164 shape, not numbering-plan validity; metadata can lag new allocations.
+        destination = Phonelib.parse(to).e164
+        unless destination&.match?(/\A\+[1-9]\d{1,14}\z/)
+          return failure(
+            'PERMANENT_FAILURE',
+            0,
+            'Invalid destination phone number',
+            start: start,
+            error_class: PermanentFailureError,
+          )
+        end
+
         CLIENT_POOL[sms_config].with do |client|
           result = client.send_text_message(
-            # App phones are display-formatted (e.g. "+1 202-555-0100"); EUM requires E.164.
-            destination_phone_number: Phonelib.parse(to).e164,
+            destination_phone_number: destination,
             origination_identity: origination_identity,
             message_body: message,
             message_type: 'TRANSACTIONAL',
@@ -80,8 +92,20 @@ module Telephony
           error_class: error_class,
           reason: safe_reason(error),
         )
-      rescue Seahorse::Client::NetworkingError
-        # No idempotency token: a network failure may follow acceptance. Never fail over.
+      rescue Seahorse::Client::NetworkingError => error
+        # Only connection-establishment failures prove this single attempt was not sent.
+        case error.original_error
+        when Net::OpenTimeout, Errno::ECONNREFUSED, SocketError
+          return failure(
+            'TEMPORARY_FAILURE',
+            0,
+            'Connection failed before sending',
+            start: start,
+            error_class: TemporaryFailureError,
+          )
+        end
+
+        # No idempotency token: other network failures may follow acceptance. Never fail over.
         failure(
           'UNKNOWN_FAILURE',
           0,

@@ -54,11 +54,79 @@ RSpec.describe Telephony::Pinpoint::EumSmsSender do
       region: sms_config.region,
       credentials: credentials,
       retry_limit: 0,
+      max_attempts: 1,
       log_formatter: described_class::LOG_FORMATTER,
       instance_profile_credentials_timeout: 1,
       instance_profile_credentials_retries: 5,
     )
     described_class.build_client(sms_config)
+  end
+
+  %w[legacy standard adaptive].each do |mode|
+    context "with #{mode} SDK retries configured" do
+      let(:request) { stub_request(:post, 'https://sms-voice.us-west-2.amazonaws.com/') }
+
+      before do
+        sms_config.region = 'us-west-2'
+        allow(ENV).to receive(:[]).and_call_original
+        allow(ENV).to receive(:[]).with('AWS_RETRY_MODE').and_return(mode)
+        allow(ENV).to receive(:[]).with('AWS_MAX_ATTEMPTS').and_return('3')
+        builder = instance_double(
+          Telephony::Pinpoint::AwsCredentialBuilder,
+          call: Aws::Credentials.new('test-access-key', 'test-secret-key'),
+        )
+        allow(Telephony::Pinpoint::AwsCredentialBuilder).to receive(:new).and_return(builder)
+        actual_client = described_class.build_client(sms_config)
+        stub_const(
+          "#{described_class}::CLIENT_POOL",
+          { sms_config => FakeConnectionPool.new { actual_client } },
+        )
+      end
+
+      it 'makes only one HTTP attempt on a retryable service failure' do
+        request.to_return(
+          status: 500,
+          headers: { 'x-amzn-errortype' => 'InternalServerException' },
+          body: '{"Message":"Internal error"}',
+        )
+
+        expect(response.error).to be_a(Telephony::TemporaryFailureError)
+        expect(request).to have_been_requested.once
+      end
+
+      it 'does not retry an ambiguous network failure' do
+        request.to_raise(Net::ReadTimeout)
+
+        expect(response.error).to be_a(Telephony::UnknownFailureError)
+        expect(request).to have_been_requested.once
+      end
+    end
+  end
+
+  context 'with an E.164-shaped destination unknown to local numbering metadata' do
+    let(:recipient) { '+999' }
+
+    it 'leaves numbering-plan validation to the service' do
+      client.stub_responses(:send_text_message, 'ValidationException')
+      expect(response.success?).to eq(false)
+      expect(client.api_requests.last[:params][:destination_phone_number]).to eq(recipient)
+    end
+  end
+
+  [nil, '', 'not-a-number', '+1234567890123456'].each do |invalid_number|
+    context "with destination #{invalid_number.inspect}" do
+      let(:recipient) { invalid_number }
+
+      it 'returns a recipient failure without calling AWS or logging the input' do
+        expect(client).not_to receive(:send_text_message)
+        expect(response.error).to be_a(Telephony::PermanentFailureError)
+        expect(response.extra).to include(
+          delivery_status: 'PERMANENT_FAILURE',
+          status_message: 'Invalid destination phone number',
+        )
+        expect(response.to_h.to_json).not_to include(invalid_number) if invalid_number.present?
+      end
+    end
   end
 
   it 'reports API acceptance rather than handset delivery' do
@@ -197,13 +265,27 @@ RSpec.describe Telephony::Pinpoint::EumSmsSender do
     expect(response.to_h.to_json).not_to include(recipient)
   end
 
-  it 'treats network failures as unknown acceptance without exposing the exception' do
-    allow(client).to receive(:send_text_message).and_raise(
-      Seahorse::Client::NetworkingError.new(IOError.new("Network failure #{recipient}")),
-    )
-    expect(response.error).to be_a(Telephony::UnknownFailureError)
-    expect(response.extra[:delivery_status]).to eq('UNKNOWN_FAILURE')
-    expect(response.to_h.to_json).not_to include(recipient)
+  [Net::OpenTimeout, Errno::ECONNREFUSED, SocketError].each do |error_class|
+    it "allows failover for #{error_class} without exposing exception text" do
+      allow(client).to receive(:send_text_message).and_raise(
+        Seahorse::Client::NetworkingError.new(error_class.new("Network failure #{recipient}")),
+      )
+      expect(response.error).to be_a(Telephony::TemporaryFailureError)
+      expect(response.extra[:delivery_status]).to eq('TEMPORARY_FAILURE')
+      expect(response.to_h.to_json).not_to include(recipient)
+    end
+  end
+
+  [Net::ReadTimeout, Net::WriteTimeout, Errno::ECONNRESET, Errno::ETIMEDOUT,
+   OpenSSL::SSL::SSLError, IOError].each do |error_class|
+    it "treats #{error_class} as unknown acceptance without exposing exception text" do
+      allow(client).to receive(:send_text_message).and_raise(
+        Seahorse::Client::NetworkingError.new(error_class.new("Network failure #{recipient}")),
+      )
+      expect(response.error).to be_a(Telephony::UnknownFailureError)
+      expect(response.extra[:delivery_status]).to eq('UNKNOWN_FAILURE')
+      expect(response.to_h.to_json).not_to include(recipient)
+    end
   end
 
   it 'omits raw error text from the SDK formatter' do

@@ -553,13 +553,43 @@ RSpec.describe Telephony::Pinpoint::SmsSender do
       end
     end
 
-    it 'does not fail over after an ambiguous network error' do
-      allow(eum_client).to receive(:send_text_message).and_raise(
-        Seahorse::Client::NetworkingError.new(Net::ReadTimeout.new),
-      )
+    [Net::OpenTimeout, Errno::ECONNREFUSED, SocketError].each do |error_class|
+      %w[eum pinpoint].each do |backup_api|
+        it "fails over after #{error_class} to #{backup_api}" do
+          backup_sms_config.api = backup_api
+          mock_build_clients if backup_api == 'pinpoint'
+          expect(eum_client).to receive(:send_text_message).once.and_raise(
+            Seahorse::Client::NetworkingError.new(error_class.new),
+          )
+          response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+          expect(response.success?).to eq(true)
+          if backup_api == 'eum'
+            expect(response.extra[:message_id]).to eq('backup-message-id')
+          else
+            expect(Pinpoint::MockClient.last_request[:application_id])
+              .to eq(backup_sms_config.application_id)
+          end
+        end
+      end
+    end
+
+    [Net::ReadTimeout, Net::WriteTimeout, Errno::ECONNRESET,
+     OpenSSL::SSL::SSLError, IOError].each do |error_class|
+      it "does not fail over after #{error_class}" do
+        allow(eum_client).to receive(:send_text_message).and_raise(
+          Seahorse::Client::NetworkingError.new(error_class.new),
+        )
+        expect(backup_client).not_to receive(:send_text_message)
+        response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+        expect(response.extra[:delivery_status]).to eq('UNKNOWN_FAILURE')
+      end
+    end
+
+    it 'does not send or fail over when the destination cannot be normalized' do
+      expect(eum_client).not_to receive(:send_text_message)
       expect(backup_client).not_to receive(:send_text_message)
-      response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
-      expect(response.extra[:delivery_status]).to eq('UNKNOWN_FAILURE')
+      response = sms_sender.deliver(message: 'Test', to: 'invalid', country_code: 'US')
+      expect(response.error).to be_a(Telephony::PermanentFailureError)
     end
 
     it 'does not route around a Protect block' do

@@ -40,6 +40,9 @@ and is active in the sending region.
 The app stores display-formatted numbers such as `+1 202-555-0100`. Pinpoint
 accepted these; EUM rejects them, so the EUM sender normalizes the destination to
 E.164 with `Phonelib`.
+Destinations that cannot normalize to E.164 shape return a recipient failure
+without calling AWS. This does not require numbering-plan validity in local
+metadata, which can lag newly allocated numbers.
 
 ### Protect
 
@@ -56,7 +59,7 @@ message. Delivery is reported later through configuration-set events, and
 `status_message` says so. EUM responses add `api: "eum"` and, for recognized
 failures, an allowlisted `api_error_reason`.
 
-| EUM outcome | `delivery_status` | Error class | Next region? |
+| EUM outcome | `delivery_status` | Error class |  region failover? |
 |---|---|---|---|
 | Accepted (message ID) | `SUCCESSFUL` | — | — |
 | `ConflictException` `DESTINATION_PHONE_NUMBER_OPTED_OUT` | `PERMANENT_FAILURE` | `OptOutError` | No |
@@ -64,8 +67,10 @@ failures, an allowlisted `api_error_reason`.
 | `ValidationException` whose fields are only the destination number, with a recipient reason (`CANNOT_PARSE`, `FIELD_VALIDATION_FAILED`, `INVALID_PARAMETER`) | `PERMANENT_FAILURE` | `PermanentFailureError` | No |
 | `ThrottlingException`, `ServiceQuotaExceededException` | `THROTTLED` | `RateLimitedError` | Yes |
 | `InternalServerException` | `TEMPORARY_FAILURE` | `TemporaryFailureError` | Yes |
+| Destination cannot normalize to E.164 shape | `PERMANENT_FAILURE` | `PermanentFailureError` | No |
 | Any other validation or conflict, access denied, resource not found, missing origination identity, missing message ID | `UNKNOWN_FAILURE` | `UnknownFailureError` | No |
-| Network error | `UNKNOWN_FAILURE` | `UnknownFailureError` | No |
+| Connection establishment failure (`Net::OpenTimeout`, `Errno::ECONNREFUSED`, `SocketError`) | `TEMPORARY_FAILURE` | `TemporaryFailureError` | Yes |
+| Other network error, including read/write timeout, connection reset or TLS error | `UNKNOWN_FAILURE` | `UnknownFailureError` | No |
 
 - Configuration problems map to `UNKNOWN_FAILURE`, not `PERMANENT_FAILURE`, so
   they stay visible to the `pinpoint-telephony-sms-failed-other` metric filter,
@@ -73,9 +78,12 @@ failures, an allowlisted `api_error_reason`.
 - Error messages keep the `Pinpoint Error: <status> - <code>` format, and opt-out
   keeps `OptOutError`, so existing callers and the SMS opt-in redirect work as
   before.
-- SDK retries are disabled. `SendTextMessage` has no idempotency token, so a
-  network error stops without failover (the message may have been accepted), and
-  failover after an `InternalServerException` can duplicate an SMS.
+- SDK retries are disabled in legacy, standard and adaptive modes using
+  `retry_limit: 0` and `max_attempts: 1`. Only the connection-establishment
+  errors listed above permit network failover to the next configured region
+  (EUM or Pinpoint). `SendTextMessage` has no idempotency token, so ambiguous
+  network failures stop (the message may already have been accepted). Failover after an
+  `InternalServerException` can duplicate an SMS.
 - Logs exclude phone numbers, message bodies and raw SDK error text. The SDK log
   formatter omits request parameters, and `status_message` is digit-masked.
 
