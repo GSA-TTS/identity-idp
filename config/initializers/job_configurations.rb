@@ -47,6 +47,12 @@ else
         cron: cron_24h,
         args: -> { [Time.zone.now] },
       },
+      # Delete name of record changes from agencies that were never confirmed
+      name_update_expire_pending: {
+        class: 'ExpirePendingNameUpdatesJob',
+        cron: cron_24h,
+        args: -> { [Time.zone.now] },
+      },
       # Send new device alert notifications
       create_new_device_alert_send_emails: {
         class: 'CreateNewDeviceAlertJob',

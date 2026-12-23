@@ -21,6 +21,7 @@ class SecurityEventForm
   validate :validate_iss
   validate :validate_aud
   validate :validate_event_type
+  validate :validate_name_update
   validate :validate_subject_type
   validate :validate_sub
   validate :validate_typ
@@ -37,13 +38,17 @@ class SecurityEventForm
     success = valid?
 
     if success
-      SecurityEvent.create!(
-        event_type: event_type,
-        issuer: service_provider.issuer,
-        jti: jti,
-        user: user,
-        occurred_at: occurred_at,
-      )
+      SecurityEvent.transaction do
+        security_event = SecurityEvent.new(
+          event_type: event_type,
+          issuer: service_provider.issuer,
+          jti: jti,
+          user: user,
+          occurred_at: occurred_at,
+        )
+        hold_name_update(security_event) if name_update?
+        security_event.save!
+      end
 
       if event_type == SecurityEvent::AUTHORIZATION_FRAUD_DETECTED &&
          IdentityConfig.store.reset_password_on_auth_fraud_event
@@ -179,7 +184,8 @@ class SecurityEventForm
         :event_type, t('risc.security_event.errors.event_type_missing'),
         type: :event_type_missing
       )
-    elsif !SecurityEvent::EVENT_TYPES.include?(event_type)
+    elsif !SecurityEvent::EVENT_TYPES.include?(event_type) ||
+          (name_update? && !IdentityConfig.store.name_update_from_agency_enabled)
       errors.add(
         :event_type,
         t('risc.security_event.errors.event_type_unsupported', event_type: event_type),
@@ -187,6 +193,64 @@ class SecurityEventForm
       )
       @error_code = ErrorCodes::SET_TYPE
     end
+  end
+
+  # Name of record changes carry PII, so only allowed issuers may send them, and the error
+  # messages never echo the payload.
+  def validate_name_update
+    return unless name_update? && IdentityConfig.store.name_update_from_agency_enabled
+
+    if !IdentityConfig.store.name_update_allowed_issuers.include?(client_id)
+      errors.add(
+        :event_type,
+        t('risc.security_event.errors.event_type_not_allowed', event_type: event_type),
+        type: :event_type_not_allowed,
+      )
+      @error_code = ErrorCodes::SET_TYPE
+    elsif !valid_name_update_payload?
+      errors.add(
+        :event, t('risc.security_event.errors.name_update_invalid'),
+        type: :name_update_invalid
+      )
+    end
+  end
+
+  def valid_name_update_payload?
+    names = [%w[new_name first], %w[new_name last], %w[prior_name first], %w[prior_name last]]
+    names.all? { |path| event.dig(*path).is_a?(String) && event.dig(*path).strip.present? } &&
+      occurred_at.present? && name_update_dob.present?
+  rescue TypeError
+    false
+  end
+
+  def name_update_dob
+    Date.iso8601(event['dob'].to_s)
+  rescue Date::Error
+    nil
+  end
+
+  def name_update?
+    event_type == SecurityEvent::NAME_OF_RECORD_CHANGED
+  end
+
+  # Holds the new name on the event until the user confirms it. A newer pending change wins, so
+  # out-of-order delivery can't roll a name back. A suffix is accepted but not kept: verified PII
+  # has no suffix attribute.
+  def hold_name_update(security_event)
+    pending = SecurityEvent.pending_name_updates.where(user:)
+    @name_update_superseded = pending.exists?(['occurred_at > ?', occurred_at])
+    return if @name_update_superseded
+
+    pending.update_all(encrypted_payload: nil) # rubocop:disable Rails/SkipsModelValidations
+    middle_name = event.dig('new_name', 'middle')
+    security_event.name_payload = {
+      first_name: event.dig('new_name', 'first').squish,
+      middle_name: middle_name.is_a?(String) ? middle_name.squish.presence : nil,
+      last_name: event.dig('new_name', 'last').squish,
+      prior_first_name: event.dig('prior_name', 'first').squish,
+      prior_last_name: event.dig('prior_name', 'last').squish,
+      dob: name_update_dob.iso8601,
+    }
   end
 
   def validate_subject_type
@@ -305,6 +369,10 @@ class SecurityEventForm
       jti: jti,
       user_id: user&.uuid,
       event_type: event_type,
-    }
+    }.tap do |attributes|
+      unless @name_update_superseded.nil?
+        attributes[:name_update_superseded] = @name_update_superseded
+      end
+    end
   end
 end
