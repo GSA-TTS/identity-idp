@@ -101,8 +101,8 @@ RSpec.describe 'idv/welcome/show.html.erb' do
     context 'when the SP has a logo' do
       let(:current_sp) { build(:service_provider, logo: 'DOS.svg') }
 
-      it 'renders the 100px agency seal above the heading' do
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+      it 'renders the hero agency seal above the heading' do
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--hero ' \
                         '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{current_sp.logo_url}']")
         expect(rendered).not_to have_css('.auth__media')

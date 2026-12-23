@@ -55,7 +55,7 @@ module Users
 
     def continue
       send_mfa_added_email(event_type: :backup_codes_added)
-      flash[:success] = t('notices.backup_codes_configured')
+      flash_mfa_added(:backup_codes, t('notices.backup_codes_configured'))
       analytics.multi_factor_auth_setup(**analytics_properties)
       redirect_to next_setup_path || after_mfa_setup_path
     end
@@ -70,7 +70,11 @@ module Users
     def delete
       current_user.backup_code_configurations.destroy_all
       handle_successful_mfa_deletion(event_type: :backup_codes_removed)
-      flash[:success] = t('notices.backup_codes_deleted')
+      flash[:success] = if nds_layout?
+                          t('nds.dashboard_security.flash.backup_codes_deleted')
+                        else
+                          t('notices.backup_codes_deleted')
+                        end
       if in_multi_mfa_selection_flow?
         redirect_to authentication_methods_setup_path
       else
