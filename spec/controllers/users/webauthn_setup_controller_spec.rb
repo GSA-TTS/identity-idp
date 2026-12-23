@@ -367,7 +367,7 @@ RSpec.describe Users::WebauthnSetupController do
 
             expect(response.body).to include('auth--form-page')
             expect(response.body).to include(t('nds.webauthn_setup.platform_heading'))
-            expect(response.body).to include('1 / 2')
+            expect(response.body).to include(t('step_indicator.substep', current: 1, total: 2))
             expect(response.body).to include('id="webauthn-form"')
           end
 

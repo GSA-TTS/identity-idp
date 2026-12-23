@@ -168,7 +168,7 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
       render
 
       expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
+        '.auth__actions .troubleshooting-options h2',
         text: t('components.troubleshooting_options.default_heading'),
       )
       expect(rendered).to have_css(

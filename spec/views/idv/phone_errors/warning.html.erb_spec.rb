@@ -122,22 +122,22 @@ RSpec.describe 'idv/phone_errors/warning.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders try-another-number primary and go-back secondary actions' do
+    it 'renders try-another-number primary and go-back tertiary actions' do
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button:not(.usa-button--secondary)[href='#{idv_phone_path}']",
+        ".auth__actions a.usa-button:not(.usa-button--tertiary)[href='#{idv_phone_path}']",
         text: t('idv.failure.phone.warning.try_again_button'),
       )
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--secondary[href='#{idv_cancel_path(step: 'phone')}']",
+        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: 'phone')}']",
         text: t('links.go_back'),
       )
       expect(rendered).not_to have_link(t('links.cancel'))
     end
 
-    it 'keeps the entered number, next steps and attempts in the body' do
-      expect(rendered).to have_css('.auth__form-page-body strong', text: formatted_phone)
+    it 'keeps the entered number, next steps and attempts in the intro' do
+      expect(rendered).to have_css('.auth__intro-description strong', text: formatted_phone)
       expect(rendered).to have_css(
-        '.auth__form-page-body a[target=_blank]',
+        '.auth__intro-description a[target=_blank]',
         text: t('idv.failure.phone.warning.learn_more_link'),
       )
     end
@@ -186,7 +186,7 @@ RSpec.describe 'idv/phone_errors/warning.html.erb' do
           strip_tags(t('idv.failure.phone.warning.stepdown_attempts_html', sp_name:)),
         )
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button:not(.usa-button--secondary)[href='#{idv_phone_path}']",
+          ".auth__actions a.usa-button:not(.usa-button--tertiary)[href='#{idv_phone_path}']",
           text: t('idv.failure.button.warning'),
         )
         expect(rendered).not_to have_link(t('idv.failure.phone.warning.try_again_button'))

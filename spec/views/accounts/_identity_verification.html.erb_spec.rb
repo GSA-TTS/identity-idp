@@ -532,6 +532,14 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
 
     context 'with a proofed user' do
       let(:user) { build(:user, :proofed) }
+
+      # The accordion panel renders collapsed (hidden) until its script opens it.
+      around do |example|
+        Capybara.ignore_hidden_elements = false
+        example.run
+      ensure
+        Capybara.ignore_hidden_elements = true
+      end
       let(:decrypted_pii) do
         Pii::Attributes.new_from_hash(Idp::Constants::MOCK_IDV_APPLICANT_WITH_PHONE)
       end

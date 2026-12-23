@@ -91,21 +91,21 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders verify-by-mail primary, contact secondary, and cancel tertiary actions' do
+    it 'renders verify-by-mail primary, and contact and cancel tertiary actions' do
       expect(rendered).to have_css(
         ".auth__actions a.usa-button:not(.usa-button--secondary):not(.usa-button--tertiary)" \
         "[href='#{idv_request_letter_path}']",
         text: t('idv.failure.phone.rate_limited.gpo.button'),
       )
       expect(rendered).to have_css(
-        '.auth__actions a.usa-button--secondary[target=_blank]',
+        '.auth__actions a.usa-button--tertiary[target=_blank]',
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: :phone_error)}']",
         text: t('links.cancel'),
       )
-      expect(rendered).not_to have_css('.nds-troubleshooting-options h2')
+      expect(rendered).not_to have_css('.troubleshooting-options h2')
     end
 
     it 'does not render the legacy options list' do

@@ -186,7 +186,7 @@ RSpec.describe 'two_factor_authentication/webauthn_verification/show.html.erb' d
 
     it 'renders the security key troubleshooting options' do
       expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
+        '.auth__actions .troubleshooting-options h2',
         text: t('components.troubleshooting_options.default_heading'),
       )
       expect(rendered).to have_link(
