@@ -23,6 +23,7 @@
       <%= yield %>
     <% end %>
     <%= javascript_packs_tag_once('application') %>
+    <%= javascript_packs_tag_once('nds-application') if nds_layout? %>
     <%= render_javascript_pack_once_tags %>
   </body>
 </html>
