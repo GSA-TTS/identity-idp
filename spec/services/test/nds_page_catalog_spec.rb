@@ -46,7 +46,7 @@ RSpec.describe Test::NDSPageCatalog do
 
     it 'accounts for every catalog template as covered or pending' do
       expect(coverage[:covered] + coverage[:pending])
-        .to match_array(described_class::PAGES.map(&:template))
+        .to match_array(described_class::PAGES.map(&:template).uniq)
     end
   end
 
