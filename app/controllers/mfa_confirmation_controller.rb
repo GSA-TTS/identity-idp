@@ -2,6 +2,9 @@
 
 class MfaConfirmationController < ApplicationController
   include MfaSetupConcern
+
+  helper_method :in_account_creation_flow?
+
   before_action :confirm_two_factor_authenticated
   before_action :redirect_to_backup_codes_confirm, only: [:show],
                                                    if: :backup_code_confirmation_needed?

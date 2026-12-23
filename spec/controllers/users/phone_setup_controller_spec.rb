@@ -355,6 +355,45 @@ RSpec.describe Users::PhoneSetupController do
     end
   end
 
+  describe 'when the user has the maximum number of phone numbers' do
+    let(:user) { create(:user, :fully_registered) }
+    let(:nds_layout) { false }
+
+    before do
+      stub_sign_in(user)
+      allow(IdentityConfig.store).to receive(:max_phone_numbers_per_account).and_return(1)
+      allow(controller).to receive(:nds_layout?).and_return(nds_layout)
+    end
+
+    it 'redirects to the account phones section without a referrer' do
+      get :index
+
+      expect(response).to redirect_to(account_url(anchor: 'phones'))
+      expect(flash[:phone_error]).to eq(t('users.phones.error_message'))
+    end
+
+    it 'redirects back to the security phones section from the security page' do
+      request.env['HTTP_REFERER'] = account_two_factor_authentication_url
+
+      get :index
+
+      expect(response).to redirect_to(account_two_factor_authentication_url(anchor: 'phones'))
+    end
+
+    context 'in the NDS layout' do
+      let(:nds_layout) { true }
+
+      it 'redirects to the account phones section from the security page' do
+        request.env['HTTP_REFERER'] = account_two_factor_authentication_url
+
+        get :index
+
+        expect(response).to redirect_to(account_url(anchor: 'phones'))
+        expect(flash[:phone_error]).to eq(t('users.phones.error_message'))
+      end
+    end
+  end
+
   describe 'after actions' do
     before { stub_sign_in }
 

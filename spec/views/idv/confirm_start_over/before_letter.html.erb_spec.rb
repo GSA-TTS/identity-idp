@@ -19,10 +19,15 @@ RSpec.describe 'idv/confirm_start_over/before_letter.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders a destructive cancel-verification action posting a delete' do
+    it 'renders a primary start-over action posting a delete' do
+      expect(rendered).not_to have_css('.usa-button--danger')
       expect(rendered).to have_css(
-        '.auth__actions button.usa-button--danger[type=submit]',
-        text: t('nds.errors.cancel_verification'),
+        '.auth__actions button.usa-button[type=submit]',
+        text: t('idv.cancel.actions.start_over'),
+      )
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: t('nds.idv_status.start_over_address'),
       )
       form_selector = "form[action='#{idv_session_path(step: :request_letter)}']"
       expect(rendered).to have_css(

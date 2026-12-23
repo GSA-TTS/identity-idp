@@ -53,7 +53,7 @@ RSpec.describe 'destructive_account_reset/request/show.html.erb' do
           article: 'delete-your-account',
         ),
       )
-      expect(rendered).to have_css('.auth__form-page-body a[target="_blank"]')
+      expect(rendered).to have_css('.auth__intro-description a.link[target="_blank"]')
     end
 
     it 'describes both emails in a card with the waiting period' do

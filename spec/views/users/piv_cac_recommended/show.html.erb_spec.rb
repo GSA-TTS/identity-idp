@@ -57,24 +57,22 @@ RSpec.describe 'users/piv_cac_recommended/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the info icon, heading, divider and copy' do
+    it 'renders the form-page heading with the recommendation as the intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_css(
-        '.auth__header--with-media .nds-status-icon.nds-status-icon--info svg.usa-icon',
-      )
+      expect(rendered).not_to have_css('.auth__header--with-media')
+      expect(rendered).not_to have_css('.auth--form-page hr.divider')
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
         '.auth--form-page h1',
         text: t('titles.piv_cac_setup.upsell'),
       )
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).to have_css('.auth--form-page .auth__intro h1')
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
-        text: t('two_factor_authentication.piv_cac_upsell.recommendation'),
-      )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
-        text: t('two_factor_authentication.piv_cac_upsell.explain'),
+        '.auth__intro-description p',
+        text: [
+          t('two_factor_authentication.piv_cac_upsell.recommendation'),
+          t('two_factor_authentication.piv_cac_upsell.explain'),
+        ].join(' '),
       )
     end
 
