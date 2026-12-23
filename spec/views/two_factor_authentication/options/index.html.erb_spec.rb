@@ -242,7 +242,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
     end
 
     it 'has a title matching the select-method heading' do
-      expect(view).to receive(:title=).with(t('two_factor_authentication.login_options_title'))
+      expect(view).to receive(:title=).with(t('nds.mfa_options.heading'))
 
       rendered
     end
@@ -251,7 +251,7 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('two_factor_authentication.login_options_title'),
+        text: t('nds.mfa_options.heading'),
       )
       expect(rendered).to_not have_content(t('two_factor_authentication.login_intro'))
     end
@@ -262,18 +262,15 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
       )
       expect(rendered).to have_css(
         ".mfa-options[role='group']" \
-          "[aria-label='#{t('two_factor_authentication.login_options_title')}']",
+          "[aria-label='#{t('nds.mfa_options.heading')}']",
       )
       expect(rendered).to_not have_field(selection_field, type: :radio)
       expect(rendered).to_not have_button(t('forms.buttons.continue'))
     end
 
     context 'with an account still being created' do
-      it 'provides a cancel button to the sign-up cancel page' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_up_cancel_path}']",
-          text: t('links.cancel_account_creation'),
-        )
+      it 'omits Cancel, as Figma does' do
+        expect(rendered).not_to have_link(t('links.cancel_account_creation'))
       end
     end
 
@@ -314,8 +311,8 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
           text: t('two_factor_authentication.login_options.sms'),
         )
         expect(rendered).to have_css(
-          "button[value='sms'] .card__description strong",
-          text: user.phone_configurations.first.masked_phone,
+          "button[value='sms'] .card__description .text-no-wrap",
+          text: NDSMaskedValue.phone(user.phone_configurations.first.phone),
         )
         expect(rendered).to have_css(
           "button[value='voice'] .card__title",
@@ -348,11 +345,8 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
         expect(rendered).to have_css("lg-webauthn-input button[value='webauthn']")
       end
 
-      it 'provides a cancel button that signs the user out' do
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{sign_out_path}']",
-          text: t('links.cancel'),
-        )
+      it 'omits Cancel, as Figma does' do
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
 
@@ -460,19 +454,16 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
         rendered
       end
 
-      it 'renders the reauthentication heading and intro and cancels back to the account' do
+      it 'renders the reauthentication heading and intro without Cancel' do
         expect(rendered).to have_css(
           '.auth--form-page h1',
           text: t('two_factor_authentication.login_options_reauthentication_title'),
         )
         expect(rendered).to have_css(
-          '.auth__intro-description',
+          '.auth__intro-description .copy--muted',
           text: t('two_factor_authentication.login_intro_reauthentication'),
         )
-        expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{account_path}']",
-          text: t('links.cancel'),
-        )
+        expect(rendered).not_to have_link(t('links.cancel'))
       end
     end
 
@@ -481,10 +472,15 @@ RSpec.describe 'two_factor_authentication/options/index.html.erb' do
         allow(IdentityConfig.store).to receive(:account_recovery_v2_enabled).and_return(false)
       end
 
-      it 'offers the legacy delete-your-account link below the cards' do
+      it 'offers account deletion in an info alert below the cards' do
         expect(rendered).to have_css(
-          '.auth__actions .copy a',
-          text: t('two_factor_authentication.account_reset.link'),
+          '.auth__form-page-body form + .usa-alert--info',
+          text: t('nds.mfa_options.account_reset'),
+        )
+        expect(rendered).to have_link(
+          t('nds.mfa_options.account_reset_action'),
+          href: account_reset_recovery_options_path(locale: LinkLocaleResolver.locale),
+          class: %w[usa-alert__action usa-button--secondary],
         )
       end
 

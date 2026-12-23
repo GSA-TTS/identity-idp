@@ -7,12 +7,39 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     render_inline(NDS::ProgressComponent.new(steps:, current_step: 1, **opts))
   end
 
-  it 'renders the nds-progress custom element with unprefixed classes' do
+  it 'renders the design system progress markup' do
     rendered = render_progress
-    expect(rendered).to have_css('nds-progress.progress')
-    expect(rendered).to have_css('.progress__scroll > ol.progress__stepper > li')
-    expect(rendered).to have_css('.progress__step', count: 3)
-    expect(rendered).to have_css('.progress__step-surface .progress__step-label', count: 3)
+    expect(rendered).to have_css('div.progress')
+    expect(rendered).not_to have_css('nds-progress')
+    expect(rendered).to have_css(
+      '.progress__scroll > ol.progress__stepper > li > div.progress__step',
+      count: 3,
+    )
+    expect(rendered).to have_css('.progress__step > .progress__step-surface', count: 3)
+    expect(rendered).to have_css('.progress__step-surface > .progress__step-label', count: 3)
+    expect(rendered.css('.progress__step-surface').map { |s| s.text.squish }).to eq(
+      ['Create account Completed', 'Secure', 'Connect Not completed'],
+    )
+  end
+
+  it 'renders the design system progress ring on the active step' do
+    rendered = render_progress(current_step: 1)
+    expect(rendered).to have_css(
+      '.progress__step[aria-current="step"] > .progress__step-surface > ' \
+      'svg.progress__ring[aria-hidden="true"] > circle.progress__ring-fill',
+    )
+    expect(rendered).to have_css('svg.progress__ring', count: 1)
+  end
+
+  it 'fills the active ring by substep progress' do
+    rendered = render_progress(current_substep: 3, substep_count: 12)
+    expect(rendered).to have_css('circle.progress__ring-fill[stroke-dasharray="25.0 100"]')
+  end
+
+  it 'leaves the ring at the design system default fill without substeps' do
+    rendered = render_progress
+    expect(rendered).to have_css('circle.progress__ring-fill')
+    expect(rendered).not_to have_css('circle.progress__ring-fill[stroke-dasharray]')
   end
 
   it 'marks the active step with aria-current=step' do
@@ -27,7 +54,7 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     complete = rendered.css('.progress__step[data-complete="true"]')
     expect(complete.length).to eq(2) # steps 0 and 1
     expect(rendered).to have_css(
-      '.progress__step[data-complete="true"] .progress__step-check',
+      '.progress__step[data-complete="true"] span.progress__step-check.usa-icon > svg.usa-icon',
       count: 2,
     )
   end
@@ -38,17 +65,21 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     expect(rendered.css('.progress__step[aria-current="step"]').length).to eq(1)
   end
 
-  it 'renders a substep counter on the active step when substeps given' do
+  it 'renders substep text for screen readers on the active step when substeps given' do
     rendered = render_progress(current_step: 1, current_substep: 2, substep_count: 4)
     expect(rendered).to have_css(
-      '.progress__step[aria-current="step"] .progress__step-counter',
-      text: '2 / 4',
+      '.progress__step[aria-current="step"] .usa-sr-only',
+      text: t('step_indicator.substep', current: 2, total: 4),
     )
   end
 
-  it 'renders sr-only status + substep text with the sr-only class' do
+  it 'renders status + substep text in usa-sr-only inside the step surface' do
     rendered = render_progress(current_step: 1, current_substep: 2, substep_count: 4)
-    expect(rendered).to have_css('span.sr-only')
+    expect(rendered).to have_css(
+      '.progress__step-surface > span.usa-sr-only',
+      text: 'Substep 2 of 4',
+    )
+    expect(rendered).not_to have_css('.sr-only')
   end
 
   it 'uses the given aria label' do
@@ -56,11 +87,11 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     expect(rendered).to have_css('ol.progress__stepper[aria-label="Custom label"]')
   end
 
-  it 'emits the progress, progress__step, and sr-only classes' do
+  it 'emits the progress, progress__step, and usa-sr-only classes' do
     rendered = render_progress(current_step: 1, current_substep: 1, substep_count: 3)
-    expect(rendered).to have_css('nds-progress.progress')
+    expect(rendered).to have_css('div.progress')
     expect(rendered).to have_css('.progress__step')
-    expect(rendered).to have_css('span.sr-only')
+    expect(rendered).to have_css('span.usa-sr-only')
   end
 
   it 'validates steps presence' do
@@ -81,5 +112,25 @@ RSpec.describe NDS::ProgressComponent, type: :component do
         NDS::ProgressComponent.new(steps:, current_step: 1, current_substep: 9, substep_count: 4),
       )
     end.to raise_error(ActiveModel::ValidationError)
+  end
+
+  it 'enqueues the DS progress behavior sidecar script' do
+    expect(NDS::ProgressComponent.scripts).to include('progress_component')
+  end
+
+  it 'never renders a visible counter but keeps the SR substep text' do
+    rendered = render_inline(
+      NDS::ProgressComponent.new(
+        steps: %w[A B C],
+        current_step: 0,
+        current_substep: 1,
+        substep_count: 2,
+      ),
+    )
+    expect(rendered).not_to have_css('.progress__step-counter')
+    expect(rendered).to have_css(
+      '.progress__step[aria-current="step"] .usa-sr-only',
+      text: I18n.t('step_indicator.substep', current: 1, total: 2),
+    )
   end
 end

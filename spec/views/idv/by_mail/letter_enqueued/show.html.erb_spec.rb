@@ -130,35 +130,37 @@ RSpec.describe 'idv/by_mail/letter_enqueued/show.html.erb' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('idv.titles.come_back_later'))
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('idv.gpo.will_send_to', app_name: APP_NAME),
+        text: t('nds.letter_enqueued.intro'),
       )
-      expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--info svg')
+      expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--success svg')
     end
 
-    it 'pins the progress to the enter password substep and drops the legacy step indicator' do
+    it 'pins the progress to the personal key substep and drops the legacy step indicator' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"] .progress__step-counter',
-        text: '10 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 11, total: 12),
       )
       expect(view.content_for(:pre_flash_content)).to be_nil
     end
 
-    it 'renders the address summary and the come back later message' do
+    it 'renders the address summary' do
       expect(rendered).to have_css(
         '.card--elevated .nds-summary__label',
         text: t('nds.verify_info.address'),
       )
       expect(rendered).to have_css('.nds-summary__value', text: '1 FAKE RD')
       expect(rendered).to have_css('.nds-summary__value', text: 'GREAT FALLS, MT 59010')
-      expect(rendered).to have_content(t('idv.messages.come_back_later'))
     end
 
     context 'with an SP' do
       it 'tells the user to contact the SP and exits back to it' do
         exit_path = return_to_sp_cancel_path(step: :verify_address, location: :come_back_later)
-        expect(rendered).to have_link(service_provider.friendly_name, href: exit_path)
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{exit_path}']",
+          ".auth__intro-description a[href='#{exit_path}']",
+          text: service_provider.friendly_name,
+        )
+        expect(rendered).to have_css(
+          ".auth__actions a.usa-button--secondary[href='#{exit_path}']",
           text: t('idv.cancel.actions.exit', app_name: APP_NAME),
         )
       end
@@ -169,10 +171,10 @@ RSpec.describe 'idv/by_mail/letter_enqueued/show.html.erb' do
 
       it 'exits to Login.gov without the SP contact message' do
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button[href='#{marketing_site_redirect_path}']",
+          ".auth__actions a.usa-button--secondary[href='#{marketing_site_redirect_path}']",
           text: t('idv.cancel.actions.exit', app_name: APP_NAME),
         )
-        expect(rendered).to have_css('.auth__form-page-body .copy--muted p', count: 1)
+        expect(rendered).not_to have_css('.auth__intro-description a')
       end
     end
 
@@ -187,11 +189,8 @@ RSpec.describe 'idv/by_mail/letter_enqueued/show.html.erb' do
     context 'after requesting another letter' do
       let(:flash_success) { t('idv.messages.gpo.another_letter_on_the_way') }
 
-      it 'renders the success flash in the card' do
-        expect(rendered).to have_css(
-          'section.auth--form-page .usa-alert--success',
-          text: t('idv.messages.gpo.another_letter_on_the_way'),
-        )
+      it 'omits the redundant success flash' do
+        expect(rendered).not_to have_css('.usa-alert--success')
       end
     end
   end

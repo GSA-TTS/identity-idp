@@ -24,7 +24,7 @@ RSpec.describe NDS::AccountHeaderComponent, type: :component do
     expect(rendered).to have_css(
       "a.account-header__logo-link[href='#{routes.root_path}'][aria-label='#{APP_NAME}']",
     )
-    expect(rendered).to have_css('img.account-header__logo[alt=""]')
+    expect(rendered).to have_css('svg.account-header__logo[aria-hidden="true"]')
   end
 
   it 'renders the email menu with the signed-in email and a sign out button' do
@@ -43,7 +43,7 @@ RSpec.describe NDS::AccountHeaderComponent, type: :component do
       visible: :all,
     )
     expect(rendered).to have_css(
-      '.account-header__menu button.account-mobile-menu__logout-button',
+      '.account-header__menu .popover-menu button.popover-menu__item',
       text: t('links.sign_out'),
       visible: :all,
     )

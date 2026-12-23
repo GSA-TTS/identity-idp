@@ -88,7 +88,7 @@ module Users
         auth_method: TwoFactorAuthenticatable::AuthMethod::TOTP,
       )
       handle_remember_device_preference(params[:remember_device])
-      flash[:success] = t('notices.totp_configured')
+      flash_mfa_added(:auth_app, t('notices.totp_configured'))
       user_session.delete(:new_totp_secret)
       redirect_to next_setup_path || after_mfa_setup_path
     end
@@ -113,6 +113,7 @@ module Users
 
     def cap_auth_app_count
       return unless IdentityConfig.store.max_auth_apps_per_account <= current_auth_app_count
+      flash[:error] = t('nds.mfa.auth_app_limit') if nds_layout?
       redirect_to account_two_factor_authentication_path
     end
 

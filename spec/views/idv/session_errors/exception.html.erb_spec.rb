@@ -55,12 +55,12 @@ RSpec.describe 'idv/session_errors/exception.html.erb' do
       expect(rendered).to have_css('h1', count: 1)
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('idv.failure.sessions.exception'),
+        text: t('nds.idv_status.exception.heading'),
       )
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_css(
-        ".auth__form-page-body .copy--muted p a[href='#{contact_redirect_url}']",
-        text: t('idv.failure.exceptions.link'),
+        '.auth__intro-description',
+        text: t('nds.idv_status.exception.intro'),
       )
     end
 
@@ -75,9 +75,9 @@ RSpec.describe 'idv/session_errors/exception.html.erb' do
     it 'renders contact support as a tertiary new-tab option with no heading' do
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[target=_blank][href='#{contact_redirect_url}']",
-        text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
+        text: t('idv.troubleshooting.options.contact_support_short'),
       )
-      expect(rendered).to_not have_css('.nds-troubleshooting-options h2')
+      expect(rendered).to_not have_css('.troubleshooting-options h2')
     end
   end
 end
