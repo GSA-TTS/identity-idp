@@ -54,6 +54,8 @@ class RecaptchaAnnotator
       begin
         submit_annotation(assessment_id:, reason:, annotation:)
         success = true
+      rescue Google::Cloud::Error => error
+        # Annotations are best-effort feedback to Google, so no Google error should block the user.
       rescue StandardError => error
         raise
       ensure

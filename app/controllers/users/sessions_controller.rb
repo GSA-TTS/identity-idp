@@ -110,6 +110,10 @@ module Users
       @recaptcha_response ||= recaptcha_form.submit(
         recaptcha_token: params.require(:user)[:recaptcha_token],
       )
+    rescue Google::Cloud::Error
+      # Let the ensure block log the failed attempt without resubmitting the token.
+      @recaptcha_response = FormResponse.new(success: false)
+      raise
     end
 
     def recaptcha_assessment_id

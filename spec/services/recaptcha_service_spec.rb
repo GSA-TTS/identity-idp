@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'grpc'
 
 RSpec.describe RecaptchaService do
   let(:analytics) { FakeAnalytics.new }
@@ -216,6 +217,29 @@ RSpec.describe RecaptchaService do
     end
   end
 
+  describe '#annotate_assessment' do
+    let(:service) { described_class.new }
+    let(:assessment_id) { 'projects/project-id/assessments/assessment-id' }
+    let(:reason) { RecaptchaAnnotator::AnnotationReasons::PASSED_TWO_FACTOR }
+    let(:annotation) { RecaptchaAnnotator::Annotations::LEGITIMATE }
+
+    before do
+      allow(Google::Auth::APIKeyCredentials).to receive(:make_creds)
+        .and_return(:this_channel_is_insecure)
+      allow(service.recaptcha_client).to receive(:annotate_assessment)
+    end
+
+    it 'sends the assessment id, reason, and annotation' do
+      service.annotate_assessment(assessment_id:, reason:, annotation:)
+
+      expect(service.recaptcha_client).to have_received(:annotate_assessment).once do |request|
+        expect(request.name).to eq(assessment_id)
+        expect(request.reasons).to eq([:PASSED_TWO_FACTOR])
+        expect(request.annotation).to eq(:LEGITIMATE)
+      end
+    end
+  end
+
   describe 'retry behavior' do
     let(:service) { described_class.new }
     let(:grpc_stub) do
@@ -237,81 +261,97 @@ RSpec.describe RecaptchaService do
     end
 
     let(:delays) { [] }
+    let(:request_timeout) { 5 }
 
     before do
       allow(Google::Auth::APIKeyCredentials).to receive(:make_creds)
         .and_return(:this_channel_is_insecure)
-      # Load Gapic::CallOptions::RetryPolicy before stubbing it and record delays without sleeping.
-      service
-      allow(Gapic::CallOptions::RetryPolicy).to receive(:new).and_wrap_original do |method, **args|
-        method.call(**args).tap do |policy|
-          policy.start!(mock_delay: ->(delay) { delays << delay })
-        end
+      # The client reads the timeout when it is built, so stub it before `service` is created.
+      allow(IdentityConfig.store).to receive(:recaptcha_request_timeout_in_seconds)
+        .and_return(request_timeout)
+      # Capture the client's actual backoff without waiting between attempts.
+      allow(Kernel).to receive(:sleep) { |delay| delays << delay }
+    end
+
+    def stub_rpc(method, &execute)
+      allow(grpc_stub).to receive(method) do
+        operation = instance_double(GRPC::ActiveCall::Operation)
+        allow(operation).to receive(:execute, &execute)
+        operation
       end
     end
 
-    it 'retries transient GRPC::Unavailable errors with exponential backoff and succeeds' do
-      attempts = 0
-      allow(grpc_stub).to receive(:create_assessment) do
-        attempts += 1
-        operation = instance_double(GRPC::ActiveCall::Operation)
-        allow(operation).to receive(:execute) do
-          raise GRPC::Unavailable, '502:Bad Gateway' if attempts <= 4
+    it 'retries unavailable assessments with exponential backoff up to the maximum delay' do
+      stub_rpc(:create_assessment) do
+        raise GRPC::Unavailable, 'unavailable' if delays.size < 4
 
-          assessment_response
-        end
-        operation
+        assessment_response
       end
 
       result = service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
 
-      expect(attempts).to eq(5)
-      expect(delays.length).to eq(4)
-      expect(delays[0]).to be_between(0.2, 0.3)
-      expect(delays[1]).to be_between(0.4, 0.5)
-      expect(delays[2]).to be_between(0.8, 0.9)
-      expect(delays[3]).to eq(1.0)
+      expect(delays).to match(
+        [
+          be_between(0.2, 0.3),
+          be_between(0.4, 0.5),
+          be_between(0.8, 0.9),
+          1.0,
+        ],
+      )
       expect(result.success?).to be(true)
       expect(result.assessment_id).to eq('projects/project-id/assessments/assessment-id')
       expect(result.score).to be_within(0.001).of(0.9)
     end
 
-    it 'stops retrying GRPC::Unavailable once the timeout deadline expires' do
-      allow(IdentityConfig.store).to receive(:recaptcha_request_timeout_in_seconds)
-        .and_return(0.05)
+    context 'when Google stays unavailable past the request timeout' do
+      let(:request_timeout) { 0.35 }
 
-      attempts = 0
-      allow(grpc_stub).to receive(:create_assessment) do
-        attempts += 1
-        operation = instance_double(GRPC::ActiveCall::Operation)
-        allow(operation).to receive(:execute) do
-          sleep 0.03
-          raise GRPC::Unavailable, '502:Bad Gateway'
+      it 'stops retrying once the shared deadline passes' do
+        # Advance GAPIC's deadline clock by the mocked backoff instead of sleeping.
+        start = Time.current
+        allow_any_instance_of(Gapic::ServiceStub::RpcCall).to receive(:current_time) do
+          start + delays.sum
         end
-        operation
+        stub_rpc(:create_assessment) { raise GRPC::Unavailable, 'unavailable' }
+
+        expect do
+          service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
+        end.to raise_error(Google::Cloud::UnavailableError)
+
+        expect(delays.size).to eq(2)
       end
-
-      expect do
-        service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
-      end.to raise_error(Google::Cloud::UnavailableError)
-
-      expect(attempts).to be >= 2
     end
 
-    it 'does not retry non-retryable GRPC::InvalidArgument errors' do
-      attempts = 0
-      allow(grpc_stub).to receive(:create_assessment) do
-        attempts += 1
-        operation = instance_double(GRPC::ActiveCall::Operation)
-        allow(operation).to receive(:execute).and_raise(GRPC::InvalidArgument, 'invalid argument')
-        operation
+    {
+      GRPC::InvalidArgument => Google::Cloud::InvalidArgumentError,
+      GRPC::DeadlineExceeded => Google::Cloud::DeadlineExceededError,
+    }.each do |grpc_error, cloud_error|
+      it "does not retry #{grpc_error}" do
+        stub_rpc(:create_assessment) { raise grpc_error, 'request failed' }
+
+        expect do
+          service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
+        end.to raise_error(cloud_error)
+
+        expect(grpc_stub).to have_received(:create_assessment).once
+      end
+    end
+
+    it 'retries unavailable annotations with the same initial backoff' do
+      stub_rpc(:annotate_assessment) do
+        raise GRPC::Unavailable, 'unavailable' if delays.empty?
+
+        Google::Cloud::RecaptchaEnterprise::V1::AnnotateAssessmentResponse.new
       end
 
-      expect do
-        service.create_assessment(recaptcha_token: 'TOKEN', recaptcha_action: 'ACTION')
-      end.to raise_error(Google::Cloud::InvalidArgumentError)
+      service.annotate_assessment(
+        assessment_id: 'projects/project-id/assessments/assessment-id',
+        reason: RecaptchaAnnotator::AnnotationReasons::INITIATED_TWO_FACTOR,
+        annotation: RecaptchaAnnotator::Annotations::LEGITIMATE,
+      )
 
-      expect(attempts).to eq(1)
+      expect(grpc_stub).to have_received(:annotate_assessment).twice
+      expect(delays).to match([be_between(0.2, 0.3)])
     end
   end
 end

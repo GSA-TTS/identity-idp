@@ -373,7 +373,6 @@ RSpec.describe RecaptchaEnterpriseForm do
       let(:token) { 'token' }
       let(:recaptcha_action) { 'ACTION' }
       let(:recaptcha_service) { instance_double(RecaptchaService) }
-      let(:error) { Google::Cloud::UnavailableError.new('unavailable') }
 
       before do
         allow(RecaptchaService).to receive(:new).and_return(recaptcha_service)
@@ -383,8 +382,8 @@ RSpec.describe RecaptchaEnterpriseForm do
       [
         Google::Cloud::UnavailableError,
         Google::Cloud::DeadlineExceededError,
-        Google::Cloud::InvalidArgumentError,
-        Google::Cloud::Error,
+        Google::Cloud::InternalError,
+        Google::Cloud::ResourceExhaustedError,
       ].each do |error_class|
         context "when #{error_class} is raised" do
           let(:error) { error_class.new('error message') }
@@ -410,6 +409,21 @@ RSpec.describe RecaptchaEnterpriseForm do
               ja4_present: true,
               recaptcha_enterprise_additional_context_enabled: false,
             )
+          end
+        end
+      end
+
+      [
+        Google::Cloud::InvalidArgumentError,
+        Google::Cloud::PermissionDeniedError,
+        Google::Cloud::UnauthenticatedError,
+        Google::Cloud::UnknownError,
+      ].each do |error_class|
+        context "when #{error_class} is raised" do
+          let(:error) { error_class.new('error message') }
+
+          it 'propagates the error' do
+            expect { result }.to raise_error(error)
           end
         end
       end
