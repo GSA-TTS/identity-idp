@@ -2,11 +2,10 @@
 
 module Accounts
   # Lets users generate a new personal key
-  class PersonalKeysController < ApplicationController
+  class PersonalKeysController < UserController
     include PersonalKeyConcern
     include ReauthenticationRequiredConcern
 
-    before_action :confirm_two_factor_authenticated
     before_action :prompt_for_password_if_pii_locked
     before_action :confirm_recently_authenticated_2fa
     before_action :confirm_personal_key_regeneration_allowed
