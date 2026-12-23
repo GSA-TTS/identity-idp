@@ -53,8 +53,8 @@ RSpec.describe 'users/verify_personal_key/rate_limited.html.erb', :freeze_time d
       expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('lock')}")
     end
 
-    it 'renders a divider above the wait time' do
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+    it 'renders no divider above the wait time' do
+      expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_css('.auth__form-page-body p', text: rate_limited_message)
     end
 

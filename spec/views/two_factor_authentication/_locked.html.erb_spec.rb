@@ -72,12 +72,12 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
       expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('lock')}")
     end
 
-    it 'renders a divider above the lockout reason' do
+    it 'renders the lockout reason in the intro without a divider' do
       render('two_factor_authentication/locked', presenter:)
 
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
       expect(rendered).to have_css(
-        '.auth__form-page-body p',
+        '.auth__intro-description p',
         text: t('two_factor_authentication.max_otp_login_attempts_reached'),
       )
     end
@@ -85,7 +85,7 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
     it 'renders the live countdown until the lockout expires', :freeze_time do
       render('two_factor_authentication/locked', presenter:)
 
-      timer = Nokogiri::HTML(rendered).at_css('.auth__form-page-body p[role=timer]')
+      timer = Nokogiri::HTML(rendered).at_css('.auth__intro-description p[role=timer]')
       expect(timer[:'aria-live']).to eq('polite')
       expect(timer[:'aria-atomic']).to eq('true')
       countdown = timer.at_css('strong lg-countdown')
@@ -96,20 +96,17 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
       )
     end
 
-    it 'renders the troubleshooting options as new-tab buttons' do
+    it 'links to two-factor help and support inline in new tabs' do
       render('two_factor_authentication/locked', presenter:)
 
+      expect(rendered).not_to have_css('.troubleshooting-options')
       expect(rendered).to have_css(
-        '.auth__actions .troubleshooting-options h2',
-        text: t('components.troubleshooting_options.default_heading'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{help_center_redirect_url}'][target=_blank]",
+        ".auth__intro-description a.link[href='#{help_center_redirect_url}'][target=_blank]",
         text: t('two_factor_authentication.read_about_two_factor_authentication'),
       )
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button[href='#{contact_redirect_url}'][target=_blank]",
-        text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
+        ".auth__intro-description a.link[href='#{contact_redirect_url}'][target=_blank]",
+        text: t('nds.piv_cac_verification.error.support_link', app_name: APP_NAME),
       )
     end
 
@@ -136,7 +133,7 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
           render('two_factor_authentication/locked', presenter:)
 
           expect(rendered).to have_css(
-            '.auth__form-page-body p',
+            '.auth__intro-description p',
             text: t("two_factor_authentication.#{key}"),
           )
         end

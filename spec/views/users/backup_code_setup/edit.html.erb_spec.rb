@@ -27,28 +27,31 @@ RSpec.describe 'users/backup_code_setup/edit.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the warning icon, heading, divider and caution' do
+    it 'renders the form-page card with the warning icon, heading and caution intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector('.nds-status-icon.nds-status-icon--warning .usa-icon')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
         text: t('forms.backup_code_regenerate.confirm'),
       )
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
-      expect(rendered).to have_content(t('forms.backup_code_regenerate.caution'))
+      expect(rendered).to_not have_selector('hr.divider')
+      expect(rendered).to have_selector(
+        '.auth__intro-description',
+        text: t('forms.backup_code_regenerate.caution'),
+      )
     end
 
-    it 'renders the primary regenerate submit above a secondary cancel' do
+    it 'renders the primary regenerate submit above a tertiary cancel' do
       expect(rendered).to have_css(
         ".auth__actions .actions form[method=post][action='#{backup_code_setup_path}']",
       )
       expect(rendered).to_not have_css('.auth__actions form [name=_method]', visible: :all)
       expect(rendered).to have_css(
-        '.auth__actions .actions form button.usa-button:not(.usa-button--secondary)',
+        '.auth__actions .actions form button.usa-button:not(.usa-button--danger)',
         text: t('account.index.backup_code_confirm_regenerate'),
       )
       expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button--secondary[href='#{account_path}']",
+        ".auth__actions .actions a.usa-button--tertiary[href='#{account_path}']",
         text: t('links.cancel'),
       )
     end

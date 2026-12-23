@@ -12,6 +12,33 @@ RSpec.describe Users::PivCacAuthenticationSetupController do
     end
   end
 
+  describe 'when the user has the maximum number of PIV/CAC cards' do
+    let(:user) { create(:user, :fully_registered) }
+
+    before do
+      stub_sign_in(user)
+      allow(IdentityConfig.store).to receive(:max_piv_cac_per_account).and_return(0)
+    end
+
+    it 'redirects to security without a message in the legacy layout' do
+      allow(controller).to receive(:nds_layout?).and_return(false)
+
+      get :new
+
+      expect(response).to redirect_to(account_two_factor_authentication_path)
+      expect(flash[:error]).to be_nil
+    end
+
+    it 'redirects to security with a limit message in the NDS layout' do
+      allow(controller).to receive(:nds_layout?).and_return(true)
+
+      get :new
+
+      expect(response).to redirect_to(account_two_factor_authentication_path)
+      expect(flash[:error]).to eq(t('nds.mfa.piv_cac_limit'))
+    end
+  end
+
   describe '#new' do
     let(:params) { nil }
     subject(:response) { get :new, params: params }

@@ -31,28 +31,29 @@ RSpec.describe 'idv/activated.html.erb' do
       render
     end
 
-    it 'renders the form-page card with the check badge and heading' do
-      expect(rendered).to have_selector('section.auth.auth--form-page')
+    it 'renders the form page with the success check icon and heading' do
+      expect(rendered).to have_selector('section.auth--form-page')
       expect(rendered).to have_selector(
-        '.auth__header .nds-status-icon.nds-status-icon--info svg[aria-hidden="true"]',
+        '.auth__header--with-media .nds-status-icon.nds-status-icon--success ' \
+          'svg[aria-hidden="true"]',
       )
       expect(rendered).to have_css("svg.usa-icon #{nds_sprite_icon_path('check-circle')}")
       expect(rendered).to have_selector('h1', count: 1)
-      expect(rendered).to have_selector('h1', text: t('idv.titles.activated'))
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).to have_selector('.auth--form-page h1', text: t('idv.titles.activated'))
+      expect(rendered).not_to have_selector('hr.divider')
     end
 
     it 'renders the verified message with the contact link' do
       expect(rendered).to have_text(
         strip_tags(
-          t('idv.messages.activated_html', link_html: t('idv.messages.activated_link')),
+          t('nds.idv_status.activated_html', link_html: t('idv.messages.activated_link')),
         ),
       )
       expect(rendered).to have_link(t('idv.messages.activated_link'), href: contact_redirect_url)
     end
 
     it 'renders no actions' do
-      expect(rendered).not_to have_selector('.auth__actions')
+      expect(rendered).not_to have_selector('.status-page__actions')
     end
   end
 end

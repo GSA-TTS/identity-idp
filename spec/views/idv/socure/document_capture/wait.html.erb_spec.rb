@@ -59,19 +59,16 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
       expect(rendered).to have_selector('h1', count: 1)
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('doc_auth.headings.interstitial'),
+        text: t('nds.idv_status.checking.heading'),
       )
     end
 
     it 'renders the processing copy' do
       expect(rendered).to have_selector(
         '.auth__intro-description',
-        text: t('doc_auth.info.interstitial_eta'),
+        text: t('nds.idv_status.checking.intro'),
       )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: t('doc_auth.info.interstitial_thanks'),
-      )
+      expect(rendered).not_to have_text(t('doc_auth.info.interstitial_thanks'))
     end
 
     it 'sets the verification header progress to the document capture substep' do

@@ -43,7 +43,7 @@ RSpec.describe 'destructive_account_reset/cancel/show.html.erb' do
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('destructive_account_reset.cancel_request.are_you_sure'),
+        text: t('nds.destructive_account_reset.cancel_request.subtitle'),
       )
     end
 
