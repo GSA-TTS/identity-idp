@@ -14,6 +14,14 @@ RSpec.describe ServiceProvider do
         .with_foreign_key('service_provider')
         .with_primary_key('issuer')
     end
+
+    it do
+      is_expected.to have_many(:sts_resources)
+        .inverse_of(:service_provider)
+        .with_foreign_key('issuer')
+        .with_primary_key('issuer')
+        .dependent(:destroy)
+    end
   end
 
   describe 'scopes' do

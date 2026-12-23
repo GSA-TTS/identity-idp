@@ -27,6 +27,12 @@ class ServiceProvider < ApplicationRecord
           class_name: 'Agreements::Integration',
           dependent: nil
 
+  has_many :sts_resources,
+           inverse_of: :service_provider,
+           foreign_key: 'issuer',
+           primary_key: 'issuer',
+           dependent: :destroy
+
   include IssuerMethods
   # Do not define validations in this model
   # See https://github.com/18F/identity_validations
