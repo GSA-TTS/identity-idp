@@ -48,7 +48,7 @@ RSpec.describe 'idv/session_errors/state_id_warning.html.erb' do
       expect(rendered).not_to have_text(strip_tags(t('idv.warning.state_id.next_steps.preamble')))
       expect(rendered).not_to have_css('.auth__form-page-body ul')
       expect(rendered).to have_css(
-        '.auth__actions a.usa-button:not(.usa-button--secondary)',
+        '.auth__actions a.usa-button:not(.usa-button--tertiary)',
         text: t('idv.warning.state_id.try_again_button'),
       )
       expect(rendered).to have_css(
