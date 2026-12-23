@@ -1,7 +1,8 @@
-// NDS bundle: identity-design-system's NDS entry, consumed 1:1.
+// NDS bundle: identity-design-system's NDS entry, consumed 1:1, plus idp's page styles.
 //
-// Do not add theme settings, legacy idp stylesheets or overrides of design-system values here;
-// change the design-system component instead.
+// Components, layout primitives and tokens come from the design system. Do not add theme
+// settings, legacy idp stylesheets or overrides of design-system values here; change the
+// design-system component instead. Styling for a single idp page belongs in nds/pages/.
 //
 // build:css:nds compiles this with ONLY the packages-nds load path so every
 // bare `@use 'uswds-core'` / `@forward 'uswds'` inside the design system resolves
@@ -19,3 +20,8 @@
 // Timestamps (TimeComponent) render UTC on the server and switch to local time
 // in the browser; hide them until then so they don't visibly change.
 @forward 'nds/time';
+
+// Page-level styles owned by idp (see nds/pages/_index.scss), loaded last so they layer on top
+// of the design system. `@use`, not `@forward`: this bundle only needs their CSS, and their
+// variables and mixins stay private to nds/pages.
+@use 'nds/pages';

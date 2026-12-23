@@ -1,0 +1,26 @@
+// NDS page styles owned by idp.
+//
+// Each partial styles one idp page, or one small group of related pages, and is used nowhere
+// else. Components, layout primitives and tokens come from the design system 1:1; these
+// partials build on them (`@use 'tokens/nds'`, `@use 'nds/components/card'`). Keep styling for
+// a single page here, and anything reusable across pages in the design system.
+//
+// Pages:
+//   account                 Account home (accounts/show)
+//   authentication-methods  Your authentication methods (accounts/two_factor_authentication/show)
+//   history                 History tab and device details (accounts/history/show, events/show)
+//   dashboard-home          Connected services greeting (accounts/connected_services/show)
+//   connected-services      Connected services and the shared-email page
+//   consent                 America.gov delegation consent (users/sts_consent/new)
+//   totp-setup              Set up an authentication app (users/totp_setup/new)
+//   service-list            Shared mixins for the history, dashboard-home, connected-services and
+//                           consent rows (emits no CSS; used via `@use 'service-list'`)
+//
+// Load order is cascade order. Keep the existing order and add new pages at the end.
+@forward 'account';
+@forward 'authentication-methods';
+@forward 'history';
+@forward 'dashboard-home';
+@forward 'connected-services';
+@forward 'consent';
+@forward 'totp-setup';
