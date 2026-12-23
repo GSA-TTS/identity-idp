@@ -34,7 +34,10 @@ RSpec.feature 'NDS account Security tab' do
     click_link t('forms.buttons.delete'), href: backup_code_delete_path
     click_button t('account.index.backup_code_confirm_delete')
 
-    expect(page).to have_css('.account-shell__flash', text: t('notices.backup_codes_deleted'))
+    expect(page).to have_css(
+      '.account-shell__flash',
+      text: t('nds.dashboard_security.flash.backup_codes_deleted'),
+    )
     expect(user.reload.backup_code_configurations).to be_empty
   end
 
@@ -122,13 +125,17 @@ RSpec.feature 'NDS account Security tab' do
       fill_in t('nds.dashboard_security.webauthn_nickname'), with: 'new name'
       click_button t('components.manageable_authenticator.save')
 
-      expect(page).to have_content(t('two_factor_authentication.webauthn_roaming.renamed'), wait: 5)
+      expect(page).to have_css(
+        'lg-toast',
+        text: t('components.manageable_authenticator.toast_updated'),
+        wait: 5,
+      )
       expect(page).not_to have_field(t('nds.dashboard_security.webauthn_nickname'))
       expect(page).to have_css('.auth-methods__row-text', text: 'new name')
       expect(configuration.reload.name).to eq('new name')
     end
 
-    scenario 'cancelling the in-place editor returns to the row' do
+    scenario 'Escape closes the in-place editor and returns to the row' do
       configuration = create(:auth_app_configuration, user:)
       manage = manage_label(
         'two_factor_authentication.auth_app.manage_accessible_label',
@@ -138,7 +145,7 @@ RSpec.feature 'NDS account Security tab' do
       visit_security_tab
       click_button manage
       fill_in t('nds.totp_setup.new.nickname_label'), with: 'not saved'
-      click_button t('components.manageable_authenticator.cancel')
+      find_field(t('nds.totp_setup.new.nickname_label')).send_keys(:escape)
 
       expect(page).not_to have_field(t('nds.totp_setup.new.nickname_label'))
       expect(page).to have_css('.auth-methods__row-text', text: configuration.name)
@@ -198,8 +205,9 @@ RSpec.feature 'NDS account Security tab' do
       )
       accept_confirm(wait: 5) { click_button t('components.manageable_authenticator.delete') }
 
-      expect(page).to have_content(
-        t('two_factor_authentication.webauthn_platform.deleted'),
+      expect(page).to have_css(
+        'lg-toast',
+        text: t('components.manageable_authenticator.toast_deleted'),
         wait: 5,
       )
       expect(page).not_to have_content(configuration.name)
