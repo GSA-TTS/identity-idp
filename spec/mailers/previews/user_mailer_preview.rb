@@ -142,6 +142,15 @@ class UserMailerPreview < ActionMailer::Preview
       .account_disconnected_from_sp(sp_name: 'Sample App SP', disavowal_token: SecureRandom.hex)
   end
 
+  def sts_consent_granted
+    UserMailer.with(user: user, email_address: email_address_record)
+      .sts_consent_granted(
+        actor_friendly_name: 'America.gov',
+        target_friendly_name: 'MyTravelGov',
+        disavowal_token: SecureRandom.hex,
+      )
+  end
+
   def verify_by_mail_letter_requested
     service_provider = unsaveable(
       ServiceProvider.new(
