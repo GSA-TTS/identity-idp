@@ -72,4 +72,18 @@ RSpec.describe TwoFactorAuthentication::SetUpPhoneSelectionPresenter do
       it { expect(visible).to eq(false) }
     end
   end
+
+  describe '#configuration_limit_reached?' do
+    subject(:limit_reached) { presenter.configuration_limit_reached? }
+
+    before { allow(IdentityConfig.store).to receive(:max_phone_numbers_per_account).and_return(1) }
+
+    it { expect(limit_reached).to eq(false) }
+
+    context 'when the user has the maximum number configured' do
+      let(:user) { create(:user, :with_phone) }
+
+      it { expect(limit_reached).to eq(true) }
+    end
+  end
 end

@@ -45,35 +45,42 @@ function InPersonLocations({
     return (
       <>
         {ResultsSectionHeading && <ResultsSectionHeading />}
-        {/* Announced like the default results heading, but kept a real heading (role="status"
-            on the heading itself would replace its heading role). */}
+        {/* A generic visible heading, with the count and searched address still announced (in
+            the status region, so role="status" doesn't replace the heading's role). */}
         <div role="status">
-          <h2 ref={ndsHeadingRef} tabIndex={-1} className="card__title text-left">
+          <h2
+            ref={ndsHeadingRef}
+            tabIndex={-1}
+            className="location-collection__results-heading form-steps__focus-anchor"
+          >
+            {t('nds.post_office.search.results_heading')}
+          </h2>
+          <p className="usa-sr-only">
             {t('in_person_proofing.body.location.po_search.results_description', {
               address,
               count: locations?.length,
             })}
-          </h2>
+          </p>
         </div>
         {HeaderComponent && <HeaderComponent />}
-        <div className="card card--elevated text-left">
-          <ul className="add-list-reset">
-            {(locations || []).map((item, index) => (
-              <LocationCollectionItem
-                key={`${index}-${item.name}`}
-                handleSelect={onSelect}
-                distance={item.distance}
-                streetAddress={item.streetAddress}
-                selectId={item.id}
-                formattedCityStateZip={item.formattedCityStateZip}
-                weekdayHours={item.weekdayHours}
-                saturdayHours={item.saturdayHours}
-                sundayHours={item.sundayHours}
-                nds
-              />
-            ))}
-          </ul>
-        </div>
+        {/* The DS location collection is the elevated list surface itself (Figma "location
+            results"): each item insets 24px, with no card padding around the list. */}
+        <ul className="location-collection">
+          {(locations || []).map((item, index) => (
+            <LocationCollectionItem
+              key={`${index}-${item.name}`}
+              handleSelect={onSelect}
+              distance={item.distance}
+              streetAddress={item.streetAddress}
+              selectId={item.id}
+              formattedCityStateZip={item.formattedCityStateZip}
+              weekdayHours={item.weekdayHours}
+              saturdayHours={item.saturdayHours}
+              sundayHours={item.sundayHours}
+              nds
+            />
+          ))}
+        </ul>
       </>
     );
   }

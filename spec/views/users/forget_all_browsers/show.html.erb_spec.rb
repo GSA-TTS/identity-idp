@@ -48,7 +48,7 @@ RSpec.describe 'users/forget_all_browsers/show.html.erb' do
       )
       expect(rendered).to have_css(
         '.auth__intro-description',
-        text: t('account.forget_all_browsers.longer_description'),
+        text: t('nds.forget_all_browsers.description'),
       )
     end
 
@@ -63,15 +63,15 @@ input[name=_method][value=delete]",
       expect(rendered).to have_css(
         ".auth__actions form[action='#{forget_all_browsers_path}'] \
 button.usa-button.usa-button--danger.usa-button--lg",
-        text: t('forms.buttons.continue'),
+        text: t('titles.forget_all_browsers'),
       )
     end
 
-    it 'links a secondary cancel back to History' do
+    it 'links a tertiary cancel back to History' do
       render
 
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button.usa-button--secondary[href='#{account_history_path}']",
+        ".auth__actions a.usa-button.usa-button--tertiary[href='#{account_history_path}']",
         text: t('links.cancel'),
       )
     end

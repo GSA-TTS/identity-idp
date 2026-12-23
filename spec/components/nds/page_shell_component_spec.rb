@@ -18,6 +18,17 @@ RSpec.describe NDS::PageShellComponent, type: :component do
     expect(rendered).to have_css('main.auth-page__main#main-content', text: 'Body')
   end
 
+  it 'leaves page insets to the DS page shell' do
+    rendered = render_shell { 'Body' }
+    expect(rendered).to have_css('div.auth-page > div.flex-1 > main.auth-page__main')
+    expect(rendered).not_to have_css('[class*="margin-y-neg"], .padding-x-1')
+  end
+
+  it 'puts data-nds-page-transition on the parent of the main, as the DS view transition needs' do
+    rendered = render_shell { 'Body' }
+    expect(rendered).to have_css('[data-nds-page-transition] > main.auth-page__main')
+  end
+
   it 'puts data-nds-page-transition on the .auth-page element (not body) by default' do
     rendered = render_shell { 'Body' }
     expect(rendered).to have_css('div.auth-page[data-nds-page-transition]')
@@ -57,13 +68,10 @@ RSpec.describe NDS::PageShellComponent, type: :component do
     end.to raise_error(ActiveModel::ValidationError)
   end
 
-  it 'renders a footer wrapper slot when not hidden' do
-    rendered = render_inline(
-      NDS::PageShellComponent.new(hide_chrome: true),
-    ) do |shell|
-      shell.with_footer { 'custom footer' }
-      'body'
-    end
-    expect(rendered).to have_css('.auth-page__footer-wrapper', text: 'custom footer')
+  it 'renders the design-system page footer when not hidden' do
+    rendered = render_inline(NDS::PageShellComponent.new(hide_chrome: true)) { 'body' }
+    expect(rendered).to have_css(
+      '.auth-page__footer-wrapper lg-nds-page-footer .page-footer__experience-notice',
+    )
   end
 end

@@ -37,6 +37,28 @@ RSpec.describe Idv::HowToVerifyPresenter do
     end
   end
 
+  describe '#alternatives_instruction' do
+    it 'mentions in person when only in person is offered' do
+      expect(presenter.alternatives_instruction(post_office_enabled: true))
+        .to eq(t('nds.how_to_verify.also_in_person'))
+    end
+
+    it 'is nil when no alternative is offered' do
+      expect(presenter.alternatives_instruction(post_office_enabled: false)).to be_nil
+    end
+
+    context 'when clear1 is enabled' do
+      let(:clear1_enabled) { true }
+
+      it 'mentions CLEAR alone or CLEAR and in person' do
+        expect(presenter.alternatives_instruction(post_office_enabled: false))
+          .to eq(t('nds.how_to_verify.also_clear'))
+        expect(presenter.alternatives_instruction(post_office_enabled: true))
+          .to eq(t('nds.how_to_verify.also_clear_in_person'))
+      end
+    end
+  end
+
   describe '#verify_online_description' do
     it 'mentions the passport card' do
       expect(presenter.verify_online_description)

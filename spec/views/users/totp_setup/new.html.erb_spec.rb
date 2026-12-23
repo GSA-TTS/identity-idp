@@ -101,35 +101,42 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
     end
 
     it 'renders the QR code, setup code readout, copy button, and manual-entry hint' do
-      expect(rendered).to have_css('#qr-code.field-readout__value', text: code)
-      expect(rendered).to have_css('img[src^="/images/qrcode.png"]')
+      expect(rendered).to have_field(
+        t('nds.totp_setup.new.setup_code_label'),
+        with: code.upcase.scan(/.{1,4}/).join(' '),
+      )
+      expect(rendered).to have_css("lg-clipboard-button[clipboard-text='#{code.upcase}']")
+      expect(rendered).to have_css('.nds-totp-setup__qrcode img[src^="/images/qrcode.png"]')
       expect(rendered).to have_content(t('nds.totp_setup.new.setup_code_label'))
       expect(rendered).to have_button(t('components.clipboard_button.label'), type: 'button')
       expect(rendered).to have_selector(
-        '#totp-manual-entry',
+        '#qr-code-description',
         text: t('instructions.mfa.authenticator.manual_entry'),
       )
     end
 
     it 'renders the numbered steps as discrete flat cards' do
       expect(rendered).to have_selector(
-        '.card.stack--gap-24 ol.usa-list[start="1"] li.text-body-emphasis#totp-step-1-label',
+        '.card .card__stack ol.usa-list.setup-steps__heading[start="1"] li.text-body-emphasis',
         text: t('nds.totp_setup.new.step_1'),
       )
       expect(rendered).to have_selector(
-        '.card.stack--gap-24 ol.usa-list[start="2"] li.text-body-emphasis',
+        '.card .card__stack ol.usa-list.setup-steps__heading[start="2"] li.text-body-emphasis',
         text: t('nds.totp_setup.new.step_2'),
       )
       expect(rendered).to have_selector(
-        '.card.stack--gap-24 ol.usa-list[start="3"] li.text-body-emphasis',
+        '.card .card__stack ol.usa-list.setup-steps__heading[start="3"] li.text-body-emphasis',
         text: t('nds.totp_setup.new.step_3'),
       )
       expect(rendered).to have_selector(
-        '.card.stack--gap-24 ol.usa-list[start="4"] li.text-body-emphasis#totp-step-4-label',
+        '.card .card__stack ol.usa-list.setup-steps__heading[start="4"] li.text-body-emphasis',
         text: t('forms.totp_setup.totp_step_4'),
       )
-      expect(rendered).to have_selector('ol.usa-list--unstyled > li .card.stack--gap-24', count: 4)
-      expect(rendered).not_to have_selector('ol.usa-list--unstyled .card .card__inner')
+      expect(rendered).to have_selector(
+        'form.nds-totp-setup ol.setup-steps > li > .card > .card__inner > .card__body', count: 4
+      )
+      expect(rendered).to have_selector('ol.usa-list.setup-steps__heading', count: 4)
+      expect(rendered).not_to have_selector('ol.setup-steps .card.stack')
     end
 
     it 'renders the remember-device checkbox as a plain NDS flat checkbox in a card' do
@@ -154,26 +161,39 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
       expect(rendered).to have_selector('form[data-nds-submit-gate]')
     end
 
-    it 'renders the setup code as a static readout (not an input) with a bare copy button inside' do
-      expect(rendered).to have_selector('.field-readout .field-readout__value#qr-code', text: code)
+    it 'renders the setup code as a wrapping readonly field with a trailing copy action' do
       expect(rendered).to have_selector(
-        '.field-readout .field-readout__label',
+        'lg-clipboard-button[data-nds-copy] .usa-input-group--floating ' \
+        'textarea.usa-input#qr-code[readonly][aria-describedby="qr-code-description"]',
+      )
+      expect(rendered).not_to have_css('#qr-code[name]')
+      expect(rendered).to have_selector(
+        '.usa-input-group--floating > label.usa-label[for="qr-code"]',
         text: t('nds.totp_setup.new.setup_code_label'),
       )
-      expect(rendered).not_to have_css('input#qr-code')
       expect(rendered).to have_selector(
-        '.field-readout button.field-readout__action[aria-label="' +
-                t('components.clipboard_button.label') + '"]',
+        '.usa-input-group--floating > button.usa-input__toggle[type=button]' \
+        '[aria-controls="qr-code"][aria-label="' + t('components.clipboard_button.label') + '"]',
       )
-      expect(rendered).not_to have_selector('.field-readout__action.usa-button')
+      expect(rendered).not_to have_selector('.field-readout')
     end
 
-    it 'renders the code confirmation as a floating-label input labeled Code' do
+    it 'confirms a copy with a text-only toast' do
       expect(rendered).to have_selector(
-        'lg-one-time-code-input .usa-input-group--floating input.usa-input#code[name="code"]',
+        'lg-clipboard-button template[data-copy-toast]',
+        visible: :all,
+      )
+      expect(rendered.to_s).to include(t('nds.totp_setup.new.code_copied'))
+      expect(rendered.to_s).not_to include('toast__icon')
+      expect(rendered.to_s).to match(%r{<template data-copy-toast>\s*<lg-toast[^>]*class="toast"})
+    end
+
+    it 'renders the code confirmation as the shared floating-label input labeled Code' do
+      expect(rendered).to have_selector(
+        '.usa-input .usa-input__shell input.usa-input__control--floating#code[name="code"]',
       )
       expect(rendered).to have_selector(
-        'label.usa-label[for="code"]',
+        'label.usa-input__label[for="code"]',
         text: t('nds.totp_setup.new.code_label'),
       )
       expect(rendered).not_to have_content('Example: 123456')
@@ -181,8 +201,10 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
 
     it 'renders the nickname field with a visible label' do
       expect(rendered).to have_field(t('nds.totp_setup.new.nickname_label'))
-      expect(rendered).to have_css("input[name='name'][maxlength='20']")
-      expect(rendered).to have_selector('input#name[aria-labelledby="totp-step-1-label"]')
+      expect(rendered).to have_css(
+        ".usa-input__shell input.usa-input__control--floating[name='name'][maxlength='20']",
+      )
+      expect(rendered).not_to have_selector('input#name[aria-labelledby]')
     end
 
     it 'marks the required nickname and code valid until they are validated' do
@@ -237,6 +259,23 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
           href: authentication_methods_setup_path,
         )
       end
+    end
+  end
+
+  context 'in the NDS layout with an invalid code error' do
+    let(:nds_layout) { true }
+
+    before do
+      flash[:error] = t('errors.invalid_totp')
+      render
+    end
+
+    it 'shows the error above the heading' do
+      expect(rendered).to have_css(
+        '.auth--form-page .usa-alert--error',
+        text: t('errors.invalid_totp'),
+      )
+      expect(rendered.index('usa-alert--error')).to be < rendered.index('<h1')
     end
   end
 end

@@ -22,6 +22,15 @@ class JavascriptRequiredComponent < BaseComponent
     BROWSER_RESOURCES
   end
 
+  # NDS bucket check, as in NDSBucketResolvable#nds_bucket? (legacy when it can't be resolved).
+  def nds_bucket?
+    return false unless helpers.respond_to?(:nds_layout?)
+
+    helpers.nds_layout?
+  rescue Devise::MissingWarden
+    false
+  end
+
   def was_no_js?
     session.delete(NoJsController::SESSION_KEY) == true
   end

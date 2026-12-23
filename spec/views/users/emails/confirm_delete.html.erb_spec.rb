@@ -43,6 +43,7 @@ RSpec.describe 'users/emails/confirm_delete.html.erb' do
       render
 
       expect(view.content_for(:nds_account_header)).to eq('true')
+      expect(view.content_for(:nds_page_density)).to eq('mobile-compact')
       expect(rendered).to have_css(
         '.auth--form-page h1',
         text: t('nds.dashboard_account.delete_email_heading', email: email_address.email),

@@ -25,6 +25,22 @@ class WebauthnSetupMismatchPresenter
     end
   end
 
+  def nds_heading
+    if platform_authenticator?
+      t('nds.webauthn_setup_mismatch.platform_heading')
+    else
+      heading
+    end
+  end
+
+  def nds_description
+    if platform_authenticator?
+      t('nds.webauthn_setup_mismatch.platform_description')
+    else
+      t('nds.webauthn_setup_mismatch.roaming_description')
+    end
+  end
+
   def correct_image_path
     if platform_authenticator?
       'webauthn-mismatch/webauthn-platform-checked.svg'

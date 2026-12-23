@@ -67,6 +67,18 @@ RSpec.describe WebauthnVisitForm do
         )
       end
 
+      context 'with the refreshed layout' do
+        let(:form) do
+          WebauthnVisitForm.new(user:, url_options:, in_mfa_selection_flow:, nds_layout: true)
+        end
+
+        it 'uses the general error without the choose-another-method link' do
+          subject.submit(error: 'foo')
+
+          expect(subject.errors[:foo]).to eq([t('errors.webauthn_setup.nds_general_error')])
+        end
+      end
+
       context 'with platform authenticator' do
         it 'returns FormResponse with success: false with InvalidStateError' do
           params = { error: 'InvalidStateError', platform: 'true' }

@@ -222,25 +222,28 @@ describe('LocationCollectionItem', () => {
       expect(item.querySelector('.location-collection__address')!.textContent).to.equal(
         '4163 E Camelback RoadPhoenix, AZ, 85017-8993',
       );
-      expect(getByRole('heading', { level: 4, name: 'nds.post_office.search.hours' })).to.exist();
+      const hours = item.querySelector('.location-collection__hours')!;
+      expect(hours.firstElementChild!.matches('strong')).to.be.true();
+      expect(hours.firstElementChild!.textContent).to.equal('nds.post_office.search.hours');
       expect(getByText('nds.post_office.search.hours_weekday')).to.exist();
       expect(getByText('nds.post_office.search.hours_saturday')).to.exist();
       expect(getByText('nds.post_office.search.hours_sunday')).to.exist();
       expect(item.querySelector('.usa-collection__body')).not.to.exist();
     });
 
-    it('renders the inline Select from tablet up and the full-width Select on mobile', async () => {
+    it('renders one DS Select as the last direct child of the item', async () => {
       const handleSelect = sinon.stub();
       const { container } = renderNDS({ handleSelect });
 
-      const desktop = container.querySelector(
-        '.location-collection__top > .display-none.tablet\\:display-block button',
+      const buttons = container.querySelectorAll('button');
+      expect(buttons).to.have.lengthOf(1);
+      const select = container.querySelector(
+        'li.location-collection__item > button.usa-button.usa-button--md:last-child',
       )!;
-      const mobile = container.querySelector('li > .tablet\\:display-none button')!;
-      expect(desktop.classList.contains('usa-button--md')).to.be.true();
-      expect(mobile.classList.contains('width-full')).to.be.true();
+      expect(select).to.exist();
+      expect(container.querySelector('.location-collection__top')).not.to.exist();
 
-      await userEvent.click(mobile);
+      await userEvent.click(select);
       expect(handleSelect).to.have.been.calledWith(sinon.match.any, 3);
     });
 
