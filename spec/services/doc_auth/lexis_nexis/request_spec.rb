@@ -23,7 +23,7 @@ RSpec.describe DocAuth::LexisNexis::Request do
       allow(subject).to receive(:account_id).and_return(account_id)
       allow(subject).to receive(:workflow).and_return(workflow)
       allow(subject).to receive(:body).and_return('test_body')
-      allow(subject).to receive(:method).and_return(http_method)
+      allow(subject).to receive(:http_method).and_return(http_method)
       allow(request).to receive(:metric_name).and_return(metric_name)
 
       stub_request(http_method, full_url).to_return(status: status, body: '')
