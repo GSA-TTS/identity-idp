@@ -36,7 +36,7 @@ RSpec.describe 'idv/mail_only_warning/show.html.erb' do
       render
 
       progress = view.content_for(:nds_header_progress)
-      expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
+      expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
     end
 
     it 'renders the warning status-icon badge above the heading' do

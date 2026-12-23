@@ -204,7 +204,7 @@ RSpec.describe 'devise/passwords/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
+        '.auth__actions .troubleshooting-options h2',
         text: t('components.troubleshooting_options.default_heading'),
       )
       expect(rendered).to have_css(

@@ -447,8 +447,8 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
               text: t('step_indicator.flows.account_creation.security'),
             )
             expect(progress).to have_css(
-              '.progress__step[aria-current="step"] .progress__step-counter',
-              text: '1 / 2',
+              '.progress__step[aria-current="step"] .usa-sr-only',
+              text: t('step_indicator.substep', current: 1, total: 2),
             )
           end
         end
@@ -461,8 +461,8 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
             progress = view.content_for(:nds_header_progress)
 
             expect(progress).to have_css(
-              '.progress__step[aria-current="step"] .progress__step-counter',
-              text: '2 / 2',
+              '.progress__step[aria-current="step"] .usa-sr-only',
+              text: t('step_indicator.substep', current: 2, total: 2),
             )
           end
         end

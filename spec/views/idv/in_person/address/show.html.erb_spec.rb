@@ -45,7 +45,10 @@ RSpec.describe 'idv/in_person/address/show.html.erb' do
       expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.address'))
 
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '5 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 5, total: 12),
+      )
     end
 
     it 'puts the same address fields to the same path' do

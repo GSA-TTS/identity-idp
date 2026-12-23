@@ -272,6 +272,7 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
     end
 
     it 'includes the submit-gate javascript pack' do
+      allow(view).to receive(:javascript_packs_tag_once)
       expect(view).to receive(:javascript_packs_tag_once)
         .with('nds-auth-submit-gate', preload_links_header: false)
 

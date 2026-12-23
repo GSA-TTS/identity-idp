@@ -168,8 +168,11 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
 
     it 'sets the verification header progress to the hybrid handoff substep' do
       rendered
-      expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
-      expect(progress).to have_css('.progress__step-counter', text: '3 / 12')
+      expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 3, total: 12),
+      )
     end
 
     it 'offers no alternatives by default' do
@@ -187,7 +190,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
     it 'links to online verification help in a new tab' do
       url = help_link_url(article: 'overview', step: :how_to_verify)
       expect(rendered).to have_css(
-        ".nds-troubleshooting-options a[target=_blank][href='#{url}']",
+        ".troubleshooting-options a[target=_blank][href='#{url}']",
         text: t('doc_auth.info.verify_online_link_text'),
       )
       expect(rendered).not_to have_link(t('doc_auth.info.verify_at_post_office_link_text'))
@@ -230,7 +233,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
       it 'links to CLEAR help in a new tab' do
         url = help_link_url(article: 'overview', step: :hybrid_handoff)
         expect(rendered).to have_css(
-          ".nds-troubleshooting-options a[target=_blank][href='#{url}']",
+          ".troubleshooting-options a[target=_blank][href='#{url}']",
           text: t('doc_auth.info.verify_with_clear1_link_text'),
         )
       end
@@ -250,7 +253,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
       it 'links to in-person verification help in a new tab' do
         url = help_link_url(article: 'verify-your-identity-in-person', step: :how_to_verify)
         expect(rendered).to have_css(
-          ".nds-troubleshooting-options a[target=_blank][href='#{url}']",
+          ".troubleshooting-options a[target=_blank][href='#{url}']",
           text: t('doc_auth.info.verify_at_post_office_link_text'),
         )
       end

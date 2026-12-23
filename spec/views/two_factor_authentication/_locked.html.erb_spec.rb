@@ -100,7 +100,7 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
       render('two_factor_authentication/locked', presenter:)
 
       expect(rendered).to have_css(
-        '.auth__actions .nds-troubleshooting-options h2',
+        '.auth__actions .troubleshooting-options h2',
         text: t('components.troubleshooting_options.default_heading'),
       )
       expect(rendered).to have_css(
@@ -117,7 +117,7 @@ RSpec.describe 'two_factor_authentication/_locked.html.erb' do
       render('two_factor_authentication/locked', presenter:)
 
       expect(rendered).to_not have_css('.alert-icon')
-      expect(rendered).to_not have_css('.troubleshooting-options__options')
+      expect(rendered).to_not have_css('section.troubleshooting-options')
     end
 
     {

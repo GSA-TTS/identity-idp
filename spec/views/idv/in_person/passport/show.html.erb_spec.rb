@@ -187,7 +187,10 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
       rendered
 
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 4, total: 12),
+      )
     end
 
     it 'puts the same passport fields to the passport path' do

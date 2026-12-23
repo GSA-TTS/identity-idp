@@ -32,7 +32,7 @@ RSpec.describe 'idv/by_mail/enter_code_rate_limited/index.html.erb' do
       )
       expect(rendered).not_to have_css('.auth__form-page-body strong a')
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a.usa-button--tertiary[target=_blank]',
+        '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
     end

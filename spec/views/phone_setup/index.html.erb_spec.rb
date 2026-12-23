@@ -77,10 +77,11 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
     end
 
     it 'renders an empty hidden phone error region with no icon' do
-      error = Nokogiri::HTML(rendered).at_css('.usa-error-message[data-nds-phone-error]')
+      region = Nokogiri::HTML(rendered).at_css('[data-nds-phone-error]')
+      error = region.at_css('.usa-error-message')
 
-      expect(error['hidden']).not_to be_nil
-      expect(error[:class].split).to include('text-left')
+      expect(region['hidden']).not_to be_nil
+      expect(error[:class].split).not_to include('text-left')
       expect(error.children).to be_empty
     end
 
@@ -136,10 +137,10 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       it 'sets the header progress to Security substep 1 / 2' do
         rendered
         progress = view.content_for(:nds_header_progress)
-        expect(progress).to have_css('nds-progress.progress')
+        expect(progress).to have_css('.progress')
         expect(progress).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '1 / 2',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 1, total: 2),
         )
       end
 
@@ -150,8 +151,8 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
           rendered
           progress = view.content_for(:nds_header_progress)
           expect(progress).to have_css(
-            '.progress__step[aria-current="step"] .progress__step-counter',
-            text: '2 / 2',
+            '.progress__step[aria-current="step"] .usa-sr-only',
+            text: t('step_indicator.substep', current: 2, total: 2),
           )
         end
       end

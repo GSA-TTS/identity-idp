@@ -29,11 +29,11 @@ RSpec.describe 'vendor_outage/show.html.erb' do
     it 'renders the status page as a secondary option and support as tertiary' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('vendor_outage.working'))
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a.usa-button--secondary[target=_blank]',
+        '.troubleshooting-options a.usa-button--secondary[target=_blank]',
         text: t('vendor_outage.get_updates_on_status_page'),
       )
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a.usa-button--tertiary[target=_blank]',
+        '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
     end
@@ -45,9 +45,9 @@ RSpec.describe 'vendor_outage/show.html.erb' do
     context 'with an outage message' do
       before { @specific_message = 'Outage details' }
 
-      it 'renders the message and a divider' do
-        expect(rendered).to have_css('.auth__form-page-body p', text: 'Outage details')
-        expect(rendered).to have_css('hr.divider')
+      it 'renders the message as the intro without a divider' do
+        expect(rendered).to have_css('.auth__intro-description p', text: 'Outage details')
+        expect(rendered).not_to have_css('hr.divider')
       end
     end
 
@@ -68,7 +68,7 @@ RSpec.describe 'vendor_outage/show.html.erb' do
 
       it 'renders the verify-by-mail option as a tertiary button' do
         expect(rendered).to have_css(
-          '.nds-troubleshooting-options a.usa-button--tertiary',
+          '.troubleshooting-options a.usa-button--tertiary',
           text: t('idv.troubleshooting.options.verify_by_mail'),
         )
       end
