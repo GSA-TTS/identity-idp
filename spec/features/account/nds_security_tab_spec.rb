@@ -34,7 +34,10 @@ RSpec.feature 'NDS account Security tab' do
     click_link t('forms.buttons.delete'), href: backup_code_delete_path
     click_button t('account.index.backup_code_confirm_delete')
 
-    expect(page).to have_css('.account-shell__flash', text: t('notices.backup_codes_deleted'))
+    expect(page).to have_css(
+      '.account-shell__flash',
+      text: t('nds.dashboard_security.flash.backup_codes_deleted'),
+    )
     expect(user.reload.backup_code_configurations).to be_empty
   end
 
