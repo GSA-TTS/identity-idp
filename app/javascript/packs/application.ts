@@ -1,12 +1,6 @@
-import {
-  accordion,
-  animatedMedia,
-  banner,
-  popoverMenu,
-  skipnav,
-} from '@18f/identity-design-system';
+import { accordion, banner, skipnav } from '@18f/identity-design-system';
 
-const components = [accordion, animatedMedia, banner, popoverMenu, skipnav];
+const components = [accordion, banner, skipnav];
 components.forEach((component) => component.on());
 
 // Opt-out checkboxes (autocomplete="off", e.g. "Remember this browser") return to their
