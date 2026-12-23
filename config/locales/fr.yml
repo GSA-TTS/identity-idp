@@ -2417,6 +2417,7 @@ user_mailer.email_confirmation_instructions.footer: Ce lien expirera dans %{conf
 user_mailer.email_confirmation_instructions.header: '%{intro} Confirmez votre adresse e-mail pour protéger votre compte et recevoir les avis importants.'
 user_mailer.email_confirmation_instructions.link_text: Confirmer mon e-mail
 user_mailer.email_confirmation_instructions.subject: Confirmer votre adresse e-mail
+user_mailer.email_confirmation_instructions.time_limit: Vous avez %{confirmation_period} pour confirmer.
 user_mailer.email_deleted.header: 'Une adresse e-mail a été supprimée de votre compte %{app_name}'
 user_mailer.email_deleted.help_html: Si vous ne souhaitez pas supprimer cette adresse e-mail, veuillez visiter le %{help_link_html} ou %{contact_link_html}.
 user_mailer.email_deleted.subject: 'Une adresse e-mail a été supprimée de votre compte %{app_name}'

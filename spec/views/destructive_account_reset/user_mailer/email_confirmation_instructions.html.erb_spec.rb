@@ -10,7 +10,7 @@ RSpec.describe 'user_mailer/email_confirmation_instructions.html.erb' do
 
     expect(rendered).to have_content(
       t(
-        'user_mailer.email_confirmation_instructions.footer',
+        'user_mailer.email_confirmation_instructions.time_limit',
         confirmation_period: presenter.confirmation_period,
       ),
     )

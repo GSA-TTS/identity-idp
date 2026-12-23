@@ -2416,6 +2416,7 @@ user_mailer.email_confirmation_instructions.footer: This link expires in %{confi
 user_mailer.email_confirmation_instructions.header: '%{intro} to protect your account and receive important notices.'
 user_mailer.email_confirmation_instructions.link_text: Confirm email address
 user_mailer.email_confirmation_instructions.subject: 'Confirm your email address'
+user_mailer.email_confirmation_instructions.time_limit: You have %{confirmation_period} to confirm.
 user_mailer.email_deleted.header: 'An email address was removed from your %{app_name} account'
 user_mailer.email_deleted.help_html: 'Didn’t mean to remove it? Visit the %{help_link_html} or %{contact_link_html}.'
 user_mailer.email_deleted.subject: 'An email address was removed from your %{app_name} account'

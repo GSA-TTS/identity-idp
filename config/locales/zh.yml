@@ -2429,6 +2429,7 @@ user_mailer.email_confirmation_instructions.footer: 这一链接会在 %{confirm
 user_mailer.email_confirmation_instructions.header: '%{intro}请确认你的电邮地址，以保护账户并接收重要通知。'
 user_mailer.email_confirmation_instructions.link_text: 确认电邮地址
 user_mailer.email_confirmation_instructions.subject: 确认你的电邮
+user_mailer.email_confirmation_instructions.time_limit: 请在 %{confirmation_period}内确认。
 user_mailer.email_deleted.header: '一个电邮地址已从你的 %{app_name} 账户中删除'
 user_mailer.email_deleted.help_html: 如果你没有想删除这一电邮地址，请访问 %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.email_deleted.subject: '一个电邮地址已从你的 %{app_name} 账户中删除'

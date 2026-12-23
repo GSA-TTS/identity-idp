@@ -2428,6 +2428,7 @@ user_mailer.email_confirmation_instructions.footer: Este vínculo vence en %{con
 user_mailer.email_confirmation_instructions.header: '%{intro} Confirme su dirección de correo electrónico para proteger su cuenta y recibir avisos importantes.'
 user_mailer.email_confirmation_instructions.link_text: Confirmar correo
 user_mailer.email_confirmation_instructions.subject: Confirme su correo electrónico
+user_mailer.email_confirmation_instructions.time_limit: Tiene %{confirmation_period} para confirmar.
 user_mailer.email_deleted.header: 'Se eliminó una dirección de correo electrónico de su cuenta de %{app_name}'
 user_mailer.email_deleted.help_html: Si no deseaba eliminar esta dirección de correo electrónico, visite el %{help_link_html} o %{contact_link_html}.
 user_mailer.email_deleted.subject: 'Se eliminó una dirección de correo electrónico de su cuenta de %{app_name}'
