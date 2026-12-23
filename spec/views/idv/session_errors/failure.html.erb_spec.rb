@@ -69,12 +69,12 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
         '.auth__actions a.usa-button:not(.usa-button--tertiary)',
         text: t('nds.errors.return_home'),
       )
-      expect(rendered).not_to have_css('.auth__form-page-body strong a')
+      expect(rendered).not_to have_css('.auth__intro-description strong a')
     end
 
-    it 'keeps the try-again message in the body' do
+    it 'keeps the try-again message in the intro' do
       expect(rendered).to have_css(
-        '.auth__form-page-body',
+        '.auth__intro-description',
         text: strip_tags(
           t(
             'idv.failure.sessions.fail_html',
@@ -86,7 +86,7 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
 
     it 'renders the contact-support troubleshooting option as a tertiary new-tab button' do
       expect(rendered).to have_css(
-        '.nds-troubleshooting-options a.usa-button--tertiary[target=_blank]',
+        '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
         text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
     end
@@ -108,11 +108,11 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
       it 'renders the passport heading and rate-limit copy' do
         expect(rendered).to have_css('h1', text: t('nds.idv_errors.passport_heading'))
         expect(rendered).to have_css(
-          '.auth__form-page-body p',
+          '.auth__intro-description p',
           text: t('nds.idv_errors.passport_fail'),
         )
         expect(rendered).to have_css(
-          '.auth__form-page-body p strong',
+          '.auth__intro-description p strong',
           text: strip_tags(
             t(
               'nds.idv_errors.try_again_in_html',
@@ -132,7 +132,7 @@ RSpec.describe 'idv/session_errors/failure.html.erb' do
           t('nds.errors.return_home'),
           href: return_to_sp_failure_to_proof_path(step: 'verify_id', location: 'failure'),
         )
-        expect(rendered).not_to have_css('.nds-troubleshooting-options')
+        expect(rendered).not_to have_css('.troubleshooting-options')
         expect(rendered).not_to have_link(
           t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
         )

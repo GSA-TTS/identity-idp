@@ -268,7 +268,10 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       )
 
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '7 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 7, total: 12),
+      )
     end
 
     it 'summarizes the state ID, ID address, residential address and SSN' do

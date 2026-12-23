@@ -55,23 +55,23 @@ RSpec.describe 'idv/not_verified/show.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders the exit primary action and a get-help secondary action to the account page' do
+    it 'renders the exit primary action and a get-help tertiary action to the account page' do
       expect(rendered).to have_css(
-        '.auth__actions a.usa-button:not(.usa-button--secondary)',
+        '.auth__actions a.usa-button:not(.usa-button--tertiary)',
         text: t('idv.failure.verify.exit', app_name: APP_NAME),
       )
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--secondary[href='#{account_path}']",
+        ".auth__actions a.usa-button--tertiary[href='#{account_path}']",
         text: strip_tags(t('idv.failure.verify.fail_link_html', sp_name: APP_NAME)),
       )
     end
 
-    it 'keeps the help sentence in the body without an inline link' do
+    it 'keeps the help sentence in the intro without an inline link' do
       expect(rendered).to have_css(
-        '.auth__form-page-body p',
+        '.auth__intro-description p',
         text: t('idv.failure.verify.fail_text'),
       )
-      expect(rendered).not_to have_css('.auth__form-page-body a')
+      expect(rendered).not_to have_css('.auth__intro-description a')
     end
 
     context 'with an sp' do
@@ -79,7 +79,7 @@ RSpec.describe 'idv/not_verified/show.html.erb' do
 
       it 'points the get-help action at the SP failure-to-proof redirect' do
         expect(rendered).to have_css(
-          '.auth__actions a.usa-button--secondary',
+          '.auth__actions a.usa-button--tertiary',
           text: strip_tags(t('idv.failure.verify.fail_link_html', sp_name: sp_name)),
         )
         expect(rendered).to have_link(
