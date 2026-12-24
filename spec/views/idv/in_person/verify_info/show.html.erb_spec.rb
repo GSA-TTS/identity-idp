@@ -260,29 +260,35 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the verify heading and stepper' do
+    it 'renders the form-page card with the verify heading and no stepper' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('headings.verify'))
-      expect(rendered).to_not have_content(
-        t('in_person_proofing.form.verify_info.passport_intro_text'),
-      )
+      expect(rendered).to have_css('.auth__intro-description', text: t('nds.verify_info.intro'))
 
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '7 / 12')
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
-    it 'summarizes the state ID, ID address, residential address and SSN' do
-      expect(rendered).to have_css('h2', text: t('headings.state_id'))
-      expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
+    it 'summarizes the state ID, ID address, residential address and SSN in one card' do
+      expect(rendered).to have_css(
+        '.card.card--elevated:not(.card--compact) dl.nds-summary', count: 1
+      )
+      # Every row stacks its label and value in a cell, as in the DS action rows.
+      expect(rendered).not_to have_css('.nds-summary__row > dt')
+      expect(rendered).to_not have_css('h2')
+      expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.first_name'))
+      # Product Flows shows no Issuing state or Expiration date rows.
+      expect(rendered).not_to have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
+      expect(rendered).not_to have_css(
+        '.nds-summary__label',
+        text: t('in_person_proofing.form.state_id.expiration_date'),
+      )
       expect(rendered).to have_content(state_id_pii[:state_id_number])
       expect(rendered).to have_content(state_id_pii[:identity_doc_address1])
       expect(rendered).to have_css('.nds-summary__label', text: t('headings.residential_address'))
       expect(rendered).to have_content(address_pii[:address1])
       expect(rendered).to have_content(
-        t(
-          'idv.accessible_labels.masked_ssn',
-          first_number: ssn_pii[:ssn][0], last_number: ssn_pii[:ssn][-1],
-        ),
+        t('nds.masked_value.ssn_label', last_four: ssn_pii[:ssn][-4..]),
       )
       expect(rendered).to_not have_content(t('in_person_proofing.form.verify_info.passport'))
     end
@@ -299,16 +305,22 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
         "lg-click-observer[event-name='#{ssn_event}'] " \
         "a[href='#{idv_in_person_ssn_url}'][aria-label='#{t('idv.buttons.change_ssn_label')}']",
       )
+      expect(rendered).to have_css('.nds-summary a.usa-button--tertiary.usa-button--md', count: 2)
     end
 
-    it 'puts Continue to the verify info path with the wait polling and a cancel link' do
+    it 'puts Continue to the verify info path with the wait polling and a tertiary Cancel' do
       expect(rendered).to have_css(
         "form[action='#{idv_in_person_verify_info_path}'][data-form-steps-wait]" \
         "[data-wait-step-path='#{idv_in_person_verify_info_path}']",
       )
       expect(rendered).to have_button(t('forms.buttons.continue'))
-      expect(rendered).to have_css('#form-steps-wait-alert', visible: :all)
-      expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'verify'))
+      expect(rendered).to have_css(
+        'section.auth--form-page > #form-steps-wait-alert', visible: :all
+      )
+      expect(rendered).to have_css(
+        "a.usa-button--tertiary[href='#{idv_cancel_path(step: 'verify')}']",
+        text: t('links.cancel'),
+      )
     end
 
     context 'in the passport flow' do
@@ -332,11 +344,14 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
 
       it 'renders the passport intro and summary instead of the state ID' do
         expect(rendered).to have_content(
-          t('in_person_proofing.form.verify_info.passport_intro_text'),
+          t('nds.verify_info.intro'),
         )
-        expect(rendered).to have_css('h2', text: t('in_person_proofing.form.verify_info.passport'))
+        expect(rendered).to have_css(
+          '.nds-summary__label',
+          text: t('in_person_proofing.form.passport.surname'),
+        )
         expect(rendered).to have_content(passport_pii[:passport_surname])
-        expect(rendered).to_not have_css('h2', text: t('headings.state_id'))
+        expect(rendered).to_not have_css('.nds-summary__label', text: t('idv.form.issuing_state'))
       end
     end
   end

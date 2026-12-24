@@ -89,7 +89,9 @@ module DocAuthHelper
     unless find_field('doc_auth_idv_consent_given', visible: :all).checked?
       if javascript_enabled?
         # Click the checkbox at the start of the label, avoiding the links within the label.
-        find('label[for="doc_auth_idv_consent_given"]').click(x: 10, y: 10)
+        label = find('label[for="doc_auth_idv_consent_given"]')
+        scroll_to(label, align: :center)
+        label.click(x: 10, y: 10, offset: :top_left)
       else
         check 'doc_auth_idv_consent_given'
       end

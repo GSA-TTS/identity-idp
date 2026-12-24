@@ -47,6 +47,7 @@ class ToastElement extends HTMLElement {
     this.#dismissing = true;
     this.#clearTimers();
     this.dataset.open = 'false';
+    this.dispatchEvent(new Event('lg-toast:dismiss'));
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.remove();

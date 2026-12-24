@@ -161,6 +161,13 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
       )
     end
 
+    it 'renders the intro in the muted, centered DS copy treatment' do
+      expect(rendered).to have_css(
+        '.auth__intro-description p',
+        text: t('nds.passwords.new.info'),
+      )
+    end
+
     it 'renders a Continue submit button' do
       expect(rendered).to have_button(t('forms.buttons.continue'))
     end
@@ -168,18 +175,21 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
     it 'sets the header progress at Account substep 2 of 2' do
       progress = Capybara.string(view.content_for(:nds_header_progress))
 
-      expect(progress).to have_selector('nds-progress .progress__step[aria-current="step"]')
+      expect(progress).to have_selector('div.progress .progress__step[aria-current="step"]')
+      expect(progress).not_to have_selector('.progress__step-counter')
       expect(progress).to have_selector(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '2 / 2',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 2, total: 2),
+        visible: false,
       )
     end
 
     context 'when a success flash is present' do
       let(:success_flash) { t('devise.confirmations.confirmed_but_must_set_password') }
 
-      it 'renders the confirmation as an NDS toast' do
+      it 'renders the confirmation as an NDS text-only toast' do
         expect(rendered).to have_selector('lg-toast', text: success_flash, visible: :all)
+        expect(rendered).not_to have_selector('lg-toast .toast__icon', visible: :all)
       end
 
       it 'does not render the default flash inside the form page card' do

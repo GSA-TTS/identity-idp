@@ -9,7 +9,10 @@ export const MAX_DOC_CAPTURE_POLL_ATTEMPTS = Math.floor(
 interface DocumentCapturePollingElements {
   form: HTMLFormElement;
 
-  backLink: HTMLAnchorElement;
+  /**
+   * Optional: the NDS link-sent page has no back link.
+   */
+  backLink?: HTMLAnchorElement | null;
 }
 
 interface DocumentCapturePollingOptions {
@@ -59,7 +62,7 @@ export class DocumentCapturePolling {
     this.trackEvent('IdV: Link sent capture doc polling started');
     this.schedulePoll();
     this.bindPromptOnNavigate(true);
-    this.elements.backLink.addEventListener('click', () => this.bindPromptOnNavigate(false));
+    this.elements.backLink?.addEventListener('click', () => this.bindPromptOnNavigate(false));
   }
 
   toggleFormVisible(isVisible: boolean) {
