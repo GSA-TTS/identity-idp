@@ -3,6 +3,27 @@
 class RecaptchaService
   attr_reader :recaptcha_client
 
+  # Pass the policy per call so GAPIC uses our initial delay on the first retry.
+  # Both RPCs use their configured timeout across all attempts.
+  # https://github.com/googleapis/ruby-core-libraries/blob/gapic-common/v1.3.0/gapic-common/lib/gapic/common/retry_policy.rb#L165-L169
+  RETRY_POLICY = {
+    initial_delay: 0.2,
+    max_delay: 1.0,
+    multiplier: 2.0,
+    jitter: 0.1,
+    retry_codes: ['UNAVAILABLE'],
+  }.freeze
+
+  # Google failures that should not block the user. Errors that likely indicate a problem with our
+  # request or configuration (e.g. InvalidArgumentError) are intentionally excluded so they surface.
+  # See: https://docs.cloud.google.com/ruby/docs/reference/google-cloud-errors/latest
+  FAIL_OPEN_ERRORS = [
+    Google::Cloud::UnavailableError,
+    Google::Cloud::DeadlineExceededError,
+    Google::Cloud::InternalError,
+    Google::Cloud::ResourceExhaustedError,
+  ].freeze
+
   RecaptchaResult = Struct.new(
     :success,
     :assessment_id,
@@ -60,7 +81,7 @@ class RecaptchaService
       },
     }
 
-    response = recaptcha_client.create_assessment request
+    response = recaptcha_client.create_assessment(request, { retry_policy: RETRY_POLICY })
     if response.token_properties.valid
       if response.token_properties.action == recaptcha_action
         RecaptchaResult.new(
@@ -90,6 +111,6 @@ class RecaptchaService
       annotation:,
     )
 
-    recaptcha_client.annotate_assessment request
+    recaptcha_client.annotate_assessment(request, { retry_policy: RETRY_POLICY })
   end
 end
