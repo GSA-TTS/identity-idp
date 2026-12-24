@@ -33,10 +33,11 @@ GIT
 
 GIT
   remote: https://github.com/18F/identity-validations.git
-  revision: 21aa405b0ad413b88eecf30227132a2b8d6d6835
-  tag: v0.7.2
+  revision: 5b9a538bcb1a97ec92c96aa1d44fcf3c980bd9da
+  tag: v0.9.1
   specs:
-    identity_validations (0.7.2)
+    identity_validations (0.9.1)
+      activemodel (>= 7.1)
 
 GIT
   remote: https://github.com/18F/redis-session-store.git

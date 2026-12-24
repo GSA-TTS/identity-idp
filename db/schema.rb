@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -723,6 +723,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.index ["user_id"], name: "index_sp_upgraded_biometric_profiles_on_user_id"
   end
 
+  create_table "sts_resources", force: :cascade do |t|
+    t.string "consent_image_uri", null: false, comment: "sensitive=false"
+    t.jsonb "consent_text", null: false, comment: "sensitive=false"
+    t.string "initiate_login_uri", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.string "uri", null: false, comment: "sensitive=false"
+    t.string "learn_link", null: false, comment: "sensitive=false"
+    t.string "min_ial", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["uri"], name: "index_sts_resources_on_uri", unique: true
+  end
+
   create_table "suspended_emails", force: :cascade do |t|
     t.bigint "email_address_id", null: false, comment: "sensitive=false"
     t.string "digested_base_email", null: false, comment: "sensitive=false"
@@ -847,5 +860,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
   add_foreign_key "partner_accounts", "agencies"
   add_foreign_key "partner_accounts", "partner_account_statuses"
   add_foreign_key "site_keys", "users", on_delete: :cascade
+  add_foreign_key "sts_resources", "service_providers", column: "issuer", primary_key: "issuer", validate: false
   add_foreign_key "user_consent_sts", "users"
 end
