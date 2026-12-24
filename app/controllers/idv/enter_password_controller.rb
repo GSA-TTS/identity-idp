@@ -76,12 +76,28 @@ module Idv
         in_person_verification_pending: idv_session.profile.in_person_verification_pending?,
         deactivation_reason: idv_session.profile.deactivation_reason,
         proofing_workflow_time_in_seconds: idv_session.proofing_workflow_time_in_seconds,
+        proofing_reason: proofing_reason,
         **ab_test_analytics_buckets,
         **proofing_agent_analytics,
       )
 
       return unless FeatureManagement.reveal_gpo_code?
       session[:last_gpo_confirmation_code] = idv_session.gpo_otp
+    end
+
+    def proofing_reason
+      return nil unless FeatureManagement.idv_log_proofing_reason_enabled?
+
+      user_profiles = current_user.profiles.order(created_at: :desc)
+      if user_profiles.length.to_i == 1
+        'first_proof'
+      elsif idv_session.profile.password_reset?
+        'password_reset'
+      elsif idv_session.profile.enhanced? && user_profiles.exists?(idv_level: 'legacy_unsupervised')
+        'step_up'
+      else
+        'unknown'
+      end
     end
 
     def step_indicator_step

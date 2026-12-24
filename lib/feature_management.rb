@@ -238,4 +238,8 @@ class FeatureManagement
   def self.webauthn_verification_auto_prompt?
     IdentityConfig.store.feature_webauthn_verification_auto_prompt_enabled
   end
+
+  def self.idv_log_proofing_reason_enabled?
+    IdentityConfig.store.idv_log_proofing_reason_enabled
+  end
 end

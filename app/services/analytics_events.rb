@@ -2962,6 +2962,7 @@ module AnalyticsEvents
   # @param [Integer,nil] proofing_workflow_time_in_seconds The time since starting proofing
   # @param [Boolean] opted_in_to_in_person_proofing User opted into in person proofing
   # @param [Hash,nil] proofing_agent hash about proofing agent information
+  # @param [String,nil] proofing_reason The reason user is proofing/reproofing
   # @param [String,nil] issuer The issuer of the user's ID document, if applicable
   # @see Reporting::IdentityVerificationReport#query This event is used by the identity verification
   #       report. Changes here should be reflected there.
@@ -2983,6 +2984,7 @@ module AnalyticsEvents
     profile_history: nil,
     proofing_workflow_time_in_seconds: nil,
     proofing_agent: nil,
+    proofing_reason: nil,
     issuer: nil,
     **extra
   )
@@ -3004,6 +3006,7 @@ module AnalyticsEvents
       profile_history:,
       proofing_workflow_time_in_seconds:,
       proofing_agent:,
+      proofing_reason:,
       issuer:,
       **extra,
     )
