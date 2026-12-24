@@ -46,22 +46,22 @@ RSpec.describe 'users/backup_code_reminder/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the illustration, heading and body' do
+    it 'renders the form-page card with the heading and intro, no illustration' do
       render
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_css('.auth__header--with-media img.auth__media[aria-hidden=true]')
+      expect(rendered).not_to have_css('.auth__media')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
         text: t('forms.backup_code_reminder.heading'),
       )
       expect(rendered).to have_selector(
-        '.auth__form-page-body .copy p',
+        '.auth__intro h1 + .auth__intro-description p',
         text: t('forms.backup_code_reminder.body_info'),
       )
     end
 
-    it 'renders a primary have-codes submit above a secondary need-new-codes submit' do
+    it 'renders a primary have-codes submit above a tertiary need-new-codes submit' do
       render
 
       expect(rendered).to have_css(
@@ -73,11 +73,11 @@ RSpec.describe 'users/backup_code_reminder/show.html.erb' do
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.actions form:nth-of-type(1) button.usa-button:not(.usa-button--secondary)',
+        '.actions form:nth-of-type(1) button.usa-button:not(.usa-button--tertiary)',
         text: t('forms.backup_code_reminder.have_codes'),
       )
       expect(rendered).to have_css(
-        '.actions form:nth-of-type(2) button.usa-button--secondary',
+        '.actions form:nth-of-type(2) button.usa-button--tertiary',
         text: t('forms.backup_code_reminder.need_new_codes'),
       )
       expect(rendered).to_not have_css(

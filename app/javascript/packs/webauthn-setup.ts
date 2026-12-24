@@ -36,7 +36,7 @@ function webauthn() {
   const form = document.getElementById('webauthn-form') as HTMLFormElement;
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    document.getElementById('spinner')!.hidden = false;
+    document.getElementById('spinner')?.removeAttribute('hidden');
 
     const platformAuthenticator =
       (document.getElementById('platform_authenticator') as HTMLInputElement).value === 'true';

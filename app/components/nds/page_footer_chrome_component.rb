@@ -1,14 +1,8 @@
 # frozen_string_literal: true
 
 module NDS
-  # Net-new NDS page footer chrome (renders only in the nds layout). Emits the
-  # page-footer / footer-destination-* / footer-language-* class contract.
-  #
-  # NOTE (flagged): the footer-content classes are not styled yet (only the
-  # .auth-page__footer-wrapper slot), so this renders inert/unstyled for now.
-  # The class contract is emitted now so it lights up once the styles land. The
-  # language/destination selects and the help link render via the
-  # bucket-conditional ButtonComponent (quaternary in nds).
+  # The design-system page footer (`lg-nds-page-footer`): the refreshed-interface
+  # notice and the footer bar. Every NDS layout renders it; there is no other copy.
   class PageFooterChromeComponent < BaseComponent
     GSA_URL = 'https://www.gsa.gov'
     NEW_USER_INTERFACE_URL = 'https://login.gov/new-user-interface/'
@@ -40,15 +34,12 @@ module NDS
       end
     end
 
+    # Product Flows' More menu (443:6296) lists Contact and Accessibility Statement only.
     def destination_options
       @destination_options || [
         { label: t('links.contact'), value: helpers.contact_redirect_url },
         {
-          label: t('notices.privacy.privacy_act_statement'),
-          value: MarketingSite.privacy_act_statement_url,
-        },
-        {
-          label: t('links.accessibility_and_languages'),
+          label: t('nds.footer.accessibility_statement'),
           value: MarketingSite.accessibility_statement_url,
         },
       ]
@@ -77,7 +68,7 @@ module NDS
       link_to(
         t('nds.footer.experience_notice_link'),
         NEW_USER_INTERFACE_URL,
-        class: 'usa-link link--nowrap',
+        class: 'link link--nowrap',
       )
     end
 
@@ -86,7 +77,7 @@ module NDS
     end
 
     def agency_name
-      @agency_name || t('shared.footer_lite.gsa')
+      @agency_name || t('nds.footer.powered_by_gsa')
     end
 
     private

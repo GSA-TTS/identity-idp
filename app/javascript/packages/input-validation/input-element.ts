@@ -21,7 +21,8 @@ type ValidationControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElem
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 
-// Mirrors `NDS::IconComponent.new(icon: :error)` (app/assets/images/nds/icons/error/24.svg).
+// TODO: Not from the design-system icon catalog. Should match `NDS::IconComponent.new(icon: :error)`
+// (identity-design-system nds-icons sprite `#error`).
 const ERROR_ICON_PATH =
   'M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2M12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8';
 
@@ -200,9 +201,12 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
     if (!errorRegion) {
       return;
     }
-    errorRegion.textContent = message;
+    // The region is the hidden wrapper; the message renders into its
+    // `.usa-error-message` child (which sets `display`, so it can't carry `hidden`).
+    const errorText = errorRegion.querySelector<HTMLElement>('.usa-error-message') ?? errorRegion;
+    errorText.textContent = message;
     if (message) {
-      errorRegion.prepend(createErrorIcon());
+      errorText.prepend(createErrorIcon());
     }
     errorRegion.hidden = !message;
   };
@@ -480,7 +484,7 @@ const ensureErrorInner = (error: HTMLElement) => {
     inner.textContent = error.textContent;
     error.replaceChildren(inner);
   }
-  error.classList.add('usa-error-message', 'text-left');
+  error.classList.add('usa-error-message');
   ensureErrorIcon(error);
   return inner;
 };

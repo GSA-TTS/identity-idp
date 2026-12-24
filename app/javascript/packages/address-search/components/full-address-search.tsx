@@ -68,11 +68,19 @@ function FullAddressSearch({
           <Alert type="error">{t('idv.failure.exceptions.post_office_search_error')}</Alert>
         )}
         <div className="auth__header">
-          <div className="stack stack--align-center auth__intro">
-            <h1 ref={headingRef} tabIndex={-1} className="form-steps__focus-anchor">
+          <div className="stack stack--gap-16 stack--align-center">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="status-page__heading margin-0 form-steps__focus-anchor"
+            >
               {t('nds.post_office.search.heading')}
             </h1>
-            <div className="auth__intro-description">{t('nds.post_office.search.subtitle')}</div>
+            <div className="auth__intro-description">
+              <div className="copy copy--muted copy--centered">
+                {t('nds.post_office.search.subtitle')}
+              </div>
+            </div>
           </div>
         </div>
         {searchInput}

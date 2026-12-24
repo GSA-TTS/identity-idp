@@ -26,39 +26,32 @@ RSpec.describe 'users/service_provider_inactive/index.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the inactive heading' do
+    it 'renders the form page with the error icon and heading' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_selector(
-        '.auth--form-page h1',
+      expect(rendered).to have_css('.auth__header .nds-status-icon.nds-status-icon--error')
+      expect(rendered).to have_css(
+        '.auth__intro h1',
         text: t('service_providers.errors.inactive.heading', sp_name:, app_name: APP_NAME),
       )
     end
 
-    it 'renders the error status-icon badge above the heading' do
-      expect(rendered).to have_selector('.auth__header--with-media .nds-status-icon--error')
-      expect(rendered).to have_selector('.nds-status-icon--error .usa-icon')
-    end
-
-    it 'renders a divider under the heading' do
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
-    end
-
-    it 'renders the instructions body copy' do
-      expect(rendered).to have_selector(
-        '.auth__form-page-body',
+    it 'renders both instructions as one intro paragraph without a divider' do
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).to have_css('.auth__intro-description p', count: 1)
+      expect(rendered).to have_css(
+        '.auth__intro-description p',
         text: t('service_providers.errors.inactive.instructions', sp_name:, app_name: APP_NAME),
       )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body',
+      expect(rendered).to have_css(
+        '.auth__intro-description p',
         text: t('service_providers.errors.inactive.instructions2'),
       )
     end
 
     it 'renders the return action button to the root path' do
-      expect(rendered).to have_selector('.auth__actions')
-      expect(rendered).to have_link(
-        t('service_providers.errors.inactive.button_text', app_name: APP_NAME),
-        href: root_path,
+      expect(rendered).to have_css(
+        '.auth__actions a.usa-button[href="/"]',
+        text: t('service_providers.errors.inactive.button_text', app_name: APP_NAME),
       )
     end
 
@@ -70,7 +63,7 @@ RSpec.describe 'users/service_provider_inactive/index.html.erb' do
       let(:sp_name) { 'Department of Ice Cream' }
 
       it 'renders the heading with the sp name' do
-        expect(rendered).to have_selector('.auth--form-page h1', text: sp_name)
+        expect(rendered).to have_css('h1', text: sp_name)
       end
     end
   end

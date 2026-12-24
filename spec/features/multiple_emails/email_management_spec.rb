@@ -108,7 +108,7 @@ RSpec.feature 'managing email address' do
       sign_up_with(original_email)
       open_last_email
       click_email_link_matching(/confirmation_token/)
-      expect(page).to have_content(t('devise.confirmations.confirmed'))
+      expect(page).to have_content(t('devise.confirmations.confirmed_but_must_set_password'))
     end
 
     def delete_link_not_displayed(email)

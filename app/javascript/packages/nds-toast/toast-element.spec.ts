@@ -53,6 +53,21 @@ describe('NDS ToastElement', () => {
     (window.matchMedia as sinon.SinonStub).restore();
   });
 
+  it('announces when it starts dismissing', () => {
+    const toast = addToast('data-show-delay="0" data-dismiss-after="3000"');
+    const onDismiss = sinon.spy();
+    toast.addEventListener('lg-toast:dismiss', onDismiss);
+
+    clock.tick(0);
+    clock.next();
+    clock.tick(2999);
+    expect(onDismiss).not.to.have.been.called();
+
+    clock.tick(1);
+    expect(onDismiss).to.have.been.calledOnce();
+    expect(toast.dataset.open).to.equal('false');
+  });
+
   it('dismisses on click', () => {
     sinon.stub(window, 'matchMedia').returns({ matches: true } as MediaQueryList);
     const toast = addToast('data-show-delay="0" data-dismiss-after="0"');

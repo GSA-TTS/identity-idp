@@ -17,10 +17,6 @@ class Idv::HowToVerifyPresenter
     @clear1_allowed = clear1_allowed || clear1_enabled
   end
 
-  def how_to_verify_info
-    t('doc_auth.headings.how_to_verify')
-  end
-
   def header_text
     t('doc_auth.headings.how_to_verify')
   end
@@ -59,6 +55,16 @@ class Idv::HowToVerifyPresenter
     t('doc_auth.info.verify_online_description')
   end
 
+  def alternatives_instruction(post_office_enabled:)
+    if clear1_enabled? && post_office_enabled
+      t('nds.how_to_verify.also_clear_in_person')
+    elsif clear1_enabled?
+      t('nds.how_to_verify.also_clear')
+    elsif post_office_enabled
+      t('nds.how_to_verify.also_in_person')
+    end
+  end
+
   def online_submit
     t('forms.buttons.continue_online')
   end
@@ -76,10 +82,6 @@ class Idv::HowToVerifyPresenter
   end
 
   def post_office_instruction
-    t('doc_auth.info.verify_at_post_office_instruction')
-  end
-
-  def post_office_accepted_id_instruction
     t('doc_auth.info.verify_at_post_office_instruction')
   end
 
@@ -122,6 +124,10 @@ class Idv::HowToVerifyPresenter
 
   def clear1_logo_url
     'idv/clear-logo.svg'
+  end
+
+  def clear1_logo_dark_url
+    'idv/clear-logo-dark.svg'
   end
 
   def clear1_asset_url

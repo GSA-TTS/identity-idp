@@ -3,7 +3,7 @@
 class AlertComponent < BaseComponent
   include NDSBucketResolvable
 
-  attr_reader :type, :title, :message, :dismissible, :action, :text_tag, :tag_options
+  attr_reader :type, :title, :message, :dismissible, :action, :callout, :text_tag, :tag_options
 
   # nil is the historical default for existing call sites; :neutral is the
   # default used by the NDS look and feel. Both render as a neutral alert.
@@ -16,6 +16,7 @@ class AlertComponent < BaseComponent
     message: nil,
     dismissible: false,
     action: nil,
+    callout: nil,
     text_tag: 'p',
     **tag_options
   )
@@ -24,6 +25,7 @@ class AlertComponent < BaseComponent
     @message = message
     @dismissible = dismissible
     @action = action&.to_h&.symbolize_keys
+    @callout = callout
     @text_tag = text_tag
     @tag_options = tag_options
   end
@@ -36,7 +38,7 @@ class AlertComponent < BaseComponent
     @message || super
   end
 
-  # Legacy bucket: origin/main markup. title:/dismissible:/action: are ignored
+  # Legacy bucket: origin/main markup. title:/dismissible:/action:/callout: are ignored
   # here; NDSAlertComponent honors them.
   def css_class
     ['usa-alert', modifier_css_class, *tag_options[:class]]
@@ -67,7 +69,7 @@ class AlertComponent < BaseComponent
 
   def nds_delegate
     NDSAlertComponent.new(
-      type:, title:, message:, dismissible:, action:, text_tag:,
+      type:, title:, message:, dismissible:, action:, callout:, text_tag:,
       **tag_options
     )
   end
