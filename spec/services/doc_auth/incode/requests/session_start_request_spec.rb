@@ -42,6 +42,7 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
               countryCode: 'ALL',
               configurationId: incode_flow_id,
               externalCustomerId: user_uuid,
+              language: 'en-US',
               customFields: {
                 externalId: document_capture_session_uuid,
                 externalCustomerId: user_uuid,
@@ -66,6 +67,68 @@ RSpec.describe DocAuth::Incode::Requests::SessionStartRequest do
           token: 'incode-jwt-token',
           interview_id: 'interview-123',
         )
+      end
+    end
+
+    { en: 'en-US', es: 'es-ES' }.each do |locale, expected_language|
+      context "when language is #{locale}" do
+        subject(:request) do
+          described_class.new(
+            document_capture_session_uuid:,
+            user_uuid:,
+            language: locale,
+          )
+        end
+
+        before do
+          stub_request(:post, endpoint)
+            .with(body: hash_including(language: expected_language))
+            .to_return(
+              status: 200,
+              headers: { 'Content-Type' => 'application/json' },
+              body: {
+                token: 'incode-jwt-token',
+                interviewId: 'interview-123',
+              }.to_json,
+            )
+        end
+
+        it "sends language '#{expected_language}' in the request body" do
+          result = request.fetch
+
+          expect(result[:success]).to eq(true)
+        end
+      end
+    end
+
+    %i[fr zh].each do |locale|
+      context "when language is #{locale}" do
+        subject(:request) do
+          described_class.new(
+            document_capture_session_uuid:,
+            user_uuid:,
+            language: locale,
+          )
+        end
+
+        before do
+          stub_request(:post, endpoint)
+            .with { |req| !JSON.parse(req.body).key?('language') }
+            .to_return(
+              status: 200,
+              headers: { 'Content-Type' => 'application/json' },
+              body: {
+                token: 'incode-jwt-token',
+                interviewId: 'interview-123',
+              }.to_json,
+            )
+        end
+
+        it 'omits language from the /omni/start request body' do
+          result = request.fetch
+
+          expect(result[:success]).to eq(true)
+        end
       end
     end
 

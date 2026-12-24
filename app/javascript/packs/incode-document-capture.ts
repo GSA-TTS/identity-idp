@@ -22,7 +22,7 @@ export interface IncodeSdkInstance {
 }
 
 export interface IncodeOnBoardingGlobal {
-  create: (config: { apiURL?: string }) => IncodeSdkInstance;
+  create: (config: { apiURL?: string; lang?: string }) => IncodeSdkInstance;
 }
 
 declare global {
@@ -81,6 +81,7 @@ export async function initialize({
     apiUrl = '',
     flowId = '',
     interviewId = '',
+    lang = '',
     sessionToken = '',
     updateUrl = '',
   } = appRoot.dataset;
@@ -96,6 +97,7 @@ export async function initialize({
 
   const incode = onBoarding.create({
     apiURL: apiUrl,
+    ...(lang ? { lang } : {}),
   });
 
   try {
