@@ -139,6 +139,7 @@ export default function FullAddressSearchInput({
           <div className="stack stack--align-stretch text-left">
             <NDSTextInput
               required
+              wrapperClassName="margin-top-0"
               ref={registerField('address')}
               fieldRef={validatedAddressFieldRef}
               value={addressValue}

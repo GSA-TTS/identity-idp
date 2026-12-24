@@ -17,6 +17,7 @@ import { FlowContext } from '@18f/identity-verify-flow';
 import { trackEvent as baseTrackEvent } from '@18f/identity-analytics';
 import { extendSession } from '@18f/identity-session';
 import type { FlowPath, DeviceContextValue } from '@18f/identity-document-capture';
+import { observeNDSSelects } from './nds-select';
 
 /**
  * @see MarketingSiteContextProvider
@@ -236,3 +237,8 @@ render(
   </MarketingSiteContextProvider>,
   appRoot,
 );
+
+// NDS in-person address search: turn on the DS floating select as the app renders it.
+if (ndsLayout === 'true') {
+  observeNDSSelects(appRoot);
+}

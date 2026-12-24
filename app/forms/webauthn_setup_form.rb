@@ -14,8 +14,9 @@ class WebauthnSetupForm
 
   attr_reader :attestation_response, :webauthn_configuration
 
-  def initialize(user:, user_session:, device_name:)
+  def initialize(user:, user_session:, device_name:, nds_layout: false)
     @user = user
+    @nds_layout = nds_layout
     @challenge = user_session[:webauthn_challenge]
     @attestation_object = nil
     @client_data_json = nil
@@ -61,6 +62,8 @@ class WebauthnSetupForm
   def generic_error_message
     if platform_authenticator?
       I18n.t('errors.webauthn_platform_setup.general_error')
+    elsif @nds_layout
+      I18n.t('errors.webauthn_setup.nds_general_error')
     else
       I18n.t(
         'errors.webauthn_setup.general_error_html',
@@ -166,6 +169,8 @@ class WebauthnSetupForm
   def general_error_message
     if platform_authenticator
       I18n.t('errors.webauthn_platform_setup.general_error')
+    elsif @nds_layout
+      I18n.t('errors.webauthn_setup.nds_general_error')
     else
       I18n.t(
         'errors.webauthn_setup.general_error_html',

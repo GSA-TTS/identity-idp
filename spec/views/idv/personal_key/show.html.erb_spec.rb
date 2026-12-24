@@ -3,11 +3,13 @@ require 'rails_helper'
 RSpec.describe 'idv/personal_key/show.html.erb' do
   let(:nds_layout) { false }
   let(:code) { '0193-0039-4739-9920' }
+  let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS }
+  let(:success_flash) { nil }
 
   before do
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
-    allow(view).to receive(:step_indicator_steps)
-      .and_return(Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS)
+    allow(view).to receive(:step_indicator_steps).and_return(step_indicator_steps)
+    flash[:success] = success_flash if success_flash
     allow(view).to receive(:step_indicator_step).and_return(:secure_account)
     @code = code
     @personal_key_generated_at = Time.zone.today
@@ -34,7 +36,10 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
           date: I18n.l(Time.zone.today, format: I18n.t('time.formats.event_date')),
         ),
       )
-      expect(rendered).to have_css('.card p', text: '0193 - 0039 - 4739 - 9920')
+      expect(rendered).to have_css(
+        '.personal-key-display__code code',
+        text: '0193 - 0039 - 4739 - 9920',
+      )
       expect(rendered).to have_css(
         "lg-clipboard-button[clipboard-text='#{code}'] button",
         text: t('components.clipboard_button.label'),
@@ -51,11 +56,11 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
 
     it 'gates continue on the safe-place acknowledgment' do
       expect(rendered).to have_css(
-        'input.checkbox__input[name="acknowledgment"][required]',
+        'input.checkbox__input--bordered[name="acknowledgment"][required]',
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.checkbox__label-text',
+        '.checkbox__label',
         text: t('nds.personal_key.acknowledgment'),
       )
       expect(rendered).to have_css(
@@ -73,8 +78,25 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
 
     it 'sets the verification header progress' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:step_indicator_steps) { Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP }
+
+      it 'has no header progress (Figma 1040:17326)' do
+        expect(view.content_for(:nds_header_progress)).to be_blank
+      end
+    end
+
+    context 'with the secured-information flash' do
+      let(:success_flash) { t('idv.messages.confirm') }
+
+      it 'renders it as a text-only toast in the Figma wording (1040:17348)' do
+        expect(rendered).to have_css('lg-toast.toast', text: t('nds.personal_key.secured'))
+        expect(rendered).not_to have_css('lg-toast .toast__icon')
+      end
     end
   end
 end

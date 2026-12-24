@@ -168,6 +168,24 @@ describe('DocumentCapturePolling', () => {
     expect(screen.getByText('Submit').closest('.display-none')).to.not.be.ok();
   });
 
+  it('binds without a back link (NDS link-sent page)', () => {
+    subject.bindPromptOnNavigate(false);
+    document.body.innerHTML = `
+      <form class="link-sent-continue-button-form"><button>Submit</button></form>
+    `;
+    const form = /** @type {HTMLFormElement} */ (
+      document.querySelector('.link-sent-continue-button-form')
+    );
+    subject = new DocumentCapturePolling({
+      statusEndpoint: '/status',
+      elements: { backLink: null, form },
+      trackEvent,
+    });
+
+    expect(() => subject.bind()).not.to.throw();
+    expect(form.classList.contains('display-none')).to.be.true();
+  });
+
   describe('prompts', () => {
     let event;
     beforeEach(() => {
