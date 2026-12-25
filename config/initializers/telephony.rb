@@ -25,6 +25,8 @@ Telephony.config do |c|
 
   IdentityConfig.store.pinpoint_sms_configs.each do |sms_json_config|
     c.pinpoint.add_sms_config do |sms|
+      sms.api = sms_json_config['api']
+      sms.configuration_set_name = sms_json_config['configuration_set_name']
       sms.application_id = sms_json_config['application_id']
       sms.region = sms_json_config['region']
       sms.country_code_shortcodes = sms_json_config['country_code_shortcodes'] || {}
