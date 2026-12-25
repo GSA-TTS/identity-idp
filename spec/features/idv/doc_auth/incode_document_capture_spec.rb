@@ -80,10 +80,10 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
     EncryptedRedisStructStorage.store(stored_result)
     dcs.update!(result_id: stored_result.id)
 
-    # Simulate Incode WebSDK completing front + back State ID capture and redirecting to #update
+    # Simulate the Incode WebSDK completing State ID capture via renderCaptureId
+    # (both sides captured in a single step) and redirecting to #update.
     page.execute_script(<<~JS)
-      window.capturedSides = [];
-      window.capturedToken = null;
+      window.capturedSessionToken = null;
       window.OnBoarding = {
         create: function(config) {
           window.capturedCreateConfig = config;
@@ -93,13 +93,10 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
               window.capturedToken = opts.token;
               return Promise.resolve();
             },
-            renderCamera: function(side, container, options) {
-              window.capturedSides.push(side);
-              if (side === 'front') {
-                options.onSuccess();
-              } else {
-                window.completeBackCapture = options.onSuccess;
-              }
+            renderCaptureId: function(container, options) {
+              window.capturedSessionToken = options.session.token;
+              window.completeIdCapture = options.onSuccess;
+              return { close: function() {} };
             },
             processId: function() {
               return Promise.resolve({ success: true });
@@ -112,9 +109,9 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
 
     expect(page.evaluate_script('window.capturedCreateConfig')).to eq('apiURL' => incode_api_url)
     expect(page.evaluate_script('window.capturedToken')).to eq(incode_session_token)
-    expect(page.evaluate_script('window.capturedSides')).to eq(['front', 'back'])
+    expect(page.evaluate_script('window.capturedSessionToken')).to eq(incode_session_token)
 
-    page.execute_script('window.completeBackCapture()')
+    page.execute_script('window.completeIdCapture()')
 
     expect(page).to have_current_path(idv_ssn_path)
     expect(fake_analytics).to have_logged_event(
@@ -156,15 +153,16 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
     dcs.update!(result_id: stored_result.id)
 
     page.execute_script(<<~JS)
-      window.capturedSides = [];
+      window.capturedSessionToken = null;
       window.OnBoarding = {
         create: function() {
           return {
             initialize: function() { return Promise.resolve(); },
             sendFingerprint: function() { return Promise.resolve(); },
-            renderCamera: function(side, container, options) {
-              window.capturedSides.push(side);
-              window.completePassportCapture = options.onSuccess;
+            renderCaptureId: function(container, options) {
+              window.capturedSessionToken = options.session.token;
+              window.completeIdCapture = options.onSuccess;
+              return { close: function() {} };
             },
             processId: function() {
               return Promise.resolve({ success: true });
@@ -175,9 +173,9 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       window.initializeIncodeDocumentCapture();
     JS
 
-    expect(page.evaluate_script('window.capturedSides')).to eq(['passport'])
+    expect(page.evaluate_script('window.capturedSessionToken')).to eq(incode_session_token)
 
-    page.execute_script('window.completePassportCapture()')
+    page.execute_script('window.completeIdCapture()')
 
     expect(page).to have_current_path(idv_ssn_path)
     expect(fake_analytics).to have_logged_event(

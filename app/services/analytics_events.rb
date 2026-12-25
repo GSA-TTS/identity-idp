@@ -4635,37 +4635,20 @@ module AnalyticsEvents
     )
   end
 
-  # Incode WebSDK back image was captured in document capture
-  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # Incode WebSDK ID capture completed in document capture. renderCaptureId captures
+  # both sides of a state ID (or the passport photo page) in a single step, so this
+  # event is logged once per completed capture rather than per side.
+  # @param [String, nil] id_type Requested document type (state_id_card, passport, passport_card)
   # @param [String, nil] flow_id Incode configuration flow ID
   # @param [String, nil] interview_id Incode interview session ID
-  def idv_incode_back_image_added(
+  def idv_incode_id_capture_completed(
     id_type: nil,
     flow_id: nil,
     interview_id: nil,
     **extra
   )
     track_event(
-      :idv_incode_back_image_added,
-      id_type:,
-      flow_id:,
-      interview_id:,
-      **extra,
-    )
-  end
-
-  # Incode WebSDK front image was captured in document capture
-  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
-  # @param [String, nil] flow_id Incode configuration flow ID
-  # @param [String, nil] interview_id Incode interview session ID
-  def idv_incode_front_image_added(
-    id_type: nil,
-    flow_id: nil,
-    interview_id: nil,
-    **extra
-  )
-    track_event(
-      :idv_incode_front_image_added,
+      :idv_incode_id_capture_completed,
       id_type:,
       flow_id:,
       interview_id:,
@@ -4674,13 +4657,11 @@ module AnalyticsEvents
   end
 
   # Incode WebSDK image capture encountered an error
-  # @param [String, nil] side Camera capture side (front, back, passport)
   # @param [String, nil] id_type Requested document type
   # @param [String, nil] flow_id Incode configuration flow ID
   # @param [String, nil] interview_id Incode interview session ID
   # @param [Array<String>, nil] error_codes Error codes returned by the Incode WebSDK
   def idv_incode_image_capture_failed(
-    side: nil,
     id_type: nil,
     flow_id: nil,
     interview_id: nil,
@@ -4689,30 +4670,10 @@ module AnalyticsEvents
   )
     track_event(
       :idv_incode_image_capture_failed,
-      side:,
       id_type:,
       flow_id:,
       interview_id:,
       error_codes:,
-      **extra,
-    )
-  end
-
-  # Incode WebSDK passport image was captured in document capture
-  # @param [String, nil] id_type Requested document type (passport)
-  # @param [String, nil] flow_id Incode configuration flow ID
-  # @param [String, nil] interview_id Incode interview session ID
-  def idv_incode_passport_image_added(
-    id_type: nil,
-    flow_id: nil,
-    interview_id: nil,
-    **extra
-  )
-    track_event(
-      :idv_incode_passport_image_added,
-      id_type:,
-      flow_id:,
-      interview_id:,
       **extra,
     )
   end
