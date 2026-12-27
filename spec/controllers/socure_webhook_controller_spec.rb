@@ -132,6 +132,23 @@ RSpec.describe SocureWebhookController do
           )
         end
 
+        context 'when the capture started on RiskOS' do
+          let(:event_type) { 'SESSION_COMPLETE' }
+
+          it 'leaves the capture to the RiskOS webhook' do
+            dcs.update!(socure_riskos_eval_id: 'eval-id')
+
+            post :create, params: webhook_body
+
+            expect(response).to have_http_status(:ok)
+            expect(SocureDocvResultsJob).to_not have_received(:perform_later)
+            expect(dcs.reload.socure_docv_capture_app_url).to be_present
+            expect(
+              RateLimiter.new(user: dcs.user, rate_limit_type: :idv_doc_auth).attempts,
+            ).to eq(0)
+          end
+        end
+
         it 'returns OK with an older secret key' do
           request.headers['Authorization'] = socure_secret_key_queue.last
           post :create, params: webhook_body

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   match '/api/usps_locations' => 'idv/in_person/public/usps_locations#options', via: :options
 
   post '/api/webhooks/socure/event' => 'socure_webhook#create'
+  post '/api/webhooks/socure/riskos' => 'socure_riskos_webhook#create'
 
   namespace :api do
     namespace :attempts do

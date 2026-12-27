@@ -2119,6 +2119,8 @@ module AnalyticsEvents
   # @param [String] issuer The issuer of the Service Provider requesting IdV
   # @param [String] reference_id The referenceId received from Socure
   # @param [String] user_id The uuid of the user using Socure
+  # @param [String, nil] eval_id RiskOS evaluation the webhook is about
+  # @param [String, nil] capture_progress How far the user is in a RiskOS capture
   def idv_doc_auth_socure_webhook_received(
     created_at:,
     customer_user_id:,
@@ -2127,6 +2129,8 @@ module AnalyticsEvents
     issuer:,
     reference_id:,
     user_id:,
+    eval_id: nil,
+    capture_progress: nil,
     **extra
   )
     track_event(
@@ -2138,6 +2142,8 @@ module AnalyticsEvents
       issuer:,
       reference_id:,
       user_id:,
+      eval_id:,
+      capture_progress:,
       **extra,
     )
   end
