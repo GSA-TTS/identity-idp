@@ -331,6 +331,7 @@ class DocumentCaptureSession < ApplicationRecord
     {
       socure_docv_capture_app_url: nil,
       socure_docv_transaction_token: nil,
+      socure_riskos_eval_id: nil,
     }
   end
 end
