@@ -174,17 +174,44 @@ module AbTests
     user&.uuid
   end.freeze
 
-  # Splits users between Socure's legacy ID+/DocV APIs and the RiskOS Evaluation API during the
-  # RiskOS migration. One assignment per user, so a user's DocV, KYC and Phone Risk calls all use
-  # the same API. Read through Proofing::Socure::ApiSelector, which also applies the per-product
-  # socure_riskos_*_enabled switches.
-  SOCURE_API = AbTest.new(
+  # These split users between Socure's legacy ID+/DocV APIs and the RiskOS Evaluation API, with one
+  # percentage per product so that products can move one at a time. Read them through
+  # Proofing::Socure::ApiSelector.
+  #
+  # The three tests share an experiment name on purpose. The name is part of the hash that places a
+  # user between 0 and 100, so each user gets the same number for every product and the same users
+  # move first each time.
+  SOCURE_API_DOCV = AbTest.new(
     experiment_name: 'Socure API',
     should_log: /^idv/i,
     default_bucket: :legacy,
     buckets: {
       riskos: IdentityConfig.store.socure_riskos_enabled ?
-        IdentityConfig.store.socure_riskos_percent : 0,
+        IdentityConfig.store.socure_riskos_docv_percent : 0,
+    },
+  ) do |user:, **|
+    user&.uuid
+  end.freeze
+
+  SOCURE_API_KYC = AbTest.new(
+    experiment_name: 'Socure API',
+    should_log: /^idv/i,
+    default_bucket: :legacy,
+    buckets: {
+      riskos: IdentityConfig.store.socure_riskos_enabled ?
+        IdentityConfig.store.socure_riskos_kyc_percent : 0,
+    },
+  ) do |user:, **|
+    user&.uuid
+  end.freeze
+
+  SOCURE_API_PHONE_RISK = AbTest.new(
+    experiment_name: 'Socure API',
+    should_log: /^idv/i,
+    default_bucket: :legacy,
+    buckets: {
+      riskos: IdentityConfig.store.socure_riskos_enabled ?
+        IdentityConfig.store.socure_riskos_phone_risk_percent : 0,
     },
   ) do |user:, **|
     user&.uuid

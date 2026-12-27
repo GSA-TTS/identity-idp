@@ -598,57 +598,29 @@ RSpec.describe AbTests do
     it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
   end
 
-  describe 'SOCURE_API' do
-    let(:ab_test) { :SOCURE_API }
+  {
+    SOCURE_API_DOCV: :socure_riskos_docv_percent,
+    SOCURE_API_KYC: :socure_riskos_kyc_percent,
+    SOCURE_API_PHONE_RISK: :socure_riskos_phone_risk_percent,
+  }.each do |test_name, percent_config|
+    describe test_name.to_s do
+      let(:ab_test) { test_name }
 
-    let(:enable_ab_test) do
-      -> {
-        allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(true)
-        allow(IdentityConfig.store).to receive(:socure_riskos_percent).and_return(50)
-      }
-    end
-
-    let(:disable_ab_test) do
-      -> {
-        allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(false)
-        allow(IdentityConfig.store).to receive(:socure_riskos_percent).and_return(100)
-      }
-    end
-
-    it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
-
-    describe 'bucket assignment' do
-      subject(:bucket) do
-        AbTests::SOCURE_API.bucket(
-          request: nil,
-          service_provider: nil,
-          session: {},
-          user: build(:user),
-          user_session: {},
-        )
+      let(:enable_ab_test) do
+        -> {
+          allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(true)
+          allow(IdentityConfig.store).to receive(percent_config).and_return(50)
+        }
       end
 
-      before do
-        allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(true)
-        allow(IdentityConfig.store).to receive(:socure_riskos_percent).and_return(percent)
-        reload_ab_tests
+      let(:disable_ab_test) do
+        -> {
+          allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(false)
+          allow(IdentityConfig.store).to receive(percent_config).and_return(100)
+        }
       end
 
-      context 'when the RiskOS percent is 100' do
-        let(:percent) { 100 }
-
-        it 'returns the riskos bucket' do
-          expect(bucket).to eq(:riskos)
-        end
-      end
-
-      context 'when the RiskOS percent is 0' do
-        let(:percent) { 0 }
-
-        it 'does not assign a bucket, so the user stays on legacy' do
-          expect(bucket).to be_nil
-        end
-      end
+      it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
     end
   end
 

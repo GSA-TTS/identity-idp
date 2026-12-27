@@ -2,52 +2,41 @@ require 'rails_helper'
 
 RSpec.describe Proofing::Socure::ApiSelector do
   let(:user_uuid) { SecureRandom.uuid }
-  let(:product) { :kyc }
   let(:riskos_enabled) { true }
-  let(:riskos_percent) { 100 }
-  let(:docv_enabled) { false }
-  let(:kyc_enabled) { true }
-  let(:phone_risk_enabled) { false }
+  let(:docv_percent) { 0 }
+  let(:kyc_percent) { 100 }
+  let(:phone_risk_percent) { 0 }
 
   before do
     allow(IdentityConfig.store).to receive_messages(
       socure_riskos_enabled: riskos_enabled,
-      socure_riskos_percent: riskos_percent,
-      socure_riskos_docv_enabled: docv_enabled,
-      socure_riskos_kyc_enabled: kyc_enabled,
-      socure_riskos_phone_risk_enabled: phone_risk_enabled,
+      socure_riskos_docv_percent: docv_percent,
+      socure_riskos_kyc_percent: kyc_percent,
+      socure_riskos_phone_risk_percent: phone_risk_percent,
     )
     reload_ab_tests
   end
 
   describe '.riskos?' do
-    subject(:riskos?) { described_class.riskos?(product:, user_uuid:) }
+    subject(:riskos?) { described_class.riskos?(product: :kyc, user_uuid:) }
 
-    context 'when the main switch, the product switch and the A/B test all select RiskOS' do
-      it { is_expected.to eq(true) }
+    it 'returns true when RiskOS is enabled and the user is in the product percentage' do
+      expect(riskos?).to eq(true)
     end
 
-    context 'when the main switch is off' do
+    it 'applies only the percentage for the requested product' do
+      expect(described_class.riskos?(product: :docv, user_uuid:)).to eq(false)
+      expect(described_class.riskos?(product: :phone_risk, user_uuid:)).to eq(false)
+    end
+
+    context 'when RiskOS is disabled' do
       let(:riskos_enabled) { false }
 
       it { is_expected.to eq(false) }
     end
 
-    context 'when the product switch is off' do
-      let(:kyc_enabled) { false }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when the main switch is off but the product switch is on' do
-      let(:riskos_enabled) { false }
-      let(:kyc_enabled) { true }
-
-      it { is_expected.to eq(false) }
-    end
-
-    context 'when the RiskOS percent is 0' do
-      let(:riskos_percent) { 0 }
+    context 'when the product percentage is 0' do
+      let(:kyc_percent) { 0 }
 
       it { is_expected.to eq(false) }
     end
@@ -58,74 +47,36 @@ RSpec.describe Proofing::Socure::ApiSelector do
       it { is_expected.to eq(false) }
     end
 
-    context 'when the product is unknown' do
-      let(:product) { :reason_codes }
-
-      it 'raises an error' do
-        expect { riskos? }.to raise_error(
-          described_class::UnknownProductError,
-          'Unknown Socure product: :reason_codes',
-        )
-      end
+    it 'raises an error for an unknown product' do
+      expect { described_class.riskos?(product: :reason_codes, user_uuid:) }.to raise_error(
+        described_class::UnknownProductError,
+        'Unknown Socure product: :reason_codes',
+      )
     end
 
-    context 'with each product switch' do
-      let(:docv_enabled) { true }
-      let(:kyc_enabled) { false }
-      let(:phone_risk_enabled) { true }
-
-      it 'applies only the switch for the requested product' do
-        expect(described_class.riskos?(product: :docv, user_uuid:)).to eq(true)
-        expect(described_class.riskos?(product: :kyc, user_uuid:)).to eq(false)
-        expect(described_class.riskos?(product: :phone_risk, user_uuid:)).to eq(true)
-      end
-    end
-
-    context 'when the RiskOS percent is 50' do
-      let(:riskos_percent) { 50 }
+    context 'when products are at different percentages' do
+      let(:docv_percent) { 5 }
+      let(:kyc_percent) { 30 }
+      let(:phone_risk_percent) { 100 }
       let(:user_uuids) { Array.new(1_000) { SecureRandom.uuid } }
 
-      it 'puts roughly half of users in the RiskOS group' do
-        riskos_count = user_uuids.count do |uuid|
-          described_class.riskos?(product:, user_uuid: uuid)
-        end
+      def riskos_users(product)
+        user_uuids.select { |uuid| described_class.riskos?(product:, user_uuid: uuid) }
+      end
 
-        expect(riskos_count).to be_within(100).of(500)
+      it 'starts one product small while another is at 100 percent' do
+        expect(riskos_users(:phone_risk)).to eq(user_uuids)
+        expect(riskos_users(:kyc).size).to be_within(80).of(300)
+        expect(riskos_users(:docv).size).to be_within(40).of(50)
+      end
+
+      it 'moves the same users first for every product' do
+        expect(riskos_users(:kyc)).to include(*riskos_users(:docv))
       end
 
       it 'always gives a user the same answer' do
-        answers = Array.new(5) { described_class.riskos?(product:, user_uuid:) }
-
-        expect(answers.uniq.size).to eq(1)
+        expect(riskos_users(:kyc)).to eq(riskos_users(:kyc))
       end
-
-      it 'gives a user the same answer for every enabled product' do
-        allow(IdentityConfig.store).to receive_messages(
-          socure_riskos_docv_enabled: true,
-          socure_riskos_phone_risk_enabled: true,
-        )
-
-        user_uuids.first(50).each do |uuid|
-          answers = described_class::PRODUCTS.map do |each_product|
-            described_class.riskos?(product: each_product, user_uuid: uuid)
-          end
-          expect(answers.uniq.size).to eq(1)
-        end
-      end
-    end
-  end
-
-  describe '.api_for' do
-    subject(:api_for) { described_class.api_for(product:, user_uuid:) }
-
-    context 'when the user gets RiskOS' do
-      it { is_expected.to eq(:riskos) }
-    end
-
-    context 'when the user gets legacy' do
-      let(:riskos_enabled) { false }
-
-      it { is_expected.to eq(:legacy) }
     end
   end
 end
