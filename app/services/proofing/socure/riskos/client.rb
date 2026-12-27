@@ -66,15 +66,28 @@ module Proofing
         # @raise [RequestError, Proofing::TimeoutError]
         def fetch_evaluation(eval_id:, max_retries: MAX_RETRIES)
           timeout = IdentityConfig.store.socure_riskos_fetch_timeout_in_seconds
-          path = "#{EVALUATION_PATH}/#{ERB::Util.url_encode(eval_id)}"
+          path = evaluation_path(eval_id)
           parse_evaluation(
             request { connection(timeout:, max_retries:).get(path, &request_options) },
           )
         end
 
+        # @param [String] eval_id
+        # @return [Faraday::Response] a ZIP file, or an empty 204 when there are no documents
+        # @raise [RequestError, Proofing::TimeoutError]
+        def fetch_documents(eval_id:)
+          timeout = IdentityConfig.store.socure_riskos_timeout_in_seconds
+          path = "#{evaluation_path(eval_id)}/documents"
+          request { connection(timeout:).get(path, &request_options) }
+        end
+
         private
 
         attr_reader :service_name
+
+        def evaluation_path(eval_id)
+          "#{EVALUATION_PATH}/#{ERB::Util.url_encode(eval_id)}"
+        end
 
         def request
           yield

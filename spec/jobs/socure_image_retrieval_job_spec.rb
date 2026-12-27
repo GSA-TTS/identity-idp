@@ -110,6 +110,49 @@ RSpec.describe SocureImageRetrievalJob do
       end
     end
 
+    context 'when the capture started on RiskOS' do
+      let(:documents_url) { 'https://riskos.sandbox.socure.test/api/evaluation/eval-id/documents' }
+      let(:zip) do
+        folder = 'user_uploaded/document_verification'
+        front_image = DocAuthImageFixtures.document_front_image
+        back_image = DocAuthImageFixtures.document_back_image
+        SocureRiskosFixtures.zip(
+          "#{folder}/documentfrontDoc_Front_1_blob.jpg" => front_image,
+          "#{folder}/documentbackDoc_Back_1_blob.jpg" => back_image,
+        )
+      end
+
+      it 'stores the images from RiskOS via doc escrow' do
+        stub_request(:get, documents_url)
+          .to_return(status: 200, body: zip, headers: { 'Content-Type' => 'application/zip' })
+        expect(writer).to receive(:write_with_data).exactly(2).times
+
+        job.perform(
+          reference_id:,
+          document_capture_session_uuid:,
+          image_storage_data:,
+          passport_book:,
+          riskos_eval_id: 'eval-id',
+        )
+
+        expect(WebMock).to_not have_requested(:get, socure_image_endpoint)
+      end
+
+      it 'reports a failure when RiskOS has no images' do
+        stub_request(:get, documents_url).to_return(status: 204)
+        expect(attempts_api_tracker).to receive(:idv_image_retrieval_failed)
+          .with(hash_including(failure_reason: [{ api_failure: 'Unknown network error' }]))
+
+        job.perform(
+          reference_id:,
+          document_capture_session_uuid:,
+          image_storage_data:,
+          passport_book:,
+          riskos_eval_id: 'eval-id',
+        )
+      end
+    end
+
     context 'when no escrow data was provided (escrow disabled for the SP)' do
       let(:image_storage_data) { {} }
 

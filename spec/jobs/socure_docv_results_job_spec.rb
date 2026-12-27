@@ -186,6 +186,18 @@ RSpec.describe SocureDocvResultsJob do
         )
       end
 
+      context 'when document escrow is enabled' do
+        let(:doc_escrow_enabled) { true }
+
+        it 'gets the images from the same evaluation' do
+          expect(SocureImageRetrievalJob).to receive(:perform_now).with(
+            hash_including(riskos_eval_id: 'eval-id', passport_book: false),
+          )
+
+          perform
+        end
+      end
+
       context 'when the link expired' do
         before do
           evaluation['data_enrichments'][0]['response']['status'] = 'SESSION_EXPIRED'

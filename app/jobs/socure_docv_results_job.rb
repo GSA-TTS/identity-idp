@@ -138,7 +138,7 @@ class SocureDocvResultsJob < ApplicationJob
     pii_from_doc = docv_result_response.pii_from_doc.to_h || {}
 
     if (doc_escrow_enabled? || persist_artifacts) &&
-       docv_result_response.instance_of?(DocAuth::Socure::Responses::DocvResultResponse) &&
+       docv_result_response.is_a?(DocAuth::Socure::Responses::DocvResultResponse) &&
        !docv_result_response.document_type_mdl?
 
       if persist_artifacts
@@ -157,6 +157,7 @@ class SocureDocvResultsJob < ApplicationJob
         docv_transaction_token: document_capture_session.socure_docv_transaction_token,
         encrypted_document_metadata:,
       }
+      job_data[:riskos_eval_id] = riskos_eval_id if riskos_eval_id.present?
 
       image_data = job_data[:image_storage_data].values.reduce({}, :merge)
       if IdentityConfig.store.ruby_workers_idv_enabled

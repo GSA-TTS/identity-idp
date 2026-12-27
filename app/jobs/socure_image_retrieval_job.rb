@@ -12,7 +12,8 @@ class SocureImageRetrievalJob < ApplicationJob
     passport_book:,
     persist_artifacts: false,
     docv_transaction_token: nil,
-    encrypted_document_metadata: nil
+    encrypted_document_metadata: nil,
+    riskos_eval_id: nil
   )
     @document_capture_session_uuid = document_capture_session_uuid
     @docv_transaction_token = docv_transaction_token
@@ -20,7 +21,12 @@ class SocureImageRetrievalJob < ApplicationJob
 
     return if document_capture_session.nil? || document_capture_session.mdl_requested?
 
-    result = fetch_images(reference_id, passport_book:, image_types: image_storage_data&.keys)
+    result = fetch_images(
+      reference_id,
+      passport_book:,
+      image_types: image_storage_data&.keys,
+      riskos_eval_id:,
+    )
     if result.is_a?(Idv::IdvImages)
       result.write_with_data(image_storage_data:) if image_storage_data.present?
       persist_document_artifacts(result:) if persist_artifacts
@@ -99,13 +105,18 @@ class SocureImageRetrievalJob < ApplicationJob
     )
   end
 
-  def fetch_images(reference_id, passport_book:, image_types:)
-    DocAuth::Socure::Requests::ImagesRequest.new(
+  def fetch_images(reference_id, passport_book:, image_types:, riskos_eval_id: nil)
+    arguments = {
       reference_id:,
       image_types:,
       passport_book:,
       user: document_capture_session.user,
-    ).fetch
+    }
+    if riskos_eval_id.present?
+      return DocAuth::Socure::Riskos::ImagesRequest.new(eval_id: riskos_eval_id, **arguments).fetch
+    end
+
+    DocAuth::Socure::Requests::ImagesRequest.new(**arguments).fetch
   end
 
   def sp
