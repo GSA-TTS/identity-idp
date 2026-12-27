@@ -6,10 +6,17 @@ class SocureDocvResultsJob < ApplicationJob
   attr_reader :document_capture_session_uuid, :async, :docv_transaction_token_override
 
   # @param [String] document_capture_session_uuid
-  def perform(document_capture_session_uuid:, async: true, docv_transaction_token_override: nil)
+  # @param [String, nil] riskos_eval_id evaluation to get the result from, for RiskOS captures
+  def perform(
+    document_capture_session_uuid:,
+    async: true,
+    docv_transaction_token_override: nil,
+    riskos_eval_id: nil
+  )
     @document_capture_session_uuid = document_capture_session_uuid
     @async = async
     @docv_transaction_token_override = docv_transaction_token_override
+    @riskos_eval_id = riskos_eval_id || document_capture_session&.socure_riskos_eval_id
 
     raise "DocumentCaptureSession not found: #{document_capture_session_uuid}" unless
       document_capture_session
@@ -117,6 +124,8 @@ class SocureDocvResultsJob < ApplicationJob
   end
 
   private
+
+  attr_reader :riskos_eval_id
 
   def record_attempt(
     docv_result_response:,
@@ -295,6 +304,13 @@ class SocureDocvResultsJob < ApplicationJob
   end
 
   def socure_document_verification_result
+    if riskos_eval_id.present?
+      return DocAuth::Socure::Riskos::DocvResultRequest.new(
+        document_capture_session:,
+        eval_id: riskos_eval_id,
+      ).fetch
+    end
+
     DocAuth::Socure::Requests::DocvResultRequest.new(
       customer_user_id: user_uuid,
       document_capture_session_uuid:,

@@ -43,7 +43,7 @@ module Idv
           return if @url.present?
 
           # document request
-          document_request = DocAuth::Socure::Requests::DocumentRequest.new(
+          document_request = socure_document_request_class(user: document_capture_user).new(
             customer_user_id: document_capture_user&.uuid,
             redirect_url: idv_hybrid_mobile_socure_document_capture_update_url,
             language: I18n.locale,
@@ -79,6 +79,7 @@ module Idv
             :data,
             :url,
           )
+          assign_riskos_evaluation(document_response[:eval_id])
           document_capture_session.save
         end
 

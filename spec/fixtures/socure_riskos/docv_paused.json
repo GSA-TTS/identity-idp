@@ -1,0 +1,47 @@
+{
+  "id": "00000001-0000-4000-8000-000000000000",
+  "workflow": "docv",
+  "workflow_id": "00000002-0000-4000-8000-000000000000",
+  "workflow_version": "2.10.0",
+  "eval_source": "API",
+  "eval_id": "00000003-0000-4000-8000-000000000000",
+  "eval_start_time": "2026-12-27T05:06:41.239420155Z",
+  "eval_end_time": "2026-12-27T05:06:41.380380672Z",
+  "decision": "REVIEW",
+  "decision_at": "2026-12-27T05:06:41.380381289Z",
+  "status": "ON_HOLD",
+  "sub_status": "",
+  "tags": [],
+  "notes": "",
+  "review_queues": [
+    "Default Queue"
+  ],
+  "data_enrichments": [
+    {
+      "enrichment_name": "Socure Document Request - Default Flow",
+      "enrichment_provider": "SocureDocRequest",
+      "status_code": 200,
+      "request": {
+        "config": {
+          "documentType": "license",
+          "language": "en-us"
+        },
+        "country": "US",
+        "customerUserId": "custom-user-1"
+      },
+      "response": {
+        "data": {
+          "docvTransactionToken": "00000004-0000-4000-8000-000000000000",
+          "eventId": "00000004-0000-4000-8000-000000000000",
+          "qrCode": "data:image/png;base64,FAKE",
+          "url": "https://verify.socure.test/#/dv/00000004-0000-4000-8000-000000000000"
+        },
+        "referenceId": "00000005-0000-4000-8000-000000000000"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1
+    }
+  ],
+  "eval_status": "evaluation_paused",
+  "environment_name": "Sandbox"
+}

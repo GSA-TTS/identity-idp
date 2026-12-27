@@ -6741,6 +6741,8 @@ module AnalyticsEvents
   # @param [Hash] reason_codes socure internal reason codes for accept reject decision
   # @param [String] reference_id socure internal id for transaction
   # @param [Integer] remaining_submit_attempts (previously called "remaining_attempts")
+  # @param [Hash, nil] socure_riskos RiskOS evaluation ID, workflow, decision and tags, when RiskOS
+  #   verified the document. The decision is for comparison only and does not affect success
   # @param [String] state state of ID
   # @param [Integer] submit_attempts Times that user has tried submitting (previously called
   # @param [String] user_id internal id of socure user
@@ -6781,6 +6783,7 @@ module AnalyticsEvents
     liveness_enabled: nil,
     reference_id: nil,
     reason_codes: nil,
+    socure_riskos: nil,
     state: nil,
     user_id: nil,
     vendor_status: nil,
@@ -6816,6 +6819,7 @@ module AnalyticsEvents
       reason_codes:,
       reference_id:,
       remaining_submit_attempts:,
+      socure_riskos:,
       state:,
       submit_attempts:,
       user_id:,

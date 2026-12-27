@@ -72,6 +72,51 @@ RSpec.describe Proofing::Socure::Riskos::Evaluation do
     end
   end
 
+  describe '#capture_request!' do
+    it 'returns the step with the capture link' do
+      evaluation = described_class.new(SocureRiskosFixtures.evaluation(:docv_paused))
+
+      expect(evaluation.capture_request!.body['data']).to include('url', 'docvTransactionToken')
+    end
+
+    it 'raises an error when the link could not be created' do
+      evaluation = described_class.new(SocureRiskosFixtures.evaluation(:docv_request_failed))
+
+      expect { evaluation.capture_request! }.to raise_error(
+        Proofing::Socure::Riskos::Error, 'Invalid Request (400)'
+      )
+    end
+
+    it 'raises an error when the workflow has no capture' do
+      expect { evaluation.capture_request! }.to raise_error(
+        Proofing::Socure::Riskos::Error, 'No document request result in evaluation'
+      )
+    end
+  end
+
+  describe '#capture_completed?' do
+    {
+      docv_completed: ['SESSION_COMPLETE', true],
+      docv_paused: [nil, false],
+      docv_request_failed: ['Error', false],
+      phone_risk: [nil, false],
+    }.each do |name, (status, completed)|
+      it "is #{completed} for #{name}" do
+        evaluation = described_class.new(SocureRiskosFixtures.evaluation(name))
+
+        expect(evaluation.capture_status).to eq(status)
+        expect(evaluation.capture_completed?).to eq(completed)
+      end
+    end
+
+    it 'is false when the link expired' do
+      body = SocureRiskosFixtures.evaluation(:docv_completed)
+      body['data_enrichments'][0]['response']['status'] = 'SESSION_EXPIRED'
+
+      expect(described_class.new(body).capture_completed?).to eq(false)
+    end
+  end
+
   describe '#paused?' do
     it 'is false for a completed evaluation' do
       expect(evaluation).to_not be_paused

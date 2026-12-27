@@ -709,6 +709,12 @@ RSpec.describe Idv::Socure::DocumentCaptureController do
       end
     end
 
+    context 'with RiskOS' do
+      let(:riskos_session) { subject.document_capture_session }
+
+      it_behaves_like 'a document capture page that can use RiskOS'
+    end
+
     context 'reuse of valid capture app urls when appropriate' do
       let(:fake_capture_app_url) { 'https://verify.socure.test/fake_capture_app' }
       let(:socure_capture_app_url) { 'https://verify.socure.test/' }
@@ -841,6 +847,64 @@ RSpec.describe Idv::Socure::DocumentCaptureController do
             expect { get(:update) }.not_to have_enqueued_job(SocureDocvResultsJob) # is synchronous
 
             expect(subject.document_capture_session.reload.load_result).not_to be_nil
+          end
+        end
+
+        context 'when the capture started on RiskOS' do
+          let(:evaluation) { SocureRiskosFixtures.evaluation(:docv_completed) }
+
+          before do
+            subject.document_capture_session.update!(
+              socure_riskos_eval_id: 'eval-id',
+              socure_docv_capture_app_url: 'https://verify.socure.test/open',
+            )
+            stub_request(
+              :get, 'https://riskos.sandbox.socure.test/api/evaluation/eval-id'
+            ).to_return do
+              {
+                status: 200,
+                body: evaluation.to_json,
+                headers: { 'Content-Type' => 'application/json' },
+              }
+            end
+            allow_any_instance_of(SocureDocvResultsJob).to receive(:validate_aamva)
+              .and_return(nil)
+          end
+
+          it 'gets the result from RiskOS, even if RiskOS has since been turned off' do
+            allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(false)
+
+            get(:update)
+
+            result = subject.document_capture_session.reload.load_result
+            expect(result.success?).to eq(true)
+            expect(result.pii).to include(first_name: 'Jane')
+          end
+
+          context 'when the link expired' do
+            it 'shows the existing error page and lets the user start over with a new link' do
+              evaluation['data_enrichments'][0]['response']['status'] = 'SESSION_EXPIRED'
+
+              get(:update)
+
+              expect(response).to redirect_to(timeout_socure_route)
+              expect(subject.document_capture_session.reload).to have_attributes(
+                load_result: nil,
+                socure_docv_capture_app_url: nil,
+              )
+            end
+          end
+
+          context 'when RiskOS is unavailable' do
+            it 'shows the existing error page' do
+              stub_request(
+                :get, 'https://riskos.sandbox.socure.test/api/evaluation/eval-id'
+              ).to_timeout
+
+              get(:update)
+
+              expect(response).to redirect_to(timeout_socure_route)
+            end
           end
         end
 
