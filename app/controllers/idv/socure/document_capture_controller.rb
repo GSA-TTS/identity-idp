@@ -88,7 +88,10 @@ module Idv
 
         result = handle_stored_result
         # TODO: new analytics event?
-        analytics.idv_doc_auth_document_capture_submitted(**result.to_h.merge(analytics_arguments))
+        analytics.idv_doc_auth_document_capture_submitted(
+          **result.to_h.merge(analytics_arguments),
+          socure_api: document_capture_session.socure_api,
+        )
 
         Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
           .call('socure_document_capture', :update, true)
@@ -130,7 +133,10 @@ module Idv
         return false if document_capture_session.load_result.present?
 
         # If the stored_result is nil, the job fetching the results has not completed.
-        analytics.idv_doc_auth_document_capture_polling_wait_visited(**analytics_arguments)
+        analytics.idv_doc_auth_document_capture_polling_wait_visited(
+          **analytics_arguments,
+          socure_api: document_capture_session.socure_api,
+        )
 
         if document_capture_session.socure_docv_transaction_token.blank?
           redirect_to idv_socure_document_capture_errors_url(
@@ -143,6 +149,7 @@ module Idv
         if wait_timed_out?
           analytics.idv_socure_verification_webhook_missing(
             docv_transaction_token: document_capture_session.socure_docv_transaction_token,
+            socure_api: document_capture_session.socure_api,
           )
 
           fetch_synchronous_docv_result

@@ -92,6 +92,7 @@ class SocureWebhookController < ApplicationController
       issuer: document_capture_session&.issuer,
       reference_id: event[:referenceId],
       user_id: user&.uuid,
+      socure_api: Proofing::Socure::ApiSelector::LEGACY,
     )
   end
 

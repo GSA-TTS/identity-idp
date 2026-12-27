@@ -879,6 +879,13 @@ RSpec.describe Idv::Socure::DocumentCaptureController do
             result = subject.document_capture_session.reload.load_result
             expect(result.success?).to eq(true)
             expect(result.pii).to include(first_name: 'Jane')
+            [
+              :idv_doc_auth_document_capture_polling_wait_visited,
+              :idv_socure_verification_webhook_missing,
+              'IdV: doc auth document_capture submitted',
+            ].each do |event|
+              expect(@analytics).to have_logged_event(event, hash_including(socure_api: 'riskos'))
+            end
           end
 
           context 'when the link expired' do

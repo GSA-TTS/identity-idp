@@ -55,6 +55,7 @@ RSpec.describe SocureRiskosWebhookController do
 
       expect(@analytics).to have_logged_event(
         :idv_doc_auth_socure_webhook_received,
+        socure_api: 'riskos',
         created_at: '2026-12-27T05:00:00Z',
         docv_transaction_token: document_capture_session.socure_docv_transaction_token,
         event_type: 'evaluation_completed',
@@ -131,7 +132,11 @@ RSpec.describe SocureRiskosWebhookController do
         expect(SocureRiskosEvaluationJob).to_not have_received(:perform_later)
         expect(@analytics).to have_logged_event(
           :idv_doc_auth_socure_webhook_received,
-          hash_including(event_type:, capture_progress: 'Session Expired'),
+          hash_including(
+            event_type:,
+            socure_api: 'riskos',
+            capture_progress: 'Session Expired',
+          ),
         )
       end
 

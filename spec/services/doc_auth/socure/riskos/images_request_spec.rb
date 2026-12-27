@@ -44,6 +44,7 @@ RSpec.describe DocAuth::Socure::Riskos::ImagesRequest do
     expect(result.selfie.bytes == selfie_image).to eq(true)
     expect(analytics).to have_logged_event(
       :idv_socure_images_requested,
+      socure_api: 'riskos',
       http_status: 200,
       user_id: 'user-uuid',
       reference_id: 'reference-id',
@@ -81,7 +82,9 @@ RSpec.describe DocAuth::Socure::Riskos::ImagesRequest do
       expect(result).to include(success: false, errors: { network: true })
       expect(analytics).to have_logged_event(
         :idv_socure_images_requested,
-        hash_including({ http_status: status, image_types_present: [] }.compact),
+        hash_including(
+          { http_status: status, image_types_present: [], socure_api: 'riskos' }.compact,
+        ),
       )
     end
   end

@@ -4,6 +4,11 @@ module Idv
   module SocureErrorsConcern
     private
 
+    # Without a link, no capture started. idv_socure_document_request_submitted has the API then.
+    def socure_api_for_error(error_code)
+      document_capture_session&.socure_api unless error_code.to_s == 'url_not_found'
+    end
+
     def remaining_attempts
       RateLimiter.new(
         user: document_capture_session.user,

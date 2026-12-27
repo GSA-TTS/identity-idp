@@ -91,6 +91,7 @@ class SocureRiskosWebhookController < ApplicationController
       issuer: document_capture_session&.issuer,
       reference_id: nil,
       user_id: document_capture_session&.user&.uuid,
+      socure_api: Proofing::Socure::ApiSelector::RISKOS,
       eval_id:,
       capture_progress:,
     )

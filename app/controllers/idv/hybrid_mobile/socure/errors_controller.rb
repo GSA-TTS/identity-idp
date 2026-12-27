@@ -66,6 +66,7 @@ module Idv
             remaining_submit_attempts:,
             pii_like_keypaths: [[:pii]],
             docv_transaction_token: docv_transaction_token,
+            socure_api: socure_api_for_error(error_code),
           }
 
           analytics.idv_doc_auth_socure_error_visited(**attributes)

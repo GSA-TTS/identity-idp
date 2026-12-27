@@ -28,6 +28,10 @@ module DocAuth
             IdentityConfig.store.socure_riskos_docv_use_case_key_id_only
         end
 
+        def socure_api
+          Proofing::Socure::ApiSelector::RISKOS
+        end
+
         def fetch
           evaluation = client.create_evaluation(
             workflow: IdentityConfig.store.socure_riskos_workflow_docv,

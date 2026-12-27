@@ -176,6 +176,8 @@ module Idv
         docv_transaction_token: response_hash.dig(:data, :docvTransactionToken),
         socure_status: response_hash[:status],
         socure_msg: response_hash[:msg],
+        socure_api: document_request.socure_api,
+        eval_id: response_hash[:eval_id],
       }
       analytics_hash = log_extras
         .merge(analytics_arguments)

@@ -27,6 +27,11 @@ module DocAuth
           @error_redirect_url = error_redirect_url
         end
 
+        # @return [String] the Socure API this request calls
+        def socure_api
+          Proofing::Socure::ApiSelector::LEGACY
+        end
+
         def body
           {
             config:,

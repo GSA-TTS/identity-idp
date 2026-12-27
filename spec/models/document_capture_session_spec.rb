@@ -559,6 +559,14 @@ RSpec.describe DocumentCaptureSession do
     end
   end
 
+  describe '#socure_api' do
+    it 'is the API that the capture started on' do
+      expect(build(:document_capture_session).socure_api).to eq('legacy')
+      expect(build(:document_capture_session, socure_riskos_eval_id: 'id').socure_api)
+        .to eq('riskos')
+    end
+  end
+
   describe '#request_passport_book!' do
     it 'sets the correct attributes for a requested passport' do
       record = build(

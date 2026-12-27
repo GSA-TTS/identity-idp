@@ -127,6 +127,12 @@ class SocureDocvResultsJob < ApplicationJob
 
   attr_reader :riskos_eval_id
 
+  def socure_api
+    riskos_eval_id.present? ?
+      Proofing::Socure::ApiSelector::RISKOS :
+      Proofing::Socure::ApiSelector::LEGACY
+  end
+
   def record_attempt(
     docv_result_response:,
     failure_reason: nil,
@@ -289,6 +295,7 @@ class SocureDocvResultsJob < ApplicationJob
         async:,
         pii_like_keypaths: [[:pii]],
         issuer: document_capture_session.issuer,
+        socure_api:,
       ).except(:attention_with_barcode, :selfie_live, :selfie_quality_good, :selfie_status),
     )
   end
@@ -300,6 +307,7 @@ class SocureDocvResultsJob < ApplicationJob
         remaining_submit_attempts:,
         flow_path: nil,
         liveness_checking_required: nil,
+        socure_api:,
       ),
     )
   end
@@ -379,6 +387,7 @@ class SocureDocvResultsJob < ApplicationJob
       remaining_submit_attempts:,
       submit_attempts:,
       user_id: user_uuid,
+      socure_api:,
       success: response.success?,
       errors: response.errors.to_h,
       **response.extra.slice(

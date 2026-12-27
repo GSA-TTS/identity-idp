@@ -254,6 +254,13 @@ class DocumentCaptureSession < ApplicationRecord
     document_type_requested == Idp::Constants::DocumentTypes::MDL
   end
 
+  # @return [String] the Socure API that the current document capture started on
+  def socure_api
+    socure_riskos_eval_id.present? ?
+      Proofing::Socure::ApiSelector::RISKOS :
+      Proofing::Socure::ApiSelector::LEGACY
+  end
+
   # Takes the row lock so this serializes with Idv::DocumentArtifactsPersister:
   # a job still in flight sees the profile stamp and links its own rows.
   # @param [Profile] profile

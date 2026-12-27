@@ -40,6 +40,8 @@ RSpec.shared_examples 'a document capture page that can use RiskOS' do
         vendor: 'Socure',
         use_case_key: 'id_only',
         reference_id: '00000005-0000-4000-8000-000000000000',
+        socure_api: 'riskos',
+        eval_id: '00000003-0000-4000-8000-000000000000',
       ),
     )
   end
@@ -85,6 +87,15 @@ RSpec.shared_examples 'a document capture page that can use RiskOS' do
         socure_docv_capture_app_url: 'https://legacy.test',
       )
     end
+
+    it 'logs the legacy API, whichever A/B test group the user is in' do
+      get :show
+
+      expect(@analytics).to have_logged_event(
+        :idv_socure_document_request_submitted,
+        hash_including(socure_api: 'legacy'),
+      )
+    end
   end
 
   context 'when the user is not in the RiskOS percentage' do
@@ -121,6 +132,10 @@ RSpec.shared_examples 'a document capture page that can use RiskOS' do
 
       expect(response.location).to include('error_code=url_not_found')
       expect(riskos_session.reload.socure_riskos_eval_id).to be_nil
+      expect(@analytics).to have_logged_event(
+        :idv_socure_document_request_submitted,
+        hash_including(success: false, socure_api: 'riskos'),
+      )
     end
   end
 end

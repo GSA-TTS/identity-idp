@@ -37,9 +37,14 @@ module DocAuth
             reference_id:,
             image_types_present: image_types_present(result),
             passport_book: !!@passport_book,
+            socure_api:,
           )
         rescue StandardError => e
           NewRelic::Agent.notice_error(e)
+        end
+
+        def socure_api
+          Proofing::Socure::ApiSelector::LEGACY
         end
 
         def image_types_present(result)

@@ -122,6 +122,7 @@ RSpec.describe SocureWebhookController do
           expect(response).to have_http_status(:ok)
           expect(@analytics).to have_logged_event(
             :idv_doc_auth_socure_webhook_received,
+            socure_api: 'legacy',
             created_at: '2020-01-01T00:00:00Z',
             customer_user_id:,
             docv_transaction_token: event_docv_transaction_token,
@@ -174,6 +175,7 @@ RSpec.describe SocureWebhookController do
             expect(response).to have_http_status(:ok)
             expect(@analytics).to have_logged_event(
               :idv_doc_auth_socure_webhook_received,
+              socure_api: 'legacy',
               created_at: '2020-01-01T00:00:00Z',
               customer_user_id:,
               docv_transaction_token: dcs.socure_docv_transaction_token,
@@ -196,6 +198,7 @@ RSpec.describe SocureWebhookController do
               expect(response).to have_http_status(:ok)
               expect(@analytics).to have_logged_event(
                 :idv_doc_auth_socure_webhook_received,
+                socure_api: 'legacy',
                 created_at: webhook_body[:event][:created],
                 customer_user_id:,
                 docv_transaction_token: dcs.socure_docv_transaction_token,

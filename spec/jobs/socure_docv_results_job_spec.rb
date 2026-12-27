@@ -167,8 +167,13 @@ RSpec.describe SocureDocvResultsJob do
             success: true,
             vendor: 'Socure',
             submit_attempts: 1,
+            socure_api: 'riskos',
             socure_riskos: hash_including(workflow: 'docv', decision: 'ACCEPT'),
           ),
+        )
+        expect(@analytics).to have_logged_event(
+          'IdV: doc auth image upload vendor pii validation',
+          hash_including(success: true, socure_api: 'riskos'),
         )
       end
 
@@ -1061,6 +1066,7 @@ RSpec.describe SocureDocvResultsJob do
 
                   expect(@analytics).to have_logged_event(
                     :idv_dos_passport_verification,
+                    socure_api: 'legacy',
                     success: true,
                     submit_attempts: 1,
                     remaining_submit_attempts: 3,
@@ -1148,6 +1154,7 @@ RSpec.describe SocureDocvResultsJob do
 
                     expect(@analytics).to have_logged_event(
                       :idv_dos_passport_verification,
+                      socure_api: 'legacy',
                       success: false,
                       submit_attempts: 1,
                       remaining_submit_attempts: 3,
@@ -1248,6 +1255,7 @@ RSpec.describe SocureDocvResultsJob do
 
                           expect(@analytics).to have_logged_event(
                             :idv_dos_passport_verification,
+                            socure_api: 'legacy',
                             success: true,
                             submit_attempts: 1,
                             remaining_submit_attempts: 3,

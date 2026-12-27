@@ -24,6 +24,10 @@ module DocAuth
 
         attr_reader :eval_id
 
+        def socure_api
+          Proofing::Socure::ApiSelector::RISKOS
+        end
+
         def send_http_request
           @http_response = client.fetch_documents(eval_id:)
         rescue Proofing::TimeoutError, Proofing::Socure::Riskos::Error => err

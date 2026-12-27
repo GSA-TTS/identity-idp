@@ -27,6 +27,41 @@ RSpec.describe Idv::Socure::ErrorsController do
       )
     end
 
+    context 'with a document capture session' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        subject.idv_session.document_capture_session_uuid = document_capture_session.uuid
+      end
+
+      it 'logs the Socure API the capture started on' do
+        get(:show, params: { error_code: 'timeout' })
+
+        expect(@analytics).to have_logged_event(
+          :idv_doc_auth_socure_error_visited,
+          hash_including(error_code: 'timeout', socure_api: 'legacy'),
+        )
+      end
+
+      it 'logs RiskOS for a capture that started on RiskOS' do
+        document_capture_session.update!(socure_riskos_eval_id: 'eval-id')
+
+        get(:show, params: { error_code: 'timeout' })
+
+        expect(@analytics).to have_logged_event(
+          :idv_doc_auth_socure_error_visited,
+          hash_including(error_code: 'timeout', socure_api: 'riskos'),
+        )
+      end
+
+      it 'does not guess the API when no capture started' do
+        get(:show, params: { error_code: 'url_not_found' })
+
+        expect(@analytics.events[:idv_doc_auth_socure_error_visited].first)
+          .to_not have_key(:socure_api)
+      end
+    end
+
     context 'when error_code is mdl_not_found' do
       let(:document_capture_session) do
         create(
