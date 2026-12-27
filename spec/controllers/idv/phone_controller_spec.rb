@@ -685,6 +685,7 @@ RSpec.describe Idv::PhoneController do
                 timed_out: false,
                 transaction_id: 'some-reference-id',
                 vendor_name: 'socure_phonerisk',
+                socure_api: 'legacy',
                 phone_verified: true,
               },
             )
@@ -740,6 +741,7 @@ RSpec.describe Idv::PhoneController do
                   timed_out: false,
                   transaction_id: 'some-reference-id',
                   vendor_name: 'socure_phonerisk',
+                  socure_api: 'legacy',
                   phone_verified: true,
                 },
               )
@@ -816,6 +818,7 @@ RSpec.describe Idv::PhoneController do
                 timed_out: false,
                 transaction_id: 'some-reference-id',
                 vendor_name: 'socure_phonerisk',
+                socure_api: 'legacy',
                 phone_verified: false,
               },
             )
@@ -1359,6 +1362,7 @@ RSpec.describe Idv::PhoneController do
               timed_out: false,
               transaction_id: 'some-reference-id',
               vendor_name: 'socure_phonerisk',
+              socure_api: 'legacy',
               phone_verified: true,
             },
             alternate_result: {

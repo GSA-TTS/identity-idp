@@ -46,6 +46,34 @@ RSpec.describe Proofing::AddressProofer do
     end
     let(:service_provider) { Faker::Business.name }
 
+    context 'when the user is assigned to RiskOS for Phone Risk' do
+      let(:riskos_proofer) do
+        instance_double(
+          Proofing::Socure::Riskos::Proofers::PhoneRiskProofer,
+          proof: socure_phone_risk_result,
+        )
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive(:idv_address_vendor_socure_percent).and_return(100)
+        allow(Proofing::Socure::ApiSelector).to receive(:riskos?)
+          .with(product: :phone_risk, user_uuid:).and_return(true)
+      end
+
+      it 'proofs with RiskOS instead of the legacy API' do
+        expect(Proofing::Socure::Riskos::Proofers::PhoneRiskProofer).to receive(:new)
+          .with(have_attributes(user_uuid:, user_email:)).and_return(riskos_proofer)
+        expect(Db::SpCost::AddSpCost).to receive(:call).with(
+          nil, :socure_address, transaction_id: socure_phone_risk_result.transaction_id
+        )
+
+        result = subject.proof(applicant_pii:, current_sp: nil)
+
+        expect(result[:vendor_name]).to eq('socure_phonerisk')
+        expect(Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer).to_not have_received(:new)
+      end
+    end
+
     context 'when dual vendor check is disabled' do
       before do
         allow(FeatureManagement).to receive(:dual_vendor_check_enabled?).and_return(false)

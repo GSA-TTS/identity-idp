@@ -20,6 +20,8 @@ module Proofing
               reference:,
               transaction_id: reference,
               phone_verified: false,
+              socure_api:,
+              socure_riskos: err.try(:socure_riskos),
             )
           end
 
@@ -35,6 +37,8 @@ module Proofing
               result: response.to_h,
               dual_vendor_check_eligible: response.dual_vendor_check_eligible?,
               phone_verified: response.phone_verified?,
+              socure_api:,
+              socure_riskos: response.socure_riskos,
             )
           end
 

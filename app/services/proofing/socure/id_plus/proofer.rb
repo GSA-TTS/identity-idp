@@ -25,7 +25,7 @@ module Proofing
           log_result(result.to_h)
 
           result
-        rescue Proofing::TimeoutError, Request::Error => err
+        rescue Proofing::TimeoutError, Request::Error, Riskos::Error => err
           NewRelic::Agent.notice_error(err)
           result = build_result_from_error(err)
 
@@ -35,6 +35,11 @@ module Proofing
         end
 
         private
+
+        # @return [String] the Socure API this proofer calls, logged with every result
+        def socure_api
+          ApiSelector::LEGACY
+        end
 
         def request(input)
           raise NotImplementedError
