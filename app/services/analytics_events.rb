@@ -6608,6 +6608,10 @@ module AnalyticsEvents
   # resolution proofing result
   # @param [Array<String>, nil] bypassed_reason_codes List of error reason codes that were
   # bypassed due to ssa
+  # @param [String, nil] customer_user_id user uuid sent to Socure
+  # @param ["legacy", "riskos"] socure_api Socure API that handled the check
+  # @param [Hash, nil] socure_riskos RiskOS evaluation ID, workflow, decision and tags, when RiskOS
+  # ran the check. The decision is for comparison only and does not affect success
   # @param [String, nil] vendor_name Vendor used
   # @param [String] vendor_id ID of vendor
   # @param [String] vendor_workflow ID of workflow or configuration the vendor used for this
@@ -6629,6 +6633,9 @@ module AnalyticsEvents
     vendor_workflow:,
     verified_attributes:,
     bypassed_reason_codes: nil,
+    customer_user_id: nil,
+    socure_api: nil,
+    socure_riskos: nil,
     **extra
   )
     track_event(
@@ -6644,6 +6651,9 @@ module AnalyticsEvents
       attributes_requiring_additional_verification:,
       source_attribution:,
       bypassed_reason_codes:,
+      customer_user_id:,
+      socure_api:,
+      socure_riskos:,
       vendor_name:,
       vendor_id:,
       vendor_workflow:,

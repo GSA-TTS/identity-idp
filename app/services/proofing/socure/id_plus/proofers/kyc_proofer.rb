@@ -18,6 +18,8 @@ module Proofing
               exception: err,
               vendor_name: VENDOR_NAME,
               transaction_id: err.respond_to?(:reference_id) ? err.reference_id : nil,
+              socure_api:,
+              socure_riskos: err.try(:socure_riskos),
             )
           end
 
@@ -39,6 +41,8 @@ module Proofing
               bypassed_reason_codes: bypassed_reason_codes(response),
               customer_user_id: response.customer_user_id,
               reason_codes: SocureReasonCode.with_definitions(response.reason_codes),
+              socure_api:,
+              socure_riskos: response.socure_riskos,
             )
           end
 

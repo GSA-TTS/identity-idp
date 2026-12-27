@@ -1,0 +1,107 @@
+{
+  "id": "00000001-0000-4000-8000-000000000000",
+  "workflow": "kyc",
+  "workflow_id": "00000002-0000-4000-8000-000000000000",
+  "workflow_version": "2.4.0",
+  "eval_source": "API",
+  "eval_id": "00000003-0000-4000-8000-000000000000",
+  "eval_start_time": "2026-12-27T05:05:00.56881807Z",
+  "eval_end_time": "2026-12-27T05:05:00.664152295Z",
+  "decision": "ACCEPT",
+  "decision_at": "2026-12-27T05:05:00.662625981Z",
+  "status": "CLOSED",
+  "sub_status": "Accept",
+  "tags": [
+    "Accept"
+  ],
+  "decision_tags": [
+    "Accept"
+  ],
+  "notes": "",
+  "review_queues": [],
+  "data_enrichments": [
+    {
+      "enrichment_name": "Socure Verify Plus",
+      "enrichment_provider": "Socure",
+      "status_code": 200,
+      "request": {
+        "city": "Bellevue",
+        "consentTimestamp": "2026-12-27T05:05:00Z",
+        "country": "US",
+        "customerUserId": "custom-user-1",
+        "dob": "1980-05-01",
+        "email": "jane.sample@example.com",
+        "firstName": "Jane",
+        "mobileNumber": "+1 202-555-0147",
+        "modules": [
+          "kycplus"
+        ],
+        "nationalId": "900-66-1234",
+        "parentTxnId": "00000003-0000-4000-8000-000000000000",
+        "physicalAddress": "1 Main St",
+        "physicalAddress2": "Apt 2",
+        "riskOSId": "00000001-0000-4000-8000-000000000000",
+        "state": "WA",
+        "surName": "Sample",
+        "userConsent": true,
+        "userId": "00000004-0000-4000-8000-000000000000",
+        "workflow": "kyc",
+        "zip": "98390"
+      },
+      "response": {
+        "customerProfile": {
+          "customerUserId": "custom-user-1",
+          "userId": "00000004-0000-4000-8000-000000000000"
+        },
+        "kycPlus": {
+          "bestMatchedEntity": {
+            "associatedAddresses": [],
+            "associatedEmails": [],
+            "associatedPhoneNumbers": [],
+            "dob": "",
+            "emailAddress": "",
+            "firstName": "",
+            "middleName": "",
+            "mobileNumber": "",
+            "normalizedAddress": {
+              "city": "Bellevue",
+              "state": "WA",
+              "streetAddress": "1 Main St",
+              "zip": "98390"
+            },
+            "ssn": "",
+            "ssnIssued": "",
+            "suffix": "",
+            "surName": ""
+          },
+          "fieldValidations": {
+            "city": 0.99,
+            "dob": 0.99,
+            "email": 0.99,
+            "firstName": 0.99,
+            "mobileNumber": 0.99,
+            "ssn": 0.99,
+            "state": 0.99,
+            "streetAddress": 0.99,
+            "surName": 0.99,
+            "zip": 0.99
+          },
+          "reasonCodes": [
+            "I919"
+          ],
+          "socureId": "00000005-0000-4000-8000-000000000000",
+          "sourceAttribution": [
+            "Alternative Credit",
+            "County Tax"
+          ],
+          "transactionScope": "domestic"
+        },
+        "referenceId": "00000006-0000-4000-8000-000000000000"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1
+    }
+  ],
+  "eval_status": "evaluation_completed",
+  "environment_name": "Sandbox"
+}
