@@ -107,12 +107,6 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.token_exchange_allowed_actor_issuers.include?(issuer)
   end
 
-  def token_exchange_target?
-    IdentityConfig.store.token_exchange_allowed_targets.any? do |target|
-      target.fetch(:issuer) == issuer
-    end
-  end
-
   def dpop_required?
     pkce == true && IdentityConfig.store.dpop_required_issuers.include?(issuer)
   end

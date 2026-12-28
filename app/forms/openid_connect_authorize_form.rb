@@ -394,9 +394,7 @@ class OpenidConnectAuthorizeForm
   end
 
   def valid_token_exchange_resource
-    IdentityConfig.store.token_exchange_allowed_targets.find do |target|
-      target[:resource] == requested_token_exchange_resource
-    end
+    StsResource.find_by(uri: requested_token_exchange_resource)
   end
 
   def token_exchange_stage
