@@ -76,6 +76,7 @@ class OpenidConnectAuthorizeForm
   validate :validate_dpop_jkt, if: :dpop_binding_required?
   validate :validate_privileges
   validate :validate_document_images_scope
+  validate :validate_site_key_scope
   validate :validate_prompt
   validate :validate_verified_within_format, if: :verified_within_allowed?
   validate :validate_verified_within_duration, if: :verified_within_allowed?
@@ -148,6 +149,12 @@ class OpenidConnectAuthorizeForm
     code = identity&.session_uuid
 
     UriService.add_params(redirect_uri, code: code, state: state) if code
+  end
+
+  # Whether this authorization releases the person's site key: the scope was requested and the
+  # client is listed for it.
+  def site_key_requested?
+    scope.include?('site_key') && service_provider&.site_key_allowed? == true
   end
 
   def ial_values
@@ -304,6 +311,15 @@ class OpenidConnectAuthorizeForm
     )
   end
 
+  def validate_site_key_scope
+    return unless site_key_refused?
+
+    errors.add(
+      :scope, t('openid_connect.authorization.errors.no_valid_scope'),
+      type: :no_valid_scope
+    )
+  end
+
   def validate_prompt
     return if prompt == 'select_account'
     return if prompt == 'login' && service_provider&.allow_prompt_login
@@ -399,7 +415,12 @@ class OpenidConnectAuthorizeForm
   end
 
   def oauth_error_code
-    token_exchange_resource_invalid? ? 'invalid_scope' : 'invalid_request'
+    token_exchange_resource_invalid? || site_key_refused? ? 'invalid_scope' : 'invalid_request'
+  end
+
+  # A client that is not allowed site keys asked for one.
+  def site_key_refused?
+    scope.include?('site_key') && !service_provider&.site_key_allowed?
   end
 
   def scopes

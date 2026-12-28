@@ -3,9 +3,10 @@
 module Users
   class PasswordsController < ApplicationController
     include ReauthenticationRequiredConcern
+    include SiteKeyConcern
 
     before_action :confirm_two_factor_authenticated
-    before_action :capture_password_if_pii_present_but_locked
+    before_action :capture_password_if_pii_or_site_key_locked
     before_action :confirm_recently_authenticated_2fa
 
     def edit
@@ -22,6 +23,7 @@ module Users
         user: current_user,
         user_session: user_session,
         required_password_change: required_password_change?,
+        analytics:,
       )
 
       result = @update_user_password_form.submit(user_password_params)
@@ -41,11 +43,23 @@ module Users
 
     private
 
-    def capture_password_if_pii_present_but_locked
-      return unless current_user.identity_verified? &&
-                    !Pii::Cacher.new(current_user, user_session).exists_in_session?
+    def capture_password_if_pii_or_site_key_locked
+      return unless pii_locked? || prompt_for_site_key_unlock?
+
       user_session[:stored_location] = request.url
       redirect_to capture_password_url
+    end
+
+    # Changing the password while the key is locked loses the key, so keep prompting until the
+    # person has entered their password. PasswordCaptureController sets the flag when the key stays
+    # locked even then, so that a key that cannot be opened does not block the change.
+    def prompt_for_site_key_unlock?
+      site_key_vault.locked? && !user_session[:site_key_unlock_attempted]
+    end
+
+    def pii_locked?
+      current_user.identity_verified? &&
+        !Pii::Cacher.new(current_user, user_session).exists_in_session?
     end
 
     def required_password_change?
@@ -61,6 +75,7 @@ module Users
 
       # Clear the flag for required password change if it was set.
       session.delete(:redirect_to_change_password) if required_password_change?
+      user_session.delete(:site_key_unlock_attempted)
 
       flash[:success] = t('notices.password_changed')
 
