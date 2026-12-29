@@ -73,8 +73,7 @@ RSpec.describe OpenidConnectTokenExchangeForm do
     allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
     allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
       .and_return([actor_issuer])
-    allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-      .and_return([{ issuer: target_issuer, scope: 'passport', resource: }])
+    create(:sts_resource, issuer: target.issuer, uri: resource) if resource.present?
   end
 
   describe '#submit' do
@@ -231,8 +230,7 @@ RSpec.describe OpenidConnectTokenExchangeForm do
 
     context 'when the target is not allowlisted' do
       before do
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([])
+        StsResource.find_by(uri: resource).destroy!
       end
 
       it 'is invalid' do
@@ -643,8 +641,7 @@ RSpec.describe OpenidConnectTokenExchangeForm do
 
     context 'when the target is not allowlisted' do
       before do
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([])
+        StsResource.find_by(uri: resource).destroy!
       end
 
       it 'returns invalid_target' do
@@ -666,20 +663,6 @@ RSpec.describe OpenidConnectTokenExchangeForm do
 
     context 'when the requested resource belongs to another audience' do
       let(:audience) { 'other-issuer-string' }
-      let(:other_target) { create(:service_provider, :active, issuer: 'other-target-issuer') }
-      let(:other_resource) { 'https://api.example.gov/benefits' }
-
-      before do
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([
-                        { issuer: target_issuer, scope: 'passport', resource: resource },
-                        { issuer: other_target.issuer,
-                          scope: 'benefits',
-                          resource: other_resource },
-                      ])
-      end
-
-      let(:resource) { other_resource }
 
       it 'returns invalid_target' do
         expect(error).to eq('invalid_target')

@@ -218,6 +218,12 @@ class OpenidConnectTokenForm
                  t('openid_connect.token.errors.invalid_code'),
                  type: :invalid_code
     end
+
+    if token_exchange_scope_requested? && actor_handoff.blank?
+      errors.add :code,
+                 t('openid_connect.token.errors.invalid_code'),
+                 type: :invalid_code
+    end
   end
 
   def validate_code_verifier
@@ -266,6 +272,12 @@ class OpenidConnectTokenForm
 
   def validate_consent
     return if identity.user.blank?
+    return if actor_handoff.blank?
+
+    if target_issuer.blank?
+      errors.add(:code, :invalid_target_requested, message: 'Invalid target requested')
+      return
+    end
 
     return if UserConsentSts.consent_valid?(
       user: identity.user, target_issuer:,
@@ -276,9 +288,7 @@ class OpenidConnectTokenForm
   end
 
   def target_issuer
-    IdentityConfig.store.token_exchange_allowed_targets
-      .find { |target| target.fetch(:resource) == token_exchange_resource }
-      &.fetch(:issuer)
+    StsResource.find_by(uri: token_exchange_resource)&.issuer
   end
 
   def token_exchange_resource
