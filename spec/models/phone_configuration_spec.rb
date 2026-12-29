@@ -14,6 +14,32 @@ RSpec.describe PhoneConfiguration do
     it 'stores an encrypted form of the phone number' do
       expect(phone_configuration.encrypted_phone).to_not be_blank
     end
+
+    it 'stores a fingerprint of the phone number' do
+      expect(phone_configuration.phone_fingerprint).to eq(
+        Pii::Fingerprinter.fingerprint(Phonelib.parse(phone).e164),
+      )
+    end
+
+    context 'with a blank phone number' do
+      let(:phone_configuration) { build(:phone_configuration, phone: nil) }
+
+      it 'does not set a fingerprint' do
+        expect(phone_configuration.phone_fingerprint).to be_nil
+      end
+    end
+
+    context 'when the phone is later updated' do
+      let(:new_phone) { '+1 703 555 9999' }
+
+      it 'updates the fingerprint to match the new phone number' do
+        phone_configuration.update!(phone: new_phone)
+
+        expect(phone_configuration.phone_fingerprint).to eq(
+          Pii::Fingerprinter.fingerprint(Phonelib.parse(new_phone).e164),
+        )
+      end
+    end
   end
 
   describe 'encrypted attributes' do

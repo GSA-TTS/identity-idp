@@ -69,6 +69,7 @@ RSpec.describe Users::EditPhoneController do
         'Phone Number Deletion: Submitted',
         success: true,
         phone_configuration_id: phone_configuration.id,
+        phone_fingerprint: phone_configuration.phone_fingerprint,
       )
       expect(response).to redirect_to(account_url)
       expect(flash[:success]).to eq(t('two_factor_authentication.phone.delete.success'))

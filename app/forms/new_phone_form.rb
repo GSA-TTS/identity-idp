@@ -103,6 +103,9 @@ class NewPhoneForm
       carrier: phone_info&.carrier,
       country_code: parsed_phone.country,
       area_code: parsed_phone.area_code,
+      phone_fingerprint: parsed_phone.e164.present? ?
+        Pii::Fingerprinter.fingerprint(parsed_phone.e164) :
+        nil,
       ip_country: ip_country,
       ip_country_blocked: ip_country_blocked?,
       pii_like_keypaths: [[:errors, :phone], [:error_details, :phone]],

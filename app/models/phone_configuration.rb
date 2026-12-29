@@ -8,6 +8,13 @@ class PhoneConfiguration < ApplicationRecord
 
   encrypted_attribute(name: :phone)
 
+  def phone=(phone)
+    set_encrypted_attribute(name: :phone, value: phone)
+    self.phone_fingerprint = self.phone.present? ?
+      Pii::Fingerprinter.fingerprint(Phonelib.parse(self.phone).e164) :
+      nil
+  end
+
   enum :delivery_preference, { sms: 0, voice: 1 }
 
   def formatted_phone
