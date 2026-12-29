@@ -1,9 +1,6 @@
 <footer class="footer">
-  <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo') do %>
-    <%= picture_tag(aria: { hidden: true }, class: 'margin-right-05') do %>
-      <%= tag.source(media: '(min-width: 1024px)', srcset: asset_url('sp-logos/square-gsa.svg')) %>
-      <%= image_tag(asset_url('sp-logos/square-gsa-dark.svg'), size: 20, alt: '', aria: { hidden: true }) %>
-    <% end %>
+  <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo padding-left-2') do %>
+    <%= image_tag('agency-seals/gsa.webp', size: 32, class: 'margin-right-1', alt: '', aria: { hidden: true }) %>
     <%= t('shared.footer_lite.gsa') %>
   <% end %>
   <%= render LanguagePickerComponent.new(class: 'footer__language-picker') %>
@@ -14,11 +11,8 @@
     <%= new_tab_link_to(t('links.accessibility_and_languages'), MarketingSite.accessibility_statement_url) %>
   </div>
   <div class="footer__links">
-    <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo') do %>
-      <%= picture_tag(aria: { hidden: true }, class: 'margin-right-05') do %>
-        <%= tag.source(media: '(max-width: 1023px)', srcset: asset_url('sp-logos/square-gsa-dark.svg')) %>
-        <%= image_tag(asset_url('sp-logos/square-gsa.svg'), size: 20, alt: '', aria: { hidden: true }) %>
-      <% end %>
+    <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo padding-x-1') do %>
+      <%= image_tag('agency-seals/gsa.webp', size: 32, class: 'margin-right-1', alt: '', aria: { hidden: true }) %>
       <%= t('shared.footer_lite.gsa') %>
     <% end %>
   </div>

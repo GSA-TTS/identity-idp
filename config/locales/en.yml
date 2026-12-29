@@ -2197,7 +2197,7 @@ shared.banner.official_site: An official website of the United States government
 shared.banner.secure_description: A lock or https:// means you’ve safely connected to the .gov website. Share sensitive information only on official, secure websites.
 shared.banner.secure_description_html: A <strong>lock</strong> ( %{lock_icon} ) or <strong>https://</strong> means you’ve safely connected to the .gov website. Share sensitive information only on official, secure websites.
 shared.banner.secure_heading: Secure .gov websites use HTTPS
-shared.footer_lite.gsa: US General Services Administration
+shared.footer_lite.gsa: Powered by the U.S. General Services Administration
 shared.skip_link: Skip to main content
 sign_up.agree_and_continue: Agree and continue
 sign_up.cancel.success: Your account has been deleted. We did not save your information.

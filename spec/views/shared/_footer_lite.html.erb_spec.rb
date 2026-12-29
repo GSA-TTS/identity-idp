@@ -27,9 +27,10 @@ RSpec.describe 'shared/_footer_lite.html.erb' do
     )
   end
 
-  it 'contains GSA text' do
+  it 'contains GSA seal and text linking to gsa.gov' do
     render
 
-    expect(rendered).to have_content(t('shared.footer_lite.gsa'))
+    expect(rendered).to have_link(t('shared.footer_lite.gsa'), href: 'https://www.gsa.gov')
+    expect(rendered).to have_css('a[href="https://www.gsa.gov"] img[src*="agency-seals/gsa"]')
   end
 end

@@ -2210,7 +2210,7 @@ shared.banner.official_site: 美国政府的一个官方网站
 shared.banner.secure_description: 一把锁或者 https:// 意味着你已安全连接到 .gov 网站。只在官方、安全的网站上分享敏感信息。
 shared.banner.secure_description_html: 一把 <strong>锁</strong>（ %{lock_icon} ）或者 <strong>https://</strong> 意味着你已安全连接到 .gov 网站。只在官方、安全的网站上分享敏感信息。
 shared.banner.secure_heading: 安全的 .gov 网站使用 HTTPS
-shared.footer_lite.gsa: 美国联邦总务管理局
+shared.footer_lite.gsa: 本服务由美国联邦总务管理局提供
 shared.skip_link: 跳到主要内容
 sign_up.agree_and_continue: 同意并继续
 sign_up.cancel.success: 你的账户已被删除。我们没有存储你的信息。
