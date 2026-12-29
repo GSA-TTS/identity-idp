@@ -60,18 +60,15 @@ module NDS
       end
     end
 
+    # A <dl> may hold only <dt>/<dd> groups, each optionally wrapped in one <div>, so the label,
+    # value and Edit action are direct children of the row. The action is a second <dd> for the
+    # term, as in GOV.UK's summary list.
     def row_markup(row)
       tag.div(class: 'nds-summary__row') do
         safe_join(
           [
-            tag.div(class: 'nds-summary__cell') do
-              safe_join(
-                [
-                  tag.dt(row.label, class: 'nds-summary__label'),
-                  tag.dd(row.to_s, class: 'nds-summary__value'),
-                ],
-              )
-            end,
+            tag.dt(row.label, class: 'nds-summary__label'),
+            tag.dd(row.to_s, class: 'nds-summary__value'),
             (edit_action(row) if row.edit_url),
           ].compact,
         )
@@ -87,11 +84,11 @@ module NDS
       ).with_content(t('forms.buttons.edit'))
 
       if row.edit_event
-        render ClickObserverComponent.new(event_name: row.edit_event, class: 'nds-summary__action')
+        button = render ClickObserverComponent.new(event_name: row.edit_event)
           .with_content(button)
-      else
-        tag.div(button, class: 'nds-summary__action')
       end
+
+      tag.dd(button, class: 'nds-summary__action')
     end
   end
 end
