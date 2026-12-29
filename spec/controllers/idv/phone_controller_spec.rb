@@ -226,23 +226,24 @@ RSpec.describe Idv::PhoneController do
 
         context 'when primary and alternate results contain account LexIDs' do
           let(:proofing_result) do
-            Proofing::AddressResult.new(
+            {
               success: true,
+              errors: {},
               vendor_name: 'lexisnexis:phone_finder_ddp',
               phone_verified: true,
               result: {
                 account_lex_id: 'primary-account-lex-id',
               },
-            ).to_h.merge(
-              alternate_result: Proofing::AddressResult.new(
+              alternate_result: {
                 success: false,
+                errors: {},
                 vendor_name: 'lexisnexis:phone_finder_ddp',
                 phone_verified: false,
                 result: {
                   account_lex_id: 'alternate-account-lex-id',
                 },
-              ).to_h,
-            )
+              },
+            }
           end
 
           it 'tracks both account LexIDs in the vendor event' do
