@@ -2209,6 +2209,7 @@ shared.banner.secure_description: Un candado o https:// significa que se conect�
 shared.banner.secure_description_html: Un <strong>candado</strong> ( %{lock_icon} ) o <strong>https://</strong> significa que se conectó de forma segura a un sitio web .gov. Comunique información confidencial solo en los sitios web oficiales protegidos.
 shared.banner.secure_heading: Los sitios web .gov protegidos usan HTTPS
 shared.footer_lite.gsa: Servicio prestado por la Administración de Servicios Generales de EE. UU.
+shared.footer_lite.trademark: '%{app_name}® y el logotipo de %{app_name} son marcas registradas de la Administración de Servicios Generales de EE. UU.'
 shared.skip_link: Saltar al contenido principal
 sign_up.agree_and_continue: Aceptar y continuar
 sign_up.cancel.success: Su cuenta fue eliminada. No guardamos su información.

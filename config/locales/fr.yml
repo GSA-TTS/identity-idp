@@ -2198,6 +2198,7 @@ shared.banner.secure_description: La présence d’un cadenas ou de https:// sig
 shared.banner.secure_description_html: La présence d’un <strong>cadenas</strong> ( %{lock_icon} ) ou de <strong>https://</strong> signifie que vous êtes connecté en toute sécurité au site Web .gov. Ne partagez des informations sensibles que sur des sites Web officiels et sécurisés.
 shared.banner.secure_heading: Les sites Web sécurisés .gov utilisent HTTPS
 shared.footer_lite.gsa: Proposé par l’Administration des services généraux des États-Unis
+shared.footer_lite.trademark: '%{app_name}® et le logo de %{app_name} sont des marques enregistrées de l’Administration des services généraux des États-Unis.'
 shared.skip_link: Passer au contenu principal
 sign_up.agree_and_continue: Accepter et continuer
 sign_up.cancel.success: Votre compte a été supprimé. Nous n’avons pas sauvegardé vos informations.

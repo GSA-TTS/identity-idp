@@ -1,19 +1,24 @@
 <footer class="footer">
-  <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo padding-left-2') do %>
-    <%= image_tag('agency-seals/gsa.webp', size: 32, class: 'margin-right-1', alt: '', aria: { hidden: true }) %>
-    <%= t('shared.footer_lite.gsa') %>
-  <% end %>
-  <%= render LanguagePickerComponent.new(class: 'footer__language-picker') %>
-  <div class="footer__links">
-    <%= new_tab_link_to(t('links.help'), help_center_redirect_url) %>
-    <%= new_tab_link_to(t('links.contact'), contact_redirect_url) %>
-    <%= new_tab_link_to(t('links.privacy_policy'), MarketingSite.security_and_privacy_practices_url) %>
-    <%= new_tab_link_to(t('links.accessibility_and_languages'), MarketingSite.accessibility_statement_url) %>
-  </div>
-  <div class="footer__links">
-    <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo padding-x-1') do %>
+  <div class="footer__content">
+    <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo padding-left-2') do %>
       <%= image_tag('agency-seals/gsa.webp', size: 32, class: 'margin-right-1', alt: '', aria: { hidden: true }) %>
       <%= t('shared.footer_lite.gsa') %>
     <% end %>
+    <%= render LanguagePickerComponent.new(class: 'footer__language-picker') %>
+    <div class="footer__links">
+      <%= new_tab_link_to(t('links.help'), help_center_redirect_url) %>
+      <%= new_tab_link_to(t('links.contact'), contact_redirect_url) %>
+      <%= new_tab_link_to(t('links.privacy_policy'), MarketingSite.security_and_privacy_practices_url) %>
+      <%= new_tab_link_to(t('links.accessibility_and_languages'), MarketingSite.accessibility_statement_url) %>
+    </div>
+    <div class="footer__links">
+      <%= new_tab_link_to('https://www.gsa.gov', class: 'footer__agency-logo padding-x-1') do %>
+        <%= image_tag('agency-seals/gsa.webp', size: 32, class: 'margin-right-1', alt: '', aria: { hidden: true }) %>
+        <%= t('shared.footer_lite.gsa') %>
+      <% end %>
+    </div>
+  </div>
+  <div class="footer__trademark">
+    <p class="grid-container margin-y-0"><%= t('shared.footer_lite.trademark', app_name: APP_NAME) %></p>
   </div>
 </footer>

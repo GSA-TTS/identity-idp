@@ -33,4 +33,10 @@ RSpec.describe 'shared/_footer_lite.html.erb' do
     expect(rendered).to have_link(t('shared.footer_lite.gsa'), href: 'https://www.gsa.gov')
     expect(rendered).to have_css('a[href="https://www.gsa.gov"] img[src*="agency-seals/gsa"]')
   end
+
+  it 'contains trademark notice' do
+    render
+
+    expect(rendered).to have_content(t('shared.footer_lite.trademark', app_name: APP_NAME))
+  end
 end

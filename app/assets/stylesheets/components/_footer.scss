@@ -11,12 +11,15 @@ body {
 }
 
 .footer {
+  @include u-font-size('sans', 1);
+}
+
+.footer__content {
   @include u-bg('primary-lighter');
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  @include u-font-size('sans', 1);
 
   @include at-media('desktop') {
     @include u-bg('primary-darker');
@@ -122,4 +125,13 @@ body {
       display: none;
     }
   }
+}
+
+// Trademark notice in a slim strip below the footer content, one shade darker.
+.footer__trademark {
+  @include u-bg('primary-darkest');
+  @include u-padding-y(1.5);
+  @include u-line-height('sans', 3);
+  color: color('base-lighter');
+  text-align: center;
 }
