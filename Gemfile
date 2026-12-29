@@ -51,7 +51,7 @@ gem 'net-sftp'
 gem 'newrelic_rpm', '~> 9.0'
 gem 'numbers_and_words', '~> 1.0'
 gem 'prometheus_exporter'
-gem 'puma', '~> 7.2.1'
+gem 'puma', '~> 7.2.4'
 gem 'pg', '~> 1.6.0'
 gem 'phonelib', '0.11.2'
 gem 'premailer-rails', '>= 1.12.0'
@@ -107,7 +107,7 @@ group :development, :test do
   gem 'knapsack'
   gem 'listen'
   gem 'net-http-persistent', '~> 4.0', require: false
-  gem 'nokogiri', '~> 1.19.4'
+  gem 'nokogiri', '>= 1.19.8'
   gem 'pg_query', require: false
   gem 'pry-byebug'
   gem 'pry-rails'
