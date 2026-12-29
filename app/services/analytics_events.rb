@@ -5483,9 +5483,7 @@ module AnalyticsEvents
   # @param [Hash] reason_codes socure internal reason codes for accept reject decision
   # @param [Hash] alternate_result Details for proofing attempt with primary vendor
   # @option vendor [String,nil] result.account_lex_id Account-level LexID from DDP
-  # @option vendor [Array<String>] result.consumer_lexids LexIDs returned by Phone Finder
   # @option alternate_result [String,nil] result.account_lex_id Account-level LexID from DDP
-  # @option alternate_result [Array<String>] result.consumer_lexids LexIDs returned by Phone Finder
   # @param [Boolean, nil] manual_review Phone was manually reviewed
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
   #   correlation id, and transaction id

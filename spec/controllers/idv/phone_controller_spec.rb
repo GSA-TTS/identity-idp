@@ -224,7 +224,7 @@ RSpec.describe Idv::PhoneController do
           get :new
         end
 
-        context 'when primary and alternate results contain LexIDs' do
+        context 'when primary and alternate results contain account LexIDs' do
           let(:proofing_result) do
             Proofing::AddressResult.new(
               success: true,
@@ -232,7 +232,6 @@ RSpec.describe Idv::PhoneController do
               phone_verified: true,
               result: {
                 account_lex_id: 'primary-account-lex-id',
-                consumer_lexids: ['primary-consumer-lex-id'],
               },
             ).to_h.merge(
               alternate_result: Proofing::AddressResult.new(
@@ -241,13 +240,12 @@ RSpec.describe Idv::PhoneController do
                 phone_verified: false,
                 result: {
                   account_lex_id: 'alternate-account-lex-id',
-                  consumer_lexids: ['alternate-consumer-lex-id'],
                 },
               ).to_h,
             )
           end
 
-          it 'tracks both sets of LexIDs in the vendor event' do
+          it 'tracks both account LexIDs in the vendor event' do
             get :new
 
             expect(@analytics).to have_logged_event(
@@ -256,14 +254,12 @@ RSpec.describe Idv::PhoneController do
                 vendor: hash_including(
                   result: {
                     account_lex_id: 'primary-account-lex-id',
-                    consumer_lexids: ['primary-consumer-lex-id'],
                   },
                 ),
                 alternate_result: hash_including(
                   vendor: hash_including(
                     result: {
                       account_lex_id: 'alternate-account-lex-id',
-                      consumer_lexids: ['alternate-consumer-lex-id'],
                     },
                   ),
                 ),
