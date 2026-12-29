@@ -16,7 +16,7 @@ body {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  font-size: 0.75rem;
+  @include u-font-size('sans', 1);
 
   @include at-media('desktop') {
     @include u-bg('primary-darker');
