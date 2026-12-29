@@ -235,16 +235,17 @@ RSpec.describe OpenidConnect::TokenController do
 
     let(:grant_type) { TokenExchange::Constants::GRANT_TYPE }
     let(:user) { create(:user, :proofed) }
+    let(:target) { create(:service_provider, :active) }
+    let(:target_issuer) { target.issuer }
+
     let(:actor_issuer) { 'actor-issuer' }
-    let(:target_issuer) { 'target-issuer' }
     let(:audience) { target_issuer }
     let(:resource) { 'https://api.example.gov/passport' }
     let(:scope) { 'openid token_exchange' }
 
     let!(:actor) { create(:service_provider, :active, issuer: actor_issuer) }
-    let!(:target) { create(:service_provider, :active, issuer: target_issuer) }
 
-    let(:identity) do
+    let!(:identity) do
       create(
         :service_provider_identity,
         user:,
@@ -280,10 +281,7 @@ RSpec.describe OpenidConnect::TokenController do
       allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
       allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
         .and_return([actor_issuer])
-      allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-        .and_return([{ issuer: target_issuer,
-                       scope: 'passport',
-                       resource: }])
+      create(:sts_resource, issuer: target_issuer, uri: resource)
       create(:user_consent_sts, user:, target_issuer: target_issuer, actor_issuer: actor_issuer)
     end
 
@@ -379,12 +377,10 @@ RSpec.describe OpenidConnect::TokenController do
       end
     end
 
-    context 'when the target audience is not allowlisted' do
+    context 'when the target audience does not have a matching resource' do
       before do
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([])
+        StsResource.find_by(issuer: target_issuer).destroy!
       end
-
       it 'is a 400 with an invalid_target error' do
         action
 
