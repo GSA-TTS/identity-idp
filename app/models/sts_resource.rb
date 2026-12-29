@@ -64,4 +64,8 @@ class StsResource < ApplicationRecord
       )
     end
   end
+
+  def consent_text_for_locale(locale: I18n.locale)
+    consent_text[locale.to_s]
+  end
 end

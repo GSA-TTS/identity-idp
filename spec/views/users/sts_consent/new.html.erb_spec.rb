@@ -2,14 +2,17 @@ require 'rails_helper'
 
 RSpec.describe 'users/sts_consent/new.html.erb' do
   let(:user) { build_stubbed(:user, :fully_registered) }
-  let(:target_issuer) { 'urn:gov:gsa:openidconnect:sp:target' }
+  let(:target_sp) { create(:service_provider) }
+  let(:target_issuer) { target_sp.issuer }
+  let(:target_resource) {  create(:sts_resource, issuer: target_issuer) }
   let(:nds_layout) { false }
   let(:actor_issuer) { 'urn:gov:gsa:openidconnect:sp:actor' }
 
   before do
     allow(view).to receive(:current_user).and_return(user)
     allow(view).to receive(:nds_layout?).and_return(nds_layout)
-    @translation_key = 'state_passport'
+
+    @sts_presenter = StsConsentPresenter.new(resource: target_resource, sp: target_sp)
     @sts_consent_form = StsConsentForm.new(
       user: user, target_issuer: target_issuer,
       actor_issuer: actor_issuer

@@ -36,15 +36,9 @@ RSpec.describe OpenidConnectAuthorizeForm do
   let(:dpop_jkt) { nil }
   let(:token_exchange_enabled) { false }
   let(:token_exchange_allowed_actor_issuers) { [client_id] }
-  let(:token_exchange_allowed_targets) do
-    [
-      {
-        issuer: 'housing-assistance-records',
-        scope: 'housing_records',
-        resource: 'https://housing-records.gov',
-      },
-    ]
-  end
+  let(:service_provider) { create(:service_provider) }
+  let(:uri) { 'target-uri' }
+  let(:sts_resource) { { issuer: service_provider.issuer, uri: } }
 
   before do
     allow(IdentityConfig.store).to receive(:use_vot_in_sp_requests).and_return(true)
@@ -52,8 +46,7 @@ RSpec.describe OpenidConnectAuthorizeForm do
       .and_return(token_exchange_enabled)
     allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
       .and_return(token_exchange_allowed_actor_issuers)
-    allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-      .and_return(token_exchange_allowed_targets)
+    create(:sts_resource, sts_resource)
   end
 
   describe '#submit' do
@@ -210,7 +203,7 @@ RSpec.describe OpenidConnectAuthorizeForm do
       end
     end
 
-    context 'for a public client registered for key binding' do
+    context 'for a PKCE client registered for key binding' do
       let(:client_id) { service_provider.issuer }
       let(:redirect_uri) { 'https://sp.example.gov/result' }
       let(:code_challenge) { Digest::SHA256.urlsafe_base64digest(SecureRandom.urlsafe_base64(32)) }
@@ -502,12 +495,9 @@ RSpec.describe OpenidConnectAuthorizeForm do
 
     context 'with token exchange scope' do
       let(:scope) { 'openid token_exchange' }
-      let(:resource) { 'https://passport.gov' }
+      let(:resource) { uri }
       let(:token_exchange_enabled) { true }
       let(:token_exchange_allowed_actor_issuers) { [client_id] }
-      let(:token_exchange_allowed_targets) do
-        [{ issuer: 'passport-issuer', scope: 'passport', resource: 'https://passport.gov' }]
-      end
 
       context 'when the resource names an allowed target' do
         it 'is valid' do
