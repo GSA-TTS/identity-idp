@@ -128,9 +128,8 @@ group :test do
   gem 'axe-core-rspec', '~> 4.2'
   gem 'bundler-audit', require: false
   gem 'faker'
-  gem 'simplecov', '~> 0.22.0', require: false
+  gem 'simplecov', '~> 1.3', require: false
   gem 'simplecov-cobertura'
-  gem 'simplecov_json_formatter'
   gem 'email_spec'
   gem 'factory_bot_rails', '>= 6.2.0'
   gem 'rack_session_access', '>= 0.2.0'

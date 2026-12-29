@@ -1,6 +1,5 @@
 require 'simplecov/no_defaults'
-require 'simplecov-html'
-require 'simplecov_json_formatter'
+require 'simplecov/formatter/html_formatter'
 require 'simplecov-cobertura'
 
 class SimplecovHelper
@@ -14,7 +13,7 @@ class SimplecovHelper
   end
 
   def self.configure
-    SimpleCov.configure do
+    SimpleCov.configure do |config|
       if ENV['CI_JOB_NAME']
         # this puts results in different sub-folders of coverage/ for each parallel test worker
         #  by using the job name. Folders end up being coverage/specs-1-5, coverage/specs-2-5, etc.
@@ -23,32 +22,32 @@ class SimplecovHelper
         job_name = ENV['CI_JOB_NAME'].downcase
           .gsub(/[^a-z0-9]/, '-')[0..62]
           .gsub(/(\A-+|-+\z)/, '')
-        command_name job_name
-        coverage_dir "coverage/#{job_name}"
+        config.command_name job_name
+        config.coverage_dir "coverage/#{job_name}"
       end
 
-      enable_coverage :branch
+      config.enable_coverage :branch
 
-      formatter SimpleCov::Formatter::MultiFormatter.new(configured_formatters)
+      config.formatter SimpleCov::Formatter::MultiFormatter.new(configured_formatters)
 
-      track_files '{app,lib}/**/*.rb'
-      add_group 'Controllers', 'app/controllers'
-      add_group 'Forms', 'app/forms'
-      add_group 'Models', 'app/models'
-      add_group 'Mailers', 'app/mailers'
-      add_group 'Helpers', 'app/helpers'
-      add_group 'Jobs', %w[app/jobs app/workers]
-      add_group 'Libraries', 'lib/'
-      add_group 'Presenters', 'app/presenters'
-      add_group 'Services', 'app/services'
-      add_filter %r{^/spec/}
-      add_filter '/vendor/bundle/'
-      add_filter '/config/'
-      add_filter '/lib/deploy/migration_statement_timeout.rb'
-      add_filter '/lib/tasks/create_test_accounts.rb'
-      add_filter %r{^/db/}
-      add_filter %r{^/\.gem/}
-      add_filter %r{/vendor/ruby/}
+      config.cover '{app,lib}/**/*.rb'
+      config.group 'Controllers', 'app/controllers'
+      config.group 'Forms', 'app/forms'
+      config.group 'Models', 'app/models'
+      config.group 'Mailers', 'app/mailers'
+      config.group 'Helpers', 'app/helpers'
+      config.group 'Jobs', %w[app/jobs app/workers]
+      config.group 'Libraries', 'lib/'
+      config.group 'Presenters', 'app/presenters'
+      config.group 'Services', 'app/services'
+      config.skip %r{^/spec/}
+      config.skip '/vendor/bundle/'
+      config.skip '/config/'
+      config.skip '/lib/deploy/migration_statement_timeout.rb'
+      config.skip '/lib/tasks/create_test_accounts.rb'
+      config.skip %r{^/db/}
+      config.skip %r{^/\.gem/}
+      config.skip %r{/vendor/ruby/}
     end
   end
 
