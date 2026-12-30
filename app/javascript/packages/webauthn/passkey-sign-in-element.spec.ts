@@ -44,7 +44,8 @@ describe('PasskeySignInElement', () => {
           <input type="hidden" name="signature" value="">
           <input type="hidden" name="client_data_json" value="">
           <input type="hidden" name="webauthn_error" value="">
-          <button type="button" class="passkey-sign-in__button" hidden>Sign in with a passkey</button>
+          <button type="button" class="passkey-sign-in__button" aria-describedby="hint" hidden>Sign in with a passkey</button>
+          <p id="hint" class="passkey-sign-in__hint" hidden>Uses face or touch unlock</p>
         </form>
       </lg-passkey-sign-in>
     `;
@@ -69,6 +70,7 @@ describe('PasskeySignInElement', () => {
       await Promise.resolve();
 
       expect(form.querySelector('button')!.hidden).to.be.true();
+      expect(form.querySelector<HTMLElement>('.passkey-sign-in__hint')!.hidden).to.be.true();
       expect(verifyWebauthnDevice).not.to.have.been.called();
     });
   });
@@ -82,6 +84,7 @@ describe('PasskeySignInElement', () => {
       createElement();
 
       await waitFor(() => expect(screen.getByRole('button').hidden).to.be.false());
+      expect(screen.getByRole('button', { description: 'Uses face or touch unlock' })).to.exist();
       expect(verifyWebauthnDevice).not.to.have.been.called();
     });
 
@@ -137,6 +140,45 @@ describe('PasskeySignInElement', () => {
         signature: '',
         webauthn_error: 'SecurityError',
       });
+    });
+  });
+
+  context('when the browser reports client capabilities', () => {
+    it('requests a passkey through autofill if conditional get is supported', async () => {
+      stubPublicKeyCredential({
+        getClientCapabilities: () => Promise.resolve({ conditionalGet: true }),
+        isConditionalMediationAvailable: () => Promise.resolve(false),
+      });
+      verifyWebauthnDevice.returns(new Promise(() => {}));
+      createElement();
+
+      await waitFor(() => expect(verifyWebauthnDevice).to.have.been.calledOnce());
+      expect(verifyWebauthnDevice).to.have.been.calledWith(
+        sinon.match({ mediation: 'conditional' }),
+      );
+    });
+
+    it('does not request a passkey through autofill if conditional get is unsupported', async () => {
+      stubPublicKeyCredential({
+        getClientCapabilities: () => Promise.resolve({ conditionalGet: false }),
+        isConditionalMediationAvailable: () => Promise.resolve(true),
+      });
+      createElement();
+
+      await waitFor(() => expect(screen.getByRole('button').hidden).to.be.false());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(verifyWebauthnDevice).not.to.have.been.called();
+    });
+
+    it('falls back to the older check if conditional get is not reported', async () => {
+      stubPublicKeyCredential({
+        getClientCapabilities: () => Promise.resolve({}),
+        isConditionalMediationAvailable: () => Promise.resolve(true),
+      });
+      verifyWebauthnDevice.returns(new Promise(() => {}));
+      createElement();
+
+      await waitFor(() => expect(verifyWebauthnDevice).to.have.been.calledOnce());
     });
   });
 

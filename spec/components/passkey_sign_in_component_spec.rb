@@ -18,7 +18,7 @@ RSpec.describe PasskeySignInComponent, type: :component do
   it 'renders a form which submits to the passkey sign-in endpoint' do
     form = rendered.css('lg-passkey-sign-in form').first
 
-    expect(form.attr('action')).to eq(login_passkey_path)
+    expect(form.attr('action')).to eq(Rails.application.routes.url_helpers.login_passkey_path)
     expect(form.attr('method')).to eq('post')
   end
 
@@ -36,6 +36,24 @@ RSpec.describe PasskeySignInComponent, type: :component do
     expect(button.text.strip).to eq(content)
     expect(button.attr('type')).to eq('button')
     expect(button.has_attribute?('hidden')).to eq(true)
+  end
+
+  it 'does not render a hint by default' do
+    expect(rendered).not_to have_css('.passkey-sign-in__hint', visible: :all)
+    expect(rendered.css('button').first.has_attribute?('aria-describedby')).to eq(false)
+  end
+
+  context 'with a hint' do
+    let(:options) { super().merge(hint: 'Uses face or touch unlock') }
+
+    it 'renders the hint, hidden until support is detected, as the button description' do
+      hint = rendered.css('.passkey-sign-in__hint').first
+      button = rendered.css('button.passkey-sign-in__button').first
+
+      expect(hint.text.strip).to eq('Uses face or touch unlock')
+      expect(hint.has_attribute?('hidden')).to eq(true)
+      expect(button.attr('aria-describedby')).to eq(hint.attr('id'))
+    end
   end
 
   context 'with button options' do

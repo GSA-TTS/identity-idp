@@ -70,11 +70,17 @@ module PasskeyHelper
 
   # Replaces the browser's WebAuthn API so that the next request for a passkey resolves with the
   # given assertion, as though the user had approved it with their face or fingerprint.
-  def mock_browser_passkey(assertion)
+  #
+  # Unless `autofill` is true, autofill (conditional) requests stay pending, as they do until the
+  # user picks a suggestion, so that only the button's request resolves.
+  def mock_browser_passkey(assertion, autofill: false)
     page.execute_script(<<~JS)
       (() => {
         const toArrayBuffer = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)).buffer;
-        navigator.credentials.get = () => Promise.resolve({
+        const autofill = #{autofill.to_json};
+        navigator.credentials.get = (options) => (options.mediation === 'conditional' && !autofill) ?
+          new Promise(() => {}) :
+          Promise.resolve({
           rawId: toArrayBuffer(#{assertion[:credential_id].to_json}),
           response: {
             authenticatorData: toArrayBuffer(#{assertion[:authenticator_data].to_json}),

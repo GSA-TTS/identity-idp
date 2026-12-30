@@ -18,7 +18,11 @@
           outline: true,
           hidden: true,
           **button_options,
+          aria: { describedby: (hint_id if hint.present?), **button_options[:aria].to_h }.compact,
           class: ['passkey-sign-in__button', *button_options[:class]],
         ).with_content(content) %>
+    <% if hint.present? %>
+      <p id="<%= hint_id %>" class="usa-hint passkey-sign-in__hint margin-top-1 margin-bottom-0 text-center" hidden><%= hint %></p>
+    <% end %>
   <% end %>
 <% end %>

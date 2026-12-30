@@ -93,7 +93,8 @@ account.links.delete_account: Supprimer
 account.links.regenerate_personal_key: Réinitialiser
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> nécessite que vous saisissiez à nouveau votre adresse e-mail et votre mot de passe.'
 account.login.forgot_password: Mot de passe oublié ?
-account.login.passkey: Connectez-vous avec le déverrouillage facial ou tactile
+account.login.passkey: Connectez-vous avec une clé d’accès
+account.login.passkey_hint: Utilise le déverrouillage facial ou tactile, ou le verrouillage de l’écran de votre appareil.
 account.login.piv_cac: Connectez-vous avec votre identifiant d’employé.
 account.login.tab_navigation: Onglets de création de compte
 account.navigation.add_authentication_apps: Ajouter des applis d’authentification
@@ -918,7 +919,7 @@ errors.messages.wrong_length.one: n’est pas de la bonne longueur (devrait êtr
 errors.messages.wrong_length.other: n’est pas de la bonne longueur (devrait être de %{count} caractères)
 errors.piv_cac_setup.unique_name: Ce nom est déjà pris. Veuillez choisir un autre nom.
 errors.registration.terms: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
-errors.sign_in.passkey.general: Nous n’avons pas pu vous connecter avec le déverrouillage facial ou tactile. Veuillez réessayer ou vous connecter avec votre adresse e-mail et votre mot de passe.
+errors.sign_in.passkey.general: Nous n’avons pas pu vous connecter avec votre clé d’accès. Veuillez réessayer ou vous connecter avec votre adresse e-mail et votre mot de passe.
 errors.sign_in.passkey.not_found: Nous n’avons pas trouvé de compte associé à cette clé d’accès. Veuillez vous connecter avec votre adresse e-mail et votre mot de passe.
 errors.sign_in.sign_in_failure_limit: Vous avez dépassé le nombre maximal de tentatives de connexion. Vous devez attendre %{time_left} avant de réessayer.
 errors.two_factor_auth_setup.must_select_additional_option: Sélectionnez une méthode d’authentification supplémentaire.
@@ -2023,7 +2024,6 @@ nds.sign_in.sign_in_failed_heading: Nous n’avons pas pu vous connecter
 nds.sign_in.signed_out_heading: Nous vous avons déconnecté
 nds.sign_in.signed_out_session_limited_body: Vos identifiants ont été utilisés dans un autre navigateur. Veuillez vous reconnecter pour continuer.
 nds.sign_in.signed_out_timeout_body: Pour votre sécurité, %{app_name} met fin à votre session après %{minutes} minutes d’inactivité.
-nds.sign_in.passkey: Connectez-vous avec une clé d’accès
 nds.sign_up.create_account_with_sp: Créer votre compte %{app_name} pour %{sp}
 nds.sms_opt_in.help_links_html: '%{options_link_html} ou consultez les %{terms_link_html}.'
 nds.sms_opt_in.learn_about_auth_options: Découvrez les options d’authentification

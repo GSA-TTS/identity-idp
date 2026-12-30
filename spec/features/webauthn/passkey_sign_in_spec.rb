@@ -8,6 +8,8 @@ require 'rails_helper'
 # submits the result, and the server verifies the signature over the challenge from the session.
 RSpec.feature 'passkey sign in' do
   include PasskeyHelper
+  include SamlAuthHelper
+  include OidcAuthHelper
 
   let(:feature_enabled) { true }
   let(:user) { create(:user, :fully_registered) }
@@ -41,8 +43,9 @@ RSpec.feature 'passkey sign in' do
       visit new_user_session_path
       # Re-connecting the element starts a new autofill request against the software authenticator,
       # which resolves as though the user picked their passkey from the autofill suggestions.
-      mock_browser_passkey(passkey.assertion)
+      mock_browser_passkey(passkey.assertion, autofill: true)
       page.execute_script(<<~JS)
+        window.PublicKeyCredential.getClientCapabilities = () => Promise.resolve({ conditionalGet: true });
         window.PublicKeyCredential.isConditionalMediationAvailable = () => Promise.resolve(true);
         const element = document.querySelector('lg-passkey-sign-in');
         const { parentNode, nextSibling } = element;

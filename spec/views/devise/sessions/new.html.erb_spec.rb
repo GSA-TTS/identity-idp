@@ -47,6 +47,11 @@ RSpec.describe 'devise/sessions/new.html.erb' do
 
         expect(rendered).to have_css("lg-passkey-sign-in[data-user-challenge='[1,2,3]']")
         expect(rendered).to have_button(t('account.login.passkey'), visible: :all)
+        expect(rendered).to have_css(
+          '.passkey-sign-in__hint',
+          text: t('account.login.passkey_hint'),
+          visible: :all,
+        )
       end
 
       it 'offers passkeys through autofill on the email field' do
@@ -68,6 +73,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
 
           expect(rendered).to have_css("lg-passkey-sign-in[data-user-challenge='[1,2,3]']")
           expect(rendered).to have_css('input[type=email][autocomplete="username webauthn"]')
+          expect(rendered).to have_button(t('account.login.passkey'), visible: :all)
         end
       end
     end

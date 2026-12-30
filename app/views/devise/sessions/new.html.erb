@@ -126,8 +126,9 @@
           <% if passkey_sign_in %>
             <%= render PasskeySignInComponent.new(
                   user_challenge: @passkey_sign_in_challenge,
+                  hint: t('account.login.passkey_hint'),
                   button_options: { full_width: true },
-                ).with_content(t('nds.sign_in.passkey')) %>
+                ).with_content(t('account.login.passkey')) %>
           <% end %>
 
           <% if FeatureManagement.sign_in_recaptcha_enabled? %>
@@ -223,6 +224,7 @@
 <% if passkey_sign_in %>
   <%= render PasskeySignInComponent.new(
         user_challenge: @passkey_sign_in_challenge,
+        hint: t('account.login.passkey_hint'),
         class: 'margin-top-2',
         button_options: { full_width: true },
       ).with_content(t('account.login.passkey')) %>

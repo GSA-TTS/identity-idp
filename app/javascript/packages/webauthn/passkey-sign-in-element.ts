@@ -15,7 +15,8 @@ export interface PasskeySignInDataset extends DOMStringMap {
  * - Passkey autofill ("conditional mediation"), where supported: the browser offers the user's
  *   passkey alongside saved passwords when the email field is focused. The request is started as
  *   soon as the page loads and stays pending until the user picks a passkey.
- * - A button, which shows the browser's passkey dialog.
+ * - A button, which shows the browser's passkey dialog. It requests any discoverable credential
+ *   (no `allowCredentials`), so the operating system shows its own account picker.
  */
 class PasskeySignInElement extends HTMLElement {
   dataset: PasskeySignInDataset;
@@ -28,6 +29,9 @@ class PasskeySignInElement extends HTMLElement {
     }
 
     this.button.hidden = false;
+    if (this.hint) {
+      this.hint.hidden = false;
+    }
     this.button.addEventListener('click', this.#handleClick);
 
     if (await this.isConditionalMediationAvailable()) {
@@ -48,13 +52,30 @@ class PasskeySignInElement extends HTMLElement {
     return this.querySelector('.passkey-sign-in__button')!;
   }
 
+  get hint(): HTMLElement | null {
+    return this.querySelector('.passkey-sign-in__hint');
+  }
+
   get userChallenge(): string {
     return this.dataset.userChallenge;
   }
 
+  /**
+   * Whether the browser can offer passkeys through form autofill. Uses `getClientCapabilities()`
+   * where available (WebAuthn Level 3), falling back to `isConditionalMediationAvailable()` for
+   * browsers which predate it.
+   */
   async isConditionalMediationAvailable(): Promise<boolean> {
     try {
-      return !!(await window.PublicKeyCredential.isConditionalMediationAvailable?.());
+      const { getClientCapabilities, isConditionalMediationAvailable } = window.PublicKeyCredential;
+      if (getClientCapabilities) {
+        const capabilities = await getClientCapabilities.call(window.PublicKeyCredential);
+        if (typeof capabilities?.conditionalGet === 'boolean') {
+          return capabilities.conditionalGet;
+        }
+      }
+
+      return !!(await isConditionalMediationAvailable?.call(window.PublicKeyCredential));
     } catch {
       return false;
     }

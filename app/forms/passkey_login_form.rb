@@ -117,7 +117,6 @@ class PasskeyLoginForm
                                 else
                                   WebauthnConfiguration.platform_authenticators
                                     .where(credential_id:)
-                                    .includes(:user)
                                     .to_a
                                 end
   end

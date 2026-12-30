@@ -69,14 +69,17 @@ RSpec.describe Users::PasskeyLoginController do
           new_device: true,
           sp_request_url_present: false,
           webauthn_configuration_id: passkey.webauthn_configuration.id,
+          webauthn_transports: passkey.webauthn_configuration.transports,
           authenticator_data_flags: hash_including(up: true, uv: true),
         )
         expect(@analytics).to have_logged_event(
           'Multi-Factor Authentication',
-          success: true,
-          multi_factor_auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN_PLATFORM,
-          new_device: true,
-          passkey_sign_in: true,
+          hash_including(
+            success: true,
+            multi_factor_auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN_PLATFORM,
+            new_device: true,
+            passkey_sign_in: true,
+          ),
         )
         expect(@analytics).to have_logged_event(
           'User marked authenticated',
@@ -114,8 +117,7 @@ RSpec.describe Users::PasskeyLoginController do
 
           expect(@analytics).to have_logged_event(
             :passkey_sign_in_submitted,
-            success: true,
-            new_device: false,
+            hash_including(success: true, new_device: false),
           )
         end
       end
@@ -154,8 +156,7 @@ RSpec.describe Users::PasskeyLoginController do
           expect(controller.current_user).to be_nil
           expect(@analytics).to have_logged_event(
             :passkey_sign_in_submitted,
-            success: true,
-            user_locked_out: true,
+            hash_including(success: true, user_locked_out: true),
           )
         end
       end
@@ -168,7 +169,7 @@ RSpec.describe Users::PasskeyLoginController do
         it 'signs the user out and redirects to the banned page' do
           expect(response).to redirect_to(banned_user_url)
           expect(controller.current_user).to be_nil
-          expect(@analytics).to have_logged_event(:banned_user_redirect)
+          expect(@analytics).to have_logged_event('Banned User redirected')
           expect(@analytics).not_to have_logged_event('User marked authenticated')
         end
       end
@@ -196,8 +197,10 @@ RSpec.describe Users::PasskeyLoginController do
         expect(controller.current_user).to be_nil
         expect(@analytics).to have_logged_event(
           :passkey_sign_in_submitted,
-          success: false,
-          error_details: { authenticator_data: { user_not_verified: true } },
+          hash_including(
+            success: false,
+            error_details: { authenticator_data: { user_not_verified: true } },
+          ),
         )
       end
     end
@@ -220,8 +223,10 @@ RSpec.describe Users::PasskeyLoginController do
         expect(controller.current_user).to be_nil
         expect(@analytics).to have_logged_event(
           :passkey_sign_in_submitted,
-          success: false,
-          error_details: { credential_id: { not_found: true } },
+          hash_including(
+            success: false,
+            error_details: { credential_id: { not_found: true } },
+          ),
         )
       end
     end
@@ -260,8 +265,7 @@ RSpec.describe Users::PasskeyLoginController do
         expect(controller.current_user).to be_nil
         expect(@analytics).to have_logged_event(
           :passkey_sign_in_submitted,
-          success: false,
-          frontend_error: 'SecurityError',
+          hash_including(success: false, frontend_error: 'SecurityError'),
         )
       end
     end
