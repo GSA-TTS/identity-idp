@@ -1,13 +1,31 @@
-import { tooltip } from '@18f/identity-design-system';
+import { resetCopyFeedback, showCopyFeedback, tooltip } from '@18f/identity-design-system';
 
 class ClipboardButtonElement extends HTMLElement {
   button: HTMLButtonElement;
 
+  toast?: HTMLElement;
+
   connectedCallback() {
     this.button = this.querySelector('button')!;
 
+    if (this.isNDSCopy) {
+      this.button.addEventListener('click', () => this.handleNDSClick());
+      this.querySelector('input, textarea')?.addEventListener('copy', (event) =>
+        this.handleNDSCopy(event as ClipboardEvent),
+      );
+      return;
+    }
+
     this.setUpTooltip();
     this.button.addEventListener('click', () => this.handleClick());
+  }
+
+  /**
+   * Whether the element uses the design system copy markup (`data-nds-copy`), where the button is
+   * an input's trailing action and confirmation is shown as a toast instead of a tooltip.
+   */
+  get isNDSCopy(): boolean {
+    return this.hasAttribute('data-nds-copy');
   }
 
   /**
@@ -42,6 +60,43 @@ class ClipboardButtonElement extends HTMLElement {
   handleClick() {
     this.writeToClipboard();
     this.showTooltip();
+  }
+
+  /**
+   * Handles clicks for the design system copy markup: copies, swaps the button label for its
+   * `[data-copy-confirmation]` label, then shows the confirmation toast from the element's
+   * `template[data-copy-toast]`, replacing one that is still showing. With a toast, the label
+   * reverts when the toast dismisses, so both end together.
+   */
+  handleNDSClick() {
+    this.writeToClipboard();
+
+    const template = this.querySelector<HTMLTemplateElement>('template[data-copy-toast]');
+    const toast = template?.content.firstElementChild?.cloneNode(true);
+    if (!(toast instanceof HTMLElement)) {
+      showCopyFeedback(this);
+      return;
+    }
+
+    showCopyFeedback(this, { resetAfter: 0 });
+    this.toast?.remove();
+    this.toast = toast;
+    toast.addEventListener('lg-toast:dismiss', () => resetCopyFeedback(this), { once: true });
+    document.body.append(toast);
+  }
+
+  /**
+   * Copies a manual selection of the readout without the spaces that group it for reading.
+   */
+  handleNDSCopy(event: ClipboardEvent) {
+    const input = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
+    const selection = input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0);
+    if (!selection || !event.clipboardData) {
+      return;
+    }
+
+    event.preventDefault();
+    event.clipboardData.setData('text/plain', selection.replace(/\s+/g, ''));
   }
 
   /**

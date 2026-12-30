@@ -75,7 +75,7 @@ RSpec.describe 'reactivate_account/index.html.erb' do
 
     it 'renders the no-js warning alert' do
       expect(rendered).to have_css(
-        '.auth--form-page .no-js .usa-alert--warning',
+        '.auth--form-page noscript .usa-alert--warning',
         text: t('instructions.account.reactivate.modal.copy'),
       )
     end

@@ -2587,7 +2587,7 @@ module AnalyticsEvents
   # @param skip_hybrid_handoff [Boolean] Whether the user should skip hybrid handoff (i.e. because they are already on a mobile device)
   # @param ssn_is_unique [Boolean] Whether another Profile existed with the same SSN at the time the profile associated with the current IdV session was minted.
   # @param step [String] Always "verify" (leftover from flow state machine days)
-  # @param idv_resolution_stepdown [Boolean] Whether the user's request has stepped down or not
+  # @param idv_stepdown [Boolean] Whether the user's request has stepped down or not
   # @param success [Boolean] Whether identity resolution succeeded overall
   # @param previous_ssn_edit_distance [Number] The edit distance to the previous submitted SSN
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
@@ -2610,7 +2610,7 @@ module AnalyticsEvents
     analytics_id: nil,
     errors: nil,
     flow_path: nil,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     last_name_spaced: nil,
     lexisnexis_instant_verify_workflow_ab_test_bucket: nil,
     opted_in_to_in_person_proofing: nil,
@@ -2635,7 +2635,7 @@ module AnalyticsEvents
       analytics_id:,
       errors:,
       flow_path:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       lexisnexis_instant_verify_workflow_ab_test_bucket:,
       last_name_spaced:,
       opted_in_to_in_person_proofing:,
@@ -2658,7 +2658,7 @@ module AnalyticsEvents
   # @param [String] step Current IdV step
   # @param [String] analytics_id Current IdV flow identifier
   # @param ["hybrid","standard"] flow_path Document capture user flow
-  # @param idv_resolution_stepdown [Boolean] Whether the user's request has stepped down or not
+  # @param idv_stepdown [Boolean] Whether the user's request has stepped down or not
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
   # @param [Boolean] skip_hybrid_handoff Whether skipped hybrid handoff A/B test is active
   # @param [Boolean] opted_in_to_in_person_proofing User opted into in person proofing
@@ -2666,7 +2666,7 @@ module AnalyticsEvents
     step:,
     analytics_id:,
     flow_path:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
     skip_hybrid_handoff: nil,
@@ -2679,7 +2679,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
@@ -2688,7 +2688,7 @@ module AnalyticsEvents
   # User visits IdV verify step
   # @identity.idp.previous_event_name IdV: in person proofing verify visited
   # @param [String] step Current IdV step
-  # @param [Boolean] idv_resolution_stepdown Current IdV step
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] analytics_id Current IdV flow identifier
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
@@ -2698,7 +2698,7 @@ module AnalyticsEvents
     step:,
     analytics_id:,
     flow_path:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
     skip_hybrid_handoff: nil,
@@ -2711,7 +2711,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
@@ -4635,6 +4635,138 @@ module AnalyticsEvents
     )
   end
 
+  # Incode WebSDK back image was captured in document capture
+  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_back_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_back_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK front image was captured in document capture
+  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_front_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_front_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK image capture encountered an error
+  # @param [String, nil] side Camera capture side (front, back, passport)
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned by the Incode WebSDK
+  def idv_incode_image_capture_failed(
+    side: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_image_capture_failed,
+      side:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK passport image was captured in document capture
+  # @param [String, nil] id_type Requested document type (passport)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_passport_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_passport_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK processId call finished after document image capture
+  # @param [Boolean] success Whether processId completed without error
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned if processId failed
+  def idv_incode_process_id_completed(
+    success: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_process_id_completed,
+      success:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK initialization completed on the document capture screen
+  # @param [Boolean] success Whether the Incode WebSDK initialized successfully
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned if initialization failed
+  def idv_incode_sdk_initialized(
+    success: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_sdk_initialized,
+      success:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
   # LexisNexis Instant Verify API was called with the following results
   # @param [Boolean] success Result from LexisNexis Instant Verify API call
   # @param [Hash] errors Result from resolution proofing
@@ -5465,7 +5597,7 @@ module AnalyticsEvents
   # @param [Boolean] new_phone_added Whether phone number was added to account in submission
   # @param [Boolean] hybrid_handoff_phone_used Whether phone is the same as what was used for hybrid
   #   document capture
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] area_code Area code of phone number
   # @param [String] country_code Abbreviated 2-letter country code associated with phone number
   # @param [String] phone_fingerprint HMAC fingerprint of the phone number formatted as E.164
@@ -5495,7 +5627,7 @@ module AnalyticsEvents
     new_phone_added:,
     hybrid_handoff_phone_used:,
     manual_review:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     errors: nil,
     opted_in_to_in_person_proofing: nil,
     error_details: nil,
@@ -5520,7 +5652,7 @@ module AnalyticsEvents
       new_phone_added:,
       hybrid_handoff_phone_used:,
       manual_review:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       opted_in_to_in_person_proofing:,
       proofing_components:,
       active_profile_idv_level:,
@@ -9048,6 +9180,18 @@ module AnalyticsEvents
     track_event(:sign_in_security_check_failed_visited)
   end
 
+  # A site key pair was created for the user
+  def site_key_created(**extra)
+    track_event(:site_key_created, **extra)
+  end
+
+  # @param [String] error
+  # @param [Boolean] replaced Whether the key that failed to open was replaced with a new one
+  # The user's site key could not be unwrapped with the password they entered
+  def site_key_unlock_failed(error:, replaced:, **extra)
+    track_event(:site_key_unlock_failed, error:, replaced:, **extra)
+  end
+
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] errors Errors resulting from form validation
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
@@ -9144,7 +9288,7 @@ module AnalyticsEvents
   # @param [String, nil] acr_values requested acr values
   # @param [String, nil] asserted_ial_acr the actual asserted ial acr value
   # @param [String, nil] asserted_aal_acr the actual asserted aal acr value
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [Integer] sign_in_duration_seconds
   # TODO: For ease of validating attempt bundle information, can we pass the profile id
   # in those events as well as this one?
@@ -9156,7 +9300,7 @@ module AnalyticsEvents
     asserted_aal_acr:,
     acr_values:,
     sign_in_duration_seconds:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     vtr: nil,
     **extra
   )
@@ -9169,7 +9313,7 @@ module AnalyticsEvents
       acr_values:,
       asserted_ial_acr:,
       asserted_aal_acr:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       sign_in_duration_seconds:,
       **extra,
     )
@@ -9228,10 +9372,14 @@ module AnalyticsEvents
   # Tracks when a user cancels the STS (token exchange) consent form and is redirected
   # back to the service provider
   # @param [String] redirect_url The url the user was redirected to
-  def sts_consent_cancelled(redirect_url:, **extra)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_cancelled(redirect_url:, actor_issuer:, target_issuer:, **extra)
     track_event(
       :sts_consent_cancelled,
       redirect_url:,
+      actor_issuer:,
+      target_issuer:,
       **extra,
     )
   end
@@ -9239,18 +9387,24 @@ module AnalyticsEvents
   # Tracks when the STS (token exchange) consent form is submitted
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
-  def sts_consent_submitted(success:, error_details: nil, **extra)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_submitted(success:, actor_issuer:, target_issuer:, error_details: nil, **extra)
     track_event(
       :sts_consent_submitted,
       success:,
       error_details:,
+      actor_issuer:,
+      target_issuer:,
       **extra,
     )
   end
 
   # Tracks when the STS (token exchange) consent form is visited
-  def sts_consent_visited
-    track_event(:sts_consent_visited)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_visited(actor_issuer:, target_issuer:, **extra)
+    track_event(:sts_consent_visited, actor_issuer:, target_issuer:, **extra)
   end
 
   # Tracks when a user's STS (token exchange) consent is revoked
@@ -9427,7 +9581,7 @@ module AnalyticsEvents
   # User registration has been handed off to agency page
   # @param [Boolean] ial2 Whether the user registration was for a verified identity
   # @param [Integer] ialmax Whether the user registration was for an IALMax request
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] service_provider_name The friendly name of the service provider
   # @param ['account-page','agency-page'] page_occurence Where the user concluded registration
   # @param [String] needs_completion_screen_reason The reason for the consent screen being
@@ -9439,7 +9593,7 @@ module AnalyticsEvents
   # @param [String, nil] doc_auth_result The doc auth result
   def user_registration_agency_handoff_page_visit(
     ial2:,
-    idv_resolution_stepdown:,
+    idv_stepdown:,
     service_provider_name:,
     page_occurence:,
     needs_completion_screen_reason:,
@@ -9454,7 +9608,7 @@ module AnalyticsEvents
       'User registration: agency handoff visited',
       ial2:,
       ialmax:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       service_provider_name:,
       page_occurence:,
       needs_completion_screen_reason:,
@@ -9479,7 +9633,7 @@ module AnalyticsEvents
   # Tracks when user completes registration
   # @param [Boolean] ial2 Whether the user registration was for a verified identity
   # @param [Boolean] ialmax Whether the user registration was for an IALMax request
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped donw from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] service_provider_name The friendly name of the service provider
   # @param ['account-page','agency-page'] page_occurence Where the user concluded registration
   # @param [String] needs_completion_screen_reason The reason for the consent screen being
@@ -9491,7 +9645,7 @@ module AnalyticsEvents
   # @param [String, nil] doc_auth_result The doc auth result
   def user_registration_complete(
     ial2:,
-    idv_resolution_stepdown:,
+    idv_stepdown:,
     service_provider_name:,
     page_occurence:,
     in_account_creation_flow:,
@@ -9506,7 +9660,7 @@ module AnalyticsEvents
       'User registration: complete',
       ial2:,
       ialmax:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       service_provider_name:,
       page_occurence:,
       in_account_creation_flow:,

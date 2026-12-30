@@ -70,12 +70,19 @@ RSpec.describe 'two_factor_authentication/sms_opt_in/error.html.erb' do
       )
     end
 
-    it 'renders the masked phone number and the 30-day wait' do
-      expect(rendered).to have_css('.auth__form-page-body hr.divider')
-      expect(rendered).to have_css('.auth__form-page-body p strong', text: '(***) ***-5309')
+    it 'renders the masked phone number, the 30-day wait and learn more in the intro' do
+      expect(rendered).not_to have_css('hr.divider')
       expect(rendered).to have_css(
-        '.auth__form-page-body p',
+        '.auth__intro-description--emphasis p strong',
+        text: '+1 •••-•••-5309',
+      )
+      expect(rendered).to have_css(
+        '.auth__intro-description p',
         text: t('two_factor_authentication.opt_in.wait_30d_opt_in'),
+      )
+      expect(rendered).to have_css(
+        ".auth__intro-description a.link.link--nowrap[href='#{learn_more_path}'][target='_blank']",
+        text: t('nds.sms_opt_in.learn_about_auth_options'),
       )
     end
 
@@ -83,18 +90,19 @@ RSpec.describe 'two_factor_authentication/sms_opt_in/error.html.erb' do
       expect(rendered).not_to have_content(t('forms.buttons.send_one_time_code'))
     end
 
-    it 'renders the troubleshooting options and the cancel link' do
+    it 'renders choose another method as the primary action and cancel as a text link' do
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{login_two_factor_options_path}']",
-        text: t('two_factor_authentication.login_options_link_text'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{learn_more_path}'][target='_blank']",
-        text: t('two_factor_authentication.learn_more'),
+        ".auth__actions a.usa-button:not(.usa-button--tertiary)" \
+          "[href='#{login_two_factor_options_path}']",
+        text: t('nds.mfa.choose_another_method'),
       )
       expect(rendered).to have_css(
         ".auth__actions a.usa-button--tertiary[href='#{cancel_url}']",
         text: t('links.cancel'),
+      )
+      expect(rendered).not_to have_css(
+        '.auth__actions a',
+        text: t('nds.sms_opt_in.learn_about_auth_options'),
       )
     end
   end

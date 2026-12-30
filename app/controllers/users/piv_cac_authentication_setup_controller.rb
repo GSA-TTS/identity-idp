@@ -13,6 +13,7 @@ module Users
     before_action :confirm_user_authenticated_for_2fa_setup
     before_action :set_piv_cac_setup_csp_form_action_uris, only: :new
     before_action :cap_piv_cac_count, only: %i[new submit_new_piv_cac]
+    helper_method :mobile?
     before_action :confirm_recently_authenticated_2fa
 
     helper_method :in_multi_mfa_selection_flow?, :in_account_creation_flow?,
@@ -105,7 +106,7 @@ module Users
       handle_valid_verification_for_confirmation_context(
         auth_method: TwoFactorAuthenticatable::AuthMethod::PIV_CAC,
       )
-      flash[:success] = t('notices.piv_cac_configured')
+      flash_mfa_added(:piv_cac, t('notices.piv_cac_configured'))
       save_piv_cac_information(
         subject: user_piv_cac_form.x509_dn,
         issuer: user_piv_cac_form.x509_issuer,
@@ -151,6 +152,7 @@ module Users
 
     def cap_piv_cac_count
       return unless IdentityConfig.store.max_piv_cac_per_account <= current_cac_count
+      flash[:error] = t('nds.mfa.piv_cac_limit') if nds_layout?
       redirect_to account_two_factor_authentication_path
     end
 

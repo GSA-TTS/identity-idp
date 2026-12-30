@@ -23,7 +23,11 @@ function NoInPersonLocationsDisplay({ address, nds = false }: NoInPersonLocation
     return (
       <div className="usa-alert usa-alert--warning text-left" role="status">
         <div className="usa-alert__body">
-          <h2 ref={ndsHeadingRef} tabIndex={-1} className="usa-alert__heading">
+          <h2
+            ref={ndsHeadingRef}
+            tabIndex={-1}
+            className="usa-alert__heading form-steps__focus-anchor"
+          >
             {t('in_person_proofing.body.location.po_search.none_found', { address })}
           </h2>
           <p className="usa-alert__text">

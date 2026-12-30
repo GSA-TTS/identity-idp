@@ -62,7 +62,11 @@ module Proofing
         hybrid_mobile_request_ip: nil
       )
         best_effort_phone = applicant_pii[:best_effort_phone_number_for_socure]
-        applicant_pii = applicant_pii.except(:best_effort_phone_number_for_socure)
+        itin = applicant_pii[:national_id_type] == Idp::Constants::NationalIdType::ITIN
+        applicant_pii = applicant_pii.except(
+          :best_effort_phone_number_for_socure,
+          :national_id_type,
+        )
 
         device_profiling_result = threatmetrix_plugin.call(
           applicant_pii:,
@@ -97,6 +101,7 @@ module Proofing
           current_sp:,
           ipp_enrollment_in_progress:,
           timer:,
+          itin:,
         )
 
         phone_result = phone_plugin.call(
@@ -134,13 +139,15 @@ module Proofing
       end
 
       # Only returned resolution failures trigger failover. Provider exceptions keep propagating.
+      # ITINs never fail over, since only Socure KYC can resolve them.
       def proof_resolution_with_failover(
         applicant_pii:,
         current_sp:,
         ipp_enrollment_in_progress:,
-        timer:
+        timer:,
+        itin: false
       )
-        vendors = failover_selected? ? resolution_vendors : [proofing_vendor]
+        vendors = !itin && failover_selected? ? resolution_vendors : [proofing_vendor]
         failover_available = vendors.many?
         attempts = {}
         resolution = nil
