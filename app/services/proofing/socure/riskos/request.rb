@@ -3,12 +3,12 @@
 module Proofing
   module Socure
     module Riskos
-      # Base class for proofing requests. Takes the same config and input as the legacy ID+
-      # requests and sends the same values, so that results from the two APIs are comparable.
+      # Base class for proofing requests. Takes the same input as the legacy ID+ requests and sends
+      # the same values, so that results from the two APIs are comparable.
       class Request
         attr_reader :config, :input
 
-        # @param [Proofing::Socure::IdPlus::Config] config
+        # @param [Config] config
         # @param [Proofing::Socure::IdPlus::Input] input
         def initialize(config:, input:)
           @config = config

@@ -12,6 +12,10 @@ module Proofing
             ApiSelector::RISKOS
           end
 
+          def socure_riskos_from_error(err)
+            err.evaluation.analytics_attributes if err.is_a?(CheckFailedError)
+          end
+
           def request(input)
             @request ||= Requests::PhoneRiskRequest.new(config:, input:)
           end

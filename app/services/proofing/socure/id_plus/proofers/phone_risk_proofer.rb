@@ -21,7 +21,7 @@ module Proofing
               transaction_id: reference,
               phone_verified: false,
               socure_api:,
-              socure_riskos: err.try(:socure_riskos),
+              socure_riskos: socure_riskos_from_error(err),
             )
           end
 

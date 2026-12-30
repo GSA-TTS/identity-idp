@@ -108,7 +108,7 @@ class SocureShadowModePhoneRiskJob < ApplicationJob
 
       if Proofing::Socure::ApiSelector.riskos?(product: :phone_risk, user_uuid: user.uuid)
         Proofing::Socure::Riskos::Proofers::PhoneRiskProofer.new(
-          Proofing::Socure::IdPlus::Config.new(user_uuid: user.uuid, user_email:),
+          Proofing::Socure::Riskos::Config.new(user_uuid: user.uuid, user_email:),
         )
       else
         Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer.new(

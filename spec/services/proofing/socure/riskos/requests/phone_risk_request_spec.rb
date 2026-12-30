@@ -18,7 +18,7 @@ RSpec.describe Proofing::Socure::Riskos::Requests::PhoneRiskRequest do
 
   subject(:request) do
     described_class.new(
-      config: Proofing::Socure::IdPlus::Config.new(user_uuid: 'user-uuid'),
+      config: Proofing::Socure::Riskos::Config.new(user_uuid: 'user-uuid'),
       input: Proofing::Socure::IdPlus::Input.new(applicant),
     )
   end

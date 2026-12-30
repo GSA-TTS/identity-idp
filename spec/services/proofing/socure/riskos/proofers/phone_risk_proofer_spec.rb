@@ -8,7 +8,7 @@ RSpec.describe Proofing::Socure::Riskos::Proofers::PhoneRiskProofer do
 
   subject(:result) do
     described_class.new(
-      Proofing::Socure::IdPlus::Config.new(user_uuid: 'user-uuid', bypasses_enabled:),
+      Proofing::Socure::Riskos::Config.new(user_uuid: 'user-uuid', bypasses_enabled:),
     ).proof(first_name: 'Jane', last_name: 'Sample', phone: '2025550147')
   end
 
@@ -95,18 +95,32 @@ RSpec.describe Proofing::Socure::Riskos::Proofers::PhoneRiskProofer do
     let(:evaluation) { SocureRiskosFixtures.evaluation(:phone_risk_check_failed) }
 
     it 'returns an exception result' do
-      expect(NewRelic::Agent).to receive(:notice_error).with(Proofing::Socure::Riskos::Error)
+      expect(NewRelic::Agent).to receive(:notice_error).with(Proofing::Socure::Riskos::CheckFailedError)
       expect(result).to have_attributes(
         success: false,
         phone_verified: false,
         vendor_name: 'socure_phonerisk',
         transaction_id: 'failed-reference-id',
-        exception: an_instance_of(Proofing::Socure::Riskos::Error),
+        exception: an_instance_of(Proofing::Socure::Riskos::CheckFailedError),
       )
       expect(result.to_h).to include(
         socure_api: 'riskos',
         socure_riskos: hash_including(decision: 'ACCEPT', tags: ['Phone Risk Error', 'Accept']),
       )
+    end
+  end
+
+  context 'when RiskOS is unavailable' do
+    before { stub_request(:post, evaluation_url).to_return(status: 503) }
+
+    it 'returns an exception result without evaluation details' do
+      expect(result).to have_attributes(
+        success: false,
+        transaction_id: nil,
+        exception: an_instance_of(Proofing::Socure::Riskos::RequestError),
+      )
+      expect(result.to_h[:socure_api]).to eq('riskos')
+      expect(result.to_h).to_not include(:socure_riskos)
     end
   end
 

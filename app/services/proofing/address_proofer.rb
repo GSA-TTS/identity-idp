@@ -94,7 +94,7 @@ module Proofing
     def socure_proofer
       if Proofing::Socure::ApiSelector.riskos?(product: :phone_risk, user_uuid:)
         return Proofing::Socure::Riskos::Proofers::PhoneRiskProofer.new(
-          Proofing::Socure::IdPlus::Config.new(user_uuid:, user_email:, bypasses_enabled:),
+          Proofing::Socure::Riskos::Config.new(user_uuid:, user_email:, bypasses_enabled:),
         )
       end
 

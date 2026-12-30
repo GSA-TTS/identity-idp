@@ -25,7 +25,7 @@ module Proofing
           log_result(result.to_h)
 
           result
-        rescue Proofing::TimeoutError, Request::Error, Riskos::Error => err
+        rescue Proofing::TimeoutError, Proofing::Socure::Error => err
           NewRelic::Agent.notice_error(err)
           result = build_result_from_error(err)
 
@@ -39,6 +39,12 @@ module Proofing
         # @return [String] the Socure API this proofer calls, logged with every result
         def socure_api
           ApiSelector::LEGACY
+        end
+
+        # @param [Exception] _err
+        # @return [Hash, nil] the RiskOS evaluation's details to log with an error, if there are any
+        def socure_riskos_from_error(_err)
+          nil
         end
 
         def request(input)

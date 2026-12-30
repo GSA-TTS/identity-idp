@@ -4,7 +4,7 @@ module Proofing
   module Socure
     module IdPlus
       class Request
-        class Error < StandardError
+        class Error < Proofing::Socure::Error
           def initialize(wrapped)
             @wrapped = wrapped
             super(build_message)
