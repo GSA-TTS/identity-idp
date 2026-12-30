@@ -1,6 +1,12 @@
 import sinon from 'sinon';
 import { render } from '@testing-library/react';
-import CallbackOnMount from '@18f/identity-document-capture/components/callback-on-mount';
+import type { ComponentProps, ComponentType, ReactNode } from 'react';
+import BaseCallbackOnMount from '@18f/identity-document-capture/components/callback-on-mount';
+
+// The original spec renders text children, which the component passes through unchanged.
+const CallbackOnMount = BaseCallbackOnMount as ComponentType<
+  Omit<ComponentProps<typeof BaseCallbackOnMount>, 'children'> & { children?: ReactNode }
+>;
 
 describe('document-capture/components/callback-on-mount', () => {
   it('calls callback once on mount', () => {

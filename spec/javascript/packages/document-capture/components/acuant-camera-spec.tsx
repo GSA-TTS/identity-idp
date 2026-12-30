@@ -1,8 +1,21 @@
+import type { SinonStub } from 'sinon';
+import type { ComponentProps, ComponentType } from 'react';
 import sinon from 'sinon';
-import { AcuantContextProvider, DeviceContext } from '@18f/identity-document-capture';
-import AcuantCamera from '@18f/identity-document-capture/components/acuant-camera';
+import {
+  AcuantContextProvider as BaseAcuantContextProvider,
+  DeviceContext,
+} from '@18f/identity-document-capture';
+import BaseAcuantCamera from '@18f/identity-document-capture/components/acuant-camera';
 import AcuantCaptureCanvas from '@18f/identity-document-capture/components/acuant-capture-canvas';
 import { render, useAcuant } from '../../../support/document-capture';
+
+// Specs render these components with only the props relevant to each case.
+const AcuantContextProvider = BaseAcuantContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantContextProvider>>
+>;
+const AcuantCamera = BaseAcuantCamera as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantCamera>>
+>;
 
 describe('document-capture/components/acuant-camera', () => {
   const { initialize } = useAcuant();
@@ -24,8 +37,8 @@ describe('document-capture/components/acuant-camera', () => {
 
     initialize();
 
-    expect(window.AcuantCameraUI.start.calledOnce).to.be.true();
-    expect(window.AcuantCameraUI.start.getCall(0).args[2]).to.deep.equal({
+    expect((window.AcuantCameraUI.start as SinonStub).calledOnce).to.be.true();
+    expect((window.AcuantCameraUI.start as SinonStub).getCall(0).args[2]).to.deep.equal({
       text: {
         CAPTURING: 'doc_auth.info.capture_status_capturing',
         GOOD_DOCUMENT: null,
@@ -51,11 +64,11 @@ describe('document-capture/components/acuant-camera', () => {
     initialize();
     unmount();
 
-    expect(window.AcuantCameraUI.end.calledOnce).to.be.true();
+    expect((window.AcuantCameraUI.end as SinonStub).calledOnce).to.be.true();
   });
 
   context('uncropped image capture', () => {
-    const createMockImageData = (width, height) => {
+    const createMockImageData = (width: number, height: number) => {
       const data = new Uint8ClampedArray(width * height * 4);
       return { data, width, height, colorSpace: 'srgb' };
     };
@@ -81,7 +94,7 @@ describe('document-capture/components/acuant-camera', () => {
 
       initialize();
 
-      const acuantCallbacks = window.AcuantCameraUI.start.getCall(0).args[0];
+      const acuantCallbacks = (window.AcuantCameraUI.start as SinonStub).getCall(0).args[0];
       const mockImageData = createMockImageData(100, 100);
       const mockCaptureResponse = {
         data: mockImageData,
@@ -97,7 +110,9 @@ describe('document-capture/components/acuant-camera', () => {
         }),
         toDataURL: sinon.stub().returns('data:image/jpg;base64,mockBase64Data'),
       };
-      const createElementStub = sinon.stub(document, 'createElement').returns(mockCanvas);
+      const createElementStub = sinon
+        .stub(document, 'createElement')
+        .returns(mockCanvas as unknown as HTMLCanvasElement);
 
       acuantCallbacks.onCaptured(mockCaptureResponse);
 
@@ -131,7 +146,7 @@ describe('document-capture/components/acuant-camera', () => {
 
       initialize();
 
-      const acuantCallbacks = window.AcuantCameraUI.start.getCall(0).args[0];
+      const acuantCallbacks = (window.AcuantCameraUI.start as SinonStub).getCall(0).args[0];
       const mockImageData = createMockImageData(100, 100);
       const mockCaptureResponse = {
         data: mockImageData,
@@ -147,7 +162,9 @@ describe('document-capture/components/acuant-camera', () => {
         }),
         toDataURL: sinon.stub().returns('data:image/jpg;base64,uncroppedData'),
       };
-      const createElementStub = sinon.stub(document, 'createElement').returns(mockCanvas);
+      const createElementStub = sinon
+        .stub(document, 'createElement')
+        .returns(mockCanvas as unknown as HTMLCanvasElement);
 
       acuantCallbacks.onCaptured(mockCaptureResponse);
 
@@ -196,7 +213,7 @@ describe('document-capture/components/acuant-camera', () => {
 
       initialize();
 
-      const acuantCallbacks = window.AcuantCameraUI.start.getCall(0).args[0];
+      const acuantCallbacks = (window.AcuantCameraUI.start as SinonStub).getCall(0).args[0];
       acuantCallbacks.onCropped(null);
 
       expect(onImageCaptureFailure).to.have.been.called();
@@ -224,7 +241,7 @@ describe('document-capture/components/acuant-camera', () => {
 
       initialize();
 
-      const acuantCallbacks = window.AcuantCameraUI.start.getCall(0).args[0];
+      const acuantCallbacks = (window.AcuantCameraUI.start as SinonStub).getCall(0).args[0];
       const mockImageData = createMockImageData(100, 100);
       const mockCaptureResponse = {
         data: mockImageData,
@@ -240,7 +257,9 @@ describe('document-capture/components/acuant-camera', () => {
         }),
         toDataURL: sinon.stub().returns('data:image/jpg;base64,uncroppedData'),
       };
-      const createElementStub = sinon.stub(document, 'createElement').returns(mockCanvas);
+      const createElementStub = sinon
+        .stub(document, 'createElement')
+        .returns(mockCanvas as unknown as HTMLCanvasElement);
 
       acuantCallbacks.onCaptured(mockCaptureResponse);
 
@@ -290,7 +309,7 @@ describe('document-capture/components/acuant-camera', () => {
 
       initialize();
 
-      const acuantCallbacks = window.AcuantCameraUI.start.getCall(0).args[0];
+      const acuantCallbacks = (window.AcuantCameraUI.start as SinonStub).getCall(0).args[0];
       const mockImageData = createMockImageData(100, 100);
       const mockCaptureResponse = {
         data: mockImageData,
@@ -301,7 +320,9 @@ describe('document-capture/components/acuant-camera', () => {
       const mockCanvas = {
         getContext: sinon.stub().returns(null),
       };
-      const createElementStub = sinon.stub(document, 'createElement').returns(mockCanvas);
+      const createElementStub = sinon
+        .stub(document, 'createElement')
+        .returns(mockCanvas as unknown as HTMLCanvasElement);
 
       acuantCallbacks.onCaptured(mockCaptureResponse);
 
@@ -331,7 +352,7 @@ describe('document-capture/components/acuant-camera', () => {
 
       initialize();
 
-      const acuantCallbacks = window.AcuantCameraUI.start.getCall(0).args[0];
+      const acuantCallbacks = (window.AcuantCameraUI.start as SinonStub).getCall(0).args[0];
       const createElementStub = sinon.stub(document, 'createElement');
 
       acuantCallbacks.onCaptured({ width: 100, height: 100 });

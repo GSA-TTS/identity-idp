@@ -15,7 +15,22 @@ function LoadingSpinner() {
   );
 }
 
-function AcuantSelfieCaptureCanvas({ imageCaptureText, onSelfieCaptureClosed }) {
+interface AcuantSelfieCaptureCanvasProps {
+  /**
+   * Feedback text to show during selfie capture.
+   */
+  imageCaptureText: string;
+
+  /**
+   * Callback when the user closes the selfie capture.
+   */
+  onSelfieCaptureClosed: () => void;
+}
+
+function AcuantSelfieCaptureCanvas({
+  imageCaptureText,
+  onSelfieCaptureClosed,
+}: AcuantSelfieCaptureCanvasProps) {
   const { isReady } = useContext(AcuantContext);
   const { t } = useI18n();
   // The Acuant SDK script AcuantPassiveLiveness attaches to whatever element has
