@@ -817,6 +817,7 @@ doc_auth.passport_chip.scan: Scannez ce code avec l’appareil photo de votre t�
 doc_auth.passport_chip.suggestion.button: Scannez sa puce dans l’application
 doc_auth.passport_chip.suggestion.heading: Vous avez un passeport américain ?
 doc_auth.passport_chip.suggestion.info: L’application %{app_name} permet de scanner la puce du passeport, et d’autres options arrivent bientôt.
+doc_auth.passport_chip.suggestion.info_with_android_wallet: L’application %{app_name} permet de scanner la puce du passeport et d’utiliser une pièce d’identité du portefeuille de votre téléphone, et d’autres options arrivent bientôt.
 doc_auth.passport_chip.suggestion.info_with_wallet: L’application %{app_name} permet de scanner la puce du passeport et d’utiliser l’identité numérique d’Apple Wallet, et d’autres options arrivent bientôt.
 doc_auth.passport_chip.waiting_hybrid: Lorsque l’application a lu votre passeport, revenez sur cette page et appuyez sur Continuer. Retournez ensuite sur votre ordinateur pour terminer la vérification de votre identité.
 doc_auth.passport_chip.waiting_no_polling: Quand l’application aura terminé, cliquez sur « Suite » ici pour terminer la vérification de votre identité.

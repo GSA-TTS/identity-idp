@@ -817,6 +817,7 @@ doc_auth.passport_chip.scan: Scan this code with your phone’s camera to open t
 doc_auth.passport_chip.suggestion.button: Scan its chip in the app
 doc_auth.passport_chip.suggestion.heading: Have a U.S. passport?
 doc_auth.passport_chip.suggestion.info: The %{app_name} app supports passport chip scanning, with more coming soon.
+doc_auth.passport_chip.suggestion.info_with_android_wallet: The %{app_name} app supports passport chip scanning, an ID from the wallet on your phone, and more coming soon.
 doc_auth.passport_chip.suggestion.info_with_wallet: The %{app_name} app supports passport chip scanning, Digital ID in Apple Wallet, and more coming soon.
 doc_auth.passport_chip.waiting_hybrid: When the app has read your passport, come back to this page and tap Continue. Then go back to your computer to finish verifying your identity.
 doc_auth.passport_chip.waiting_no_polling: When the app has finished, click Continue here to finish verifying your identity.

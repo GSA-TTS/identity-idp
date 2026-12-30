@@ -828,6 +828,7 @@ doc_auth.passport_chip.scan: 用手机相机扫描此二维码以打开应用。
 doc_auth.passport_chip.suggestion.button: 在应用中扫描其芯片
 doc_auth.passport_chip.suggestion.heading: 有美国护照吗？
 doc_auth.passport_chip.suggestion.info: '%{app_name} 应用支持扫描护照芯片，更多功能即将推出。'
+doc_auth.passport_chip.suggestion.info_with_android_wallet: '%{app_name} 应用支持扫描护照芯片和您手机钱包中的身份证件，更多功能即将推出。'
 doc_auth.passport_chip.suggestion.info_with_wallet: '%{app_name} 应用支持扫描护照芯片和 Apple 钱包中的数字身份证件，更多功能即将推出。'
 doc_auth.passport_chip.waiting_hybrid: 应用读取你的护照后，请回到此页面并点按“继续”。然后回到你的电脑完成身份验证。
 doc_auth.passport_chip.waiting_no_polling: 应用程序完成后，在这里点击“继续”，完成验证身份。

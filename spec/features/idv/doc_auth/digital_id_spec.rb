@@ -102,7 +102,7 @@ RSpec.feature 'wallet ID step' do
     before do
       allow(IdentityConfig.store).to receive_messages(
         passport_chip_in_app_enabled: true,
-        passport_chip_offer_platforms: ['iphone'],
+        passport_chip_offer_platforms: %w[iphone android],
         passport_chip_top_suggestion_percent: 100,
       )
       allow(DigitalId::Config).to receive(:app_offers_apple_wallet?).and_return(apple_wallet)
@@ -138,6 +138,50 @@ RSpec.feature 'wallet ID step' do
       let(:apple_wallet) { false }
 
       it 'does not say that it can' do
+        click_on t('doc_auth.passport_chip.suggestion.button', app_name: APP_NAME)
+
+        expect(page).to have_content(
+          t('doc_auth.passport_chip.suggestion.info', app_name: APP_NAME),
+        )
+        expect(page).not_to have_content('Apple Wallet')
+      end
+    end
+  end
+
+  context 'on an Android phone, with the passport chip suggestion rolled out too',
+          driver: :android_rack_test do
+    include PassportChipOfferHelper
+
+    let(:android_wallet) { true }
+
+    before do
+      allow(IdentityConfig.store).to receive_messages(
+        passport_chip_in_app_enabled: true,
+        passport_chip_offer_platforms: %w[iphone android],
+        passport_chip_top_suggestion_percent: 100,
+      )
+      allow(DigitalId::Config).to receive_messages(
+        app_offers_apple_wallet?: true, app_offers_android_wallet?: android_wallet,
+      )
+      reload_ab_tests
+      visit idv_choose_id_type_path
+    end
+
+    after { reload_ab_tests_with_real_config }
+
+    it 'says on the page for the app that it also takes an ID from the phone\'s wallet' do
+      click_on t('doc_auth.passport_chip.suggestion.button', app_name: APP_NAME)
+
+      expect(page).to have_content(
+        t('doc_auth.passport_chip.suggestion.info_with_android_wallet', app_name: APP_NAME),
+      )
+      expect(page).not_to have_content('Apple Wallet')
+    end
+
+    context 'when the app cannot ask the phone\'s wallets for an ID this server can check' do
+      let(:android_wallet) { false }
+
+      it 'names only the chip, and never Apple Wallet' do
         click_on t('doc_auth.passport_chip.suggestion.button', app_name: APP_NAME)
 
         expect(page).to have_content(
