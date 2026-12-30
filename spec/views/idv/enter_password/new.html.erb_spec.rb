@@ -67,10 +67,15 @@ RSpec.describe 'idv/enter_password/new.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
     let(:verify_by_mail) { false }
+    let(:in_person) { false }
 
     before do
       user = build_stubbed(:user, :fully_registered)
       allow(view).to receive(:current_user).and_return(user)
+      if in_person
+        allow(view).to receive(:step_indicator_steps)
+          .and_return(Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP)
+      end
       @title = t('titles.idv.enter_password')
       @heading = t('idv.titles.session.enter_password', app_name: APP_NAME)
       @verify_by_mail = verify_by_mail
@@ -86,7 +91,7 @@ RSpec.describe 'idv/enter_password/new.html.erb' do
         text: t('forms.buttons.continue'),
       )
       expect(rendered).to have_link(
-        t('idv.forgot_password.link_text'),
+        t('nds.enter_password.forgot_password'),
         href: idv_forgot_password_url,
       )
       expect(rendered).not_to have_css('#by-mail-password-warning')
@@ -94,8 +99,16 @@ RSpec.describe 'idv/enter_password/new.html.erb' do
 
     it 'sets the verification header progress' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:in_person) { true }
+
+      it 'has no header progress (Figma 1040:17382)' do
+        expect(view.content_for(:nds_header_progress)).to be_blank
+      end
     end
 
     context 'with a phone-verified flash' do
@@ -104,11 +117,12 @@ RSpec.describe 'idv/enter_password/new.html.erb' do
         render
       end
 
-      it 'renders it as a toast' do
+      it 'renders it as a text-only toast in the Figma wording (1040:17409)' do
         expect(rendered).to have_css(
           'lg-toast.toast',
-          text: t('idv.messages.enter_password.phone_verified'),
+          text: t('nds.enter_password.phone_verified'),
         )
+        expect(rendered).not_to have_css('lg-toast .toast__icon')
       end
     end
 

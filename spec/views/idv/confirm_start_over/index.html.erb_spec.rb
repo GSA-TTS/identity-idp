@@ -19,9 +19,10 @@ RSpec.describe 'idv/confirm_start_over/index.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders a destructive cancel-verification action posting a delete' do
+    it 'renders a primary cancel-verification action posting a delete' do
+      expect(rendered).not_to have_css('.usa-button--danger')
       expect(rendered).to have_css(
-        '.auth__actions button.usa-button--danger[type=submit]',
+        '.auth__actions button.usa-button[type=submit]',
         text: t('nds.errors.cancel_verification'),
       )
       expect(rendered).to have_css(
@@ -31,14 +32,17 @@ RSpec.describe 'idv/confirm_start_over/index.html.erb' do
       expect(rendered).not_to have_button(t('idv.buttons.continue_plain'))
     end
 
-    it 'renders left-aligned warning bullets with the reworded start-over copy' do
-      expect(rendered).to have_css('ul.usa-list.text-left li', count: 2)
-      expect(rendered).to have_css('li', text: t('nds.errors.start_over_warning'))
+    it 'renders the start-over consequences as the intro without a list' do
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: t('nds.idv_status.start_over_code'),
+      )
+      expect(rendered).not_to have_css('ul')
     end
 
-    it 'renders a secondary back action to the fallback path without the legacy back link' do
+    it 'renders a tertiary back action to the fallback path without the legacy back link' do
       expect(rendered).to have_css(
-        ".auth__actions a.usa-button--secondary[href='#{idv_verify_by_mail_enter_code_path}']",
+        ".auth__actions a.usa-button--tertiary[href='#{idv_verify_by_mail_enter_code_path}']",
         text: t('forms.buttons.back'),
       )
       expect(rendered).not_to have_css('.border-top')

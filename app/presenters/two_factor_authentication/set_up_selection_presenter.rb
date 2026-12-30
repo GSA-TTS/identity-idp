@@ -79,6 +79,15 @@ module TwoFactorAuthentication
       0
     end
 
+    # Per-account cap for methods that allow more than one configuration.
+    def max_configurations
+      nil
+    end
+
+    def configuration_limit_reached?
+      max_configurations.present? && mfa_configuration_count >= max_configurations
+    end
+
     def mfa_configuration_description
       return '' if mfa_configuration_count == 0
       if single_configuration_only?

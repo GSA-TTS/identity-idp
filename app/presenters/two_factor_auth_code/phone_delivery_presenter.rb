@@ -46,19 +46,28 @@ module TwoFactorAuthCode
     def nds_code_sent_message
       t(
         "nds.otp_verification.#{otp_delivery_preference}.code_sent_html",
-        number_html: content_tag(:strong, phone_number),
+        number_html: content_tag(:strong, nds_phone_number_html || phone_number),
       )
     end
 
     def nds_do_not_share_message
       t(
         'nds.otp_verification.do_not_share_html',
-        link_html: new_tab_link_to(
-          t('nds.otp_verification.learn_more'),
+        # A plain anchor: the DS intro description styles it as Figma's muted,
+        # underlined inline link (no icon).
+        link_html: link_to(
+          safe_join(
+            [
+              t('nds.otp_verification.learn_more'),
+              content_tag(:span, t('links.new_tab'), class: 'usa-sr-only'),
+            ],
+          ),
           MarketingSite.help_center_article_url(
             category: 'fraud-concerns',
             article: 'overview',
           ),
+          target: '_blank',
+          rel: 'noopener noreferrer',
         ),
       )
     end
@@ -101,6 +110,15 @@ module TwoFactorAuthCode
           label: t('instructions.mfa.sms.code_expired_html'),
         },
       ]
+    end
+
+    # NDS: the expired phase names the NDS "Resend code" button.
+    def nds_alert_countdown_phases
+      alert_countdown_phases.map do |phase|
+        next phase unless phase[:at_s].zero?
+
+        phase.merge(label: t('nds.otp_verification.code_expired_html'))
+      end
     end
 
     def phone_call_text
@@ -161,6 +179,7 @@ module TwoFactorAuthCode
 
     attr_reader(
       :phone_number,
+      :nds_phone_number_html,
       :confirmation_for_add_phone,
     )
   end

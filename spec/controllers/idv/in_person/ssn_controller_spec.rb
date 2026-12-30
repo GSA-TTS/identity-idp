@@ -206,6 +206,14 @@ RSpec.describe Idv::InPerson::SsnController do
         expect(subject.idv_session.ssn).to eq(ssn)
       end
 
+      it 'resets a stale ITIN national_id_type to SSN' do
+        subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+
+        put :update, params: params
+
+        expect(subject.idv_session.national_id_type).to eq(Idp::Constants::NationalIdType::SSN)
+      end
+
       context 'when the submitted ssn includes dashes' do
         let(:ssn) { '123-45-6789' }
         it 'adds the normalized ssn to idv_session' do

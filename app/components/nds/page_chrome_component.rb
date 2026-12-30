@@ -17,13 +17,30 @@ module NDS
     renders_one :trailing
     renders_one :progress
 
-    attr_reader :hide_logo, :hide_banner, :agency_name, :agency_logo_url
+    attr_reader :hide_logo, :hide_banner, :agency_name, :agency_logo_url, :auth_entry
 
-    def initialize(hide_logo: false, hide_banner: false, agency_name: nil, agency_logo_url: nil)
+    # auth_entry: the page is an NDS::AuthEntryComponent page, where this chrome only shows on
+    # mobile (the DS hides it on desktop) and its logo stands in for the auth-entry logo.
+    def initialize(
+      hide_logo: false,
+      hide_banner: false,
+      agency_name: nil,
+      agency_logo_url: nil,
+      auth_entry: false
+    )
       @hide_logo = hide_logo
       @hide_banner = hide_banner
       @agency_name = agency_name
       @agency_logo_url = agency_logo_url
+      @auth_entry = auth_entry
+    end
+
+    def logo_link_class
+      'auth-page__logo-banner-link'
+    end
+
+    def logo_image_class
+      auth_entry ? 'auth-entry__logo-image' : 'auth-page__logo-banner-image'
     end
 
     # The seal is a meaningful image whose alt names the partner, so it needs both a logo

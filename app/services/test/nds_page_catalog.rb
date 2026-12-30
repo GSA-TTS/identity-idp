@@ -35,6 +35,10 @@ module Test
 
     ACCOUNT_SHELL_LAYOUT = 'nds/account_side_nav'
 
+    # Non-dashboard pages whose explorer setups also persist a throwaway signed-in user (for the
+    # signed-in header's account email), rendered inside a rolled-back transaction as well.
+    SIGNED_IN_PAGES = %w[sts-consent].freeze
+
     PAGES = [
       Page.new(
         key: 'sign-in',
@@ -54,7 +58,14 @@ module Test
           Permutation.new(label: 'Email error', params: { error: 'email' }),
           Permutation.new(label: 'Password error', params: { error: 'password' }),
           Permutation.new(label: 'Both errors', params: { error: 'both' }),
+          Permutation.new(label: 'Wrong email or password', params: { failed: '1' }),
           Permutation.new(label: 'Mobile device', params: { device: 'mobile' }),
+          Permutation.new(label: 'Password updated', params: { password_updated: '1' }),
+          Permutation.new(label: 'Signed out (timeout)', params: { signed_out: 'timeout' }),
+          Permutation.new(
+            label: 'Signed out (signed in elsewhere)',
+            params: { signed_out: 'session_limited' },
+          ),
         ],
       ),
       Page.new(
@@ -247,6 +258,10 @@ module Test
           Permutation.new(label: 'First MFA', params: {}),
           Permutation.new(label: 'Second MFA (configured)', params: { second: '1' }),
           Permutation.new(label: 'Skip link', params: { second: '1', skip: '1' }),
+          Permutation.new(
+            label: 'Personal key deprecation warning',
+            params: { personal_key: '1' },
+          ),
           Permutation.new(label: 'Phishing resistant required', params: { phishing: '1' }),
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
           Permutation.new(
@@ -310,6 +325,10 @@ module Test
         template: 'users/totp_setup/new',
         permutations: [
           Permutation.new(label: 'During sign-in (no stepper)', params: {}),
+          Permutation.new(
+            label: 'Invalid code (account creation)',
+            params: { account_creation: '1', error: '1' },
+          ),
           Permutation.new(
             label: 'First MFA (account creation)',
             params: { account_creation: '1' },
@@ -490,6 +509,7 @@ module Test
           Permutation.new(label: 'PIV/CAC required', params: { piv_cac: '1' }),
           Permutation.new(label: 'Add PIV/CAC after 2FA', params: { add_piv_cac: '1' }),
           Permutation.new(label: 'Pending account deletion', params: { reset_pending: '1' }),
+          Permutation.new(label: 'Partner with agency seal', params: { sp: '1', logo: '1' }),
         ],
       ),
       Page.new(
@@ -1020,15 +1040,30 @@ module Test
         ],
       ),
       Page.new(
+        key: 'idv-document-capture',
+        title: 'Add photos of your ID (React upload)',
+        flow: IDV,
+        template: 'idv/document_capture/show',
+        permutations: [
+          Permutation.new(label: 'Driver’s license or state ID', params: {}),
+          Permutation.new(label: 'Passport', params: { id_type: 'passport' }),
+          Permutation.new(label: 'Passport card', params: { id_type: 'passport_card' }),
+          Permutation.new(
+            label: 'Upload fails (try again warning)',
+            params: { simulate: 'failure' },
+          ),
+        ],
+      ),
+      Page.new(
         key: 'idv-in-person-post-office-search',
-        title: 'In-person proofing: prepare and Post Office search (React)',
+        title: 'In-person proofing: Post Office search (React)',
         flow: IDV,
         template: 'idv/document_capture/show',
         permutations: [Permutation.new(label: 'From hybrid handoff', params: {})],
       ),
       Page.new(
         key: 'hybrid-in-person-post-office-search',
-        title: 'In-person proofing: prepare and Post Office search (React, hybrid mobile)',
+        title: 'In-person proofing: Post Office search (React, hybrid mobile)',
         flow: IDV,
         template: 'idv/hybrid_mobile/document_capture/show',
         permutations: [Permutation.new(label: 'From Socure hybrid', params: {})],
@@ -1124,6 +1159,9 @@ module Test
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Barcode read failure', params: { barcode: '1' }),
+          Permutation.new(label: 'Records not found warning', params: { warning: '1' }),
+          Permutation.new(label: 'Address not found warning', params: { warning: 'address' }),
+          Permutation.new(label: 'Internal error warning', params: { warning: 'exception' }),
         ],
       ),
       Page.new(
@@ -1416,10 +1454,8 @@ module Test
           Permutation.new(label: 'Account needs a new key', params: { needs_new: '1' }),
         ],
       ),
-      # NOTE: scaffold-only — the nds_layout? branch on this template currently
-      # renders byte-identical legacy markup (no NDS:: components yet), so this
-      # page will look the same in both buckets in the explorer until the real
-      # NDS redesign lands.
+      # The NDS branch renders the design system's single-service consent layout
+      # (Product Flows "America.gov Consent Screen", Iteration 3a).
       Page.new(
         key: 'sts-consent',
         title: 'STS consent (MyTravelGov delegation)',
@@ -1439,6 +1475,10 @@ module Test
           Permutation.new(label: 'Connected agencies', params: {}),
           Permutation.new(label: 'With America.gov services', params: { delegation: '1' }),
           Permutation.new(label: 'Email updated (flash)', params: { flash: 'email_updated' }),
+          Permutation.new(
+            label: 'Profile deactivated (password reset)',
+            params: { identity: 'password_reset' },
+          ),
           Permutation.new(label: 'No connected agencies', params: { minimal: '1' }),
         ],
       ),
@@ -1447,6 +1487,7 @@ module Test
         title: 'Change the email shared with an agency',
         flow: DASHBOARD_HOME,
         template: 'accounts/connected_services/selected_email/edit',
+        layout: ACCOUNT_SHELL_LAYOUT,
         permutations: [
           Permutation.new(label: 'Default', params: {}),
           Permutation.new(label: 'Email limit reached', params: { max: '1' }),
@@ -1577,6 +1618,8 @@ module Test
             label: 'Backup codes deleted (flash)',
             params: { flash: 'backup_codes_deleted' },
           ),
+          Permutation.new(label: 'Two passkeys, no phone', params: { passkeys: '2', phones: '0' }),
+          Permutation.new(label: 'Two passkeys, one phone', params: { passkeys: '2', phones: '1' }),
         ],
       ),
       Page.new(
@@ -1778,7 +1821,7 @@ module Test
     #            branch (and are not in the branchless allowlist)
     def self.coverage
       discovered = discovered_templates
-      catalog_templates = PAGES.map(&:template)
+      catalog_templates = PAGES.map(&:template).uniq
 
       missing = discovered - catalog_templates
       unconverted = catalog_templates.reject do |template|
@@ -1852,13 +1895,19 @@ module Test
           next false if exposed.include?(helper)
 
           # Whole-identifier match so `resource` does not match `resource_name`.
-          body.match?(/(?<![\w?])#{Regexp.escape(helper.to_s)}(?!\w)/)
+          # Hash keys (`helper: value`) and calls on another receiver
+          # (`presenter.helper`) are not view-helper calls.
+          body.match?(/(?<![\w?.])#{Regexp.escape(helper.to_s)}(?!\w|:(?!:))/)
         end
         gaps[page.template] = referenced.sort unless referenced.empty?
       end
     end
 
-    Entry = Struct.new(:path, :controller, :action, :template, :page, keyword_init: true)
+    Entry = Struct.new(:path, :controller, :action, :template, :pages, keyword_init: true) do
+      def page
+        pages&.first
+      end
+    end
 
     # Controller namespaces/mounts that are never user-facing HTML pages.
     NON_PAGE_CONTROLLER_PREFIXES = %w[
@@ -1879,7 +1928,7 @@ module Test
     # A page counts as NDS-converted when its template has an `nds_layout?`
     # branch or is in BRANCHLESS_NDS_TEMPLATES.
     def self.inventory
-      catalog_by_template = PAGES.index_by(&:template)
+      catalog_by_template = PAGES.group_by(&:template)
       seen = {}
 
       Rails.application.routes.routes.each do |route|
@@ -1899,7 +1948,7 @@ module Test
           controller:,
           action:,
           template:,
-          page: catalog_by_template[template],
+          pages: catalog_by_template[template],
         )
       end
 
@@ -1921,7 +1970,7 @@ module Test
           controller: File.dirname(template),
           action: File.basename(template),
           template:,
-          page: catalog_by_template[template],
+          pages: catalog_by_template[template],
         )
       end
 

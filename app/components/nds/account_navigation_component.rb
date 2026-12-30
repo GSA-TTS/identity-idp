@@ -10,8 +10,8 @@ module NDS
   # rendering controller (so a sub-page such as manage phone keeps Account marked). It gets
   # aria-current="page" on its own page and aria-current="true" on the section's sub-pages.
   #
-  # Delete account (under Account) and Forget all browsers (under History) are child links,
-  # as in the legacy side navigation: no page in the shell links to them otherwise.
+  # Product Flows shows only the four items, with no child links: the Account tab links to
+  # Delete account and the History tab to Forget all browsers. `children:` stays supported.
   class AccountNavigationComponent < BaseComponent
     Item = Struct.new(:key, :label, :href, :icon, :current_icon, :children, keyword_init: true)
     ChildItem = Struct.new(:label, :href, keyword_init: true)
@@ -69,12 +69,6 @@ module NDS
           href: helpers.account_path,
           icon: :profile_circle,
           current_icon: :profile_circle_filled,
-          children: [
-            ChildItem.new(
-              label: t('account.navigation.delete_account'),
-              href: helpers.account_delete_path,
-            ),
-          ],
         ),
         Item.new(
           key: :security,
@@ -89,12 +83,6 @@ module NDS
           href: helpers.account_history_path,
           icon: :clock,
           current_icon: :clock_filled,
-          children: [
-            ChildItem.new(
-              label: t('account.navigation.forget_browsers'),
-              href: helpers.forget_all_browsers_path,
-            ),
-          ],
         ),
       ]
     end
@@ -107,6 +95,10 @@ module NDS
 
     def current?(item)
       item.key == current_key
+    end
+
+    def icon_for(item)
+      current?(item) && !mobile ? item.current_icon : item.icon
     end
 
     def aria_current(item)

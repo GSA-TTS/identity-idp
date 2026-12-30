@@ -36,3 +36,64 @@
     @extend %pad-common-id-card;
   }
 }
+
+// NDS upload fields fill the content column and use the design system drop zone.
+.document-capture-acuant-capture--nds {
+  max-width: none;
+
+  // The label is visually hidden, so drop the gap it leaves above the drop zone.
+  .usa-file-input.usa-file-input--single-value {
+    margin-top: 0;
+    max-width: none;
+  }
+
+  .usa-error-message.display-none {
+    display: none;
+  }
+
+  // Use the design system's drop zone height instead of the ID card ratio.
+  .usa-file-input:not(.usa-file-input--has-value) {
+    &::after {
+      content: none;
+    }
+
+    // Undo the legacy target overrides so the design system's stroke and 16px radius apply.
+    .usa-file-input__target {
+      border-radius: 1rem;
+      border-width: var(--nds-file-stroke);
+      height: auto;
+      position: relative;
+    }
+
+    .usa-file-input__instructions {
+      padding: 0;
+    }
+  }
+
+  // Drop the legacy tinted preview so the design system's selected-file row shows.
+  .usa-file-input--has-value {
+    .usa-file-input__preview,
+    .usa-file-input__preview-heading {
+      background: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    .usa-file-input__preview {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .usa-file-input__target {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  }
+}
+
+.document-capture-warning__message {
+  > div,
+  p {
+    display: inline;
+  }
+}

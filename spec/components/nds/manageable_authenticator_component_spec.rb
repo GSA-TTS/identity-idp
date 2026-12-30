@@ -101,12 +101,16 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(rendered).to have_link(
       manage_label,
       href: manage_url,
-      class: %w[no-js usa-button--tertiary],
+      class: %w[manageable-authenticator__manage-link usa-button--tertiary],
     )
+    # Hidden until <lg-manageable-authenticator> swaps it in for the link (the design system
+    # ships no .js/.no-js display rules).
     expect(rendered).to have_button(
       manage_label,
-      class: %w[js manageable-authenticator__manage-button usa-button--tertiary],
+      class: %w[manageable-authenticator__manage-button usa-button--tertiary],
+      visible: :hidden,
     )
+    expect(rendered).not_to have_css('.no-js, .js', visible: :all)
   end
 
   it 'renders the hidden edit group, labelled by the manage button' do
@@ -118,7 +122,9 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(edit['aria-labelledby']).to eq(
       "manageable-authenticator-manage-accessible-label-webauthnconfiguration-#{configuration.id}",
     )
-    expect(rendered).to have_css("##{edit['aria-labelledby']}", text: 'Safari on macOS')
+    expect(rendered).to have_css(
+      "##{edit['aria-labelledby']}", text: 'Safari on macOS', visible: :all
+    )
   end
 
   it 'renders the NDS nickname field with the current name' do
@@ -158,6 +164,19 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(save.text).to include(t('components.manageable_authenticator.save'))
   end
 
+  it 'renders the spinner buttons with the design system loading pattern' do
+    %w[delete-button save-rename-button].each do |part|
+      wrapper = rendered.at_css("lg-spinner-button.manageable-authenticator__#{part}")
+      expect(wrapper).to have_css(
+        'button.usa-button > span.nds-spinner[aria-hidden="true"][hidden] + ' \
+        'span[data-spinner-label]',
+        visible: :all,
+      )
+      expect(wrapper.at_css('> div.usa-sr-only[role="status"][data-message]')).to be_present
+    end
+    expect(rendered).not_to have_css('.spinner-dots, .spinner-button__content', visible: :all)
+  end
+
   it 'keeps the delete spinner off the rename form submit' do
     expect(rendered).to have_css(
       'form lg-spinner-button.manageable-authenticator__delete-button[spin-on-click="false"]',
@@ -169,20 +188,22 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     )
   end
 
-  it 'renders a tertiary Cancel button between Delete and Save' do
+  it 'renders Delete and Save without a Cancel button, Save first when stacked on mobile' do
     actions = rendered.css('.manageable-authenticator__rename .auth-methods__row-actions > *')
-    cancel = rendered.at_css('button.manageable-authenticator__cancel-edit-button')
 
-    expect(cancel['type']).to eq('button')
-    expect(cancel['class'].split).to include('usa-button--tertiary')
-    expect(cancel.text.strip).to eq(t('components.manageable_authenticator.cancel'))
+    expect(rendered).not_to have_css('.manageable-authenticator__cancel-edit-button', visible: :all)
     expect(actions.map { |node| node['class'].split.first }).to eq(
-      %w[
-        manageable-authenticator__delete-button
-        usa-button
-        manageable-authenticator__save-rename-button
-      ],
+      %w[manageable-authenticator__delete-button manageable-authenticator__save-rename-button],
     )
+    expect(actions.last['class'].split).to include('order-first', 'tablet:order-0')
+  end
+
+  it 'is the DS row itself, so that it sits directly in .auth-methods__rows' do
+    element = rendered.at_css('lg-manageable-authenticator')
+
+    expect(element['class'].split).to include('auth-methods__row', 'flex-column')
+    expect(element.at_css('.manageable-authenticator__summary')['class'].split)
+      .to include('width-full')
   end
 
   it 'renders a hidden success alert for the element messages' do
@@ -192,6 +213,23 @@ RSpec.describe NDS::ManageableAuthenticatorComponent, type: :component do
     expect(container['hidden']).not_to be_nil
     expect(alert['tabindex']).to eq('-1')
     expect(alert.at_css('.usa-alert__text')).to be_present
+    expect(alert['class'].split).to include('usa-alert--success')
+    expect(alert).not_to have_css('.usa-alert__icon, .icon', visible: :all)
+  end
+
+  it 'renders the rename and delete confirmation toasts in templates' do
+    {
+      'updated' => 'components.manageable_authenticator.toast_updated',
+      'deleted' => 'components.manageable_authenticator.toast_deleted',
+    }.each do |toast_type, key|
+      template = rendered.at_css(
+        "template.manageable-authenticator__toast-template[data-toast='#{toast_type}']",
+      )
+      toast = template.at_css('lg-toast.toast')
+
+      expect(toast.text.strip).to eq(t(key))
+      expect(toast['data-show-delay']).to eq('0')
+    end
   end
 
   it 'does not load the legacy sidecar stylesheet, but keeps the element script' do
