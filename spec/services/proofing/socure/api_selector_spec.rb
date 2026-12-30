@@ -25,8 +25,8 @@ RSpec.describe Proofing::Socure::ApiSelector do
     end
 
     it 'applies only the percentage for the requested product' do
+      expect(described_class.riskos?(product: :kyc, user_uuid:)).to eq(true)
       expect(described_class.riskos?(product: :docv, user_uuid:)).to eq(false)
-      expect(described_class.riskos?(product: :phone_risk, user_uuid:)).to eq(false)
     end
 
     context 'when RiskOS is disabled' do
