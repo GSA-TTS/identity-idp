@@ -10,7 +10,7 @@ RSpec.describe Proofing::Socure::Riskos::Proofers::KycProofer do
 
   subject(:result) do
     described_class.new(
-      Proofing::Socure::IdPlus::Config.new(user_uuid: 'user-uuid', user_email: 'a@example.com'),
+      Proofing::Socure::Riskos::Config.new(user_uuid: 'user-uuid', user_email: 'a@example.com'),
       analytics,
       is_proofing_agent:,
     ).proof(first_name: 'Jane', last_name: 'Sample', ssn: '900-66-1234', dob: '1980-05-01')
@@ -148,7 +148,7 @@ RSpec.describe Proofing::Socure::Riskos::Proofers::KycProofer do
         success: false,
         vendor_name: 'socure_kyc',
         transaction_id: 'failed-reference-id',
-        exception: an_instance_of(Proofing::Socure::Riskos::Error),
+        exception: an_instance_of(Proofing::Socure::Riskos::CheckFailedError),
       )
       expect(result.exception.message).to eq('Invalid name. (400)')
       expect(result.to_h).to include(

@@ -19,7 +19,7 @@ module Proofing
               vendor_name: VENDOR_NAME,
               transaction_id: err.respond_to?(:reference_id) ? err.reference_id : nil,
               socure_api:,
-              socure_riskos: err.try(:socure_riskos),
+              socure_riskos: socure_riskos_from_error(err),
             )
           end
 

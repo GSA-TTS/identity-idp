@@ -20,7 +20,7 @@ RSpec.describe Proofing::Socure::Riskos::Requests::KycRequest do
 
   subject(:request) do
     described_class.new(
-      config: Proofing::Socure::IdPlus::Config.new(
+      config: Proofing::Socure::Riskos::Config.new(
         user_uuid: 'user-uuid',
         user_email: 'jane.sample@example.com',
       ),

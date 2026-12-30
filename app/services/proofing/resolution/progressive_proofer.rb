@@ -353,7 +353,7 @@ module Proofing
       def create_socure_proofer
         if Proofing::Socure::ApiSelector.riskos?(product: :kyc, user_uuid:)
           return Proofing::Socure::Riskos::Proofers::KycProofer.new(
-            Proofing::Socure::IdPlus::Config.new(user_uuid:, user_email:),
+            Proofing::Socure::Riskos::Config.new(user_uuid:, user_email:),
             @analytics,
             is_proofing_agent:,
           )
