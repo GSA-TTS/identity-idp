@@ -47,10 +47,28 @@ module MfaDeletionConcern
         app_name: APP_NAME,
       )
     end
+    subject = nds_mfa_deleted_subject(event) if Current.nds_layout?
 
     current_user.confirmed_email_addresses.each do |email_address|
       UserMailer.with(user: current_user, email_address: email_address)
         .mfa_deleted(subject: subject, disavowal_token: disavowal_token).deliver_now_or_later
+    end
+  end
+
+  def nds_mfa_deleted_subject(event)
+    case event
+    when :authenticator_disabled
+      t('nds.user_mailer.multi_factor_authentication.auth_app_deleted')
+    when :backup_codes_removed
+      t('nds.user_mailer.multi_factor_authentication.backup_codes_deleted')
+    when :phone_removed
+      t('nds.user_mailer.multi_factor_authentication.phone_deleted')
+    when :piv_cac_disabled
+      t('nds.user_mailer.multi_factor_authentication.piv_card_deleted')
+    when :webauthn_key_removed
+      t('nds.user_mailer.multi_factor_authentication.webauthn_deleted')
+    when :webauthn_platform_removed
+      t('nds.user_mailer.multi_factor_authentication.webauthn_platform_deleted')
     end
   end
 end

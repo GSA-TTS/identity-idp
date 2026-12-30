@@ -134,10 +134,28 @@ module MfaSetupConcern
     when :webauthn_platform_added
       t('user_mailer.multi_factor_authentication.webauthn_platform_added')
     end
+    subject = nds_mfa_added_subject(event_type) if Current.nds_layout?
 
     current_user.confirmed_email_addresses.each do |email_address|
       UserMailer.with(user: current_user, email_address: email_address)
         .mfa_added(subject: subject, disavowal_token: disavowal_token).deliver_now_or_later
+    end
+  end
+
+  def nds_mfa_added_subject(event_type)
+    case event_type
+    when :authenticator_enabled
+      t('nds.user_mailer.multi_factor_authentication.auth_app_added')
+    when :backup_codes_added
+      t('nds.user_mailer.multi_factor_authentication.backup_codes_added')
+    when :phone_added
+      t('nds.user_mailer.multi_factor_authentication.phone_added')
+    when :piv_cac_enabled
+      t('nds.user_mailer.multi_factor_authentication.piv_card_added')
+    when :webauthn_key_added
+      t('nds.user_mailer.multi_factor_authentication.webauthn_added')
+    when :webauthn_platform_added
+      t('nds.user_mailer.multi_factor_authentication.webauthn_platform_added')
     end
   end
 

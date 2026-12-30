@@ -1,0 +1,8 @@
+<% content_for :email_heading, t('nds.user_mailer.email_deleted.header', app_name: APP_NAME) %>
+<p>
+<%= t(
+      'nds.user_mailer.email_deleted.help_html',
+      help_link_html: link_to(t('nds.user_mailer.help_link_text', app_name: APP_NAME), MarketingSite.help_url),
+      contact_link_html: link_to(t('user_mailer.contact_link_text'), MarketingSite.contact_url),
+    ) %>
+</p>

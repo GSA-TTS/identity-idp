@@ -1914,6 +1914,7 @@ nds.link_sent.heading: Su teléfono está conectado
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta página abierta.
 nds.links.cancel_account_creation: Cancelar la creación de cuenta
+nds.mailer.event_timestamp: '%-d de %B de %Y a las %-l:%M %p'
 nds.mailer.gsa_name: la Administración de Servicios Generales de EE. UU.
 nds.mailer.help_link: Centro de ayuda
 nds.mailer.official_communication: 'Comunicación oficial de %{agency}'
@@ -2072,13 +2073,75 @@ nds.totp_setup.new.step_1: Ingrese un sobrenombre
 nds.totp_setup.new.step_2: Abra su aplicación de autenticación preferida
 nds.totp_setup.new.step_3: Escanee el código QR o ingrese el código de configuración manualmente en su aplicación de autenticación
 nds.totp_verification.invalid_code_body: Ese código no es válido. Ingrese el código actual de su aplicación de autenticación.
+nds.user_mailer.account_connected_to_sp.intro_html: Para desconectar su cuenta de %{sp_name}, %{sign_in_link_html}, ve a “Sus servicios conectados” en la barra lateral y haz clic en “Desconectar” debajo del servicio.
+nds.user_mailer.account_connected_to_sp.sign_in_link: inicie sesión en su cuenta
+nds.user_mailer.account_connected_to_sp.subject: Usted conectó su cuenta a %{sp_name}
+nds.user_mailer.account_disconnected_from_sp.intro: Visite %{sp_name} si desea volver a conectar su cuenta.
+nds.user_mailer.account_disconnected_from_sp.subject: Usted ha desconectado a %{sp_name} de su cuenta
+nds.user_mailer.add_email_associated_with_another_account.heading: Esta dirección de correo electrónico ya está asociada a otra cuenta de %{app_name}
+nds.user_mailer.add_email_associated_with_another_account.help_html: Si no solicitó un nuevo correo electrónico o sospecha que hubo un error, visite el %{help_link_html} o %{contact_link_html}.
+nds.user_mailer.add_email_associated_with_another_account.intro_html: Esta dirección de correo electrónico ya está asociada a otra cuenta de %{app_name_html}. Para quitar esta asociación, inicie sesión en la otra cuenta con esta dirección de correo electrónico y elimine la cuenta o quite la dirección de correo electrónico.
+nds.user_mailer.add_email_associated_with_another_account.reset_password_html: Si no recuerda su contraseña, vaya a %{app_name_html} para restablecerla.
+nds.user_mailer.add_email.footer: '¿No lo solicitó? Ignore este correo electrónico.'
+nds.user_mailer.add_email.header: Confirme esta dirección de correo electrónico para agregarla a su cuenta de %{app_name}.
+nds.user_mailer.add_email.subject: Confirme su correo electrónico
+nds.user_mailer.email_added.header: 'Si no la agregó, inicie sesión en %{app_name} para revisar sus direcciones de correo electrónico y cambiar la contraseña.'
+nds.user_mailer.email_added.help: 'Si la agregó, no necesita hacer nada.'
+nds.user_mailer.email_added.review_account: Revisar su cuenta
+nds.user_mailer.email_added.subject: Se añadió una nueva dirección de correo electrónico
 nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: '¿Está intentando cambiar su dirección de correo electrónico?'
 nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Gracias por enviar su dirección de correo electrónico.
+nds.user_mailer.email_confirmation_instructions.footer: Este vínculo vence en %{confirmation_period}.
 nds.user_mailer.email_confirmation_instructions.header: '%{intro} Confirme su dirección de correo electrónico para proteger su cuenta y recibir avisos importantes.'
 nds.user_mailer.email_confirmation_instructions.link_text: Confirmar correo
 nds.user_mailer.email_confirmation_instructions.subject: Confirme su correo electrónico
 nds.user_mailer.email_confirmation_instructions.time_limit: Tiene %{confirmation_period} para confirmar.
+nds.user_mailer.email_deleted.header: 'Se eliminó una dirección de correo electrónico de su cuenta de %{app_name}'
+nds.user_mailer.email_deleted.help_html: Si no deseaba eliminar esta dirección de correo electrónico, visite el %{help_link_html} o %{contact_link_html}.
+nds.user_mailer.email_deleted.subject: 'Se eliminó una dirección de correo electrónico de su cuenta de %{app_name}'
 nds.user_mailer.help_link_text: 'Centro de ayuda de %{app_name}'
+nds.user_mailer.multi_factor_authentication.added_subject: 'Se agregó un método de autenticación de %{app_name}'
+nds.user_mailer.multi_factor_authentication.auth_app_added: Se agregó una aplicación de autenticación como método de autenticación
+nds.user_mailer.multi_factor_authentication.auth_app_deleted: Se eliminó una aplicación de autenticación de sus métodos de autenticación
+nds.user_mailer.multi_factor_authentication.backup_codes_added: Se añadieron códigos de recuperación como método de autenticación
+nds.user_mailer.multi_factor_authentication.backup_codes_deleted: Los códigos de recuperación se eliminaron de sus métodos de autenticación
+nds.user_mailer.multi_factor_authentication.instructions_html: Si no fue usted, %{change_password_link_html} y cambie sus %{authentication_methods_link_html} inmediatamente.
+nds.user_mailer.multi_factor_authentication.phone_added: Se añadió un número de teléfono como método de autenticación.
+nds.user_mailer.multi_factor_authentication.phone_deleted: Se eliminó un número de teléfono de sus métodos de autenticación
+nds.user_mailer.multi_factor_authentication.piv_card_added: Se agregó una identificación de empleado gubernamental como método de autenticación
+nds.user_mailer.multi_factor_authentication.piv_card_deleted: Se eliminó una identificación de empleado gubernamental de sus métodos de autenticación
+nds.user_mailer.multi_factor_authentication.removed_subject: 'Se eliminó un método de autenticación de %{app_name}'
+nds.user_mailer.multi_factor_authentication.webauthn_added: Se agregó una clave de seguridad como método de autenticación
+nds.user_mailer.multi_factor_authentication.webauthn_deleted: Se eliminó una clave de seguridad de sus métodos de autenticación
+nds.user_mailer.multi_factor_authentication.webauthn_platform_added: Se añadió el desbloqueo facial o táctil como método de autenticación
+nds.user_mailer.multi_factor_authentication.webauthn_platform_deleted: El desbloqueo facial o táctil se eliminó de sus métodos de autenticación
+nds.user_mailer.new_device_sign_in_after_2fa.authentication_methods: métodos de autenticación
+nds.user_mailer.new_device_sign_in_after_2fa.header: 'Se inició sesión en un dispositivo nuevo'
+nds.user_mailer.new_device_sign_in_after_2fa.info_p1_html: Se usaron su correo electrónico y su contraseña de %{app_name_html} para iniciar sesión y completar la autenticación en un dispositivo nuevo.
+nds.user_mailer.new_device_sign_in_after_2fa.info_p2: Si reconoce esta actividad, no tiene que hacer nada.
+nds.user_mailer.new_device_sign_in_after_2fa.info_p3_html: Si no fue usted, %{reset_password_link_html} y cambie sus %{authentication_methods_link_html} inmediatamente.
+nds.user_mailer.new_device_sign_in_after_2fa.subject: Se inició sesión en %{app_name} desde un dispositivo nuevo
+nds.user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: Cuenta bloqueada
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: Inicio de sesión completado
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Contraseña aceptada
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Falló el segundo paso
+nds.user_mailer.new_device_sign_in_attempts.new_sign_in_from: 'Ubicación aproximada: %{location}'
+nds.user_mailer.new_device_sign_in_before_2fa.header: 'Intento de inicio de sesión en un dispositivo nuevo'
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.one: Se aceptaron su correo electrónico y su contraseña de %{app_name} en un dispositivo nuevo. El segundo paso falló una vez.
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.other: Se aceptaron su correo electrónico y su contraseña de %{app_name} en un dispositivo nuevo. El segundo paso falló %{count} veces.
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.zero: Se aceptaron su correo electrónico y su contraseña de %{app_name} en un dispositivo nuevo. El segundo paso no se completó.
+nds.user_mailer.new_device_sign_in_before_2fa.info_p2: Si reconoce esta actividad, no tiene que hacer nada.
+nds.user_mailer.new_device_sign_in_before_2fa.info_p3_html: La autenticación de dos factores protege su cuenta contra un acceso no autorizado. Si no fue usted, %{reset_password_link_html}.
+nds.user_mailer.new_device_sign_in_before_2fa.reset_password: restablezca de inmediato su contraseña
+nds.user_mailer.new_device_sign_in_before_2fa.subject: Intento de inicio de sesión en %{app_name} desde un dispositivo nuevo
+nds.user_mailer.password_changed.help_html: Si usted no hizo este cambio, %{disavowal_link_html}. Para obtener más ayuda, visite el %{help_link_html} o %{contact_link_html}.
+nds.user_mailer.password_changed.subject: Su contraseña cambió
+nds.user_mailer.personal_key_regenerated.help_html: <p>Se acaba de emitir una nueva clave personal de 16 caracteres para su cuenta de %{app_name}. Está recibiendo este correo electrónico comprobar que se trata de usted. Si acaba de iniciar sesión y restablecer su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no acaba de restablecer su clave personal o no está seguro, siga de inmediato estos pasos para proteger su cuenta:</p><ol><li><a href="%{reset_password_url}">Cambie su contraseña</a>. Elija una contraseña que no haya usado aún con esta cuenta. </li><li><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal. Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol>
+nds.user_mailer.personal_key_regenerated.intro: Nueva clave personal emitida
+nds.user_mailer.personal_key_regenerated.subject: 'Nueva clave personal emitida'
+nds.user_mailer.personal_key_sign_in.help_html: '<p>Si acaba de iniciar sesión en %{app_name} con su clave personal de 16 caracteres, no tiene que hacer nada.</p><p>Si no inició sesión o no está seguro, siga estos pasos de inmediato para proteger su cuenta:</p><ol><li><a href="%{reset_password_url}">Cambie su contraseña</a>. Elija una que no haya usado antes en esta cuenta.</li><li><a href="%{account_url}">Inicie sesión en su cuenta</a>. Compruebe que reconoce toda su información, incluidos los métodos de autenticación de dos factores.</li><li><a href="%{account_url}">Solicite una nueva clave personal</a>. No la comparta con nadie. Úsela solo para iniciar sesión en un sitio de confianza que utilice %{app_name}.</li></ol>'
+nds.user_mailer.personal_key_sign_in.intro: Se usó su clave personal para iniciar sesión
+nds.user_mailer.personal_key_sign_in.subject: 'Alerta de cuenta: Se usó su clave personal para iniciar sesión'
 nds.user_mailer.please_reset_password.call_to_action: 'Como medida de precaución, desactivamos su contraseña para mantener su información segura. Siga los pasos a continuación para restablecer su contraseña y proteger su cuenta:'
 nds.user_mailer.please_reset_password.header: 'Desactivamos su contraseña'
 nds.user_mailer.please_reset_password.intro: Detectamos actividad inusual en su cuenta de %{app_name}.
@@ -2099,6 +2162,7 @@ nds.user_mailer.signup_with_your_email.heading: 'Ya tiene una cuenta de %{app_na
 nds.user_mailer.signup_with_your_email.help_html: Si usted no solicitó una cuenta nueva o sospecha que hubo un error, visite el %{help_link_html} o %{contact_link_html}.
 nds.user_mailer.signup_with_your_email.intro_html: Este email ya está asociado a una cuenta %{app_name_html}, por lo tanto no podemos usarlo para crear una cuenta nueva. Para iniciar una sesión con su cuenta existente, siga el siguiente enlace. Si no intenta iniciar una sesión con este email, puede ignorar este mensaje.
 nds.user_mailer.signup_with_your_email.reset_password_html: Si no recuerda su contraseña, vaya a %{app_name_html} para restablecerla.
+nds.user_mailer.sp_connection.instructions_html: Si no fue usted, %{reset_password_html} y cambie sus %{auth_method_html} inmediatamente.
 nds.user_mailer.suspended_create_account.message: Hubo un problema al crear su cuenta de %{app_name} con esta dirección de correo electrónico. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
 nds.user_mailer.suspended_create_account.subject: No podemos crear su cuenta
 nds.user_mailer.suspended_reset_password.message: Hubo un problema al restablecer su contraseña. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.

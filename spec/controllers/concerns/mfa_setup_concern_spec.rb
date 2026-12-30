@@ -229,6 +229,23 @@ RSpec.describe MfaSetupConcern do
 
       send_mfa_added_email
     end
+
+    it 'describes every kind of method in the NDS version' do
+      Current.nds_layout_check = -> { true }
+      {
+        authenticator_enabled: 'auth_app_added',
+        backup_codes_added: 'backup_codes_added',
+        phone_added: 'phone_added',
+        piv_cac_enabled: 'piv_card_added',
+        webauthn_key_added: 'webauthn_added',
+        webauthn_platform_added: 'webauthn_platform_added',
+      }.each do |event_type, key|
+        controller.send_mfa_added_email(event_type:)
+
+        expect(ActionMailer::Base.deliveries.last.html_part.body)
+          .to have_css('h1', text: t("nds.user_mailer.multi_factor_authentication.#{key}"))
+      end
+    end
   end
 
   describe '#retire_deprecated_personal_key_after_mfa_setup' do

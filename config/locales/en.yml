@@ -1903,6 +1903,7 @@ nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this page open.
 nds.links.cancel_account_creation: Cancel account creation
+nds.mailer.event_timestamp: '%B %-d, %Y at %-l:%M %p'
 nds.mailer.gsa_name: 'U.S. General Services Administration'
 nds.mailer.help_link: Help Center
 nds.mailer.official_communication: This is an official communication of the %{agency}.
@@ -2061,13 +2062,75 @@ nds.totp_setup.new.step_1: Enter a nickname
 nds.totp_setup.new.step_2: Open your preferred authentication app
 nds.totp_setup.new.step_3: Scan the QR code or enter the set up code manually in your authentication app
 nds.totp_verification.invalid_code_body: That code is invalid. Enter the current code from your authentication app.
+nds.user_mailer.account_connected_to_sp.intro_html: 'To disconnect, %{sign_in_link_html} and open “Your connected services.” Select “Disconnect” under %{sp_name}.'
+nds.user_mailer.account_connected_to_sp.sign_in_link: 'sign in'
+nds.user_mailer.account_connected_to_sp.subject: '%{sp_name} is connected to your account'
+nds.user_mailer.account_disconnected_from_sp.intro: 'To reconnect, visit %{sp_name}’s website.'
+nds.user_mailer.account_disconnected_from_sp.subject: '%{sp_name} is no longer connected to your account'
+nds.user_mailer.add_email_associated_with_another_account.heading: 'This email address is already associated with another %{app_name} account'
+nds.user_mailer.add_email_associated_with_another_account.help_html: 'Didn’t try to add this address? Ignore this email. For help, visit the %{help_link_html} or %{contact_link_html}.'
+nds.user_mailer.add_email_associated_with_another_account.intro_html: 'This email address is already associated with another %{app_name_html} account. To remove this association, sign in with this email address to the other account and delete the account or remove the email association.'
+nds.user_mailer.add_email_associated_with_another_account.reset_password_html: 'Forgot your password? Reset it on the %{app_name_html} sign-in page.'
+nds.user_mailer.add_email.footer: 'Didn’t request this? Ignore this email.'
+nds.user_mailer.add_email.header: 'Add this address to your %{app_name} account.'
+nds.user_mailer.add_email.subject: Confirm your new email address
+nds.user_mailer.email_added.header: 'If you didn’t add it, sign in to %{app_name} to review your email addresses and change your password.'
+nds.user_mailer.email_added.help: 'If you added it, you don’t need to do anything.'
+nds.user_mailer.email_added.review_account: Review your account
+nds.user_mailer.email_added.subject: 'An email address was added to your account'
 nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: 'Confirm your new email address'
 nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 'Confirm your email address'
+nds.user_mailer.email_confirmation_instructions.footer: This link expires in %{confirmation_period}.
 nds.user_mailer.email_confirmation_instructions.header: '%{intro} to protect your account and receive important notices.'
 nds.user_mailer.email_confirmation_instructions.link_text: Confirm email address
 nds.user_mailer.email_confirmation_instructions.subject: 'Confirm your email address'
 nds.user_mailer.email_confirmation_instructions.time_limit: You have %{confirmation_period} to confirm.
+nds.user_mailer.email_deleted.header: 'An email address was removed from your %{app_name} account'
+nds.user_mailer.email_deleted.help_html: 'Didn’t mean to remove it? Visit the %{help_link_html} or %{contact_link_html}.'
+nds.user_mailer.email_deleted.subject: 'An email address was removed from your %{app_name} account'
 nds.user_mailer.help_link_text: '%{app_name} Help Center'
+nds.user_mailer.multi_factor_authentication.added_subject: '%{app_name} authentication method added'
+nds.user_mailer.multi_factor_authentication.auth_app_added: 'An authenticator app was added to your account'
+nds.user_mailer.multi_factor_authentication.auth_app_deleted: 'An authenticator app was removed from your account'
+nds.user_mailer.multi_factor_authentication.backup_codes_added: 'Backup codes were added to your account'
+nds.user_mailer.multi_factor_authentication.backup_codes_deleted: 'Backup codes were removed from your account'
+nds.user_mailer.multi_factor_authentication.instructions_html: 'If you didn’t make this change, %{change_password_link_html} and your %{authentication_methods_link_html} now.'
+nds.user_mailer.multi_factor_authentication.phone_added: 'A phone number was added to your account'
+nds.user_mailer.multi_factor_authentication.phone_deleted: 'A phone number was removed from your account'
+nds.user_mailer.multi_factor_authentication.piv_card_added: 'A government employee ID was added to your account'
+nds.user_mailer.multi_factor_authentication.piv_card_deleted: 'A government employee ID was removed from your account'
+nds.user_mailer.multi_factor_authentication.removed_subject: '%{app_name} authentication method removed'
+nds.user_mailer.multi_factor_authentication.webauthn_added: 'A security key was added to your account'
+nds.user_mailer.multi_factor_authentication.webauthn_deleted: 'A security key was removed from your account'
+nds.user_mailer.multi_factor_authentication.webauthn_platform_added: 'Face or touch unlock was added to your account'
+nds.user_mailer.multi_factor_authentication.webauthn_platform_deleted: 'Face or touch unlock was removed from your account'
+nds.user_mailer.new_device_sign_in_after_2fa.authentication_methods: authentication methods
+nds.user_mailer.new_device_sign_in_after_2fa.header: 'Sign-in completed on a new device'
+nds.user_mailer.new_device_sign_in_after_2fa.info_p1_html: 'Your %{app_name_html} email and password were used to sign in and authenticate on a new device.'
+nds.user_mailer.new_device_sign_in_after_2fa.info_p2: 'If it was you, you don’t need to do anything.'
+nds.user_mailer.new_device_sign_in_after_2fa.info_p3_html: 'If this wasn’t you, %{reset_password_link_html} and change your %{authentication_methods_link_html} now.'
+nds.user_mailer.new_device_sign_in_after_2fa.subject: '%{app_name} sign-in completed on a new device'
+nds.user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: Account locked
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: 'Sign-in completed'
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: 'Password accepted'
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 'Second step failed'
+nds.user_mailer.new_device_sign_in_attempts.new_sign_in_from: 'Approximate location: %{location}'
+nds.user_mailer.new_device_sign_in_before_2fa.header: 'Sign-in attempt on a new device'
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.one: 'Your %{app_name} email and password were accepted on a new device. The second step failed once.'
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.other: 'Your %{app_name} email and password were accepted on a new device. The second step failed %{count} times.'
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.zero: 'Your %{app_name} email and password were accepted on a new device. The second step wasn’t completed.'
+nds.user_mailer.new_device_sign_in_before_2fa.info_p2: 'If it was you, you don’t need to do anything.'
+nds.user_mailer.new_device_sign_in_before_2fa.info_p3_html: 'If this wasn’t you, %{reset_password_link_html} now.'
+nds.user_mailer.new_device_sign_in_before_2fa.reset_password: reset your password
+nds.user_mailer.new_device_sign_in_before_2fa.subject: '%{app_name} sign-in attempt on a new device'
+nds.user_mailer.password_changed.help_html: 'If you didn’t change it, %{disavowal_link_html} now. For help, visit the %{help_link_html} or %{contact_link_html}.'
+nds.user_mailer.password_changed.subject: 'Your password changed'
+nds.user_mailer.personal_key_regenerated.help_html: '<p>If you requested a new 16-character personal key for %{app_name}, you don’t need to do anything.</p><p>If you didn’t or you’re unsure, take these steps now:</p><ol><li><a href="%{reset_password_url}">Change your password</a>. Choose one you haven’t used for this account.</li><li><a href="%{account_url}">Sign in</a> and check your account information, including your two-factor authentication methods.</li><li><a href="%{account_url}">Request a new personal key</a> from your account page. Never share your key. Use it only to sign in to a trusted site that uses %{app_name}.</li></ol>'
+nds.user_mailer.personal_key_regenerated.intro: 'A new personal key was issued'
+nds.user_mailer.personal_key_regenerated.subject: 'A new personal key was issued'
+nds.user_mailer.personal_key_sign_in.help_html: '<p>If you used your 16-character personal key to sign in to %{app_name}, you don’t need to do anything.</p><p>If you didn’t or you’re unsure, take these steps now:</p><ol><li><a href="%{reset_password_url}">Change your password</a>. Choose one you haven’t used for this account.</li><li><a href="%{account_url}">Sign in</a> and check your account information, including your two-factor authentication methods.</li><li><a href="%{account_url}">Request a new personal key</a> from your account page. Never share your key. Use it only to sign in to a trusted site that uses %{app_name}.</li></ol>'
+nds.user_mailer.personal_key_sign_in.intro: 'Your personal key was used to sign in'
+nds.user_mailer.personal_key_sign_in.subject: 'Account alert: Your personal key was used to sign in'
 nds.user_mailer.please_reset_password.call_to_action: 'Reset your password now.'
 nds.user_mailer.please_reset_password.header: 'We disabled your password'
 nds.user_mailer.please_reset_password.intro: 'We noticed unusual activity on your %{app_name} account.'
@@ -2088,6 +2151,7 @@ nds.user_mailer.signup_with_your_email.heading: 'You already have a %{app_name} 
 nds.user_mailer.signup_with_your_email.help_html: 'Didn’t try to create an account? Ignore this email. For help, visit the %{help_link_html} or %{contact_link_html}.'
 nds.user_mailer.signup_with_your_email.intro_html: 'Sign in to %{app_name_html} with this email address instead of creating a new account.'
 nds.user_mailer.signup_with_your_email.reset_password_html: 'Forgot your password? Reset it on the %{app_name_html} sign-in page.'
+nds.user_mailer.sp_connection.instructions_html: 'If you didn’t make this change, %{reset_password_html} and change your %{auth_method_html} now.'
 nds.user_mailer.suspended_create_account.message: 'For help creating a %{app_name} account with this email address, call %{contact_number}. Give the agent this support code: %{support_code}.'
 nds.user_mailer.suspended_create_account.subject: 'We couldn’t create your account'
 nds.user_mailer.suspended_reset_password.message: 'Call %{contact_number} for help. Give the agent this support code: %{support_code}.'

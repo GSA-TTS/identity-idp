@@ -59,5 +59,22 @@ RSpec.describe MfaDeletionConcern do
 
       result
     end
+
+    it 'describes every kind of method in the NDS version' do
+      Current.nds_layout_check = -> { true }
+      {
+        authenticator_disabled: 'auth_app_deleted',
+        backup_codes_removed: 'backup_codes_deleted',
+        phone_removed: 'phone_deleted',
+        piv_cac_disabled: 'piv_card_deleted',
+        webauthn_key_removed: 'webauthn_deleted',
+        webauthn_platform_removed: 'webauthn_platform_deleted',
+      }.each do |event_type, key|
+        controller.handle_successful_mfa_deletion(event_type:)
+
+        expect(ActionMailer::Base.deliveries.last.html_part.body)
+          .to have_css('h1', text: t("nds.user_mailer.multi_factor_authentication.#{key}"))
+      end
+    end
   end
 end

@@ -1,0 +1,13 @@
+<p class="lead">
+  <%= t('nds.user_mailer.email_added.header', app_name: APP_NAME) %>
+</p>
+
+<%= render 'nds/shared/email_action',
+           label: t('nds.user_mailer.email_added.review_account'),
+           url: account_url %>
+
+<hr>
+
+<p>
+  <%= t('nds.user_mailer.email_added.help') %>
+</p>
