@@ -30,6 +30,9 @@ module Proofing
           attributes['status_code']
         end
 
+        # HACK: The legacy response parsers take this object in place of a Faraday::Response. That
+        # only works because #body is the only method they call on it.
+        #
         # @return [Hash]
         def body
           return attributes['response'] || {} if success?

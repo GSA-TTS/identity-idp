@@ -581,6 +581,7 @@ socure_riskos_docv_percent: 0
 socure_riskos_docv_use_case_key_id_only: ''
 socure_riskos_docv_use_case_key_id_w_selfie: ''
 socure_riskos_enabled: false
+socure_riskos_fetch_timeout_in_seconds: 5
 socure_riskos_kyc_percent: 0
 socure_riskos_phone_risk_percent: 0
 socure_riskos_timeout_in_seconds: 30

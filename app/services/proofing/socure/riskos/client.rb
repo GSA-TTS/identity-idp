@@ -8,14 +8,19 @@ module Proofing
       class Client
         EVALUATION_PATH = '/api/evaluation'
 
-        # Only reads are retried. Every POST starts a new evaluation.
+        # Quick retries for a brief interruption. Only reads are retried, since every POST starts a
+        # new evaluation.
+        #
+        # 429 is left out because RiskOS says how long to wait, which can be longer than a caller
+        # should block for. See RequestError#retry_after.
+        MAX_RETRIES = 2
         RETRY_OPTIONS = {
-          max: 2,
           interval: 0.5,
+          interval_randomness: 0.5,
           backoff_factor: 2,
           max_interval: 2,
           methods: %i[get],
-          retry_statuses: [429, 502, 503, 504],
+          retry_statuses: [502, 503, 504],
           exceptions: [Faraday::ConnectionFailed, Faraday::RetriableResponse],
         }.freeze
 
@@ -27,9 +32,15 @@ module Proofing
         # @param [String] workflow name of the workflow to run
         # @param [Hash] individual fields for data.individual
         # @param [String] user_uuid
+        # @param [Integer] timeout in seconds. RiskOS runs the whole workflow before it answers.
         # @return [Evaluation]
-        # @raise [Error, Proofing::TimeoutError]
-        def create_evaluation(workflow:, individual:, user_uuid:)
+        # @raise [RequestError, Proofing::TimeoutError]
+        def create_evaluation(
+          workflow:,
+          individual:,
+          user_uuid:,
+          timeout: IdentityConfig.store.socure_riskos_timeout_in_seconds
+        )
           body = {
             id: SecureRandom.uuid,
             timestamp: Time.zone.now.utc.iso8601(3),
@@ -40,15 +51,23 @@ module Proofing
             },
           }.to_json
 
-          parse_evaluation(request { connection.post(EVALUATION_PATH, body, &request_options) })
+          parse_evaluation(
+            request { connection(timeout:).post(EVALUATION_PATH, body, &request_options) },
+          )
         end
 
+        # Has a shorter timeout, since RiskOS only looks up an evaluation that already ran.
+        #
         # @param [String] eval_id
+        # @param [Integer] max_retries 0 when a user is waiting for the page to load
         # @return [Evaluation]
-        # @raise [Error, Proofing::TimeoutError]
-        def fetch_evaluation(eval_id:)
+        # @raise [RequestError, Proofing::TimeoutError]
+        def fetch_evaluation(eval_id:, max_retries: MAX_RETRIES)
+          timeout = IdentityConfig.store.socure_riskos_fetch_timeout_in_seconds
           path = "#{EVALUATION_PATH}/#{ERB::Util.url_encode(eval_id)}"
-          parse_evaluation(request { connection.get(path, &request_options) })
+          parse_evaluation(
+            request { connection(timeout:, max_retries:).get(path, &request_options) },
+          )
         end
 
         private
@@ -66,13 +85,13 @@ module Proofing
           ->(req) { req.options.context = { service_name: } }
         end
 
-        def connection
+        def connection(timeout:, max_retries: MAX_RETRIES)
           Faraday.new(url: IdentityConfig.store.socure_riskos_base_url, headers:) do |conn|
             conn.response :raise_error
-            conn.request :retry, **RETRY_OPTIONS
+            conn.request :retry, max: max_retries, retry_block: method(:log_retry), **RETRY_OPTIONS
             conn.request :instrumentation, name: 'request_metric.faraday'
             conn.response :json
-            conn.options.timeout = IdentityConfig.store.socure_riskos_timeout_in_seconds
+            conn.options.timeout = timeout
           end
         end
 
@@ -86,14 +105,31 @@ module Proofing
 
         def parse_evaluation(response)
           return Evaluation.new(response.body) if response.body.is_a?(Hash)
-          raise Error.new('Unexpected response from RiskOS', status: response.status)
+          raise RequestError.new('Unexpected response from RiskOS', status: response.status)
+        end
+
+        def log_retry(retry_count:, exception:, **)
+          NewRelic::Agent.notice_error(
+            exception,
+            custom_params: { retry: retry_count, service_name: },
+          )
         end
 
         # Leaves out RiskOS's invalid_args, which can repeat submitted values.
         def build_error(err)
           body = err.response_body
-          message = body['error'] if body.is_a?(Hash)
-          Error.new(message || 'RiskOS request failed', status: err.response_status)
+          body = {} unless body.is_a?(Hash)
+          RequestError.new(
+            body['error'] || 'RiskOS request failed',
+            status: err.response_status,
+            retry_after: retry_after(body, err.response_headers || {}),
+          )
+        end
+
+        # RiskOS uses X-Retry-After instead of the standard Retry-After, and may leave it out.
+        def retry_after(body, headers)
+          value = body['retry_after_seconds'] || headers['X-Retry-After']
+          Float(value, exception: false)&.ceil
         end
 
         def timeout?(err)

@@ -22,8 +22,17 @@ RSpec.describe Proofing::Socure::Riskos::Evaluation do
 
     it 'raises an error when the check is missing' do
       expect { evaluation.check!('kyc', 'kycplus') }.to raise_error(
-        Proofing::Socure::Riskos::Error, 'No kyc or kycplus result in evaluation'
+        Proofing::Socure::Riskos::CheckFailedError, 'No kyc or kycplus result in evaluation'
       )
+    end
+
+    it 'returns the last check when a workflow runs the same one twice' do
+      first = body['data_enrichments'][0]
+      body['data_enrichments'] << first.deep_dup.tap do |last|
+        last['response']['referenceId'] = 'last-reference-id'
+      end
+
+      expect(evaluation.check!('phonerisk').reference_id).to eq('last-reference-id')
     end
 
     context 'when the check failed but RiskOS still decided ACCEPT' do
@@ -32,12 +41,12 @@ RSpec.describe Proofing::Socure::Riskos::Evaluation do
       it 'raises an error with the details Socure gave' do
         expect(evaluation.analytics_attributes[:decision]).to eq('ACCEPT')
         expect { evaluation.check!('phonerisk') }.to raise_error(
-          Proofing::Socure::Riskos::Error,
+          Proofing::Socure::Riskos::CheckFailedError,
         ) do |error|
           expect(error.message).to start_with('Invalid request.').and end_with('(400)')
-          expect(error.status).to eq(400)
+          expect(error.check_status).to eq(400)
           expect(error.reference_id).to eq('failed-reference-id')
-          expect(error.socure_riskos).to include(workflow: 'phone_risk', decision: 'ACCEPT')
+          expect(error.evaluation).to be(evaluation)
         end
       end
     end
@@ -49,7 +58,7 @@ RSpec.describe Proofing::Socure::Riskos::Evaluation do
 
       it 'raises an error with a generic message' do
         expect { evaluation.check!('phonerisk') }.to raise_error(
-          Proofing::Socure::Riskos::Error, 'Check did not complete (500)'
+          Proofing::Socure::Riskos::CheckFailedError, 'Check did not complete (500)'
         )
       end
     end
@@ -58,7 +67,7 @@ RSpec.describe Proofing::Socure::Riskos::Evaluation do
       let(:body) { { 'eval_id' => 'eval-id' } }
 
       it 'raises an error' do
-        expect { evaluation.check!('phonerisk') }.to raise_error(Proofing::Socure::Riskos::Error)
+        expect { evaluation.check!('phonerisk') }.to raise_error(Proofing::Socure::Riskos::CheckFailedError)
       end
     end
   end

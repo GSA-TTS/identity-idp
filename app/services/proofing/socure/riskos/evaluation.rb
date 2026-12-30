@@ -24,17 +24,13 @@ module Proofing
 
         # @param [Array<String>] modules any of the Socure modules that count as this check
         # @return [Enrichment] the successful check
-        # @raise [Error] if the check is missing or failed
+        # @raise [CheckFailedError] if the check is missing or failed
         def check!(*modules)
+          # A workflow can run the same check in more than one step. The last one is final.
           enrichment = enrichments.reverse.find { |item| item.modules.intersect?(modules) }
           return enrichment if enrichment&.success?
 
-          raise Error.new(
-            enrichment&.error_message || "No #{modules.join(' or ')} result in evaluation",
-            status: enrichment&.status,
-            reference_id: enrichment&.reference_id,
-            socure_riskos: analytics_attributes,
-          )
+          raise CheckFailedError.new(modules.join(' or '), evaluation: self, enrichment:)
         end
 
         # @return [Array<Enrichment>]

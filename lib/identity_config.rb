@@ -613,6 +613,7 @@ module IdentityConfig
     config.add(:socure_riskos_docv_use_case_key_id_only, type: :string)
     config.add(:socure_riskos_docv_use_case_key_id_w_selfie, type: :string)
     config.add(:socure_riskos_enabled, type: :boolean)
+    config.add(:socure_riskos_fetch_timeout_in_seconds, type: :integer)
     config.add(:socure_riskos_kyc_percent, type: :integer)
     config.add(:socure_riskos_phone_risk_percent, type: :integer)
     config.add(:socure_riskos_timeout_in_seconds, type: :integer)
