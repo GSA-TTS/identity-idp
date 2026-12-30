@@ -48,6 +48,31 @@ RSpec.describe Idv::DigitalIdController do
         expect(response).to have_http_status(:not_found)
       end
     end
+
+    context 'with the app offered, on an Android phone' do
+      render_views
+
+      before do
+        allow(FeatureManagement).to receive(:digital_id_in_app_enabled?).and_return(true)
+        allow(IdentityConfig.store).to receive(:native_app_android_apps).and_return(
+          [{ 'package_name' => 'gov.login.app', 'sha256_cert_fingerprints' => ['AA:BB'] }],
+        )
+        request.headers['User-Agent'] = PassportChipOfferHelper::ANDROID_USER_AGENT
+        request.env['HTTPS'] = 'on'
+      end
+
+      it 'opens the app with an intent for its package, and keeps the https link in the QR code' do
+        get :show
+
+        uuid = document_capture_session.reload.uuid
+        https = idv_digital_id_url('document-capture-session': uuid)
+        expect(response.body).to include(
+          "intent://#{URI(https).host}/verify/digital_id?document-capture-session=#{uuid}\
+#Intent;scheme=https;package=gov.login.app;",
+        )
+        expect(assigns(:app_link)).to eq(https)
+      end
+    end
   end
 
   describe '#new' do

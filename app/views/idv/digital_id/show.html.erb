@@ -29,7 +29,7 @@
   <p class="display-none tablet:display-block"><%= t('doc_auth.passport_chip.scan') %></p>
   <%= image_tag @qr_code, width: 240, height: 240, alt: t('doc_auth.passport_chip.qr_alt', app_name: APP_NAME), class: 'display-none tablet:display-block' %>
   <p class="margin-top-2 tablet:display-none">
-    <%= link_to t('doc_auth.passport_chip.app_link', app_name: APP_NAME), @app_link, class: 'usa-button usa-button--outline usa-button--wide' %>
+    <%= link_to t('doc_auth.passport_chip.app_link', app_name: APP_NAME), @app_open_link, class: 'usa-button usa-button--outline usa-button--wide' %>
   </p>
   <%= render 'idv/passport_chip/store_links' %>
   <%= render AlertComponent.new(type: :info, class: 'margin-top-4') do %>
