@@ -19,7 +19,7 @@ module Proofing
         # @raise [Error, Proofing::TimeoutError]
         def send_request
           build_response(
-            client.create_evaluation(workflow:, individual:, user_uuid: config.user_uuid),
+            client.create_evaluation(workflow:, individual:, user_uuid: config.user_uuid, custom:),
           )
         end
 
@@ -38,6 +38,11 @@ module Proofing
               country: 'US',
             }.compact_blank,
           }.compact_blank
+        end
+
+        # @return [Hash] fields for data.custom
+        def custom
+          {}
         end
 
         private

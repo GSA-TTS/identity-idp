@@ -44,7 +44,7 @@ RSpec.describe Proofing::Socure::Riskos::Requests::KycRequest do
           expect(JSON.parse(req.body, symbolize_names: true)).to include(
             workflow: 'kyc',
             data: {
-              custom: { customer_user_id: 'user-uuid' },
+              custom: { customer_user_id: 'user-uuid', country_of_origin: 'US' },
               individual: {
                 given_name: 'Jane',
                 family_name: 'Sample',

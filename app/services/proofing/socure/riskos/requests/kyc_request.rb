@@ -22,6 +22,11 @@ module Proofing
             )
           end
 
+          # RiskOS only passes this on from data.custom. It ignores it in data.individual.
+          def custom
+            { country_of_origin: 'US' }
+          end
+
           private
 
           def workflow

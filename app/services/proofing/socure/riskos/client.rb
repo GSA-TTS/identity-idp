@@ -32,6 +32,7 @@ module Proofing
         # @param [String] workflow name of the workflow to run
         # @param [Hash] individual fields for data.individual
         # @param [String] user_uuid
+        # @param [Hash] custom more fields for data.custom, which RiskOS passes on to each check
         # @param [Integer] timeout in seconds. RiskOS runs the whole workflow before it answers.
         # @return [Evaluation]
         # @raise [RequestError, Proofing::TimeoutError]
@@ -39,6 +40,7 @@ module Proofing
           workflow:,
           individual:,
           user_uuid:,
+          custom: {},
           timeout: IdentityConfig.store.socure_riskos_timeout_in_seconds
         )
           body = {
@@ -47,7 +49,7 @@ module Proofing
             workflow:,
             data: {
               individual:,
-              custom: { customer_user_id: user_uuid },
+              custom: { customer_user_id: user_uuid, **custom },
             },
           }.to_json
 
