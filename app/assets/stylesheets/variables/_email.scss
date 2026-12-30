@@ -63,7 +63,7 @@ $block-grid-gutter: $global-gutter;
 $global-font-color: $gray;
 $body-font-family: 'Arial', 'Helvetica', sans-serif;
 $global-font-weight: normal;
-$header-color: inherit;
+$header-color: $secondary-color;
 $global-line-height: 1.5;
 $global-font-size: 16px;
 $body-line-height: $global-line-height;

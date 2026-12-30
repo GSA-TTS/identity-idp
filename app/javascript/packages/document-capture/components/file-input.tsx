@@ -16,9 +16,12 @@ import type {
 import { useI18n } from '@18f/identity-react-i18n';
 import { SpinnerDots } from '@18f/identity-components';
 import { useInstanceId } from '@18f/identity-react-hooks';
+import { getAssetPath } from '@18f/identity-assets';
 import FileImage from './file-image';
+import SubmissionPendingContext from '../context/submission-pending';
 import StatusMessage, { Status } from './status-message';
 import DeviceContext from '../context/device';
+import { InPersonContext } from '../context';
 import usePrevious from '../hooks/use-previous';
 
 interface FileInputProps {
@@ -35,7 +38,7 @@ interface FileInputProps {
   /**
    * Banner overlay text
    */
-  bannerText: string;
+  bannerText?: string;
 
   /**
    * Error message text to show on invalid file type selection
@@ -195,6 +198,23 @@ function getAriaDescribedby({
   return optionalHintId;
 }
 
+const TRUNCATED_NAME_END_LENGTH = 10;
+
+function MiddleTruncatedName({ name }: { name: string }) {
+  const splitAt = Math.max(name.length - TRUNCATED_NAME_END_LENGTH, 0);
+  return (
+    <span className="usa-file-input__preview-name" title={name}>
+      <span className="usa-sr-only">{name}</span>
+      <span className="usa-file-input__preview-name-start" aria-hidden>
+        {name.slice(0, splitAt)}
+      </span>
+      <span className="usa-file-input__preview-name-end" aria-hidden>
+        {name.slice(splitAt)}
+      </span>
+    </span>
+  );
+}
+
 function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
   const {
     label,
@@ -218,6 +238,8 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
   const { t, formatHTML } = useI18n();
   const instanceId = useInstanceId();
   const { isMobile } = useContext(DeviceContext);
+  const { ndsLayout } = useContext(InPersonContext);
+  const isSubmissionPending = useContext(SubmissionPendingContext);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const previousValue = usePrevious(value);
   const previousIsValuePending = usePrevious(isValuePending);
@@ -248,6 +270,7 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
   // they don't have a preview. This shows the name of the file in the upload
   // box (using the existing preview) when the file name ends with .yml
   const isYAMLFile: boolean = value instanceof window.File && value.name.endsWith('.yml');
+  const showNDSImagePreview = Boolean(ndsLayout && value && !isValuePending && isImage(value));
   const isIdCapture: boolean = !(label === t('doc_auth.headings.document_capture_selfie'));
 
   /**
@@ -274,6 +297,24 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
   }
 
   const shownErrorMessage = errorMessage ?? ownErrorMessage;
+  // NDS shows the design system's form validation message below the field, with its status icon.
+  const errorStatusMessage = (
+    <StatusMessage status={Status.ERROR} id={errorId}>
+      {ndsLayout && shownErrorMessage && (
+        <svg
+          className="usa-icon"
+          width={20}
+          height={20}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <use href={`${getAssetPath('nds-icons/symbols.svg')}#error`} />
+        </svg>
+      )}
+      {shownErrorMessage}
+    </StatusMessage>
+  );
 
   let successMessage: string | undefined;
   if (isUpdated) {
@@ -283,6 +324,10 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
   } else if (isPendingValueReceived) {
     successMessage = fileLoadedText;
   }
+
+  // In NDS the new image preview confirms an update, so the message is for screen readers only.
+  const isSuccessMessageVisuallyHidden =
+    ndsLayout || successMessage === fileLoadingText || successMessage === fileLoadedText;
 
   const ariaDescribedby = getAriaDescribedby({
     hint,
@@ -296,9 +341,9 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
   return (
     <div
       className={[
-        (shownErrorMessage || isUpdated) && 'usa-form-group',
+        (shownErrorMessage || (isUpdated && !ndsLayout)) && 'usa-form-group',
         shownErrorMessage && 'usa-form-group--error',
-        isUpdated && !shownErrorMessage && 'usa-form-group--success',
+        isUpdated && !shownErrorMessage && !ndsLayout && 'usa-form-group--success',
       ]
         .filter(Boolean)
         .join(' ')}
@@ -306,7 +351,12 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
       <label
         id={labelId}
         htmlFor={inputId}
-        className={['usa-label', shownErrorMessage && 'usa-label--error'].filter(Boolean).join(' ')}
+        className={[
+          ndsLayout ? 'usa-sr-only' : 'usa-label',
+          shownErrorMessage && 'usa-label--error',
+        ]
+          .filter(Boolean)
+          .join(' ')}
       >
         {label}
       </label>
@@ -316,25 +366,13 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
         </span>
       )}
 
-      <StatusMessage status={Status.ERROR} id={errorId}>
-        {shownErrorMessage}
-      </StatusMessage>
+      {!ndsLayout && errorStatusMessage}
 
-      <span
-        className={
-          successMessage === fileLoadingText || successMessage === fileLoadedText
-            ? 'usa-sr-only'
-            : undefined
-        }
-      >
+      <span className={isSuccessMessageVisuallyHidden ? 'usa-sr-only' : undefined}>
         <StatusMessage
           id={successId}
           status={Status.SUCCESS}
-          className={
-            successMessage === fileLoadingText || successMessage === fileLoadedText
-              ? 'usa-sr-only'
-              : undefined
-          }
+          className={isSuccessMessageVisuallyHidden ? 'usa-sr-only' : undefined}
         >
           {!shownErrorMessage && successMessage}
         </StatusMessage>
@@ -347,6 +385,7 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
           value && !isValuePending && 'usa-file-input--has-value',
           isValuePending && 'usa-file-input--value-pending',
           isIdCapture && 'usa-file-input--is-id-capture',
+          isSubmissionPending && 'usa-file-input--disabled',
         ]
           .filter(Boolean)
           .join(' ')}
@@ -354,8 +393,58 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
         onDragLeave={() => setIsDraggingOver(false)}
         onDrop={() => setIsDraggingOver(false)}
       >
-        <div className="usa-file-input__target">
-          {value && !isValuePending && (!isMobile || isYAMLFile) && (
+        <div
+          className={[
+            'usa-file-input__target',
+            showNDSImagePreview && 'usa-file-input__target--image-preview',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {showNDSImagePreview && value && (
+            <div className="usa-file-input__preview">
+              <span className="usa-sr-only">
+                {t('doc_auth.forms.selected_file')}
+                {value instanceof window.File && `: ${value.name}`}
+              </span>
+              {value instanceof window.Blob ? (
+                <FileImage file={value} alt="" className="usa-file-input__preview-image" />
+              ) : (
+                <img src={value} alt="" className="usa-file-input__preview-image" />
+              )}
+            </div>
+          )}
+          {ndsLayout && value && !isValuePending && (
+            <>
+              {!showNDSImagePreview && (
+                <div className="usa-file-input__preview">
+                  <span className="usa-sr-only">{t('doc_auth.forms.selected_file')}: </span>
+                  {value instanceof window.File ? (
+                    <MiddleTruncatedName name={value.name} />
+                  ) : (
+                    t('doc_auth.forms.selected_file')
+                  )}
+                </div>
+              )}
+              <div className="usa-file-input__preview-heading">
+                <button
+                  type="button"
+                  className="usa-button usa-button--secondary usa-file-input__remove"
+                  disabled={isSubmissionPending}
+                  onClick={() => {
+                    if (inputRef.current) {
+                      inputRef.current.value = '';
+                    }
+                    onChange(null);
+                  }}
+                >
+                  {t('doc_auth.forms.remove_file')}
+                  <span className="usa-sr-only"> {label}</span>
+                </button>
+              </div>
+            </>
+          )}
+          {!ndsLayout && value && !isValuePending && (!isMobile || isYAMLFile) && (
             <div className="usa-file-input__preview-heading">
               <span>
                 {value instanceof window.File && (
@@ -368,7 +457,7 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
               <span className="usa-file-input__choose">{t('doc_auth.forms.change_file')}</span>
             </div>
           )}
-          {value && !isValuePending && isImage(value) && (
+          {!ndsLayout && value && !isValuePending && isImage(value) && (
             <div className="usa-file-input__preview" aria-hidden="true">
               {value instanceof window.Blob ? (
                 <FileImage file={value} alt="" className="usa-file-input__preview-image" />
@@ -379,7 +468,10 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
           )}
           {!value && !isValuePending && (
             <div className="usa-file-input__instructions" aria-hidden="true">
-              <strong className="usa-file-input__banner-text">{bannerText}</strong>
+              {ndsLayout && (
+                <strong className="usa-file-input__instructions-heading">{label}</strong>
+              )}
+              {bannerText && <strong className="usa-file-input__banner-text">{bannerText}</strong>}
               {showInnerHint && (
                 <span className="usa-file-input__drag-text" id={innerHintId}>
                   {formatHTML(t('doc_auth.forms.choose_file_html'), {
@@ -401,6 +493,7 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
             className="usa-file-input__input"
             type="file"
             aria-busy={isValuePending}
+            disabled={isSubmissionPending}
             onChange={onChangeIfValid}
             onClick={onClick}
             onDrop={onDrop}
@@ -410,6 +503,7 @@ function FileInput(props: FileInputProps, ref: ForwardedRef<any>) {
           />
         </div>
       </div>
+      {ndsLayout && errorStatusMessage}
     </div>
   );
 }

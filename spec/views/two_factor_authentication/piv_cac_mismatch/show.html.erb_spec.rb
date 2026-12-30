@@ -130,11 +130,8 @@ RSpec.describe 'two_factor_authentication/piv_cac_mismatch/show.html.erb' do
       expect(rendered).to have_css('h1', count: 1)
     end
 
-    it 'provides a cancel button that signs the user out' do
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button.usa-button--tertiary[href='#{sign_out_url}']",
-        text: t('links.cancel'),
-      )
+    it 'does not offer a cancel button alongside other actions' do
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
     context 'when user has other authentication methods' do
@@ -142,9 +139,9 @@ RSpec.describe 'two_factor_authentication/piv_cac_mismatch/show.html.erb' do
       let(:piv_cac_required) { false }
 
       it 'renders the instructions' do
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+        expect(rendered).not_to have_css('hr.divider')
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy--muted p',
+          '.auth__intro-description p',
           text: t('two_factor_authentication.piv_cac_mismatch.instructions'),
         )
       end
@@ -190,7 +187,7 @@ RSpec.describe 'two_factor_authentication/piv_cac_mismatch/show.html.erb' do
 
       it 'renders the instructions and a destructive delete account button' do
         expect(rendered).to have_css(
-          '.auth__form-page-body .copy--muted p',
+          '.auth__intro-description p',
           text: t(
             'two_factor_authentication.piv_cac_mismatch.instructions_no_other_method',
             app_name: APP_NAME,
@@ -208,7 +205,7 @@ RSpec.describe 'two_factor_authentication/piv_cac_mismatch/show.html.erb' do
 
         it 'offers recovery without a legacy deletion link' do
           expect(rendered).to have_css(
-            '.auth__form-page-body .copy--muted p',
+            '.auth__intro-description p',
             text: t('two_factor_authentication.piv_cac_mismatch.instructions_recovery'),
           )
           expect(rendered).to have_css(

@@ -14,6 +14,8 @@ module EventDisavowal
 
     def submit(params)
       self.password = params[:password]
+      self.password_confirmation = params[:password_confirmation]
+      self.validate_confirmation = params.key?(:password_confirmation)
 
       success = valid?
       handle_valid_password if success
@@ -28,7 +30,10 @@ module EventDisavowal
     end
 
     def update_user
-      user.update!(password: password)
+      ActiveRecord::Base.transaction do
+        user.update!(password: password)
+        user.site_key&.forget_password!
+      end
     end
 
     def mark_profile_inactive

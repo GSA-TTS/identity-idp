@@ -47,10 +47,7 @@ RSpec.describe 'shared/wait.html.erb' do
         '.auth__intro-description',
         text: t('doc_auth.info.interstitial_eta'),
       )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: t('doc_auth.info.interstitial_thanks'),
-      )
+      expect(rendered).not_to have_text(t('doc_auth.info.interstitial_thanks'))
     end
 
     it 'keeps the meta refresh and renders no actions, like the legacy page' do
@@ -61,8 +58,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
     it 'sets the verification header progress to the verify info substep' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '7 / 12',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 7, total: 12),
       )
     end
 
@@ -71,8 +68,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
       it 'sets the verification header progress to the phone substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '8 / 12',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 8, total: 12),
         )
       end
     end
@@ -82,8 +79,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
       it 'sets the verification header progress to the verify info substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '7 / 12',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 7, total: 12),
         )
       end
     end
@@ -93,8 +90,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
       it 'uses the passed substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '8 / 12',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 8, total: 12),
         )
       end
     end

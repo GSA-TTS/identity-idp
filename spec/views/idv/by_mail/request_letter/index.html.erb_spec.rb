@@ -82,14 +82,34 @@ RSpec.describe 'idv/by_mail/request_letter/index.html.erb' do
         "form[action='#{idv_request_letter_path}'] button",
         text: t('idv.buttons.mail.send'),
       )
-      expect(rendered).to have_link(t('forms.buttons.back'), href: idv_phone_path)
+      expect(rendered).to have_css('.nds-summary__action .usa-button--tertiary.usa-button--md')
     end
 
-    context 'when idv is by mail only' do
+    it 'renders a tertiary back button to the phone step by default' do
+      expect(rendered).to have_css(
+        "a.usa-button--tertiary[href='#{idv_phone_path}']",
+        text: t('forms.buttons.back'),
+      )
+      expect(rendered).not_to have_link(t('links.cancel'))
+    end
+
+    context 'has page to go back to' do
+      let(:go_back_path) { idv_otp_verification_path }
+
+      it 'renders back button to return to previous path' do
+        expect(rendered).to have_link(t('forms.buttons.back'), href: go_back_path)
+      end
+    end
+
+    context 'when by mail is the only option' do
       let(:idv_by_mail_only) { true }
 
-      it 'offers cancel instead of back' do
-        expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'gpo'))
+      it 'renders a tertiary cancel button instead of back' do
+        expect(rendered).to have_css(
+          "a.usa-button--tertiary[href='#{idv_cancel_path(step: 'gpo')}']",
+          text: t('links.cancel'),
+        )
+        expect(rendered).not_to have_link(t('forms.buttons.back'))
       end
     end
   end

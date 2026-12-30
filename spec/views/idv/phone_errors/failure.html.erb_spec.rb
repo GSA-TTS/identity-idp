@@ -91,21 +91,25 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders verify-by-mail primary, contact secondary, and cancel tertiary actions' do
+    it 'renders the error status page with verify by mail and Cancel' do
+      expect(rendered).to have_css(
+        '.auth--form-page h1',
+        text: t('idv.failure.phone.rate_limited.heading'),
+      )
+      expect(rendered).to have_css(
+        '.auth__intro-description',
+        text: 'Verify your address by mail instead',
+      )
+      expect(rendered).to have_css('.nds-status-icon--error')
       expect(rendered).to have_css(
         ".auth__actions a.usa-button:not(.usa-button--secondary):not(.usa-button--tertiary)" \
         "[href='#{idv_request_letter_path}']",
-        text: t('idv.failure.phone.rate_limited.gpo.button'),
+        text: t('nds.phone_errors.gpo_button'),
       )
-      expect(rendered).to have_css(
-        '.auth__actions a.usa-button--secondary[target=_blank]',
-        text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
+      expect(rendered).not_to have_link(
+        t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
       )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: :phone_error)}']",
-        text: t('links.cancel'),
-      )
-      expect(rendered).not_to have_css('.nds-troubleshooting-options h2')
+      expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: :phone_error))
     end
 
     it 'does not render the legacy options list' do
@@ -116,15 +120,12 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
     context 'without gpo letter available' do
       let(:gpo_letter_available) { false }
 
-      it 'omits the verify-by-mail action and shows the no-gpo try-again copy' do
+      it 'offers Exit Login.gov and Cancel instead of verify by mail' do
         expect(rendered).not_to have_link(t('idv.failure.phone.rate_limited.gpo.button'))
-        expect(rendered).to have_text(
-          strip_tags(
-            t(
-              'idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html',
-              time_left: distance_of_time_in_words(timeout_hours.hours),
-            ),
-          ),
+        expect(rendered).to have_link(t('links.exit_login', app_name: APP_NAME))
+        expect(rendered).to have_css(
+          ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: :phone_error)}']",
+          text: t('links.cancel'),
         )
       end
     end

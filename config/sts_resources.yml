@@ -1,0 +1,28 @@
+resource:
+  issuer: urn:gov:gsa:openidconnect:sp:sinatra
+  uri: http://localhost:9293/api/receive-token
+  consent_image_uri: path/to/logo
+  initiate_login_uri: http://localhost:9293/initiate_login
+  learn_link: https://example.com/learn-more
+  min_ial: urn:acr.login.gov:verified-facial-match-required
+  consent_text:
+    en:
+      about: Use FriendlyName to apply for, renew, or track an application online
+      permissions_description: See and change your applications. See your uploaded documents (but not change them).
+      service_permission: Start and submit your  renewal
+      shared_info_description: Full name, date of birth, Social Security number, mailing address
+    es:
+      about: Use FriendlyName to apply for, renew, or track an application online
+      permissions_description: See and change your applications. See your uploaded documents (but not change them).
+      service_permission: Start and submit your renewal
+      shared_info_description: Full name, date of birth, Social Security number, mailing address
+    fr:
+      about: Use FriendlyName to apply for, renew, or track an application online
+      permissions_description: See and change your applications. See your uploaded documents (but not change them).
+      service_permission: Start and submit your renewal
+      shared_info_description: Full name, date of birth, Social Security number, mailing address
+    zh:
+      about: Use FriendlyName to apply for, renew, or track an application online
+      permissions_description: See and change your applications. See your uploaded documents （but not change them）.
+      service_permission: Start and submit your renewal
+      shared_info_description: Full name, date of birth, Social Security number, mailing address
