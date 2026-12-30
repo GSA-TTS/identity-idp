@@ -1,11 +1,11 @@
 import { useState } from 'react';
 
 /**
- * @param {number=} initialCount Optional initial count.
- *
- * @return {[count: number, incrementCount: () => void, resetCount: () => void]}
+ * @param initialCount Optional initial count.
  */
-function useCounter(initialCount = 0) {
+function useCounter(
+  initialCount = 0,
+): [count: number, incrementCount: () => void, resetCount: () => void] {
   const [count, setCount] = useState(initialCount);
 
   const incrementCount = () => setCount((prevCount) => prevCount + 1);
