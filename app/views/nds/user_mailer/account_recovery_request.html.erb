@@ -1,0 +1,27 @@
+<ol class="email-steps">
+  <li>
+    <strong><%= t('nds.user_mailer.account_recovery_request.step_one.title', interval: @waiting_period_interval) %></strong><br>
+    <%= t('nds.user_mailer.account_recovery_request.step_one.body') %>
+  </li>
+  <li>
+    <strong><%= t('nds.user_mailer.account_recovery_request.step_two.title') %></strong><br>
+    <%= t('nds.user_mailer.account_recovery_request.step_two.body', interval: @waiting_period_interval) %>
+  </li>
+</ol>
+
+<p><%= t('nds.user_mailer.account_recovery_request.unrequested', app_name: APP_NAME) %></p>
+
+<ul>
+  <li><%= t('nds.user_mailer.account_recovery_request.change_password') %></li>
+  <li><%= t('nds.user_mailer.account_recovery_request.review_methods') %></li>
+  <li><%= t('nds.user_mailer.account_recovery_request.review_history') %></li>
+  <li>
+    <%= t(
+          'nds.user_mailer.account_recovery_request.report_html',
+          contact_link_html: link_to(
+            t('nds.user_mailer.account_recovery_request.report_link'),
+            MarketingSite.contact_url,
+          ),
+        ) %>
+  </li>
+</ul>

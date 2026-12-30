@@ -2081,6 +2081,48 @@ nds.user_mailer.account_connected_to_sp.sign_in_link: 请登录您的帐户
 nds.user_mailer.account_connected_to_sp.subject: 您已将您的帐户关联到 %{sp_name}。
 nds.user_mailer.account_disconnected_from_sp.intro: 如果您想重新关联您的账户，请访问%{sp_name}。
 nds.user_mailer.account_disconnected_from_sp.subject: 您已将%{sp_name}从您的帐户中移除。
+nds.user_mailer.account_recovery_cancelled.details: 你的账户和身份验证方式均未更改。
+nds.user_mailer.account_recovery_cancelled.header: '你的账户恢复申请已取消'
+nds.user_mailer.account_recovery_cancelled.intro: 你已登录 %{app_name} 账户，因此账户恢复申请已取消。
+nds.user_mailer.account_recovery_cancelled.subject: 你的账户恢复申请已取消
+nds.user_mailer.account_recovery_cancelled.unrequested_html: 如果不是你本人登录，请立即%{contact_link_html}并采取措施保护你的账户。
+nds.user_mailer.account_recovery_granted.button: 恢复我的账户
+nds.user_mailer.account_recovery_granted.expires: 此链接将在 %{interval}后失效。
+nds.user_mailer.account_recovery_granted.header: 恢复你的 %{app_name} 账户
+nds.user_mailer.account_recovery_granted.intro: 恢复 %{app_name} 账户的等待期已结束。请使用以下链接添加新的身份验证方式。
+nds.user_mailer.account_recovery_granted.password_reminder: 添加新的身份验证方式之前，你需要输入密码。
+nds.user_mailer.account_recovery_granted.subject: '恢复你的 %{app_name} 账户'
+nds.user_mailer.account_recovery_granted.unrequested_html: 您没有申请恢复账户，或不再需要恢复账户？请登录 %{app_name_html} 并完成双因素身份验证以取消此申请。
+nds.user_mailer.account_recovery_request.change_password: 立即更改密码。
+nds.user_mailer.account_recovery_request.header: 如何恢复你的 %{app_name} 账户
+nds.user_mailer.account_recovery_request.report_html: '%{contact_link_html}报告可疑活动。'
+nds.user_mailer.account_recovery_request.report_link: 联系我们
+nds.user_mailer.account_recovery_request.review_history: 在侧边菜单中选择“历史记录”，查看账户活动。
+nds.user_mailer.account_recovery_request.review_methods: 检查你的身份验证方式，确保其安全且为最新状态。
+nds.user_mailer.account_recovery_request.step_one.body: 在此期间，你可以找回身份验证方式。如果申请并非由你本人提交，你也有时间采取措施。
+nds.user_mailer.account_recovery_request.step_one.title: 等待 %{interval}
+nds.user_mailer.account_recovery_request.step_two.body: '%{interval}后，你将收到一个链接，用于添加新的身份验证方式并恢复账户。'
+nds.user_mailer.account_recovery_request.step_two.title: 恢复你的账户
+nds.user_mailer.account_recovery_request.subject: '如何恢复你的 %{app_name} 账户'
+nds.user_mailer.account_recovery_request.unrequested: 如果你没有提交此申请：请勿使用任何账户恢复链接。请登录你的 %{app_name} 账户并完成身份验证以取消申请，然后执行以下操作：
+nds.user_mailer.account_reinstated.we_have_finished_reviewing: 我们已完成对你%{app_name}账户的审查，你现在能使用账户信息登录了。
+nds.user_mailer.account_rejected.intro: 请联系你试图访问其服务的那个机构。
+nds.user_mailer.account_reset_cancel.header: '%{app_name} 帐户删除请求已取消'
+nds.user_mailer.account_reset_cancel.intro_html: 这封电邮确认你已取消删除你 %{app_name_html} 账户的请求。
+nds.user_mailer.account_reset_cancel.subject: '%{app_name} 帐户删除请求已取消'
+nds.user_mailer.account_reset_complete.intro_html: 这封电邮确认你已删除你的 %{app_name_html} 账户。
+nds.user_mailer.account_reset_granted.button: 确认删除账户
+nds.user_mailer.account_reset_granted.cancel_link_text: 请取消
+nds.user_mailer.account_reset_granted.header: '删除你的 %{app_name} 账户'
+nds.user_mailer.account_reset_granted.help_html: 如果你不想删除你的账户，%{cancel_account_reset_html}。
+nds.user_mailer.account_reset_granted.intro_html: '为期 %{waiting_period} 的等待期已结束。<br><br>如果你仍无法使用身份验证方式，现在可以删除你的 %{app_name} 账户。<br><br>删除后，你可以使用同一邮箱地址创建新账户。'
+nds.user_mailer.account_reset_granted.subject: 删除你的 %{app_name} 账户
+nds.user_mailer.account_reset_request.cancel: 不想删除你的账户？登录你的 %{app_name} 账户来取消。
+nds.user_mailer.account_reset_request.header: '如何删除你的 %{app_name} 账户'
+nds.user_mailer.account_reset_request.intro: '为了保障你的安全，删除 %{app_name} 账户需要两个步骤：'
+nds.user_mailer.account_reset_request.step_one.body: 如果你找回了身份验证方式，或并未申请删除账户，可在等待期间取消申请。
+nds.user_mailer.account_reset_request.step_two.body: '%{waiting_period}后，你将收到第二封电子邮件。你需要在 %{lifetime}内通过第二封邮件完成账户删除操作，否则账户不会被删除。'
+nds.user_mailer.account_reset_request.step_two.title: 删除你的账户
 nds.user_mailer.account_verified.change_password_link: 重置密码
 nds.user_mailer.account_verified.contact_link: '联系我们'
 nds.user_mailer.account_verified.intro: '我们已验证你的身份'
@@ -2097,6 +2139,24 @@ nds.user_mailer.add_email_associated_with_another_account.reset_password_html: �
 nds.user_mailer.add_email.footer: '如果你没有提出此请求，请忽略这封邮件。'
 nds.user_mailer.add_email.header: 请确认此电邮地址，以便将其添加到你的 %{app_name} 账户。
 nds.user_mailer.add_email.subject: 确认你的电邮
+nds.user_mailer.device_profiling_error_cleared.info: 你现在可以使用你的 %{app_name} 账户登录机构网站。
+nds.user_mailer.device_profiling_error_cleared.subject: 您可以使用 帐户重新登录。
+nds.user_mailer.dupe_profile.created.description: 为了保障你的安全，我们已限制对 %{sp_or_app_name} 和所有使用相同信息的 %{app_name} 账户的访问。
+nds.user_mailer.dupe_profile.created.description2_html: '如果另一个账户是你本人验证的，请按照这里列出的 %{steps_link_html}。如果不是你本人，请%{help_center_link_html}。'
+nds.user_mailer.dupe_profile.created.header: '你的信息被用于验证另一个账户'
+nds.user_mailer.dupe_profile.created.heading: '你的信息被用于验证另一个账户'
+nds.user_mailer.dupe_profile.created.help_center_link: '联系我们'
+nds.user_mailer.dupe_profile.created.steps_link: 步骤删除那个重复账户
+nds.user_mailer.dupe_profile.review_complete.locked_info: 我们完成了对你帐户的审核，这个帐户已被锁住。请联系 %{sp_or_app_name} 获取进一步帮助。
+nds.user_mailer.dupe_profile.review_complete.success_heading: 你可以使用这个帐户重新登录
+nds.user_mailer.dupe_profile.review_complete.success_info: 我们完成了对你帐户的审核，你现在可以使用这个帐户重新登录 %{sp_or_app_name}。
+nds.user_mailer.dupe_profile.review_complete.unable_heading: 我们无法让你登录
+nds.user_mailer.dupe_profile.review_complete.unable_info: 我们完成了对你帐户的审核，但无法让你登录。 请联系 %{sp_or_app_name} 获取进一步帮助。
+nds.user_mailer.dupe_profile.sign_in.description: 该 %{app_name} 账户曾使用你的个人信息完成验证。为了保障你的安全，我们已限制对 %{sp_or_app_name} 和所有使用相同信息的账户的访问。
+nds.user_mailer.dupe_profile.sign_in.description2_html: 如果刚才登录的是你本人，请按照这里列出的 %{steps_link_html}, 并且为了你的安全以后只使用一个帐户。如果刚才登录的不是你本人，请%{help_center_link_html}。
+nds.user_mailer.dupe_profile.sign_in.heading: 与你的信息关联的另一个账户有新的登录记录
+nds.user_mailer.dupe_profile.sign_in.help_center_link: '联系我们'
+nds.user_mailer.dupe_profile.sign_in.steps_link: 步骤删除重复帐户
 nds.user_mailer.email_added.header: '如果不是你添加的，请登录 %{app_name} 检查你的邮箱地址并更改密码。'
 nds.user_mailer.email_added.help: '如果是你添加的，则无需采取任何操作。'
 nds.user_mailer.email_added.review_account: 查看你的账户
@@ -2258,6 +2318,9 @@ nds.user_mailer.sp_connection.instructions_html: 如果这不是您本人操作�
 nds.user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
 nds.user_mailer.suspended_create_account.subject: 我们无法创建你的账户。
 nds.user_mailer.suspended_reset_password.message: 重设你的密码出了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
+nds.user_mailer.suspension_confirmed.contact_agency: 请联系你试图访问其服务的那个机构。
+nds.user_mailer.suspension_confirmed.remain_locked: 我们已完成了对你%{app_name}账户的审查，你的账户将继续被锁。
+nds.user_mailer.suspension_confirmed.subject: 你的账户被锁
 nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: 如果收到信件之前你需要访问我们合作伙伴机构的服务，请联系%{friendly_name}。
 nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in: 收到信件后请再登录并输入其中的验证码。
 nds.user_mailer.verify_by_mail_letter_requested.intro_html: '你会在<strong>5到10</strong>天内在我们验证过的与你相关的地址收到来自%{app_name}寄给你的一封信:'

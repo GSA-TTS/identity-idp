@@ -106,6 +106,72 @@ module NDS
       end
     end
 
+    def account_recovery_cancelled
+      with_user_locale(user) do
+        @header = t('nds.user_mailer.account_recovery_cancelled.subject', app_name: APP_NAME)
+        mail(to: email_address.email, subject: @header)
+      end
+    end
+
+    def account_recovery_request
+      with_user_locale(user) do
+        @waiting_period_interval = account_recovery_wait_period_interval
+        @header = t('nds.user_mailer.account_recovery_request.header', app_name: APP_NAME)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.account_recovery_request.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    # @param token [String] raw single-use recovery link token
+    def account_recovery_granted(token:)
+      with_user_locale(user) do
+        @token = token
+        @token_valid_period = account_recovery_token_valid_period
+        @header = t('nds.user_mailer.account_recovery_granted.header', app_name: APP_NAME)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.account_recovery_granted.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def account_reset_request(account_reset)
+      with_user_locale(user) do
+        @token = account_reset&.request_token
+        @account_reset_deletion_period_interval = account_reset_deletion_period_interval(user)
+        @header = t('nds.user_mailer.account_reset_request.header', app_name: APP_NAME)
+        @account_reset_token_valid_period = account_reset_token_valid_period
+        mail(
+          to: email_address.email,
+          subject: t('user_mailer.account_reset_request.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def account_reset_granted(account_reset)
+      with_user_locale(user) do
+        @token = account_reset&.request_token
+        @granted_token = account_reset&.granted_token
+        @account_reset_deletion_period_interval = account_reset_deletion_period_interval(user)
+        @account_reset_token_valid_period = account_reset_token_valid_period
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.account_reset_granted.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def account_reset_cancel
+      with_user_locale(user) do
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.account_reset_cancel.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
     def please_reset_password
       with_user_locale(user) do
         mail(
@@ -178,6 +244,48 @@ module NDS
           to: email_address.email,
           subject: t('nds.user_mailer.idv_please_call.subject', app_name: APP_NAME, date:),
           template_name: 'idv_please_call',
+        )
+      end
+    end
+
+    def dupe_profile_created(agency_name: nil)
+      @service_provider_or_app_name = agency_name || APP_NAME
+      with_user_locale(user) do
+        @root_url = root_url(locale: locale_url_param)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.dupe_profile.created.heading', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def dupe_profile_sign_in_attempted(agency_name: nil)
+      @service_provider_or_app_name = agency_name || APP_NAME
+      with_user_locale(user) do
+        @root_url = root_url(locale: locale_url_param)
+        mail(to: email_address.email, subject: t('nds.user_mailer.dupe_profile.sign_in.heading'))
+      end
+    end
+
+    def dupe_profile_account_review_complete_success(agency_name: nil)
+      @service_provider_or_app_name = agency_name || APP_NAME
+
+      with_user_locale(user) do
+        @root_url = root_url(locale: locale_url_param)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.dupe_profile.review_complete.success_heading'),
+        )
+      end
+    end
+
+    def dupe_profile_account_review_complete_unable(agency_name: nil)
+      @service_provider_or_app_name = agency_name || APP_NAME
+      with_user_locale(user) do
+        @root_url = root_url(locale: locale_url_param)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.dupe_profile.review_complete.unable_heading'),
         )
       end
     end
@@ -354,6 +462,12 @@ module NDS
       end
     end
 
+    def suspension_confirmed
+      with_user_locale(user) do
+        mail(to: email_address.email, subject: t('nds.user_mailer.suspension_confirmed.subject'))
+      end
+    end
+
     def mfa_added(subject:, disavowal_token:)
       @header = subject
       @disavowal_token = disavowal_token
@@ -378,6 +492,15 @@ module NDS
             'nds.user_mailer.multi_factor_authentication.removed_subject',
             app_name: APP_NAME,
           ),
+        )
+      end
+    end
+
+    def device_profiling_error_cleared
+      with_user_locale(user) do
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.device_profiling_error_cleared.subject'),
         )
       end
     end

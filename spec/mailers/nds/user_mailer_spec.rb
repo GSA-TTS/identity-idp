@@ -354,6 +354,42 @@ RSpec.describe NDS::UserMailer, type: :mailer do
     )
   end
 
+  describe '#account_reset_request' do
+    let(:mail) do
+      NDS::UserMailer.with(user: user, email_address: email_address)
+        .account_reset_request(account_reset)
+    end
+
+    let(:account_reset) { user.account_reset_request }
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'sends to the current email' do
+      expect(mail.to).to eq [email_address.email]
+    end
+
+    it 'renders the subject' do
+      expect(mail.subject).to eq t('user_mailer.account_reset_request.subject', app_name: APP_NAME)
+    end
+
+    it 'distinguishes the wait for the second email from the time to confirm deletion' do
+      allow(IdentityConfig.store).to receive(:account_reset_wait_period_days).and_return(7)
+      allow(IdentityConfig.store).to receive(:account_reset_token_valid_for_days).and_return(2)
+
+      expect(mail.html_part.body).to have_content(
+        t('nds.user_mailer.account_reset_request.intro', app_name: APP_NAME),
+      )
+      expect(mail.html_part.body).to have_content(
+        t(
+          'nds.user_mailer.account_reset_request.step_two.body',
+          waiting_period: WaitPeriodFormatter.call(7.days),
+          lifetime: WaitPeriodFormatter.call(2.days),
+        ),
+      )
+    end
+  end
+
   describe '#account_verified' do
     let(:sp_name) { '' }
     let(:date_time) { Time.zone.now }
@@ -1229,6 +1265,37 @@ RSpec.describe NDS::UserMailer, type: :mailer do
     end
   end
 
+  describe '#suspension_confirmed' do
+    let(:mail) do
+      NDS::UserMailer.with(user: user, email_address: email_address).suspension_confirmed
+    end
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'directs users to their agency in the message before the general help link' do
+      expect(mail.html_part.body).to have_css(
+        '.email-content',
+        text: t('nds.user_mailer.suspension_confirmed.contact_agency'),
+      )
+      expect(mail.html_part.body).to have_link(
+        t('nds.mailer.help_link'),
+        href: MarketingSite.help_url,
+      )
+    end
+
+    context 'in another language' do
+      let(:user) { build(:user, email_language: :es) }
+
+      it 'translates the agency contact instructions correctly' do
+        expect(mail.html_part.body)
+          .to include(t('nds.user_mailer.suspension_confirmed.contact_agency', locale: :es))
+        expect(mail.html_part.body)
+          .to_not include(t('nds.user_mailer.suspension_confirmed.contact_agency', locale: :en))
+      end
+    end
+  end
+
   describe '#mfa_added' do
     let(:mail) do
       NDS::UserMailer.with(user: user, email_address: email_address)
@@ -1281,6 +1348,25 @@ RSpec.describe NDS::UserMailer, type: :mailer do
         )
       expect(mail.html_part.body).to include(
         '/events/disavow?disavowal_token=123abc',
+      )
+    end
+  end
+
+  describe '#device_profiling_error_cleared' do
+    let(:mail) do
+      NDS::UserMailer.with(user: user, email_address: email_address).device_profiling_error_cleared
+    end
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'renders the subject' do
+      expect(mail.subject).to eq(t('nds.user_mailer.device_profiling_error_cleared.subject'))
+    end
+
+    it 'renders the body' do
+      expect(mail.html_part.body).to have_content(
+        t('nds.user_mailer.device_profiling_error_cleared.info', app_name: APP_NAME),
       )
     end
   end

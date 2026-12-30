@@ -1,0 +1,22 @@
+<p class="lead">
+  <%= t('nds.user_mailer.account_reset_request.intro', app_name: APP_NAME) %>
+</p>
+
+<ol class="email-steps">
+  <li>
+    <%= t('user_mailer.account_reset_request.step_one.title', waiting_period: @account_reset_deletion_period_interval) %><br>
+    <%= t('nds.user_mailer.account_reset_request.step_one.body') %>
+  </li>
+  <li>
+    <%= t('nds.user_mailer.account_reset_request.step_two.title') %><br>
+    <%= t(
+          'nds.user_mailer.account_reset_request.step_two.body',
+          waiting_period: @account_reset_deletion_period_interval,
+          lifetime: @account_reset_token_valid_period,
+        ) %>
+  </li>
+</ol>
+
+<p class="lead">
+  <%= t('nds.user_mailer.account_reset_request.cancel', app_name: APP_NAME) %>
+</p>

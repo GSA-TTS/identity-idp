@@ -1,0 +1,24 @@
+<% content_for :email_heading, t('nds.user_mailer.account_reset_granted.header', app_name: APP_NAME) %>
+<p class="lead">
+  <%= t('nds.user_mailer.account_reset_granted.intro_html', waiting_period: @account_reset_deletion_period_interval, app_name: APP_NAME) %>
+</p>
+
+<%= render 'nds/shared/email_action',
+           label: t('nds.user_mailer.account_reset_granted.button'),
+           url: account_reset_delete_account_url(token: @granted_token),
+           destructive: true %>
+
+<hr>
+
+<p>
+  <%= t('nds.user_mailer.email_confirmation_instructions.footer', confirmation_period: @account_reset_token_valid_period) %>
+</p>
+<p>
+  <%= t(
+        'nds.user_mailer.account_reset_granted.help_html',
+        cancel_account_reset_html: link_to(
+          t('nds.user_mailer.account_reset_granted.cancel_link_text'),
+          account_reset_cancel_url(token: @token),
+        ),
+      ) %>
+</p>

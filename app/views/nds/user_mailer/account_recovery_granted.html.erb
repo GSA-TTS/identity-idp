@@ -1,0 +1,20 @@
+<p class="lead">
+  <%= t('nds.user_mailer.account_recovery_granted.intro', app_name: APP_NAME) %>
+</p>
+
+<p><%= t('nds.user_mailer.account_recovery_granted.expires', interval: @token_valid_period) %></p>
+
+<p><%= t('nds.user_mailer.account_recovery_granted.password_reminder') %></p>
+
+<%= render 'nds/shared/email_action',
+           label: t('nds.user_mailer.account_recovery_granted.button'),
+           url: account_recovery_verify_url(token: @token) %>
+
+<hr>
+
+<p>
+  <%= t(
+        'nds.user_mailer.account_recovery_granted.unrequested_html',
+        app_name_html: APP_NAME,
+      ) %>
+</p>
