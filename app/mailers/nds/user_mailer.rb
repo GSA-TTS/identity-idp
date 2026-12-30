@@ -10,6 +10,66 @@ module NDS
 
     layout -> { nds_version? ? 'nds/mailer' : 'mailer' }
 
+    def email_confirmation_instructions(token, request_id:)
+      with_user_locale(user) do
+        presenter = ConfirmationEmailPresenter.new(user, view_context)
+        @first_sentence = presenter.nds_first_sentence
+        @confirmation_period = presenter.confirmation_period
+        @request_id = request_id
+        @locale = locale_url_param
+        @token = token
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.email_confirmation_instructions.subject'),
+        )
+      end
+    end
+
+    def signup_with_your_email(request_id:)
+      with_user_locale(user) do
+        @root_url = root_url(locale: locale_url_param, request_id: request_id)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.signup_with_your_email.heading', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def reset_password_instructions(token:, request_id:)
+      with_user_locale(user) do
+        @locale = locale_url_param
+        @token = token
+        @request_id = request_id
+        @gpo_verification_pending_profile = user.gpo_verification_pending_profile?
+        @hide_title = @gpo_verification_pending_profile
+        mail(
+          to: email_address.email,
+          subject: t(
+            'nds.user_mailer.reset_password_instructions.subject',
+            app_name: APP_NAME,
+          ),
+        )
+      end
+    end
+
+    def please_reset_password
+      with_user_locale(user) do
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.please_reset_password.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def suspended_create_account
+      with_user_locale(user) do
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.suspended_create_account.subject'),
+        )
+      end
+    end
+
     private
 
     def nds_version?

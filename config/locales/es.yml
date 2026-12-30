@@ -1680,6 +1680,11 @@ nds.account_nav.security: Seguridad
 nds.address.intro: Use la dirección donde vive actualmente.
 nds.animated_media.pause: Pausar animación
 nds.animated_media.play: Reproducir animación
+nds.anonymous_mailer.password_reset_missing_user.info_no_account: 'No encontramos una cuenta de %{app_name} con esta dirección de correo electrónico'
+nds.anonymous_mailer.password_reset_missing_user.info_request_different: 'Para restablecer su contraseña, pruebe con la dirección de correo electrónico que usa para %{app_name}.'
+nds.anonymous_mailer.password_reset_missing_user.subject: 'No encontramos una cuenta de %{app_name} con esta dirección de correo electrónico'
+nds.anonymous_mailer.password_reset_missing_user.try_different_email: Probar otro correo
+nds.anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
 nds.backup_codes.acknowledgment: Guardé mis códigos de recuperación en un lugar seguro
 nds.backup_codes.copied: Códigos de recuperación copiados
 nds.backup_codes.info: Los códigos de recuperación le permiten iniciar sesión si alguna vez pierde el acceso a su teléfono u otros métodos de inicio de sesión. Cada código funciona solo una vez. No comparta estos códigos.
@@ -2067,6 +2072,36 @@ nds.totp_setup.new.step_1: Ingrese un sobrenombre
 nds.totp_setup.new.step_2: Abra su aplicación de autenticación preferida
 nds.totp_setup.new.step_3: Escanee el código QR o ingrese el código de configuración manualmente en su aplicación de autenticación
 nds.totp_verification.invalid_code_body: Ese código no es válido. Ingrese el código actual de su aplicación de autenticación.
+nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: '¿Está intentando cambiar su dirección de correo electrónico?'
+nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Gracias por enviar su dirección de correo electrónico.
+nds.user_mailer.email_confirmation_instructions.header: '%{intro} Confirme su dirección de correo electrónico para proteger su cuenta y recibir avisos importantes.'
+nds.user_mailer.email_confirmation_instructions.link_text: Confirmar correo
+nds.user_mailer.email_confirmation_instructions.subject: Confirme su correo electrónico
+nds.user_mailer.email_confirmation_instructions.time_limit: Tiene %{confirmation_period} para confirmar.
+nds.user_mailer.help_link_text: 'Centro de ayuda de %{app_name}'
+nds.user_mailer.please_reset_password.call_to_action: 'Como medida de precaución, desactivamos su contraseña para mantener su información segura. Siga los pasos a continuación para restablecer su contraseña y proteger su cuenta:'
+nds.user_mailer.please_reset_password.header: 'Desactivamos su contraseña'
+nds.user_mailer.please_reset_password.intro: Detectamos actividad inusual en su cuenta de %{app_name}.
+nds.user_mailer.please_reset_password.learn_more_html: Visite el %{help_link_html} para obtener más información sobre sus opciones.
+nds.user_mailer.please_reset_password.reminder_html: Le recordamos que <strong>%{app_name} nunca le pedirá sus credenciales de inicio de sesión ni por teléfono ni por correo electrónico</strong>. Puede tomar otras medidas para proteger su cuenta habilitando la autenticación de dos factores.
+nds.user_mailer.please_reset_password.step_1: Visite el sitio web de %{app_name} y seleccione iniciar sesión.
+nds.user_mailer.please_reset_password.step_2: Seleccione “¿Olvidó su contraseña?” en la parte inferior de la página.
+nds.user_mailer.please_reset_password.step_3: Siga las instrucciones para restablecer su contraseña.
+nds.user_mailer.please_reset_password.subject: 'Actividad inusual: restablezca su contraseña de %{app_name}'
+nds.user_mailer.reset_password_instructions.gpo_letter_description: Si restablece su contraseña, el código de verificación que recibió en su carta ya no funcionará y tendrá que volver a verificar su identidad.
+nds.user_mailer.reset_password_instructions.gpo_letter_header: Su carta está en camino
+nds.user_mailer.reset_password_instructions.ignore: Si no hizo esta solicitud, ignore este correo electrónico.
+nds.user_mailer.reset_password_instructions.intro: Recibimos una solicitud para restablecer su contraseña de %{app_name}.
+nds.user_mailer.reset_password_instructions.link_text: Restablezca su contraseña
+nds.user_mailer.reset_password_instructions.subject: Se solicitó restablecer la contraseña de su cuenta de %{app_name}
+nds.user_mailer.reset_password_instructions.warning_html: 'Informe sobre actividad sospechosa al <a href="%{url}">Centro de ayuda de %{app_name}</a>. Nunca le pediremos su contraseña, códigos de seguridad ni otros datos confidenciales por correo electrónico, teléfono o mensaje de texto.'
+nds.user_mailer.signup_with_your_email.heading: 'Ya tiene una cuenta de %{app_name}'
+nds.user_mailer.signup_with_your_email.help_html: Si usted no solicitó una cuenta nueva o sospecha que hubo un error, visite el %{help_link_html} o %{contact_link_html}.
+nds.user_mailer.signup_with_your_email.intro_html: Este email ya está asociado a una cuenta %{app_name_html}, por lo tanto no podemos usarlo para crear una cuenta nueva. Para iniciar una sesión con su cuenta existente, siga el siguiente enlace. Si no intenta iniciar una sesión con este email, puede ignorar este mensaje.
+nds.user_mailer.signup_with_your_email.reset_password_html: Si no recuerda su contraseña, vaya a %{app_name_html} para restablecerla.
+nds.user_mailer.suspended_create_account.message: Hubo un problema al crear su cuenta de %{app_name} con esta dirección de correo electrónico. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
+nds.user_mailer.suspended_create_account.subject: No podemos crear su cuenta
+nds.user_mailer.suspended_reset_password.message: Hubo un problema al restablecer su contraseña. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
 nds.verify_info.address: Dirección
 nds.verify_info.intro: Asegúrese de que esta información sea correcta. La compararemos con registros oficiales.
 nds.verify_password.heading: Ingrese su contraseña
