@@ -317,6 +317,7 @@ class SocureDocvResultsJob < ApplicationJob
       return DocAuth::Socure::Riskos::DocvResultRequest.new(
         document_capture_session:,
         eval_id: riskos_eval_id,
+        max_retries: async ? Proofing::Socure::Riskos::Client::MAX_RETRIES : 0,
       ).fetch
     end
 

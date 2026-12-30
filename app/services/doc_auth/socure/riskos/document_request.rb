@@ -6,6 +6,10 @@ module DocAuth
       # Starts a document capture by creating a RiskOS evaluation, which then waits for the user.
       # Returns the same hash as the legacy request, plus the eval_id.
       class DocumentRequest < DocAuth::Socure::Requests::DocumentRequest
+        # A user is waiting for the page to load. This has to be shorter than our own limit for a
+        # page (rack_timeout_service_timeout_seconds), or they would not get the error page.
+        TIMEOUT_IN_SECONDS = 10
+
         # RiskOS has no capture flows for mobile driver's licenses or image sharing yet, so those
         # stay on the legacy API. So does a capture whose flow is not configured: RiskOS would use
         # its default flow, which can ask for a selfie that is not needed.
@@ -37,6 +41,7 @@ module DocAuth
             workflow: IdentityConfig.store.socure_riskos_workflow_docv,
             individual:,
             user_uuid: customer_user_id,
+            timeout: TIMEOUT_IN_SECONDS,
           )
           capture_request = evaluation.capture_request!
 
@@ -45,8 +50,10 @@ module DocAuth
             data: capture_request.body['data'].slice('docvTransactionToken', 'url').symbolize_keys,
             eval_id: evaluation.eval_id,
           }
-        rescue Proofing::TimeoutError, Proofing::Socure::Riskos::Error => err
-          handle_connection_error(exception: err, reference_id: err.try(:reference_id))
+        rescue Proofing::Socure::Riskos::CheckFailedError => err
+          handle_connection_error(exception: err, reference_id: err.reference_id)
+        rescue Proofing::TimeoutError, Proofing::Socure::Riskos::RequestError => err
+          handle_connection_error(exception: err)
         end
 
         private

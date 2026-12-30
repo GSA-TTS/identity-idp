@@ -138,6 +138,29 @@ RSpec.describe SocureImageRetrievalJob do
         expect(WebMock).to_not have_requested(:get, socure_image_endpoint)
       end
 
+      it 'tries again later when RiskOS limits our requests, and only then reports a failure' do
+        stub_request(:get, documents_url)
+          .to_return(status: 429, headers: { 'X-Retry-After' => '20' })
+        described_class.queue_adapter = :test
+        failures = 0
+        allow(attempts_api_tracker).to receive(:idv_image_retrieval_failed) { failures += 1 }
+
+        described_class.perform_now(
+          reference_id:,
+          document_capture_session_uuid:,
+          image_storage_data: { front: },
+          passport_book:,
+          riskos_eval_id: 'eval-id',
+        )
+        expect(failures).to eq(0)
+
+        while (retried = described_class.queue_adapter.enqueued_jobs.pop)
+          ActiveJob::Base.execute(retried)
+        end
+        expect(failures).to eq(1)
+        expect(WebMock).to have_requested(:get, documents_url).times(4)
+      end
+
       it 'reports a failure when RiskOS has no images' do
         stub_request(:get, documents_url).to_return(status: 204)
         expect(attempts_api_tracker).to receive(:idv_image_retrieval_failed)

@@ -3,13 +3,15 @@
 # Handles a document capture on RiskOS once it finishes. Runs when RiskOS sends a webhook, and from
 # the wait page if none arrives. It is safe to run more than once for the same evaluation.
 class SocureRiskosEvaluationJob < ApplicationJob
+  include JobHelpers::RiskosRetryHelper
+
   queue_as :high_socure_docv
 
   attr_reader :document_capture_session, :eval_id
 
   # @param [String] document_capture_session_uuid
   # @param [String] eval_id
-  # @param [Boolean] async false when a user is waiting for this to finish
+  # @param [Boolean] async false when a user is waiting for this to finish. Nothing is retried then.
   def perform(document_capture_session_uuid:, eval_id:, async: true)
     @document_capture_session = DocumentCaptureSession.find_by(uuid: document_capture_session_uuid)
     @eval_id = eval_id
@@ -19,9 +21,10 @@ class SocureRiskosEvaluationJob < ApplicationJob
     return if document_capture_session&.socure_riskos_eval_id != eval_id
     return if document_capture_session.socure_docv_capture_app_url.blank?
 
+    max_retries = async ? Proofing::Socure::Riskos::Client::MAX_RETRIES : 0
     evaluation = Proofing::Socure::Riskos::Client
       .new(service_name: 'socure_riskos_evaluation')
-      .fetch_evaluation(eval_id:)
+      .fetch_evaluation(eval_id:, max_retries:)
     return if evaluation.paused?
 
     # An expired link or declined consent is not an attempt, and has no result to get.
@@ -37,6 +40,7 @@ class SocureRiskosEvaluationJob < ApplicationJob
     clear_used_link
   rescue Proofing::TimeoutError, Proofing::Socure::Riskos::Error => err
     NewRelic::Agent.notice_error(err)
+    retry_riskos_later(err) if async
   end
 
   private

@@ -131,9 +131,24 @@ RSpec.describe DocAuth::Socure::Riskos::DocvResultRequest do
     it_behaves_like 'a failed result without document data'
 
     it 'reports the error' do
-      expect(NewRelic::Agent).to receive(:notice_error).with(Proofing::Socure::Riskos::Error)
+      expect(NewRelic::Agent).to receive(:notice_error).with(Proofing::Socure::Riskos::CheckFailedError)
       expect(result.exception.message).to eq('Try again (500)')
       expect(result.to_h).to include(vendor_status: 500, reference_id: 'failed-id')
+    end
+  end
+
+  context 'when RiskOS is unavailable' do
+    before { stub_request(:get, evaluation_url).to_return(status: 503) }
+
+    subject(:result) do
+      described_class.new(document_capture_session:, eval_id: 'eval-id', max_retries: 0).fetch
+    end
+
+    it_behaves_like 'a failed result without document data'
+
+    it 'logs the HTTP status, and does not retry when the caller cannot wait' do
+      expect(result.to_h).to include(vendor_status: 503)
+      expect(WebMock).to have_requested(:get, evaluation_url).once
     end
   end
 

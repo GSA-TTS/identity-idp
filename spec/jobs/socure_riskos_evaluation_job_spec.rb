@@ -28,6 +28,7 @@ RSpec.describe SocureRiskosEvaluationJob do
   end
 
   before do
+    ActiveJob::Base.queue_adapter = :test
     allow(SocureDocvResultsJob).to receive(:perform_now)
     stub_request(:get, evaluation_url).to_return do
       {
@@ -162,10 +163,91 @@ RSpec.describe SocureRiskosEvaluationJob do
     it_behaves_like 'a capture without an attempt or a result'
 
     it 'reports the error without raising it, since the wait page also runs this' do
-      expect(NewRelic::Agent).to receive(:notice_error).with(Proofing::TimeoutError)
+      allow(NewRelic::Agent).to receive(:notice_error)
 
       expect { perform }.to_not raise_error
+      expect(NewRelic::Agent).to have_received(:notice_error).with(Proofing::TimeoutError)
       expect(stored_link).to eq(link)
+    end
+  end
+
+  describe 'running again when RiskOS cannot answer', :freeze_time do
+    let(:arguments) do
+      { document_capture_session_uuid: document_capture_session.uuid, eval_id: 'eval-id' }
+    end
+
+    before do
+      stub_const(
+        'Proofing::Socure::Riskos::Client::RETRY_OPTIONS',
+        Proofing::Socure::Riskos::Client::RETRY_OPTIONS.merge(interval: 0),
+      )
+    end
+
+    # @return [Array<Float>] seconds that the job waits before each time it runs again
+    def waits_until_done(**)
+      waits = []
+      described_class.perform_now(**arguments, **)
+      while (job = ActiveJob::Base.queue_adapter.enqueued_jobs.pop)
+        waits << (job['scheduled_at'].to_time - Time.zone.now)
+        ActiveJob::Base.execute(job)
+      end
+      waits
+    end
+
+    it 'waits longer each time, then stops' do
+      stub_request(:get, evaluation_url).to_return(status: 503)
+
+      expect(waits_until_done).to match(
+        [be_between(5, 7.5), be_between(15, 22.5), be_between(45, 67.5)],
+      )
+      expect(attempts).to eq(0)
+      expect(stored_link).to eq(link)
+    end
+
+    it 'waits as long as RiskOS asks when it limits our requests' do
+      stub_request(:get, evaluation_url)
+        .to_return({ status: 429, headers: { 'X-Retry-After' => '20' } })
+        .to_return(
+          status: 200,
+          body: evaluation.to_json,
+          headers: { 'Content-Type' => 'application/json' },
+        )
+
+      expect(waits_until_done).to match([be_between(20, 30)])
+      expect(attempts).to eq(1)
+      expect(SocureDocvResultsJob).to have_received(:perform_now).once
+      expect(stored_link).to be_nil
+    end
+
+    it 'does not wait as long as RiskOS asks once we reach the daily limit' do
+      stub_request(:get, evaluation_url)
+        .to_return(status: 429, headers: { 'X-Retry-After' => '3600' })
+
+      expect(waits_until_done).to all(be_between(60, 90)).and have_attributes(size: 3)
+    end
+
+    it 'runs again after a timeout' do
+      stub_request(:get, evaluation_url).to_timeout
+
+      expect(waits_until_done.size).to eq(3)
+    end
+
+    it 'does not run again when RiskOS rejects the request' do
+      stub_request(:get, evaluation_url).to_return(status: 400)
+
+      expect(waits_until_done).to be_empty
+    end
+
+    it 'does not retry at all when a user is waiting' do
+      stub_request(:get, evaluation_url).to_return(status: 503)
+
+      expect(waits_until_done(async: false)).to be_empty
+      expect(WebMock).to have_requested(:get, evaluation_url).once
+    end
+
+    it 'can get the evaluation and its result before our own page limit' do
+      expect(2 * IdentityConfig.store.socure_riskos_fetch_timeout_in_seconds)
+        .to be < IdentityConfig.store.rack_timeout_service_timeout_seconds
     end
   end
 

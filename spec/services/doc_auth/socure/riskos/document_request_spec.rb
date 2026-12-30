@@ -122,6 +122,15 @@ RSpec.describe DocAuth::Socure::Riskos::DocumentRequest do
           exception: an_instance_of(Proofing::TimeoutError),
         )
       end
+
+      it 'gives up before our own page limit, so that the user gets the error page' do
+        expect_any_instance_of(Proofing::Socure::Riskos::Client).to receive(:create_evaluation)
+          .with(hash_including(timeout: described_class::TIMEOUT_IN_SECONDS)).and_call_original
+        expect(described_class::TIMEOUT_IN_SECONDS)
+          .to be < IdentityConfig.store.rack_timeout_service_timeout_seconds
+
+        request.fetch
+      end
     end
   end
 

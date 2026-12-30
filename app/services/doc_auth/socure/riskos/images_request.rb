@@ -14,6 +14,9 @@ module DocAuth
           def body = ''
         end
 
+        # @return [Exception, nil] why RiskOS did not return the images
+        attr_reader :error
+
         # @param [String] eval_id
         def initialize(eval_id:, **)
           super(**)
@@ -30,8 +33,15 @@ module DocAuth
 
         def send_http_request
           @http_response = client.fetch_documents(eval_id:)
-        rescue Proofing::TimeoutError, Proofing::Socure::Riskos::Error => err
-          @http_response = FailedRequest.new(status: err.try(:status))
+        rescue Proofing::TimeoutError => err
+          failed_request(err)
+        rescue Proofing::Socure::Riskos::RequestError => err
+          failed_request(err, status: err.status)
+        end
+
+        def failed_request(err, status: nil)
+          @error = err
+          @http_response = FailedRequest.new(status:)
         end
 
         def zip_entries(body)

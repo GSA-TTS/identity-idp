@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class SocureImageRetrievalJob < ApplicationJob
+  include JobHelpers::RiskosRetryHelper
+
   queue_as :default
 
   attr_reader :document_capture_session_uuid
@@ -27,6 +29,8 @@ class SocureImageRetrievalJob < ApplicationJob
       image_types: image_storage_data&.keys,
       riskos_eval_id:,
     )
+    return if retry_riskos_later(@riskos_error)
+
     if result.is_a?(Idv::IdvImages)
       result.write_with_data(image_storage_data:) if image_storage_data.present?
       persist_document_artifacts(result:) if persist_artifacts
@@ -113,7 +117,10 @@ class SocureImageRetrievalJob < ApplicationJob
       user: document_capture_session.user,
     }
     if riskos_eval_id.present?
-      return DocAuth::Socure::Riskos::ImagesRequest.new(eval_id: riskos_eval_id, **arguments).fetch
+      request = DocAuth::Socure::Riskos::ImagesRequest.new(eval_id: riskos_eval_id, **arguments)
+      result = request.fetch
+      @riskos_error = request.error
+      return result
     end
 
     DocAuth::Socure::Requests::ImagesRequest.new(**arguments).fetch
