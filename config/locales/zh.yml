@@ -2567,9 +2567,9 @@ user_mailer.add_email.footer: 这个链接会在 %{confirmation_period} 后作�
 user_mailer.add_email.header: 感谢添加电邮。请点击下面的链接或把整个链接复制并黏贴进浏览器。
 user_mailer.add_email.subject: 确认你的电邮
 user_mailer.agent_proofing_failure.body: 在您于 %{visited_at} 亲临办理期间，未能完成您的身份验证。我们深知这可能会让您感到困扰，我们在此随时为您提供协助，助您顺利完成此流程。
-user_mailer.agent_proofing_failure.change_password_link: 更改您的密码
+user_mailer.agent_proofing_failure.change_password_link: 重置您的密码
 user_mailer.agent_proofing_failure.contact_link: 联系我们
-user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并登录以%{change_password_link_html}。
+user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并%{change_password_link_html}。
 user_mailer.agent_proofing_failure.header: 目前我们无法验证您的身份
 user_mailer.agent_proofing_failure.help_center_html: 请访问我们的%{help_center_link_html}，获取分步操作指南。
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} 帮助中心'
@@ -2580,10 +2580,10 @@ user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证�
 user_mailer.agent_proofing_succeeded.bullet1: '通过一个安全的账户，访问您的“我的社会保障”（My Social Security）账户及其他政府服务。'
 user_mailer.agent_proofing_succeeded.bullet2: 保护您的个人信息安全
 user_mailer.agent_proofing_succeeded.bullet3: 简化您管理在线政府服务体验的流程
-user_mailer.agent_proofing_succeeded.change_password_link: 更改密码
+user_mailer.agent_proofing_succeeded.change_password_link: 重置您的密码
 user_mailer.agent_proofing_succeeded.contact_link: 联系我们
 user_mailer.agent_proofing_succeeded.cta: 确认账户
-user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}，并登录您的账户以%{change_password_link_html}。
+user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}并%{change_password_link_html}。
 user_mailer.agent_proofing_succeeded.header: 您已成功完成身份验证
 user_mailer.agent_proofing_succeeded.reminder_subject: 请勿错失权限：请在 24 小时内确认您的验证账户
 user_mailer.agent_proofing_succeeded.subject: 需采取行动：确认您的已验证账户

@@ -2565,9 +2565,9 @@ user_mailer.add_email.footer: Este vínculo vence en %{confirmation_period}.
 user_mailer.add_email.header: Gracias por agregar un correo electrónico. Haga clic en el vínculo siguiente, o copie y pegue el vínculo completo en su navegador.
 user_mailer.add_email.subject: Confirme su correo electrónico
 user_mailer.agent_proofing_failure.body: 'No fue posible completar su verificación de identidad durante su visita el %{visited_at}. Entendemos que esto pueda resultar frustrante y estamos aquí para ayudarle a completar este proceso.'
-user_mailer.agent_proofing_failure.change_password_link: cambiar su contraseña
+user_mailer.agent_proofing_failure.change_password_link: restablezca su contraseña
 user_mailer.agent_proofing_failure.contact_link: contáctenos
-user_mailer.agent_proofing_failure.footer_html: Si no intentó verificar su identidad en persona, %{contact_link_html} e inicie sesión para %{change_password_link_html}.
+user_mailer.agent_proofing_failure.footer_html: Si no intentó verificar su identidad en persona, %{contact_link_html} y %{change_password_link_html}.
 user_mailer.agent_proofing_failure.header: No pudimos verificar su identidad en esta ocasión
 user_mailer.agent_proofing_failure.help_center_html: Por favor, visite nuestro %{help_center_link_html} para obtener más información.
 user_mailer.agent_proofing_failure.help_center_link: 'centro de ayuda de %{app_name}'
@@ -2578,10 +2578,10 @@ user_mailer.agent_proofing_succeeded.body: 'Verificamos su identidad el %{verifi
 user_mailer.agent_proofing_succeeded.bullet1: Acceder a su cuenta de My Social Security y a otros servicios gubernamentales con una sola cuenta segura.
 user_mailer.agent_proofing_succeeded.bullet2: Proteger su información personal
 user_mailer.agent_proofing_succeeded.bullet3: Simplificar sus interacciones gubernamentales en línea
-user_mailer.agent_proofing_succeeded.change_password_link: cambiar su contraseña
+user_mailer.agent_proofing_succeeded.change_password_link: restablezca su contraseña
 user_mailer.agent_proofing_succeeded.contact_link: contáctenos
 user_mailer.agent_proofing_succeeded.cta: Confirmar cuenta
-user_mailer.agent_proofing_succeeded.footer_html: Si usted no intentó verificar su identidad en persona, por favor %{contact_link_html} e inicie sesión para %{change_password_link_html}.
+user_mailer.agent_proofing_succeeded.footer_html: Si usted no intentó verificar su identidad en persona, por favor %{contact_link_html} y %{change_password_link_html}.
 user_mailer.agent_proofing_succeeded.header: Ha completado con éxito su verificación de identidad
 user_mailer.agent_proofing_succeeded.reminder_subject: 'No pierda su acceso: Confirme su cuenta verificada en las próximas 24 horas'
 user_mailer.agent_proofing_succeeded.subject: 'Acción requerida: Confirme su cuenta verificada'
