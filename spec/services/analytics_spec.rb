@@ -56,7 +56,7 @@ RSpec.describe Analytics do
   end
 
   before do
-    allow(request).to receive(:cookie_jar).and_return({nds_layout:}) if request
+    allow(request).to receive(:cookie_jar).and_return({ nds_layout: }) if request
   end
 
   describe '#track_event' do

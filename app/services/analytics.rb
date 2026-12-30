@@ -123,6 +123,8 @@ class Analytics
   end
 
   def bucket
+    return nil unless request.respond_to?(:cookie_jar)
+
     nds_layout = request.cookie_jar[:nds_layout]
     return 'opt_out' if nds_layout == 'opt_out'
 
