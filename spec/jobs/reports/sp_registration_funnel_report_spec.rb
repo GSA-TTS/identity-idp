@@ -99,6 +99,25 @@ RSpec.describe Reports::SpRegistrationFunnelReport do
 
       report.perform(report_date, :both)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(Rails.logger).to receive(:warn).with(
+        "#{agency_abbreviation} Registration Funnel Report: " \
+        "recipient is :both but no external email specified",
+      )
+
+      expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+        to: internal_emails,
+        bcc: [],
+        subject: "#{agency_abbreviation} registration funnel · 2025-10-12 to 2025-10-18",
+        reports: kind_of(Array),
+        message: report.nds_preamble,
+        attachment_format: :csv,
+      ).and_call_original
+
+      report.perform(report_date, :both)
+    end
   end
 
   context 'recipient is :internal but internal emails are empty' do

@@ -22,5 +22,12 @@ module Reporting
     :precision,
   ) do
     alias_method :float_as_percent?, :float_as_percent
+
+    # Whether the NDS email shows each row as a list instead of in a table
+    def stacked?
+      columns = table.first.size
+      # Three columns leave less than 65px per value at the narrowest mobile width.
+      columns > 2 || (columns == 2 && table.flatten.any? { |cell| cell.to_s.length > 40 })
+    end
   end
 end

@@ -321,3 +321,44 @@ RSpec.describe Reporting::FraudMetricsLg99ReportS3 do
     end
   end
 end
+
+RSpec.describe Reports::FraudMetricsLg99S3Report do
+  let(:report_date) { Time.zone.local(2026, 12, 30).end_of_day }
+  let(:arguments) do
+    {
+      to: ['team@example.com'],
+      subject: 'Fraud Metrics LG-99 S3 Report - 2026-12-30',
+      reports: [
+        Reporting::EmailableReport.new(
+          title: 'LG-99 metrics',
+          filename: 'lg99_metrics',
+          table: [%w[Metric Total], ['Unique users', 1]],
+        ),
+      ],
+      attachment_format: :xlsx,
+    }
+  end
+
+  subject(:job) { described_class.new(report_date) }
+
+  before do
+    allow(job).to receive_messages(
+      reports: arguments[:reports], emails: arguments[:to], upload_to_s3: nil,
+    )
+  end
+
+  it 'emails the report' do
+    expect(ReportMailer).to receive(:tables_report)
+      .with(**arguments, message: job.preamble).and_call_original
+
+    job.perform(report_date)
+  end
+
+  it 'sends the NDS version when it is turned on' do
+    allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+    expect(NDS::ReportMailer).to receive(:tables_report)
+      .with(**arguments, message: job.nds_preamble).and_call_original
+
+    job.perform(report_date)
+  end
+end

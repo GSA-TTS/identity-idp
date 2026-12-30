@@ -65,6 +65,20 @@ RSpec.describe Reports::MonthlySpVerificationReport do
 
       report.perform(report_date, :both)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+        to: ['mock_partner@example.com'],
+        bcc: ['mock_internal@example.com'],
+        subject: "#{agency_abbreviation} monthly verification report · September 2025",
+        reports: anything, # we don’t care about shape here
+        message: report.nds_preamble,
+        attachment_format: :csv,
+      ).and_return(double(deliver_now: true))
+
+      report.perform(report_date, :both)
+    end
   end
 
   context 'for any day of the month sends out the report to the internal' do

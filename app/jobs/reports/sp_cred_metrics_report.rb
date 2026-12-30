@@ -123,13 +123,20 @@ module Reports
       end
       # rubocop:enable Layout/LineLength
 
-      ReportMailer.tables_report(
+      tables_report_email(
         to: to_emails,
         bcc: bcc_emails,
         subject: "#{@agency_abbreviation} Credential Metrics - #{@report_date.to_date}",
         message: preamble,
         reports: reports,
         attachment_format: :csv,
+        nds: -> do
+          {
+            subject: "#{@agency_abbreviation} credential metrics · " \
+              "#{@report_date.strftime('%B %Y')}",
+            message: nds_preamble,
+          }
+        end,
       ).deliver_now
       [issuer_report_data, partner_report_data]
     end

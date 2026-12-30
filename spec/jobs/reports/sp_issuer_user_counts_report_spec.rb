@@ -58,4 +58,18 @@ RSpec.describe Reports::SpIssuerUserCountsReport do
 
     subject.perform(Time.zone.today)
   end
+
+  it 'sends the NDS version when it is turned on' do
+    allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+    expect(NDS::ReportMailer).to receive(:tables_report).with(
+      to: email,
+      subject: "User counts by service provider · #{Time.zone.today}",
+      message: "Generated: #{Time.zone.today}",
+      decommission_notice: true,
+      reports:,
+      attachment_format: :csv,
+    ).and_call_original
+
+    subject.perform(Time.zone.today)
+  end
 end

@@ -27,12 +27,18 @@ module Reports
         upload_to_s3(report.table, report_name: report.filename)
       end
 
-      ReportMailer.tables_report(
+      tables_report_email(
         to: email_addresses,
         subject: "API Transaction Count Report - #{report_date.to_date}",
         reports: reports,
         message: preamble,
         attachment_format: :csv,
+        nds: -> do
+          {
+            subject: "API transactions · #{report_period(previous_week_range)}",
+            message: nds_preamble,
+          }
+        end,
       ).deliver_now
     end
 

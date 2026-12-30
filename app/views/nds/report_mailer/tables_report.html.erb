@@ -1,0 +1,72 @@
+<%#
+- @message: text to put in the beginning of the email
+- @reports: an array of EmailableReport
+%>
+<% [*@message].each do |message| %>
+  <% if message.html_safe? %>
+    <%= message %>
+  <% else %>
+    <%= tag.p(message, class: ('email-alert-intro' if @decommission_notice)) %>
+  <% end %>
+<% end %>
+<% if @decommission_notice %>
+  <%= render 'nds/report_mailer/decommission_notice' %>
+<% end %>
+<% if @summary %>
+  <p><%= @summary_description || 'This email shows selected results.' %> The full report is attached as <%= @attachment_label %>.</p>
+<% else %>
+  <p>The full report is also attached as <%= @attachment_label %>.</p>
+<% end %>
+<% @reports.each do |report| %>
+  <% header, *rows = report.table %>
+  <%# Allow nil title if a subtitle is set %>
+  <% if report.title && report.title != report.subtitle %>
+    <h2 class="report-title"><%= report.title %></h2>
+  <% end %>
+  <% if report.subtitle %>
+    <h3 class="report-subtitle"><%= report.subtitle %></h3>
+  <% end %>
+
+  <% if rows.any? && report.stacked? %>
+    <% rows.each do |row| %>
+      <%= render layout: 'nds/shared/email_card' do %>
+        <% header.each_with_index do |head, index| %>
+          <div class="email-report__field">
+            <% if head.present? %>
+              <strong><%= head %></strong><br>
+            <% end %>
+            <%= render 'nds/report_mailer/value', cell: row[index], report: report %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% next %>
+  <% end %>
+  <%= render layout: 'nds/shared/email_table' do %>
+    <thead>
+      <tr>
+        <% header.each_with_index do |head, index| %>
+          <% numeric = rows.any? { |row| row[index].is_a?(Numeric) } %>
+          <% if header.size == 2 && head.to_s.match?(/\A\d{4}-\d{2}-\d{2} to \d{4}-\d{2}-\d{2}\z/) %>
+            <th scope="col" width="60%">
+              <%= safe_join(head.split(' to ').map { |date| tag.span(date, style: 'white-space: nowrap;') }, ' to ') %>
+            </th>
+          <% else %>
+            <%= tag.th(head, scope: 'col', class: ('table-number' if numeric)) %>
+          <% end %>
+        <% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <tr>
+          <% row.each do |cell| %>
+            <td <%= cell.is_a?(Numeric) ? 'class=table-number' : nil %> >
+              <%= render 'nds/report_mailer/value', cell: cell, report: report %>
+            </td>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  <% end %>
+<% end %>

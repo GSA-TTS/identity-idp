@@ -128,6 +128,20 @@ RSpec.describe Reports::SpCredMetricsReport do
 
       report.perform(report_date, :both, report_config)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+        to: mock_reports_partner_emails,
+        bcc: mock_reports_internal_emails,
+        subject: "#{MOCK_AGENCY_ABBR} credential metrics · #{report_date.strftime('%B %Y')}",
+        reports: anything,
+        message: report.nds_preamble,
+        attachment_format: :csv,
+      ).and_call_original
+
+      report.perform(report_date, :both, report_config)
+    end
   end
 
   context 'for any day of the month sends out the report to the internal' do

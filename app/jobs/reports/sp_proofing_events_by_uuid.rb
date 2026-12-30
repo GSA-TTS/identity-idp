@@ -53,7 +53,7 @@ module Reports
       HTML
 
       emails.each do |email|
-        ReportMailer.tables_report(
+        tables_report_email(
           to: email,
           subject: "#{agency_report_title} - #{report_hour.utc.strftime('%Y-%m-%d %H:%M UTC')}",
           reports: report_maker.as_emailable_reports,

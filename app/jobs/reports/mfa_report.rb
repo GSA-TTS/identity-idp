@@ -20,12 +20,20 @@ module Reports
         reports = monthly_mfa_emailable_reports(report_hash['issuers'])
 
         report_hash['emails'].each do |email|
-          ReportMailer.tables_report(
+          tables_report_email(
             to: email,
             subject:,
             message:,
             reports:,
             attachment_format: :csv,
+            nds: -> do
+              {
+                subject: "Monthly multi-factor authentication report · " \
+                  "#{report_date.strftime('%B %Y')}",
+                message: "Generated: #{Time.zone.today}",
+                decommission_notice: true,
+              }
+            end,
           ).deliver_now
         end
       end

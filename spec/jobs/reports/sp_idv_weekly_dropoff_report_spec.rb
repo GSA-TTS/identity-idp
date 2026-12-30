@@ -71,6 +71,55 @@ RSpec.describe Reports::SpIdvWeeklyDropoffReport do
       subject.perform(report_date)
     end
 
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      allow(IdentityConfig.store).to receive(:team_ada_email).and_return('ada@example.com')
+
+      report = [
+        ['Label'],
+        ['Useful dropoff info', '80%', '90%'],
+        ['Other dropoff info', '70%', '60%'],
+      ]
+      csv_report = CSV.generate do |csv|
+        report.each { |row| csv << row }
+      end
+      emailable_reports = [
+        Reporting::EmailableReport.new(
+          title: 'ABC IdV Dropoff Report - 2024-12-16',
+          table: report,
+          filename: 'abc_idv_dropoff_report',
+        ),
+      ]
+
+      report_maker = double(
+        Reporting::SpIdvWeeklyDropoffReport,
+        to_csv: csv_report,
+        as_emailable_reports: emailable_reports,
+      )
+
+      allow(subject).to receive(:build_report_maker).with(
+        issuers: ['super:cool:test:issuer'],
+        agency_abbreviation: 'ABC',
+        time_range: Date.new(2024, 12, 1)..Date.new(2024, 12, 14),
+      ).and_return(report_maker)
+
+      expect(subject).to receive(:save_report).with(
+        'abc_idv_dropoff_report',
+        csv_report,
+        extension: 'csv',
+      )
+
+      expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+        to: 'test@example.com',
+        subject: 'ABC identity verification drop-off · 2024-12-01 to 2024-12-14',
+        reports: emailable_reports,
+        message: anything,
+        attachment_format: :csv,
+      ).and_call_original
+
+      subject.perform(report_date)
+    end
+
     context 'with no emails configured' do
       let(:report_emails) { [] }
 

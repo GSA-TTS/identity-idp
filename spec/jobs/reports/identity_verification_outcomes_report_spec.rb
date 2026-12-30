@@ -130,6 +130,19 @@ RSpec.describe Reports::IdentityVerificationOutcomesReport do
     report.perform(report_date)
   end
 
+  it 'sends the NDS version when it is turned on' do
+    allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+    expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+      to: anything,
+      subject: 'Identity verification results · March 2021',
+      reports: anything,
+      message: report.nds_preamble,
+      attachment_format: :csv,
+    ).and_call_original
+
+    report.perform(report_date)
+  end
+
   it 'does not send out a report with no emails' do
     allow(IdentityConfig.store).to receive(:identity_verification_outcomes_report_emails)
       .and_return('')

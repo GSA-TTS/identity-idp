@@ -10,6 +10,12 @@ class ReportMailer < ActionMailer::Base
 
   layout 'tables_report', only: [:tables_report]
 
+  # The version of the report emails that is turned on. There is one setting for all of them, since
+  # they go to lists of partners and staff instead of to users.
+  def self.enabled_version
+    IdentityConfig.store.nds_report_emails_enabled ? NDS::ReportMailer : self
+  end
+
   def deleted_user_accounts_report(email:, name:, issuers:, data:)
     @name = name
     @issuers = issuers

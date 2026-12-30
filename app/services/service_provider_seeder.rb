@@ -94,7 +94,7 @@ class ServiceProviderSeeder
     )
 
     if IdentityConfig.store.team_ursula_email.present?
-      ReportMailer.warn_error(
+      ReportMailer.enabled_version.warn_error(
         email: IdentityConfig.store.team_ursula_email,
         error: extra_sp_error,
       ).deliver_now

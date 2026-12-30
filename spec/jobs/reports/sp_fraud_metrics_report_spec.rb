@@ -96,6 +96,20 @@ RSpec.describe Reports::SpFraudMetricsReport do
 
       report.perform(report_date, :both)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+        to: ['mock_feds@example.com', 'mock_contractors@example.com'],
+        bcc: ['mock_internal@example.com'],
+        subject: 'Test_Agency fraud metrics · September 2025',
+        reports: anything,
+        message: report.nds_preamble,
+        attachment_format: :csv,
+      ).and_call_original
+
+      report.perform(report_date, :both)
+    end
   end
 
   context 'recipient is :both but partner emails are empty' do

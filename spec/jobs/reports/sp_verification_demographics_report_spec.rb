@@ -136,6 +136,20 @@ RSpec.describe Reports::SpVerificationDemographicsReport do
 
       report.perform(report_date, :both)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+        to: partner_emails,
+        bcc: internal_emails,
+        subject: "#{agency_abbreviation} verification demographics · 2025-04-01 to 2025-06-30",
+        reports: anything,
+        message: report.nds_preamble,
+        attachment_format: :csv,
+      ).and_call_original
+
+      report.perform(report_date, :both)
+    end
   end
 
   context 'any other day sends to internal when receiver is :internal' do

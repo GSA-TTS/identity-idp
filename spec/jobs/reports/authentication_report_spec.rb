@@ -69,5 +69,19 @@ RSpec.describe Reports::AuthenticationReport do
 
       subject.perform(report_date)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).with(
+        to: email,
+        subject: 'Weekly authentication report · 2023-12-25 to 2023-12-31',
+        message: "Generated: #{Time.zone.today}",
+        decommission_notice: true,
+        reports:,
+        attachment_format: :csv,
+      ).and_call_original
+
+      subject.perform(report_date)
+    end
   end
 end

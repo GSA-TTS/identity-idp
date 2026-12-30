@@ -51,12 +51,20 @@ module Reports
         upload_to_s3(report.table, report_name: report.filename)
       end
 
-      ReportMailer.tables_report(
+      tables_report_email(
         to: email_addresses,
         subject: "Monthly Key Metrics Report - #{date.to_date}",
         reports: reports,
         message: preamble,
         attachment_format: :xlsx,
+        nds: -> do
+          {
+            subject: "#{APP_NAME} key metrics · #{date.strftime('%B %Y')}",
+            message: nds_preamble(monthly_metrics: true),
+            summary_table_count: 2, # Current active users and all-time user totals.
+            summary_description: 'This email shows active users and all-time user totals.',
+          }
+        end,
       ).deliver_now
     end
 

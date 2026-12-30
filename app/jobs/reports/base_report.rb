@@ -6,6 +6,15 @@ module Reports
   class BaseReport < ApplicationJob
     queue_as :long_running
 
+    # Explanatory text to go before the report in the NDS version of the email
+    def nds_preamble(env: Identity::Hostdata.env || 'local', monthly_metrics: false)
+      NDS::ReportMailer.new.render_to_string(
+        partial: 'nds/report_mailer/preamble',
+        formats: [:html],
+        locals: { env:, monthly_metrics: },
+      )
+    end
+
     def self.transaction_with_timeout(rails_env = Rails.env)
       # rspec-rails's use_transactional_tests does not seem to act as expected when switching
       # connections mid-test, so we just skip for now :[
@@ -21,6 +30,19 @@ module Reports
     end
 
     private
+
+    # @param [Proc] nds Returns the arguments that differ in the NDS version. It is only called if
+    #   that version is turned on.
+    # @param args Arguments for ReportMailer#tables_report
+    def tables_report_email(nds: -> { {} }, **args)
+      mailer = ReportMailer.enabled_version
+      return mailer.tables_report(**args) if mailer == ReportMailer
+      mailer.tables_report(**args, **nds.call)
+    end
+
+    def report_period(range)
+      "#{range.begin.to_date} to #{range.end.to_date}"
+    end
 
     def public_bucket_name
       if (prefix = IdentityConfig.store.s3_report_public_bucket_prefix)
