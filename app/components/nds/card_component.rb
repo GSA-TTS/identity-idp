@@ -4,7 +4,8 @@ module NDS
   # NDS card component. Renders in the nds layout. A card is a plain container
   # by default and becomes interactive when given a url or rendered as a button.
   # Supports a compact padding variant and an optional trailing slot. Renders
-  # the card, card__inner, card__body, and card__trailing classes.
+  # the card, card__inner, card__body, and card__trailing classes as the design
+  # system's cards docs document them.
   class CardComponent < BaseComponent
     PADDINGS = {
       default: nil,
@@ -29,6 +30,18 @@ module NDS
 
     def interactive?
       url.present? || button?
+    end
+
+    # A <button> only allows phrasing content, so its inner wrappers are spans
+    # (the design system's "Disabled action" card); links and divs use divs (the
+    # DS "Whole-card link"). The trailing slot is a span in both, as documented.
+    def inner_tag
+      renders_button? ? :span : :div
+    end
+
+    # button: true, or a non-GET url (rendered through button_to).
+    def renders_button?
+      button? || (url.present? && method.present? && method.to_sym != :get)
     end
 
     def css_class

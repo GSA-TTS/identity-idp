@@ -32,6 +32,7 @@ module Idv
 
       @app_link = idv_passport_chip_url('document-capture-session': document_capture_session.uuid)
       @qr_code = RQRCode::QRCode.new(@app_link).as_png(size: 240).to_data_url
+      @app_open_link = Idv::NativeAppLink.for(@app_link, platform: passport_chip_offer.platform)
     end
 
     # Leaves the hand-off for where the person came from: the choice of ID, or

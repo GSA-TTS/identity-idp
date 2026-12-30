@@ -1,8 +1,6 @@
-// NDS variant of print.css.scss. print.css.scss has no USWDS/token
-// dependency (plain display:none rules), so this is byte-identical to legacy
-// print.css — created only to mirror main's bundle topology for the nds
-// bucket. If print ever gains token-dependent rules, route it through
-// 'nds/uswds-core' like the other nds bundles.
+// NDS variant of print.css.scss (print media only). Byte-identical to legacy
+// print.css: plain display:none rules with no design-system dependency.
+// The design system has no print stylesheet; move these there if it adds one.
 nav,
 footer,
 .usa-button,

@@ -129,6 +129,27 @@ RSpec.describe ResolutionProofingJob, type: :job do
         expect(result[:exception]).to be_nil
         expect(result[:timed_out]).to eq(false)
       end
+
+      context 'with an ITIN applicant' do
+        let(:pii) do
+          super().merge(national_id_type: Idp::Constants::NationalIdType::ITIN)
+        end
+
+        it 'does not fail over to another vendor' do
+          perform
+
+          result = document_capture_session.load_proofing_result.result
+          resolution_stage = result.dig(:context, :stages, :resolution)
+          expect(result[:success]).to eq(false)
+          expect(resolution_stage).to include(
+            attempted_vendors: ['socure_kyc'],
+            failover_available: false,
+            failover_used: false,
+          )
+          expect(a_request(:post, 'https://www.example.com/api/attribute-query'))
+            .not_to have_been_made
+        end
+      end
     end
 
     context 'ssn_is_unique attribute' do

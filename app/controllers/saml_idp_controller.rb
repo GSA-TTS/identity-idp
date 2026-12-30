@@ -245,7 +245,7 @@ class SamlIdpController < ApplicationController
       acr_values: sp_session[:acr_values],
       asserted_ial_acr:,
       asserted_aal_acr:,
-      idv_resolution_stepdown: request_has_stepped_down?,
+      idv_stepdown: request_has_stepped_down?,
       sign_in_duration_seconds:,
     )
 
@@ -309,9 +309,5 @@ class SamlIdpController < ApplicationController
 
   def req_attrs_regexp
     Regexp.escape(Saml::Idp::Constants::REQUESTED_ATTRIBUTES_CLASSREF)
-  end
-
-  def confirm_user_is_not_suspended
-    redirect_to user_please_call_url if current_user.suspended?
   end
 end

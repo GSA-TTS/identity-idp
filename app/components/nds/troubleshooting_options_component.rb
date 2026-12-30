@@ -2,9 +2,10 @@
 
 module NDS
   # Net-new NDS troubleshooting options (nds bucket only): the auth-flow
-  # replacement for TroubleshootingOptionsComponent. Renders a heading over a
-  # stack of tertiary ButtonComponents (Figma "links" in auth flows are
-  # tertiary buttons; an option may set variant: to promote itself), with
+  # replacement for TroubleshootingOptionsComponent. Renders the design
+  # system's `.troubleshooting-options` markup: a `__heading` over an
+  # `__options` list of tertiary ButtonComponents (Figma "links" in auth flows
+  # are tertiary buttons; an option may set variant: to promote itself), with
   # new-tab options opened in a new window and announced to screen readers.
   class TroubleshootingOptionsComponent < BaseComponent
     Option = Struct.new(:text, :url, :new_tab, :method, :variant, keyword_init: true)

@@ -49,12 +49,42 @@ RSpec.describe Idv::HybridMobile::PassportChipController do
     context 'on an Android phone' do
       let(:user_agent) { PassportChipOfferHelper::ANDROID_USER_AGENT }
 
-      it 'goes back to the choice of ID and changes nothing' do
-        get :show
+      before do
+        allow(IdentityConfig.store).to receive(:native_app_android_apps).and_return(
+          [{ 'package_name' => 'gov.login.app', 'sha256_cert_fingerprints' => ['AA:BB'] }],
+        )
+      end
 
-        expect(response).to redirect_to(idv_hybrid_mobile_choose_id_type_url)
-        expect(document_capture_session.reload.document_type_requested)
-          .to eq(Idp::Constants::DocumentTypes::STATE_ID_CARD)
+      it 'hands the capture session to the app through an intent for its package' do
+        request.env['HTTPS'] = 'on'
+        get :show, params: { placement: 'document_capture_troubleshooting' }
+
+        expect(response).to have_http_status(:ok)
+        https = idv_passport_chip_url('document-capture-session': document_capture_session.uuid)
+        expect(response.body).to include(
+          "intent://#{URI(https).host}/verify/passport_chip?document-capture-session=" \
+            "#{document_capture_session.uuid}#Intent;scheme=https;package=gov.login.app;" \
+            "S.browser_fallback_url=#{CGI.escape(https)};end",
+        )
+        expect(@analytics).to have_logged_event(
+          :idv_passport_chip_visited,
+          app_link: false,
+          placement: 'document_capture_troubleshooting',
+          platform: 'android',
+          flow_path: 'hybrid',
+        )
+      end
+
+      context 'when Android is taken out of the platforms' do
+        before { stub_passport_chip_offer(top_suggestion:, recovery:, platforms: ['iphone']) }
+
+        it 'goes back to the choice of ID and changes nothing' do
+          get :show, params: { placement: 'document_capture_troubleshooting' }
+
+          expect(response).to redirect_to(idv_hybrid_mobile_choose_id_type_url)
+          expect(document_capture_session.reload.document_type_requested)
+            .to eq(Idp::Constants::DocumentTypes::STATE_ID_CARD)
+        end
       end
     end
 

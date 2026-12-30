@@ -36,6 +36,35 @@ RSpec.describe 'Test::NdsPages', type: :request do
           expect(response).to have_http_status(:ok), "expected 200 for #{page.key}"
         end
       end
+
+      # The page title is announced first by screen readers and shown in the browser tab, so it
+      # should match the page's heading. Exceptions: the React document-capture pages render
+      # their heading in the browser, and the dashboard pages share the account header heading
+      # or show a device, app or email address (kept out of titles) as their heading.
+      title_heading_exceptions = %w[
+        idv-document-capture
+        idv-in-person-post-office-search
+        hybrid-in-person-post-office-search
+        dashboard-connected-services
+        dashboard-select-email
+        dashboard-account
+        dashboard-delete-email
+        dashboard-device-events
+      ]
+
+      it 'sets each page title, once, to its heading' do
+        Test::NDSPageCatalog.pages.reject do |page|
+          Test::NDSPageCatalog.pending?(page) || title_heading_exceptions.include?(page.key)
+        end.each do |page|
+          get test_nds_page_path(page: page.key)
+
+          document = Nokogiri::HTML(response.body)
+          title = document.at_css('title').text.squish.delete_suffix(" | #{APP_NAME}")
+          headings = document.css('h1').map { |heading| heading.text.squish }
+          expect(headings).to include(title), "expected #{page.key} title #{title.inspect} " \
+                                              "to match an h1, got #{headings.inspect}"
+        end
+      end
     end
 
     context 'with representative permutations' do
@@ -64,6 +93,13 @@ RSpec.describe 'Test::NdsPages', type: :request do
         get test_nds_page_path(page: 'sign-in', sp: '1', logo: '1')
 
         expect(response).to have_http_status(:ok)
+      end
+
+      it 'renders the partner agency seal in the header for mfa-options with a logo' do
+        get test_nds_page_path(page: 'mfa-options', sp: '1', logo: '1', ui_test_bucket: 'nds')
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include('auth-page__logo-banner-agency')
       end
 
       it 'renders the passport copy for the passport session error permutations' do
@@ -103,6 +139,26 @@ RSpec.describe 'Test::NdsPages', type: :request do
         get test_nds_page_path(page: 'dashboard-account')
 
         expect(response.body).to include('john@example.com')
+      end
+
+      it 'shows Remove on the only phone when the user has another MFA method' do
+        get test_nds_page_path(
+          page: 'dashboard-manage-phone', ui_test_bucket: 'nds', only: '1', backup_codes: '1',
+        )
+
+        expect(response.body).to include(t('nds.manage_phone.one_number_instruction'))
+        expect(response.body).to include(t('nds.manage_phone.remove'))
+      end
+
+      it 'renders the Product Flows account states from the explorer params' do
+        get test_nds_page_path(
+          page: 'dashboard-account', ui_test_bucket: 'nds', emails: '1', phones: '1',
+          personal_key: '1'
+        )
+
+        expect(response.body).to include(t('account.personal_key.reset_instructions'))
+        expect(response.body).not_to include('john.work@example.com')
+        expect(response.body.scan('<li class="account__row">').size).to eq(2)
       end
 
       it 'renders when a real account already has the confirmed explorer addresses' do
@@ -436,6 +492,79 @@ RSpec.describe 'Test::NdsPages', type: :request do
       post test_nds_sign_out_path
       post test_nds_set_identity_level_path, params: { level: 'ial2' }
       expect(response).to have_http_status(:not_found)
+    end
+  end
+
+  describe 'POST /test/nds/simulated_document_capture_failure' do
+    it 'responds like a failed document upload' do
+      post test_nds_simulated_document_capture_failure_path
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.media_type).to eq('application/json')
+      expect(response.parsed_body).to eq(
+        'success' => false,
+        'errors' => [
+          { 'field' => 'general', 'message' => t('doc_auth.errors.general.no_liveness') },
+        ],
+        'remaining_submit_attempts' => 3,
+        'result_failed' => true,
+        'doc_type_supported' => true,
+        'failed_image_fingerprints' => { 'front' => [], 'back' => [] },
+      )
+    end
+
+    it 'writes nothing' do
+      expect { post test_nds_simulated_document_capture_failure_path }
+        .not_to change { [User.count, DocumentCaptureSession.count] }
+    end
+
+    context 'with forgery protection enabled' do
+      around do |example|
+        original_protection = ActionController::Base.allow_forgery_protection
+        ActionController::Base.allow_forgery_protection = true
+        example.run
+      ensure
+        ActionController::Base.allow_forgery_protection = original_protection
+      end
+
+      it 'accepts the upload without a CSRF token, as the React app sends none' do
+        post test_nds_simulated_document_capture_failure_path
+
+        expect(response).to have_http_status(:bad_request)
+        expect(response.parsed_body['result_failed']).to eq(true)
+      end
+    end
+
+    context 'when test routes are disabled' do
+      before do
+        allow(IdentityConfig.store).to receive(:enable_test_routes).and_return(false)
+      end
+
+      it 'renders 404' do
+        post test_nds_simulated_document_capture_failure_path
+
+        expect(response).to have_http_status(:not_found)
+      end
+    end
+
+    context 'on the document capture page' do
+      def document_capture_endpoint
+        Nokogiri::HTML(response.body).at_css('#document-capture-form')['data-endpoint']
+      end
+
+      it 'points the upload at this endpoint for the upload-fails permutation' do
+        get test_nds_page_path(page: 'idv-document-capture', simulate: 'failure')
+
+        expect(response).to have_http_status(:ok)
+        expect(document_capture_endpoint).to eq(test_nds_simulated_document_capture_failure_url)
+      end
+
+      it 'keeps the real upload endpoint otherwise' do
+        get test_nds_page_path(page: 'idv-document-capture')
+
+        expect(response).to have_http_status(:ok)
+        expect(document_capture_endpoint).to eq(api_verify_images_url)
+      end
     end
   end
 

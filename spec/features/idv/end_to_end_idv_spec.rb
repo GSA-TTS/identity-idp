@@ -364,6 +364,7 @@ RSpec.describe 'Identity verification', :js do
       'residential_resolution_check' => 'ResidentialAddressNotRequired',
       'resolution_check' => 'ResolutionMock',
       'threatmetrix_review_status' => 'pass',
+      'national_id_type' => 'SSN',
     )
     expect(GpoConfirmation.count).to eq(0)
   end

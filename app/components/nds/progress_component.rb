@@ -1,11 +1,13 @@
 # frozen_string_literal: true
 
 module NDS
-  # Net-new NDS multi-step header progress (pills + optional substep counter).
+  # Net-new NDS multi-step header progress (pills; the current step shows only the ring).
   # Renders only in the nds layout (no legacy equivalent — legacy uses
-  # StepIndicatorComponent). Uses unprefixed classes: progress,
-  # progress__scroll/__stepper/__step/__step-surface/__step-check/
-  # __step-counter/__step-label, and sr-only.
+  # StepIndicatorComponent). Emits the design system's documented progress
+  # markup: div.progress > .progress__scroll > ol.progress__stepper >
+  # li > div.progress__step > span.progress__step-surface, with the DS check
+  # (completed) and progress ring (current), and status and substep text in
+  # .usa-sr-only. No visible "N / M" counter is rendered.
   class ProgressComponent < BaseComponent
     attr_reader :steps,
                 :current_step,
@@ -52,7 +54,7 @@ module NDS
       }
     end
 
-    def show_substep_counter?(index)
+    def show_substep_text?(index)
       active_step?(index) && current_substep.present? && substep_count.present?
     end
 
@@ -72,8 +74,15 @@ module NDS
       I18n.t('step_indicator.status.not_complete')
     end
 
+    # Ring fill for the current step, in the ring's 100-unit path length.
+    def ring_dasharray
+      return unless current_substep.present? && substep_count.to_i.positive?
+
+      "#{(current_substep * 100.0 / substep_count).round(1)} 100"
+    end
+
     def substep_sr_text(index)
-      return unless show_substep_counter?(index)
+      return unless show_substep_text?(index)
 
       I18n.t('step_indicator.substep', current: current_substep, total: substep_count)
     end
