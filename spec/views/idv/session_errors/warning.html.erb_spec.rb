@@ -8,15 +8,6 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
   let(:nds_layout) { false }
   let(:passport) { false }
 
-  def attempts_strong_text(count)
-    Nokogiri::HTML.fragment(
-      t(
-        'nds.idv_errors.passport_attempts_html',
-        count:,
-      ),
-    ).at_css('strong').text
-  end
-
   before do
     decorated_sp_session = instance_double(ServiceProviderSession, sp_name: sp_name)
     allow(view).to receive(:decorated_sp_session).and_return(decorated_sp_session)
@@ -79,27 +70,27 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('idv.warning.sessions.heading'),
+        text: t('nds.idv_status.info_warning.heading'),
       )
     end
 
     it 'sets the verification header progress to the verify-info substep' do
       progress = view.content_for(:nds_header_progress)
       expect(progress).to have_css(
-        'nds-progress .progress__step[aria-current="step"] .progress__step-counter',
-        text: '7 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 7, total: 12),
       )
     end
 
     it 'renders the warning status-icon badge and divider' do
       expect(rendered).to have_selector('.auth__header--with-media .nds-status-icon--warning')
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_selector('.auth__form-page-body hr.divider')
     end
 
-    it 'shows remaining attempts in the body' do
+    it 'shows remaining attempts in the intro' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: strip_tags(t('idv.failure.attempts_html', count: remaining_submit_attempts)),
+        '.auth__intro-description',
+        text: strip_tags(t('nds.idv_status.attempts_html', count: remaining_submit_attempts)),
       )
     end
 
@@ -119,7 +110,8 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
       let(:passport) { false }
 
       it 'keeps the personal information copy' do
-        expect(rendered).to have_css('h1', text: t('idv.warning.sessions.heading'))
+        expect(rendered).to have_css('h1', text: t('nds.idv_status.info_warning.heading'))
+        expect(rendered).to have_content(t('nds.idv_status.info_warning.intro'))
         expect(rendered).not_to have_content(t('nds.idv_errors.passport_warning'))
       end
     end
@@ -130,22 +122,16 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
       it 'renders the passport heading and copy' do
         expect(rendered).to have_css('h1', text: t('nds.idv_errors.passport_heading'))
         expect(rendered).to have_css(
-          '.auth__form-page-body p',
+          '.auth__intro-description',
           text: t('nds.idv_errors.passport_warning'),
         )
-        expect(rendered).not_to have_content(t('idv.failure.sessions.warning'))
+        expect(rendered).not_to have_content(t('nds.idv_status.info_warning.intro'))
       end
 
       it 'shows the remaining attempts in bold' do
         expect(rendered).to have_css(
-          '.auth__form-page-body p',
-          text: strip_tags(
-            t('nds.idv_errors.passport_attempts_html', count: remaining_submit_attempts),
-          ),
-        )
-        expect(rendered).to have_css(
-          '.auth__form-page-body strong',
-          text: attempts_strong_text(remaining_submit_attempts),
+          '.auth__intro-description strong',
+          text: "#{remaining_submit_attempts} tries left",
         )
       end
 
@@ -153,10 +139,7 @@ RSpec.describe 'idv/session_errors/warning.html.erb' do
         let(:remaining_submit_attempts) { 1 }
 
         it 'uses the singular attempts copy' do
-          expect(rendered).to have_css(
-            '.auth__form-page-body strong',
-            text: attempts_strong_text(1),
-          )
+          expect(rendered).to have_css('.auth__intro-description strong', text: '1 try left')
         end
       end
 

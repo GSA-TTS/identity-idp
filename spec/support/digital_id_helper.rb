@@ -185,8 +185,7 @@ module DigitalIdHelper
   end
 
   # base64 of what PKIdentityDocument.encryptedData would hold
-  def digital_id_apple_response(nonce:, recipient_key:, merchant_id:, team_id:, wrapped_info: false,
-                                **mdoc)
+  def digital_id_apple_response(nonce:, recipient_key:, merchant_id:, team_id:, **mdoc)
     public_key_hash = OpenSSL::Digest::SHA256.digest(
       recipient_key.public_key.to_octet_string(:uncompressed),
     )
@@ -194,7 +193,6 @@ module DigitalIdHelper
       nonce: nonce.b, merchant_id:, team_id:, public_key_hash:,
     )
     info = CBOR.encode(transcript)
-    info = CBOR.encode(CBOR::Tagged.new(24, info)) if wrapped_info
     device_response = digital_id_device_response(session_transcript: transcript, **mdoc)
     enc, data = DigitalId::Hpke.seal(
       recipient_public_key: recipient_key, info:,

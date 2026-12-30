@@ -1,3 +1,4 @@
+import { Button } from '@18f/identity-components';
 import { SpinnerButton } from '@18f/identity-spinner-button';
 import { t } from '@18f/identity-i18n';
 
@@ -29,43 +30,29 @@ function LocationCollectionItem({
   const numericDistance = distance?.split(' ')[0];
 
   if (nds) {
-    // Figma puts Select beside the distance from tablet up and full width below the hours on
-    // mobile; the wrappers hide the other placement entirely, including its spinner element.
-    const selectButton = (wrapperClassName: string, buttonClassName?: string) =>
-      handleSelect && (
-        <div className={wrapperClassName}>
-          <SpinnerButton
-            className={['usa-button--md', buttonClassName].filter(Boolean).join(' ')}
-            onClick={(event) => handleSelect(event, selectId)}
-            type="submit"
-          >
-            {t('in_person_proofing.body.location.location_button')}
-          </SpinnerButton>
-        </div>
-      );
-
+    // The DS location collection item: details, hours, then Select as a direct child. The DS grid
+    // puts Select beside the details on wide results and full width below the hours on narrow
+    // ones, with Figma's 20px inset there. A wrapping spinner element would hide Select from
+    // that `> .usa-button` layout, so it's a plain DS button.
     return (
       <li className="location-collection__item">
-        <div className="location-collection__top">
-          <div className="location-collection__details">
-            <h3 className="location-collection__distance">
-              {numericDistance
-                ? t('in_person_proofing.body.location.distance', {
-                    count: parseFloat(numericDistance),
-                  })
-                : name}
-            </h3>
-            <p className="location-collection__address">
-              {streetAddress}
-              <br />
-              {formattedCityStateZip}
-            </p>
-          </div>
-          {selectButton('display-none tablet:display-block')}
+        <div className="location-collection__details">
+          <h3 className="location-collection__distance">
+            {numericDistance
+              ? t('in_person_proofing.body.location.distance', {
+                  count: parseFloat(numericDistance),
+                })
+              : name}
+          </h3>
+          <p className="location-collection__address">
+            {streetAddress}
+            <br />
+            {formattedCityStateZip}
+          </p>
         </div>
         {(weekdayHours || saturdayHours || sundayHours) && (
           <div className="location-collection__hours">
-            <h4 className="text-body-emphasis margin-0">{t('nds.post_office.search.hours')}</h4>
+            <strong>{t('nds.post_office.search.hours')}</strong>
             {weekdayHours && (
               <div>{t('nds.post_office.search.hours_weekday', { hours: weekdayHours })}</div>
             )}
@@ -77,7 +64,15 @@ function LocationCollectionItem({
             )}
           </div>
         )}
-        {selectButton('tablet:display-none', 'width-full')}
+        {handleSelect && (
+          <Button
+            className="usa-button--md"
+            onClick={(event) => handleSelect(event, selectId)}
+            type="submit"
+          >
+            {t('in_person_proofing.body.location.location_button')}
+          </Button>
+        )}
       </li>
     );
   }

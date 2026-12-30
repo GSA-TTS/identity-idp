@@ -40,8 +40,8 @@ class OutOfBandSessionAccessor
   end
 
   # @return [Pii::Attributes, nil]
-  def load_idv_resolution_stepdown_pii(issuer:)
-    data = session_data.dig('warden.user.user.session', :idv_resolution_stepdown)
+  def load_idv_stepdown_pii(issuer:)
+    data = session_data.dig('warden.user.user.session', :idv_stepdown)
 
     return if data.blank? || data[:encrypted_pii].blank?
     return if data[:issuer] != issuer
@@ -52,7 +52,7 @@ class OutOfBandSessionAccessor
   end
 
   def load_stepdown_document_capture_session_uuid(issuer:)
-    data = session_data.dig('warden.user.user.session', :idv_resolution_stepdown)
+    data = session_data.dig('warden.user.user.session', :idv_stepdown)
 
     return if data.blank?
     return if data[:issuer] != issuer
@@ -61,7 +61,7 @@ class OutOfBandSessionAccessor
   end
 
   def load_idv_stepdown_time(issuer:)
-    data = session_data.dig('warden.user.user.session', :idv_resolution_stepdown)
+    data = session_data.dig('warden.user.user.session', :idv_stepdown)
     return if data.blank?
     return if data[:issuer] != issuer
 
@@ -71,6 +71,16 @@ class OutOfBandSessionAccessor
   # @return [String, nil]
   def load_web_locale
     session_data.dig('warden.user.user.session', :web_locale)
+  end
+
+  # @return [String, nil] the person's 32-byte site key, cached KMS-encrypted in the
+  # session while it is unlocked and matching the current stored wraps; nil when locked, stale,
+  # or transiently unreadable.
+  def load_site_key(user:, analytics: nil)
+    session = session_data.dig('warden.user.user.session')
+    return unless user && session
+
+    SiteKeys::Vault.new(user:, user_session: session, analytics:).private_key
   end
 
   # @return [X509::Attributes]
@@ -116,10 +126,10 @@ class OutOfBandSessionAccessor
   # @param [Pii::Attributes] pii
   # @param [#to_s] document_capture_session_uuid
   # @param [#to_s] issuer string
-  def put_idv_resolution_stepdown(issuer:, document_capture_session_uuid:, pii:,
-                                  expiration: 5.minutes, stepped_down_at: Time.zone.now)
+  def put_idv_stepdown(issuer:, document_capture_session_uuid:, pii:,
+                       expiration: 5.minutes, stepped_down_at: Time.zone.now)
     data = {
-      idv_resolution_stepdown: {
+      idv_stepdown: {
         issuer:,
         encrypted_pii: SessionEncryptor.new.kms_encrypt(pii.to_h.to_json),
         document_capture_session_uuid:,
@@ -146,6 +156,19 @@ class OutOfBandSessionAccessor
   # @param [String] locale
   def put_locale(locale, expiration = 5.minutes)
     put({ web_locale: locale }, expiration)
+  end
+
+  # @api private
+  # Seeds the cached site key the way `SiteKeys::Vault` does at sign-in, for tests.
+  def put_site_key(private_key, expiration = 5.minutes, user: nil)
+    data = {
+      encrypted_site_key: SessionEncryptor.new.kms_encrypt(Base64.strict_encode64(private_key)),
+    }
+    if user
+      data[:site_key_fingerprint] =
+        SiteKeys::Vault.new(user:, user_session: {}).stored_fingerprint
+    end
+    put(data, expiration)
   end
 
   # @api private

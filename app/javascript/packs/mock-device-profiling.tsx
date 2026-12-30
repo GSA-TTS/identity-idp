@@ -61,7 +61,13 @@ const CHAOS_OPTIONS: ChaosOption[] = [
   },
 ];
 
-function MockDeviceProfilingOptions() {
+function MockDeviceProfilingOptions({
+  refreshedLayout,
+  sandboxNotes,
+}: {
+  refreshedLayout: boolean;
+  sandboxNotes: string[];
+}) {
   const [selectedValue, setSelectedValue] = useState('pass');
 
   useEffect(() => {
@@ -77,6 +83,7 @@ function MockDeviceProfilingOptions() {
 
   const instanceId = useInstanceId();
   const inputId = `select-input-${instanceId}`;
+  const headingId = `sandbox-testing-heading-${instanceId}`;
 
   const options = [
     { value: 'pass', title: 'Pass' },
@@ -86,32 +93,71 @@ function MockDeviceProfilingOptions() {
     { value: 'chaotic', title: 'Do something chaotic' },
   ];
 
+  const select = (
+    <select
+      className={refreshedLayout ? 'usa-select' : 'border-05 border-accent-warm-dark'}
+      onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+        const targetValue = event.target.value;
+        setSelectedValue(targetValue);
+      }}
+      name="mock_profiling_result"
+      id={inputId}
+      defaultValue={selectedValue}
+    >
+      {options.map(({ value, title }) => (
+        <option value={value} key={value}>
+          {title}
+        </option>
+      ))}
+    </select>
+  );
+
+  if (refreshedLayout) {
+    return (
+      <div className="usa-alert usa-alert--warning" role="region" aria-labelledby={headingId}>
+        <div className="usa-alert__body">
+          <p className="usa-alert__heading" id={headingId}>
+            For sandbox testing only
+          </p>
+          <div className="usa-alert__text">
+            {sandboxNotes.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+            <div>
+              <label className="usa-label" htmlFor={inputId}>
+                Mock device profiling result
+              </label>
+              {select}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <label className="usa-label" htmlFor={inputId}>
         <strong className="text-accent-warm-dark">For sandbox testing only:</strong> Mock device
         profiling behavior
       </label>
-      <select
-        className="border-05 border-accent-warm-dark"
-        onChange={(event: ChangeEvent<HTMLSelectElement>) => {
-          const targetValue = event.target.value;
-          setSelectedValue(targetValue);
-        }}
-        name="mock_profiling_result"
-        id={inputId}
-        defaultValue={selectedValue}
-      >
-        {options.map(({ value, title }) => (
-          <option value={value} key={value}>
-            {title}
-          </option>
-        ))}
-      </select>
+      {select}
     </>
   );
 }
 
 const appRoot = document.createElement('div');
-currentScript?.after(appRoot);
-render(<MockDeviceProfilingOptions />, appRoot);
+const refreshedMain = document.querySelector('.auth-page__main');
+if (refreshedMain) {
+  refreshedMain.append(appRoot);
+} else {
+  currentScript?.after(appRoot);
+}
+const sandboxNotes = Array.from(
+  document.querySelectorAll<HTMLElement>('[data-sandbox-testing-note]'),
+  (element) => element.dataset.sandboxTestingNote || '',
+).filter(Boolean);
+render(
+  <MockDeviceProfilingOptions refreshedLayout={!!refreshedMain} sandboxNotes={sandboxNotes} />,
+  appRoot,
+);
