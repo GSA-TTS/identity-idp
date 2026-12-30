@@ -273,8 +273,12 @@ RSpec.describe 'idv/in_person/verify_info/show.html.erb' do
       expect(rendered).to have_css(
         '.card.card--elevated:not(.card--compact) dl.nds-summary', count: 1
       )
-      # Every row stacks its label and value in a cell, as in the DS action rows.
-      expect(rendered).not_to have_css('.nds-summary__row > dt')
+      # Every row's label and value are direct children, so the <dl> is valid (WCAG 1.3.1).
+      expect(rendered).not_to have_css('.nds-summary__cell')
+      expect(rendered).to have_css(
+        '.nds-summary__row > dt.nds-summary__label + dd.nds-summary__value',
+        count: 7,
+      )
       expect(rendered).to_not have_css('h2')
       expect(rendered).to have_css('.nds-summary__label', text: t('idv.form.first_name'))
       # Product Flows shows no Issuing state or Expiration date rows.
