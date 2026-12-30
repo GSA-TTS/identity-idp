@@ -205,10 +205,19 @@ module Idv
       def state_id_valid?
         return if !state_id_present?
 
-        form = Pii::StateIdForm.new(state_id: state_id)
+        merge_unique_errors(Pii::StateIdForm.new(state_id: state_id))
+        # The agent pathway sends this address to USPS, so it also gets the USPS rules.
+        merge_unique_errors(Pii::UspsStrictAddressForm.new(address: state_id))
+      end
+
+      def merge_unique_errors(form)
         return if form.valid?
 
-        errors.merge!(form.errors)
+        form.errors.each do |error|
+          next if errors.added?(error.attribute, error.type, **error.options)
+
+          errors.import(error)
+        end
       end
 
       def residential_address_valid?
