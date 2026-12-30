@@ -139,8 +139,7 @@ module OpenidConnect
     end
 
     def target_issuer
-      IdentityConfig.store.token_exchange_allowed_targets
-        .find { |target| target[:resource] == token_exchange_resource }[:issuer]
+      StsResource.find_by(uri: token_exchange_resource).issuer
     end
 
     def token_exchange_resource

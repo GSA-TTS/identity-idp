@@ -6,32 +6,20 @@ RSpec.describe Users::StsConsentController do
   let(:issuer) { sp.issuer }
   let(:sp_request_url) { 'http://example.com/request/url' }
   let(:sp_request_id) { '123abc' }
-  let(:target_issuer) { 'passport-issuer' }
+  let(:target_sp) { create(:service_provider) }
+  let(:target_issuer) { target_sp.issuer }
   let(:actor_issuer) { 'urn:gov:gsa:openidconnect:sp:actor' }
   let(:resource) { 'https://state.example.gov/api/receive-token' }
   let(:other_resource) { 'https://state.example.gov/api/other-token' }
-  let(:target_config) do
-    {
-      issuer: target_issuer,
-      resource:,
-      consent_i18n_key: 'state_passport',
-    }
-  end
-  let(:other_target_config) do
-    {
-      issuer: target_issuer,
-      resource: other_resource,
-      consent_i18n_key: 'other',
-    }
-  end
+  let(:request_resource) { resource }
   let(:sp_session) do
     {
-      issuer: issuer,
+      issuer:,
       request_url: sp_request_url,
       request_id: sp_request_id,
       sts_target_issuer: target_issuer,
       sts_actor_issuer: actor_issuer,
-      sts_resource: resource,
+      sts_resource: request_resource,
     }
   end
   let(:token_exchange_enabled) { true }
@@ -39,8 +27,8 @@ RSpec.describe Users::StsConsentController do
   before do
     allow(IdentityConfig.store).to receive(:token_exchange_enabled)
       .and_return(token_exchange_enabled)
-    allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-      .and_return([other_target_config, target_config])
+    create(:sts_resource, issuer: target_issuer, uri: resource)
+    create(:sts_resource, issuer: target_issuer, uri: other_resource)
     stub_analytics
     stub_sign_in(user)
     controller.session[:sp] = sp_session
@@ -58,14 +46,14 @@ RSpec.describe Users::StsConsentController do
     end
 
     context 'when there is no STS resource in the sp session' do
-      let(:resource) { nil }
+      let(:request_resource) { nil }
       it 'redirects for a user without an STS resource' do
         expect(response).to redirect_to(account_url)
       end
     end
 
     context 'when there the STS resource is a blank string' do
-      let(:resource) { '' }
+      let(:request_resource) { '' }
       it 'redirects redirects to the account view' do
         expect(response).to redirect_to(account_url)
       end
@@ -125,7 +113,7 @@ RSpec.describe Users::StsConsentController do
         subject = t(
           'user_mailer.sts_consent_granted.subject',
           actor_name: actor_issuer,
-          target_name: target_issuer,
+          target_name: target_sp.friendly_name,
         )
         recipients = ActionMailer::Base.deliveries.flat_map(&:to)
         expect(recipients).to match_array(confirmed_emails)
@@ -144,9 +132,7 @@ RSpec.describe Users::StsConsentController do
       end
 
       context 'when the target and actor issuers resolve to registered service providers' do
-        let!(:target_sp) do
-          create(:service_provider, issuer: target_issuer, friendly_name: 'MyTravelGov')
-        end
+        let(:target_sp) { create(:service_provider, friendly_name: 'MyTravelGov') }
         let!(:actor_sp) do
           create(:service_provider, issuer: actor_issuer, friendly_name: 'America.gov')
         end
