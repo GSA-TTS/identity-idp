@@ -1,0 +1,28 @@
+<p>
+  <%= t(
+        'nds.user_mailer.in_person_failed.intro',
+        location: @presenter.visited_location_name,
+        date: @presenter.formatted_verified_date,
+      ) %>
+</p>
+<p>
+  <% if @presenter.show_cta? %>
+    <%= t('nds.user_mailer.in_person_failed.body.with_cta', sp_or_app_name: @presenter.service_provider_or_app_name) %>
+  <% else %>
+    <%= t('nds.user_mailer.in_person_failed.body.without_cta', sp_name: @presenter.service_provider.friendly_name) %>
+  <% end %>
+</p>
+
+<hr>
+<h2><%= t('nds.user_mailer.in_person_failed.verifying_identity') %></h2>
+<ul class="usa-list">
+  <% if @presenter.passports_enabled? %>
+    <li><%= t('nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1') %></li>
+    <li><%= t('nds.user_mailer.in_person_failed.verifying_step_passports_enabledb2') %></li>
+    <li><%= t('nds.user_mailer.in_person_failed.verifying_step_passports_enabledb3', app_name: APP_NAME) %></li>
+  <% else %>
+    <li><%= t('nds.user_mailer.in_person_failed.verifying_step_not_expired') %></li>
+  <% end %>
+</ul>
+
+<%= render 'nds/shared/in-person-verification-results-email-lower' %>

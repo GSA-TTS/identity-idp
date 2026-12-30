@@ -1,0 +1,8 @@
+<p>
+  <%= t('nds.user_mailer.in_person_completion_survey.body.request_description') %>
+  <%= t('nds.user_mailer.in_person_completion_survey.body.privacy_html', url: @privacy_url) %>
+</p>
+
+<%= render 'nds/shared/email_action',
+           label: t('user_mailer.in_person_completion_survey.body.cta.label'),
+           url: @survey_url %>

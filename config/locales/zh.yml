@@ -1917,6 +1917,7 @@ nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍�
 nds.link_sent.keep_open: 请保持此页面打开。
 nds.links.cancel_account_creation: 取消设立账户
 nds.mailer.event_timestamp: '%Y年%B%-d日 %p%-l:%M'
+nds.mailer.full_date: '%Y 年 %B %-d 日'
 nds.mailer.gsa_name: 美国联邦总务管理局
 nds.mailer.help_link: 帮助中心
 nds.mailer.official_communication: '这是%{agency}发出的正式通知。'
@@ -2080,6 +2081,15 @@ nds.user_mailer.account_connected_to_sp.sign_in_link: 请登录您的帐户
 nds.user_mailer.account_connected_to_sp.subject: 您已将您的帐户关联到 %{sp_name}。
 nds.user_mailer.account_disconnected_from_sp.intro: 如果您想重新关联您的账户，请访问%{sp_name}。
 nds.user_mailer.account_disconnected_from_sp.subject: 您已将%{sp_name}从您的帐户中移除。
+nds.user_mailer.account_verified.change_password_link: 重置密码
+nds.user_mailer.account_verified.contact_link: '联系我们'
+nds.user_mailer.account_verified.intro: '我们已验证你的身份'
+nds.user_mailer.account_verified.next_sign_in.with_sp.with_cta: 请登录以继续访问 %{sp_name}。
+nds.user_mailer.account_verified.next_sign_in.with_sp.without_cta: 你现在可以从 %{sp_name} 的网站登录。
+nds.user_mailer.account_verified.next_sign_in.without_sp: 请登录 %{app_name}。
+nds.user_mailer.account_verified.subject: '我们已验证你的身份'
+nds.user_mailer.account_verified.verified_on: '你的身份已于 %{date} 验证。'
+nds.user_mailer.account_verified.warning_contact_us_html: 如果你没有尝试验证身份，请%{change_password_link_html}并%{contact_link_html}。
 nds.user_mailer.add_email_associated_with_another_account.heading: 这个电邮地址已与另一个 %{app_name} 账户关联
 nds.user_mailer.add_email_associated_with_another_account.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
 nds.user_mailer.add_email_associated_with_another_account.intro_html: 这个电邮地址已与另一个 %{app_name_html} 账户关联。要去掉这一关联，请用这个电邮地址登录另一个账户，然后删除该账户或去掉这个电邮地址。
@@ -2102,6 +2112,86 @@ nds.user_mailer.email_deleted.header: '一个电邮地址已从你的 %{app_name
 nds.user_mailer.email_deleted.help_html: 如果你没有想删除这一电邮地址，请访问 %{help_link_html} 或者 %{contact_link_html}。
 nds.user_mailer.email_deleted.subject: '一个电邮地址已从你的 %{app_name} 账户中删除'
 nds.user_mailer.help_link_text: '%{app_name} 帮助中心'
+nds.user_mailer.idv_please_call.body.contact_message_html: 打电话给 <strong>%{contact_number}</strong> 并向他们提供错误 代码 <strong>%{support_code}</strong>。
+nds.user_mailer.idv_please_call.header: '请在 %{date} 前致电 %{app_name}'
+nds.user_mailer.idv_please_call.subject: '请在 %{date} 前致电 %{app_name} 以继续验证你的身份'
+nds.user_mailer.in_person_completion_survey.body.privacy_html: 你对这份意见调查的回复将会依照下面的 <a href="%{url}">隐私和安全标准</a>得到保护。
+nds.user_mailer.in_person_completion_survey.body.request_description: 填写一个简短、匿名的调查问卷，你的意见会帮助我们更好满足你的需求。
+nds.user_mailer.in_person_completion_survey.header: 花点时间告诉我们，我们表现如何
+nds.user_mailer.in_person_completion_survey.subject: '你在邮局的体验如何？'
+nds.user_mailer.in_person_deadline_passed.body.cta: 重新开始
+nds.user_mailer.in_person_deadline_passed.header: 亲身验证身份的截止日期已过
+nds.user_mailer.in_person_deadline_passed.subject: 亲身验证身份的截止日期已过
+nds.user_mailer.in_person_failed_suspected_fraud.body.help_center_html: '如需帮助，请访问<a href="%{help_center_url}">%{app_name} 帮助中心</a>或联系相关机构。'
+nds.user_mailer.in_person_failed_suspected_fraud.body.intro: '到访地点：%{location} 邮局，日期：%{date}'
+nds.user_mailer.in_person_failed_suspected_fraud.subject: 你的身份未能亲身被验证。
+nds.user_mailer.in_person_failed.body.with_cta: 请通过 %{sp_or_app_name} 重新开始身份验证。我们会通过电子邮件发送新的条形码。
+nds.user_mailer.in_person_failed.body.without_cta: 请在 %{sp_name}的网站上重新开始身份验证。我们会通过电子邮件发送新的条形码。
+nds.user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮局未能得到验证。
+nds.user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
+nds.user_mailer.in_person_failed.verifying_identity: 重试前的注意事项
+nds.user_mailer.in_person_failed.verifying_step_not_expired: 请确认你的驾照或州身份证尚未过期。护照和军人证件不能用作主要身份证件。
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1: 请确认你的身份证件尚未过期。
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb2: '请使用驾照、州身份证或美国护照簿，不能使用军人证件。'
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb3: '请携带你在 %{app_name} 获取新条形码时使用的同一件身份证件。'
+nds.user_mailer.in_person_ready_to_verify_reminder.heading.one: 请在 %{count} 天内亲自验证身份
+nds.user_mailer.in_person_ready_to_verify_reminder.heading.other: 请在 %{count} 天内亲自验证身份
+nds.user_mailer.in_person_ready_to_verify_reminder.subject: '提醒：请在 %{deadline} 前前往邮局'
+nds.user_mailer.in_person_ready_to_verify.after_visit: '到访后'
+nds.user_mailer.in_person_ready_to_verify.bring_link: '携带物品'
+nds.user_mailer.in_person_ready_to_verify.change_location_html: '此条形码可在任何参与的邮局使用。%{find_other_locations_link_html}。'
+nds.user_mailer.in_person_ready_to_verify.check_location: '出发前，请确认邮局参与此项服务。验证身份无需预约。'
+nds.user_mailer.in_person_ready_to_verify.deadline_html: '请最迟于 <strong>%{deadline}</strong> 在任一参与身份验证的邮局出示此条形码，完成 %{sp_name} 要求的身份验证。'
+nds.user_mailer.in_person_ready_to_verify.documents_heading: '支持性文件'
+nds.user_mailer.in_person_ready_to_verify.documents_html: '如果你的选项要求提供两份<a href="%{url}">支持性文件</a>，请从下列文件中选两份：'
+nds.user_mailer.in_person_ready_to_verify.find_location: 查找邮局
+nds.user_mailer.in_person_ready_to_verify.heading: 请在邮局出示此条形码以完成身份验证。
+nds.user_mailer.in_person_ready_to_verify.hours: 营业时间
+nds.user_mailer.in_person_ready_to_verify.id_heading: 请在邮局出示此条形码和州身份证
+nds.user_mailer.in_person_ready_to_verify.learn_more_html: '了解有关%{bring_link_html}的更多信息。'
+nds.user_mailer.in_person_ready_to_verify.line: '请排任意一队。告诉工作人员你是来为 %{app_name} 验证身份的。如有需要，请找主管。'
+nds.user_mailer.in_person_ready_to_verify.location: '你选择的邮局'
+nds.user_mailer.in_person_ready_to_verify.no_appointment: '验证身份无需预约。'
+nds.user_mailer.in_person_ready_to_verify.other_location: '查找其他地点'
+nds.user_mailer.in_person_ready_to_verify.outage.body: '你仍可前往参与的邮局。如急需服务，请直接联系相关机构。'
+nds.user_mailer.in_person_ready_to_verify.outage.results_html: '请留意来自 no-reply@login.gov 的邮件。如果到 %{date} 仍未收到结果，请<a href="%{url}">联系我们</a>。'
+nds.user_mailer.in_person_ready_to_verify.outage.title: '你的结果可能会延迟至 %{date}。'
+nds.user_mailer.in_person_ready_to_verify.passport: '请出示美国护照簿。此次不接受其他身份证件，包括军人证件。'
+nds.user_mailer.in_person_ready_to_verify.passport_heading: '请携带此条形码和你的美国护照簿'
+nds.user_mailer.in_person_ready_to_verify.real_id.current_address: '请携带你的 REAL ID 驾照或身份证。如果上面不是你的当前地址，还需携带下列两份支持性文件。'
+nds.user_mailer.in_person_ready_to_verify.real_id.heading: 选项一：REAL ID
+nds.user_mailer.in_person_ready_to_verify.restart: '过了此日期，条形码将失效。你需要重新开始。'
+nds.user_mailer.in_person_ready_to_verify.results: 你去邮局后 24 小时内会收到一封电邮，告知你身份验证是否成功。请留意来自 no-reply@login.gov 的电邮。
+nds.user_mailer.in_person_ready_to_verify.scan: '请出示手机上的条形码或打印件。'
+nds.user_mailer.in_person_ready_to_verify.state_id_only: '请出示有效的驾照或州身份证。此次不接受其他身份证件，包括护照和军人证件。'
+nds.user_mailer.in_person_ready_to_verify.state_id.documents: '以下列表中的两份支持性文件'
+nds.user_mailer.in_person_ready_to_verify.state_id.heading: '选项二：普通驾照或州身份证'
+nds.user_mailer.in_person_ready_to_verify.state_id.intro: '请携带普通驾照或州身份证，并携带以下任一项：'
+nds.user_mailer.in_person_ready_to_verify.state_id.military_id: '军人证件'
+nds.user_mailer.in_person_ready_to_verify.state_id.passport: '护照或护照卡'
+nds.user_mailer.in_person_ready_to_verify.subject: '请在 %{deadline} 前携带此条形码前往邮局'
+nds.user_mailer.in_person_ready_to_verify.supporting_documents:
+  - 租约
+  - 房贷
+  - 信托契约
+  - 选民登记卡
+  - 车辆登记卡
+  - 房屋保险单
+  - 车辆保险单
+nds.user_mailer.in_person_ready_to_verify.what_to_bring: '需要携带的物品：有效身份证件'
+nds.user_mailer.in_person_verified.header: '我们已在邮局验证你的身份'
+nds.user_mailer.in_person_verified.intro: 你于 %{date}在 %{location} 邮局成功地验证了身份。
+nds.user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: 登录并将你的已验证信息与 %{sp_name} 关联。
+nds.user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: 从 %{sp_name} 的网站登录，以关联你的已验证信息。
+nds.user_mailer.in_person_verified.subject: '我们已在邮局验证你的身份'
+nds.user_mailer.in_person_verified.warning_contact_us_html: '如果你没有尝试现场验证身份，请<a href="%{reset_password_url}">重置密码</a>并<a href="%{contact_us_url}">联系我们</a>。'
+nds.user_mailer.letter_reminder_14_days.body_html: '<p>%{date_letter_was_sent} 日你要求了带有验证码的信。</p><p>登录%{app_name} 并输入验证码来完成验证你的身份。了解有关%{help_link}的更多信息。</p>'
+nds.user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: 如果你没有收到这封信，请%{another_letter_link_html}要求再发一封信。
+nds.user_mailer.letter_reminder_14_days.finish: 完成验证你的身份
+nds.user_mailer.letter_reminder_14_days.header: '输入信中的验证码'
+nds.user_mailer.letter_reminder_14_days.help_link: 通过邮件验证地址
+nds.user_mailer.letter_reminder_14_days.sign_in: 登录
+nds.user_mailer.letter_reminder_14_days.subject: '输入信中的验证码'
 nds.user_mailer.multi_factor_authentication.added_subject: '已添加 %{app_name} 身份验证方式'
 nds.user_mailer.multi_factor_authentication.auth_app_added: 已添加身份验证应用程序作为身份验证方法
 nds.user_mailer.multi_factor_authentication.auth_app_deleted: 您的身份验证方法中已删除了一个身份验证应用
@@ -2168,6 +2258,9 @@ nds.user_mailer.sp_connection.instructions_html: 如果这不是您本人操作�
 nds.user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
 nds.user_mailer.suspended_create_account.subject: 我们无法创建你的账户。
 nds.user_mailer.suspended_reset_password.message: 重设你的密码出了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
+nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: 如果收到信件之前你需要访问我们合作伙伴机构的服务，请联系%{friendly_name}。
+nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in: 收到信件后请再登录并输入其中的验证码。
+nds.user_mailer.verify_by_mail_letter_requested.intro_html: '你会在<strong>5到10</strong>天内在我们验证过的与你相关的地址收到来自%{app_name}寄给你的一封信:'
 nds.verify_info.address: 地址
 nds.verify_info.intro: 请确认以下信息正确无误。我们会将其与官方记录进行核对。
 nds.verify_password.heading: 输入您的密码

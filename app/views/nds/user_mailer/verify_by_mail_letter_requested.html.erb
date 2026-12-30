@@ -1,0 +1,25 @@
+<h1><%= message.subject %></h1>
+<p>
+  <%= t('nds.user_mailer.verify_by_mail_letter_requested.intro_html', app_name: APP_NAME) %>
+</p>
+<!-- When there is a service provider present render this block -->
+<% if @presenter.show_sp_contact_instructions? %>
+  <ol>
+    <li><%= t('nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in') %></li>
+    <li>
+      <%= t(
+            'nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp',
+            friendly_name: @presenter.sp_name,
+          ) %>
+    </li>
+  </ol>
+<% else %>
+  <p><%= t('nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in') %></p>
+<% end %>
+
+
+<% if @presenter.show_cta? %>
+  <%= render 'nds/shared/email_action',
+             label: t('user_mailer.verify_by_mail_letter_requested.cta.sign_in'),
+             url: @presenter.sign_in_url %>
+<% end %>

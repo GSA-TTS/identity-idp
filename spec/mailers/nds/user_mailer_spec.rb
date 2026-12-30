@@ -5,6 +5,7 @@ RSpec.describe NDS::UserMailer, type: :mailer do
 
   let(:user) { create(:user) }
   let(:email_address) { user.email_addresses.first }
+  let(:is_enhanced_ipp) { false }
 
   context 'with an email that has no NDS version' do
     let(:mail) do
@@ -351,6 +352,881 @@ RSpec.describe NDS::UserMailer, type: :mailer do
     expect(mail.html_part.body).to have_link(
       t('user_mailer.contact_link_text'), href: MarketingSite.contact_url
     )
+  end
+
+  describe '#account_verified' do
+    let(:sp_name) { '' }
+    let(:date_time) { Time.zone.now }
+    let(:profile) { create(:profile, :active) }
+    let(:mail) do
+      NDS::UserMailer.with(user: user, email_address: email_address)
+        .account_verified(profile: profile)
+    end
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'sends to the current email' do
+      expect(mail.to).to eq [email_address.email]
+    end
+
+    it 'renders the subject' do
+      expect(mail.subject).to eq t('nds.user_mailer.account_verified.subject', app_name: APP_NAME)
+    end
+
+    it 'shows the verification date' do
+      date = I18n.l(profile.verified_at, format: :event_date)
+      expect(mail.html_part.body).to have_content(
+        t('nds.user_mailer.account_verified.verified_on', date:),
+      )
+    end
+
+    it 'links to the forgot password page' do
+      expect(mail.html_part.body).to have_selector("a[href='#{new_user_password_url}']")
+    end
+
+    it 'keeps the sign-in address in plain text without printing it below the button' do
+      Premailer::Rails::Hook.perform(mail.message)
+      doc = Capybara.string(mail.html_part.decoded)
+      url = doc.find('.email-action__button a')[:href]
+      expect(doc).not_to have_text(url)
+      expect(mail.text_part.decoded).to include(url)
+    end
+  end
+
+  describe '#idv_please_call' do
+    let(:mail) do
+      NDS::UserMailer.with(user: user, email_address: email_address).idv_please_call
+    end
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'renders the idv_please_call template' do
+      expect_any_instance_of(ActionMailer::Base).to receive(:mail)
+        .with(hash_including(template_name: 'idv_please_call'))
+        .and_call_original
+
+      mail.deliver_later
+    end
+
+    it 'only attaches the Login.gov logo' do
+      expect(mail.attachments.map(&:filename)).to eq(['logo.png'])
+    end
+  end
+
+  context 'in person emails' do
+    let(:current_address_matches_id) { false }
+    let!(:enrollment) do
+      create(
+        :in_person_enrollment,
+        :pending,
+        :with_service_provider,
+        selected_location_details: { name: 'FRIENDSHIP' },
+        status_updated_at: Time.zone.now - 2.hours,
+        current_address_matches_id: current_address_matches_id,
+      )
+    end
+    let!(:skipped_location_enrollment) do
+      create(
+        :in_person_enrollment,
+        :pending,
+        :with_service_provider,
+        selected_location_details: nil,
+        status_updated_at: Time.zone.now - 2.hours,
+        current_address_matches_id: current_address_matches_id,
+      )
+    end
+    let(:enhanced_ipp_enrollment) do
+      create(
+        :in_person_enrollment,
+        :pending,
+        :enhanced_ipp,
+        :with_service_provider,
+      )
+    end
+    let(:visited_location_name) { 'ACQUAINTANCESHIP' }
+
+    describe '#in_person_deadline_passed' do
+      let(:enrollment) do
+        create(
+          :in_person_enrollment,
+          :expired,
+          :with_service_provider,
+          selected_location_details: { name: 'FRIENDSHIP' },
+        )
+      end
+
+      let(:mail) do
+        NDS::UserMailer.with(user: user, email_address: email_address).in_person_deadline_passed(
+          enrollment: enrollment,
+          visited_location_name: visited_location_name,
+        )
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      context 'when the keyword argument visited_location_name is missing' do
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_deadline_passed(
+            enrollment: enrollment,
+          )
+        end
+        it 'sends the email successfully' do
+          mail.deliver_later
+        end
+      end
+    end
+
+    describe '#in_person_ready_to_verify' do
+      let(:mail) do
+        NDS::UserMailer.with(user: user, email_address: email_address).in_person_ready_to_verify(
+          enrollment: enrollment,
+        )
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      context 'Outage message' do
+        let(:formatted_date) { 'Tuesday, October 31' }
+        let(:in_person_outage_emailed_by_date) { 'November 1, 2023' }
+        let(:in_person_outage_expected_update_date) { 'October 31, 2023' }
+
+        it 'replaces the usual results window with outage dates and support instructions' do
+          allow(IdentityConfig.store).to receive(:in_person_outage_message_enabled)
+            .and_return(true)
+          allow(IdentityConfig.store).to receive(:in_person_outage_emailed_by_date)
+            .and_return(in_person_outage_emailed_by_date)
+          allow(IdentityConfig.store).to receive(:in_person_outage_expected_update_date)
+            .and_return(in_person_outage_expected_update_date)
+
+          expect(mail.html_part.body).not_to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.results'),
+          )
+          expect(mail.html_part.body).to have_link(href: MarketingSite.contact_url)
+          expect(mail.html_part.body)
+            .to have_content(
+              t(
+                'nds.user_mailer.in_person_ready_to_verify.outage.title',
+                date: formatted_date,
+              ),
+            )
+        end
+
+        it 'does not render a warning when outage dates are not included' do
+          allow(IdentityConfig.store).to receive(:in_person_outage_message_enabled)
+            .and_return(true)
+          allow(IdentityConfig.store).to receive(:in_person_outage_emailed_by_date)
+            .and_return('')
+          allow(IdentityConfig.store).to receive(:in_person_outage_expected_update_date)
+            .and_return('')
+
+          expect(mail.html_part.body).to_not have_content(
+            t(
+              'nds.user_mailer.in_person_ready_to_verify.outage.title',
+              date: formatted_date,
+            ),
+          )
+        end
+
+        it 'does not render a warning when the flag is disabled' do
+          allow(IdentityConfig.store).to receive(:in_person_outage_message_enabled)
+            .and_return(false)
+
+          expect(mail.html_part.body)
+            .to_not have_content(
+              t('nds.user_mailer.in_person_ready_to_verify.outage.title'),
+            )
+        end
+      end
+
+      context 'when selected_location_details is not present' do
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_ready_to_verify(
+            enrollment: skipped_location_enrollment,
+          )
+        end
+
+        it 'renders skipped location notice' do
+          expect(mail.html_part.body).to have_content(
+            t('in_person_proofing.headings.po_search.location'),
+          )
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.check_location'),
+          )
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.find_location'),
+          )
+
+          expect(mail.html_part.body).not_to have_content(
+            t('in_person_proofing.body.location.change_location_heading'),
+          )
+        end
+
+        it 'does not render a location' do
+          expect(mail.html_part.body).not_to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.hours'),
+          )
+        end
+      end
+
+      context 'Need to change location section' do
+        context 'when enrollment is not enhanced ipp' do
+          let(:mail) do
+            NDS::UserMailer.with(
+              user: user,
+              email_address: email_address,
+            ).in_person_ready_to_verify(
+              enrollment: enrollment,
+            )
+          end
+          it 'renders the change location heading' do
+            expect(mail.html_part.body).to have_content(
+              t('in_person_proofing.body.location.change_location_heading'),
+            )
+          end
+
+          it 'renders the change location info' do
+            expect(mail.html_part.body).to have_content(
+              t(
+                'nds.user_mailer.in_person_ready_to_verify.change_location_html',
+                find_other_locations_link_html:
+                  t('nds.user_mailer.in_person_ready_to_verify.other_location'),
+              ),
+            )
+          end
+        end
+
+        context 'when enrollment is enhanced ipp' do
+          let(:mail) do
+            NDS::UserMailer.with(
+              user: user,
+              email_address: email_address,
+            ).in_person_ready_to_verify(
+              enrollment: enhanced_ipp_enrollment,
+            )
+          end
+
+          it 'does not render the change location heading' do
+            expect(mail.html_part.body).not_to have_content(
+              t('in_person_proofing.body.location.change_location_heading'),
+            )
+          end
+
+          it 'does not render the change location info' do
+            expect(mail.html_part.body).not_to have_content(
+              t(
+                'nds.user_mailer.in_person_ready_to_verify.change_location_html',
+                find_other_locations_link_html:
+                  t('nds.user_mailer.in_person_ready_to_verify.other_location'),
+              ),
+            )
+          end
+        end
+      end
+
+      context 'For Informed Delivery In-Person Proofing (ID-IPP)' do
+        let(:usps_time_zone) { ActiveSupport::TimeZone['America/New_York'].dup.freeze }
+        let(:formatted_date) do
+          I18n.l(
+            enrollment.due_date.in_time_zone(usps_time_zone),
+            format: :event_date,
+          )
+        end
+        let(:sp_name) { enrollment.service_provider.friendly_name }
+
+        context 'template displays modified content' do
+          it 'conditionally renders content in the what to expect section applicable to IPP' do
+            aggregate_failures do
+              [
+                t('nds.user_mailer.in_person_ready_to_verify.id_heading'),
+                t('nds.user_mailer.in_person_ready_to_verify.scan'),
+                t('nds.user_mailer.in_person_ready_to_verify.state_id_only'),
+              ].each do |copy|
+                Array(copy).each do |part|
+                  expect(mail.html_part.body).to have_content(part)
+                end
+              end
+            end
+          end
+        end
+
+        it 'renders the barcode deadline banner' do
+          expect(mail.html_part.body).to have_content(
+            strip_tags(
+              t(
+                'nds.user_mailer.in_person_ready_to_verify.deadline_html',
+                deadline: formatted_date,
+                sp_name: sp_name,
+              ),
+            ),
+          )
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.restart'),
+          )
+        end
+
+        it 'renders Questions? and Learn more link only once' do
+          expect(mail.html_part.body).to have_content(
+            t('in_person_proofing.body.barcode.questions'),
+          ).once
+          expect(mail.html_part.body).to have_link(
+            t('nds.user_mailer.in_person_ready_to_verify.bring_link'),
+            href: MarketingSite.help_center_article_url(
+              category: 'verify-your-identity',
+              article: 'verify-your-identity-in-person',
+            ),
+          ).once
+        end
+
+        it 'template does not display Enhanced In-Person Proofing specific content' do
+          aggregate_failures do
+            [
+              t('nds.user_mailer.in_person_ready_to_verify.heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.what_to_bring'),
+              t('nds.user_mailer.in_person_ready_to_verify.real_id.heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.real_id.current_address'),
+              t('nds.user_mailer.in_person_ready_to_verify.documents_heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.passport'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.military_id'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.documents'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.intro'),
+              t('in_person_proofing.process.state_id.heading_eipp'),
+              t('in_person_proofing.process.state_id.info_eipp'),
+            ].each do |copy|
+              Array(copy).each do |part|
+                expect(mail.html_part.body).to_not have_content(part)
+              end
+            end
+          end
+
+          t('nds.user_mailer.in_person_ready_to_verify.supporting_documents').each do |item|
+            expect(mail.html_part.body).to_not have_content(strip_tags(item))
+          end
+        end
+      end
+
+      context 'For Enhanced In-Person Proofing (Enhanced IPP)' do
+        let(:usps_time_zone) { ActiveSupport::TimeZone['America/New_York'].dup.freeze }
+        let(:formatted_date) do
+          I18n.l(
+            enhanced_ipp_enrollment.due_date.in_time_zone(usps_time_zone),
+            format: :event_date,
+          )
+        end
+        let(:sp_name) { enhanced_ipp_enrollment.service_provider.friendly_name }
+        let(:is_enhanced_ipp) { true }
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_ready_to_verify(
+            enrollment: enhanced_ipp_enrollment,
+          )
+        end
+
+        it 'shows the selected office and results without repeating visit instructions' do
+          expect(mail.html_part.body).to have_css(
+            'h1', text: t('nds.user_mailer.in_person_ready_to_verify.heading')
+          ).once
+          expect(mail.html_part.body).to have_content(
+            enhanced_ipp_enrollment.selected_location_details['name'],
+          )
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.hours'),
+          )
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.results'),
+          )
+          expect(mail.html_part.body).not_to have_content(
+            t('in_person_proofing.body.barcode.what_to_expect'),
+          )
+          expect(mail.html_part.body).not_to have_link(
+            t('nds.user_mailer.in_person_ready_to_verify.find_location'),
+          )
+        end
+
+        it 'offers the location finder instead of an address when the search was skipped' do
+          enhanced_ipp_enrollment.selected_location_details = nil
+          expect(mail.html_part.body).to have_link(
+            t('nds.user_mailer.in_person_ready_to_verify.find_location'),
+          )
+          expect(mail.html_part.body).not_to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.location'),
+          )
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.state_id.heading'),
+          )
+        end
+
+        it 'shows a single deadline with the agency and date' do
+          content = Capybara.string(mail.html_part.body.to_s).find('.email-content')
+          expect(content).to have_content(
+            strip_tags(
+              t(
+                'nds.user_mailer.in_person_ready_to_verify.deadline_html',
+                deadline: formatted_date,
+                sp_name: sp_name,
+              ),
+            ),
+          ).once
+          expect(mail.html_part.body).to have_content(
+            t('nds.user_mailer.in_person_ready_to_verify.restart'),
+          )
+        end
+
+        it 'links the supporting document guidance to the in-person article once' do
+          expect(mail.html_part.body).to have_link(
+            href: MarketingSite.help_center_article_url(
+              category: 'verify-your-identity',
+              article: 'verify-your-identity-in-person',
+            ),
+          ).once
+        end
+
+        context 'template displays additional Enhanced In-Person Proofing specific content' do
+          it 'shows the enrollment code without the pilot label' do
+            expect(mail.html_part.body).to have_content(
+              Idv::InPerson::EnrollmentCodeFormatter.format(enhanced_ipp_enrollment.enrollment_code),
+            )
+            expect(mail.html_part.body).not_to have_content(
+              t('in_person_proofing.body.barcode.eipp_tag'),
+            )
+          end
+
+          context 'What to bring to the Post Office section' do
+            it 'What to bring heading and info text' do
+              aggregate_failures do
+                [
+                  t('nds.user_mailer.in_person_ready_to_verify.what_to_bring'),
+                  strip_tags(
+                    t(
+                      'nds.user_mailer.in_person_ready_to_verify.documents_html',
+                      url: '#',
+                    ),
+                  ),
+                ].each do |copy|
+                  Array(copy).each do |part|
+                    expect(mail.html_part.body).to have_content(part)
+                  end
+                end
+              end
+            end
+
+            it 'renders Option 1 content' do
+              aggregate_failures do
+                [
+                  t('nds.user_mailer.in_person_ready_to_verify.real_id.heading'),
+                  t('nds.user_mailer.in_person_ready_to_verify.real_id.current_address'),
+                  t('nds.user_mailer.in_person_ready_to_verify.documents_heading'),
+                ].each do |copy|
+                  Array(copy).each do |part|
+                    expect(mail.html_part.body).to have_content(part)
+                  end
+                end
+              end
+            end
+
+            it 'renders Option 2 content' do
+              aggregate_failures do
+                [
+                  t('nds.user_mailer.in_person_ready_to_verify.state_id.heading'),
+                  t('nds.user_mailer.in_person_ready_to_verify.state_id.passport'),
+                  t('nds.user_mailer.in_person_ready_to_verify.state_id.military_id'),
+                  t('nds.user_mailer.in_person_ready_to_verify.state_id.documents'),
+                  t('nds.user_mailer.in_person_ready_to_verify.state_id.intro'),
+                ].each do |copy|
+                  Array(copy).each do |part|
+                    expect(mail.html_part.body).to have_content(part)
+                  end
+                end
+              end
+            end
+
+            it 'lists each supporting document once for both options' do
+              t('nds.user_mailer.in_person_ready_to_verify.supporting_documents').each do |item|
+                expect(mail.html_part.body).to have_content(strip_tags(item)).once
+              end
+            end
+          end
+        end
+      end
+    end
+
+    describe '#in_person_ready_to_verify_reminder' do
+      it 'keeps only the countdown heading during an outage' do
+        config = IdentityConfig.store
+        allow(config).to receive(:in_person_outage_message_enabled).and_return(true)
+        allow(config).to receive(:in_person_outage_expected_update_date).and_return('2026-12-24')
+        allow(config).to receive(:in_person_outage_emailed_by_date).and_return('2026-12-25')
+        doc = Capybara.string(mail.html_part.decoded)
+        expect(doc).to have_css('h1', count: 1)
+        expect(doc).to have_css(
+          '.usa-alert--warning + h1',
+          text: doc.find('title', visible: false).text(:all),
+        )
+      end
+
+      let(:mail) do
+        NDS::UserMailer.with(
+          user: user,
+          email_address: email_address,
+        ).in_person_ready_to_verify_reminder(
+          enrollment: enrollment,
+        )
+      end
+
+      context 'For Informed Delivery IPP (ID-IPP)' do
+        it_behaves_like 'a system email'
+        it_behaves_like 'an email that respects user email locale preference'
+
+        it 'renders the body' do
+          aggregate_failures do
+            [
+              t('nds.user_mailer.in_person_ready_to_verify.state_id_only'),
+              t('nds.user_mailer.in_person_ready_to_verify.scan'),
+            ].each do |copy|
+              Array(copy).each do |part|
+                expect(mail.html_part.body).to have_content(part)
+              end
+            end
+          end
+        end
+      end
+
+      context 'For Enhanced In-Person Proofing (Enhanced IPP)' do
+        let(:enrollment) { enhanced_ipp_enrollment }
+
+        it 'renders content that is applicable to Enhanced In-Person Proofing (Enhanced IPP)' do
+          aggregate_failures do
+            [
+              t('nds.user_mailer.in_person_ready_to_verify.real_id.current_address'),
+              t('nds.user_mailer.in_person_ready_to_verify.documents_heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.what_to_bring'),
+              t('nds.user_mailer.in_person_ready_to_verify.real_id.heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.real_id.current_address'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.heading'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.passport'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.military_id'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.documents'),
+              t('nds.user_mailer.in_person_ready_to_verify.state_id.intro'),
+            ].each do |copy|
+              Array(copy).each do |part|
+                expect(mail.html_part.body).to have_content(part)
+              end
+            end
+          end
+        end
+      end
+    end
+
+    describe '#in_person_verified' do
+      let(:enrollment) do
+        create(
+          :in_person_enrollment,
+          :with_service_provider,
+          selected_location_details: { name: 'FRIENDSHIP' },
+          status_updated_at: Time.zone.now - 2.hours,
+        )
+      end
+
+      let(:mail) do
+        NDS::UserMailer.with(user: user, email_address: email_address).in_person_verified(
+          enrollment: enrollment,
+          visited_location_name: visited_location_name,
+        )
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      context 'when the keyword argument visited_location_name is missing' do
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_verified(
+            enrollment: enrollment,
+          )
+        end
+        it 'sends the email successfully' do
+          mail.deliver_later
+        end
+      end
+    end
+
+    describe '#in_person_failed' do
+      let!(:enrollment) do
+        create(
+          :in_person_enrollment,
+          :with_service_provider,
+          selected_location_details: { name: 'FRIENDSHIP' },
+          status_updated_at: Time.zone.now - 2.hours,
+          current_address_matches_id: current_address_matches_id,
+        )
+      end
+
+      let(:mail) do
+        NDS::UserMailer.with(user: user, email_address: email_address).in_person_failed(
+          enrollment: enrollment,
+          visited_location_name: visited_location_name,
+        )
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      context 'when the keyword argument visited_location_name is missing' do
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_failed(
+            enrollment: enrollment,
+          )
+        end
+        it 'sends the email successfully' do
+          mail.deliver_later
+        end
+      end
+
+      context 'when passports are enabled globally' do
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_failed(
+            enrollment: enrollment,
+            visited_location_name: visited_location_name,
+          )
+        end
+
+        context 'when passports are enabled for in-person proofing' do
+          before do
+            allow(IdentityConfig.store).to receive(:in_person_passports_enabled).and_return(true)
+          end
+
+          it 'renders passport related content' do
+            expect(mail.html_part.body)
+              .to have_content(
+                t(
+                  'nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1',
+                ),
+              )
+            expect(mail.html_part.body)
+              .to_not have_content(
+                t(
+                  'nds.user_mailer.in_person_failed.verifying_step_not_expired',
+                ),
+              )
+          end
+        end
+
+        context 'when passports are not enabled for in-person proofing' do
+          before do
+            allow(IdentityConfig.store).to receive(:in_person_passports_enabled).and_return(false)
+          end
+
+          it 'renders only state id related content' do
+            expect(mail.html_part.body)
+              .to_not have_content(
+                t(
+                  'nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1',
+                ),
+              )
+            expect(mail.html_part.body)
+              .to have_content(
+                t(
+                  'nds.user_mailer.in_person_failed.verifying_step_not_expired',
+                ),
+              )
+          end
+        end
+      end
+
+      context 'when passports are not enabled globally or for in-person proofing' do
+        before do
+          allow(IdentityConfig.store).to receive(:in_person_passports_enabled).and_return(false)
+        end
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_failed(
+            enrollment: enrollment,
+            visited_location_name: visited_location_name,
+          )
+        end
+        it 'renders only state id related content' do
+          expect(mail.html_part.body)
+            .to_not have_content(
+              t(
+                'nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1',
+              ),
+            )
+          expect(mail.html_part.body)
+            .to have_content(
+              t(
+                'nds.user_mailer.in_person_failed.verifying_step_not_expired',
+              ),
+            )
+        end
+      end
+    end
+
+    describe '#in_person_failed_fraud' do
+      let(:enrollment) do
+        create(
+          :in_person_enrollment,
+          :with_service_provider,
+          selected_location_details: { name: 'FRIENDSHIP' },
+          status_updated_at: Time.zone.now - 2.hours,
+        )
+      end
+
+      let(:mail) do
+        NDS::UserMailer.with(user: user, email_address: email_address).in_person_failed_fraud(
+          enrollment: enrollment,
+          visited_location_name: visited_location_name,
+        )
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      context 'when the keyword argument visited_location_name is missing' do
+        let(:mail) do
+          NDS::UserMailer.with(user: user, email_address: email_address).in_person_failed_fraud(
+            enrollment: enrollment,
+          )
+        end
+        it 'sends the email successfully' do
+          mail.deliver_later
+        end
+      end
+    end
+
+    describe '#in_person_completion_survey' do
+      let(:mail) do
+        NDS::UserMailer.with(user: user, email_address: email_address).in_person_completion_survey
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      it 'sends to the current email' do
+        expect(mail.to).to eq [email_address.email]
+      end
+
+      it 'renders the subject' do
+        expect(mail.subject).to eq t(
+          'nds.user_mailer.in_person_completion_survey.subject',
+          app_name: APP_NAME,
+        )
+      end
+
+      it 'renders the body' do
+        expect(mail.html_part.body)
+          .to have_content(
+            t('nds.user_mailer.in_person_completion_survey.body.request_description'),
+          )
+        expect(mail.html_part.body)
+          .to have_selector(
+            ".email-content a[href='#{MarketingSite.security_and_privacy_practices_url}']",
+          )
+      end
+
+      context 'when the user locale is English' do
+        before do
+          user.email_language = 'en'
+          user.save!
+        end
+
+        it 'renders the post opt-in in person completion survey url' do
+          expect(mail.html_part.body)
+            .to have_selector(
+              "a[href='#{IdentityConfig.store.in_person_opt_in_available_completion_survey_url}']",
+            )
+        end
+      end
+
+      context 'when the user locale is not English' do
+        before do
+          user.email_language = 'fr'
+          user.save!
+        end
+
+        it 'renders the pre opt-in in person completion survey url' do
+          expect(mail.html_part.body)
+            .to have_selector(
+              "a[href='#{IdentityConfig.store.in_person_completion_survey_url}']",
+            )
+        end
+      end
+    end
+  end
+
+  describe '#verify_by_mail_reminder' do
+    let(:date_letter_was_sent) { Date.new(1969, 7, 20) }
+
+    let(:user) do
+      user = create(:user, :with_pending_gpo_profile)
+      user.pending_profile.update(gpo_verification_pending_at: date_letter_was_sent)
+      user
+    end
+
+    let(:mail) do
+      NDS::UserMailer.with(user: user, email_address: email_address).verify_by_mail_reminder
+    end
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'sends to the specified email' do
+      expect(mail.to).to eq [email_address.email]
+    end
+
+    it 'renders the subject' do
+      expect(mail.subject).to eq t('nds.user_mailer.letter_reminder_14_days.subject')
+    end
+
+    it 'renders the body' do
+      expected_help_link = ActionController::Base.helpers.link_to(
+        t('nds.user_mailer.letter_reminder_14_days.help_link'),
+        help_center_redirect_url(
+          category: 'verify-your-identity',
+          article: 'verify-your-address-by-mail',
+          flow: :idv,
+          step: :gpo_send_letter,
+        ),
+        { style: "text-decoration: 'underline'" },
+      )
+
+      expected_body = strip_tags(
+        t(
+          'nds.user_mailer.letter_reminder_14_days.body_html',
+          date_letter_was_sent: date_letter_was_sent.strftime(t('time.formats.event_date')),
+          app_name: APP_NAME,
+          help_link: expected_help_link,
+        ),
+      )
+
+      expect(mail.html_part.body).to have_content(expected_body)
+    end
+
+    it 'renders the finish link' do
+      expect(mail.html_part.body).to have_link(
+        t('nds.user_mailer.letter_reminder_14_days.finish'),
+        href: idv_verify_by_mail_enter_code_url,
+      )
+    end
+
+    it 'renders the did not get it link' do
+      expect(mail.html_part.body).to have_link(
+        t('nds.user_mailer.letter_reminder_14_days.sign_in'),
+        href: idv_verify_by_mail_enter_code_url(did_not_receive_letter: 1),
+      )
+    end
+
+    it 'renders the help link' do
+      expect(mail.html_part.body).to have_link(
+        t('nds.user_mailer.letter_reminder_14_days.help_link'),
+        href: help_center_redirect_url(
+          category: 'verify-your-identity',
+          article: 'verify-your-address-by-mail',
+          flow: :idv,
+          step: :gpo_send_letter,
+        ),
+      )
+    end
   end
 
   describe '#mfa_added' do

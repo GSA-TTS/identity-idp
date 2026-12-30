@@ -157,6 +157,162 @@ module NDS
       end
     end
 
+    def account_verified(profile:)
+      with_user_locale(user) do
+        @presenter = Idv::AccountVerifiedEmailPresenter.new(profile:, url_options:)
+        @hide_title = true
+        @date = I18n.l(profile.verified_at, format: :event_date)
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.account_verified.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def idv_please_call(**)
+      with_user_locale(user) do
+        date = I18n.l(14.days.from_now, format: I18n.t('nds.mailer.full_date'))
+        @header = t('nds.user_mailer.idv_please_call.header', app_name: APP_NAME, date:)
+
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.idv_please_call.subject', app_name: APP_NAME, date:),
+          template_name: 'idv_please_call',
+        )
+      end
+    end
+
+    def in_person_completion_survey
+      with_user_locale(user) do
+        @header = t('nds.user_mailer.in_person_completion_survey.header')
+        @privacy_url = MarketingSite.security_and_privacy_practices_url
+        if locale == :en
+          @survey_url = IdentityConfig.store.in_person_opt_in_available_completion_survey_url
+        else
+          @survey_url = IdentityConfig.store.in_person_completion_survey_url
+        end
+
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.in_person_completion_survey.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def in_person_deadline_passed(enrollment:, visited_location_name: nil)
+      with_user_locale(user) do
+        @header = t('nds.user_mailer.in_person_deadline_passed.header')
+        @presenter = Idv::InPerson::VerificationResultsEmailPresenter.new(
+          enrollment: enrollment,
+          url_options: url_options,
+          visited_location_name: visited_location_name,
+        )
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.in_person_deadline_passed.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def in_person_ready_to_verify(enrollment:)
+      attachments.inline['barcode.png'] = BarcodeOutputter.new(
+        code: enrollment.enrollment_code,
+      ).image_data
+
+      with_user_locale(user) do
+        @presenter = Idv::InPerson::ReadyToVerifyPresenter.new(
+          enrollment: enrollment,
+          barcode_image_url: attachments['barcode.png'].url,
+        )
+        @hide_title = @presenter.outage_message_enabled?
+
+        if @presenter.enhanced_ipp?
+          @header = t('nds.user_mailer.in_person_ready_to_verify.heading')
+        elsif @presenter.enrolled_with_passport_book?
+          @header = t('nds.user_mailer.in_person_ready_to_verify.passport_heading')
+        else
+          @header = t('nds.user_mailer.in_person_ready_to_verify.id_heading')
+        end
+
+        mail(
+          to: email_address.email,
+          subject: t(
+            'nds.user_mailer.in_person_ready_to_verify.subject',
+            deadline: @presenter.formatted_due_date,
+          ),
+        )
+      end
+    end
+
+    def in_person_ready_to_verify_reminder(enrollment:)
+      attachments.inline['barcode.png'] = BarcodeOutputter.new(
+        code: enrollment.enrollment_code,
+      ).image_data
+
+      with_user_locale(user) do
+        @presenter = Idv::InPerson::ReadyToVerifyPresenter.new(
+          enrollment: enrollment,
+          barcode_image_url: attachments['barcode.png'].url,
+        )
+        @hide_title = @presenter.outage_message_enabled?
+        @header = t(
+          'nds.user_mailer.in_person_ready_to_verify_reminder.heading',
+          count: @presenter.days_remaining,
+        )
+
+        mail(
+          to: email_address.email,
+          subject: t(
+            'nds.user_mailer.in_person_ready_to_verify_reminder.subject',
+            deadline: @presenter.formatted_due_date,
+          ),
+        )
+      end
+    end
+
+    def in_person_verified(enrollment:, visited_location_name: nil)
+      with_user_locale(user) do
+        @hide_title = true
+        @presenter = Idv::InPerson::VerificationResultsEmailPresenter.new(
+          enrollment: enrollment,
+          url_options: url_options,
+          visited_location_name: visited_location_name,
+        )
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.in_person_verified.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def in_person_failed(enrollment:, visited_location_name: nil)
+      with_user_locale(user) do
+        @presenter = Idv::InPerson::VerificationResultsEmailPresenter.new(
+          enrollment: enrollment,
+          url_options: url_options,
+          visited_location_name: visited_location_name,
+        )
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.in_person_failed.subject', app_name: APP_NAME),
+        )
+      end
+    end
+
+    def in_person_failed_fraud(enrollment:, visited_location_name: nil)
+      with_user_locale(user) do
+        @presenter = Idv::InPerson::VerificationResultsEmailPresenter.new(
+          enrollment: enrollment,
+          url_options: url_options,
+          visited_location_name: visited_location_name,
+        )
+        mail(
+          to: email_address.email,
+          subject: t('nds.user_mailer.in_person_failed_suspected_fraud.subject'),
+        )
+      end
+    end
+
     def account_connected_to_sp(sp_name:, disavowal_token:)
       with_user_locale(user) do
         @connected_sp_name = sp_name
@@ -185,6 +341,16 @@ module NDS
           to: email_address.email,
           subject: t('nds.user_mailer.suspended_create_account.subject'),
         )
+      end
+    end
+
+    def verify_by_mail_reminder
+      with_user_locale(user) do
+        @gpo_verification_pending_at = I18n.l(
+          user.gpo_verification_pending_profile.gpo_verification_pending_at,
+          format: :event_date,
+        )
+        mail(to: email_address.email, subject: t('nds.user_mailer.letter_reminder_14_days.subject'))
       end
     end
 
