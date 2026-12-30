@@ -13,7 +13,7 @@ module PassportChipOfferHelper
     '(KHTML, like Gecko) Version/18.5 Safari/605.1.15'.freeze
 
   # Turns the passport chip offer on and puts everybody in one bucket of its A/B test.
-  def stub_passport_chip_offer(top_suggestion: 0, recovery: 0, platforms: ['iphone'])
+  def stub_passport_chip_offer(top_suggestion: 0, recovery: 0, platforms: %w[iphone android])
     allow(IdentityConfig.store).to receive_messages(
       doc_auth_passports_enabled: true,
       doc_auth_passports_percent: 100,

@@ -14,7 +14,7 @@ RSpec.describe Idv::PassportChipController do
   end
   let(:top_suggestion) { 100 }
   let(:recovery) { 0 }
-  let(:platforms) { ['iphone'] }
+  let(:platforms) { %w[iphone android] }
   let(:user_agent) { PassportChipOfferHelper::IPHONE_USER_AGENT }
 
   before do
@@ -63,8 +63,80 @@ RSpec.describe Idv::PassportChipController do
       expect(@analytics).not_to have_logged_event(:idv_passport_chip_visited)
     end
 
+    context 'on an Android phone' do
+      let(:user_agent) { PassportChipOfferHelper::ANDROID_USER_AGENT }
+      let(:android_apps) do
+        [{ 'package_name' => 'gov.login.app', 'sha256_cert_fingerprints' => ['AA:BB'] }]
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive_messages(
+          passport_chip_app_store_url: 'https://apps.example.com/app',
+          passport_chip_play_store_url: 'https://play.example.com/app',
+          native_app_android_apps: android_apps,
+        )
+      end
+
+      render_views
+
+      it 'is shown, and records the platform' do
+        get :show, params: { placement: 'top_suggestion' }
+
+        expect(response).to have_http_status(:ok)
+        expect(@analytics).to have_logged_event(
+          :idv_passport_chip_visited,
+          app_link: false, placement: 'top_suggestion', platform: 'android', flow_path: 'standard',
+        )
+      end
+
+      it 'names only Google Play' do
+        get :show, params: { placement: 'top_suggestion' }
+
+        expect(response.body).to include('https://play.example.com/app')
+        expect(response.body).not_to include('https://apps.example.com/app')
+      end
+
+      it 'opens the app with an intent for its package that falls back to the same link' do
+        request.env['HTTPS'] = 'on'
+        get :show, params: { placement: 'top_suggestion' }
+
+        uuid = document_capture_session.reload.uuid
+        link = Nokogiri::HTML(response.body)
+          .at_css("a:contains('#{t('doc_auth.passport_chip.app_link', app_name: APP_NAME)}')")
+        https = idv_passport_chip_url('document-capture-session': uuid)
+        fallback = CGI.escape(https)
+        expect(link['href']).to eq(
+          "intent://#{URI(https).host}/verify/passport_chip?document-capture-session=#{uuid}" \
+            "#Intent;scheme=https;package=gov.login.app;S.browser_fallback_url=#{fallback};end",
+        )
+      end
+
+      context 'with no Android app configured' do
+        let(:android_apps) { [] }
+
+        it 'opens the app with the https link, as on an iPhone' do
+          get :show, params: { placement: 'top_suggestion' }
+
+          uuid = document_capture_session.reload.uuid
+          expect(response.body).to include(
+            "href=\"#{idv_passport_chip_url('document-capture-session': uuid)}\"",
+          )
+          expect(response.body).not_to include('intent://')
+        end
+      end
+
+      context 'when Android is taken out of the platforms' do
+        let(:platforms) { ['iphone'] }
+
+        it 'goes back to the choice of ID' do
+          get :show, params: { placement: 'top_suggestion' }
+
+          expect(response).to redirect_to(idv_choose_id_type_url)
+        end
+      end
+    end
+
     {
-      'an Android phone' => PassportChipOfferHelper::ANDROID_USER_AGENT,
       'a computer' => PassportChipOfferHelper::DESKTOP_USER_AGENT,
       'an iPad' => PassportChipOfferHelper::IPAD_USER_AGENT,
     }.each do |device, agent|

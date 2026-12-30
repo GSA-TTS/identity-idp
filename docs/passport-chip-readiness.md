@@ -232,6 +232,28 @@ What these did not show: the chain to a country certificate (the test country ce
 
 A third file in the same folder is a security object that appears to come from an issued passport. It holds hashes and a signer certificate, not personal fields, but it is not specimen data, so it was deleted and is not part of these results.
 
+## 15. Android
+
+Added 2026-12-30. The offer is on for Android phones by default as well as iPhones (`passport_chip_offer_platforms: '["iphone","android"]'`). It is still behind `passport_chip_in_app_enabled` and `native_app_attestation_enabled`, both false by default, and both A/B percentages are 0, so with defaults nobody is offered anything and production does not change. A computer is still offered nothing unless `desktop` is added.
+
+| Gap | State | Who |
+| --- | --- | --- |
+| Offer on an Android phone: suggestion above the choices, recovery item, hand-off page | Done, verified by controller and feature specs (Chrome, Samsung Internet and Firefox user agents are all read as Android) | Here |
+| Store link | Done, verified by spec: Google Play only on Android, the App Store only on an iPhone, both on a computer. The 426 answer to an old app now also carries `store_urls` with `ios` and `android`; `store_url` stays as the App Store address for apps that read only it | Here |
+| Opening the app from the hand-off page | Done, verified by spec. On Android the button is an `intent://` link for the package in `native_app_android_apps`, with the https link as `S.browser_fallback_url`, so Chrome opens the app on a tap and opens the https link (the "get the app" page) when the app is not installed. A link to the site one is already on is not guaranteed to leave the browser as an App Link. With no Android app configured it is the https link, as on an iPhone. The QR code on a computer stays the https link. Not tried on a phone | Here; phone to confirm |
+| App Link verification (`assetlinks.json`) | Done in #14139, verified by spec. Needs the real package name and signing certificate digest | Team |
+| Android key attestation roots | Configurable (`native_app_attestation_android_root_certificates`, empty). Google's roots and its revocation status list are not bundled or checked | Team |
+| Chip reading on Android | In the app (`expo/src/chip/nfc.ts`, IsoDep through react-native-nfc-manager). Never run against this server | Passport and phone |
+| Play Store listing | Does not exist | Team |
+
+### What the wallets on Android present
+
+Checked 2026-12-30 by fetching each page.
+
+- **Google Wallet ID pass from a U.S. passport exists.** TSA's [participating states and wallets](https://www.tsa.gov/digital-id/participating-states) lists "ID Pass (U.S. Passport - domestic travel)" in Google Wallet, and TSA's [Digital ID page](https://www.tsa.gov/digital-id) says "ID pass is available to all U.S. passport holders". Google's [supported issuers](https://developers.google.com/wallet/identity/verify/supported-issuers-iaca-certs) list ID Pass for the United States with its own root, `Google_IACA_Root_US.cer`. Google's [supported credential attributes](https://developers.google.com/wallet/identity/verify/supported-credential-attributes) (last updated 2026-12-17) gives two document types for it and says to ask for both: "Google Wallet is migrating ID passes from com.google.wallet.idcard.1 to org.iso.23220.photoid.1 over the next 6 months". `org.iso.23220.photoid.1` puts its elements in `org.iso.23220.1` as `family_name`, `given_name`, `birth_date` and so on, without Apple's `_unicode` suffix; `com.google.wallet.idcard.1` puts the same names in `org.iso.18013.5.1`.
+- **Samsung Wallet has a passport-derived ID, but not one this server can be asked for yet.** TSA lists "Samsung ID with CLEAR (U.S. Passport - domestic travel)" in Samsung Wallet. CLEAR's [page](https://www.clearme.com/samsung-id) says it is made "in Samsung Wallet using a valid U.S. passport" and is used at "select TSA checkpoints" and stadiums; it says nothing about apps or websites. Samsung's [U.S. wallet page](https://www.samsung.com/us/samsung-wallet/) says its mobile driver's licence is "only for TSA ID purposes, only for Arizona and Iowa residents"; TSA lists more states for Samsung Wallet (Arkansas, Arizona, Colorado, Georgia, Iowa, Maryland, North Dakota, West Virginia). Android's [April 30, 2025 announcement](https://android-developers.googleblog.com/2025/04/announcing-android-support-of-digital-credentials.html) said "Samsung Wallet and 1Password will hold users' digital credentials" and support OpenID through Credential Manager. No Samsung page I could fetch says that it answers Credential Manager or the Digital Credentials API today, or which document types it presents; Samsung's developer pages for "Verify with Samsung Wallet" returned 404. So: nothing here is Samsung-specific. If Samsung Wallet answers Credential Manager, the existing OpenID4VP path reaches it with no other integration, and its answer is verified the same way (a spec on #14140 shows a response is judged by its document type and trusted issuer, not by which wallet sent it). Its issuer roots are unknown and stay unconfigured.
+- **Chrome on Android has the Digital Credentials API.** Chrome's [announcement](https://developer.chrome.com/blog/digital-credentials-api-shipped) (October 3, 2025) says it is "enabled by default from Chrome 141", for "same-device credential presentation on Android" and cross-device on desktop, with `openid4vp` and `org-iso-mdoc`. Android's [verifier guide](https://developer.android.com/identity/digital-credentials/credential-verifier) gives Android 9 (API 28) as the minimum for Credential Manager's verifier API.
+
 ## Sources
 
 - ICAO Doc 9303, parts 10, 11 and 12: https://www.icao.int/publications/doc-series/doc-9303
@@ -239,3 +261,7 @@ A third file in the same folder is a security object that appears to come from a
 - BSI TR-03110 and TR-03111 (Chip Authentication, plain ECDSA signatures): https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/Technische-Richtlinien/TR-nach-Thema-sortiert/tr03110/tr-03110.html
 - `dmrtd` passport model support table (third party, unverified): https://privacybydesign.github.io/dmrtd/library/support
 - JMRTD: https://jmrtd.org and its certificates page https://jmrtd.org/certificates.shtml
+- TSA, participating states and wallets: https://www.tsa.gov/digital-id/participating-states
+- Google Wallet, supported credential attributes: https://developers.google.com/wallet/identity/verify/supported-credential-attributes
+- Chrome, Digital Credentials API shipped: https://developer.chrome.com/blog/digital-credentials-api-shipped
+- Chrome, Android intents: https://developer.chrome.com/docs/android/intents

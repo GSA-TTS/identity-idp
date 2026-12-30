@@ -39,7 +39,18 @@ module Idv
         error: 'upgrade_required',
         minimum_version: minimum,
         store_url: IdentityConfig.store.passport_chip_app_store_url.presence,
+        store_urls: store_urls.presence,
       }.compact, status: :upgrade_required
+    end
+
+    # Where each platform's app is updated. The request does not say which
+    # platform asked before it is attested, so both are given and the app
+    # picks its own. store_url is kept for apps that read only that.
+    def store_urls
+      {
+        ios: IdentityConfig.store.passport_chip_app_store_url.presence,
+        android: IdentityConfig.store.passport_chip_play_store_url.presence,
+      }.compact
     end
 
     def minimum_app_version

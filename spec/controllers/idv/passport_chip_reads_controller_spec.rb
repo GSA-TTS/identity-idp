@@ -145,8 +145,23 @@ RSpec.describe Idv::PassportChipReadsController do
           'error' => 'upgrade_required',
           'minimum_version' => '1.4.0',
           'store_url' => 'https://apps.example.com/login',
+          'store_urls' => { 'ios' => 'https://apps.example.com/login' },
         )
         expect(session[:passport_chip_nonce]).to be_nil
+      end
+
+      context 'with a Google Play address as well' do
+        before do
+          allow(IdentityConfig.store).to receive(:passport_chip_play_store_url)
+            .and_return('https://play.example.com/login')
+        end
+
+        it 'names the store for each platform, so an Android app is not sent to the App Store' do
+          expect(JSON.parse(response.body)['store_urls']).to eq(
+            'ios' => 'https://apps.example.com/login',
+            'android' => 'https://play.example.com/login',
+          )
+        end
       end
 
       it 'refuses an older app' do
