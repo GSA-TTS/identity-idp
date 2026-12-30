@@ -301,11 +301,7 @@ RSpec.describe Idv::ByMail::EnterCodeController do
             action
             expect_email_not_delivered(
               to: user.last_sign_in_email_address.email,
-              subject: t(
-                'user_mailer.idv_please_call.subject',
-                app_name: APP_NAME,
-                date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
-              ),
+              subject: t('user_mailer.idv_please_call.subject', app_name: APP_NAME),
             )
           end
         end
@@ -354,11 +350,7 @@ RSpec.describe Idv::ByMail::EnterCodeController do
             action
             expect_delivered_email(
               to: user.last_sign_in_email_address.email,
-              subject: t(
-                'user_mailer.idv_please_call.subject',
-                app_name: APP_NAME,
-                date: I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date')),
-              ),
+              subject: t('user_mailer.idv_please_call.subject', app_name: APP_NAME),
             )
           end
         end

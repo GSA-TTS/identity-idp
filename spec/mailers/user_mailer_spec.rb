@@ -45,8 +45,8 @@ RSpec.describe UserMailer, type: :mailer do
     it 'renders the add_email_confirmation_url' do
       add_email_url = add_email_confirmation_url(confirmation_token: token)
 
-      expect(mail.html_part.body).to have_link(href: add_email_url)
-      expect(mail.html_part.body).not_to have_link(href: sign_up_create_email_confirmation_url)
+      expect(mail.html_part.body).to have_content(add_email_url)
+      expect(mail.html_part.body).to_not have_content(sign_up_create_email_confirmation_url)
     end
 
     context 'when user adds email from select email flow' do
@@ -62,7 +62,7 @@ RSpec.describe UserMailer, type: :mailer do
           from_select_email_flow: true,
         )
 
-        expect(mail.html_part.body).to have_link(href: add_email_url)
+        expect(mail.html_part.body).to have_content(add_email_url)
       end
     end
   end
@@ -80,7 +80,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq t('user_mailer.email_deleted.subject', app_name: APP_NAME)
+      expect(mail.subject).to eq t('user_mailer.email_deleted.subject')
     end
 
     it 'renders the body' do
@@ -105,10 +105,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq t(
-        'user_mailer.add_email_associated_with_another_account.heading',
-        app_name: APP_NAME,
-      )
+      expect(mail.subject).to eq t('mailer.email_reuse_notice.subject')
     end
 
     it 'renders the body' do
@@ -134,22 +131,6 @@ RSpec.describe UserMailer, type: :mailer do
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
 
-    shared_examples 'reset instructions' do
-      it 'preserves the warning and links to the Help Center in the body' do
-        body = mail.html_part.body
-        expect(body).to have_content(t('user_mailer.reset_password_instructions.ignore'))
-        expect(body).to have_css("p a[href='#{MarketingSite.help_url}']")
-        expect(body).to have_content(
-          strip_tags(
-            t(
-              'user_mailer.reset_password_instructions.warning_html',
-              url: MarketingSite.help_url, app_name: APP_NAME,
-            ),
-          ),
-        )
-      end
-    end
-
     context 'when the user has gpo verfication pending' do
       let(:user) { create(:user, :with_pending_gpo_profile) }
 
@@ -170,7 +151,13 @@ RSpec.describe UserMailer, type: :mailer do
         )
       end
 
-      it_behaves_like 'reset instructions'
+      it 'renders the reset password instructions' do
+        expect(mail.html_part.body).to have_content(
+          strip_tags(
+            t('user_mailer.reset_password_instructions.header_html', app_name: APP_NAME),
+          ),
+        )
+      end
 
       it 'renders the reset password button' do
         expect(mail.html_part.body).to have_link(
@@ -204,7 +191,13 @@ RSpec.describe UserMailer, type: :mailer do
         )
       end
 
-      it_behaves_like 'reset instructions'
+      it 'renders the reset password instructions' do
+        expect(mail.html_part.body).to have_content(
+          strip_tags(
+            t('user_mailer.reset_password_instructions.header_html', app_name: APP_NAME),
+          ),
+        )
+      end
 
       it 'renders the reset password button' do
         expect(mail.html_part.body).to have_link(
@@ -236,7 +229,13 @@ RSpec.describe UserMailer, type: :mailer do
         )
       end
 
-      it_behaves_like 'reset instructions'
+      it 'renders the reset password instructions' do
+        expect(mail.html_part.body).to have_content(
+          strip_tags(
+            t('user_mailer.reset_password_instructions.header_html', app_name: APP_NAME),
+          ),
+        )
+      end
 
       it 'renders the reset password button' do
         expect(mail.html_part.body).to have_link(
@@ -247,26 +246,6 @@ RSpec.describe UserMailer, type: :mailer do
             request_id: request_id,
           ),
         )
-      end
-    end
-  end
-
-  %i[account_connected_to_sp account_disconnected_from_sp].each do |method_name|
-    describe "##{method_name}" do
-      let(:sp_name) { 'Example Agency' }
-      let(:mail) do
-        UserMailer.with(user:, email_address:).public_send(
-          method_name,
-          sp_name:,
-          disavowal_token: '123abc',
-        )
-      end
-
-      it 'names the partner in the content without co-branding the header' do
-        body = Capybara.string(mail.html_part.body.to_s)
-        expect(mail.subject).to eq t("user_mailer.#{method_name}.subject", sp_name:)
-        expect(body).to have_css('.email-content', text: sp_name)
-        expect(body).not_to have_css('.email-partner')
       end
     end
   end
@@ -292,7 +271,7 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the body' do
       expect(mail.html_part.body).to have_content(
-        t('devise.mailer.password_updated.subject'),
+        t('user_mailer.password_changed.intro_html', app_name_html: APP_NAME),
       )
       expect(mail.html_part.body).to include(
         '/events/disavow?disavowal_token=123abc',
@@ -463,7 +442,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq t('user_mailer.signup_with_your_email.heading', app_name: APP_NAME)
+      expect(mail.subject).to eq t('mailer.email_reuse_notice.subject')
     end
 
     it 'renders the body' do
@@ -487,7 +466,7 @@ RSpec.describe UserMailer, type: :mailer do
 
   def expect_email_body_to_have_help_and_contact_links
     expect(mail.html_part.body).to have_link(
-      t('user_mailer.help_link_text', app_name: APP_NAME), href: MarketingSite.help_url
+      t('user_mailer.help_link_text'), href: MarketingSite.help_url
     )
     expect(mail.html_part.body).to have_link(
       t('user_mailer.contact_link_text'), href: MarketingSite.contact_url
@@ -500,6 +479,8 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     let(:account_reset) { user.account_reset_request }
+    let(:interval) { '24 hours' }
+    let(:account_reset_deletion_period_hours) { '24 hours' }
 
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
@@ -512,18 +493,14 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.subject).to eq t('user_mailer.account_reset_request.subject', app_name: APP_NAME)
     end
 
-    it 'distinguishes the wait for the second email from the time to confirm deletion' do
-      allow(IdentityConfig.store).to receive(:account_reset_wait_period_days).and_return(7)
-      allow(IdentityConfig.store).to receive(:account_reset_token_valid_for_days).and_return(2)
-
+    it 'renders the body' do
       expect(mail.html_part.body).to have_content(
-        t('user_mailer.account_reset_request.intro', app_name: APP_NAME),
-      )
-      expect(mail.html_part.body).to have_content(
-        t(
-          'user_mailer.account_reset_request.step_two.body',
-          waiting_period: WaitPeriodFormatter.call(7.days),
-          lifetime: WaitPeriodFormatter.call(2.days),
+        strip_tags(
+          t(
+            'user_mailer.account_reset_request.intro', app_name: APP_NAME,
+                                                       waiting_period:
+                                                              account_reset_deletion_period_hours
+          ),
         ),
       )
     end
@@ -816,23 +793,8 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.subject).to eq t('user_mailer.account_verified.subject', app_name: APP_NAME)
     end
 
-    it 'shows the verification date' do
-      date = I18n.l(profile.verified_at, format: :event_date)
-      expect(mail.html_part.body).to have_content(
-        t('user_mailer.account_verified.verified_on', date:),
-      )
-    end
-
     it 'links to the forgot password page' do
       expect(mail.html_part.body).to have_selector("a[href='#{new_user_password_url}']")
-    end
-
-    it 'keeps the sign-in address in plain text without printing it below the button' do
-      Premailer::Rails::Hook.perform(mail.message)
-      doc = Capybara.string(mail.html_part.decoded)
-      url = doc.find('.email-action__button a')[:href]
-      expect(doc).not_to have_text(url)
-      expect(mail.text_part.decoded).to include(url)
     end
   end
 
@@ -860,13 +822,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the subject' do
-      expect(mail.subject).to eq(
-        t(
-          'user_mailer.agent_proofing_succeeded.subject',
-          app_name: APP_NAME,
-          deadline: 'March 20, 2026',
-        ),
-      )
+      expect(mail.subject).to eq t('user_mailer.agent_proofing_succeeded.subject')
     end
 
     context 'when sent as a reminder' do
@@ -876,13 +832,7 @@ RSpec.describe UserMailer, type: :mailer do
       end
 
       it 'renders the reminder subject' do
-        expect(mail.subject).to eq(
-          t(
-            'user_mailer.agent_proofing_succeeded.reminder_subject',
-            app_name: APP_NAME,
-            deadline: 'March 20, 2026',
-          ),
-        )
+        expect(mail.subject).to eq t('user_mailer.agent_proofing_succeeded.reminder_subject')
       end
 
       it 'renders the same body as the confirmation email' do
@@ -899,10 +849,7 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the formatted deadline in the alert banner' do
-      expect(mail.html_part.body).to have_css(
-        'table.usa-alert--info[role="presentation"] .usa-alert__text',
-        text: 'March 20, 2026',
-      )
+      expect(mail.html_part.body).to have_content('March 20, 2026')
     end
 
     it 'links the confirmation button to the sign-in screen' do
@@ -930,8 +877,16 @@ RSpec.describe UserMailer, type: :mailer do
       end
     end
 
-    it 'only attaches the Login.gov logo' do
-      expect(mail.attachments.map(&:filename)).to eq(['logo.png'])
+    it 'inlines the info icon' do
+      icon = mail.attachments['info.png']
+      expect(icon).not_to be_nil
+      expect(icon.inline?).to eq(true)
+    end
+
+    it 'inlines the verify-identity icon' do
+      icon = mail.attachments['verify-identity.png']
+      expect(icon).not_to be_nil
+      expect(icon.inline?).to eq(true)
     end
 
     it 'links to the marketing contact page' do
@@ -967,8 +922,11 @@ RSpec.describe UserMailer, type: :mailer do
       mail.deliver_later
     end
 
-    it 'only attaches the Login.gov logo' do
-      expect(mail.attachments.map(&:filename)).to eq(['logo.png'])
+    it 'attaches the icon inline' do
+      icon_part = mail.attachments['phone_icon.png']
+      expect(icon_part).not_to be(nil)
+      expect(icon_part.inline?).to eql(true)
+      expect(icon_part.url).to start_with('cid:')
     end
   end
 
@@ -1051,7 +1009,7 @@ RSpec.describe UserMailer, type: :mailer do
         let(:in_person_outage_emailed_by_date) { 'November 1, 2023' }
         let(:in_person_outage_expected_update_date) { 'October 31, 2023' }
 
-        it 'replaces the usual results window with outage dates and support instructions' do
+        it 'renders a warning when the flag is enabled' do
           allow(IdentityConfig.store).to receive(:in_person_outage_message_enabled)
             .and_return(true)
           allow(IdentityConfig.store).to receive(:in_person_outage_emailed_by_date)
@@ -1059,14 +1017,10 @@ RSpec.describe UserMailer, type: :mailer do
           allow(IdentityConfig.store).to receive(:in_person_outage_expected_update_date)
             .and_return(in_person_outage_expected_update_date)
 
-          expect(mail.html_part.body).not_to have_content(
-            t('user_mailer.in_person_ready_to_verify.results'),
-          )
-          expect(mail.html_part.body).to have_link(href: MarketingSite.contact_url)
           expect(mail.html_part.body)
             .to have_content(
               t(
-                'user_mailer.in_person_ready_to_verify.outage.title',
+                'idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.title',
                 date: formatted_date,
               ),
             )
@@ -1082,7 +1036,7 @@ RSpec.describe UserMailer, type: :mailer do
 
           expect(mail.html_part.body).to_not have_content(
             t(
-              'user_mailer.in_person_ready_to_verify.outage.title',
+              'idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.title',
               date: formatted_date,
             ),
           )
@@ -1094,7 +1048,7 @@ RSpec.describe UserMailer, type: :mailer do
 
           expect(mail.html_part.body)
             .to_not have_content(
-              t('user_mailer.in_person_ready_to_verify.outage.title'),
+              t('idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.title'),
             )
         end
       end
@@ -1111,10 +1065,10 @@ RSpec.describe UserMailer, type: :mailer do
             t('in_person_proofing.headings.po_search.location'),
           )
           expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.check_location'),
+            t('in_person_proofing.body.location.location_skipped_notice'),
           )
           expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.find_location'),
+            t('in_person_proofing.body.location.location_skipped_notice_button_text'),
           )
 
           expect(mail.html_part.body).not_to have_content(
@@ -1124,7 +1078,7 @@ RSpec.describe UserMailer, type: :mailer do
 
         it 'does not render a location' do
           expect(mail.html_part.body).not_to have_content(
-            t('user_mailer.in_person_ready_to_verify.hours'),
+            t('in_person_proofing.body.barcode.retail_hours'),
           )
         end
       end
@@ -1145,9 +1099,9 @@ RSpec.describe UserMailer, type: :mailer do
           it 'renders the change location info' do
             expect(mail.html_part.body).to have_content(
               t(
-                'user_mailer.in_person_ready_to_verify.change_location_html',
+                'in_person_proofing.body.location.change_location_info_html',
                 find_other_locations_link_html:
-                  t('user_mailer.in_person_ready_to_verify.other_location'),
+                  t('in_person_proofing.body.location.change_location_find_other_locations'),
               ),
             )
           end
@@ -1169,9 +1123,9 @@ RSpec.describe UserMailer, type: :mailer do
           it 'does not render the change location info' do
             expect(mail.html_part.body).not_to have_content(
               t(
-                'user_mailer.in_person_ready_to_verify.change_location_html',
+                'in_person_proofing.body.location.change_location_info_html',
                 find_other_locations_link_html:
-                  t('user_mailer.in_person_ready_to_verify.other_location'),
+                  t('in_person_proofing.body.location.change_location_find_other_locations'),
               ),
             )
           end
@@ -1192,9 +1146,9 @@ RSpec.describe UserMailer, type: :mailer do
           it 'conditionally renders content in the what to expect section applicable to IPP' do
             aggregate_failures do
               [
-                t('user_mailer.in_person_ready_to_verify.id_heading'),
-                t('user_mailer.in_person_ready_to_verify.scan'),
-                t('user_mailer.in_person_ready_to_verify.state_id_only'),
+                t('in_person_proofing.headings.barcode'),
+                t('in_person_proofing.process.state_id.heading'),
+                t('in_person_proofing.process.state_id.info'),
               ].each do |copy|
                 Array(copy).each do |part|
                   expect(mail.html_part.body).to have_content(part)
@@ -1206,16 +1160,14 @@ RSpec.describe UserMailer, type: :mailer do
 
         it 'renders the barcode deadline banner' do
           expect(mail.html_part.body).to have_content(
-            strip_tags(
-              t(
-                'user_mailer.in_person_ready_to_verify.deadline_html',
-                deadline: formatted_date,
-                sp_name: sp_name,
-              ),
+            t(
+              'in_person_proofing.body.barcode.deadline',
+              deadline: formatted_date,
+              sp_name: sp_name,
             ),
           )
           expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.restart'),
+            t('in_person_proofing.body.barcode.deadline_restart'),
           )
         end
 
@@ -1224,7 +1176,7 @@ RSpec.describe UserMailer, type: :mailer do
             t('in_person_proofing.body.barcode.questions'),
           ).once
           expect(mail.html_part.body).to have_link(
-            t('user_mailer.in_person_ready_to_verify.bring_link'),
+            t('in_person_proofing.body.barcode.learn_more'),
             href: MarketingSite.help_center_article_url(
               category: 'verify-your-identity',
               article: 'verify-your-identity-in-person',
@@ -1235,16 +1187,23 @@ RSpec.describe UserMailer, type: :mailer do
         it 'template does not display Enhanced In-Person Proofing specific content' do
           aggregate_failures do
             [
-              t('user_mailer.in_person_ready_to_verify.heading'),
-              t('user_mailer.in_person_ready_to_verify.what_to_bring'),
-              t('user_mailer.in_person_ready_to_verify.real_id.heading'),
-              t('user_mailer.in_person_ready_to_verify.real_id.current_address'),
-              t('user_mailer.in_person_ready_to_verify.documents_heading'),
-              t('user_mailer.in_person_ready_to_verify.state_id.heading'),
-              t('user_mailer.in_person_ready_to_verify.state_id.passport'),
-              t('user_mailer.in_person_ready_to_verify.state_id.military_id'),
-              t('user_mailer.in_person_ready_to_verify.state_id.documents'),
-              t('user_mailer.in_person_ready_to_verify.state_id.intro'),
+              t('in_person_proofing.headings.barcode_eipp'),
+              t('in_person_proofing.body.barcode.eipp_tag'),
+              t('in_person_proofing.headings.barcode_what_to_bring'),
+              t('in_person_proofing.body.barcode.eipp_what_to_bring'),
+              t('in_person_proofing.process.eipp_bring_id.heading'),
+              t('in_person_proofing.process.eipp_bring_id_with_current_address.heading'),
+              t('in_person_proofing.process.eipp_bring_id.info'),
+              t('in_person_proofing.process.real_id_and_supporting_docs.heading'),
+              t('in_person_proofing.process.real_id_and_supporting_docs.info'),
+              t('in_person_proofing.process.eipp_bring_id_plus_documents.heading'),
+              t('in_person_proofing.process.eipp_bring_id_plus_documents.info'),
+              t('in_person_proofing.process.eipp_state_id_passport.heading'),
+              t('in_person_proofing.process.eipp_state_id_passport.info'),
+              t('in_person_proofing.process.eipp_state_id_military_id.heading'),
+              t('in_person_proofing.process.eipp_state_id_military_id.info'),
+              t('in_person_proofing.process.eipp_state_id_supporting_docs.heading'),
+              t('in_person_proofing.process.eipp_state_id_supporting_docs.info'),
               t('in_person_proofing.process.state_id.heading_eipp'),
               t('in_person_proofing.process.state_id.info_eipp'),
             ].each do |copy|
@@ -1276,58 +1235,42 @@ RSpec.describe UserMailer, type: :mailer do
           )
         end
 
-        it 'shows the selected office and results without repeating visit instructions' do
-          expect(mail.html_part.body).to have_css(
-            'h1', text: t('user_mailer.in_person_ready_to_verify.heading')
-          ).once
-          expect(mail.html_part.body).to have_content(
-            enhanced_ipp_enrollment.selected_location_details['name'],
-          )
-          expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.hours'),
-          )
-          expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.results'),
-          )
-          expect(mail.html_part.body).not_to have_content(
-            t('in_person_proofing.body.barcode.what_to_expect'),
-          )
-          expect(mail.html_part.body).not_to have_link(
-            t('user_mailer.in_person_ready_to_verify.find_location'),
-          )
+        context 'template displays modified content' do
+          it 'conditionally renders content in the what to expect section
+            applicable to Enhanced In-Person Proofing (Enhanced IPP)' do
+            aggregate_failures do
+              [
+                t('in_person_proofing.headings.barcode_eipp'),
+                t('in_person_proofing.process.state_id.heading_eipp'),
+                t('in_person_proofing.process.state_id.info_eipp'),
+              ].each do |copy|
+                Array(copy).each do |part|
+                  expect(mail.html_part.body).to have_content(part)
+                end
+              end
+            end
+          end
         end
 
-        it 'offers the location finder instead of an address when the search was skipped' do
-          enhanced_ipp_enrollment.selected_location_details = nil
-          expect(mail.html_part.body).to have_link(
-            t('user_mailer.in_person_ready_to_verify.find_location'),
-          )
-          expect(mail.html_part.body).not_to have_content(
-            t('user_mailer.in_person_ready_to_verify.location'),
-          )
+        it 'renders the barcode deadline banner' do
           expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.state_id.heading'),
-          )
-        end
-
-        it 'shows a single deadline with the agency and date' do
-          content = Capybara.string(mail.html_part.body.to_s).find('.email-content')
-          expect(content).to have_content(
-            strip_tags(
-              t(
-                'user_mailer.in_person_ready_to_verify.deadline_html',
-                deadline: formatted_date,
-                sp_name: sp_name,
-              ),
+            t(
+              'in_person_proofing.body.barcode.deadline',
+              deadline: formatted_date,
+              sp_name: sp_name,
             ),
-          ).once
+          )
           expect(mail.html_part.body).to have_content(
-            t('user_mailer.in_person_ready_to_verify.restart'),
+            t('in_person_proofing.body.barcode.deadline_restart'),
           )
         end
 
-        it 'links the supporting document guidance to the in-person article once' do
+        it 'renders Questions? and Learn more link only once' do
+          expect(mail.html_part.body).to have_content(
+            t('in_person_proofing.body.barcode.questions'),
+          ).once
           expect(mail.html_part.body).to have_link(
+            t('in_person_proofing.body.barcode.learn_more'),
             href: MarketingSite.help_center_article_url(
               category: 'verify-your-identity',
               article: 'verify-your-identity-in-person',
@@ -1336,11 +1279,8 @@ RSpec.describe UserMailer, type: :mailer do
         end
 
         context 'template displays additional Enhanced In-Person Proofing specific content' do
-          it 'shows the enrollment code without the pilot label' do
+          it 'renders GSA Enhanced Pilot Barcode tag' do
             expect(mail.html_part.body).to have_content(
-              Idv::InPerson::EnrollmentCodeFormatter.format(enhanced_ipp_enrollment.enrollment_code),
-            )
-            expect(mail.html_part.body).not_to have_content(
               t('in_person_proofing.body.barcode.eipp_tag'),
             )
           end
@@ -1349,8 +1289,8 @@ RSpec.describe UserMailer, type: :mailer do
             it 'What to bring heading and info text' do
               aggregate_failures do
                 [
-                  t('user_mailer.in_person_ready_to_verify.what_to_bring'),
-                  strip_tags(t('user_mailer.in_person_ready_to_verify.documents_html', url: '#')),
+                  t('in_person_proofing.headings.barcode_what_to_bring'),
+                  t('in_person_proofing.body.barcode.eipp_what_to_bring'),
                 ].each do |copy|
                   Array(copy).each do |part|
                     expect(mail.html_part.body).to have_content(part)
@@ -1362,12 +1302,19 @@ RSpec.describe UserMailer, type: :mailer do
             it 'renders Option 1 content' do
               aggregate_failures do
                 [
-                  t('user_mailer.in_person_ready_to_verify.real_id.heading'),
-                  t('user_mailer.in_person_ready_to_verify.real_id.current_address'),
-                  t('user_mailer.in_person_ready_to_verify.documents_heading'),
+                  t('in_person_proofing.process.eipp_bring_id.heading'),
+                  t('in_person_proofing.process.eipp_bring_id_with_current_address.heading'),
+                  t('in_person_proofing.process.eipp_bring_id.info'),
+                  t('in_person_proofing.process.real_id_and_supporting_docs.heading'),
+                  t('in_person_proofing.process.real_id_and_supporting_docs.info'),
                 ].each do |copy|
                   Array(copy).each do |part|
                     expect(mail.html_part.body).to have_content(part)
+                  end
+
+                  t('in_person_proofing.process.eipp_state_id_supporting_docs.info_list')
+                    .each do |item|
+                    expect(mail.html_part.body).to have_content(strip_tags(item))
                   end
                 end
               end
@@ -1376,22 +1323,30 @@ RSpec.describe UserMailer, type: :mailer do
             it 'renders Option 2 content' do
               aggregate_failures do
                 [
-                  t('user_mailer.in_person_ready_to_verify.state_id.heading'),
-                  t('user_mailer.in_person_ready_to_verify.state_id.passport'),
-                  t('user_mailer.in_person_ready_to_verify.state_id.military_id'),
-                  t('user_mailer.in_person_ready_to_verify.state_id.documents'),
-                  t('user_mailer.in_person_ready_to_verify.state_id.intro'),
+                  t('in_person_proofing.process.eipp_bring_id_plus_documents.heading'),
+                  t('in_person_proofing.process.eipp_bring_id_plus_documents.info'),
+                  t('in_person_proofing.process.eipp_state_id_passport.heading'),
+                  t('in_person_proofing.process.eipp_state_id_passport.info'),
+                  t('in_person_proofing.process.eipp_state_id_military_id.heading'),
+                  t('in_person_proofing.process.eipp_state_id_military_id.info'),
+                  t('in_person_proofing.process.eipp_state_id_supporting_docs.heading'),
+                  t('in_person_proofing.process.eipp_state_id_supporting_docs.info'),
                 ].each do |copy|
                   Array(copy).each do |part|
                     expect(mail.html_part.body).to have_content(part)
+                  end
+
+                  t('in_person_proofing.process.eipp_state_id_supporting_docs.info_list')
+                    .each do |item|
+                    expect(mail.html_part.body).to have_content(strip_tags(item))
                   end
                 end
               end
             end
 
-            it 'lists each supporting document once for both options' do
+            it 'renders supporting document list twice' do
               t('in_person_proofing.process.eipp_state_id_supporting_docs.info_list').each do |item|
-                expect(mail.html_part.body).to have_content(strip_tags(item)).once
+                expect(mail.html_part.body).to have_content(strip_tags(item)).twice
               end
             end
           end
@@ -1400,19 +1355,6 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     describe '#in_person_ready_to_verify_reminder' do
-      it 'keeps only the countdown heading during an outage' do
-        config = IdentityConfig.store
-        allow(config).to receive(:in_person_outage_message_enabled).and_return(true)
-        allow(config).to receive(:in_person_outage_expected_update_date).and_return('2026-12-24')
-        allow(config).to receive(:in_person_outage_emailed_by_date).and_return('2026-12-25')
-        doc = Capybara.string(mail.html_part.decoded)
-        expect(doc).to have_css('h1', count: 1)
-        expect(doc).to have_css(
-          '.usa-alert--warning + h1',
-          text: doc.find('title', visible: false).text(:all),
-        )
-      end
-
       let(:mail) do
         UserMailer.with(
           user: user,
@@ -1429,8 +1371,8 @@ RSpec.describe UserMailer, type: :mailer do
         it 'renders the body' do
           aggregate_failures do
             [
-              t('user_mailer.in_person_ready_to_verify.state_id_only'),
-              t('user_mailer.in_person_ready_to_verify.scan'),
+              t('in_person_proofing.process.state_id.info'),
+              t('in_person_proofing.process.state_id.heading'),
             ].each do |copy|
               Array(copy).each do |part|
                 expect(mail.html_part.body).to have_content(part)
@@ -1446,16 +1388,21 @@ RSpec.describe UserMailer, type: :mailer do
         it 'renders content that is applicable to Enhanced In-Person Proofing (Enhanced IPP)' do
           aggregate_failures do
             [
-              t('user_mailer.in_person_ready_to_verify.real_id.current_address'),
-              t('user_mailer.in_person_ready_to_verify.documents_heading'),
-              t('user_mailer.in_person_ready_to_verify.what_to_bring'),
-              t('user_mailer.in_person_ready_to_verify.real_id.heading'),
-              t('user_mailer.in_person_ready_to_verify.real_id.current_address'),
-              t('user_mailer.in_person_ready_to_verify.state_id.heading'),
-              t('user_mailer.in_person_ready_to_verify.state_id.passport'),
-              t('user_mailer.in_person_ready_to_verify.state_id.military_id'),
-              t('user_mailer.in_person_ready_to_verify.state_id.documents'),
-              t('user_mailer.in_person_ready_to_verify.state_id.intro'),
+              t('in_person_proofing.body.barcode.eipp_tag'),
+              t('in_person_proofing.process.eipp_bring_id_with_current_address.heading'),
+              t('in_person_proofing.process.real_id_and_supporting_docs.heading'),
+              t('in_person_proofing.process.real_id_and_supporting_docs.info'),
+              t('in_person_proofing.headings.barcode_what_to_bring'),
+              t('in_person_proofing.body.barcode.eipp_what_to_bring'),
+              t('in_person_proofing.process.eipp_bring_id.heading'),
+              t('in_person_proofing.process.eipp_bring_id.info'),
+              t('in_person_proofing.process.eipp_state_id_passport.heading'),
+              t('in_person_proofing.process.eipp_state_id_passport.info'),
+              t('in_person_proofing.process.eipp_state_id_military_id.heading'),
+              t('in_person_proofing.process.eipp_state_id_military_id.info'),
+              t('in_person_proofing.process.eipp_state_id_supporting_docs.heading'),
+              t('in_person_proofing.process.eipp_state_id_supporting_docs.info'),
+
             ].each do |copy|
               Array(copy).each do |part|
                 expect(mail.html_part.body).to have_content(part)
@@ -1662,11 +1609,14 @@ RSpec.describe UserMailer, type: :mailer do
       it 'renders the body' do
         expect(mail.html_part.body)
           .to have_content(
-            t('user_mailer.in_person_completion_survey.body.request_description'),
+            t(
+              'user_mailer.in_person_completion_survey.body.thanks',
+              app_name: APP_NAME,
+            ),
           )
         expect(mail.html_part.body)
           .to have_selector(
-            ".email-content a[href='#{MarketingSite.security_and_privacy_practices_url}']",
+            "a[href='#{MarketingSite.security_and_privacy_practices_url}']",
           )
       end
 
@@ -1816,7 +1766,7 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the body' do
       expected_help_link = ActionController::Base.helpers.link_to(
-        t('user_mailer.letter_reminder_14_days.help_link'),
+        t('idv.troubleshooting.options.learn_more_verify_by_mail'),
         help_center_redirect_url(
           category: 'verify-your-identity',
           article: 'verify-your-address-by-mail',
@@ -1847,14 +1797,14 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the did not get it link' do
       expect(mail.html_part.body).to have_link(
-        t('user_mailer.letter_reminder_14_days.sign_in'),
+        t('user_mailer.letter_reminder_14_days.sign_in_and_request_another_letter'),
         href: idv_verify_by_mail_enter_code_url(did_not_receive_letter: 1),
       )
     end
 
     it 'renders the help link' do
       expect(mail.html_part.body).to have_link(
-        t('user_mailer.letter_reminder_14_days.help_link'),
+        t('idv.troubleshooting.options.learn_more_verify_by_mail'),
         href: help_center_redirect_url(
           category: 'verify-your-identity',
           article: 'verify-your-address-by-mail',
@@ -1873,18 +1823,14 @@ RSpec.describe UserMailer, type: :mailer do
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
 
-    it 'directs users to their agency in the message before the general help link' do
-      expect(mail.html_part.body).to have_css(
-        '.email-content',
-        text: t('user_mailer.suspension_confirmed.contact_agency'),
-      )
-      expect(mail.html_part.body).to have_link(t('mailer.help_link'), href: MarketingSite.help_url)
+    it 'does not link to the help center' do
+      expect(mail.html_part.body).to_not include(MarketingSite.nice_help_url)
     end
 
     context 'in another language' do
       let(:user) { build(:user, email_language: :es) }
 
-      it 'translates the agency contact instructions correctly' do
+      it 'translates the footer help text correctly' do
         expect(mail.html_part.body)
           .to include(t('user_mailer.suspension_confirmed.contact_agency', locale: :es))
         expect(mail.html_part.body)
@@ -1916,10 +1862,15 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the body' do
-      expect(mail.subject).to eq(
-        t('user_mailer.multi_factor_authentication.added_subject', app_name: APP_NAME),
-      )
-      expect(mail.html_part.body).to have_css('h1', text: 'fake subject')
+      expect(mail.html_part.body)
+        .to have_content(
+          strip_tags(
+            t(
+              'user_mailer.multi_factor_authentication.new_auth_added',
+              app_name: APP_NAME,
+            ),
+          ),
+        )
       expect(mail.html_part.body).to include(
         '/events/disavow?disavowal_token=123abc',
       )
@@ -1972,11 +1923,8 @@ RSpec.describe UserMailer, type: :mailer do
     end
 
     it 'renders the header' do
-      header = I18n.t(
-        'user_mailer.agent_proofing_failure.header',
-        visited_at: I18n.l(Time.zone.parse(visited_at), format: :event_date),
-      )
-      expect(mail.html_part.body).to have_css('h1', text: header)
+      expect(mail.html_part.body)
+        .to have_content(I18n.t('user_mailer.agent_proofing_failure.header'))
     end
 
     it 'renders the visit date in the body' do
@@ -2021,7 +1969,7 @@ RSpec.describe UserMailer, type: :mailer do
 
     it 'renders the body' do
       expect(mail.html_part.body).to have_content(
-        t('user_mailer.device_profiling_error_cleared.info', app_name: APP_NAME),
+        t('user_mailer.device_profiling_error_cleared.info'),
       )
     end
   end

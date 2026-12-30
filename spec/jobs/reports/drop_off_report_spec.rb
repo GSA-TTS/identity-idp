@@ -29,15 +29,14 @@ RSpec.describe Reports::DropOffReport do
     it 'sends a ReportMailer with data that matches an empty Reporting::DropOffReport' do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: 'ursula@example.com',
-        subject: 'Drop-off report · 2023-12-11 to 2023-12-17',
+        subject: "Drop Off Report - #{report_date.to_date}",
         reports: satisfy do |value|
           expect(value.first).to eq(empty_emailable_report.first)
           expect(value.second).to eq(empty_emailable_report.second)
           expect(value.last.to_json).to eq(empty_emailable_report.last.to_json)
           expect(value.count).to be(3)
         end,
-        message: subject.preamble,
-        decommission_notice: true,
+        message: a_string_starting_with("<h2>\n  Drop Off Report\n</h2>\n"),
         attachment_format: :csv,
       ).and_call_original
 
@@ -125,10 +124,9 @@ RSpec.describe Reports::DropOffReport do
 
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: 'ursula@example.com',
-        subject: 'Drop-off report · 2023-12-11 to 2023-12-17',
+        subject: "Drop Off Report - #{report_date.to_date}",
         reports: anything,
-        message: subject.preamble,
-        decommission_notice: true,
+        message: a_string_starting_with("<h2>\n  Drop Off Report\n</h2>\n"),
         attachment_format: :csv,
       ).and_call_original
 

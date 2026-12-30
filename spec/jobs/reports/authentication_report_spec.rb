@@ -61,9 +61,8 @@ RSpec.describe Reports::AuthenticationReport do
     it 'emails the csv' do
       expect(ReportMailer).to receive(:tables_report).with(
         to: email,
-        subject: 'Weekly authentication report · 2023-12-25 to 2023-12-31',
-        message: "Generated: #{Time.zone.today}",
-        decommission_notice: true,
+        subject: "Weekly Authentication Report - #{report_date}",
+        message: a_string_starting_with("Report: authentication-report #{report_date}"),
         reports:,
         attachment_format: :csv,
       )

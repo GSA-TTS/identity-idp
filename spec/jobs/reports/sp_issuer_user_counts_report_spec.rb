@@ -48,9 +48,10 @@ RSpec.describe Reports::SpIssuerUserCountsReport do
   it 'emails the csv' do
     expect(ReportMailer).to receive(:tables_report).with(
       to: email,
-      subject: "User counts by service provider · #{Time.zone.today}",
-      message: "Generated: #{Time.zone.today}",
-      decommission_notice: true,
+      subject: 'Service provider user count report',
+      message: a_string_starting_with(
+        "Report: #{Reports::SpIssuerUserCountsReport::REPORT_NAME}",
+      ),
       reports:,
       attachment_format: :csv,
     )

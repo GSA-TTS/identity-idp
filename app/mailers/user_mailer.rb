@@ -58,10 +58,7 @@ class UserMailer < ActionMailer::Base
   def signup_with_your_email(request_id:)
     with_user_locale(user) do
       @root_url = root_url(locale: locale_url_param, request_id: request_id)
-      mail(
-        to: email_address.email,
-        subject: t('user_mailer.signup_with_your_email.heading', app_name: APP_NAME),
-      )
+      mail(to: email_address.email, subject: t('mailer.email_reuse_notice.subject'))
     end
   end
 
@@ -71,7 +68,8 @@ class UserMailer < ActionMailer::Base
       @token = token
       @request_id = request_id
       @gpo_verification_pending_profile = user.gpo_verification_pending_profile?
-      @hide_title = @gpo_verification_pending_profile
+      @in_person_verification_pending_profile = user.in_person_pending_profile?
+      @hide_title = @gpo_verification_pending_profile || @in_person_verification_pending_profile
       mail(
         to: email_address.email,
         subject: t(
@@ -168,8 +166,7 @@ class UserMailer < ActionMailer::Base
     with_user_locale(user) do
       @token = account_reset&.request_token
       @account_reset_deletion_period_interval = account_reset_deletion_period_interval(user)
-      @header = t('user_mailer.account_reset_request.header', app_name: APP_NAME)
-      @account_reset_token_valid_period = account_reset_token_valid_period
+      @header = t('user_mailer.account_reset_request.subject', app_name: APP_NAME)
       mail(
         to: email_address.email,
         subject: t('user_mailer.account_reset_request.subject', app_name: APP_NAME),
@@ -257,27 +254,20 @@ class UserMailer < ActionMailer::Base
 
   def email_deleted
     with_user_locale(user) do
-      mail(
-        to: email_address.email,
-        subject: t('user_mailer.email_deleted.subject', app_name: APP_NAME),
-      )
+      mail(to: email_address.email, subject: t('user_mailer.email_deleted.subject'))
     end
   end
 
   def add_email_associated_with_another_account
     with_user_locale(user) do
       @root_url = root_url(locale: locale_url_param)
-      mail(
-        to: email_address.email,
-        subject: t(
-          'user_mailer.add_email_associated_with_another_account.heading',
-          app_name: APP_NAME,
-        ),
-      )
+      mail(to: email_address.email, subject: t('mailer.email_reuse_notice.subject'))
     end
   end
 
   def account_verified(profile:)
+    attachments.inline['verified.png'] =
+      Rails.root.join('app/assets/images/email/user-signup-ial2.png').read
     with_user_locale(user) do
       @presenter = Idv::AccountVerifiedEmailPresenter.new(profile:, url_options:)
       @hide_title = true
@@ -290,13 +280,15 @@ class UserMailer < ActionMailer::Base
   end
 
   def idv_please_call(**)
+    attachments.inline['phone_icon.png'] =
+      Rails.root.join('app/assets/images/email/phone_icon.png').read
+
     with_user_locale(user) do
-      date = I18n.l(14.days.from_now, format: I18n.t('time.formats.full_date'))
-      @header = t('user_mailer.idv_please_call.header', app_name: APP_NAME, date:)
+      @hide_title = true
 
       mail(
         to: email_address.email,
-        subject: t('user_mailer.idv_please_call.subject', app_name: APP_NAME, date:),
+        subject: t('user_mailer.idv_please_call.subject', app_name: APP_NAME),
         template_name: 'idv_please_call',
       )
     end
@@ -393,26 +385,32 @@ class UserMailer < ActionMailer::Base
     ).image_data
 
     with_user_locale(user) do
+      @hide_title = IdentityConfig.store.in_person_outage_message_enabled &&
+                    IdentityConfig.store.in_person_outage_emailed_by_date.present? &&
+                    IdentityConfig.store.in_person_outage_expected_update_date.present?
       @presenter = Idv::InPerson::ReadyToVerifyPresenter.new(
         enrollment: enrollment,
         barcode_image_url: attachments['barcode.png'].url,
       )
-      @hide_title = @presenter.outage_message_enabled?
 
       if @presenter.enhanced_ipp?
-        @header = t('user_mailer.in_person_ready_to_verify.heading')
+        @header = t('in_person_proofing.headings.barcode_eipp')
       elsif @presenter.enrolled_with_passport_book?
-        @header = t('user_mailer.in_person_ready_to_verify.passport_heading')
+        @header = t('in_person_proofing.headings.barcode_passport')
       else
-        @header = t('user_mailer.in_person_ready_to_verify.id_heading')
+        @header = t('in_person_proofing.headings.barcode')
       end
+
+      if enrollment&.service_provider&.logo_is_email_compatible?
+        @logo_url = enrollment.service_provider.logo_url
+      else
+        @logo_url = nil
+      end
+      @sp_name = @presenter.sp_name
 
       mail(
         to: email_address.email,
-        subject: t(
-          'user_mailer.in_person_ready_to_verify.subject',
-          deadline: @presenter.formatted_due_date,
-        ),
+        subject: t('user_mailer.in_person_ready_to_verify.subject', app_name: APP_NAME),
       )
     end
   end
@@ -427,7 +425,12 @@ class UserMailer < ActionMailer::Base
         enrollment: enrollment,
         barcode_image_url: attachments['barcode.png'].url,
       )
-      @hide_title = @presenter.outage_message_enabled?
+      if enrollment&.service_provider&.logo_is_email_compatible?
+        @logo_url = enrollment.service_provider.logo_url
+      else
+        @logo_url = nil
+      end
+      @sp_name = @presenter.sp_name
       @header = t(
         'user_mailer.in_person_ready_to_verify_reminder.heading',
         count: @presenter.days_remaining,
@@ -437,7 +440,7 @@ class UserMailer < ActionMailer::Base
         to: email_address.email,
         subject: t(
           'user_mailer.in_person_ready_to_verify_reminder.subject',
-          deadline: @presenter.formatted_due_date,
+          count: @presenter.days_remaining,
         ),
       )
     end
@@ -504,7 +507,7 @@ class UserMailer < ActionMailer::Base
 
   def account_connected_to_sp(sp_name:, disavowal_token:)
     with_user_locale(user) do
-      @connected_sp_name = sp_name
+      @sp_name = sp_name
       @disavowal_token = disavowal_token
       mail(
         to: email_address.email,
@@ -515,7 +518,7 @@ class UserMailer < ActionMailer::Base
 
   def account_disconnected_from_sp(sp_name:, disavowal_token:)
     with_user_locale(user) do
-      @connected_sp_name = sp_name
+      @sp_name = sp_name
       @disavowal_token = disavowal_token
       mail(
         to: email_address.email,
@@ -574,6 +577,11 @@ class UserMailer < ActionMailer::Base
   def agent_proofing_succeeded(verified_at:, service_provider: nil, reminder: false)
     return if verified_at.blank?
 
+    attachments.inline['info.png'] =
+      Rails.root.join('app/assets/images/email/info.png').read
+    attachments.inline['verify-identity.png'] =
+      Rails.root.join('app/assets/images/email/verify-identity.png').read
+
     with_user_locale(user) do
       @hide_title = true
       @presenter = Idv::ProofingAgent::AgentProofingSucceededPresenter.new(
@@ -584,17 +592,9 @@ class UserMailer < ActionMailer::Base
       @verified_at_display = I18n.l(@presenter.verified_at, format: :event_date)
       @deadline_display = I18n.l(@presenter.deadline, format: :event_date)
 
-      subject = if reminder
-                  t(
-                    'user_mailer.agent_proofing_succeeded.reminder_subject',
-                    app_name: APP_NAME, deadline: @deadline_display,
-                  )
-                else
-                  t(
-                    'user_mailer.agent_proofing_succeeded.subject',
-                    app_name: APP_NAME, deadline: @deadline_display,
-                  )
-                end
+      subject = reminder ?
+        t('user_mailer.agent_proofing_succeeded.reminder_subject') :
+        t('user_mailer.agent_proofing_succeeded.subject')
 
       mail(
         to: email_address.email,
@@ -605,6 +605,8 @@ class UserMailer < ActionMailer::Base
 
   def suspension_confirmed
     with_user_locale(user) do
+      @help_text = t('user_mailer.suspension_confirmed.contact_agency')
+
       mail(to: email_address.email, subject: t('user_mailer.suspension_confirmed.subject'))
     end
   end
@@ -616,23 +618,23 @@ class UserMailer < ActionMailer::Base
   end
 
   def mfa_added(subject:, disavowal_token:)
-    @header = subject
+    @subject = subject
     @disavowal_token = disavowal_token
     with_user_locale(user) do
       mail(
         to: email_address.email,
-        subject: t('user_mailer.multi_factor_authentication.added_subject', app_name: APP_NAME),
+        subject: subject,
       )
     end
   end
 
   def mfa_deleted(subject:, disavowal_token:)
-    @header = subject
+    @subject = subject
     @disavowal_token = disavowal_token
     with_user_locale(user) do
       mail(
         to: email_address.email,
-        subject: t('user_mailer.multi_factor_authentication.removed_subject', app_name: APP_NAME),
+        subject: subject,
       )
     end
   end

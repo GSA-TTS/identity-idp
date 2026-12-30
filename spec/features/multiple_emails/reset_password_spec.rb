@@ -43,7 +43,7 @@ RSpec.describe 'reset password with multiple emails' do
     expect_delivered_email_count(1)
     expect_delivered_email(
       to: [unconfirmed_email_address.email],
-      subject: t('anonymous_mailer.password_reset_missing_user.subject', app_name: APP_NAME),
+      subject: t('anonymous_mailer.password_reset_missing_user.subject'),
     )
   end
 end

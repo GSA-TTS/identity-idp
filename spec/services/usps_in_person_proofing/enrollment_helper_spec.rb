@@ -195,13 +195,7 @@ RSpec.describe UspsInPersonProofing::EnrollmentHelper do
             expect_delivered_email_count(1)
             expect_delivered_email(
               to: [user.email_addresses.first.email],
-              subject: t(
-                'user_mailer.in_person_ready_to_verify.subject',
-                deadline: Idv::InPerson::ReadyToVerifyPresenter.new(
-                  enrollment: user.reload.pending_in_person_enrollment,
-                  barcode_image_url: nil,
-                ).formatted_due_date,
-              ),
+              subject: t('user_mailer.in_person_ready_to_verify.subject', app_name: APP_NAME),
             )
           end
         end

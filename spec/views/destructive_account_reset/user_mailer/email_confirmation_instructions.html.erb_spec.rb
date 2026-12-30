@@ -10,7 +10,7 @@ RSpec.describe 'user_mailer/email_confirmation_instructions.html.erb' do
 
     expect(rendered).to have_content(
       t(
-        'user_mailer.email_confirmation_instructions.time_limit',
+        'user_mailer.email_confirmation_instructions.footer',
         confirmation_period: presenter.confirmation_period,
       ),
     )
@@ -22,10 +22,9 @@ RSpec.describe 'user_mailer/email_confirmation_instructions.html.erb' do
     render
 
     expect(rendered).to have_link(
-      t('user_mailer.email_confirmation_instructions.link_text'),
+      'http://test.host/sign_up/email/confirm?confirmation_token=foo',
       href: 'http://test.host/sign_up/email/confirm?confirmation_token=foo',
     )
-    expect(rendered).not_to have_text('http://test.host/sign_up/email/confirm')
   end
 
   context 'in a non-default locale' do
@@ -37,7 +36,7 @@ RSpec.describe 'user_mailer/email_confirmation_instructions.html.erb' do
       render
 
       expect(rendered).to have_link(
-        t('user_mailer.email_confirmation_instructions.link_text'),
+        'http://test.host/fr/sign_up/email/confirm?confirmation_token=foo',
         href: 'http://test.host/fr/sign_up/email/confirm?confirmation_token=foo',
       )
     end

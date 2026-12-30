@@ -62,7 +62,7 @@ RSpec.describe Reports::SpIdvWeeklyDropoffReport do
 
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: 'test@example.com',
-        subject: 'ABC identity verification drop-off · 2024-12-01 to 2024-12-14',
+        subject: 'ABC IdV Dropoff Report - 2024-12-16',
         reports: emailable_reports,
         message: anything,
         attachment_format: :csv,

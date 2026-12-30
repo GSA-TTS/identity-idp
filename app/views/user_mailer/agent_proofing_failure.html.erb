@@ -1,6 +1,10 @@
-<h1><%= t('user_mailer.agent_proofing_failure.header', visited_at: @visited_at_display) %></h1>
+<h1 style="margin-bottom: 24px;"><%= t('user_mailer.agent_proofing_failure.header') %></h1>
 
-<p>
+<p style="margin-bottom: 24px;">
+  <%= t('user_mailer.agent_proofing_failure.body', visited_at: @visited_at_display) %>
+</p>
+
+<p style="margin-bottom: 24px;">
   <%= t(
         'user_mailer.agent_proofing_failure.help_center_html',
         help_center_link_html: link_to(
@@ -11,7 +15,7 @@
       ) %>
 </p>
 
-<p>
+<p style="margin-bottom: 0;">
   <%= t(
         'user_mailer.agent_proofing_failure.footer_html',
         contact_link_html: link_to(

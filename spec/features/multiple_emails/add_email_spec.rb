@@ -138,17 +138,11 @@ RSpec.feature 'adding email address' do
     expect_delivered_email_count(1)
     expect_delivered_email(
       to: [initial_user.email_addresses.first.email],
-      subject: t(
-        'user_mailer.add_email_associated_with_another_account.heading',
-        app_name: APP_NAME,
-      ),
+      subject: t('mailer.email_reuse_notice.subject'),
     )
     expect_delivered_email(
       to: [email],
-      subject: t(
-        'user_mailer.add_email_associated_with_another_account.heading',
-        app_name: APP_NAME,
-      ),
+      subject: t('mailer.email_reuse_notice.subject'),
     )
   end
 

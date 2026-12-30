@@ -31,6 +31,13 @@ RSpec.describe UserMailer, type: :mailer do
       )
     end
 
+    it 'directs cancellation to sign in' do
+      expect(mail.html_part.body).to have_link(
+        I18n.t('user_mailer.account_recovery_granted.cancel_link_text', app_name: APP_NAME),
+        href: new_user_session_url,
+      )
+    end
+
     %i[en es fr zh].each do |locale|
       context "with #{locale} as the preferred language" do
         before { user.update!(email_language: locale.to_s) }
@@ -59,10 +66,18 @@ RSpec.describe UserMailer, type: :mailer do
             expect(mail.html_part.body).to have_content(
               I18n.t(
                 'user_mailer.account_recovery_granted.unrequested_html',
-                app_name_html: APP_NAME,
+                cancel_link_html: I18n.t(
+                  'user_mailer.account_recovery_granted.cancel_link_text',
+                  app_name: APP_NAME,
+                ),
               ),
             )
-            expect(mail.html_part.body).to_not have_css("p a[href='#{MarketingSite.base_url}']")
+            expect(mail.html_part.body).to have_link(
+              I18n.t(
+                'user_mailer.account_recovery_granted.cancel_link_text',
+                app_name: APP_NAME,
+              ),
+            )
           end
         end
       end
@@ -71,7 +86,7 @@ RSpec.describe UserMailer, type: :mailer do
     # The granted email is deliberately simpler than the request email, which
     # carries the two-step waiting period explanation.
     it 'does not repeat the waiting period process list' do
-      expect(mail.html_part.body).to_not have_css('ol')
+      expect(mail.html_part.body).to_not have_css('table.process-list')
     end
   end
 

@@ -39,13 +39,16 @@ module Reports
         return false
       end
 
+      message = <<~HTML.html_safe # rubocop:disable Rails/OutputSafety,
+        <h2>#{agency_report_title}</h2>
+      HTML
+
       emails.each do |email|
         ReportMailer.tables_report(
           to: email,
-          subject: "#{agency_abbreviation} identity verification drop-off · " \
-            "#{report_start_date} to #{report_end_date}",
+          subject: "#{agency_report_title} - #{report_date.to_date}",
           reports: report_maker.as_emailable_reports,
-          message: preamble,
+          message: message,
           attachment_format: :csv,
         ).deliver_now
       end

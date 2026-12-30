@@ -34,9 +34,9 @@ RSpec.describe Idv::AccountVerifiedEmailPresenter do
       end
     end
 
-    describe '#service_provider_post_idv_follow_up_url' do
-      it 'has no agency destination' do
-        expect(presenter.service_provider_post_idv_follow_up_url).to be_nil
+    describe '#displayed_sign_in_url' do
+      it 'links to ourselves since there is no SP' do
+        expect(presenter.displayed_sign_in_url).to eq(root_url)
       end
     end
 
@@ -80,9 +80,9 @@ RSpec.describe Idv::AccountVerifiedEmailPresenter do
         end
       end
 
-      describe '#service_provider_post_idv_follow_up_url' do
-        it 'has no agency destination' do
-          expect(presenter.service_provider_post_idv_follow_up_url).to be_nil
+      describe '#bare_sign_in_url' do
+        it 'links to ourselves' do
+          expect(presenter.displayed_sign_in_url).to eq(root_url)
         end
       end
 
@@ -124,9 +124,9 @@ RSpec.describe Idv::AccountVerifiedEmailPresenter do
         end
       end
 
-      describe '#service_provider_post_idv_follow_up_url' do
+      describe '#bare_sign_in_url' do
         it 'links to the SP' do
-          expect(presenter.service_provider_post_idv_follow_up_url).to eq('https://www.mysp.com')
+          expect(presenter.displayed_sign_in_url).to eq('https://www.mysp.com')
         end
       end
 

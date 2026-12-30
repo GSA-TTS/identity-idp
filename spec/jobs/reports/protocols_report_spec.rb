@@ -31,8 +31,8 @@ RSpec.describe Reports::ProtocolsReport do
       ) { protocols_report }
       expect(ReportMailer).to receive(:tables_report).with(
         to: email,
-        subject: 'Authentication protocols · 2024-07-01 to 2024-07-07',
-        message: "Generated: #{Time.zone.today}",
+        subject: "Weekly Protocols Report - #{report_date}",
+        message: "Report: protocols-report #{report_date}",
         reports: emailable_reports,
         attachment_format: :csv,
       ).and_call_original

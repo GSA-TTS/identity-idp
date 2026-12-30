@@ -39,9 +39,8 @@ RSpec.describe Reports::MfaReport do
     it 'emails the csv' do
       expect(ReportMailer).to receive(:tables_report).with(
         to: email,
-        subject: 'Monthly multi-factor authentication report · December 2023',
-        message: "Generated: #{Time.zone.today}",
-        decommission_notice: true,
+        subject: "Monthly MFA Report - #{report_date}",
+        message: a_string_starting_with("Report: mfa-report #{report_date}"),
         reports:,
         attachment_format: :csv,
       )

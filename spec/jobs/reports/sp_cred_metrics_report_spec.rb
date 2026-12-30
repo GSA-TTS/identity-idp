@@ -118,7 +118,9 @@ RSpec.describe Reports::SpCredMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: mock_reports_partner_emails,
         bcc: mock_reports_internal_emails,
-        subject: "#{MOCK_AGENCY_ABBR} credential metrics · #{report_date.strftime('%B %Y')}",
+        subject:
+          "#{MOCK_AGENCY_ABBR} Credential Metrics - " \
+          "#{report_date.to_date}",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -139,7 +141,9 @@ RSpec.describe Reports::SpCredMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: mock_reports_internal_emails,
         bcc: [],
-        subject: "#{MOCK_AGENCY_ABBR} credential metrics · #{report_date.strftime('%B %Y')}",
+        subject:
+          "#{MOCK_AGENCY_ABBR} Credential Metrics - " \
+          "#{report_date.to_date}",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,
@@ -172,7 +176,9 @@ RSpec.describe Reports::SpCredMetricsReport do
       expect(ReportMailer).to receive(:tables_report).once.with(
         to: mock_reports_internal_emails,
         bcc: [],
-        subject: "#{MOCK_AGENCY_ABBR} credential metrics · #{report_date.strftime('%B %Y')}",
+        subject:
+          "#{MOCK_AGENCY_ABBR} Credential Metrics - " \
+          "#{report_date.to_date}",
         reports: anything,
         message: report.preamble,
         attachment_format: :csv,

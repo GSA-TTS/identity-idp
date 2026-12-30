@@ -84,11 +84,11 @@ RSpec.feature 'managing email address' do
       expect_delivered_email_count(2)
       expect_delivered_email(
         to: [confirmed_email1.email],
-        subject: t('user_mailer.email_deleted.subject', app_name: APP_NAME),
+        subject: t('user_mailer.email_deleted.subject'),
       )
       expect_delivered_email(
         to: [confirmed_email2.email],
-        subject: t('user_mailer.email_deleted.subject', app_name: APP_NAME),
+        subject: t('user_mailer.email_deleted.subject'),
       )
     end
 
