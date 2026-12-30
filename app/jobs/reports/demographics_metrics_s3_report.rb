@@ -211,7 +211,7 @@ module Reports
 
     def send_demographics_email(email_addresses:, report_reader:, agency_abbreviation:,
                                 friendly_name:, configured_agency_abbreviation:)
-      ReportMailer.tables_report(
+      tables_report_email(
         to: email_addresses[:to],
         bcc: email_addresses[:bcc],
         subject: demographics_email_subject(
@@ -222,6 +222,7 @@ module Reports
         reports: report_reader.as_emailable_reports,
         message: demographics_email_preamble,
         attachment_format: :csv,
+        nds: -> { { message: nds_preamble } },
       ).deliver_now
     end
 

@@ -98,6 +98,41 @@ RSpec.describe Reports::SpVerificationReport do
       Reports::SpVerificationReport.new.perform(report_date, :both)
     end
 
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      range = expected_previous_week_range(report_date)
+
+      # Expect the builder to be constructed with the correct args and return emailable_reports
+      expect(Reporting::SpVerificationReport).to receive(:new).with(
+        time_range: range,
+        issuers: mock_issuers,
+        agency_abbreviation: mock_agency,
+      ).and_return(instance_double(
+        Reporting::SpVerificationReport,
+        as_emailable_reports: emailable_reports,
+      ))
+
+      # Expect uploads (one per emailable report)
+      emailable_reports.each do |r|
+        expect_any_instance_of(Reports::SpVerificationReport).to receive(:upload_to_s3).with(
+          r.table,
+          report_name: r.filename,
+        )
+      end
+
+      # Expect email goes to both internal and partner sets
+      expect(NDS::ReportMailer).to receive(:tables_report).with(
+        to: mock_partner_emails,
+        bcc: mock_internal_emails,
+        subject: "#{mock_agency} verification report · 2025-11-02 to 2025-11-08",
+        reports: emailable_reports,
+        message: kind_of(String),
+        attachment_format: :csv,
+      ).and_call_original
+
+      Reports::SpVerificationReport.new.perform(report_date, :both)
+    end
+
     it 'emails only internal when receiver=:internal' do
       range = expected_previous_week_range(report_date)
 

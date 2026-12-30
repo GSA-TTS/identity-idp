@@ -22,12 +22,13 @@ module Reports
         return false
       end
 
-      ReportMailer.tables_report(
+      tables_report_email(
         to: email,
         subject: "Daily Identity Verification Report - #{report_date.to_date}",
         reports: reports,
         message: message,
         attachment_format: :xlsx,
+        nds: -> { { subject: "Daily identity verification · #{report_date.to_date}" } },
       ).deliver_now
     end
 

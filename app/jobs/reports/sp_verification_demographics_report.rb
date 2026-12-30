@@ -46,13 +46,20 @@ module Reports
         upload_to_s3(report.table, report_name: report.filename)
       end
 
-      ReportMailer.tables_report(
+      tables_report_email(
         to: to_emails,
         bcc: bcc_emails,
         subject: "#{@report_title} - #{report_date.to_date}",
         reports: emailable_reports,
         message: preamble,
         attachment_format: :csv,
+        nds: -> do
+          {
+            subject: "#{agency_abbreviation} verification demographics · " \
+              "#{report_period(report_date.all_quarter)}",
+            message: nds_preamble,
+          }
+        end,
       ).deliver_now
     end
 

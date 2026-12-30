@@ -27,12 +27,13 @@ module Reports
         upload_to_s3(report.table, report_name: report.filename)
       end
 
-      ReportMailer.tables_report(
+      tables_report_email(
         to: email_addresses,
         subject: "Fraud Metrics LG-99 S3 Report - #{report_date.to_date}",
         reports: reports,
         message: preamble,
         attachment_format: :xlsx,
+        nds: -> { { message: nds_preamble } },
       ).deliver_now
     end
 

@@ -44,6 +44,7 @@ RSpec.describe RuboCop::Cop::IdentityIdp::MailLaterLinter do
   it 'does not register offenses for the ReportMailer' do
     expect_no_offenses(<<~RUBY)
       ReportMailer.send_email(foobar).deliver_now
+      ReportMailer.enabled_version.send_email(foobar).deliver_now
     RUBY
   end
 end

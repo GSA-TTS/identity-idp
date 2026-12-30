@@ -30,12 +30,13 @@ module Reports
         ]
 
         emails.each do |email|
-          ReportMailer.tables_report(
+          tables_report_email(
             to: email,
             subject:,
             message:,
             reports:,
             attachment_format: :csv,
+            nds: -> { nds_email_arguments },
           ).deliver_now
         end
       end
@@ -43,6 +44,14 @@ module Reports
 
     def message
       "Report: #{REPORT_NAME}#{decommission_notice}".html_safe # rubocop:disable Rails/OutputSafety
+    end
+
+    def nds_email_arguments
+      {
+        subject: "User counts by service provider · #{Time.zone.today}",
+        message: "Generated: #{Time.zone.today}",
+        decommission_notice: true,
+      }
     end
 
     def overview_table(issuer)

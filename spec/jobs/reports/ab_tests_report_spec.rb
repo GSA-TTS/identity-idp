@@ -85,6 +85,19 @@ RSpec.describe Reports::AbTestsReport do
       job.perform(report_date)
     end
 
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).with(
+        to: email,
+        subject: "Account Creation Threat Metrix Processed test results · #{report_date.to_date}",
+        message: 'Total participants: 0 (of 10,000 maximum)',
+        reports: emailable_reports,
+        attachment_format: :csv,
+      ).and_call_original
+
+      job.perform(report_date)
+    end
+
     context 'when associated report email is nil' do
       let(:email) { nil }
 

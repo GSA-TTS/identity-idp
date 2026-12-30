@@ -39,6 +39,29 @@ RSpec.describe Reports::ProtocolsReport do
 
       subject.perform(report_date)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      emailable_reports = double('emailable_reports').as_null_object
+      protocols_report = instance_double(
+        Reporting::ProtocolsReport,
+        as_emailable_reports: emailable_reports,
+      )
+
+      expect(Reporting::ProtocolsReport).to receive(:new).with(
+        issuers: nil,
+        time_range: report_date.all_week,
+      ) { protocols_report }
+      expect(NDS::ReportMailer).to receive(:tables_report).with(
+        to: email,
+        subject: 'Authentication protocols · 2024-07-01 to 2024-07-07',
+        message: "Generated: #{Time.zone.today}",
+        reports: emailable_reports,
+        attachment_format: :csv,
+      ).and_call_original
+
+      subject.perform(report_date)
+    end
   end
 
   describe 'with empty logs' do

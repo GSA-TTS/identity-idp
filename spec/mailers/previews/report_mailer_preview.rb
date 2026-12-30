@@ -4,7 +4,7 @@ class ReportMailerPreview < ActionMailer::Preview
       2023-01-01T:00:00:00Z,00000000-0000-0000-0000-000000000000
     CSV
 
-    ReportMailer.deleted_user_accounts_report(
+    mailer.deleted_user_accounts_report(
       email: 'test@example.com',
       name: 'Example Partner',
       issuers: ['test-sp-1', 'test-sp-2'],
@@ -13,7 +13,7 @@ class ReportMailerPreview < ActionMailer::Preview
   end
 
   def warn_error
-    ReportMailer.warn_error(
+    mailer.warn_error(
       email: 'test@example.com',
       error: ServiceProviderSeeder::ExtraServiceProviderError.new(
         'Extra service providers found in DB: a, b, c',
@@ -53,7 +53,7 @@ class ReportMailerPreview < ActionMailer::Preview
       ],
     )
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'email@example.com',
       subject: "A/B Tests Report - reCAPTCHA at Sign-In - #{Time.zone.now.to_date}",
       message: [
@@ -62,6 +62,12 @@ class ReportMailerPreview < ActionMailer::Preview
       ].compact,
       reports: report.as_emailable_reports,
       attachment_format: :csv,
+      nds: -> do
+        {
+          subject: "reCAPTCHA at Sign-In test results · #{Time.zone.today}",
+          message: report.participants_message,
+        }
+      end,
     )
   end
 
@@ -71,12 +77,20 @@ class ReportMailerPreview < ActionMailer::Preview
     stub_cloudwatch_client(monthly_key_metrics_report.proofing_rate_report)
     stub_cloudwatch_client(monthly_key_metrics_report.monthly_idv_report)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: "Example Key Metrics Report - #{Time.zone.now.to_date}",
       message: monthly_key_metrics_report.preamble,
       attachment_format: :xlsx,
       reports: monthly_key_metrics_report.reports,
+      nds: -> do
+        {
+          subject: "#{APP_NAME} key metrics · #{Time.zone.yesterday.strftime('%B %Y')}",
+          message: monthly_key_metrics_report.nds_preamble(monthly_metrics: true),
+          summary_table_count: 2,
+          summary_description: 'This email shows active users and all-time user totals.',
+        }
+      end,
     )
   end
 
@@ -86,7 +100,7 @@ class ReportMailerPreview < ActionMailer::Preview
 
     stub_cloudwatch_client(report.send(:report))
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: "Weekly Protocols Report - #{date}",
       message: "Report: protocols-report #{date}",
@@ -100,12 +114,13 @@ class ReportMailerPreview < ActionMailer::Preview
 
     stub_cloudwatch_client(fraud_metrics_report.fraud_metrics_lg99_report)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: "Example Fraud Key Metrics Report - #{Time.zone.now.to_date}",
       message: fraud_metrics_report.preamble,
       attachment_format: :xlsx,
       reports: fraud_metrics_report.reports,
+      nds: -> { { message: fraud_metrics_report.nds_preamble } },
     )
   end
 
@@ -118,12 +133,13 @@ class ReportMailerPreview < ActionMailer::Preview
       identity_verification_outcomes_report.identity_verification_outcomes_report,
     )
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: "Example Identity Verification Outcomes Report - #{Time.zone.now.to_date}",
       message: identity_verification_outcomes_report.preamble,
       attachment_format: :csv,
       reports: identity_verification_outcomes_report.reports,
+      nds: -> { { message: identity_verification_outcomes_report.nds_preamble } },
     )
   end
 
@@ -141,7 +157,7 @@ class ReportMailerPreview < ActionMailer::Preview
     )
     stub_cloudwatch_client(builder)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       bcc: 'bcc@example.com',
       subject: "Example #{mock_agency} Registration Funnel Report - #{Time.zone.now.to_date}",
@@ -166,7 +182,7 @@ class ReportMailerPreview < ActionMailer::Preview
 
     stub_cloudwatch_client(builder)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       bcc: 'bcc@example.com',
       subject: "#{agency} Fraud Metric Report - #{date.to_date}",
@@ -187,12 +203,13 @@ class ReportMailerPreview < ActionMailer::Preview
 
     stub_cloudwatch_client(api_transaction_count_report.api_transaction_count_report, data: data)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: "API Transaction Count Report - #{Time.zone.now.to_date}",
       message: api_transaction_count_report.preamble,
       attachment_format: :csv,
       reports: api_transaction_count_report.reports,
+      nds: -> { { message: api_transaction_count_report.nds_preamble } },
     )
   end
 
@@ -210,7 +227,7 @@ class ReportMailerPreview < ActionMailer::Preview
     )
     stub_cloudwatch_client(builder)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       bcc: 'bcc@example.com',
       subject: "#{agency_abbreviation} Verification Report - #{date.to_date}",
@@ -234,7 +251,7 @@ class ReportMailerPreview < ActionMailer::Preview
     )
     stub_cloudwatch_client(builder)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       bcc: 'bcc@example.com',
       subject: "Example #{mock_agency} Verification Demographics Report - #{Time.zone.now.to_date}",
@@ -259,7 +276,7 @@ class ReportMailerPreview < ActionMailer::Preview
 
     stub_cloudwatch_client(builder)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       bcc: 'bcc@example.com',
       subject: "#{agency} Verification Report - #{date.to_date}",
@@ -310,17 +327,24 @@ class ReportMailerPreview < ActionMailer::Preview
 
     emailable_reports = report.as_emailable_partner_report(date: report_date)
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: "Example Partner Monthly Credential Metrics - #{report_date.to_date}",
       message: report.preamble,
       reports: emailable_reports,
       attachment_format: :csv,
+      nds: -> do
+        {
+          subject: "#{config['agency_abbreviation']} credential metrics · " \
+            "#{report_date.strftime('%B %Y')}",
+          message: report.nds_preamble,
+        }
+      end,
     )
   end
 
   def tables_report
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: 'Example Report',
       message: 'Sample Message',
@@ -360,7 +384,7 @@ class ReportMailerPreview < ActionMailer::Preview
     report = Reports::MfaReport.new
     report.report_date = Time.zone.yesterday
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: 'Example MFA Report With Decommission Notice',
       message: report.message,
@@ -368,6 +392,7 @@ class ReportMailerPreview < ActionMailer::Preview
       reports: [
         Reporting::EmailableReport.new(table: [['Metric', 'Value'], ['Metric name 1', '1,000']]),
       ],
+      nds: -> { { message: "Generated: #{Time.zone.today}", decommission_notice: true } },
     )
   end
 
@@ -377,7 +402,7 @@ class ReportMailerPreview < ActionMailer::Preview
     report = Reports::AuthenticationReport.new
     report.report_date = Time.zone.yesterday
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: 'Example Authentication Report With Decommission Notice',
       message: report.message,
@@ -385,6 +410,7 @@ class ReportMailerPreview < ActionMailer::Preview
       reports: [
         Reporting::EmailableReport.new(table: [['Metric', 'Value'], ['Metric name 1', '1,000']]),
       ],
+      nds: -> { { message: "Generated: #{Time.zone.today}", decommission_notice: true } },
     )
   end
 
@@ -393,7 +419,7 @@ class ReportMailerPreview < ActionMailer::Preview
 
     report = Reports::SpIssuerUserCountsReport.new
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: 'Example SP Issuer User Counts Report With Decommission Notice',
       message: report.message,
@@ -401,6 +427,7 @@ class ReportMailerPreview < ActionMailer::Preview
       reports: [
         Reporting::EmailableReport.new(table: [['Metric', 'Value'], ['Metric name 1', '1,000']]),
       ],
+      nds: -> { { message: "Generated: #{Time.zone.today}", decommission_notice: true } },
     )
   end
 
@@ -409,7 +436,7 @@ class ReportMailerPreview < ActionMailer::Preview
 
     report = Reports::DropOffReport.new
 
-    ReportMailer.tables_report(
+    tables_report_email(
       to: 'test@example.com',
       subject: 'Example Drop Off Report With Decommission Notice',
       message: report.preamble,
@@ -417,10 +444,20 @@ class ReportMailerPreview < ActionMailer::Preview
       reports: [
         Reporting::EmailableReport.new(table: [['Metric', 'Value'], ['Metric name 1', '1,000']]),
       ],
+      nds: -> { { message: 'Drop Off Report', decommission_notice: true } },
     )
   end
 
   private
+
+  # NDS::ReportMailerPreview overrides these
+  def mailer
+    ReportMailer
+  end
+
+  def tables_report_email(nds: nil, **args) # rubocop:disable Lint/UnusedMethodArgument
+    mailer.tables_report(**args)
+  end
 
   class FakeCloudwatchClient
     def initialize(data:)

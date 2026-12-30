@@ -47,6 +47,20 @@ RSpec.describe Reports::MfaReport do
 
       subject.perform(report_date)
     end
+
+    it 'sends the NDS version when it is turned on' do
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      expect(NDS::ReportMailer).to receive(:tables_report).with(
+        to: email,
+        subject: 'Monthly multi-factor authentication report · December 2023',
+        message: "Generated: #{Time.zone.today}",
+        decommission_notice: true,
+        reports:,
+        attachment_format: :csv,
+      ).and_call_original
+
+      subject.perform(report_date)
+    end
   end
 
   describe 'with empty logs' do

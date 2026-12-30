@@ -19,12 +19,19 @@ module Reports
       configs.each do |config|
         reports = [report_maker(config['issuers']).as_emailable_reports].flatten
         config['emails'].each do |email|
-          ReportMailer.tables_report(
+          tables_report_email(
             to: email,
             subject: subject,
             message: preamble,
             reports: reports,
             attachment_format: :csv,
+            nds: -> do
+              {
+                subject: "Drop-off report · #{report_period(report_date.all_week)}",
+                message: nds_preamble,
+                decommission_notice: true,
+              }
+            end,
           ).deliver_now
         end
       end

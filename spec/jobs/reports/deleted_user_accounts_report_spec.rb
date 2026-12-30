@@ -38,4 +38,15 @@ RSpec.describe Reports::DeletedUserAccountsReport do
 
     subject.perform(Time.zone.today)
   end
+
+  it 'sends the NDS version when it is turned on' do
+    allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+    allow(IdentityConfig.store).to receive(:deleted_user_accounts_report_configs).and_return(
+      [{ 'name' => name, 'issuers' => [issuer], 'emails' => [email] }],
+    )
+
+    subject.perform(Time.zone.today)
+
+    expect(ActionMailer::Base.deliveries.last.html_part.decoded).to include('email-shell')
+  end
 end

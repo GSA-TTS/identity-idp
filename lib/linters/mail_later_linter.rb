@@ -28,8 +28,10 @@ module RuboCop
           mailer_name = if receiver.const_type?
                           # MailerClass.email.send_later
                           receiver.const_name
-                        elsif receiver.send_type? && receiver.method_name == :with
+                        elsif receiver.send_type? &&
+                              [:with, :enabled_version].include?(receiver.method_name)
                           # MailerClass.with(...).email.send_later
+                          # MailerClass.enabled_version.email.send_later
                           receiver.receiver.const_name
                         end
 

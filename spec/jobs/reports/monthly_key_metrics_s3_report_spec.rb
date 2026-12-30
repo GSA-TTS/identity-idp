@@ -116,6 +116,21 @@ RSpec.describe Reports::MonthlyKeyMetricsS3Report do
     report.perform(report_date)
   end
 
+  it 'sends the NDS version when it is turned on' do
+    allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+    expect(NDS::ReportMailer).to receive(:tables_report).once.with(
+      to: anything,
+      subject: "#{APP_NAME} key metrics · March 2026",
+      reports: anything,
+      message: report.nds_preamble(monthly_metrics: true),
+      summary_table_count: 2,
+      summary_description: 'This email shows active users and all-time user totals.',
+      attachment_format: :xlsx,
+    ).and_call_original
+
+    report.perform(report_date)
+  end
+
   context 'when queued from the first of the month' do
     let(:report_date) { Date.new(2026, 3, 1).prev_day }
 
