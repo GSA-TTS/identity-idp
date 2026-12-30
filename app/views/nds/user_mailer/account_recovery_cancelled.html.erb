@@ -1,0 +1,9 @@
+<% content_for :email_heading, t('nds.user_mailer.account_recovery_cancelled.header') %>
+<p class="lead"><%= t('nds.user_mailer.account_recovery_cancelled.intro', app_name: APP_NAME) %></p>
+<p><%= t('nds.user_mailer.account_recovery_cancelled.details') %></p>
+<p><%= t(
+         'nds.user_mailer.account_recovery_cancelled.unrequested_html',
+         contact_link_html: link_to(
+           t('user_mailer.contact_link_text'), MarketingSite.contact_url
+         ),
+       ) %></p>

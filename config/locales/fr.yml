@@ -2068,6 +2068,48 @@ nds.user_mailer.account_connected_to_sp.sign_in_link: connectez-vous à votre co
 nds.user_mailer.account_connected_to_sp.subject: Vous avez connecté votre compte à %{sp_name}
 nds.user_mailer.account_disconnected_from_sp.intro: Rendez-vous sur %{sp_name} si vous souhaitez réactiver votre compte.
 nds.user_mailer.account_disconnected_from_sp.subject: Vous avez déconnecté %{sp_name} de votre compte.
+nds.user_mailer.account_recovery_cancelled.details: Votre compte et vos méthodes d’authentification n’ont pas changé.
+nds.user_mailer.account_recovery_cancelled.header: 'Votre demande de récupération de compte a été annulée'
+nds.user_mailer.account_recovery_cancelled.intro: Vous vous êtes connecté à votre compte %{app_name}. Votre demande de récupération a donc été annulée.
+nds.user_mailer.account_recovery_cancelled.subject: Votre demande de récupération de compte a été annulée
+nds.user_mailer.account_recovery_cancelled.unrequested_html: 'Si vous ne vous êtes pas connecté, sécurisez votre compte et %{contact_link_html} immédiatement.'
+nds.user_mailer.account_recovery_granted.button: Récupérer mon compte
+nds.user_mailer.account_recovery_granted.expires: Ce lien expire dans %{interval}.
+nds.user_mailer.account_recovery_granted.header: Récupérez votre compte %{app_name}
+nds.user_mailer.account_recovery_granted.intro: Le délai d’attente pour récupérer votre compte %{app_name} est écoulé. Utilisez le lien ci-dessous pour ajouter de nouvelles méthodes d’authentification.
+nds.user_mailer.account_recovery_granted.password_reminder: Vous devrez saisir votre mot de passe avant d’ajouter de nouvelles méthodes d’authentification.
+nds.user_mailer.account_recovery_granted.subject: 'Récupérez votre compte %{app_name}'
+nds.user_mailer.account_recovery_granted.unrequested_html: Vous n’avez pas demandé à récupérer votre compte ou vous n’en avez plus besoin ? Connectez-vous à %{app_name_html} et effectuez l’authentification à deux facteurs pour annuler cette demande.
+nds.user_mailer.account_recovery_request.change_password: Changez immédiatement votre mot de passe.
+nds.user_mailer.account_recovery_request.header: Comment récupérer votre compte %{app_name}
+nds.user_mailer.account_recovery_request.report_html: '%{contact_link_html} pour signaler toute activité suspecte.'
+nds.user_mailer.account_recovery_request.report_link: Contactez-nous
+nds.user_mailer.account_recovery_request.review_history: Dans le menu latéral, sélectionnez « Historique » pour consulter l’activité de votre compte.
+nds.user_mailer.account_recovery_request.review_methods: Vérifiez que vos méthodes d’authentification sont à jour et sécurisées.
+nds.user_mailer.account_recovery_request.step_one.body: Ce délai vous permet de retrouver votre méthode d’authentification ou d’agir si vous n’avez pas fait cette demande.
+nds.user_mailer.account_recovery_request.step_one.title: Attendez %{interval}
+nds.user_mailer.account_recovery_request.step_two.body: Après %{interval}, vous recevrez un lien pour ajouter de nouvelles méthodes d’authentification et récupérer votre compte.
+nds.user_mailer.account_recovery_request.step_two.title: Récupérez votre compte
+nds.user_mailer.account_recovery_request.subject: 'Comment récupérer votre compte %{app_name}'
+nds.user_mailer.account_recovery_request.unrequested: 'Si vous n’avez pas fait cette demande : N’utilisez aucun lien de récupération. Connectez-vous à votre compte %{app_name} et authentifiez-vous pour annuler la demande. Ensuite :'
+nds.user_mailer.account_reinstated.we_have_finished_reviewing: Nous avons terminé l’examen de votre compte %{app_name} et vous pouvez maintenant vous reconnecter avec les informations de votre compte.
+nds.user_mailer.account_rejected.intro: Veuillez contacter l’organisme dont vous essayez d’accéder au service.
+nds.user_mailer.account_reset_cancel.header: 'Annulation de la demande de suppression de compte %{app_name}'
+nds.user_mailer.account_reset_cancel.intro_html: Cet e-mail confirme que vous avez annulé votre demande de suppression de votre compte %{app_name_html}.
+nds.user_mailer.account_reset_cancel.subject: 'Annulation de la demande de suppression de compte %{app_name}'
+nds.user_mailer.account_reset_complete.intro_html: Le présent e-mail confirme que vous avez supprimé votre compte %{app_name_html}.
+nds.user_mailer.account_reset_granted.button: Confirmer la suppression
+nds.user_mailer.account_reset_granted.cancel_link_text: veuillez annuler
+nds.user_mailer.account_reset_granted.header: 'Supprimer votre compte %{app_name}'
+nds.user_mailer.account_reset_granted.help_html: Si vous ne souhaitez pas supprimer votre compte, %{cancel_account_reset_html}.
+nds.user_mailer.account_reset_granted.intro_html: 'Le délai d’attente de %{waiting_period} est terminé.<br><br>Si vous ne pouvez toujours pas utiliser vos méthodes d’authentification, vous pouvez maintenant supprimer votre compte %{app_name}.<br><br>Après la suppression, vous pourrez créer un nouveau compte avec la même adresse e-mail.'
+nds.user_mailer.account_reset_granted.subject: Supprimer votre compte %{app_name}
+nds.user_mailer.account_reset_request.cancel: Vous ne voulez pas supprimer votre compte ? Connectez-vous à votre compte %{app_name} pour annuler.
+nds.user_mailer.account_reset_request.header: 'Comment supprimer votre compte %{app_name}'
+nds.user_mailer.account_reset_request.intro: 'Pour votre sécurité, %{app_name} utilise une procédure en deux étapes pour supprimer votre compte :'
+nds.user_mailer.account_reset_request.step_one.body: Ce délai vous permet d’annuler la suppression si vous retrouvez votre méthode d’authentification ou si vous n’en êtes pas l’auteur.
+nds.user_mailer.account_reset_request.step_two.body: 'Après %{waiting_period}, vous recevrez un second courriel. Vous disposerez alors de %{lifetime} supplémentaires pour finaliser la suppression de votre compte à partir de ce second courriel. Passé ce délai, la suppression ne sera pas effective.'
+nds.user_mailer.account_reset_request.step_two.title: Supprimer votre compte
 nds.user_mailer.account_verified.change_password_link: réinitialisez votre mot de passe
 nds.user_mailer.account_verified.contact_link: 'contactez-nous'
 nds.user_mailer.account_verified.intro: 'Nous avons vérifié votre identité'
@@ -2084,6 +2126,24 @@ nds.user_mailer.add_email_associated_with_another_account.reset_password_html: S
 nds.user_mailer.add_email.footer: 'Vous n’êtes pas à l’origine de cette demande? Ignorez ce courriel.'
 nds.user_mailer.add_email.header: Confirmez cette adresse e-mail pour l’ajouter à votre compte %{app_name}.
 nds.user_mailer.add_email.subject: Confirmer votre adresse e-mail
+nds.user_mailer.device_profiling_error_cleared.info: Vous pouvez désormais vous connecter au site web de l’agence avec votre compte %{app_name}.
+nds.user_mailer.device_profiling_error_cleared.subject: Vous pouvez vous reconnecter à votre compte
+nds.user_mailer.dupe_profile.created.description: Pour votre sécurité, nous avons limité l’accès à %{sp_or_app_name} et à tous les comptes %{app_name} associés aux mêmes renseignements.
+nds.user_mailer.dupe_profile.created.description2_html: 'Si c’est vous qui avez confirmé un autre compte, veuillez supprimer le compte en double en suivant %{steps_link_html}. Si vous n’avez pas effectué cette action, %{help_center_link_html}.'
+nds.user_mailer.dupe_profile.created.header: 'Vos renseignements ont servi à vérifier un autre compte'
+nds.user_mailer.dupe_profile.created.heading: 'Vos renseignements ont servi à vérifier un autre compte'
+nds.user_mailer.dupe_profile.created.help_center_link: 'contactez-nous'
+nds.user_mailer.dupe_profile.created.steps_link: les étapes présentées ici
+nds.user_mailer.dupe_profile.review_complete.locked_info: Nous avons passé vos comptes en revue et ce compte a été verrouillé. Pour toute assistance supplémentaire, veuillez contacter %{sp_or_app_name}.
+nds.user_mailer.dupe_profile.review_complete.success_heading: Vous pouvez vous connecter à nouveau avec ce compte
+nds.user_mailer.dupe_profile.review_complete.success_info: Nous avons passé vos comptes en revue ; vous pouvez maintenant vous reconnecter à %{sp_or_app_name} avec ce compte.
+nds.user_mailer.dupe_profile.review_complete.unable_heading: Nous ne pouvons pas vous connecter à votre compte
+nds.user_mailer.dupe_profile.review_complete.unable_info: Nous avons passé vos comptes en revue et ne pouvons pas vous y connecter. Pour toute assistance supplémentaire, veuillez contacter %{sp_or_app_name}.
+nds.user_mailer.dupe_profile.sign_in.description: Ce compte %{app_name} a été vérifié à l’aide de vos renseignements personnels. Pour votre sécurité, nous avons limité l’accès à %{sp_or_app_name} et à tous les comptes associés aux mêmes renseignements.
+nds.user_mailer.dupe_profile.sign_in.description2_html: 'Si vous êtes à l’origine de cette action, vous devez supprimer le compte en double en suivant %{steps_link_html} et n’en utiliser qu’un seul pour votre sécurité. Si vous n’êtes pas à l’origine de cette action, %{help_center_link_html}.'
+nds.user_mailer.dupe_profile.sign_in.heading: Connexion à un autre compte lié à vos renseignements personnels
+nds.user_mailer.dupe_profile.sign_in.help_center_link: 'contactez-nous'
+nds.user_mailer.dupe_profile.sign_in.steps_link: les étapes présentées ici
 nds.user_mailer.email_added.header: 'Si vous ne l’avez pas ajoutée, connectez-vous à %{app_name} pour vérifier vos adresses courriel et modifier votre mot de passe.'
 nds.user_mailer.email_added.help: 'Si vous l’avez ajoutée, vous n’avez rien à faire.'
 nds.user_mailer.email_added.review_account: Consulter votre compte
@@ -2245,6 +2305,9 @@ nds.user_mailer.sp_connection.instructions_html: Si ce n’est pas vous, %{reset
 nds.user_mailer.suspended_create_account.message: 'Il y a eu un problème lors de la création de votre compte %{app_name} avec cette adresse e-mail. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'
 nds.user_mailer.suspended_create_account.subject: Nous ne parvenons pas à créer votre compte
 nds.user_mailer.suspended_reset_password.message: 'Une erreur s’est produite lors de la réinitialisation de votre mot de passe. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'
+nds.user_mailer.suspension_confirmed.contact_agency: Veuillez contacter l’organisme dont vous essayez d’accéder au service.
+nds.user_mailer.suspension_confirmed.remain_locked: Nous avons terminé l’examen de votre compte %{app_name} et votre compte restera verrouillé.
+nds.user_mailer.suspension_confirmed.subject: Votre compte est verrouillé
 nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contactez %{friendly_name} si vous avez besoin d’accéder à ses services avant l’arrivée de votre lettre.
 nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Une fois ce courrier reçu, reconnectez-vous pour saisir le code de vérification qui y figure.
 nds.user_mailer.verify_by_mail_letter_requested.intro_html: 'Vous recevrez un courrier de %{app_name} d’ici <strong>5 à 10</strong> jours à l’adresse que nous avons confirmée qui est associée à votre nom :'

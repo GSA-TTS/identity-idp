@@ -2079,6 +2079,48 @@ nds.user_mailer.account_connected_to_sp.sign_in_link: inicie sesión en su cuent
 nds.user_mailer.account_connected_to_sp.subject: Usted conectó su cuenta a %{sp_name}
 nds.user_mailer.account_disconnected_from_sp.intro: Visite %{sp_name} si desea volver a conectar su cuenta.
 nds.user_mailer.account_disconnected_from_sp.subject: Usted ha desconectado a %{sp_name} de su cuenta
+nds.user_mailer.account_recovery_cancelled.details: Su cuenta y sus métodos de autenticación no cambiaron.
+nds.user_mailer.account_recovery_cancelled.header: 'Se canceló su solicitud de recuperación de cuenta'
+nds.user_mailer.account_recovery_cancelled.intro: Se canceló su solicitud de recuperación porque inició sesión en su cuenta de %{app_name}.
+nds.user_mailer.account_recovery_cancelled.subject: Se canceló su solicitud de recuperación de cuenta
+nds.user_mailer.account_recovery_cancelled.unrequested_html: Si no inició sesión, %{contact_link_html} de inmediato y proteja su cuenta.
+nds.user_mailer.account_recovery_granted.button: Recuperar mi cuenta
+nds.user_mailer.account_recovery_granted.expires: Este enlace vence en %{interval}.
+nds.user_mailer.account_recovery_granted.header: Recupere su cuenta de %{app_name}
+nds.user_mailer.account_recovery_granted.intro: Terminó el período de espera para recuperar su cuenta de %{app_name}. Use el siguiente enlace para agregar nuevos métodos de autenticación.
+nds.user_mailer.account_recovery_granted.password_reminder: Antes de agregar nuevos métodos de autenticación, deberá ingresar su contraseña.
+nds.user_mailer.account_recovery_granted.subject: 'Recupere su cuenta de %{app_name}'
+nds.user_mailer.account_recovery_granted.unrequested_html: ¿No solicitó recuperar su cuenta o ya no necesita hacerlo? Inicie sesión en %{app_name_html} y complete la autenticación de dos factores para cancelar esta solicitud.
+nds.user_mailer.account_recovery_request.change_password: Cambie su contraseña de inmediato.
+nds.user_mailer.account_recovery_request.header: Cómo recuperar su cuenta de %{app_name}
+nds.user_mailer.account_recovery_request.report_html: '%{contact_link_html} para informar de cualquier actividad sospechosa.'
+nds.user_mailer.account_recovery_request.report_link: Contáctenos
+nds.user_mailer.account_recovery_request.review_history: Consulte la actividad de su cuenta en «Historial», en el menú lateral.
+nds.user_mailer.account_recovery_request.review_methods: Verifique que sus métodos de autenticación estén actualizados y sean seguros.
+nds.user_mailer.account_recovery_request.step_one.body: Este plazo le da tiempo para encontrar su método de autenticación o tomar medidas si no hizo la solicitud.
+nds.user_mailer.account_recovery_request.step_one.title: Espere %{interval}
+nds.user_mailer.account_recovery_request.step_two.body: Después de %{interval}, recibirá un enlace para agregar nuevos métodos de autenticación y recuperar su cuenta.
+nds.user_mailer.account_recovery_request.step_two.title: Recupere su cuenta
+nds.user_mailer.account_recovery_request.subject: 'Cómo recuperar su cuenta de %{app_name}'
+nds.user_mailer.account_recovery_request.unrequested: 'Si no hizo esta solicitud: No use ningún enlace de recuperación. Inicie sesión en su cuenta de %{app_name} y complete la autenticación para cancelar la solicitud. Luego:'
+nds.user_mailer.account_reinstated.we_have_finished_reviewing: Terminamos de revisar su cuenta de %{app_name} y ya puede volver a iniciar sesión con los datos de su cuenta.
+nds.user_mailer.account_rejected.intro: Contacte con la agencia a cuyo servicio está intentando acceder.
+nds.user_mailer.account_reset_cancel.header: 'Solicitud de eliminación de cuenta de %{app_name} cancelada'
+nds.user_mailer.account_reset_cancel.intro_html: Este correo electrónico confirma que ha cancelado su solicitud para eliminar su cuenta de %{app_name_html}.
+nds.user_mailer.account_reset_cancel.subject: Solicitud de eliminación de cuenta de %{app_name} cancelada
+nds.user_mailer.account_reset_complete.intro_html: Este correo electrónico confirma que usted eliminó su cuenta de %{app_name_html}.
+nds.user_mailer.account_reset_granted.button: Confirmar eliminación
+nds.user_mailer.account_reset_granted.cancel_link_text: cancele
+nds.user_mailer.account_reset_granted.header: 'Elimine su cuenta de %{app_name}'
+nds.user_mailer.account_reset_granted.help_html: Si no desea eliminar su cuenta, %{cancel_account_reset_html}.
+nds.user_mailer.account_reset_granted.intro_html: 'Terminó el período de espera de %{waiting_period}.<br><br>Si aún no puede usar sus métodos de autenticación, ya puede eliminar su cuenta de %{app_name}.<br><br>Después de eliminarla, podrá crear una cuenta nueva con la misma dirección de correo electrónico.'
+nds.user_mailer.account_reset_granted.subject: Elimine su cuenta de %{app_name}
+nds.user_mailer.account_reset_request.cancel: '¿No desea eliminar su cuenta? Inicie sesión en su cuenta de %{app_name} para cancelar.'
+nds.user_mailer.account_reset_request.header: 'Cómo eliminar su cuenta de %{app_name}'
+nds.user_mailer.account_reset_request.intro: 'Para su seguridad, %{app_name} ofrece un proceso de dos pasos para eliminar su cuenta:'
+nds.user_mailer.account_reset_request.step_one.body: Este plazo le permite cancelar si encuentra su método de autenticación o si no realizó la solicitud.
+nds.user_mailer.account_reset_request.step_two.body: 'Después de %{waiting_period}, recibirá un segundo correo electrónico. Tendrá %{lifetime} para completar la eliminación de su cuenta desde este segundo correo electrónico; de lo contrario, no se eliminará.'
+nds.user_mailer.account_reset_request.step_two.title: Eliminar su cuenta
 nds.user_mailer.account_verified.change_password_link: restablezca su contraseña
 nds.user_mailer.account_verified.contact_link: 'contáctenos'
 nds.user_mailer.account_verified.intro: 'Verificamos su identidad'
@@ -2095,6 +2137,24 @@ nds.user_mailer.add_email_associated_with_another_account.reset_password_html: S
 nds.user_mailer.add_email.footer: '¿No lo solicitó? Ignore este correo electrónico.'
 nds.user_mailer.add_email.header: Confirme esta dirección de correo electrónico para agregarla a su cuenta de %{app_name}.
 nds.user_mailer.add_email.subject: Confirme su correo electrónico
+nds.user_mailer.device_profiling_error_cleared.info: Ahora puede iniciar sesión en el sitio web de la agencia con su cuenta de %{app_name}.
+nds.user_mailer.device_profiling_error_cleared.subject: Puede volver a iniciar sesión con su cuenta
+nds.user_mailer.dupe_profile.created.description: Por su seguridad, restringimos el acceso a %{sp_or_app_name} y a todas las cuentas de %{app_name} con la misma información.
+nds.user_mailer.dupe_profile.created.description2_html: 'Si fue usted quien verificó otra cuenta, elimine la cuenta duplicada siguiendo %{steps_link_html}. Si no fue usted, %{help_center_link_html}.'
+nds.user_mailer.dupe_profile.created.header: 'Se usó su información para verificar otra cuenta'
+nds.user_mailer.dupe_profile.created.heading: 'Se usó su información para verificar otra cuenta'
+nds.user_mailer.dupe_profile.created.help_center_link: 'contáctenos'
+nds.user_mailer.dupe_profile.created.steps_link: los pasos que se describen aquí
+nds.user_mailer.dupe_profile.review_complete.locked_info: Hicimos una revisión de sus cuentas y esta cuenta ha sido bloqueada. Para obtener ayuda, contacte con %{sp_or_app_name}.
+nds.user_mailer.dupe_profile.review_complete.success_heading: Puede volver a iniciar sesión con esta cuenta
+nds.user_mailer.dupe_profile.review_complete.success_info: Hicimos una revisión de sus cuentas y ya puede volver a iniciar sesión en %{sp_or_app_name} con esta cuenta.
+nds.user_mailer.dupe_profile.review_complete.unable_heading: No podemos verificar su inicio de sesión
+nds.user_mailer.dupe_profile.review_complete.unable_info: Hicimos una revisión de sus cuentas y no podemos verificar su información para que inicie sesión. Para obtener ayuda, contacte con %{sp_or_app_name}.
+nds.user_mailer.dupe_profile.sign_in.description: Esa cuenta de %{app_name} se verificó con su información personal. Por su seguridad, restringimos el acceso a %{sp_or_app_name} y a todas las cuentas con la misma información.
+nds.user_mailer.dupe_profile.sign_in.description2_html: 'Si fue usted, debe eliminar la cuenta duplicada siguiendo %{steps_link_html}, y use solo una cuenta para proteger su seguridad. Si no fue usted, %{help_center_link_html}.'
+nds.user_mailer.dupe_profile.sign_in.heading: Se inició sesión en otra cuenta vinculada a su información
+nds.user_mailer.dupe_profile.sign_in.help_center_link: 'contáctenos'
+nds.user_mailer.dupe_profile.sign_in.steps_link: los pasos que se describen aquí
 nds.user_mailer.email_added.header: 'Si no la agregó, inicie sesión en %{app_name} para revisar sus direcciones de correo electrónico y cambiar la contraseña.'
 nds.user_mailer.email_added.help: 'Si la agregó, no necesita hacer nada.'
 nds.user_mailer.email_added.review_account: Revisar su cuenta
@@ -2256,6 +2316,9 @@ nds.user_mailer.sp_connection.instructions_html: Si no fue usted, %{reset_passwo
 nds.user_mailer.suspended_create_account.message: Hubo un problema al crear su cuenta de %{app_name} con esta dirección de correo electrónico. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
 nds.user_mailer.suspended_create_account.subject: No podemos crear su cuenta
 nds.user_mailer.suspended_reset_password.message: Hubo un problema al restablecer su contraseña. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
+nds.user_mailer.suspension_confirmed.contact_agency: Contacte con la agencia a cuyo servicio está intentando acceder.
+nds.user_mailer.suspension_confirmed.remain_locked: Terminamos la revisión de su cuenta de %{app_name} y la cuenta permanecerá bloqueada.
+nds.user_mailer.suspension_confirmed.subject: Su cuenta está bloqueada
 nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contacte con %{friendly_name} si necesita acceder a los servicios de esa agencia antes de que llegue su carta.
 nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Cuando reciba su carta, vuelva a iniciar sesión e ingrese el código de verificación.
 nds.user_mailer.verify_by_mail_letter_requested.intro_html: 'En un plazo de <strong>5 a 10</strong> días, recibirá por correo una carta de %{app_name} en la dirección que verificamos y asociamos con usted:'
