@@ -1909,6 +1909,10 @@ nds.link_sent.heading: Su teléfono está conectado
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta página abierta.
 nds.links.cancel_account_creation: Cancelar la creación de cuenta
+nds.mailer.gsa_name: la Administración de Servicios Generales de EE. UU.
+nds.mailer.help_link: Centro de ayuda
+nds.mailer.official_communication: 'Comunicación oficial de %{agency}'
+nds.mailer.privacy_link: Política de privacidad
 nds.manage_phone.heading: Administre la configuración del teléfono
 nds.manage_phone.info_html: Elija cómo recibir su código en el <span class="text-no-wrap">%{phone}</span>. Si es un teléfono fijo, elija Llamada telefónica.
 nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.
@@ -2063,6 +2067,19 @@ nds.totp_setup.new.step_1: Ingrese un sobrenombre
 nds.totp_setup.new.step_2: Abra su aplicación de autenticación preferida
 nds.totp_setup.new.step_3: Escanee el código QR o ingrese el código de configuración manualmente en su aplicación de autenticación
 nds.totp_verification.invalid_code_body: Ese código no es válido. Ingrese el código actual de su aplicación de autenticación.
+nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: '¿Está intentando cambiar su dirección de correo electrónico?'
+nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Gracias por enviar su dirección de correo electrónico.
+nds.user_mailer.email_confirmation_instructions.header: '%{intro} Confirme su dirección de correo electrónico para proteger su cuenta y recibir avisos importantes.'
+nds.user_mailer.email_confirmation_instructions.link_text: Confirmar correo
+nds.user_mailer.email_confirmation_instructions.subject: Confirme su correo electrónico
+nds.user_mailer.email_confirmation_instructions.time_limit: Tiene %{confirmation_period} para confirmar.
+nds.user_mailer.reset_password_instructions.gpo_letter_description: Si restablece su contraseña, el código de verificación que recibió en su carta ya no funcionará y tendrá que volver a verificar su identidad.
+nds.user_mailer.reset_password_instructions.gpo_letter_header: Su carta está en camino
+nds.user_mailer.reset_password_instructions.ignore: Si no hizo esta solicitud, ignore este correo electrónico.
+nds.user_mailer.reset_password_instructions.intro: Recibimos una solicitud para restablecer su contraseña de %{app_name}.
+nds.user_mailer.reset_password_instructions.link_text: Restablezca su contraseña
+nds.user_mailer.reset_password_instructions.subject: Se solicitó restablecer la contraseña de su cuenta de %{app_name}
+nds.user_mailer.reset_password_instructions.warning_html: 'Informe sobre actividad sospechosa al <a href="%{url}">Centro de ayuda de %{app_name}</a>. Nunca le pediremos su contraseña, códigos de seguridad ni otros datos confidenciales por correo electrónico, teléfono o mensaje de texto.'
 nds.verify_info.address: Dirección
 nds.verify_info.intro: Asegúrese de que esta información sea correcta. La compararemos con registros oficiales.
 nds.verify_password.heading: Ingrese su contraseña
