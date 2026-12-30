@@ -2366,9 +2366,9 @@ user_mailer.add_email_associated_with_another_account.reset_password_html: 'Forg
 user_mailer.add_email.footer: 'Didn’t request this? Ignore this email.'
 user_mailer.add_email.header: 'Add this address to your %{app_name} account.'
 user_mailer.add_email.subject: Confirm your new email address
-user_mailer.agent_proofing_failure.change_password_link: reset your password
-user_mailer.agent_proofing_failure.contact_link: 'Contact us'
-user_mailer.agent_proofing_failure.footer_html: 'Didn’t try to verify your identity in person? %{contact_link_html} and %{change_password_link_html}.'
+user_mailer.agent_proofing_failure.change_password_link: change your password
+user_mailer.agent_proofing_failure.contact_link: contact us
+user_mailer.agent_proofing_failure.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and sign in to %{change_password_link_html}.
 user_mailer.agent_proofing_failure.header: 'We couldn’t verify your identity during your visit on %{visited_at}'
 user_mailer.agent_proofing_failure.help_center_html: 'Visit the %{help_center_link_html} for next steps.'
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} Help Center'
@@ -2379,10 +2379,10 @@ user_mailer.agent_proofing_succeeded.body: 'We verified your identity on %{verif
 user_mailer.agent_proofing_succeeded.bullet1: 'Access your “My Social Security” account and other government services with one secure account'
 user_mailer.agent_proofing_succeeded.bullet2: Protect your personal information
 user_mailer.agent_proofing_succeeded.bullet3: Simplify how you manage your online government experiences
-user_mailer.agent_proofing_succeeded.change_password_link: reset your password
-user_mailer.agent_proofing_succeeded.contact_link: 'Contact us'
+user_mailer.agent_proofing_succeeded.change_password_link: change your password
+user_mailer.agent_proofing_succeeded.contact_link: contact us
 user_mailer.agent_proofing_succeeded.cta: Confirm account
-user_mailer.agent_proofing_succeeded.footer_html: 'Didn’t try to verify your identity in person? %{contact_link_html} and %{change_password_link_html}.'
+user_mailer.agent_proofing_succeeded.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and sign in to %{change_password_link_html}.
 user_mailer.agent_proofing_succeeded.header: 'Confirm your %{app_name} account'
 user_mailer.agent_proofing_succeeded.reminder_subject: 'Reminder: Confirm your %{app_name} account by %{deadline}'
 user_mailer.agent_proofing_succeeded.subject: 'Action required: Confirm your %{app_name} account by %{deadline}'

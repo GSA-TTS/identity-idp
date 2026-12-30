@@ -2367,9 +2367,9 @@ user_mailer.add_email_associated_with_another_account.reset_password_html: Si vo
 user_mailer.add_email.footer: 'Vous n’êtes pas à l’origine de cette demande? Ignorez ce courriel.'
 user_mailer.add_email.header: Confirmez cette adresse e-mail pour l’ajouter à votre compte %{app_name}.
 user_mailer.add_email.subject: Confirmer votre adresse e-mail
-user_mailer.agent_proofing_failure.change_password_link: réinitialiser votre mot de passe
-user_mailer.agent_proofing_failure.contact_link: 'contactez-nous'
-user_mailer.agent_proofing_failure.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, %{contact_link_html} et %{change_password_link_html}.'
+user_mailer.agent_proofing_failure.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_failure.contact_link: nous contacter
+user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et vous connecter pour %{change_password_link_html}.
 user_mailer.agent_proofing_failure.header: 'Nous n’avons pas pu vérifier votre identité lors de votre visite du %{visited_at}'
 user_mailer.agent_proofing_failure.help_center_html: Veuillez consulter notre %{help_center_link_html} pour obtenir des instructions étape par étape.
 user_mailer.agent_proofing_failure.help_center_link: 'centre d’aide de %{app_name}'
@@ -2380,10 +2380,10 @@ user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité
 user_mailer.agent_proofing_succeeded.bullet1: 'Accéder à votre compte « My Social Security » ainsi qu’à d’autres services gouvernementaux avec un compte sécurisé unique.'
 user_mailer.agent_proofing_succeeded.bullet2: Protéger vos informations personnelles ;
 user_mailer.agent_proofing_succeeded.bullet3: Simplifier la gestion de vos interactions en ligne avec les services gouvernementaux.
-user_mailer.agent_proofing_succeeded.change_password_link: réinitialiser votre mot de passe
-user_mailer.agent_proofing_succeeded.contact_link: 'contactez-nous'
+user_mailer.agent_proofing_succeeded.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_succeeded.contact_link: nous contacter
 user_mailer.agent_proofing_succeeded.cta: Confirmer le compte
-user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, %{contact_link_html} et %{change_password_link_html}.'
+user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html} en vous connectant à votre compte.'
 user_mailer.agent_proofing_succeeded.header: 'Confirmez votre compte %{app_name}'
 user_mailer.agent_proofing_succeeded.reminder_subject: 'Rappel : confirmez votre compte %{app_name} au plus tard le %{deadline}'
 user_mailer.agent_proofing_succeeded.subject: 'Action requise : Confirmez votre compte %{app_name} au plus tard le %{deadline}'

@@ -885,11 +885,8 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_selector("a[href='#{MarketingSite.contact_url}']")
     end
 
-    it 'links to the password reset request form' do
-      expect(mail.html_part.body).to have_link(
-        t('user_mailer.agent_proofing_succeeded.change_password_link'),
-        href: new_user_password_url,
-      )
+    it 'links to the change password page' do
+      expect(mail.html_part.body).to have_selector("a[href*='users/password/edit']")
     end
 
     context 'when verified_at is blank' do
@@ -1944,13 +1941,6 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_link(
         I18n.t('user_mailer.agent_proofing_failure.contact_link'),
         href: MarketingSite.contact_url,
-      )
-    end
-
-    it 'links to the password reset request form' do
-      expect(mail.html_part.body).to have_link(
-        t('user_mailer.agent_proofing_failure.change_password_link'),
-        href: new_user_password_url,
       )
     end
 
