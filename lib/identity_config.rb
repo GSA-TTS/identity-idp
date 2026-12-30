@@ -145,6 +145,7 @@ module IdentityConfig
     config.add(:digital_id_openid4vp_certificate, type: :string)
     config.add(:digital_id_openid4vp_private_key, type: :string)
     config.add(:digital_id_requested_documents, type: :json)
+    config.add(:digital_id_requested_documents_by_format, type: :json)
     config.add(:digital_id_satisfies_facial_match, type: :boolean)
     config.add(:digital_id_trusted_issuers, type: :json)
     config.add(:disable_email_sending, type: :boolean)

@@ -23,15 +23,23 @@ module DigitalId
       store.digital_id_trusted_issuers.to_h
     end
 
+    # @param [String, nil] format A format whose wallets name elements their own
+    #   way, from digital_id_requested_documents_by_format. Google Wallet's ISO
+    #   photo ID uses family_name where Apple's uses family_name_unicode, and
+    #   an OpenID4VP wallet may not match a credential that lacks a claim asked
+    #   for, so each format can ask for its own names.
     # @return [Hash] Document type => namespace => element names to ask for,
     #   limited to the document types that have a trusted issuer
-    def requested_documents
-      store.digital_id_requested_documents.to_h.select do |doc_type, _elements|
+    def requested_documents(format = nil)
+      documents = store.digital_id_requested_documents_by_format.to_h[format.to_s].presence ||
+                  store.digital_id_requested_documents.to_h
+      documents.select do |doc_type, _elements|
         trusted_issuers[doc_type].present?
       end
     end
 
-    # @return [Hash] What the match rule calls each element => "namespace/element"
+    # @return [Hash] What the match rule calls each element => "namespace/element",
+    #   or a list of them, the first one present being used
     def element_names(doc_type)
       store.digital_id_elements.to_h[doc_type.to_s].to_h
     end
@@ -81,6 +89,13 @@ module DigitalId
     def app_offers_apple_wallet?
       FeatureManagement.digital_id_in_app_enabled? &&
         app_formats.include?('apple_identity_document')
+    end
+
+    # Whether the native app can ask an Android phone's wallets, through
+    # Credential Manager, for an ID this server can check
+    def app_offers_android_wallet?
+      FeatureManagement.digital_id_in_app_enabled? &&
+        app_formats.include?('openid4vp_dc_api')
     end
 
     # @return [Array<String>] The formats a web page can ask a browser for

@@ -22,6 +22,7 @@ RSpec.describe DigitalId::Request do
     allow(IdentityConfig.store).to receive_messages(
       digital_id_trusted_issuers: digital_id_trusted_issuers,
       digital_id_requested_documents: documents,
+      digital_id_requested_documents_by_format: {},
       digital_id_openid4vp_certificate: reader_certificate.to_pem,
       digital_id_openid4vp_private_key: reader_key.to_pem,
       digital_id_iso_mdoc_certificate: reader_certificate.to_pem,
@@ -76,6 +77,43 @@ RSpec.describe DigitalId::Request do
       expect(key).to include('alg' => 'ECDH-ES', 'use' => 'enc', 'kid' => '1')
       expect(DigitalId::Jose.public_key_from_jwk(key)).to eq(request.encryption_key.public_key)
       expect(payload['client_metadata']['gw_rp_metadata_bytes']).to eq('bWV0YWRhdGE')
+    end
+
+    context 'with names asked for by format' do
+      before do
+        allow(IdentityConfig.store).to receive_messages(
+          digital_id_trusted_issuers: digital_id_trusted_issuers.merge(
+            'com.google.wallet.idcard.1' => ['pem'],
+          ),
+          digital_id_requested_documents_by_format: {
+            'openid4vp_dc_api' => {
+              'org.iso.23220.photoid.1' => { 'org.iso.23220.1' => %w[family_name given_name] },
+              'com.google.wallet.idcard.1' => { 'org.iso.18013.5.1' => %w[family_name] },
+            },
+          },
+        )
+      end
+
+      it 'asks an OpenID4VP wallet for its own names, and both of Google\'s ID pass types' do
+        credentials = payload['dcql_query']['credentials']
+
+        expect(credentials.map { |one| one['meta']['doctype_value'] })
+          .to eq(%w[org.iso.23220.photoid.1 com.google.wallet.idcard.1])
+        expect(credentials.first['claims'].map { |claim| claim['path'] })
+          .to eq([%w[org.iso.23220.1 family_name], %w[org.iso.23220.1 given_name]])
+        expect(credentials.last['claims'].map { |claim| claim['path'] })
+          .to eq([%w[org.iso.18013.5.1 family_name]])
+      end
+
+      it 'keeps the common names for the ISO mdoc request' do
+        device_request = CBOR.decode(
+          DigitalId::Jose.decode64(request.iso_mdoc_request(origin:)[:deviceRequest]),
+        )
+        items = CBOR.decode(device_request['docRequests'].first['itemsRequest'].value)
+
+        expect(items['nameSpaces']['org.iso.23220.1'].keys)
+          .to eq(%w[family_name_unicode given_name_unicode birth_date])
+      end
     end
 
     it 'lets a wallet answer with any one of several document types' do

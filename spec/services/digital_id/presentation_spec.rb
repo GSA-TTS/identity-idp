@@ -86,6 +86,76 @@ RSpec.describe DigitalId::Presentation do
         expect(result.error).to eq(:untrusted_issuer)
       end
     end
+
+    # Credential Manager hands the request to whichever wallet on the phone
+    # holds a matching credential and hands back that wallet's answer. Nothing
+    # in the answer says which wallet made it, and nothing here asks: an answer
+    # is judged by its document type and by whether that type's issuer is
+    # trusted. This is what makes a Samsung Wallet answer, if Samsung Wallet
+    # answers Credential Manager, the same as Google Wallet's.
+    context 'from another wallet on the phone, for a state mobile driver\'s license' do
+      let(:state_issuer) do
+        root_key = OpenSSL::PKey::EC.generate('prime256v1')
+        signer_key = OpenSSL::PKey::EC.generate('prime256v1')
+        root = digital_id_certificate(
+          subject: '/C=US/ST=AZ/CN=Spec State IACA', key: root_key, ca: true,
+        )
+        signer = digital_id_certificate(
+          subject: '/C=US/ST=AZ/CN=Spec State Signer', key: signer_key, issuer: root,
+          issuer_key: root_key
+        )
+        { root:, root_key:, signer:, signer_key: }
+      end
+      let(:mdoc) do
+        {
+          doc_type: 'org.iso.18013.5.1.mDL',
+          issuer: state_issuer,
+          elements: {
+            'org.iso.18013.5.1' => { 'family_name' => 'Eriksson', 'given_name' => 'Anna' },
+          },
+        }
+      end
+      let(:trusted_issuers) { { 'org.iso.18013.5.1.mDL' => [state_issuer[:root].to_pem] } }
+
+      it 'is verified the same way, against the issuer trusted for that document type' do
+        expect(result.error).to be_nil
+        expect(result.doc_type).to eq('org.iso.18013.5.1.mDL')
+        expect(result.elements['org.iso.18013.5.1/family_name']).to eq('Eriksson')
+      end
+
+      context 'when only the passport ID issuer is trusted' do
+        let(:trusted_issuers) { digital_id_trusted_issuers }
+
+        it 'is refused' do
+          expect(result.error).to eq(:untrusted_issuer)
+        end
+      end
+    end
+
+    context 'with Google Wallet\'s ID pass in its own document type' do
+      let(:mdoc) do
+        {
+          doc_type: 'com.google.wallet.idcard.1',
+          elements: {
+            'org.iso.18013.5.1' => { 'family_name' => 'Eriksson', 'given_name' => 'Anna Maria' },
+          },
+        }
+      end
+      let(:trusted_issuers) { digital_id_trusted_issuers('com.google.wallet.idcard.1') }
+
+      it 'is verified against the issuer trusted for that type' do
+        expect(result.error).to be_nil
+        expect(result.doc_type).to eq('com.google.wallet.idcard.1')
+      end
+
+      context 'when only the ISO photo ID type has a trusted issuer' do
+        let(:trusted_issuers) { digital_id_trusted_issuers('org.iso.23220.photoid.1') }
+
+        it 'is refused' do
+          expect(result.error).to eq(:untrusted_issuer)
+        end
+      end
+    end
   end
 
   describe 'an org-iso-mdoc response through the Digital Credentials API' do

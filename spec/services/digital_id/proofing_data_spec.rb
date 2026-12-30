@@ -100,6 +100,61 @@ RSpec.describe DigitalId::ProofingData do
     end
   end
 
+  context 'with the names in the application defaults' do
+    let(:names) do
+      defaults = YAML.safe_load_file(Rails.root.join('config', 'application.yml.default'))
+      JSON.parse(defaults['digital_id_elements'])
+    end
+
+    it 'reads Apple\'s photo ID, whose names end in _unicode' do
+      expect(data.pii.to_h).to include(first_name: 'Anna Maria', last_name: 'Eriksson')
+    end
+
+    context 'with Google Wallet\'s ID pass as an ISO photo ID, whose names do not' do
+      let(:elements) do
+        {
+          'org.iso.23220.1/family_name' => 'Eriksson',
+          'org.iso.23220.1/given_name' => 'Anna Maria',
+          'org.iso.23220.1/birth_date' => '1974-08-12',
+          'org.iso.23220.1/document_number' => 'L898902C3',
+          'org.iso.23220.1/issuing_country' => 'US',
+          'org.iso.23220.1/expiry_date' => '2031-04-15',
+        }
+      end
+
+      it 'makes the same passport attributes' do
+        expect(data.error).to be_nil
+        expect(data.pii.to_h).to include(
+          first_name: 'Anna Maria', last_name: 'Eriksson', dob: '1974-08-12',
+          document_number: 'L898902C3', document_type_received: 'passport', mrz: nil
+        )
+      end
+    end
+
+    context 'with Google Wallet\'s ID pass in its own document type' do
+      let(:doc_type) { 'com.google.wallet.idcard.1' }
+      let(:elements) do
+        {
+          'org.iso.18013.5.1/family_name' => 'Eriksson',
+          'org.iso.18013.5.1/given_name' => 'Anna Maria',
+          'org.iso.18013.5.1/birth_date' => '1974-08-12',
+          'org.iso.18013.5.1/document_number' => 'L898902C3',
+          'org.iso.18013.5.1/issuing_country' => 'US',
+          'org.iso.18013.5.1/expiry_date' => '2031-04-15',
+        }
+      end
+
+      it 'is a passport, not a state ID' do
+        expect(data.passport_derived?).to eq(true)
+        expect(data.error).to be_nil
+        expect(data.pii.to_h).to include(
+          first_name: 'Anna Maria', last_name: 'Eriksson', document_number: 'L898902C3',
+          passport_expiration: '2031-04-15', document_type_received: 'passport'
+        )
+      end
+    end
+  end
+
   context 'with a document type that has no element names configured' do
     let(:doc_type) { 'com.example.unknown' }
 

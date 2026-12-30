@@ -13,7 +13,9 @@ module DigitalId
     def initialize(result, today: Time.zone.today)
       @doc_type = result.doc_type
       names = Config.element_names(doc_type)
-      @values = names.transform_values { |name| result.elements[name] }
+      @values = names.transform_values do |name|
+        Array(name).lazy.map { |one| result.elements[one] }.find { |value| !value.nil? }
+      end
       @today = today
     end
 

@@ -61,7 +61,7 @@ module DigitalId
     def iso_mdoc_request(origin:)
       certificate, key = Config.iso_mdoc_signer
       transcript = SessionTranscript.iso_dcapi(encryption_info: iso_encryption_info, origin:)
-      doc_requests = Config.requested_documents.map do |doc_type, name_spaces|
+      doc_requests = Config.requested_documents('org_iso_mdoc').map do |doc_type, name_spaces|
         items = CBOR::Tagged.new(
           24,
           CBOR.encode(
@@ -113,7 +113,7 @@ module DigitalId
     private
 
     def dcql_query
-      documents = Config.requested_documents
+      documents = Config.requested_documents('openid4vp_dc_api')
       credentials = documents.each_with_index.map do |(doc_type, name_spaces), index|
         {
           'id' => "id#{index}",
