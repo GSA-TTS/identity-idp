@@ -52,7 +52,7 @@ RSpec.describe AccountRecovery::CreateRequest do
         allow(IdentityConfig.store).to receive(:deliver_mail_async).and_return(true)
 
         expect { service.call }.to have_enqueued_mail(UserMailer, :account_recovery_request).with(
-          params: { user: user, email_address: signed_in_email },
+          params: { user: user, email_address: signed_in_email, nds: false },
           args: [],
         )
       end

@@ -1,0 +1,43 @@
+// stylelint-disable media-feature-range-notation -- Older email clients require max-width.
+// stylelint-disable declaration-no-important -- Mobile styles must override inlined desktop CSS.
+@media only screen and (max-width: 600px) {
+  .email-wrapper {
+    padding: $space-64 0 !important;
+  }
+
+  .email-card__content h3 {
+    font-weight: $text-weight-body-m-emphasis !important;
+  }
+
+  .email-card + .email-card {
+    margin-top: $space-16 !important;
+  }
+}
+
+@media only screen and (max-width: 480px) {
+  table.button,
+  table.button table {
+    width: 100% !important;
+  }
+
+  table.button table td a {
+    padding: $space-16 !important;
+    line-height: $text-line-height-body !important;
+  }
+}
+// Outlook.com and the Outlook mobile apps mark the elements they recolor in dark mode.
+[data-ogsb] table.button table td {
+  background-color: $background-primary !important;
+}
+
+[data-ogsc] table.button table td a {
+  color: $text-primary !important;
+}
+
+[data-ogsc] h1,
+[data-ogsc] h2,
+[data-ogsc] h3 {
+  color: $background-primary !important;
+}
+// stylelint-enable declaration-no-important
+// stylelint-enable media-feature-range-notation

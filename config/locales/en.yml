@@ -1669,6 +1669,11 @@ nds.account_nav.security: Security
 nds.address.intro: Use the address where you live now.
 nds.animated_media.pause: Pause animation
 nds.animated_media.play: Play animation
+nds.anonymous_mailer.password_reset_missing_user.info_no_account: 'We couldn’t find a %{app_name} account for this email address'
+nds.anonymous_mailer.password_reset_missing_user.info_request_different: 'To reset your password, try the email address you use for %{app_name}.'
+nds.anonymous_mailer.password_reset_missing_user.subject: 'We couldn’t find a %{app_name} account for this email address'
+nds.anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
+nds.anonymous_mailer.password_reset_missing_user.use_this_email_html: 'You can also %{create_account_link_html} with this address.'
 nds.backup_codes.acknowledgment: I’ve saved my backup codes in a safe place
 nds.backup_codes.copied: Backup codes copied
 nds.backup_codes.info: Backup codes let you sign in if you ever lose access to your phone or other sign-in methods. Each code works only once. Do not share these codes.
@@ -1898,6 +1903,10 @@ nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this page open.
 nds.links.cancel_account_creation: Cancel account creation
+nds.mailer.gsa_name: 'U.S. General Services Administration'
+nds.mailer.help_link: Help Center
+nds.mailer.official_communication: This is an official communication of the %{agency}.
+nds.mailer.privacy_link: Privacy policy
 nds.manage_phone.heading: Manage phone settings
 nds.manage_phone.info_html: Choose how to get your code at <span class="text-no-wrap">%{phone}</span>. If it’s a landline, choose Phone call.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
@@ -2052,6 +2061,36 @@ nds.totp_setup.new.step_1: Enter a nickname
 nds.totp_setup.new.step_2: Open your preferred authentication app
 nds.totp_setup.new.step_3: Scan the QR code or enter the set up code manually in your authentication app
 nds.totp_verification.invalid_code_body: That code is invalid. Enter the current code from your authentication app.
+nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: 'Confirm your new email address'
+nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 'Confirm your email address'
+nds.user_mailer.email_confirmation_instructions.header: '%{intro} to protect your account and receive important notices.'
+nds.user_mailer.email_confirmation_instructions.link_text: Confirm email address
+nds.user_mailer.email_confirmation_instructions.subject: 'Confirm your email address'
+nds.user_mailer.email_confirmation_instructions.time_limit: You have %{confirmation_period} to confirm.
+nds.user_mailer.help_link_text: '%{app_name} Help Center'
+nds.user_mailer.please_reset_password.call_to_action: 'Reset your password now.'
+nds.user_mailer.please_reset_password.header: 'We disabled your password'
+nds.user_mailer.please_reset_password.intro: 'We noticed unusual activity on your %{app_name} account.'
+nds.user_mailer.please_reset_password.learn_more_html: 'Visit the %{help_link_html} to learn how.'
+nds.user_mailer.please_reset_password.reminder_html: '<strong>%{app_name} will never ask for your sign-in information by phone or email.</strong> Turn on two-factor authentication for extra protection.'
+nds.user_mailer.please_reset_password.step_1: Go to %{app_name} and select “Sign in.”
+nds.user_mailer.please_reset_password.step_2: 'Select “Forgot your password?”'
+nds.user_mailer.please_reset_password.step_3: Follow the instructions to reset your password.
+nds.user_mailer.please_reset_password.subject: 'Unusual activity: Reset your %{app_name} password'
+nds.user_mailer.reset_password_instructions.gpo_letter_description: 'If you reset your password, you’ll need to verify your identity again.'
+nds.user_mailer.reset_password_instructions.gpo_letter_header: 'Resetting your password will cancel the code in your letter'
+nds.user_mailer.reset_password_instructions.ignore: 'Didn’t request this? Ignore this email.'
+nds.user_mailer.reset_password_instructions.intro: 'We received a request to reset your %{app_name} password.'
+nds.user_mailer.reset_password_instructions.link_text: Reset your password
+nds.user_mailer.reset_password_instructions.subject: Reset your %{app_name} password
+nds.user_mailer.reset_password_instructions.warning_html: 'Report suspicious activity to the <a href="%{url}">%{app_name} Help Center</a>. We’ll never ask for your password, security codes or other sensitive information by email, phone or text.'
+nds.user_mailer.signup_with_your_email.heading: 'You already have a %{app_name} account'
+nds.user_mailer.signup_with_your_email.help_html: 'Didn’t try to create an account? Ignore this email. For help, visit the %{help_link_html} or %{contact_link_html}.'
+nds.user_mailer.signup_with_your_email.intro_html: 'Sign in to %{app_name_html} with this email address instead of creating a new account.'
+nds.user_mailer.signup_with_your_email.reset_password_html: 'Forgot your password? Reset it on the %{app_name_html} sign-in page.'
+nds.user_mailer.suspended_create_account.message: 'For help creating a %{app_name} account with this email address, call %{contact_number}. Give the agent this support code: %{support_code}.'
+nds.user_mailer.suspended_create_account.subject: 'We couldn’t create your account'
+nds.user_mailer.suspended_reset_password.message: 'Call %{contact_number} for help. Give the agent this support code: %{support_code}.'
 nds.verify_info.address: Address
 nds.verify_info.intro: Make sure this is correct. We’ll check it against official records.
 nds.verify_password.heading: Enter your password

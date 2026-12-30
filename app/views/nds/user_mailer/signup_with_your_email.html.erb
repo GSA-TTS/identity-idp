@@ -1,0 +1,25 @@
+<% content_for :email_heading, t('nds.user_mailer.signup_with_your_email.heading', app_name: APP_NAME) %>
+<p class="lead">
+  <%= t('nds.user_mailer.signup_with_your_email.intro_html', app_name_html: APP_NAME) %>
+</p>
+
+<%= render 'nds/shared/email_action',
+           label: t('user_mailer.signup_with_your_email.link_text', app_name: APP_NAME),
+           url: @root_url %>
+
+<hr>
+
+<p>
+  <%= t(
+        'nds.user_mailer.signup_with_your_email.reset_password_html',
+        app_name_html: APP_NAME,
+      ) %>
+</p>
+
+<p>
+  <%= t(
+        'nds.user_mailer.signup_with_your_email.help_html',
+        help_link_html: link_to(t('nds.user_mailer.help_link_text', app_name: APP_NAME), MarketingSite.help_url),
+        contact_link_html: link_to(t('user_mailer.contact_link_text'), MarketingSite.contact_url),
+      ) %>
+</p>

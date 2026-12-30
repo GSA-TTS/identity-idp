@@ -45,6 +45,15 @@ RSpec.describe Risc::SecurityEventsController do
       expect(response.code.to_i).to eq(202) # Accepted
     end
 
+    it 'chooses the version of emails by the service providers of the user, not by the request' do
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+        .and_return([service_provider.issuer])
+
+      action
+
+      expect(NDSEmailPolicy.new(user).nds?).to eq(true)
+    end
+
     it 'tracks an successful in analytics' do
       stub_analytics
 

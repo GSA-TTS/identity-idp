@@ -33,6 +33,12 @@ class AnonymousMailer < ActionMailer::Base
 
   layout 'mailer'
 
+  # Returns NDS::AnonymousMailer for people who get the NDS versions of emails
+  def self.with(params)
+    return NDS::AnonymousMailer.with(params) if self == AnonymousMailer && NDSEmailPolicy.new.nds?
+    super
+  end
+
   def password_reset_missing_user(request_id:)
     @request_id = request_id
 
