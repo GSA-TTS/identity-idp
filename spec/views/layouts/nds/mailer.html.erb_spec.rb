@@ -52,4 +52,56 @@ RSpec.describe 'layouts/nds/mailer.html.erb' do
       expect(footer).to have_css('a', count: 2)
     end
   end
+
+  context 'in-person proofing' do
+    let(:user) { create(:user, :with_pending_in_person_enrollment) }
+    let(:sp_name) { 'Friendly Service Provider' }
+    let(:service_provider) do
+      create(:service_provider, friendly_name: sp_name)
+    end
+    let(:enrollment) { create(:in_person_enrollment, :pending, service_provider: service_provider) }
+
+    shared_examples 'a barcode email' do
+      it 'names GSA, not the partner, in the agency statement' do
+        expect(rendered).to have_css(
+          '.email-footer__copy',
+          text: t('nds.mailer.official_communication', agency: t('nds.mailer.gsa_name')),
+        )
+      end
+
+      it 'leaves the partner agency out of the header' do
+        expect(rendered).not_to have_css('.email-header', text: sp_name)
+      end
+    end
+
+    context 'ready to verify emails' do
+      before do
+        @mail = NDS::UserMailer.with(
+          user: user,
+          email_address: user.email_addresses.first,
+        ).in_person_ready_to_verify(enrollment:)
+        allow(view).to receive(:message).and_return(@mail)
+        allow(view).to receive(:attachments).and_return(@mail.attachments)
+
+        render
+      end
+
+      it_behaves_like 'a barcode email'
+    end
+
+    context 'ready to verify reminder emails' do
+      before do
+        @mail = NDS::UserMailer.with(
+          user: user,
+          email_address: user.email_addresses.first,
+        ).in_person_ready_to_verify_reminder(enrollment:)
+        allow(view).to receive(:message).and_return(@mail)
+        allow(view).to receive(:attachments).and_return(@mail.attachments)
+
+        render
+      end
+
+      it_behaves_like 'a barcode email'
+    end
+  end
 end

@@ -1904,6 +1904,7 @@ nds.link_sent.instructions: Follow the instructions to capture your ID photos an
 nds.link_sent.keep_open: Keep this page open.
 nds.links.cancel_account_creation: Cancel account creation
 nds.mailer.event_timestamp: '%B %-d, %Y at %-l:%M %p'
+nds.mailer.full_date: '%B %-d, %Y'
 nds.mailer.gsa_name: 'U.S. General Services Administration'
 nds.mailer.help_link: Help Center
 nds.mailer.official_communication: This is an official communication of the %{agency}.
@@ -2067,6 +2068,15 @@ nds.user_mailer.account_connected_to_sp.sign_in_link: 'sign in'
 nds.user_mailer.account_connected_to_sp.subject: '%{sp_name} is connected to your account'
 nds.user_mailer.account_disconnected_from_sp.intro: 'To reconnect, visit %{sp_name}’s website.'
 nds.user_mailer.account_disconnected_from_sp.subject: '%{sp_name} is no longer connected to your account'
+nds.user_mailer.account_verified.change_password_link: 'Reset your password'
+nds.user_mailer.account_verified.contact_link: 'contact us'
+nds.user_mailer.account_verified.intro: 'We verified your identity'
+nds.user_mailer.account_verified.next_sign_in.with_sp.with_cta: 'Sign in to continue to %{sp_name}.'
+nds.user_mailer.account_verified.next_sign_in.with_sp.without_cta: 'Go to %{sp_name}’s website and sign in.'
+nds.user_mailer.account_verified.next_sign_in.without_sp: 'Sign in to %{app_name}.'
+nds.user_mailer.account_verified.subject: 'We verified your identity'
+nds.user_mailer.account_verified.verified_on: 'Your identity was verified on %{date}.'
+nds.user_mailer.account_verified.warning_contact_us_html: 'Didn’t try to verify your identity? %{change_password_link_html} and %{contact_link_html}.'
 nds.user_mailer.add_email_associated_with_another_account.heading: 'This email address is already associated with another %{app_name} account'
 nds.user_mailer.add_email_associated_with_another_account.help_html: 'Didn’t try to add this address? Ignore this email. For help, visit the %{help_link_html} or %{contact_link_html}.'
 nds.user_mailer.add_email_associated_with_another_account.intro_html: 'This email address is already associated with another %{app_name_html} account. To remove this association, sign in with this email address to the other account and delete the account or remove the email association.'
@@ -2089,6 +2099,86 @@ nds.user_mailer.email_deleted.header: 'An email address was removed from your %{
 nds.user_mailer.email_deleted.help_html: 'Didn’t mean to remove it? Visit the %{help_link_html} or %{contact_link_html}.'
 nds.user_mailer.email_deleted.subject: 'An email address was removed from your %{app_name} account'
 nds.user_mailer.help_link_text: '%{app_name} Help Center'
+nds.user_mailer.idv_please_call.body.contact_message_html: 'To continue verifying your identity, call <strong>%{contact_number}</strong>. Give the agent this support code: <strong>%{support_code}</strong>.'
+nds.user_mailer.idv_please_call.header: 'Call %{app_name} by %{date}'
+nds.user_mailer.idv_please_call.subject: 'Call %{app_name} by %{date} to continue verifying your identity'
+nds.user_mailer.in_person_completion_survey.body.privacy_html: Your answers are <a href="%{url}">anonymous</a> and help us improve the process.
+nds.user_mailer.in_person_completion_survey.body.request_description: 'Take a short survey about verifying your identity in person.'
+nds.user_mailer.in_person_completion_survey.header: How was your Post Office visit?
+nds.user_mailer.in_person_completion_survey.subject: 'How was your Post Office visit?'
+nds.user_mailer.in_person_deadline_passed.body.cta: Start a new request
+nds.user_mailer.in_person_deadline_passed.header: The deadline to verify your identity in person has passed
+nds.user_mailer.in_person_deadline_passed.subject: The deadline to verify your identity in person has passed
+nds.user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'For help, visit the <a href="%{help_center_url}">%{app_name} Help Center</a> or contact the agency you’re trying to access.'
+nds.user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visit: %{location} Post Office, %{date}'
+nds.user_mailer.in_person_failed_suspected_fraud.subject: We couldn’t verify your identity at the Post Office
+nds.user_mailer.in_person_failed.body.with_cta: 'Restart verification with %{sp_or_app_name}. We’ll email you a new barcode.'
+nds.user_mailer.in_person_failed.body.without_cta: 'Restart verification on %{sp_name}’s website. We’ll email you a new barcode.'
+nds.user_mailer.in_person_failed.intro: 'Visit: %{location} Post Office, %{date}'
+nds.user_mailer.in_person_failed.subject: We couldn’t verify your identity at the Post Office
+nds.user_mailer.in_person_failed.verifying_identity: Before you try again
+nds.user_mailer.in_person_failed.verifying_step_not_expired: 'Check that your driver’s license or state ID card hasn’t expired. You can’t use a passport or military ID as your main ID.'
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1: Check that your ID hasn’t expired.
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb2: 'Use a driver’s license, state ID card or U.S. passport book, not a military ID.'
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb3: 'Bring the same ID you used on %{app_name} to get your new barcode.'
+nds.user_mailer.in_person_ready_to_verify_reminder.heading.one: '%{count} day left to verify your identity in person'
+nds.user_mailer.in_person_ready_to_verify_reminder.heading.other: '%{count} days left to verify your identity in person'
+nds.user_mailer.in_person_ready_to_verify_reminder.subject: 'Reminder: Visit a Post Office by %{deadline}'
+nds.user_mailer.in_person_ready_to_verify.after_visit: 'After your visit'
+nds.user_mailer.in_person_ready_to_verify.bring_link: 'what to bring'
+nds.user_mailer.in_person_ready_to_verify.change_location_html: 'You can use this barcode at any participating Post Office. %{find_other_locations_link_html}.'
+nds.user_mailer.in_person_ready_to_verify.check_location: 'Before you go, check that the Post Office participates. No appointment needed for verifying your identity.'
+nds.user_mailer.in_person_ready_to_verify.deadline_html: 'Show this barcode at a participating Post Office by <strong>%{deadline}</strong> to verify your identity for %{sp_name}.'
+nds.user_mailer.in_person_ready_to_verify.documents_heading: 'Supporting documents'
+nds.user_mailer.in_person_ready_to_verify.documents_html: 'If your option requires two <a href="%{url}">supporting documents</a>, choose two from this list:'
+nds.user_mailer.in_person_ready_to_verify.find_location: Find a Post Office
+nds.user_mailer.in_person_ready_to_verify.heading: 'Verify your identity at a Post Office'
+nds.user_mailer.in_person_ready_to_verify.hours: Hours
+nds.user_mailer.in_person_ready_to_verify.id_heading: 'Bring this barcode and your unexpired driver’s license or state ID card'
+nds.user_mailer.in_person_ready_to_verify.learn_more_html: 'Learn more about %{bring_link_html}.'
+nds.user_mailer.in_person_ready_to_verify.line: 'Join any line. Tell the clerk you’re there to verify your identity for %{app_name}. Ask for a supervisor if needed.'
+nds.user_mailer.in_person_ready_to_verify.location: 'Your Post Office'
+nds.user_mailer.in_person_ready_to_verify.no_appointment: 'No appointment needed for verifying your identity.'
+nds.user_mailer.in_person_ready_to_verify.other_location: 'Find another location'
+nds.user_mailer.in_person_ready_to_verify.outage.body: 'You can still visit a participating Post Office. If you need services urgently, contact your agency directly.'
+nds.user_mailer.in_person_ready_to_verify.outage.results_html: 'Look for an email from no-reply@login.gov. If you haven’t received your results by %{date}, <a href="%{url}">contact us</a>.'
+nds.user_mailer.in_person_ready_to_verify.outage.title: 'Your results may be delayed until %{date}.'
+nds.user_mailer.in_person_ready_to_verify.passport: 'Show your U.S. passport book. Other forms of ID, including military IDs, aren’t accepted for this visit.'
+nds.user_mailer.in_person_ready_to_verify.passport_heading: 'Bring this barcode and your U.S. passport book'
+nds.user_mailer.in_person_ready_to_verify.real_id.current_address: 'Bring your REAL ID driver’s license or ID card. If it shows your current address, that’s all you need. If it doesn’t, also bring two supporting documents from the list below.'
+nds.user_mailer.in_person_ready_to_verify.real_id.heading: 'Option 1: REAL ID'
+nds.user_mailer.in_person_ready_to_verify.restart: 'After that date, your barcode won’t work. You’ll need to start again.'
+nds.user_mailer.in_person_ready_to_verify.results: 'Look for an email from no-reply@login.gov within 24 hours. It will tell you whether we verified your identity.'
+nds.user_mailer.in_person_ready_to_verify.scan: 'Show the barcode on your phone or a printout.'
+nds.user_mailer.in_person_ready_to_verify.state_id_only: 'Show your unexpired driver’s license or state ID card. Other IDs, including passports and military IDs, aren’t accepted for this visit.'
+nds.user_mailer.in_person_ready_to_verify.state_id.documents: 'Two supporting documents from the list below'
+nds.user_mailer.in_person_ready_to_verify.state_id.heading: 'Option 2: Standard driver’s license or state ID card'
+nds.user_mailer.in_person_ready_to_verify.state_id.intro: 'Bring your standard driver’s license or state ID card and one of the following:'
+nds.user_mailer.in_person_ready_to_verify.state_id.military_id: 'A military ID'
+nds.user_mailer.in_person_ready_to_verify.state_id.passport: 'A passport or passport card'
+nds.user_mailer.in_person_ready_to_verify.subject: 'Bring this barcode to a Post Office by %{deadline}'
+nds.user_mailer.in_person_ready_to_verify.supporting_documents:
+  - Lease
+  - Mortgage
+  - Deed of trust
+  - Voter registration card
+  - Vehicle registration card
+  - Home insurance policy
+  - Vehicle insurance policy
+nds.user_mailer.in_person_ready_to_verify.what_to_bring: 'What to bring: an unexpired ID'
+nds.user_mailer.in_person_verified.header: 'We verified your identity at the Post Office'
+nds.user_mailer.in_person_verified.intro: 'Post Office: %{location}. Date: %{date}.'
+nds.user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: 'Sign in to continue to %{sp_name}.'
+nds.user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: 'Go to %{sp_name}’s website and sign in.'
+nds.user_mailer.in_person_verified.subject: 'We verified your identity at the Post Office'
+nds.user_mailer.in_person_verified.warning_contact_us_html: 'Didn’t try to verify your identity in person? <a href="%{reset_password_url}">Reset your password</a> and <a href="%{contact_us_url}">contact us</a>.'
+nds.user_mailer.letter_reminder_14_days.body_html: '<p>You requested a verification letter on %{date_letter_was_sent}.</p><p>Sign in to %{app_name} and enter the code to finish verifying your identity. Learn more about %{help_link}.</p>'
+nds.user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: 'Didn’t get your letter? %{another_letter_link_html} to request another one.'
+nds.user_mailer.letter_reminder_14_days.finish: 'Enter verification code'
+nds.user_mailer.letter_reminder_14_days.header: 'Enter the code from your letter'
+nds.user_mailer.letter_reminder_14_days.help_link: 'verifying your address by mail'
+nds.user_mailer.letter_reminder_14_days.sign_in: 'Sign in'
+nds.user_mailer.letter_reminder_14_days.subject: 'Enter the code from your letter'
 nds.user_mailer.multi_factor_authentication.added_subject: '%{app_name} authentication method added'
 nds.user_mailer.multi_factor_authentication.auth_app_added: 'An authenticator app was added to your account'
 nds.user_mailer.multi_factor_authentication.auth_app_deleted: 'An authenticator app was removed from your account'
@@ -2155,6 +2245,9 @@ nds.user_mailer.sp_connection.instructions_html: 'If you didn’t make this chan
 nds.user_mailer.suspended_create_account.message: 'For help creating a %{app_name} account with this email address, call %{contact_number}. Give the agent this support code: %{support_code}.'
 nds.user_mailer.suspended_create_account.subject: 'We couldn’t create your account'
 nds.user_mailer.suspended_reset_password.message: 'Call %{contact_number} for help. Give the agent this support code: %{support_code}.'
+nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: 'Need services sooner? Contact %{friendly_name}.'
+nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in: 'When it arrives, sign in and enter the code from the letter.'
+nds.user_mailer.verify_by_mail_letter_requested.intro_html: 'Your %{app_name} letter should arrive at your verified address in <strong>5 to 10 days</strong>.'
 nds.verify_info.address: Address
 nds.verify_info.intro: Make sure this is correct. We’ll check it against official records.
 nds.verify_password.heading: Enter your password

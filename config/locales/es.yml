@@ -1915,6 +1915,7 @@ nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su id
 nds.link_sent.keep_open: Mantenga esta página abierta.
 nds.links.cancel_account_creation: Cancelar la creación de cuenta
 nds.mailer.event_timestamp: '%-d de %B de %Y a las %-l:%M %p'
+nds.mailer.full_date: '%-d de %B de %Y'
 nds.mailer.gsa_name: la Administración de Servicios Generales de EE. UU.
 nds.mailer.help_link: Centro de ayuda
 nds.mailer.official_communication: 'Comunicación oficial de %{agency}'
@@ -2078,6 +2079,15 @@ nds.user_mailer.account_connected_to_sp.sign_in_link: inicie sesión en su cuent
 nds.user_mailer.account_connected_to_sp.subject: Usted conectó su cuenta a %{sp_name}
 nds.user_mailer.account_disconnected_from_sp.intro: Visite %{sp_name} si desea volver a conectar su cuenta.
 nds.user_mailer.account_disconnected_from_sp.subject: Usted ha desconectado a %{sp_name} de su cuenta
+nds.user_mailer.account_verified.change_password_link: restablezca su contraseña
+nds.user_mailer.account_verified.contact_link: 'contáctenos'
+nds.user_mailer.account_verified.intro: 'Verificamos su identidad'
+nds.user_mailer.account_verified.next_sign_in.with_sp.with_cta: Inicie sesión para continuar en %{sp_name}.
+nds.user_mailer.account_verified.next_sign_in.with_sp.without_cta: Ya puede iniciar la sesión en el sitio web de %{sp_name}.
+nds.user_mailer.account_verified.next_sign_in.without_sp: Inicie sesión en %{app_name}.
+nds.user_mailer.account_verified.subject: 'Verificamos su identidad'
+nds.user_mailer.account_verified.verified_on: 'Su identidad se verificó el %{date}.'
+nds.user_mailer.account_verified.warning_contact_us_html: Si no intentó verificar su identidad, %{change_password_link_html} y %{contact_link_html}.
 nds.user_mailer.add_email_associated_with_another_account.heading: Esta dirección de correo electrónico ya está asociada a otra cuenta de %{app_name}
 nds.user_mailer.add_email_associated_with_another_account.help_html: Si no solicitó un nuevo correo electrónico o sospecha que hubo un error, visite el %{help_link_html} o %{contact_link_html}.
 nds.user_mailer.add_email_associated_with_another_account.intro_html: Esta dirección de correo electrónico ya está asociada a otra cuenta de %{app_name_html}. Para quitar esta asociación, inicie sesión en la otra cuenta con esta dirección de correo electrónico y elimine la cuenta o quite la dirección de correo electrónico.
@@ -2100,6 +2110,86 @@ nds.user_mailer.email_deleted.header: 'Se eliminó una dirección de correo elec
 nds.user_mailer.email_deleted.help_html: Si no deseaba eliminar esta dirección de correo electrónico, visite el %{help_link_html} o %{contact_link_html}.
 nds.user_mailer.email_deleted.subject: 'Se eliminó una dirección de correo electrónico de su cuenta de %{app_name}'
 nds.user_mailer.help_link_text: 'Centro de ayuda de %{app_name}'
+nds.user_mailer.idv_please_call.body.contact_message_html: Llame al <strong>%{contact_number}</strong> y proporcione el código de error <strong>%{support_code}</strong>.
+nds.user_mailer.idv_please_call.header: 'Llame a %{app_name} a más tardar el %{date}'
+nds.user_mailer.idv_please_call.subject: 'Llame a %{app_name} a más tardar el %{date} para seguir verificando su identidad'
+nds.user_mailer.in_person_completion_survey.body.privacy_html: Sus respuestas a esta encuesta estarán protegidas conforme a los siguientes <a href="%{url}">estándares de privacidad y seguridad</a>.
+nds.user_mailer.in_person_completion_survey.body.request_description: Responda a una breve encuesta anónima; sus comentarios nos ayudarán a mejorar nuestra respuesta a sus necesidades.
+nds.user_mailer.in_person_completion_survey.header: Dedique un minuto para darnos su opinión acerca de nuestro servicio
+nds.user_mailer.in_person_completion_survey.subject: '¿Cómo fue su visita a la oficina de correos?'
+nds.user_mailer.in_person_deadline_passed.body.cta: Empezar de nuevo
+nds.user_mailer.in_person_deadline_passed.header: Venció el plazo para verificar su identidad en persona
+nds.user_mailer.in_person_deadline_passed.subject: Venció el plazo para verificar su identidad en persona
+nds.user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 'Para obtener ayuda, visite el <a href="%{help_center_url}">Centro de ayuda de %{app_name}</a> o comuníquese con la agencia a la que desea acceder.'
+nds.user_mailer.in_person_failed_suspected_fraud.body.intro: 'Visita: oficina de correos de %{location}, %{date}'
+nds.user_mailer.in_person_failed_suspected_fraud.subject: No se pudo verificar su identidad en persona
+nds.user_mailer.in_person_failed.body.with_cta: Vuelva a iniciar la verificación de identidad en %{sp_or_app_name}. Le enviaremos un nuevo código de barras por correo electrónico.
+nds.user_mailer.in_person_failed.body.without_cta: Vuelva a iniciar la verificación de identidad en el sitio web de %{sp_name}. Le enviaremos un nuevo código de barras por correo electrónico.
+nds.user_mailer.in_person_failed.intro: No se pudo verificar su identidad en la oficina de correos de %{location} el %{date}.
+nds.user_mailer.in_person_failed.subject: No se pudo verificar su identidad en persona
+nds.user_mailer.in_person_failed.verifying_identity: Antes de volver a intentarlo
+nds.user_mailer.in_person_failed.verifying_step_not_expired: Su licencia de conducir o identificación emitida por el estado debe estar vigente. Actualmente no aceptamos otras formas de identificación, como pasaportes o identificaciones militares.
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb1: Compruebe que su identificación esté vigente.
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb2: 'Use una licencia de conducir, una tarjeta de identificación estatal o una libreta de pasaporte de EE. UU., no una identificación militar.'
+nds.user_mailer.in_person_failed.verifying_step_passports_enabledb3: 'Lleve la misma identificación que usó en %{app_name} para obtener el nuevo código de barras.'
+nds.user_mailer.in_person_ready_to_verify_reminder.heading.one: Le queda %{count} día para verificar su identidad en persona
+nds.user_mailer.in_person_ready_to_verify_reminder.heading.other: Le quedan %{count} días para verificar su identidad en persona
+nds.user_mailer.in_person_ready_to_verify_reminder.subject: 'Recordatorio: visite una oficina de correos a más tardar el %{deadline}'
+nds.user_mailer.in_person_ready_to_verify.after_visit: 'Después de su visita'
+nds.user_mailer.in_person_ready_to_verify.bring_link: 'lo que debe llevar'
+nds.user_mailer.in_person_ready_to_verify.change_location_html: 'Puede usar este código de barras en cualquier oficina de correos participante. %{find_other_locations_link_html}.'
+nds.user_mailer.in_person_ready_to_verify.check_location: 'Antes de ir, compruebe que la oficina de correos participe. No necesita cita para verificar su identidad.'
+nds.user_mailer.in_person_ready_to_verify.deadline_html: 'Muestre este código de barras en cualquier oficina de correos participante a más tardar el <strong>%{deadline}</strong> para terminar de verificar su identidad para %{sp_name}.'
+nds.user_mailer.in_person_ready_to_verify.documents_heading: 'Documentos comprobatorios'
+nds.user_mailer.in_person_ready_to_verify.documents_html: 'Si su opción requiere dos <a href="%{url}">documentos comprobatorios</a>, elija dos de esta lista:'
+nds.user_mailer.in_person_ready_to_verify.find_location: Buscar oficina postal
+nds.user_mailer.in_person_ready_to_verify.heading: Verifique su identidad con este código de barras en una oficina postal.
+nds.user_mailer.in_person_ready_to_verify.hours: Horario
+nds.user_mailer.in_person_ready_to_verify.id_heading: Muestre este código de barras y su identificación estatal en una oficina postal
+nds.user_mailer.in_person_ready_to_verify.learn_more_html: 'Obtenga más información sobre %{bring_link_html}.'
+nds.user_mailer.in_person_ready_to_verify.line: 'Haga cualquier fila. Diga que viene a verificar su identidad para %{app_name}. Si es necesario, pida hablar con un supervisor.'
+nds.user_mailer.in_person_ready_to_verify.location: 'Su oficina de correos'
+nds.user_mailer.in_person_ready_to_verify.no_appointment: 'No necesita cita para verificar su identidad.'
+nds.user_mailer.in_person_ready_to_verify.other_location: 'Busque otra ubicación'
+nds.user_mailer.in_person_ready_to_verify.outage.body: 'Puede ir a una oficina de correos participante. Si necesita servicios con urgencia, comuníquese directamente con su agencia.'
+nds.user_mailer.in_person_ready_to_verify.outage.results_html: 'Busque un correo de no-reply@login.gov. Si no recibe los resultados a más tardar el %{date}, <a href="%{url}">contáctenos</a>.'
+nds.user_mailer.in_person_ready_to_verify.outage.title: 'Sus resultados podrían demorarse hasta el %{date}.'
+nds.user_mailer.in_person_ready_to_verify.passport: 'Muestre su libreta de pasaporte de EE. UU. No se aceptan otras identificaciones, incluidas las militares.'
+nds.user_mailer.in_person_ready_to_verify.passport_heading: 'Lleve este código de barras y su libreta de pasaporte estadounidense'
+nds.user_mailer.in_person_ready_to_verify.real_id.current_address: 'Lleve su licencia de conducir o tarjeta de identificación REAL ID. Si no muestra su dirección actual, lleve también dos documentos comprobatorios de la lista de abajo.'
+nds.user_mailer.in_person_ready_to_verify.real_id.heading: 'Opción 1: REAL ID'
+nds.user_mailer.in_person_ready_to_verify.restart: 'Después de esa fecha, el código de barras no funcionará. Deberá comenzar de nuevo.'
+nds.user_mailer.in_person_ready_to_verify.results: En las 24 horas siguientes a su visita a la oficina de correos, recibirá un correo electrónico para informarle si se logró o no su verificación de identidad. Busque un mensaje de no-reply@login.gov en su correo electrónico.
+nds.user_mailer.in_person_ready_to_verify.scan: 'Muestre el código de barras en su teléfono o en papel.'
+nds.user_mailer.in_person_ready_to_verify.state_id_only: 'Muestre su licencia de conducir o identificación estatal vigente. No se aceptan otras identificaciones, incluidos los pasaportes y las identificaciones militares.'
+nds.user_mailer.in_person_ready_to_verify.state_id.documents: 'Dos documentos comprobatorios de la siguiente lista'
+nds.user_mailer.in_person_ready_to_verify.state_id.heading: 'Opción 2: Licencia de conducir o tarjeta de identificación estatal estándar'
+nds.user_mailer.in_person_ready_to_verify.state_id.intro: 'Lleve su licencia de conducir o tarjeta de identificación estatal estándar y una de las siguientes opciones:'
+nds.user_mailer.in_person_ready_to_verify.state_id.military_id: 'Una identificación militar'
+nds.user_mailer.in_person_ready_to_verify.state_id.passport: 'Un pasaporte o tarjeta de pasaporte'
+nds.user_mailer.in_person_ready_to_verify.subject: 'Lleve este código de barras a una oficina de correos a más tardar el %{deadline}'
+nds.user_mailer.in_person_ready_to_verify.supporting_documents:
+  - Contrato de arrendamiento
+  - Escritura de su hipoteca
+  - Escritura de fideicomiso
+  - Tarjeta de registro electoral
+  - Tarjeta de registro de su vehículo
+  - Póliza de seguro de su vivienda
+  - Póliza de seguro de su vehículo
+nds.user_mailer.in_person_ready_to_verify.what_to_bring: 'Qué llevar: una identificación vigente'
+nds.user_mailer.in_person_verified.header: 'Verificamos su identidad en la oficina de correos'
+nds.user_mailer.in_person_verified.intro: El %{date}, verificó correctamente su identidad en la oficina de correos de %{location}.
+nds.user_mailer.in_person_verified.next_sign_in.with_sp.with_cta: Inicie sesión y conecte su información verificada con %{sp_name}.
+nds.user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: Inicie sesión desde el sitio web de %{sp_name} para conectar su información verificada.
+nds.user_mailer.in_person_verified.subject: 'Verificamos su identidad en la oficina de correos'
+nds.user_mailer.in_person_verified.warning_contact_us_html: 'Si no intentó verificar su identidad en persona, <a href="%{reset_password_url}">restablezca su contraseña</a> y <a href="%{contact_us_url}">contáctenos</a>.'
+nds.user_mailer.letter_reminder_14_days.body_html: '<p>Usted solicitó una carta con un código de verificación el %{date_letter_was_sent}.</p><p>Inicie sesión de nuevo en %{app_name} e ingrese el código de verificación para terminar de verificar su identidad. Obtenga más información sobre %{help_link}.</p>'
+nds.user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: Si no recibió esta carta, %{another_letter_link_html} para solicitar otra carta.
+nds.user_mailer.letter_reminder_14_days.finish: Finalizar verificación
+nds.user_mailer.letter_reminder_14_days.header: 'Ingrese el código de su carta'
+nds.user_mailer.letter_reminder_14_days.help_link: la verificación de su dirección por correo
+nds.user_mailer.letter_reminder_14_days.sign_in: inicie sesión
+nds.user_mailer.letter_reminder_14_days.subject: 'Ingrese el código de su carta'
 nds.user_mailer.multi_factor_authentication.added_subject: 'Se agregó un método de autenticación de %{app_name}'
 nds.user_mailer.multi_factor_authentication.auth_app_added: Se agregó una aplicación de autenticación como método de autenticación
 nds.user_mailer.multi_factor_authentication.auth_app_deleted: Se eliminó una aplicación de autenticación de sus métodos de autenticación
@@ -2166,6 +2256,9 @@ nds.user_mailer.sp_connection.instructions_html: Si no fue usted, %{reset_passwo
 nds.user_mailer.suspended_create_account.message: Hubo un problema al crear su cuenta de %{app_name} con esta dirección de correo electrónico. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
 nds.user_mailer.suspended_create_account.subject: No podemos crear su cuenta
 nds.user_mailer.suspended_reset_password.message: Hubo un problema al restablecer su contraseña. Llame a nuestro centro de atención al %{contact_number} y proporcione este código - %{support_code}.
+nds.user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contacte con %{friendly_name} si necesita acceder a los servicios de esa agencia antes de que llegue su carta.
+nds.user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Cuando reciba su carta, vuelva a iniciar sesión e ingrese el código de verificación.
+nds.user_mailer.verify_by_mail_letter_requested.intro_html: 'En un plazo de <strong>5 a 10</strong> días, recibirá por correo una carta de %{app_name} en la dirección que verificamos y asociamos con usted:'
 nds.verify_info.address: Dirección
 nds.verify_info.intro: Asegúrese de que esta información sea correcta. La compararemos con registros oficiales.
 nds.verify_password.heading: Ingrese su contraseña
