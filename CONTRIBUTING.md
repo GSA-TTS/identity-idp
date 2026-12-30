@@ -76,6 +76,24 @@ If multiple pull requests iterate on the same feature, it's a good idea to use t
 In the rare case that a change should not be included in release notes, add `[skip changelog]` to
 the commit.
 
+### Dependency age policy
+
+To limit exposure to supply chain attacks, such as a hijacked maintainer account publishing a
+malicious release, new versions of npm packages and Ruby gems must be at least 7 days old before
+we adopt them. Most compromised releases are found and pulled from the registry within that time.
+
+- `make lint_dependency_age` checks every package version that a branch adds to `package-lock.json`
+  or `Gemfile.lock` against its publish date, and the `check_dependency_age` CI job runs it on pull
+  requests. Versions already on `main` are not rechecked.
+- Dependabot waits 7 days before proposing a version update (`cooldown` in
+  `.github/dependabot.yml`). Security updates are not delayed.
+- `.npmrc` sets `min-release-age=7`, so recent versions of npm skip versions newer than 7 days
+  when resolving new dependencies. Bundler has no equivalent, so pick an older gem version by hand
+  if the check fails.
+
+If an urgent security fix needs a version newer than 7 days, add it with a reason to `EXCEPTIONS` in
+`scripts/check-dependency-age.mjs`, and remove the entry once the version is old enough.
+
 ### Additional notes on pull requests and code reviews
 
 Please follow our [Code Review][review] guidelines.

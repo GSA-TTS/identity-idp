@@ -223,6 +223,25 @@ check_changelog:
         exit 0
       fi
 
+check_dependency_age:
+  stage: test
+  tags:
+    - test-pool
+  needs: []
+  variables:
+    GIT_DEPTH: 100
+  script:
+    - |
+      TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-$CI_EXTERNAL_PULL_REQUEST_TARGET_BRANCH_NAME}"
+      if [ "$TARGET_BRANCH" == "main" ]
+      then
+        git fetch origin main --quiet
+        make lint_dependency_age DEPENDENCY_AGE_BASE_REF=origin/main
+      else
+        echo "Skipping because this is not a PR or is not targeting main"
+        exit 0
+      fi
+
 migrate:
   stage: test
   tags:
