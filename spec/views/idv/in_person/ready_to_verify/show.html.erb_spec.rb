@@ -461,50 +461,67 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
     end
 
     it 'has a title matching the barcode heading' do
-      expect(view).to receive(:title=).with(t('in_person_proofing.headings.barcode'))
+      expect(view).to receive(:title=).with(t('nds.in_person_barcode.heading'))
 
       render
     end
 
-    it 'renders the form-page card with the barcode heading, success alert and stepper' do
+    it 'renders the form-page card with the barcode heading, email-sent lead and no stepper' do
       render
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.barcode'))
+      expect(rendered).to have_css('h1', text: t('nds.in_person_barcode.heading'))
       expect(rendered).to have_css(
-        '.usa-alert--success',
-        text: t('in_person_proofing.body.barcode.email_sent'),
-      )
-
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '12 / 12')
-    end
-
-    it 'renders the barcode, deadline and what to do at the Post Office' do
-      render
-
-      expect(rendered).to have_css('.card [role=figure]')
-      expect(rendered).to have_content(t('in_person_proofing.process.barcode.caption_label'))
-      expect(rendered).to have_content(
-        t(
-          'in_person_proofing.body.barcode.deadline',
-          deadline: presenter.formatted_due_date,
-          sp_name: presenter.sp_name,
+        '.auth__intro-description',
+        text: strip_tags(
+          t('nds.in_person_barcode.intro_html', deadline: presenter.formatted_due_date),
         ),
       )
-      expect(rendered).to have_css('h2', text: t('in_person_proofing.body.barcode.what_to_expect'))
-      expect(rendered).to have_content(t('in_person_proofing.process.state_id.heading'))
-      expect(rendered).to have_css("lg-click-observer[event-name='#{help_event_name}']", count: 1)
-      expect(rendered).to have_content(t('in_person_proofing.body.expect.heading'))
+      expect(rendered).not_to have_css('.usa-alert--success')
+
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
-    it 'renders the selected location and change location help' do
+    it 'renders the barcode in the barcode card and the deadline in the intro' do
       render
 
-      expect(rendered).to have_content(selected_location_details['name'])
-      expect(rendered).to have_content(t('in_person_proofing.body.barcode.retail_hours'))
-      expect(rendered).to have_link(
-        t('in_person_proofing.body.location.change_location_find_other_locations'),
+      expect(rendered).to have_css(
+        '.card.card--elevated.card--centered .stack .copy.copy--muted.copy--centered > ' \
+        '[role=figure].stack.stack--gap-12',
+      )
+      expect(rendered).not_to have_css('.usa-alert--info')
+      expect(rendered).to have_content(t('in_person_proofing.process.barcode.caption_label'))
+      expect(rendered).to have_css(
+        '.auth__intro-description strong',
+        text: presenter.formatted_due_date,
+      )
+    end
+
+    it 'omits the sections Figma omits' do
+      render
+
+      expect(rendered).not_to have_css('hr.divider')
+      expect(rendered).not_to have_content(t('in_person_proofing.body.barcode.what_to_expect'))
+      expect(rendered).not_to have_content(t('in_person_proofing.process.state_id.heading'))
+      expect(rendered).not_to have_css("lg-click-observer[event-name='#{help_event_name}']")
+      expect(rendered).not_to have_content(t('in_person_proofing.body.location.heading'))
+      expect(rendered).not_to have_content(
+        t('in_person_proofing.body.location.change_location_heading'),
+      )
+      expect(rendered).not_to have_content(t('in_person_proofing.body.expect.heading'))
+    end
+
+    it 'renders the selected location' do
+      render
+
+      expect(rendered).to have_css(
+        '.card:not(.card--elevated) .location-collection__details .location-collection__distance',
+        text: selected_location_details['name'],
+      )
+      expect(rendered).to have_css(
+        '.location-collection__hours strong',
+        text: t('nds.in_person_barcode.hours'),
       )
     end
 
@@ -519,7 +536,7 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
         ),
       )
       expect(rendered).to have_link(
-        t('in_person_proofing.body.barcode.cancel_link_text'),
+        t('nds.in_person_barcode.cancel'),
         href: idv_cancel_path(step: 'barcode'),
       )
       expect(rendered).not_to have_content(t('in_person_proofing.body.barcode.close_window'))
@@ -532,7 +549,7 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
         render
 
         expect(rendered).not_to have_css("lg-click-observer[event-name='#{sp_event_name}']")
-        expect(rendered).to have_content(t('in_person_proofing.body.barcode.close_window'))
+        expect(rendered).not_to have_content(t('in_person_proofing.body.barcode.close_window'))
       end
     end
 
@@ -557,8 +574,8 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
     context 'when the enrollment is enhanced IPP' do
       let(:enrollment) { enhanced_ipp_enrollment }
 
-      it 'has a title matching the enhanced IPP barcode heading' do
-        expect(view).to receive(:title=).with(t('in_person_proofing.headings.barcode_eipp'))
+      it 'has a title matching the barcode heading' do
+        expect(view).to receive(:title=).with(t('nds.in_person_barcode.heading'))
 
         render
       end
@@ -566,7 +583,7 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
       it 'renders the pilot badge and what to bring section' do
         render
 
-        expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.barcode_eipp'))
+        expect(rendered).to have_css('h1', text: t('nds.in_person_barcode.heading'))
         expect(rendered).to have_content(t('in_person_proofing.body.barcode.eipp_tag'))
         expect(rendered).to have_css(
           'h2',
@@ -576,6 +593,11 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
           t('in_person_proofing.process.eipp_state_id_passport.heading'),
         )
         expect(rendered).to have_css("lg-click-observer[event-name='#{help_event_name}']", count: 1)
+        expect(rendered).to have_css(
+          "lg-click-observer[event-name='#{help_event_name}'] a.usa-button--secondary",
+          text: t('nds.in_person_barcode.what_to_bring'),
+        )
+        expect(rendered).not_to have_content(t('in_person_proofing.body.barcode.questions'))
         expect(rendered).not_to have_content(
           t('in_person_proofing.body.location.change_location_heading'),
         )
@@ -594,8 +616,8 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
         )
       end
 
-      it 'has a title matching the passport barcode heading' do
-        expect(view).to receive(:title=).with(t('in_person_proofing.headings.barcode_passport'))
+      it 'has a title matching the barcode heading' do
+        expect(view).to receive(:title=).with(t('nds.in_person_barcode.heading'))
 
         render
       end
@@ -613,11 +635,16 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
 
         expect(rendered).to have_css(
           '.usa-alert--warning',
-          text: t(
-            'idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.title',
-            date: 'May 1',
+          text: strip_tags(
+            t(
+              'nds.in_person_barcode.outage_html',
+              date: 'May 1',
+              email_date: 'May 2',
+              help_url: MarketingSite.contact_url,
+            ),
           ),
         )
+        expect(rendered).to have_link(href: MarketingSite.contact_url)
       end
     end
   end

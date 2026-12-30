@@ -35,6 +35,7 @@ module Idv
 
       user_pii = pii
       user_pii[:best_effort_phone_number_for_socure] = best_effort_phone
+      user_pii[:national_id_type] = idv_session.national_id_type
       idv_session.precheck_phone = user_pii[:best_effort_phone_number_for_socure]
 
       Idv::Agent.new(user_pii).proof_resolution(
@@ -67,7 +68,9 @@ module Idv
     def proofing_vendor
       @proofing_vendor ||= begin
         # if proofing vendor A/B test is disabled, return default vendor
-        ab_test_bucket(:PROOFING_VENDOR) || IdentityConfig.store.idv_resolution_default_vendor
+        vendor = ab_test_bucket(:PROOFING_VENDOR) ||
+                 IdentityConfig.store.idv_resolution_default_vendor
+        idv_session.itin? && vendor != :mock ? :socure_kyc : vendor
       end
     end
 

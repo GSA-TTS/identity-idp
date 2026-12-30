@@ -15,12 +15,15 @@ module Idv
     def show
       @step_indicator_steps = step_indicator_steps
       @ssn = idv_session.ssn
+      @itin = idv_session.itin?
       @pii = pii
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
         .call('verify', :view, true)
 
       @had_barcode_read_failure = idv_session.had_barcode_read_failure
+      @resolution_warning = flash[:resolution_warning]
+      @resolution_warning_attempts = flash[:resolution_warning_attempts]
       process_async_state(load_async_state)
     end
 

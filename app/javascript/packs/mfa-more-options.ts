@@ -1,17 +1,5 @@
-// Expands the MFA "more options" list. Each `[data-mfa-options]` container has
-// a `[data-mfa-more]` button; clicking it reveals the hidden
-// `.mfa-options__item--extra` cards and moves focus to the first revealed
-// control.
-export function initialize(root: ParentNode = document) {
-  root.querySelectorAll<HTMLElement>('[data-mfa-options]').forEach((container) => {
-    const button = container.querySelector<HTMLButtonElement>('[data-mfa-more]');
-    button?.addEventListener('click', () => {
-      container.classList.add('mfa-options--expanded');
-      container.querySelector<HTMLElement>('.mfa-options__item--extra :is(button, a)')?.focus();
-    });
-  });
-}
+import { mfaOptions } from '@18f/identity-design-system';
 
-if (process.env.NODE_ENV !== 'test') {
-  initialize();
-}
+// Design-system authentication method list: shows the first two available
+// methods and reveals the rest from More options.
+mfaOptions.on(document.body);

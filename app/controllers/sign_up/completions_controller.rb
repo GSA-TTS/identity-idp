@@ -17,16 +17,14 @@ module SignUp
       analytics.user_registration_agency_handoff_page_visit(
         **analytics_attributes(''),
       )
-      @multiple_factors_enabled = MfaPolicy.new(current_user).multiple_factors_enabled?
-      @presenter = completions_presenter
+      assign_show_state
     end
 
     def update
       if biometric_sharing_consent_requested? && !biometric_sharing_consent_checked?
         analytics.biometric_sharing_consent_declined(issuer: current_sp.issuer)
         flash.now[:error] = t('sign_up.document_images_sharing_consent_required')
-        @multiple_factors_enabled = MfaPolicy.new(current_user).multiple_factors_enabled?
-        @presenter = completions_presenter
+        assign_show_state
         return render :show, status: :unprocessable_content
       end
 
@@ -52,6 +50,12 @@ module SignUp
     end
 
     private
+
+    def assign_show_state
+      @multiple_factors_enabled = MfaPolicy.new(current_user).multiple_factors_enabled?
+      @in_account_creation_flow = user_session[:in_account_creation_flow].present?
+      @presenter = completions_presenter
+    end
 
     def verify_profiling_passed
       return unless user_account_creation_device_profile_failed?

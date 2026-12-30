@@ -53,13 +53,16 @@ RSpec.feature 'NDS account shell' do
     expect(current_nav_item).to eq(t('account.navigation.history'))
   end
 
-  scenario 'forms in the shell still post, and the flash shows in the shell' do
+  scenario 'forms in the shell still post, and the flash shows on the Account tab' do
     email = user.email_addresses.last
     visit manage_email_confirm_delete_path(id: email.id)
     click_button t('forms.email.buttons.delete')
 
     expect(page).to have_current_path(account_path)
-    expect(page).to have_css('.account-shell__flash', text: t('email_addresses.delete.success'))
+    expect(page).to have_css(
+      '.account-shell main .account__alerts',
+      text: t('nds.dashboard_account.flash.email_deleted'),
+    )
     expect(page).not_to have_content(email.email)
   end
 

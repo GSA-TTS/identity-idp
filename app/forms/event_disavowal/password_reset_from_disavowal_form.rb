@@ -14,6 +14,8 @@ module EventDisavowal
 
     def submit(params)
       self.password = params[:password]
+      self.password_confirmation = params[:password_confirmation]
+      self.validate_confirmation = params.key?(:password_confirmation)
 
       success = valid?
       handle_valid_password if success

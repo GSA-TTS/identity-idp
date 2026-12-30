@@ -46,7 +46,17 @@ export class SpinnerButtonElement extends HTMLElement {
   }
 
   get actionMessage(): HTMLElement {
-    return this.querySelector('.spinner-button__action-message')!;
+    return this.querySelector(
+      '.spinner-button__action-message, :scope > [role="status"][data-message]',
+    )!;
+  }
+
+  /**
+   * Design system loading pattern (NDS::SpinnerButtonComponent): a hidden `.nds-spinner` and a
+   * `[data-spinner-label]` label inside the button.
+   */
+  get dsSpinner(): HTMLElement | null {
+    return this.button.querySelector(':scope > .nds-spinner');
   }
 
   get spinOnClick(): boolean {
@@ -64,12 +74,22 @@ export class SpinnerButtonElement extends HTMLElement {
 
   toggleSpinner(isVisible: boolean) {
     this.classList.toggle('spinner-button--spinner-active', isVisible);
-    this.button.classList.toggle('usa-button--active', isVisible);
 
-    if (isVisible) {
-      this.button.setAttribute('aria-disabled', 'true');
+    const { dsSpinner } = this;
+    if (dsSpinner) {
+      // The design system keeps the button's style while loading and swaps its label for the
+      // spinner, keeping the label as visually hidden text; repeat clicks are ignored in script.
+      dsSpinner.hidden = !isVisible;
+      const label = this.button.querySelector<HTMLElement>('[data-spinner-label]');
+      label?.classList.toggle('usa-sr-only', isVisible);
     } else {
-      this.button.removeAttribute('aria-disabled');
+      this.button.classList.toggle('usa-button--active', isVisible);
+
+      if (isVisible) {
+        this.button.setAttribute('aria-disabled', 'true');
+      } else {
+        this.button.removeAttribute('aria-disabled');
+      }
     }
 
     if (this.actionMessage) {
@@ -83,7 +103,11 @@ export class SpinnerButtonElement extends HTMLElement {
   }
 
   #handleLongWait = () => {
-    this.actionMessage?.classList.remove('usa-sr-only');
+    // The design-system spinner is the only visible loading state, so its message stays
+    // screen-reader only.
+    if (!this.dsSpinner) {
+      this.actionMessage?.classList.remove('usa-sr-only');
+    }
   };
 
   #preventDefaultIfSpinning = (event: MouseEvent) => {
