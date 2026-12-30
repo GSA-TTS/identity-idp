@@ -2056,6 +2056,7 @@ nds.verify_info.address: Adresse
 nds.verify_info.intro: Vérifiez que ces informations sont correctes. Nous les comparerons aux registres officiels.
 nds.verify_password.heading: Saisissez votre mot de passe
 nds.verify_personal_key.info: Une fois que vous l’avez saisie, vous recevrez une nouvelle clé.
+nds.verify_personal_key.reverify: Reconfirmer votre identité
 nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
 nds.webauthn_platform_recommended.heading: Configurez une clé d’accès pour une connexion plus sécurisée
 nds.webauthn_platform_recommended.info_html: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour vous connecter, comme pour déverrouiller votre appareil. Les clés d’accès %{phishing_resistant_html} et nous ne conservons jamais votre visage ni votre empreinte digitale.

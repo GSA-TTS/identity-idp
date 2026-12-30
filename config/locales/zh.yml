@@ -2069,6 +2069,7 @@ nds.verify_info.address: 地址
 nds.verify_info.intro: 请确认以下信息正确无误。我们会将其与官方记录进行核对。
 nds.verify_password.heading: 输入您的密码
 nds.verify_personal_key.info: 输入后，您将获得一个新的密钥。
+nds.verify_personal_key.reverify: 重新验证你的身份
 nds.webauthn_platform_recommended.cta: 添加通行密钥
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 使用您的面容、指纹或屏幕锁登录，就像解锁设备一样。通行密钥%{phishing_resistant_html}，而且我们绝不会存储您的面容或指纹。
