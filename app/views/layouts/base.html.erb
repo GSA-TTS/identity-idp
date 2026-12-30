@@ -12,6 +12,10 @@
   <% if content_for?(:meta_refresh) %>
   <meta content="<%= yield(:meta_refresh) %>" http-equiv="refresh" />
   <% end %>
+  <%# Wait pages poll with JavaScript (see `wait-page-poll`) and only reload without it. %>
+  <% if content_for?(:noscript_meta_refresh) %>
+  <noscript><meta content="<%= yield(:noscript_meta_refresh) %>" http-equiv="refresh" /></noscript>
+  <% end %>
 
   <title><%= title %> | <%= APP_NAME %></title>
 

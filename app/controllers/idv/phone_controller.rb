@@ -9,6 +9,7 @@ module Idv
     include PhoneOtpSendable
     include Idv::VerifyByMailConcern
     include IdvStepdownConcern
+    include Idv::WaitPagePollConcern
 
     attr_reader :idv_form
 
@@ -17,6 +18,10 @@ module Idv
     before_action :set_idv_form
 
     def new
+      if wait_page_poll_request? && !step.async_state_in_progress?
+        return render_wait_page_poll_ready
+      end
+
       flash.keep(:success) if should_keep_flash_success?
       analytics.idv_phone_use_different(step: params[:step]) if params[:step]
 

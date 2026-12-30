@@ -1435,6 +1435,15 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to render_template 'shared/wait'
         expect(@analytics).to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
       end
+
+      it 'renders the same wait template for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
+      end
     end
 
     context 'when the resolution proofing job result is missing' do
@@ -1452,6 +1461,17 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to render_template :show
         expect(controller.flash[:error]).to eq(I18n.t('idv.failure.timeout'))
         expect(@analytics).to have_logged_event('IdV: proofing resolution result missing')
+      end
+
+      it 'tells a background poll to reload without handling the result' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(controller.flash[:error]).to be_nil
+        expect(@analytics).not_to have_logged_event('IdV: proofing resolution result missing')
+        expect(@analytics).not_to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
       end
     end
 

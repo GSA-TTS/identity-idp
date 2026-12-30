@@ -1,0 +1,7 @@
+<%#
+locals:
+  interval_seconds - how often to check whether the wait is over
+%>
+<% content_for(:noscript_meta_refresh) { interval_seconds.to_s } %>
+<%= tag.div(data: { wait_page_poll: '', poll_interval_ms: interval_seconds.to_i * 1000 }) %>
+<%= javascript_packs_tag_once('wait-page-poll', preload_links_header: false) %>

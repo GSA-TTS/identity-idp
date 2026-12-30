@@ -766,6 +766,15 @@ RSpec.describe Idv::Socure::DocumentCaptureController do
         expect(@analytics).to have_logged_event('IdV: doc auth document_capture submitted')
       end
 
+      it 'tells a background poll to reload without submitting the result' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :update
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(@analytics).not_to have_logged_event('IdV: doc auth document_capture submitted')
+      end
+
       context 'document_type_received is different than document_type_requested' do
         let(:document_type_received) { Idp::Constants::DocumentTypes::PASSPORT }
 
@@ -800,6 +809,33 @@ RSpec.describe Idv::Socure::DocumentCaptureController do
         get(:update)
         expect(response).to render_template('idv/socure/document_capture/wait')
         expect(@analytics).to have_logged_event(:idv_doc_auth_document_capture_polling_wait_visited)
+      end
+
+      it 'renders the same wait view for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get(:update)
+
+        expect(response).to render_template('idv/socure/document_capture/wait')
+        expect(@analytics).to have_logged_event(:idv_doc_auth_document_capture_polling_wait_visited)
+      end
+
+      context 'when a background poll finds the wait timed out' do
+        before do
+          request.headers['X-Wait-Page-Poll'] = '1'
+          allow(subject).to receive(:wait_timed_out?).and_return(true)
+        end
+
+        it 'tells the page to reload without fetching the result itself' do
+          expect(subject).not_to receive(:fetch_synchronous_docv_result)
+
+          get(:update)
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(
+            :idv_doc_auth_document_capture_polling_wait_visited,
+          )
+        end
       end
 
       context 'when the wait times out' do
