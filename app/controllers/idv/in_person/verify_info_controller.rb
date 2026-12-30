@@ -13,6 +13,8 @@ module Idv
       before_action :confirm_step_allowed
 
       def show
+        return render_wait_page_poll_ready if wait_page_poll_ready?
+
         @pii = pii
         @ssn = pii[:ssn]
         @presenter = Idv::InPerson::VerifyInfoPresenter.new(enrollment: enrollment)

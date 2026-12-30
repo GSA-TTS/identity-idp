@@ -11,18 +11,21 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
     render
   end
 
-  it 'refreshes the page every 15 seconds by default' do
+  it 'polls every 15 seconds by default, refreshing only without JavaScript' do
     render
 
-    expect(view.content_for(:meta_refresh)).to eq('15')
+    expect(view.content_for(:meta_refresh)).to be_nil
+    expect(view.content_for(:noscript_meta_refresh)).to eq('15')
+    expect(rendered).to have_css('[data-wait-page-poll][data-poll-interval-ms="15000"]')
   end
 
-  it 'refreshes the page at the controller-provided interval' do
+  it 'polls at the controller-provided interval' do
     assign(:refresh_interval, 7)
 
     render
 
-    expect(view.content_for(:meta_refresh)).to eq('7')
+    expect(view.content_for(:noscript_meta_refresh)).to eq('7')
+    expect(rendered).to have_css('[data-wait-page-poll][data-poll-interval-ms="7000"]')
   end
 
   context 'in the default layout' do
@@ -79,8 +82,9 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
       )
     end
 
-    it 'keeps the meta refresh and drops the legacy step indicator and illustration' do
-      expect(view.content_for(:meta_refresh)).to eq('15')
+    it 'polls like the legacy page and drops the legacy step indicator and illustration' do
+      expect(view.content_for(:noscript_meta_refresh)).to eq('15')
+      expect(rendered).to have_css('[data-wait-page-poll]')
       expect(view.content_for(:pre_flash_content)).to be_nil
       expect(rendered).to_not have_css('img')
     end

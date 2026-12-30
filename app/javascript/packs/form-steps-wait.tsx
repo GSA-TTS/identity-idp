@@ -56,7 +56,7 @@ export function getDOMFromHTML(html: string): Document {
  * @return Whether page polls.
  */
 export function isPollingPage(dom: Document): boolean {
-  return Boolean(dom.querySelector('meta[http-equiv="refresh"]'));
+  return Boolean(dom.querySelector('[data-wait-page-poll], meta[http-equiv="refresh"]'));
 }
 
 /**

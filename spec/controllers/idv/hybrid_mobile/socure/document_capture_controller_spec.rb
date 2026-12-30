@@ -637,6 +637,24 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
         expect(@analytics).to have_logged_event(:idv_doc_auth_document_capture_polling_wait_visited)
       end
 
+      it 'renders the same wait view for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get(:update)
+
+        expect(response).to render_template('idv/socure/document_capture/wait')
+      end
+
+      it 'tells a background poll to reload once the wait times out' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+        allow(subject).to receive(:wait_timed_out?).and_return(true)
+        expect(subject).not_to receive(:fetch_synchronous_docv_result)
+
+        get(:update)
+
+        expect(response.parsed_body).to eq('ready' => true)
+      end
+
       context 'when the wait times out' do
         let(:socure_response_body) { nil }
 

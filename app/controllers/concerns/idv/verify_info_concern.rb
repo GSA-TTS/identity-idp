@@ -6,6 +6,7 @@ module Idv
     extend ActiveSupport::Concern
 
     include IdvStepdownConcern
+    include WaitPagePollConcern
 
     STEP_NAME = 'verify_info'
 
@@ -178,6 +179,10 @@ module Idv
 
     def warning_url
       idv_session_errors_warning_url(flow: flow_param)
+    end
+
+    def wait_page_poll_ready?
+      wait_page_poll_request? && !load_async_state.in_progress?
     end
 
     def process_async_state(current_async_state)

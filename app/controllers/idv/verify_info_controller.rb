@@ -13,6 +13,8 @@ module Idv
     before_action :confirm_step_allowed
 
     def show
+      return render_wait_page_poll_ready if wait_page_poll_ready?
+
       @step_indicator_steps = step_indicator_steps
       @ssn = idv_session.ssn
       @itin = idv_session.itin?

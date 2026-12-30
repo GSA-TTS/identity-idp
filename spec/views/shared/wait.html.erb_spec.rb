@@ -13,10 +13,12 @@ RSpec.describe 'shared/wait.html.erb' do
     render
   end
 
-  it 'refreshes the page every 15 seconds' do
+  it 'polls every 15 seconds with JavaScript and refreshes only without it' do
     render
 
-    expect(view.content_for(:meta_refresh)).to eq('15')
+    expect(view.content_for(:meta_refresh)).to be_nil
+    expect(view.content_for(:noscript_meta_refresh)).to eq('15')
+    expect(rendered).to have_css('[data-wait-page-poll][data-poll-interval-ms="15000"]')
   end
 
   it 'does not render the NDS form-page card in the default layout' do
@@ -50,8 +52,10 @@ RSpec.describe 'shared/wait.html.erb' do
       expect(rendered).not_to have_text(t('doc_auth.info.interstitial_thanks'))
     end
 
-    it 'keeps the meta refresh and renders no actions, like the legacy page' do
-      expect(view.content_for(:meta_refresh)).to eq('15')
+    it 'polls like the legacy page and renders no actions' do
+      expect(view.content_for(:meta_refresh)).to be_nil
+      expect(view.content_for(:noscript_meta_refresh)).to eq('15')
+      expect(rendered).to have_css('[data-wait-page-poll]')
       expect(rendered).to_not have_selector('.auth__actions')
       expect(rendered).to_not have_selector('form')
     end
