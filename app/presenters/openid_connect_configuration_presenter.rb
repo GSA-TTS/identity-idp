@@ -35,6 +35,8 @@ class OpenidConnectConfigurationPresenter
   def crypto_configuration
     {
       id_token_signing_alg_values_supported: %w[RS256],
+      id_token_encryption_alg_values_supported: [OpenidConnect::JweEncryptor::ALG],
+      id_token_encryption_enc_values_supported: [OpenidConnect::JweEncryptor::ENC],
       token_endpoint_auth_methods_supported: %w[private_key_jwt],
       token_endpoint_auth_signing_alg_values_supported: %w[RS256],
       userinfo_encryption_alg_values_supported: [OpenidConnect::JweEncryptor::ALG],
