@@ -26,7 +26,10 @@ module Idv
           flow_path: 'hybrid',
         )
 
-        @app_link = idv_passport_chip_url('document-capture-session': document_capture_session.uuid)
+        @app_link = Idv::NativeAppLink.for(
+          idv_passport_chip_url('document-capture-session': document_capture_session.uuid),
+          platform: passport_chip_offer.platform,
+        )
       end
 
       # Continues to the page that sends the person back to their computer,
