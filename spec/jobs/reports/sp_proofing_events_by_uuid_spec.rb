@@ -74,6 +74,22 @@ RSpec.describe Reports::SpProofingEventsByUuid do
       subject.perform(report_date)
     end
 
+    it 'sends the NDS version when it is turned on' do
+      reports = [
+        Reporting::EmailableReport.new(
+          title: 'Events', filename: 'events', table: [%w[UUID], %w[123abc]],
+        ),
+      ]
+      allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+      allow(subject).to receive(:build_report_maker)
+        .and_return(double(to_csv: '', as_emailable_reports: reports))
+      allow(subject).to receive(:save_report)
+
+      subject.perform(report_date)
+
+      expect(ActionMailer::Base.deliveries.last.html_part.decoded).to include('email-shell')
+    end
+
     context 'with no emails configured' do
       let(:report_emails) { [] }
 

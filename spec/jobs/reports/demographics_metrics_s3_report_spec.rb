@@ -226,6 +226,15 @@ RSpec.describe Reports::DemographicsMetricsS3Report do
         end
       end
 
+      it 'sends the NDS version when it is turned on' do
+        allow(IdentityConfig.store).to receive(:nds_report_emails_enabled).and_return(true)
+        expect(NDS::ReportMailer).to receive(:tables_report)
+          .with(hash_including(message: job.nds_preamble))
+          .exactly(mock_configs.size).times.and_call_original
+
+        job.perform
+      end
+
       it 'includes each service provider friendly name and period in the email' do
         sp_metadata.each_value do |metadata|
           expect(ReportMailer).to receive(:tables_report) do |args|
