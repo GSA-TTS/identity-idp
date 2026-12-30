@@ -55,28 +55,23 @@ module DigitalId
       [CBOR.encode(CBOR.decode(plaintext).fetch('identity')), [transcript]]
     end
 
-    # Apple's page leaves three encodings open: how the recipient key is
-    # hashed, whether the nonce is a byte or text string, and whether the info
-    # parameter is the transcript or the transcript wrapped as embedded CBOR.
-    # The envelope carries the hash of both, so the right ones can be found.
+    # As Apple's sample response settles it: the key hash is SHA-256 of the
+    # uncompressed point, the nonce is the bytes given to PKIdentityRequest,
+    # and HPKE's info is the encoded transcript.
+    # https://developer.apple.com/sample-code/wallet/identity_verification_sample.zip
     def apple_transcript(key, params)
-      point = key.public_key.to_octet_string(:uncompressed)
-      key_hash = [point, key.public_to_der, point.byteslice(1, 64)].map do |encoding|
-        OpenSSL::Digest::SHA256.digest(encoding)
-      end.find { |hash| hash == params['pkRHash'] }
-      raise Error.new(:recipient_key) if key_hash.nil?
+      key_hash = OpenSSL::Digest::SHA256.digest(key.public_key.to_octet_string(:uncompressed))
+      raise Error.new(:recipient_key) if key_hash != params['pkRHash']
 
-      [request.nonce.b, request.nonce.dup.force_encoding('UTF-8')].each do |nonce|
-        transcript = SessionTranscript.apple_in_app(
-          nonce:, merchant_id: Config.apple_merchant_id,
-          team_id: Config.apple_team_id, public_key_hash: key_hash
-        )
-        encoded = CBOR.encode(transcript)
-        [encoded, CBOR.encode(CBOR::Tagged.new(24, encoded))].each do |info|
-          return [transcript, info] if OpenSSL::Digest::SHA256.digest(info) == params['infoHash']
-        end
+      transcript = SessionTranscript.apple_in_app(
+        nonce: request.nonce.b, merchant_id: Config.apple_merchant_id,
+        team_id: Config.apple_team_id, public_key_hash: key_hash
+      )
+      info = CBOR.encode(transcript)
+      if OpenSSL::Digest::SHA256.digest(info) != params['infoHash']
+        raise Error.new(:session_transcript)
       end
-      raise Error.new(:session_transcript)
+      [transcript, info]
     end
 
     # { "response": base64url CBOR ["dcapi", { "enc", "cipherText" }] }

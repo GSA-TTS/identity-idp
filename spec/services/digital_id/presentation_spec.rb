@@ -162,11 +162,51 @@ RSpec.describe DigitalId::Presentation do
       expect(result.elements['org.iso.23220.1/family_name_unicode']).to eq('Eriksson')
     end
 
-    context 'when the info parameter is the transcript wrapped as embedded CBOR' do
-      let(:sent) { super().merge(wrapped_info: true) }
+    context "with Apple's own sample response" do
+      let(:dir) { Rails.root.join('spec/fixtures/digital_id/apple_sample_digital_id') }
+      let(:params) do
+        dir.join('session_transcript_parameters.txt').read.lines.to_h do |line|
+          line.split(': ', 2).map(&:strip)
+        end
+      end
+      let(:request) do
+        DigitalId::Request.new(
+          nonce: [params['Nonce']].pack('H*'),
+          encryption_key: OpenSSL::PKey::EC.generate('prime256v1'),
+        )
+      end
+      let(:response) do
+        Base64.strict_encode64([dir.join('hpke_envelope.cbor').read.strip].pack('H*'))
+      end
+      let(:trusted_issuers) do
+        { 'org.iso.23220.photoid.1' => [dir.join('issuer_root.crt').read] }
+      end
+      let(:now) { Time.zone.parse('2026-06-01') }
 
-      it 'is still found from the hash in the envelope' do
-        expect(result.success?).to eq(true)
+      before do
+        allow(IdentityConfig.store).to receive_messages(
+          digital_id_apple_private_key: dir.join('merchant_encryption.key').read,
+          digital_id_apple_merchant_id: params['Merchant ID'],
+          digital_id_apple_team_id: params['Team ID'],
+        )
+      end
+
+      subject(:result) do
+        described_class.new(request:, origins:, trusted_issuers:, now:).verify(format:, response:)
+      end
+
+      it 'is decrypted and passes every check, issuer and device signatures included' do
+        expect(result.error).to be_nil
+        expect(result.doc_type).to eq('org.iso.23220.photoid.1')
+      end
+
+      it 'was made for the transcript Apple publishes beside it' do
+        transcript = DigitalId::SessionTranscript.apple_in_app(
+          nonce: request.nonce, merchant_id: params['Merchant ID'], team_id: params['Team ID'],
+          public_key_hash: [params['Encryption Key Hash']].pack('H*')
+        )
+        expect(CBOR.encode(transcript).unpack1('H*'))
+          .to eq(dir.join('session_transcript.txt').read.strip.downcase)
       end
     end
 
