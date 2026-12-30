@@ -29,7 +29,8 @@ function DocumentCaptureTroubleshootingOptions({
   showDocumentTips = true,
 }: DocumentCaptureTroubleshootingOptionsProps) {
   const { t } = useI18n();
-  const { chooseIdTypePath, inPersonURL, ndsLayout, passportChipPath } = useContext(InPersonContext);
+  const { chooseIdTypePath, inPersonURL, ndsLayout, passportChipPath } =
+    useContext(InPersonContext);
   const { getHelpCenterURL } = useContext(MarketingSiteContext);
 
   return (
