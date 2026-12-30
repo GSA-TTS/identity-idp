@@ -26,17 +26,33 @@ describe('NDS ToastElement', () => {
     return document.querySelector('lg-toast') as HTMLElementTagNameMap['lg-toast'];
   }
 
-  it('opens after the show delay and marks the announcement live', () => {
+  it('marks the announcement live while it is empty, then adds the message when it opens', () => {
     const toast = addToast('data-show-delay="500" data-dismiss-after="3000"');
     expect(toast.dataset.open).to.equal('false');
+    const announcement = toast.querySelector('[data-nds-toast-announcement]')!;
+    expect(announcement.getAttribute('role')).to.equal('status');
+    expect(announcement.getAttribute('aria-live')).to.equal('polite');
+    expect(announcement.textContent!.trim()).to.equal('');
 
     clock.tick(500);
     clock.next();
 
     expect(toast.dataset.open).to.equal('true');
-    const announcement = toast.querySelector('[data-nds-toast-announcement]')!;
-    expect(announcement.getAttribute('role')).to.equal('status');
-    expect(announcement.getAttribute('aria-live')).to.equal('polite');
+    expect(announcement.querySelector('.toast__text')!.textContent).to.equal('Saved');
+    expect(announcement.querySelector('.toast__icon')).to.exist();
+  });
+
+  it('gives a screen reader time to register the region when there is no show delay', () => {
+    const toast = addToast('data-show-delay="0" data-dismiss-after="3000"');
+
+    clock.tick(149);
+    expect(toast.dataset.open).to.equal('false');
+    expect(toast.textContent!.trim()).to.equal('');
+
+    clock.tick(1);
+    clock.next();
+    expect(toast.dataset.open).to.equal('true');
+    expect(toast.textContent!.trim()).to.equal('Saved');
   });
 
   it('auto-dismisses after dismiss_after (reduced-motion removes immediately)', () => {
@@ -58,7 +74,7 @@ describe('NDS ToastElement', () => {
     const onDismiss = sinon.spy();
     toast.addEventListener('lg-toast:dismiss', onDismiss);
 
-    clock.tick(0);
+    clock.tick(150);
     clock.next();
     clock.tick(2999);
     expect(onDismiss).not.to.have.been.called();
@@ -71,7 +87,7 @@ describe('NDS ToastElement', () => {
   it('dismisses on click', () => {
     sinon.stub(window, 'matchMedia').returns({ matches: true } as MediaQueryList);
     const toast = addToast('data-show-delay="0" data-dismiss-after="0"');
-    clock.tick(0);
+    clock.tick(150);
     clock.next();
 
     toast.dispatchEvent(new MouseEvent('click'));
@@ -81,7 +97,7 @@ describe('NDS ToastElement', () => {
 
   it('does not auto-dismiss when dismiss_after <= 0', () => {
     const toast = addToast('data-show-delay="0" data-dismiss-after="0"');
-    clock.tick(0);
+    clock.tick(150);
     clock.next();
     expect(toast.dataset.open).to.equal('true');
 
