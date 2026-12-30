@@ -115,6 +115,28 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
       )
     end
 
+    context 'when applicant_pii includes national_id_type' do
+      let(:applicant_pii) do
+        super().merge(national_id_type: Idp::Constants::NationalIdType::ITIN)
+      end
+
+      it 'does not pass national_id_type to the plugins' do
+        expected_pii = applicant_pii.except(:national_id_type)
+
+        expect(progressive_proofer.residential_address_plugin).to receive(:call).with(
+          hash_including(applicant_pii: expected_pii),
+        ).and_call_original
+        expect(progressive_proofer.state_id_address_plugin).to receive(:call).with(
+          hash_including(applicant_pii: expected_pii),
+        ).and_call_original
+        expect(progressive_proofer.threatmetrix_plugin).to receive(:call).with(
+          hash_including(applicant_pii: expected_pii),
+        )
+
+        proof
+      end
+    end
+
     context 'remote unsupervised proofing' do
       it 'calls ResidentialAddressPlugin' do
         expect(progressive_proofer.residential_address_plugin).to receive(:call).with(

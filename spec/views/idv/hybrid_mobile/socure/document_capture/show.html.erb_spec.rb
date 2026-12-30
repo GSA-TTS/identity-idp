@@ -50,7 +50,7 @@ RSpec.describe 'idv/hybrid_mobile/socure/document_capture/show.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css(
         '.auth--form-page h1',
-        text: t('doc_auth.headings.document_capture'),
+        text: t('nds.document_capture.heading'),
       )
       expect(rendered).to have_css(
         ".auth__actions lg-click-observer[event-name='idv_socure_docv_redirect_requested'] " \
@@ -65,7 +65,10 @@ RSpec.describe 'idv/hybrid_mobile/socure/document_capture/show.html.erb' do
 
     it 'sets the verification header progress' do
       progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 4, total: 12),
+      )
     end
 
     context 'when an mDL is requested' do

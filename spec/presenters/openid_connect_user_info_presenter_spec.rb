@@ -336,7 +336,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
           allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
             .and_return([service_provider.issuer])
           if stepdown_pii.present?
-            OutOfBandSessionAccessor.new(rails_session_id).put_idv_resolution_stepdown(
+            OutOfBandSessionAccessor.new(rails_session_id).put_idv_stepdown(
               issuer: service_provider.issuer,
               pii: stepdown_pii,
               expiration: 5.minutes.in_seconds,
@@ -407,7 +407,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
 
         context 'with stored stepdown data for another issuer' do
           before do
-            OutOfBandSessionAccessor.new(rails_session_id).put_idv_resolution_stepdown(
+            OutOfBandSessionAccessor.new(rails_session_id).put_idv_stepdown(
               issuer: 'urn:gov:gsa:openidconnect:other',
               pii: stepdown_pii,
               expiration: 5.minutes.in_seconds,
@@ -659,7 +659,7 @@ RSpec.describe OpenidConnectUserInfoPresenter do
           identity.biometric_sharing_consent_at = Time.zone.now
           allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
             .and_return([service_provider.issuer])
-          OutOfBandSessionAccessor.new(rails_session_id).put_idv_resolution_stepdown(
+          OutOfBandSessionAccessor.new(rails_session_id).put_idv_stepdown(
             issuer: service_provider.issuer,
             pii: Pii::Attributes.new_from_hash(first_name: 'Jane', ssn: '666661234'),
             document_capture_session_uuid: document_capture_session.uuid,

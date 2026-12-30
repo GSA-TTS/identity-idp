@@ -51,6 +51,12 @@ class FrontendLogController < ApplicationController
     idv_in_person_proofing_verify_info_update_address_button_clicked
     idv_in_person_proofing_verify_info_update_ssn_button_clicked
     idv_in_person_proofing_verify_info_update_state_id_button_clicked
+    idv_incode_back_image_added
+    idv_incode_front_image_added
+    idv_incode_image_capture_failed
+    idv_incode_passport_image_added
+    idv_incode_process_id_completed
+    idv_incode_sdk_initialized
     idv_sdk_error_before_init
     idv_sdk_selfie_image_capture_closed_without_photo
     idv_sdk_selfie_image_capture_failed
