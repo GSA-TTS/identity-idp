@@ -1898,6 +1898,10 @@ nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this page open.
 nds.links.cancel_account_creation: Cancel account creation
+nds.mailer.gsa_name: 'U.S. General Services Administration'
+nds.mailer.help_link: Help Center
+nds.mailer.official_communication: This is an official communication of the %{agency}.
+nds.mailer.privacy_link: Privacy policy
 nds.manage_phone.heading: Manage phone settings
 nds.manage_phone.info_html: Choose how to get your code at <span class="text-no-wrap">%{phone}</span>. If it’s a landline, choose Phone call.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.

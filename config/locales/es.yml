@@ -1909,6 +1909,10 @@ nds.link_sent.heading: Su teléfono está conectado
 nds.link_sent.instructions: Siga las instrucciones para tomar las fotos de su identificación y su selfie, luego vuelva aquí para terminar.
 nds.link_sent.keep_open: Mantenga esta página abierta.
 nds.links.cancel_account_creation: Cancelar la creación de cuenta
+nds.mailer.gsa_name: la Administración de Servicios Generales de EE. UU.
+nds.mailer.help_link: Centro de ayuda
+nds.mailer.official_communication: 'Comunicación oficial de %{agency}'
+nds.mailer.privacy_link: Política de privacidad
 nds.manage_phone.heading: Administre la configuración del teléfono
 nds.manage_phone.info_html: Elija cómo recibir su código en el <span class="text-no-wrap">%{phone}</span>. Si es un teléfono fijo, elija Llamada telefónica.
 nds.manage_phone.one_number_instruction: Debe tener más de un número de teléfono para seleccionar otro número predeterminado.

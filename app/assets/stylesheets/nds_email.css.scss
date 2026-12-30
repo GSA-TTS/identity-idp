@@ -1,0 +1,379 @@
+@use 'foundation-emails/scss/components/normalize';
+@use 'variables/nds-email' as *;
+
+$section-gap: $space-40;
+$verification-gap: $space-40;
+$card-gap: $space-32;
+$detail-gap: $space-20;
+$gutter: $space-24;
+$paragraph-margin-bottom: $space-16;
+$hr-border: $stroke-hairline solid $border-tertiary;
+
+body,
+.email-wrapper {
+  font-optical-sizing: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body,
+td,
+th,
+p {
+  color: $text-secondary;
+  font-family: $font-family;
+  font-size: $text-body-m;
+  font-weight: $font-regular;
+  line-height: $text-line-height-body;
+  letter-spacing: $text-letter-spacing-label;
+  hyphens: none;
+}
+
+p,
+h1,
+h2,
+h3 {
+  margin: 0 0 $paragraph-margin-bottom;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+.email-wrapper {
+  background: $background-primary;
+  padding: $space-96 0;
+  text-align: center;
+}
+
+.email-shell {
+  margin: 0 auto;
+  max-width: 520px + 2 * $gutter;
+  table-layout: fixed;
+}
+
+.email-header,
+.email-content,
+.email-footer {
+  padding: 0 $gutter;
+}
+
+.email-header,
+.email-footer {
+  text-align: center;
+  line-height: 0;
+
+  img {
+    display: inline-block;
+    vertical-align: middle;
+  }
+}
+
+.email-header {
+  padding-bottom: $section-gap;
+}
+
+.email-header__logo {
+  display: inline-block;
+  text-decoration: none;
+
+  img {
+    font-size: $text-body-s;
+    line-height: $text-line-height-body;
+    width: 179px;
+    height: auto;
+  }
+}
+
+.email-content {
+  overflow-wrap: anywhere;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+.email-footer {
+  padding-top: $section-gap;
+
+  img {
+    width: 61px;
+    height: 61px;
+  }
+}
+
+.email-footer__copy {
+  padding-top: $space-24;
+}
+
+.email-footer,
+.email-footer a {
+  font-size: $text-body-s;
+  letter-spacing: 0;
+  line-height: $text-line-height-body;
+}
+
+h1,
+h2,
+h3 {
+  color: $text-primary;
+  font-weight: $text-weight-heading-section;
+  font-family: $font-family;
+}
+
+h1,
+h2 {
+  font-size: $text-heading-section;
+  letter-spacing: $text-letter-spacing-heading-section;
+  line-height: $text-line-height-heading-section;
+}
+
+h3 {
+  font-size: $text-body-m;
+}
+
+strong,
+b {
+  font-weight: $text-weight-body-m-emphasis;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: $space-4;
+}
+
+ul,
+ol {
+  margin: 0 0 $paragraph-margin-bottom;
+  padding-left: $space-24;
+}
+
+ul > li + li,
+ol > li + li {
+  margin-top: $space-12;
+}
+
+hr {
+  color: $border-tertiary;
+  border: 0;
+  border-top: $hr-border;
+  height: 0;
+  margin: $section-gap 0 ($section-gap - $stroke-hairline);
+}
+
+.email-shell .email-rule:first-child {
+  margin-top: 0;
+}
+
+.email-preheader {
+  display: none;
+  font-size: 1px;
+  line-height: 1px;
+  max-height: 0;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  /* stylelint-disable-next-line property-no-unknown -- Hides preview text in Outlook for Windows. */
+  mso-hide: all;
+}
+
+.email-action {
+  table-layout: fixed;
+}
+
+.email-action__button {
+  padding-top: $section-gap - $paragraph-margin-bottom;
+}
+
+.button table {
+  min-width: $space-96 + $space-24;
+}
+
+.button table td {
+  background-color: $base;
+  border-radius: $radius-pill;
+  box-shadow: $shadow-large;
+  /* stylelint-disable-next-line property-no-unknown -- Outlook for Windows ignores link padding. */
+  mso-padding-alt: $space-20 $space-24;
+}
+
+.button:hover table td {
+  background-color: $base-dark;
+}
+
+.button.alert table td {
+  background-color: $secondary;
+}
+
+.button.alert:hover table td {
+  background-color: $secondary-dark;
+}
+
+.button table td a {
+  color: $background-primary;
+  display: block;
+  font-weight: $text-weight-label-m-emphasis;
+  line-height: $text-body-m;
+  padding: $space-20 $space-24;
+  text-align: center;
+  text-decoration: none;
+}
+
+.email-card,
+.usa-table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.email-card {
+  border: $hr-border;
+  border-collapse: separate;
+  border-radius: $radius-24;
+  margin-top: $card-gap;
+  overflow: hidden;
+}
+
+.email-card__content {
+  overflow-wrap: anywhere;
+  padding: $space-24 - $stroke-hairline;
+
+  h3 {
+    margin: 0;
+  }
+
+  ul {
+    margin: $space-8 0 0;
+  }
+}
+
+.email-shell .email-card hr {
+  margin: $detail-gap 0 ($detail-gap - $stroke-hairline);
+}
+
+.email-location + h3 {
+  margin-top: $card-gap;
+}
+
+.email-location .email-card,
+.email-barcode {
+  margin-top: $verification-gap;
+}
+
+.email-barcode__code {
+  padding: $space-16 0;
+  text-align: center;
+
+  img {
+    height: auto;
+    margin: 0 auto $space-8;
+    width: 2 * $space-96 + $space-24;
+  }
+}
+
+.email-barcode__deadline {
+  background: $background-secondary;
+  color: $text-primary;
+  padding: $detail-gap;
+}
+
+.usa-table {
+  overflow-wrap: anywhere;
+
+  th,
+  td {
+    overflow-wrap: anywhere;
+    padding: 0 0 $detail-gap;
+  }
+
+  th + th,
+  td + td {
+    padding-left: $space-16;
+  }
+
+  th {
+    color: $text-primary;
+    font-weight: $text-weight-heading-section;
+  }
+
+  td {
+    border-top: $hr-border;
+    padding-top: $detail-gap - $stroke-hairline;
+  }
+
+  tbody tr:last-child td {
+    padding-bottom: 0;
+  }
+
+  .table-number {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+.email-report__field + .email-report__field {
+  margin-top: $detail-gap;
+  border-top: $hr-border;
+  padding-top: $detail-gap - $stroke-hairline;
+}
+
+.email-report__field strong {
+  color: $text-primary;
+}
+
+.email-card + .report-title,
+.email-card + .report-subtitle {
+  margin-top: $section-gap;
+}
+
+.email-activity .email-card {
+  margin: $section-gap 0 0;
+}
+
+.email-alert-intro {
+  margin-bottom: $space-24;
+}
+
+.usa-alert {
+  border-collapse: separate;
+  margin-bottom: $space-24;
+
+  .usa-alert__body {
+    background-color: $info-lighter;
+    border: 0;
+    border-radius: $radius-24;
+    color: $text-primary;
+    padding: $detail-gap;
+  }
+
+  &.usa-alert--warning .usa-alert__body {
+    background-color: $warning-lighter;
+  }
+
+  img {
+    display: block;
+    margin-bottom: $space-12;
+  }
+
+  .usa-alert__heading {
+    font-weight: $text-weight-body-m-emphasis;
+    margin-bottom: $space-2;
+  }
+
+  .usa-alert__heading + .usa-alert__text {
+    color: $text-secondary-on-info;
+  }
+
+  &.usa-alert--warning .usa-alert__heading + .usa-alert__text {
+    color: $text-secondary-on-warning;
+  }
+
+  .usa-alert__text > div + div {
+    margin-top: $space-8;
+  }
+}
+
+.text-center {
+  text-align: center;
+}

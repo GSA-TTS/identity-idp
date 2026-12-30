@@ -35,6 +35,7 @@ class ApplicationController < ActionController::Base
   prepend_before_action :show_flash_with_redirect_if_session_timeout
   prepend_before_action :set_locale
   before_action :disable_caching
+  before_action :share_nds_layout_with_mailers
   before_action :cache_issuer_in_cookie
   after_action :store_web_locale_in_session
 
@@ -54,7 +55,7 @@ class ApplicationController < ActionController::Base
   def nds_layout?
     return @nds_layout if defined?(@nds_layout)
 
-    @nds_layout = resolve_nds_layout
+    @nds_layout = resolve_nds_layout(cookies)
   end
 
   # for lograge
@@ -170,10 +171,19 @@ class ApplicationController < ActionController::Base
     nds_layout? ? 'nds/application' : 'application'
   end
 
-  def resolve_nds_layout
+  # Emails match the UI that the user is viewing. Resolving the layout can set a cookie that moves
+  # the browser to NDS for good. Sending an email must not do that, so use a copy of the cookies.
+  def share_nds_layout_with_mailers
+    Current.nds_layout_check = -> do
+      next @nds_layout if defined?(@nds_layout)
+      resolve_nds_layout(ActionDispatch::Cookies::CookieJar.build(request, cookies.to_h))
+    end
+  end
+
+  def resolve_nds_layout(cookies)
     return false if cookies[:nds_layout] == 'opt_out'
 
-    remember_nds_layout_for_allowed_sp
+    remember_nds_layout_for_allowed_sp(cookies)
 
     if IdentityConfig.store.ui_test_bucket_params_enabled
       case params[:ui_test_bucket]
@@ -192,7 +202,7 @@ class ApplicationController < ActionController::Base
     cookies[:nds_layout] == 'nds'
   end
 
-  def remember_nds_layout_for_allowed_sp
+  def remember_nds_layout_for_allowed_sp(cookies)
     return if cookies[:nds_layout] == 'nds'
 
     allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers

@@ -10,8 +10,8 @@ import * as sass from 'sass-embedded';
 const checkout =
   process.argv.slice(2).find((arg) => !arg.startsWith('--')) || '../identity-design-system';
 const source = resolve(checkout, 'src/scss/tokens');
-const target = 'app/assets/stylesheets/variables/_email.scss';
-const responsiveTarget = 'app/views/layouts/_email_responsive.html.erb';
+const target = 'app/assets/stylesheets/variables/_nds-email.scss';
+const responsiveTarget = 'app/views/layouts/nds/_email_responsive.html.erb';
 const lock = 'scripts/email-tokens.lock';
 const digest = (content) => createHash('sha256').update(content).digest('hex');
 

@@ -1911,6 +1911,10 @@ nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此页面打开。
 nds.links.cancel_account_creation: 取消设立账户
+nds.mailer.gsa_name: 美国联邦总务管理局
+nds.mailer.help_link: 帮助中心
+nds.mailer.official_communication: '这是%{agency}发出的正式通知。'
+nds.mailer.privacy_link: 隐私政策
 nds.manage_phone.heading: 管理电话设置
 nds.manage_phone.info_html: 选择如何在 <span class="text-no-wrap">%{phone}</span> 接收代码。如果是座机电话，请选择“电话”。
 nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。

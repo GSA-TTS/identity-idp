@@ -1898,6 +1898,10 @@ nds.link_sent.heading: Votre téléphone est connecté
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
 nds.link_sent.keep_open: Gardez cette page ouverte.
 nds.links.cancel_account_creation: Annuler la création du compte
+nds.mailer.gsa_name: l’Administration des services généraux des États-Unis
+nds.mailer.help_link: Centre d’aide
+nds.mailer.official_communication: 'Communication officielle de : %{agency}.'
+nds.mailer.privacy_link: Politique de confidentialité
 nds.manage_phone.heading: Gérer les paramètres du téléphone
 nds.manage_phone.info_html: Choisissez comment recevoir votre code au <span class="text-no-wrap">%{phone}</span>. S’il s’agit d’une ligne fixe, choisissez Appel téléphonique.
 nds.manage_phone.one_number_instruction: Vous devez avoir plus d’un numéro de téléphone pour sélectionner un autre numéro par défaut.
