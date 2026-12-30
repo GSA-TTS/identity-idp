@@ -66,8 +66,9 @@ default:
     policy: pull
 
   # The installed dev dependencies, including the output of the postinstall scripts, so that
-  # test jobs don't each spend about a minute in `npm ci`. Keyed on the lockfile and the
-  # patch-package patches. Production builds (js_build) still run their own `npm ci --omit=dev`.
+  # test jobs can skip `npm ci`. Keyed on the lockfile and the patch-package patches. On a miss
+  # (a pipeline that changes either), jobs run `npm ci` as before. Production builds (js_build)
+  # still run their own `npm ci --omit=dev`.
   - &node_modules_cache
     key:
       prefix: node-modules
@@ -112,8 +113,6 @@ install:
       policy: pull-push
     - <<: *npm_cache
       policy: pull-push
-    - <<: *node_modules_cache
-      policy: push
     - <<: *assets_cache
       policy: push
 
@@ -285,6 +284,7 @@ specs:
   cache:
     - <<: *ruby_cache
     - <<: *node_modules_cache
+    - <<: *npm_cache
     - <<: *assets_cache
   variables:
     AWS_ACCESS_KEY_ID: test
@@ -346,6 +346,7 @@ lint:
   cache:
     - <<: *ruby_cache
     - <<: *node_modules_cache
+    - <<: *npm_cache
     - <<: *assets_cache
   script:
     - *bundle_install
@@ -383,7 +384,11 @@ js_tests:
   needs:
     - job: install
   cache:
+    # js_tests pushes the node_modules cache because it is off the critical path. Uploading it
+    # from install would delay every spec shard.
     - <<: *node_modules_cache
+      policy: pull-push
+    - <<: *npm_cache
   script:
     - *npm_install_unless_cached
     - npm run test
