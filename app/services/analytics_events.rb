@@ -2122,11 +2122,12 @@ module AnalyticsEvents
   end
 
   # @param [String] created_at The created timestamp received from Socure
-  # @param [String] customer_user_id The customerUserId received from Socure
+  # @param [String] customer_user_id The customerUserId received from Socure. RiskOS webhooks do not
+  #   have it, so for those it is the one we sent.
   # @param [String] docv_transaction_token The docvTransactionToken received from Socure
   # @param [String] event_type The eventType received from Socure
   # @param [String] issuer The issuer of the Service Provider requesting IdV
-  # @param [String] reference_id The referenceId received from Socure
+  # @param [String, nil] reference_id The referenceId from Socure. RiskOS sends eval_id instead
   # @param [String] user_id The uuid of the user using Socure
   # @param [String, nil] eval_id RiskOS evaluation the webhook is about
   # @param [String, nil] capture_progress How far the user is in a RiskOS capture

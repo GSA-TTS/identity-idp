@@ -27,12 +27,11 @@ class SocureRiskosWebhookController < ApplicationController
   def create
     log_webhook_receipt
     handle_completed_evaluation if webhook_params[:event_type] == EVALUATION_COMPLETED
+    render json: { message: 'Webhook received.' }
   rescue StandardError => e
     NewRelic::Agent.notice_error(e)
-  ensure
-    # RiskOS does not resend a webhook after most errors, and the wait page checks for a result
-    # itself if none arrives.
-    render json: { message: 'Webhook received.' }, status: :ok unless performed?
+    # RiskOS resends a webhook after a 503, but not after a 500. It is safe to handle one twice.
+    render json: { message: 'Try again later.' }, status: :service_unavailable
   end
 
   private
@@ -85,7 +84,7 @@ class SocureRiskosWebhookController < ApplicationController
   def log_webhook_receipt
     analytics.idv_doc_auth_socure_webhook_received(
       created_at: webhook_params[:event_at],
-      customer_user_id: nil,
+      customer_user_id: document_capture_session&.user&.uuid,
       docv_transaction_token: document_capture_session&.socure_docv_transaction_token,
       event_type: webhook_params[:event_type],
       issuer: document_capture_session&.issuer,

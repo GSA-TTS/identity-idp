@@ -57,6 +57,7 @@ RSpec.describe SocureRiskosWebhookController do
         :idv_doc_auth_socure_webhook_received,
         socure_api: 'riskos',
         created_at: '2026-12-27T05:00:00Z',
+        customer_user_id: document_capture_session.user.uuid,
         docv_transaction_token: document_capture_session.socure_docv_transaction_token,
         event_type: 'evaluation_completed',
         issuer: 'sp-issuer',
@@ -166,13 +167,13 @@ RSpec.describe SocureRiskosWebhookController do
       end
     end
 
-    it 'still returns OK and reports the error when something fails' do
+    it 'reports the error and asks RiskOS to send the webhook again when something fails' do
       allow(SocureRiskosEvaluationJob).to receive(:perform_later).and_raise('failed')
       expect(NewRelic::Agent).to receive(:notice_error)
 
       deliver
 
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:service_unavailable)
     end
 
     it 'keeps working after RiskOS is turned off, so that open captures can finish' do
