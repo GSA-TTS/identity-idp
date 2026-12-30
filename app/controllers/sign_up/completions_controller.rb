@@ -4,7 +4,7 @@ module SignUp
   class CompletionsController < ApplicationController
     include SecureHeadersConcern
     include Idv::HistoricalAttemptsConcern
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
 
     before_action :confirm_two_factor_authenticated
     before_action :confirm_identity_verified, if: :identity_proofing_required?
@@ -17,16 +17,14 @@ module SignUp
       analytics.user_registration_agency_handoff_page_visit(
         **analytics_attributes(''),
       )
-      @multiple_factors_enabled = MfaPolicy.new(current_user).multiple_factors_enabled?
-      @presenter = completions_presenter
+      assign_show_state
     end
 
     def update
       if biometric_sharing_consent_requested? && !biometric_sharing_consent_checked?
         analytics.biometric_sharing_consent_declined(issuer: current_sp.issuer)
         flash.now[:error] = t('sign_up.document_images_sharing_consent_required')
-        @multiple_factors_enabled = MfaPolicy.new(current_user).multiple_factors_enabled?
-        @presenter = completions_presenter
+        assign_show_state
         return render :show, status: :unprocessable_content
       end
 
@@ -52,6 +50,12 @@ module SignUp
     end
 
     private
+
+    def assign_show_state
+      @multiple_factors_enabled = MfaPolicy.new(current_user).multiple_factors_enabled?
+      @in_account_creation_flow = user_session[:in_account_creation_flow].present?
+      @presenter = completions_presenter
+    end
 
     def verify_profiling_passed
       return unless user_account_creation_device_profile_failed?
@@ -116,7 +120,7 @@ module SignUp
       attributes = {
         ial2: resolved_authn_context_result.identity_proofing?,
         ialmax: resolved_authn_context_result.ialmax?,
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_stepdown: request_has_stepped_down?,
         service_provider_name: decorated_sp_session.sp_name,
         sp_session_requested_attributes: sp_session[:requested_attributes],
         page_occurence: page_occurence,
@@ -175,7 +179,7 @@ module SignUp
 
     def pii
       if request_has_stepped_down?
-        return idv_resolution_stepdown_pii
+        return idv_stepdown_pii
       end
 
       Pii::Cacher.new(current_user, user_session).fetch(current_user.active_profile&.id) ||

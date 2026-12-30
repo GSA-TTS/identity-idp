@@ -60,16 +60,22 @@ RSpec.describe 'users/delete/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the heading, subheading and bullets' do
+    it 'renders the form-page card with the heading, intro, divider and muted bullets' do
       render
 
+      expect(view.content_for(:nds_account_header)).to eq('true')
+      expect(view.content_for(:nds_page_density)).to eq('mobile-compact')
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector('.auth--form-page h1', text: t('users.delete.heading'))
       expect(rendered).to have_selector(
-        '.auth__form-page-body .auth__intro-description',
-        text: t('users.delete.subheading'),
+        '.auth__header .auth__intro-description p',
+        text: "#{t('users.delete.instructions')} #{t('users.delete.subheading')}",
       )
-      expect(rendered).to have_css('.auth__form-page-body ul.list li', count: 4)
+      expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      expect(rendered).to have_css(
+        '.auth__form-page-body .copy--muted ul.stack--gap-12 li',
+        count: 4,
+      )
       expect(rendered).to have_content(user.delete_account_bullet_key)
     end
 
@@ -86,16 +92,18 @@ RSpec.describe 'users/delete/show.html.erb' do
       expect(rendered).to have_content(t('users.delete.instructions'))
     end
 
-    it 'renders a destructive submit above a secondary cancel to the account page' do
+    it 'renders a destructive submit for the form above a tertiary cancel to the account page' do
       render
 
       expect(rendered).to have_css(
-        '.auth__actions .actions button.usa-button.usa-button--danger[type=submit]',
+        '.auth__actions .actions button.usa-button.usa-button--danger[type=submit]' \
+        '[form="delete-account-form"]',
         text: t('users.delete.actions.delete'),
       )
+      expect(rendered).to have_css("form#delete-account-form[action='#{account_delete_path}']")
       expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button--secondary[href='#{account_path}']",
-        text: t('users.delete.actions.cancel'),
+        ".auth__actions .actions a.usa-button--tertiary[href='#{account_path}']",
+        text: t('links.cancel'),
       )
     end
   end

@@ -162,6 +162,17 @@ RSpec.describe Users::WebauthnSetupController do
         expect(flash[:success]).to eq(t('notices.webauthn_configured'))
       end
 
+      context 'in the NDS layout' do
+        before { allow(controller).to receive(:nds_layout?).and_return(true) }
+
+        it 'flashes the titled authentication-method-added message' do
+          response
+
+          expect(flash[:success]).to eq(t('nds.mfa_added.webauthn'))
+          expect(flash[:success_title]).to eq(t('nds.mfa_added.title'))
+        end
+      end
+
       it 'redirects to next setup path' do
         expect(response).to redirect_to(account_url)
       end
@@ -367,7 +378,9 @@ RSpec.describe Users::WebauthnSetupController do
 
             expect(response.body).to include('auth--form-page')
             expect(response.body).to include(t('nds.webauthn_setup.platform_heading'))
-            expect(response.body).to include('1 / 2')
+            # Account creation hides the visible substep counter; screen readers still get it.
+            expect(response.body).not_to include('progress__step-counter')
+            expect(response.body).to include(t('step_indicator.substep', current: 1, total: 2))
             expect(response.body).to include('id="webauthn-form"')
           end
 

@@ -9,7 +9,7 @@ import { Cancel } from '@18f/identity-verify-flow';
 import { SpinnerButton } from '@18f/identity-spinner-button';
 import HybridDocCaptureWarning from './hybrid-doc-capture-warning';
 import TipList from './tip-list';
-import { DeviceContext, UploadContext, PassportCaptureContext } from '../context';
+import { DeviceContext, InPersonContext, UploadContext, PassportCaptureContext } from '../context';
 import {
   ImageValue,
   DefaultSideProps,
@@ -17,6 +17,7 @@ import {
 } from '../interface/documents-image-selfie-value';
 import DocumentSideAcuantCapture from './document-side-acuant-capture';
 import AcuantPassportInstructions from './acuant-passport-instructions';
+import NDSDocumentCapturePage from './nds-document-capture-page';
 
 export function PassportCaptureStep({
   defaultSideProps,
@@ -95,6 +96,7 @@ export default function PassportStep({
   const { flowPath, idType } = useContext(UploadContext);
   const { showHelpInitially } = useContext(PassportCaptureContext);
   const [showHelp, setShowHelp] = useState(showHelpInitially && isMobile);
+  const { ndsLayout } = useContext(InPersonContext);
   const isPassportCard = idType === 'passport_card';
 
   const defaultSideProps: DefaultSideProps = {
@@ -104,33 +106,57 @@ export default function PassportStep({
     onError,
   };
 
+  const tipsTitle = isMobile
+    ? t('doc_auth.tips.document_capture_passport_header')
+    : t('doc_auth.tips.document_capture_selfie_id_header_text');
+  const tips = isMobile
+    ? [
+        t('doc_auth.tips.document_capture_passport_tip1'),
+        t('doc_auth.tips.document_capture_passport_tip2'),
+      ]
+    : [
+        t('doc_auth.tips.document_capture_id_text1'),
+        t('doc_auth.tips.document_capture_id_text2'),
+        t('doc_auth.tips.document_capture_id_text3'),
+        t('doc_auth.tips.document_capture_id_text4'),
+      ];
+
+  if (ndsLayout && !showHelp) {
+    return (
+      <NDSDocumentCapturePage
+        title={
+          isPassportCard
+            ? t('doc_auth.headings.passport_card_capture')
+            : t('doc_auth.headings.passport_capture')
+        }
+        intro={
+          isPassportCard
+            ? t('doc_auth.info.passport_card_capture')
+            : t('doc_auth.info.passport_capture')
+        }
+        alert={flowPath === 'hybrid' && <HybridDocCaptureWarning />}
+        tipsTitle={t('doc_auth.tips.photo_tips_and_requirements')}
+        tips={[...tips, t('doc_auth.tips.document_capture_hint')]}
+        submitLabel={isLastStep ? t('forms.buttons.submit.default') : t('forms.buttons.continue')}
+      >
+        <PassportCaptureStep
+          defaultSideProps={defaultSideProps}
+          passportValue={value.passport}
+          backValue={value.back}
+          isPassportCard={isPassportCard}
+          showHelp={false}
+          isReviewStep={false}
+        />
+      </NDSDocumentCapturePage>
+    );
+  }
+
   return (
     <>
       {flowPath === 'hybrid' && <HybridDocCaptureWarning className="margin-bottom-4" />}
       <PassportCaptureSubheaderOne isPassportCard={isPassportCard} />
       <PassportCaptureInfo isPassportCard={isPassportCard} />
-      {isMobile && (
-        <TipList
-          titleClassName="margin-bottom-0 text-bold"
-          title={t('doc_auth.tips.document_capture_passport_header')}
-          items={[
-            t('doc_auth.tips.document_capture_passport_tip1'),
-            t('doc_auth.tips.document_capture_passport_tip2'),
-          ]}
-        />
-      )}
-      {!isMobile && (
-        <TipList
-          titleClassName="margin-bottom-0 text-bold"
-          title={t('doc_auth.tips.document_capture_selfie_id_header_text')}
-          items={[
-            t('doc_auth.tips.document_capture_id_text1'),
-            t('doc_auth.tips.document_capture_id_text2'),
-            t('doc_auth.tips.document_capture_id_text3'),
-            t('doc_auth.tips.document_capture_id_text4'),
-          ]}
-        />
-      )}
+      <TipList titleClassName="margin-bottom-0 text-bold" title={tipsTitle} items={tips} />
       <PassportCaptureStep
         defaultSideProps={defaultSideProps}
         passportValue={value.passport}

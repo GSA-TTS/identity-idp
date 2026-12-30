@@ -4,8 +4,8 @@ module TwoFactorAuthentication
   # The WebauthnVerificationController class is responsible webauthn verification at sign in
   class WebauthnVerificationController < ApplicationController
     include TwoFactorAuthenticatable
-    include NewDeviceConcern
 
+    before_action :confirm_user_is_not_suspended
     before_action :confirm_webauthn_enabled, only: :show
 
     def show

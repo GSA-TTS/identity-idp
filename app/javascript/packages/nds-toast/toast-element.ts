@@ -2,6 +2,13 @@ const DEFAULT_SHOW_DELAY_MS = 500;
 const DEFAULT_DISMISS_AFTER_MS = 3000;
 const TOAST_DURATION_MS = 300;
 
+/**
+ * The least time between the announcement region going live and its message
+ * arriving: a screen reader has to register a live region before it will
+ * announce what is added to it.
+ */
+const MIN_ANNOUNCE_DELAY_MS = 150;
+
 class ToastElement extends HTMLElement {
   #dismissing = false;
 
@@ -21,14 +28,27 @@ class ToastElement extends HTMLElement {
 
     this.addEventListener('click', this.#onClick);
 
-    const showDelay = this.#numberDataset('showDelay', DEFAULT_SHOW_DELAY_MS);
+    // Screen readers announce what is added to a live region that already
+    // exists, not a region that appears with its text already inside. So the
+    // region goes live now, empty, and the message is put into it when the
+    // toast opens.
+    const announcement = this.querySelector('[data-nds-toast-announcement]');
+    const message = document.createDocumentFragment();
+    if (announcement) {
+      message.append(...announcement.childNodes);
+      announcement.setAttribute('role', 'status');
+      announcement.setAttribute('aria-live', 'polite');
+    }
+
+    const showDelay = Math.max(
+      this.#numberDataset('showDelay', DEFAULT_SHOW_DELAY_MS),
+      MIN_ANNOUNCE_DELAY_MS,
+    );
 
     this.#showTimer = window.setTimeout(() => {
       requestAnimationFrame(() => {
         this.dataset.open = 'true';
-        const announcement = this.querySelector('[data-nds-toast-announcement]');
-        announcement?.setAttribute('role', 'status');
-        announcement?.setAttribute('aria-live', 'polite');
+        announcement?.append(message);
         this.#scheduleAutoDismiss();
       });
     }, showDelay);
@@ -47,6 +67,7 @@ class ToastElement extends HTMLElement {
     this.#dismissing = true;
     this.#clearTimers();
     this.dataset.open = 'false';
+    this.dispatchEvent(new Event('lg-toast:dismiss'));
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.remove();

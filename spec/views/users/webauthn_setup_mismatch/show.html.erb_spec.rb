@@ -36,23 +36,18 @@ RSpec.describe 'users/webauthn_setup_mismatch/show.html.erb' do
   context 'in the NDS layout' do
     before { allow(view).to receive(:nds_layout?).and_return(true) }
 
-    it 'renders the presenter heading under a warning status icon and divider' do
+    it 'renders the presenter heading under a warning status icon without a divider' do
       expect(rendered).to have_css('.auth__header--with-media .nds-status-icon--warning .usa-icon')
-      expect(rendered).to have_css('.auth--form-page h1', text: presenter.heading)
+      expect(rendered).to have_css('.auth--form-page h1', text: presenter.nds_heading)
       expect(rendered).to have_css('h1', count: 1)
-      expect(rendered).to have_css('.auth__form-page-body > hr.divider')
+      expect(rendered).not_to have_css('hr.divider')
       expect(rendered).not_to have_css('img')
     end
 
-    it 'renders the description and the undo explanation' do
-      expect(rendered).to have_css(
-        '.auth__form-page-body .copy--muted p',
-        text: presenter.description,
-      )
-      expect(rendered).to have_css(
-        '.auth__form-page-body .copy--muted p',
-        text: t('webauthn_setup_mismatch.description_undo'),
-      )
+    it 'renders the description, including the undo explanation, as the intro' do
+      expect(rendered).to have_css('.auth__intro-description', text: presenter.nds_description)
+      expect(rendered).not_to have_content(t('webauthn_setup_mismatch.description_undo'))
+      expect(rendered).not_to have_css('.auth__form-page-body')
     end
 
     it 'renders a primary continue (PATCH) above a tertiary undo (DELETE)' do
@@ -73,10 +68,14 @@ RSpec.describe 'users/webauthn_setup_mismatch/show.html.erb' do
     context 'when the new configuration is a platform authenticator' do
       let(:configuration) { create(:webauthn_configuration, platform_authenticator: true) }
 
-      it 'renders the passkey heading' do
+      it 'renders the passkey heading and description' do
         expect(rendered).to have_css(
           '.auth--form-page h1',
-          text: t('webauthn_setup_mismatch.heading.webauthn_platform'),
+          text: t('nds.webauthn_setup_mismatch.platform_heading'),
+        )
+        expect(rendered).to have_css(
+          '.auth__intro-description',
+          text: t('nds.webauthn_setup_mismatch.platform_description'),
         )
       end
     end

@@ -116,20 +116,28 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'renders every backup code in the two-column code grid' do
+    it 'renders every backup code in the code list' do
       render
 
-      expect(rendered).to have_css('.card .card__code-grid .card__code-grid-col', count: 2)
-      expect(rendered).to have_css('.card__code-grid code.card__value', count: number_of_codes)
+      expect(rendered).to have_css(
+        '.card ul.code-list > li.code-list__item',
+        count: number_of_codes,
+      )
       @codes.each do |code|
-        expect(rendered).to have_css('code', text: RandomPhrase.format(code, separator: '-'))
+        expect(rendered).to have_css(
+          'li.code-list__item',
+          text: RandomPhrase.format(code, separator: '-'),
+        )
       end
     end
 
-    it 'renders copy, download and print tertiary actions under a divider' do
+    it 'renders copy, download and print tertiary actions in the code actions row' do
       render
 
-      expect(rendered).to have_css('.card hr.divider')
+      expect(rendered).to have_css(
+        '.card .code-actions .code-actions__list .usa-button--md',
+        count: 3,
+      )
       expect(rendered).to have_css(
         "lg-clipboard-button[clipboard-text='#{@codes.join(' ')}'] button.usa-button--tertiary",
         text: t('components.clipboard_button.label'),
@@ -144,16 +152,16 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'renders the required acknowledgment checkbox in a card' do
+    it 'renders the required bordered acknowledgment checkbox' do
       render
 
       expect(rendered).to have_css(
-        '.card .checkbox input.checkbox__input[type=checkbox][required]' \
+        '.checkbox input.checkbox__input.checkbox__input--bordered[type=checkbox][required]' \
         '[name="backup_code_accepted_form[backup_code_notice_accepted]"]',
         visible: :all,
       )
       expect(rendered).to have_css(
-        '.checkbox__label.checkbox__label--regular .checkbox__label-text',
+        '.checkbox__label .checkbox__label-text',
         text: t('nds.backup_codes.acknowledgment'),
       )
     end
@@ -189,14 +197,26 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       it 'renders a tertiary choose-another-method delete submit' do
         render
 
-        expect(rendered).to have_css(".auth__actions form[action='#{backup_code_delete_path}']")
         expect(rendered).to have_css(
-          '.auth__actions form input[name=_method][value=delete]',
+          "form#backup-code-delete-form[action='#{backup_code_delete_path}']",
+        )
+        expect(rendered).to have_css(
+          '#backup-code-delete-form input[name=_method][value=delete]',
           visible: :all,
         )
         expect(rendered).to have_css(
-          '.auth__actions button.usa-button--tertiary',
+          '.auth__actions button.usa-button--tertiary[type=submit][form=backup-code-delete-form]',
           text: t('nds.mfa.choose_another_method'),
+        )
+      end
+
+      it 'keeps the delete form outside the acknowledgment form' do
+        render
+
+        expect(rendered).to_not have_css("form[action='#{backup_code_continue_path}'] form")
+        expect(rendered).to_not have_css(
+          "form[action='#{backup_code_continue_path}'] input[name=_method][value=delete]",
+          visible: :all,
         )
       end
     end
@@ -210,7 +230,7 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
         render
 
         progress = view.content_for(:nds_header_progress)
-        expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
+        expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
       end
     end
   end

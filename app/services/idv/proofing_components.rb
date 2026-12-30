@@ -46,6 +46,10 @@ module Idv
       end
     end
 
+    def national_id_type
+      idv_session.national_id_type
+    end
+
     def address_check
       if idv_session.verify_by_mail?
         'gpo_letter'
@@ -86,6 +90,7 @@ module Idv
         residential_resolution_check:,
         resolution_check:,
         address_check:,
+        national_id_type:,
         threatmetrix:,
         threatmetrix_review_status:,
         hybrid_mobile_threatmetrix:,

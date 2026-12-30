@@ -72,6 +72,9 @@ class Analytics
 
     attributes[:git_sha] = IdentityConfig::GIT_SHA
     attributes[:git_branch] = IdentityConfig::GIT_BRANCH
+
+    attributes[:ui_refresh_bucket] = bucket
+
     attributes.merge!(browser_attributes)
   end
 
@@ -117,6 +120,19 @@ class Analytics
       browser_mobile: browser.device.mobile?,
       browser_bot: browser.bot?,
     }
+  end
+
+  def bucket
+    return nil unless request.respond_to?(:cookie_jar)
+
+    nds_layout = request.cookie_jar[:nds_layout]
+    return 'opt_out' if nds_layout == 'opt_out'
+
+    if nds_layout == 'nds' || IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers.include?(sp)
+      return 'nds'
+    end
+
+    'legacy'
   end
 
   def referer

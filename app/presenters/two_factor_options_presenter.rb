@@ -106,6 +106,14 @@ class TwoFactorOptionsPresenter
       TwoFactorAuthentication::PersonalKeyPolicy.new(user).enabled?
   end
 
+  def nds_step_up_intro
+    if piv_cac_required?
+      t('nds.mfa_setup.intro_piv_cac')
+    else
+      t('nds.mfa_setup.intro_phishing_resistant')
+    end
+  end
+
   def skip_path
     if show_cancel_return_to_sp?
       return_to_sp_cancel_path
