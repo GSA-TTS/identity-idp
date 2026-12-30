@@ -73,20 +73,13 @@ RSpec.describe 'users/verify_personal_key/new.html.erb' do
       expect(form.at_css('button[type=submit]').text).to include(t('forms.buttons.continue'))
     end
 
-    it 'keeps the reverify option and the cancel link to the account page' do
+    it 'keeps Cancel and omits reactivating without a key, as Figma does' do
       render
 
+      expect(rendered).not_to have_css("form[action='#{reactivate_account_path}']", visible: :all)
+      expect(rendered).not_to have_content(t('links.account.reactivate.without_key'))
       expect(rendered).to have_css(
-        ".auth__actions form[action='#{reactivate_account_path}'] " \
-        "input[name='_method'][value='put']",
-        visible: :all,
-      )
-      expect(rendered).to have_css(
-        ".auth__actions form[action='#{reactivate_account_path}'] button.usa-button--tertiary",
-        text: t('links.account.reactivate.without_key'),
-      )
-      expect(rendered).to have_css(
-        ".auth__actions a.usa-button--tertiary[href='#{account_path}']",
+        "form .actions a.usa-button--tertiary[href='#{account_path}']",
         text: t('links.cancel'),
       )
     end
@@ -109,7 +102,7 @@ RSpec.describe 'users/verify_personal_key/new.html.erb' do
         render
 
         expect(rendered).to have_css(
-          ".auth__actions a.usa-button--tertiary[href='#{sign_up_cancel_path}']",
+          "form .actions a.usa-button--tertiary[href='#{sign_up_cancel_path}']",
           text: t('links.cancel_account_creation'),
         )
       end

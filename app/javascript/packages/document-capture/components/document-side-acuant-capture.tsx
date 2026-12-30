@@ -11,6 +11,7 @@ import type {
 import AcuantCapture, { AcuantDocumentType } from './acuant-capture';
 import SelfieCaptureContext from '../context/selfie-capture';
 import UploadContext from '../context/upload';
+import { InPersonContext } from '../context';
 
 interface DocumentSideAcuantCaptureProps {
   side: 'front' | 'back' | 'passport' | 'selfie';
@@ -65,6 +66,7 @@ function DocumentSideAcuantCapture({
   const { changeStepCanComplete } = useContext(FormStepsContext);
   const { isDesktopTestMode, isUploadEnabled } = useContext(SelfieCaptureContext);
   const { idType } = useContext(UploadContext);
+  const { ndsLayout } = useContext(InPersonContext);
   const isUploadAllowed = isDesktopTestMode || isUploadEnabled;
   const stepCanComplete = !isReviewStep ? undefined : true;
   const isPassportCardBack = idType === 'passport_card' && side === 'back';
@@ -86,14 +88,19 @@ function DocumentSideAcuantCapture({
       /* i18n-tasks-use t('doc_auth.headings.document_capture_passport_card') */
       /* i18n-tasks-use t('doc_auth.headings.document_capture_passport_card_back') */
       /* i18n-tasks-use t('doc_auth.headings.document_capture_selfie') */
-      label={t(`doc_auth.headings.document_capture_${labelSide}`)}
+      label={
+        (ndsLayout && isPassportCardFront && t('doc_auth.headings.passport_card_front_short')) ||
+        (ndsLayout && isPassportCardBack && t('doc_auth.headings.passport_card_back_short')) ||
+        t(`doc_auth.headings.document_capture_${labelSide}`)
+      }
       /* i18n-tasks-use t('doc_auth.headings.back') */
       /* i18n-tasks-use t('doc_auth.headings.front') */
       /* i18n-tasks-use t('doc_auth.headings.passport') */
       /* i18n-tasks-use t('doc_auth.headings.passport_card') */
       /* i18n-tasks-use t('doc_auth.headings.passport_card_back') */
       /* i18n-tasks-use t('doc_auth.headings.selfie') */
-      bannerText={t(`doc_auth.headings.${bannerSide}`)}
+      // The NDS drop zone shows the label as its heading instead.
+      bannerText={ndsLayout ? undefined : t(`doc_auth.headings.${bannerSide}`)}
       value={value}
       onChange={(nextValue, metadata) => {
         onChange({

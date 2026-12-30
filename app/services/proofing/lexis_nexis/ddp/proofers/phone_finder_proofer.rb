@@ -75,6 +75,7 @@ module Proofing
           def phone_metadata(response_body, parsed_response)
             {
               request_id: parsed_response.request_id,
+              account_lex_id: response_body['account_lex_id_number'],
               carrier: response_body['phonefinder.primary_phone.carrier'],
               deceased: response_body['phonefinder.deceased_indicators'],
               consumer_time_last_seen_with_phones:

@@ -218,6 +218,12 @@ class OpenidConnectTokenForm
                  t('openid_connect.token.errors.invalid_code'),
                  type: :invalid_code
     end
+
+    if token_exchange_scope_requested? && actor_handoff.blank?
+      errors.add :code,
+                 t('openid_connect.token.errors.invalid_code'),
+                 type: :invalid_code
+    end
   end
 
   def validate_code_verifier
@@ -248,19 +254,30 @@ class OpenidConnectTokenForm
   def validate_client_assertion
     return if identity.blank?
 
-    validator = OpenidConnectClientAssertionValidator.new(
+    client_assertion_validator.errors.each do |error|
+      errors.add(error.attribute, error.message, type: error.type)
+    end
+  end
+
+  # Built once per request: the validator records the assertion's `jti` as used, and the form is
+  # asked whether it is valid more than once while the response is built.
+  def client_assertion_validator
+    @client_assertion_validator ||= OpenidConnectClientAssertionValidator.new(
       client_assertion:,
       client_id:,
       service_provider:,
       audience_url: api_openid_connect_token_url,
     )
-    validator.errors.each do |error|
-      errors.add(error.attribute, error.message, type: error.type)
-    end
   end
 
   def validate_consent
     return if identity.user.blank?
+    return if actor_handoff.blank?
+
+    if target_issuer.blank?
+      errors.add(:code, :invalid_target_requested, message: 'Invalid target requested')
+      return
+    end
 
     return if UserConsentSts.consent_valid?(
       user: identity.user, target_issuer:,
@@ -271,9 +288,7 @@ class OpenidConnectTokenForm
   end
 
   def target_issuer
-    IdentityConfig.store.token_exchange_allowed_targets
-      .find { |target| target.fetch(:resource) == token_exchange_resource }
-      &.fetch(:issuer)
+    StsResource.find_by(uri: token_exchange_resource)&.issuer
   end
 
   def token_exchange_resource

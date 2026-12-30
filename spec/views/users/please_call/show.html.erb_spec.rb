@@ -33,9 +33,9 @@ RSpec.describe 'users/please_call/show.html.erb' do
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
-    it 'renders the contact details in the card body' do
+    it 'renders the contact details in the intro' do
       expect(rendered).to have_css(
-        '.auth__form-page-body p',
+        '.auth__intro-description p',
         text: strip_tags(
           t(
             'users.suspended_sign_in_account.contact_details',
@@ -55,7 +55,7 @@ RSpec.describe 'users/please_call/show.html.erb' do
 
     it 'renders the support code as an inline field readout within the sentence' do
       expect(rendered).to have_css(
-        '.auth__form-page-body p',
+        '.auth__intro-description p',
         text: strip_tags(t('users.suspended_sign_in_account.error_details', error_code: 'EFGHI')),
       )
       expect(rendered).to have_css(

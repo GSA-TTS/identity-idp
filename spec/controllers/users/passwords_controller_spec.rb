@@ -389,5 +389,92 @@ RSpec.describe Users::PasswordsController do
         expect(response).to render_template(:edit)
       end
     end
+
+    context 'auth-only user has a site key' do
+      let(:user) { create(:user) }
+
+      before do
+        create_site_key(user)
+        stub_sign_in(user)
+      end
+
+      it 'redirects to capture password when the site key is locked' do
+        get :edit
+
+        expect(response).to redirect_to(capture_password_path)
+        expect(controller.user_session[:stored_location]).to eq(manage_password_url)
+      end
+
+      it 'renders form when the site key is unlocked in the session' do
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).unlock(user.password)
+
+        get :edit
+
+        expect(response).to render_template(:edit)
+      end
+
+      it 'keeps prompting until the person enters their password' do
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).mark_unavailable
+
+        2.times do
+          get :edit
+
+          expect(response).to redirect_to(capture_password_path)
+        end
+      end
+
+      it 'does not change the password while the site key is locked and no unlock was attempted' do
+        get :edit
+
+        expect do
+          patch :update, params: {
+            update_user_password_form: {
+              password: 'salty pickles #2',
+              password_confirmation: 'salty pickles #2',
+            },
+          }
+        end.to_not(change { user.reload.encrypted_password_digest })
+
+        expect(response).to redirect_to(capture_password_path)
+      end
+
+      it 'keeps the password and logs when the cached site key cannot be decrypted' do
+        stub_analytics
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).unlock(user.password)
+        allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
+          .and_raise(Encryption::EncryptionError, 'cannot decrypt')
+
+        expect do
+          patch :update, params: {
+            update_user_password_form: {
+              password: 'salty pickles #2',
+              password_confirmation: 'salty pickles #2',
+            },
+          }
+        end.to_not(change { user.reload.encrypted_password_digest })
+
+        expect(response).to render_template(:edit)
+        expect(@analytics).to have_logged_event(
+          :site_key_unlock_failed, error: 'cannot decrypt', replaced: false
+        )
+      end
+
+      it 'allows the password change if the site key stayed locked after an unlock attempt' do
+        controller.user_session[:site_key_unlock_attempted] = true
+
+        get :edit
+        expect(response).to render_template(:edit)
+
+        patch :update, params: {
+          update_user_password_form: {
+            password: 'salty pickles #2',
+            password_confirmation: 'salty pickles #2',
+          },
+        }
+
+        expect(response).to redirect_to(account_path)
+        expect(controller.user_session).to_not have_key(:site_key_unlock_attempted)
+      end
+    end
   end
 end
