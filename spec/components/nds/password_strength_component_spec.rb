@@ -35,6 +35,28 @@ RSpec.describe NDS::PasswordStrengthComponent, type: :component do
     )
   end
 
+  it 'renders the DS status badges and keeps the polite feedback visually hidden' do
+    rendered = render_strength
+
+    set = '.password-strength__row > .password-strength__feedback-set[aria-hidden="true"]'
+    expect(rendered).to have_css(
+      "#{set} > .badge.badge--error",
+      text: t('instructions.password.strength.1'),
+      visible: :all,
+    )
+    expect(rendered).to have_css(
+      "#{set} > .badge.badge--warning",
+      text: t('instructions.password.strength.3'),
+      visible: :all,
+    )
+    expect(rendered).to have_css(
+      "#{set} > .badge.badge--success",
+      text: t('instructions.password.strength.strong'),
+      visible: :all,
+    )
+    expect(rendered).to have_css('.password-strength__feedback.usa-sr-only', visible: :all)
+  end
+
   it 'merges extra class and data options onto the host' do
     host = render_strength(class: 'margin-top-2', data: { foo: 'bar' }).css(
       'lg-nds-password-strength',

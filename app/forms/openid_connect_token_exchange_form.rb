@@ -125,7 +125,7 @@ class OpenidConnectTokenExchangeForm
 
   def validate_target
     return if audience.blank?
-    return if target&.token_exchange_target?
+    return if target_config.present?
 
     errors.add(:audience, :invalid)
   end
@@ -155,15 +155,13 @@ class OpenidConnectTokenExchangeForm
   end
 
   def validate_audience_matches_resource
-    return if target_config&.fetch(:issuer, nil) == audience
+    return if target_config&.issuer == audience
 
     errors.add(:audience, :invalid)
   end
 
   def target_config
-    IdentityConfig.store.token_exchange_allowed_targets.find do |target|
-      target[:resource] == resource
-    end
+    StsResource.find_by(uri: resource)
   end
 
   def validate_actor_return_log
@@ -278,10 +276,6 @@ class OpenidConnectTokenExchangeForm
 
   def actor
     @actor ||= ServiceProvider.find_by(issuer: client_id)
-  end
-
-  def target
-    @target ||= ServiceProvider.active.find_by(issuer: audience)
   end
 
   def target_identity

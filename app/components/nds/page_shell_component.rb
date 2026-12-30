@@ -17,11 +17,10 @@ module NDS
     }.freeze
 
     renders_one :chrome
-    renders_one :footer
     renders_one :body
 
     attr_reader :page_class, :density, :align, :surface, :width, :hide_chrome, :hide_footer,
-                :main_tag, :transition
+                :main_tag, :transition, :auth_entry
 
     MODIFIERS.each do |name, values|
       validates name, inclusion: { in: values }, allow_nil: true
@@ -36,7 +35,8 @@ module NDS
       main_tag: :main,
       transition: true,
       hide_chrome: false,
-      hide_footer: false
+      hide_footer: false,
+      auth_entry: false
     )
       @page_class = page_class.to_s.squish
       @width = normalize(width)
@@ -47,6 +47,7 @@ module NDS
       @transition = transition
       @hide_chrome = hide_chrome
       @hide_footer = hide_footer
+      @auth_entry = auth_entry
     end
 
     def body_class
@@ -63,6 +64,14 @@ module NDS
         class: 'auth-page__main',
         id: ('main-content' if main_tag.to_sym == :main),
       }
+    end
+
+    # Flex column around the main; it carries the DS view-transition hook.
+    def main_wrapper_options
+      {
+        class: 'display-flex flex-column flex-1',
+        data: ({ nds_page_transition: '' } if transition),
+      }.compact
     end
 
     private

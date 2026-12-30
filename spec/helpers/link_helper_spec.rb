@@ -22,6 +22,61 @@ RSpec.describe LinkHelper do
       expect(link).to have_css('.usa-link--external')
     end
 
+    context 'in the NDS layout' do
+      before { define_singleton_method(:nds_layout?) { true } }
+
+      it 'omits the legacy external link class' do
+        expect(link).to have_css('[target=_blank]')
+        expect(link).not_to have_css('.usa-link--external')
+      end
+    end
+
+    context 'inside a component whose view context is in the NDS layout' do
+      before do
+        view_context = Object.new
+        view_context.define_singleton_method(:nds_layout?) { true }
+        define_singleton_method(:helpers) { view_context }
+      end
+
+      it 'omits the legacy external link class' do
+        expect(link).not_to have_css('.usa-link--external')
+      end
+    end
+
+    context 'inside a component whose view context is in the legacy layout' do
+      before do
+        view_context = Object.new
+        view_context.define_singleton_method(:nds_layout?) { false }
+        define_singleton_method(:helpers) { view_context }
+      end
+
+      it 'adds design system external link class' do
+        expect(link).to have_css('.usa-link--external')
+      end
+    end
+
+    context 'inside a component rendered without an auth context' do
+      before do
+        view_context = Object.new.tap do |view|
+          view.define_singleton_method(:nds_layout?) { raise Devise::MissingWarden }
+        end
+        define_singleton_method(:helpers) { view_context }
+      end
+
+      it 'falls back to the legacy external link class' do
+        expect(link).to have_css('.usa-link--external')
+      end
+    end
+
+    context 'with an explicit nds_layout option' do
+      let(:html_options) { { nds_layout: true } }
+
+      it 'omits the legacy external link class without rendering the option' do
+        expect(link).not_to have_css('.usa-link--external')
+        expect(link).not_to have_css('[nds_layout]')
+      end
+    end
+
     context 'with unsafe html' do
       let(:name) { '<span data-unsafe>Link</span>' }
 
