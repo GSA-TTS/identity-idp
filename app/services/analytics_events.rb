@@ -5720,6 +5720,8 @@ module AnalyticsEvents
   # @param [String] customer_user_id user uuid sent to socure
   # @param [Hash] reason_codes socure internal reason codes for accept reject decision
   # @param [Hash] alternate_result Details for proofing attempt with primary vendor
+  # @option vendor [String,nil] result.account_lex_id Account-level LexID from DDP
+  # @option alternate_result [String,nil] result.account_lex_id Account-level LexID from DDP
   # @param [Boolean, nil] manual_review Phone was manually reviewed
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
   #   correlation id, and transaction id
