@@ -7,7 +7,7 @@ RSpec.feature 'passport chip hand-off step' do
 
   let(:top_suggestion) { 100 }
   let(:recovery) { 0 }
-  let(:platforms) { ['iphone'] }
+  let(:platforms) { %w[iphone android] }
   let(:suggestion_button) { t('doc_auth.passport_chip.suggestion.button') }
 
   before do
@@ -165,12 +165,34 @@ RSpec.feature 'passport chip hand-off step' do
   context 'on an Android phone', driver: :android_rack_test do
     let(:recovery) { 0 }
 
-    it 'offers nothing' do
+    it 'suggests the app above the choices, and returns to them on leaving' do
       expect(page).to have_current_path(idv_choose_id_type_path)
-      expect(page).not_to have_content(t('doc_auth.passport_chip.suggestion.heading'))
+      expect(page).to have_content(t('doc_auth.passport_chip.suggestion.heading'))
 
+      click_on suggestion_button
+      expect(page).to have_current_path(idv_passport_chip_path(placement: 'top_suggestion'))
+      expect(page).to have_content(t('doc_auth.passport_chip.heading', app_name: APP_NAME))
+      expect(page).to have_link(t('doc_auth.passport_chip.app_link', app_name: APP_NAME))
+
+      click_on t('doc_auth.passport_chip.other_ways')
+      expect(page).to have_current_path(idv_choose_id_type_path)
+    end
+
+    it 'offers the chip where photographing an ID goes wrong' do
       complete_choose_id_type_step
-      expect(find('#document-capture-form')['data-passport-chip-path']).to be_nil
+      expect(find('#document-capture-form')['data-passport-chip-path']).to be_present
+    end
+
+    context 'when Android is taken out of the platforms' do
+      let(:platforms) { ['iphone'] }
+
+      it 'offers nothing' do
+        expect(page).to have_current_path(idv_choose_id_type_path)
+        expect(page).not_to have_content(t('doc_auth.passport_chip.suggestion.heading'))
+
+        complete_choose_id_type_step
+        expect(find('#document-capture-form')['data-passport-chip-path']).to be_nil
+      end
     end
   end
 

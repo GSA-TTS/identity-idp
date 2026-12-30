@@ -73,20 +73,54 @@ RSpec.describe Idv::PassportChipOffer do
     end
   end
 
+  it 'is offered on iPhone and Android phones by default, and not on a computer' do
+    default = YAML.safe_load_file(Rails.root.join('config', 'application.yml.default'))
+    expect(JSON.parse(default['passport_chip_offer_platforms'])).to eq(%w[iphone android])
+  end
+
   context 'on an Android phone' do
     let(:user_agent) { PassportChipOfferHelper::ANDROID_USER_AGENT }
+    let(:platforms) { %w[iphone android] }
 
-    it 'offers nothing by default' do
-      expect(offer.eligible?).to eq(false)
-      expect(offer.page?).to eq(false)
+    it 'is offered as on an iPhone' do
+      expect(offer.platform).to eq('android')
+      expect(offer.top_suggestion?).to eq(true)
+      expect(offer.recovery?).to eq(true)
+      expect(offer.desktop_link?).to eq(false)
+      expect(offer.page?).to eq(true)
     end
 
-    context 'when Android is among the platforms' do
-      let(:platforms) { %w[iphone android] }
+    context 'in the recovery bucket' do
+      let(:bucket) { :recovery_only }
 
-      it 'is offered as on an iPhone' do
-        expect(offer.top_suggestion?).to eq(true)
+      it 'offers it only where photographing an ID goes wrong' do
+        expect(offer.top_suggestion?).to eq(false)
         expect(offer.recovery?).to eq(true)
+      end
+    end
+
+    context 'when Android is taken out of the platforms' do
+      let(:platforms) { ['iphone'] }
+
+      it 'offers nothing' do
+        expect(offer.eligible?).to eq(false)
+        expect(offer.page?).to eq(false)
+      end
+    end
+
+    {
+      'Samsung Internet' => 'Mozilla/5.0 (Linux; Android 15; SM-S931U) AppleWebKit/537.36 ' \
+                            '(KHTML, like Gecko) SamsungBrowser/28.0 Chrome/130.0.0.0 ' \
+                            'Mobile Safari/537.36',
+      'Firefox' => 'Mozilla/5.0 (Android 15; Mobile; rv:139.0) Gecko/139.0 Firefox/139.0',
+    }.each do |browser, agent|
+      context "in #{browser}" do
+        let(:user_agent) { agent }
+
+        it 'is an Android phone' do
+          expect(offer.platform).to eq('android')
+          expect(offer.top_suggestion?).to eq(true)
+        end
       end
     end
   end

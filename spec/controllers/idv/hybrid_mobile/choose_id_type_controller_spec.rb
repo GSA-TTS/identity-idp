@@ -266,7 +266,7 @@ RSpec.describe Idv::HybridMobile::ChooseIdTypeController do
 
     let(:top_suggestion) { 100 }
     let(:recovery) { 0 }
-    let(:platforms) { ['iphone'] }
+    let(:platforms) { %w[iphone android] }
     let(:user_agent) { PassportChipOfferHelper::IPHONE_USER_AGENT }
     let(:suggestion) { t('doc_auth.passport_chip.suggestion.heading') }
 
@@ -298,10 +298,26 @@ RSpec.describe Idv::HybridMobile::ChooseIdTypeController do
     context 'on an Android phone' do
       let(:user_agent) { PassportChipOfferHelper::ANDROID_USER_AGENT }
 
-      it 'is not offered' do
-        expect(response.body).not_to include(suggestion)
-        expect(response.body).not_to include('passport_chip')
-        expect(@analytics).not_to have_logged_event(:idv_passport_chip_offered)
+      it 'is suggested above the choices, as on an iPhone' do
+        expect(response.body).to include(suggestion)
+        expect(response.body.index(suggestion))
+          .to be < response.body.index('doc_auth[choose_id_type_preference]')
+        expect(response.body)
+          .to include('/verify/hybrid_mobile/passport_chip?placement=top_suggestion')
+        expect(@analytics).to have_logged_event(
+          :idv_passport_chip_offered,
+          placement: 'top_suggestion', platform: 'android', flow_path: 'hybrid',
+        )
+      end
+
+      context 'when Android is taken out of the platforms' do
+        let(:platforms) { ['iphone'] }
+
+        it 'is not offered' do
+          expect(response.body).not_to include(suggestion)
+          expect(response.body).not_to include('passport_chip')
+          expect(@analytics).not_to have_logged_event(:idv_passport_chip_offered)
+        end
       end
     end
 
