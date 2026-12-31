@@ -51,4 +51,30 @@ RSpec.describe AbTestAssignment do
         .from('nds').to('opt_out')
     end
   end
+
+  describe '.opt_in_ui_refresh!' do
+    let(:args) { { experiment: 'experiment', discriminator: 'discriminator' } }
+
+    it 'creates an updated_ui assignment when none exists' do
+      expect { described_class.opt_in_ui_refresh!(**args) }
+        .to change { described_class.count }.by(1)
+      expect(described_class.bucket(**args)).to eq(:updated_ui)
+    end
+
+    it 'updates an existing assignment' do
+      create(:ab_test_assignment, **args, bucket: 'legacy')
+
+      expect { described_class.opt_in_ui_refresh!(**args) }
+        .to change { described_class.find_by(**args).reload.bucket }
+        .from('legacy').to('updated_ui')
+    end
+
+    it 'overwrites an existing opt_out assignment' do
+      create(:ab_test_assignment, **args, bucket: AbTestAssignment::OPT_OUT_BUCKET)
+
+      expect { described_class.opt_in_ui_refresh!(**args) }
+        .to change { described_class.find_by(**args).reload.bucket }
+        .from('opt_out').to('updated_ui')
+    end
+  end
 end

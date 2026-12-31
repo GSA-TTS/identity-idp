@@ -199,6 +199,11 @@ class ApplicationController < ActionController::Base
     allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers
     return unless allowed_issuers.include?(current_sp&.issuer)
 
+    AbTestAssignment.opt_in_ui_refresh!(
+      experiment: AbTests::UI_REFRESH.experiment,
+      discriminator: ui_experiment_uuid,
+    )
+
     cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
   end
 

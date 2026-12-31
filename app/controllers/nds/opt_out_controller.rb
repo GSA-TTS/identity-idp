@@ -7,6 +7,10 @@ module NDS
 
       cookies.permanent[:nds_layout] = { value: 'opt_out', httponly: true }
       cookies.delete(:ui_test_bucket)
+      AbTestAssignment.opt_out!(
+        experiment: AbTests::UI_REFRESH.experiment,
+        discriminator: ui_experiment_uuid,
+      )
 
       analytics.nds_look_and_feel_opted_out(previous_bucket:)
 

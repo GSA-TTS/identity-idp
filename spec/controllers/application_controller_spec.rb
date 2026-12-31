@@ -933,10 +933,12 @@ RSpec.describe ApplicationController do
     before { routes.draw { get 'index' => 'anonymous#index' } }
     after { Rails.application.reload_routes! }
     let(:ui_test_bucket_params_enabled) { true }
-    let(:america_gov_issuer) { 'urn:gov:gsa:openidconnect:sp:america-gov' }
-    let(:state_issuer) { 'urn:gov:gsa:openidconnect:sp:state' }
+    let(:allowed_issuer) { 'urn:gov:gsa:openidconnect:sp:america-gov' }
     let(:other_issuer) { 'urn:gov:gsa:openidconnect:sp:not-allowed' }
-    let(:allowed_issuers) { [state_issuer, america_gov_issuer] }
+    let(:allowed_issuers) { [allowed_issuer] }
+    let(:ui_experiment_uuid) { 'ui-experiment-uuid' }
+    let(:experiment) { AbTests::UI_REFRESH.experiment }
+    let(:issuer) { allowed_issuer }
 
     controller do
       def index
@@ -950,9 +952,17 @@ RSpec.describe ApplicationController do
       ).and_return(ui_test_bucket_params_enabled)
       allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
         .and_return(allowed_issuers)
+      cookies[:ui_experiment_uuid] = ui_experiment_uuid
+      allow(controller).to receive(:current_sp)
+        .and_return(build(:service_provider, issuer:))
+    end
+
+    let(:persisted_bucket) do
+      AbTestAssignment.bucket(experiment:, discriminator: ui_experiment_uuid)
     end
 
     context 'without an allowlisted service provider' do
+      let(:issuer) { other_issuer }
       it 'resolves the legacy application layout' do
         get :index
         expect(controller.send(:resolve_layout)).to eq('application')
@@ -960,49 +970,63 @@ RSpec.describe ApplicationController do
       end
 
       it 'does not enable NDS for another service provider' do
-        allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: other_issuer))
-
         get :index
 
         expect(controller.nds_layout?).to eq(false)
       end
+
+      context 'when user has been bucketed into the updated_ui' do
+        before do
+          cookies[:nds_layout] = 'nds'
+          create(
+            :ab_test_assignment,
+            experiment:,
+            discriminator: ui_experiment_uuid,
+            bucket: 'updated_ui',
+          )
+        end
+
+        it 'does not write to AbTestAssignment again once already bucketed into updated_ui' do
+          expect(AbTestAssignment).not_to receive(:opt_in_ui_refresh!)
+
+          get :index
+
+          expect(controller.nds_layout?).to eq(true)
+        end
+      end
+
+      context 'with an allowlisted service provider' do
+        let(:issuer) { allowed_issuer }
+
+        it 'resolves NDS' do
+          get :index
+
+          expect(controller.send(:resolve_layout)).to eq('nds/application')
+          expect(controller.nds_layout?).to eq(true)
+        end
+
+        it 'remembers the NDS layout in a permanent httponly cookie ' do
+          get :index
+          controller.nds_layout?
+
+          controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
+          expect(controller_set_cookies['nds_layout'][:value]).to eq('nds')
+          expect(controller_set_cookies['nds_layout'][:httponly]).to eq(true)
+          expect(controller_set_cookies['nds_layout'][:expires]).to be > 1.year.from_now
+        end
+
+        context 'when a user does not have a bucket' do
+          it 'persists the allowlisted assignment to AbTestAssignment' do
+            get :index
+            controller.nds_layout?
+
+            expect(persisted_bucket).to eq(:updated_ui)
+          end
+        end
+      end
     end
 
-    it 'resolves NDS for the America.gov service provider' do
-      allow(controller).to receive(:current_sp)
-        .and_return(build(:service_provider, issuer: america_gov_issuer))
-
-      get :index
-
-      expect(controller.send(:resolve_layout)).to eq('nds/application')
-      expect(controller.nds_layout?).to eq(true)
-    end
-
-    it 'resolves NDS for the State service provider used by America.gov' do
-      allow(controller).to receive(:current_sp)
-        .and_return(build(:service_provider, issuer: state_issuer))
-
-      get :index
-
-      expect(controller.send(:resolve_layout)).to eq('nds/application')
-      expect(controller.nds_layout?).to eq(true)
-    end
-
-    it 'remembers the NDS layout in a permanent httponly cookie for an allowlisted SP' do
-      allow(controller).to receive(:current_sp)
-        .and_return(build(:service_provider, issuer: america_gov_issuer))
-
-      get :index
-      controller.nds_layout?
-
-      controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
-      expect(controller_set_cookies['nds_layout'][:value]).to eq('nds')
-      expect(controller_set_cookies['nds_layout'][:httponly]).to eq(true)
-      expect(controller_set_cookies['nds_layout'][:expires]).to be > 1.year.from_now
-    end
-
-    context 'when the browser was already moved to NDS' do
+    context 'when the cookie already indicates UI Refresh' do
       before { cookies[:nds_layout] = 'nds' }
 
       it 'keeps NDS without a service provider' do
@@ -1018,6 +1042,73 @@ RSpec.describe ApplicationController do
         get :index
 
         expect(controller.nds_layout?).to eq(true)
+      end
+
+      context 'if there is no existing bucket' do
+        it 'trusts the cached cookie value without writing to AbTestAssignment' do
+          get :index
+          controller.nds_layout?
+
+          expect(persisted_bucket).to be_nil
+        end
+      end
+    end
+
+    context 'when the browser was already opted out via the cached cookie' do
+      before { cookies[:nds_layout] = 'opt_out' }
+
+      it 'trusts the cached cookie value without writing to AbTestAssignment' do
+        get :index
+        controller.nds_layout?
+
+        expect(persisted_bucket).to be_nil
+      end
+
+      it 'keeps resolving the legacy layout' do
+        get :index
+
+        expect(controller.nds_layout?).to eq(false)
+      end
+    end
+
+    context 'when the browser has a legacy cookie value with no AbTestAssignment row' do
+      before { cookies[:nds_layout] = 'legacy' }
+
+      context 'when the service provider is not on the allowlist' do
+        let(:allowed_issuers) { [] }
+        it 'trusts the cached cookie value without consulting the A/B test' do
+          expect(controller).not_to receive(:ab_test_bucket)
+
+          get :index
+
+          expect(controller.nds_layout?).to eq(false)
+        end
+      end
+    end
+
+    context 'when the DB assignment and the cookie disagree' do
+      before do
+        create(
+          :ab_test_assignment,
+          experiment:,
+          discriminator: ui_experiment_uuid,
+          bucket: 'opt_out',
+        )
+        cookies[:nds_layout] = 'nds'
+      end
+
+      it 'trusts the cached cookie value' do
+        get :index
+
+        expect(controller.nds_layout?).to eq(true)
+      end
+
+      it 'does not refresh the cached cookie from the persisted assignment' do
+        get :index
+        controller.nds_layout?
+
+        controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
+        expect(controller_set_cookies).not_to include('nds_layout')
       end
     end
 
@@ -1038,8 +1129,6 @@ RSpec.describe ApplicationController do
       end
 
       it 'switches back to the legacy layout and persists it' do
-        allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: america_gov_issuer))
         get :index, params: { ui_test_bucket: 'legacy' }
 
         expect(controller.nds_layout?).to eq(false)
@@ -1052,16 +1141,19 @@ RSpec.describe ApplicationController do
     context 'when the user has opted out of the NDS interface' do
       before do
         cookies[:nds_layout] = 'opt_out'
-        allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: america_gov_issuer))
+        create(
+          :ab_test_assignment,
+          experiment:,
+          discriminator: ui_experiment_uuid,
+          bucket: AbTestAssignment::OPT_OUT_BUCKET,
+        )
       end
 
       it 'resolves the legacy layout and keeps the opt-out for an allowlisted SP' do
         get :index
 
         expect(controller.nds_layout?).to eq(false)
-        controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
-        expect(controller_set_cookies).not_to include('nds_layout')
+        expect(persisted_bucket).to eq(:opt_out)
       end
 
       it 'is not overridden by the ui_test_bucket param or cookie' do
@@ -1081,8 +1173,6 @@ RSpec.describe ApplicationController do
         end
 
         it 'sticks to legacy for an allowlisted service provider' do
-          allow(controller).to receive(:current_sp)
-            .and_return(build(:service_provider, issuer: america_gov_issuer))
           cookies[:ui_test_bucket] = 'legacy'
           get :index
 
@@ -1093,8 +1183,6 @@ RSpec.describe ApplicationController do
 
     context 'when clearing the ui_test_bucket cookie' do
       it 'stops forcing legacy and falls back to the service provider allowlist' do
-        allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: america_gov_issuer))
         cookies[:ui_test_bucket] = 'legacy'
         get :index, params: { ui_test_bucket: 'clear' }
 
@@ -1104,10 +1192,13 @@ RSpec.describe ApplicationController do
 
     context 'when ui_tets_bucket_params_enabled is false' do
       let(:ui_test_bucket_params_enabled) { false }
+      let(:allowed_issuers) { [] }
 
-      it 'does not honor the param and falls back to the service provider allowlist' do
-        get :index, params: { ui_test_bucket: 'nds' }
-        expect(controller.nds_layout?).to eq(false)
+      context 'service provider is not on the allowlist' do
+        it 'does not honor the param and falls back to the service provider allowlist' do
+          get :index, params: { ui_test_bucket: 'nds' }
+          expect(controller.nds_layout?).to eq(false)
+        end
       end
 
       it 'does not honor the cookie and falls back to the service provider allowlist' do
@@ -1189,8 +1280,6 @@ RSpec.describe ApplicationController do
 
     context 'precedence between the allowlist and the A/B test' do
       it 'does not consult the A/B test for an allowlisted service provider' do
-        allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: america_gov_issuer))
         expect(controller).not_to receive(:ab_test_bucket)
 
         get :index
@@ -1211,10 +1300,17 @@ RSpec.describe ApplicationController do
     end
 
     context 'precedence between opt-out and the A/B test' do
+      let(:issuer) { other_issuer }
       before do
         cookies[:nds_layout] = 'opt_out'
+        create(
+          :ab_test_assignment,
+          experiment:,
+          discriminator: ui_experiment_uuid,
+          bucket: AbTestAssignment::OPT_OUT_BUCKET,
+        )
         allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: other_issuer))
+          .and_return(build(:service_provider, issuer:))
       end
 
       it 'does not consult the A/B test once the user has opted out' do
@@ -1225,20 +1321,27 @@ RSpec.describe ApplicationController do
         expect(controller.nds_layout?).to eq(false)
       end
 
-      it 'does not overwrite the opt-out cookie even when the A/B test would assign updated_ui' do
+      it 'does not overwrite the opt-out assignment even when the A/B test would assign updated_ui' do
         allow(controller).to receive(:ab_test_bucket)
           .with(:UI_REFRESH, request: anything).and_return(:updated_ui)
 
         get :index
 
-        controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
         expect(controller.nds_layout?).to eq(false)
-        expect(controller_set_cookies).not_to include('nds_layout')
+        expect(persisted_bucket).to eq(:opt_out)
       end
     end
 
     context 'when the browser was already bucketed by the A/B test into legacy' do
-      before { cookies[:nds_layout] = 'legacy' }
+      before do
+        cookies[:nds_layout] = 'legacy'
+        create(
+          :ab_test_assignment,
+          experiment:,
+          discriminator: ui_experiment_uuid,
+          bucket: 'legacy',
+        )
+      end
 
       it 'keeps the legacy layout without consulting the A/B test again' do
         allow(controller).to receive(:current_sp)
@@ -1250,13 +1353,26 @@ RSpec.describe ApplicationController do
         expect(controller.nds_layout?).to eq(false)
       end
 
-      it 'is overridden by a later allowlisted service provider' do
-        allow(controller).to receive(:current_sp)
-          .and_return(build(:service_provider, issuer: america_gov_issuer))
-
+      it 'is overwritten by a later allowlisted service provider' do
         get :index
+        controller.nds_layout?
 
+        controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
         expect(controller.nds_layout?).to eq(true)
+        expect(persisted_bucket).to eq(:updated_ui)
+        expect(controller_set_cookies['nds_layout'][:value]).to eq('nds')
+      end
+    end
+
+    context 'ui_experiment_uuid cookie' do
+      before { cookies.delete(:ui_experiment_uuid) }
+
+      it 'is minted for every visitor, even ones never organically A/B tested' do
+        get :index
+        controller.nds_layout?
+
+        controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
+        expect(controller_set_cookies['ui_experiment_uuid'][:value]).to be_present
       end
     end
   end

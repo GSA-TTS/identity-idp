@@ -15,8 +15,7 @@ RSpec.describe Analytics do
     }.merge(request_attributes)
   end
 
-  let(:nds_layout) { 'nds' }
-  let(:bucket) { nds_layout }
+  let(:ui_experiment_uuid) { 'fake_uuid_experiment_uuid' }
   let(:sp) { 'http://localhost:3000' }
 
   let(:request_attributes) do
@@ -35,7 +34,7 @@ RSpec.describe Analytics do
       pid: Process.pid,
       trace_id: nil,
       referer: nil,
-      ui_refresh_bucket: bucket,
+      ui_experiment_uuid:,
     }
   end
 
@@ -57,7 +56,7 @@ RSpec.describe Analytics do
   end
 
   before do
-    allow(request).to receive(:cookie_jar).and_return({ nds_layout: }) if request
+    allow(request).to receive(:cookie_jar).and_return({ ui_experiment_uuid: }) if request
   end
 
   describe '#track_event' do
@@ -105,96 +104,6 @@ RSpec.describe Analytics do
       )
 
       analytics.track_event('Trackable Event', user_id: tracked_user.uuid)
-    end
-
-    context 'when the event includes a user who has opted out of the uirefresh' do
-      let(:nds_layout) { 'opt_out' }
-
-      it 'identifies the user and sends the event to the backend' do
-        stub_const(
-          'IdentityConfig::GIT_BRANCH',
-          'my branch',
-        )
-
-        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
-
-        analytics.track_event('Trackable Event')
-      end
-    end
-
-    context 'when there is no sp' do
-      let(:bucket) { nil }
-      let(:sp) { nil }
-      before do
-        allow(request).to receive(:cookie_jar).and_return({})
-      end
-
-      it 'does not indicate a ui refresh bucket' do
-        stub_const(
-          'IdentityConfig::GIT_BRANCH',
-          'my branch',
-        )
-
-        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
-
-        analytics.track_event('Trackable Event')
-      end
-    end
-
-    context 'when the event includes a user who has no uirefresh cookie' do
-      let(:bucket) { 'legacy' }
-
-      before do
-        allow(request).to receive(:cookie_jar).and_return({})
-      end
-
-      it 'identifies the user and sends the event to the backend' do
-        stub_const(
-          'IdentityConfig::GIT_BRANCH',
-          'my branch',
-        )
-
-        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
-
-        analytics.track_event('Trackable Event')
-      end
-
-      context 'when the service provider is allowed to use uirefresh' do
-        let(:bucket) { 'nds' }
-
-        before do
-          allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
-            .and_return([sp])
-        end
-
-        it 'identifies the user and sends the event to the backend' do
-          expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
-
-          analytics.track_event('Trackable Event')
-        end
-      end
-
-      context 'when the user was bucketed into updated_ui by the A/B test' do
-        let(:nds_layout) { 'nds' }
-        let(:bucket) { 'nds' }
-
-        it 'reports the nds bucket, same as an allowlisted service provider' do
-          expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
-
-          analytics.track_event('Trackable Event')
-        end
-      end
-
-      context 'when the user was bucketed into the A/B test legacy control group' do
-        let(:nds_layout) { 'legacy' }
-        let(:bucket) { nil }
-
-        it 'reports no ui refresh bucket' do
-          expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
-
-          analytics.track_event('Trackable Event')
-        end
-      end
     end
 
     context 'tracing headers' do
