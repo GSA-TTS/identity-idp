@@ -87,6 +87,10 @@ broken_personal_key_window_finish: '2021-09-22T00:00:00Z'
 broken_personal_key_window_start: '2021-07-29T00:00:00Z'
 check_user_password_compromised_enabled: false
 client_assertion_max_lifetime_seconds: 300
+client_credentials_clients: '[]'
+client_credentials_requests_per_client_id_limit: 60
+client_credentials_requests_per_client_id_period: 60
+client_credentials_token_ttl_seconds: 300
 component_previews_embed_frame_ancestors: '[]'
 component_previews_enabled: false
 country_phone_number_overrides: '{}'
@@ -201,6 +205,7 @@ encrypted_document_storage_s3_bucket: 'test-bucket'
 event_disavowal_expiration_hours: 240
 facial_match_preferred_on_connected_accounts: false
 feature_account_creation_passkey_auto_prompt: false
+feature_client_credentials_enabled: false
 feature_idv_force_gpo_verification_enabled: false
 feature_idv_hybrid_flow_enabled: true
 feature_show_sp_reproof_banner_enabled: false
@@ -748,6 +753,7 @@ test:
   api_transaction_count_internal_emails: '["mock_api_transaction_int@example.com"]'
   attribute_encryption_key: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   attribute_encryption_key_queue: '[{ "key": "11111111111111111111111111111111" }, { "key": "22222222222222222222222222222222" }]'
+  client_credentials_requests_per_client_id_limit: 3
   dashboard_api_token: 123ABC
   doc_auth_desktop_test_mode: true
   doc_auth_max_attempts: 4

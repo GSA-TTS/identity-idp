@@ -50,6 +50,11 @@ class ServiceProvider < ApplicationRecord
 
   IAA_INTERNAL = 'LGINTERNAL'
 
+  # Scopes that name a person's data or delegation on their behalf; never a machine scope.
+  CLIENT_CREDENTIALS_RESERVED_SCOPES = (
+    OpenidConnectAttributeScoper::VALID_SCOPES + [TokenExchange::Constants::SCOPE]
+  ).to_set.freeze
+
   scope(:internal, -> { where(iaa: IAA_INTERNAL) })
   scope(:external, -> { where.not(iaa: IAA_INTERNAL).or(where(iaa: nil)) })
 
@@ -107,6 +112,38 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.token_exchange_allowed_actor_issuers.include?(issuer)
   end
 
+  # Whether this client may get a machine access token with the client_credentials grant: the
+  # pilot is on, the client is listed for it, and it is an active client that authenticates with a
+  # private key JWT. A public (PKCE-only) client holds no key, so it can never use the grant.
+  def client_credentials_allowed?
+    IdentityConfig.store.feature_client_credentials_enabled &&
+      client_credentials_config.present? &&
+      active? &&
+      pkce != true &&
+      ssl_certs.present? &&
+      client_credentials_scopes.present? &&
+      client_credentials_audiences.present?
+  end
+
+  # The scopes a machine token for this client may carry; a request may narrow them, never widen.
+  # A scope that names a person's data (`email`, `profile`, ...) or delegation (`token_exchange`)
+  # is never a machine scope, so it is dropped even when listed: a machine token says what a system
+  # may call, and never carries or implies anything about a person.
+  # @return [Array<String>]
+  def client_credentials_scopes
+    Array(client_credentials_config&.fetch('scopes', nil))
+      .map(&:to_s)
+      .select { |scope| scope.match?(ClientCredentials::Constants::SCOPE_TOKEN_PATTERN) }
+      .reject { |scope| CLIENT_CREDENTIALS_RESERVED_SCOPES.include?(scope) }
+      .uniq
+  end
+
+  # The audiences (resource servers) a machine token for this client may name in `aud`.
+  # @return [Array<String>]
+  def client_credentials_audiences
+    Array(client_credentials_config&.fetch('audiences', nil)).map(&:to_s).compact_blank.uniq
+  end
+
   def dpop_required?
     pkce == true && IdentityConfig.store.dpop_required_issuers.include?(issuer)
   end
@@ -147,6 +184,13 @@ class ServiceProvider < ApplicationRecord
   end
 
   private
+
+  def client_credentials_config
+    config = IdentityConfig.store.client_credentials_clients.find do |entry|
+      entry.is_a?(Hash) && entry['issuer'] == issuer
+    end
+    config if config.is_a?(Hash)
+  end
 
   def attempts_config
     IdentityConfig.store.allowed_attempts_providers.find do |config|

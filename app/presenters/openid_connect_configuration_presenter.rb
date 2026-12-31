@@ -7,7 +7,7 @@ class OpenidConnectConfigurationPresenter
     {
       acr_values_supported: Saml::Idp::Constants::VALID_AUTHN_CONTEXTS,
       claims_supported: claims_supported,
-      grant_types_supported: %w[authorization_code],
+      grant_types_supported:,
       response_types_supported: %w[code],
       scopes_supported: OpenidConnectAttributeScoper::VALID_SCOPES,
       subject_types_supported: %w[pairwise],
@@ -40,6 +40,14 @@ class OpenidConnectConfigurationPresenter
       userinfo_encryption_alg_values_supported: [OpenidConnect::JweEncryptor::ALG],
       userinfo_encryption_enc_values_supported: [OpenidConnect::JweEncryptor::ENC],
     }
+  end
+
+  def grant_types_supported
+    grant_types = %w[authorization_code]
+    if IdentityConfig.store.feature_client_credentials_enabled
+      grant_types << ClientCredentials::Constants::GRANT_TYPE
+    end
+    grant_types
   end
 
   def claims_supported

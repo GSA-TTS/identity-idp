@@ -265,6 +265,89 @@ RSpec.describe ServiceProvider do
     end
   end
 
+  describe '#client_credentials_allowed?' do
+    let(:service_provider) do
+      create(:service_provider, :active, issuer: 'machine-client', pkce: nil)
+    end
+    let(:feature_enabled) { true }
+    let(:clients) do
+      [{ 'issuer' => 'machine-client',
+         'scopes' => %w[records:read],
+         'audiences' => ['https://api.example.gov'] }]
+    end
+
+    before do
+      allow(IdentityConfig.store).to receive(:feature_client_credentials_enabled)
+        .and_return(feature_enabled)
+      allow(IdentityConfig.store).to receive(:client_credentials_clients).and_return(clients)
+    end
+
+    it 'is true for an active private key JWT client that is listed' do
+      expect(service_provider.client_credentials_allowed?).to eq(true)
+    end
+
+    context 'when the feature is off' do
+      let(:feature_enabled) { false }
+
+      it 'is false' do
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+
+    context 'when the client is not listed' do
+      let(:clients) { [{ 'issuer' => 'another-client', 'scopes' => %w[records:read] }] }
+
+      it 'is false' do
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+
+    context 'when the client is a public PKCE client' do
+      before { service_provider.update!(pkce: true) }
+
+      it 'is false' do
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+
+    context 'when the client has no certificate' do
+      before { service_provider.update!(certs: []) }
+
+      it 'is false' do
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+
+    context 'when the client is inactive' do
+      before { service_provider.update!(active: false) }
+
+      it 'is false' do
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+
+    context 'when the client is listed with no machine scope or no audience' do
+      let(:clients) do
+        [{ 'issuer' => 'machine-client',
+           'scopes' => %w[email openid],
+           'audiences' => ['https://api.example.gov'] }]
+      end
+
+      it 'is false' do
+        expect(service_provider.client_credentials_scopes).to eq([])
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+
+    context 'with a malformed listing' do
+      let(:clients) { ['machine-client', { 'issuer' => 'machine-client', 'scopes' => 'x' }] }
+
+      it 'is false' do
+        expect(service_provider.client_credentials_allowed?).to eq(false)
+      end
+    end
+  end
+
   describe '#token_exchange_actor?' do
     context 'when the sp is not on the token exchange actor allowlist' do
       before do
