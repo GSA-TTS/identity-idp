@@ -209,6 +209,19 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
       expect(rendered).to have_content(t('in_person_proofing.form.passport.passport_number_hint'))
     end
 
+    it 'identifies only the date of birth field for autofill' do
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="off"]',
+        visible: :all,
+        count: 1,
+      )
+    end
+
     it 'renders Submit, the cancel link and the other ID type option' do
       expect(rendered).to have_css(
         '.auth__actions button[type=submit]',

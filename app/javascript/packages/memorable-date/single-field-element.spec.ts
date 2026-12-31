@@ -27,6 +27,16 @@ describe('parseDateSegments', () => {
     expect(parseDateSegments('04 / 28 / 19')).to.deep.equal(['04', '28', '19']);
   });
 
+  it('reads a year-first date, as browsers autofill a date of birth', () => {
+    expect(parseDateSegments('1986-04-28')).to.deep.equal(['04', '28', '1986']);
+    expect(parseDateSegments('1986-4-8')).to.deep.equal(['4', '8', '1986']);
+    expect(parseDateSegments('1986/04/28')).to.deep.equal(['04', '28', '1986']);
+  });
+
+  it('does not read a partial year-first date as one', () => {
+    expect(parseDateSegments('1986-04')).to.deep.equal(['19', '86', '04']);
+  });
+
   it('ignores digits past the year', () => {
     expect(parseDateSegments('0428198612')).to.deep.equal(['04', '28', '1986']);
   });
@@ -135,6 +145,31 @@ describe('SingleFieldDateElement', () => {
     expect(single.value).to.equal('04 / 28 / 1986');
     expect([month.value, day.value, year.value]).to.deep.equal(['04', '28', '1986']);
     expect(single.validity.valid).to.be.true();
+  });
+
+  it('formats an autofilled year-first date of birth', () => {
+    const { single, month, day, year } = render();
+
+    single.value = '1986-04-28';
+    single.dispatchEvent(
+      new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }),
+    );
+
+    expect(single.value).to.equal('04 / 28 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['04', '28', '1986']);
+    expect(single.validity.valid).to.be.true();
+  });
+
+  it('formats an autofilled month-first date of birth', () => {
+    const { single, month, day, year } = render();
+
+    single.value = '4/28/1986';
+    single.dispatchEvent(
+      new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }),
+    );
+
+    expect(single.value).to.equal('04 / 28 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['4', '28', '1986']);
   });
 
   it('completes a one-digit month or day at a typed separator', async () => {

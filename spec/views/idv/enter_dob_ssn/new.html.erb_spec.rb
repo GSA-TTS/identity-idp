@@ -90,6 +90,13 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][year]"]')
     end
 
+    it 'identifies the single date field as a date of birth' do
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+      )
+    end
+
     it 'does not render the ThreatMetrix profiling tags' do
       expect(rendered).to_not have_css("script[src='#{tags_js_url}']", visible: false)
       expect(rendered).to_not have_css("noscript iframe[src='#{tags_iframe_url}']", visible: false)
