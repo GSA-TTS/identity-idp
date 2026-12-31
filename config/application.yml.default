@@ -461,6 +461,7 @@ passport_chip_master_list_paths: '[]'
 passport_chip_master_list_signer_certificates: '[]'
 passport_chip_minimum_app_version: ''
 passport_chip_offer_platforms: '["iphone","android"]'
+passport_chip_passkey_enabled: false
 passport_chip_play_store_url: ''
 passport_chip_portrait_requested: false
 passport_chip_recovery_percent: 0

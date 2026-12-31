@@ -5035,6 +5035,21 @@ module AnalyticsEvents
     track_event(:idv_passport_chip_offered, placement:, platform:, flow_path:, **extra)
   end
 
+  # @param [Boolean] success Whether the passkey was added to the account
+  # @param [Boolean] declined Whether the person declined it in the browser
+  # The person answered, in the signed-in browser, whether to add the passkey their phone made
+  def idv_passport_chip_passkey_confirmed(success:, declined: false, **extra)
+    track_event(:idv_passport_chip_passkey_confirmed, success:, declined:, **extra)
+  end
+
+  # @param [Boolean] success Whether the passkey verified and is waiting to be confirmed
+  # @param [Symbol, nil] error Why it was refused
+  # @param [Boolean] attested Whether the request carried a verified app attestation
+  # A native app sent a passkey it made, to be confirmed in the browser
+  def idv_passport_chip_passkey_submitted(success:, error: nil, attested: false, **extra)
+    track_event(:idv_passport_chip_passkey_submitted, success:, error:, attested:, **extra)
+  end
+
   # A native app asked to use a capture session that another client had already claimed
   def idv_passport_chip_read_refused_claimed(**extra)
     track_event(:idv_passport_chip_read_refused_claimed, **extra)

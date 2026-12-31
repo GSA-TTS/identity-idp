@@ -477,6 +477,7 @@ module IdentityConfig
     config.add(:passport_chip_master_list_signer_certificates, type: :json)
     config.add(:passport_chip_minimum_app_version, type: :string)
     config.add(:passport_chip_offer_platforms, type: :json)
+    config.add(:passport_chip_passkey_enabled, type: :boolean)
     config.add(:passport_chip_play_store_url, type: :string)
     config.add(:passport_chip_portrait_requested, type: :boolean)
     config.add(:passport_chip_recovery_percent, type: :integer)

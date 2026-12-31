@@ -33,8 +33,11 @@ module Idv
       back_to_capture
     end
 
-    # Anything kept for the capture session whose link is being withdrawn
-    def discard_passport_chip_hand_off(_capture_session); end
+    # The passkey held for the capture session whose link is being withdrawn
+    # goes with it
+    def discard_passport_chip_hand_off(capture_session)
+      PassportChip::PendingPasskey.discard(capture_session.uuid)
+    end
 
     def leave_pending_passport_chip_hand_off
       return if !passport_chip_hand_off_pending?
