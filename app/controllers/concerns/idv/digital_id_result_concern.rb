@@ -31,6 +31,7 @@ module Idv
         issuer: result&.issuer,
         attested: source == 'app' ? app_attested? : nil,
         satisfies_facial_match: failure.nil? &&
+          result.doc_type == DigitalId::Config::STATE_MDL_DOC_TYPE &&
           IdentityConfig.store.digital_id_satisfies_facial_match,
         submit_attempts: digital_id_rate_limiter.attempts,
       )
