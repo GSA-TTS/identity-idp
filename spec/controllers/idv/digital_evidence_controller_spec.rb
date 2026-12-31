@@ -354,6 +354,23 @@ RSpec.describe Idv::DigitalEvidenceController do
         end
       end
 
+      it 'takes the selfie with no CSRF token, as the attestation and nonce bind it' do
+        ActionController::Base.allow_forgery_protection = true
+        get :selfie_capture, params: { document_capture_session_uuid: uuid }
+        nonce = JSON.parse(response.body)['nonce']
+        post :selfie,
+             params: {
+               document_capture_session_uuid: uuid,
+               nonce:,
+               selfie: { image: Base64.strict_encode64('face') },
+             },
+             as: :json
+
+        expect(response).to have_http_status(:ok)
+      ensure
+        ActionController::Base.allow_forgery_protection = false
+      end
+
       it 'refuses a selfie with a nonce it did not issue' do
         post :selfie,
              params: {

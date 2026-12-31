@@ -59,6 +59,10 @@ module Idv
     prepend_around_action :describe_redirects
     before_action :confirm_not_rate_limited_after_doc_auth
     before_action :confirm_digital_evidence, except: [:show, :selfie_capture, :selfie]
+    # The selfie is posted by the app with an attestation over the request whose
+    # challenge is a single-use nonce this session issued, as the chip and
+    # wallet endpoints are, so it needs no page's CSRF token.
+    skip_before_action :verify_authenticity_token, only: :selfie
 
     rescue_from ActionController::InvalidAuthenticityToken do
       answer(error: 'csrf', status: :unprocessable_content)
