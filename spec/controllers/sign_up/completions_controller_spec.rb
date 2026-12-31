@@ -322,6 +322,40 @@ RSpec.describe SignUp::CompletionsController do
         expect(response).to render_template(:show)
       end
     end
+
+    context 'account creation device profiling, identity verification requested, user unverified' do
+      let(:user) { create(:user, :fully_registered) }
+      let(:review_status) { 'reject' }
+
+      before do
+        allow(IdentityConfig.store).to receive(:account_creation_device_profiling)
+          .and_return(:enabled)
+        create(:device_profiling_result, user:, review_status:)
+        stub_sign_in(user)
+        subject.session[:sp] = {
+          issuer: current_sp.issuer,
+          acr_values: Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
+          requested_attributes: [:email],
+          request_url: 'http://localhost:3000',
+        }
+
+        get :show
+      end
+
+      context 'rejected' do
+        it 'redirects to the device profiling failed page' do
+          expect(response).to redirect_to(device_profiling_failed_url)
+        end
+      end
+
+      context 'passed' do
+        let(:review_status) { 'pass' }
+
+        it 'redirects to idv_url' do
+          expect(response).to redirect_to(idv_url)
+        end
+      end
+    end
   end
 
   describe '#update' do
