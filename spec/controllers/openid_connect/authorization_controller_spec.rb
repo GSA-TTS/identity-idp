@@ -468,8 +468,14 @@ RSpec.describe OpenidConnect::AuthorizationController do
                 allow(IdentityConfig.store)
                   .to receive(:document_images_sharing_service_providers)
                   .and_return([service_provider.issuer])
+                allow(IdentityConfig.store)
+                  .to receive(:document_images_sharing_enabled)
+                  .and_return(true)
+                allow(IdentityConfig.store).to receive(:document_images_ttl_seconds).and_return(ttl)
                 allow(IdentityConfig.store).to receive(:openid_connect_redirect)
                   .and_return('server_side')
+                # The person last verified before the retention window began.
+                user.active_profile.update!(verified_at: retention_cutoff - 1.day)
                 IdentityLinker.new(user, service_provider).link_identity(ial: 2)
                 user.identities.last.update!(
                   verified_attributes: %w[given_name family_name birthdate verified_at],
@@ -480,6 +486,49 @@ RSpec.describe OpenidConnect::AuthorizationController do
                 it 'redirects to IDV welcome page for reproofing' do
                   action
                   expect(controller).to redirect_to(idv_url)
+                end
+
+                it 'tracks idv_reproof_needed with unexpired_document_artifacts_required reason' do
+                  stub_analytics
+                  action
+                  expect(@analytics).to have_logged_event(
+                    :idv_reproof_needed,
+                    hash_including(reproof_reason: :unexpired_document_artifacts_required),
+                  )
+                end
+              end
+              context 'when the person has just reproofed for this service provider' do
+                # Reproofing replaces the active profile with one verified now for this
+                # service provider. When no images were stored for it (for example, image
+                # retrieval failed), the person used to be sent back to reproof on every return.
+                before do
+                  user.active_profile.update!(
+                    verified_at: Time.zone.now,
+                    initiating_service_provider_issuer: service_provider.issuer,
+                  )
+                end
+
+                it 'redirects to the service provider instead of reproofing again' do
+                  action
+                  expect(response).to redirect_to(/^#{params[:redirect_uri]}/)
+                end
+
+                it 'does not track idv_reproof_needed' do
+                  stub_analytics
+                  action
+                  expect(@analytics).not_to have_logged_event(:idv_reproof_needed)
+                end
+              end
+              context 'when document images sharing is turned off' do
+                before do
+                  allow(IdentityConfig.store)
+                    .to receive(:document_images_sharing_enabled)
+                    .and_return(false)
+                end
+
+                it 'redirects to the service provider' do
+                  action
+                  expect(response).to redirect_to(/^#{params[:redirect_uri]}/)
                 end
               end
               context 'when the document artifacts have expired' do

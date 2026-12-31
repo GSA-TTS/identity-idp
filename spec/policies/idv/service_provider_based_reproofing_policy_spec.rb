@@ -162,10 +162,15 @@ RSpec.describe Idv::ServiceProviderBasedReproofingPolicy do
     context 'expired document images reproofing logic' do
       let(:service_provider) { create(:service_provider) }
 
+      let(:document_images_sharing_enabled) { true }
+
       before do
         allow(IdentityConfig.store)
           .to receive(:document_images_sharing_service_providers)
           .and_return(document_images_sharing_service_providers)
+        allow(IdentityConfig.store)
+          .to receive(:document_images_sharing_enabled)
+          .and_return(document_images_sharing_enabled)
       end
 
       context 'when the SP is not in document_images_sharing_service_providers' do
@@ -217,6 +222,96 @@ RSpec.describe Idv::ServiceProviderBasedReproofingPolicy do
           end
 
           it 'returns true' do
+            expect(policy.needs_to_reproof?).to eq true
+          end
+        end
+
+        context 'when document images sharing is turned off' do
+          let(:document_images_sharing_enabled) { false }
+
+          it 'returns false because reproofing could not produce images to share' do
+            expect(policy.needs_to_reproof?).to eq false
+          end
+        end
+
+        context 'when the profile was verified for this service provider' do
+          let(:active_profile) do
+            create(
+              :profile,
+              :active,
+              idv_level: :unsupervised_with_selfie,
+              initiating_service_provider_issuer: service_provider.issuer,
+              verified_at:,
+            )
+          end
+
+          context 'inside the retention window without document artifacts' do
+            # The person just finished reproofing here but no images were stored, e.g.
+            # image retrieval failed or has not run yet. Another pass would not add any.
+            let(:verified_at) { retention_cutoff + 1.hour }
+
+            it 'returns false so the person is not sent back to reproof' do
+              expect(policy.needs_to_reproof?).to eq false
+            end
+
+            context 'with expired document artifacts from an earlier verification' do
+              before do
+                create(
+                  :document_artifact,
+                  created_at: retention_cutoff - 1.hour,
+                  profile: active_profile,
+                )
+              end
+
+              it 'returns false' do
+                expect(policy.needs_to_reproof?).to eq false
+              end
+            end
+          end
+
+          context 'outside the retention window without retained document artifacts' do
+            let(:verified_at) { retention_cutoff - 1.hour }
+
+            it 'returns true' do
+              expect(policy.needs_to_reproof?).to eq true
+            end
+          end
+
+          context 'without a verified_at' do
+            let(:verified_at) { nil }
+
+            it 'returns true' do
+              expect(policy.needs_to_reproof?).to eq true
+            end
+          end
+        end
+
+        context 'when the profile was recently verified for a different service provider' do
+          let(:active_profile) do
+            create(
+              :profile,
+              :active,
+              idv_level: :unsupervised_with_selfie,
+              initiating_service_provider_issuer: 'some-other-issuer',
+              verified_at: retention_cutoff + 1.hour,
+            )
+          end
+
+          it 'returns true because images were never stored for this service provider' do
+            expect(policy.needs_to_reproof?).to eq true
+          end
+        end
+
+        context 'when the request is eligible for identity verification stepdown' do
+          let(:resolved_authn_context_result) do
+            double(
+              service_provider: service_provider,
+              facial_match?: facial_match,
+              idv_stepdown_eligible?: true,
+            )
+          end
+
+          it 'still requires reproofing a verified person without retained images' do
             expect(policy.needs_to_reproof?).to eq true
           end
         end
