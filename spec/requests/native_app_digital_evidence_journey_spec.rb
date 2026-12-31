@@ -1,11 +1,13 @@
 require 'rails_helper'
 
-# A signed-in native app verifies an identity with no document photos and no
-# selfie: the document step is an ID from the phone's wallet, or a passport
-# chip read, that the server verified itself. The app then sends the Social
-# Security number to the digital evidence endpoints, starts the resolution
-# check, and finishes the phone and password steps from their page
-# descriptions.
+# A signed-in native app verifies an identity with no document photos: the
+# document step is an ID from the phone's wallet, or a passport chip read, that
+# the server verified itself. A wallet mDL needs no selfie (the digital evidence
+# pathway, NIST SP 800-63A-4 section 4.2.6.2); a chip read needs a selfie
+# compared with the chip's photo first (the biometric pathway, 4.2.6.3). The
+# app then sends the Social Security number to the digital evidence endpoints,
+# starts the resolution check, and finishes the phone and password steps from
+# their page descriptions.
 RSpec.describe 'native app digital evidence journey' do
   include NativeAppClientHelper
   include DigitalIdHelper
@@ -14,6 +16,7 @@ RSpec.describe 'native app digital evidence journey' do
   let(:password) { 'salty pickles are great 123' }
   let(:user) { create(:user, :fully_registered, :with_authentication_app, password:) }
   let(:digital_evidence_enabled) { true }
+  let(:digital_evidence_pathway) { false }
   let(:ssn) { '900-66-1234' }
   let(:fingerprint) { (['AB:CD:EF:01:23:45:67:89'] * 4).join(':') }
   let(:android_origin) do
@@ -54,8 +57,21 @@ RSpec.describe 'native app digital evidence journey' do
       issuer: country_certificate,
     )
   end
+  let(:chip_photo) { "\xFF\xD8\xFF\xE0chip photo".b }
   let(:chip_data_groups) do
-    { 1 => passport_data_group_1, 14 => passport_data_group_14_with_chip_authentication }
+    {
+      1 => passport_data_group_1,
+      2 => "\x75\x82\x10\x00\x7F\x61\x82\x0F\xFB\x02\x01\x01FAC\x00010\x00".b + chip_photo,
+      14 => passport_data_group_14_with_chip_authentication,
+    }
+  end
+  let(:face_match) do
+    instance_double(
+      FaceMatch::Adapters::SelfHosted,
+      capture_kind: nil,
+      begin_capture: nil,
+      compare: FaceMatch::Result.new(match: true, live: true, score: 0.99, vendor: 'spec'),
+    )
   end
   let(:sod) do
     passport_security_object(data_groups: chip_data_groups, signer_key:, signer_certificate:)
@@ -64,6 +80,8 @@ RSpec.describe 'native app digital evidence journey' do
   before do
     allow(IdentityConfig.store).to receive_messages(
       idv_digital_evidence_enabled: digital_evidence_enabled,
+      digital_id_satisfies_facial_match: digital_evidence_pathway,
+      passport_chip_portrait_requested: true,
       native_app_page_json_enabled: true,
       native_app_document_step_enabled: true,
       native_app_attestation_enabled: true,
@@ -83,6 +101,9 @@ RSpec.describe 'native app digital evidence journey' do
       .and_return(true)
     allow_any_instance_of(Idv::PassportChipReadsController).to receive(:app_attested?)
       .and_return(true)
+    allow_any_instance_of(Idv::DigitalEvidenceController).to receive(:app_attested?)
+      .and_return(true)
+    allow(FaceMatch).to receive(:adapter).and_return(face_match)
     allow(DocAuth::Dos::Requests::MrzRequest).to receive(:new).and_return(
       instance_double(
         DocAuth::Dos::Requests::MrzRequest,
@@ -214,11 +235,31 @@ RSpec.describe 'native app digital evidence journey' do
         'document_type_received' => Idp::Constants::DocumentTypes::MDL,
       )
       expect(profile.idv_level).to eq('legacy_unsupervised')
+      expect(profile.proofing_components).not_to have_key('verification_pathway')
       expect(screens_seen).not_to include('/verify/document_capture', '/verify/link_sent')
       expect(screens_seen.grep(/selfie|document_capture/)).to be_empty
 
       app_submit(app_form(containing: { type: 'checkbox' }), { { type: 'checkbox' } => true })
       expect(user.reload.identity_verified?).to eq(true)
+    end
+
+    context 'with the digital evidence pathway accepted' do
+      let(:digital_evidence_pathway) { true }
+
+      it 'reaches IAL2 with no selfie and records the pathway (4.2.6.2)' do
+        app_page_csrf
+        present_wallet_mdl
+        api(:post, '/verify/digital_evidence/ssn', ssn:)
+        expect(resolve).to include('step' => 'phone')
+        finish_phone_and_password
+
+        profile = user.reload.pending_profile || user.active_profile
+        expect(profile.proofing_components).to include(
+          'digital_evidence' => 'mdl_wallet', 'verification_pathway' => 'digital_evidence',
+        )
+        expect(profile.idv_level).to eq('unsupervised_with_digital_id')
+        expect(profile.facial_match?).to eq(true)
+      end
     end
 
     it 'records the evidence type, and never the SSN, in analytics and the logs' do
@@ -294,9 +335,34 @@ RSpec.describe 'native app digital evidence journey' do
   end
 
   context 'with a passport chip read' do
-    it 'asks for an address, then goes on to a verified profile' do
+    def take_selfie
+      body = api(:get, '/verify/digital_evidence/selfie')
+      expect(body).to include('step' => 'selfie', 'nonce' => a_kind_of(String))
+      api(
+        :post, '/verify/digital_evidence/selfie',
+        nonce: body['nonce'], selfie: { image: Base64.strict_encode64('live face') }
+      )
+    end
+
+    it 'is not taken without a selfie (4.2.6.3)' do
       app_page_csrf
       send_chip_read
+
+      expect(api(:get, '/verify/digital_evidence')).to include('step' => 'selfie')
+      body = api(:post, '/verify/digital_evidence/ssn', ssn:)
+      expect(response).to have_http_status(:conflict)
+      expect(body).to include('error' => 'selfie_required', 'step' => 'selfie')
+    end
+
+    it 'takes a selfie, asks for an address, then goes on to a verified profile' do
+      app_page_csrf
+      send_chip_read
+
+      body = take_selfie
+      expect(body).to include('step' => 'ssn', 'evidence' => 'passport_chip'), -> { body.to_s }
+      expect(face_match).to have_received(:compare).with(
+        reference: chip_photo, probe: 'live face', capture: nil,
+      )
 
       body = api(:post, '/verify/digital_evidence/ssn', ssn:)
       expect(body).to include(
@@ -319,9 +385,11 @@ RSpec.describe 'native app digital evidence journey' do
       profile = user.reload.pending_profile || user.active_profile
       expect(profile.proofing_components).to include(
         'digital_evidence' => 'passport_chip',
+        'verification_pathway' => 'biometric',
         'document_type_received' => Idp::Constants::DocumentTypes::PASSPORT,
       )
-      expect(screens_seen.grep(/selfie|document_capture/)).to be_empty
+      expect(profile.idv_level).to eq('unsupervised_with_selfie')
+      expect(screens_seen.grep(/document_capture/)).to be_empty
     end
   end
 

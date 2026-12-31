@@ -81,9 +81,10 @@ module Idv
     end
 
     # An mDL a document vendor read counts as a digital ID, as it always has. One this server
-    # verified itself from a wallet or a passport chip is treated like any other document unless
-    # the setting that lets a wallet ID stand in for the selfie is on: whether it may is a
-    # policy decision, not something the document type decides.
+    # verified itself from a wallet is given the digital ID level only when it met the digital
+    # evidence pathway (NIST SP 800-63A-4 section 4.2.6.2), which digital_id_facial_match says.
+    # A passport chip read gets the selfie level from its selfie (the biometric pathway) and
+    # is otherwise treated like any other document.
     def digital_id_level?(document_type_received:, digital_id_facial_match:, digital_evidence:)
       return true if digital_id_facial_match
       return false if digital_evidence.present?

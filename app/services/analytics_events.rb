@@ -1540,17 +1540,22 @@ module AnalyticsEvents
     )
   end
 
-  # @param ["mdl_wallet","passport_chip"] evidence Which signed credential the server verified
+  # @param ["mdl_wallet","platform_wallet_id","passport_chip"] evidence Which signed
+  #   credential the server verified
+  # @param ["digital_evidence","biometric"] pathway The NIST SP 800-63A-4 IAL2 verification
+  #   pathway (section 4.2.6) the person was verified to the evidence by
   # A native app's document step was satisfied by an ID the server verified itself, from a
   # phone's wallet or a passport chip, without document photos
-  def idv_digital_evidence_accepted(evidence:, **extra)
-    track_event(:idv_digital_evidence_accepted, evidence:, **extra)
+  def idv_digital_evidence_accepted(evidence:, pathway: nil, **extra)
+    track_event(:idv_digital_evidence_accepted, evidence:, pathway:, **extra)
   end
 
   # @param [String] error Why the evidence was not taken: document_step_not_reached,
-  #   evidence_missing, evidence_not_accepted or facial_match_required
-  # @param ["mdl_wallet","passport_chip",nil] evidence Which signed credential was on the
-  #   capture session, if any
+  #   evidence_missing, evidence_not_accepted, facial_match_required, selfie_required,
+  #   verification_to_evidence_required, issuer_not_accepted, expiry_missing or
+  #   pathway_unavailable
+  # @param ["mdl_wallet","platform_wallet_id","passport_chip",nil] evidence Which signed
+  #   credential was on the capture session, if any
   # A native app asked to go on from the document step with digital evidence, and was refused
   def idv_digital_evidence_refused(error:, evidence: nil, **extra)
     track_event(:idv_digital_evidence_refused, error:, evidence:, **extra)

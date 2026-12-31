@@ -66,7 +66,7 @@ module Idv
           issuer: result.issuer,
           valid_until: result.valid_until&.iso8601,
         },
-        digital_evidence: failure ? nil : Idv::DigitalEvidence::MDL_WALLET,
+        digital_evidence: failure ? nil : Idv::DigitalEvidence.wallet_type(result.doc_type),
       )
     end
   end

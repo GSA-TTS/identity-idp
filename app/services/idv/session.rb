@@ -50,6 +50,7 @@ module Idv
   # @attr resolution_vendor [String,nil]
   # @attr digital_id_facial_match [Boolean, nil]
   # @attr digital_evidence_type [String, nil]
+  # @attr verification_pathway [String, nil]
   # @attr selfie_check_performed [Boolean, nil]
   # @attr selfie_check_required [Boolean, nil]
   # @attr skip_doc_auth_from_handoff [Boolean, nil]
@@ -123,6 +124,7 @@ module Idv
       resolution_vendor
       digital_id_facial_match
       digital_evidence_type
+      verification_pathway
       selfie_check_performed
       selfie_check_required
       skip_doc_auth_from_handoff

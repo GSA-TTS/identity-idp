@@ -517,6 +517,8 @@ Rails.application.routes.draw do
       put '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#update'
       delete '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#destroy'
       get '/digital_evidence' => 'digital_evidence#show'
+      get '/digital_evidence/selfie' => 'digital_evidence#selfie_capture'
+      post '/digital_evidence/selfie' => 'digital_evidence#selfie'
       post '/digital_evidence/ssn' => 'digital_evidence#ssn'
       post '/digital_evidence/address' => 'digital_evidence#address'
       post '/digital_evidence/verify' => 'digital_evidence#verify'

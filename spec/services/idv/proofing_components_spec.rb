@@ -230,6 +230,21 @@ RSpec.describe Idv::ProofingComponents do
     end
   end
 
+  describe '#verification_pathway' do
+    let(:pii_from_doc) { Pii::StateId.new(**Idp::Constants::MOCK_IDV_APPLICANT) }
+
+    it 'records the NIST IAL2 pathway the digital evidence was verified by' do
+      idv_session.digital_evidence_type = 'passport_chip'
+      idv_session.verification_pathway = 'biometric'
+      expect(subject.to_h).to include(verification_pathway: 'biometric')
+    end
+
+    it 'is left out without digital evidence' do
+      idv_session.verification_pathway = 'biometric'
+      expect(subject.to_h).not_to have_key(:verification_pathway)
+    end
+  end
+
   describe '#document_check' do
     let(:document_capture_session) do
       create(:document_capture_session, user:, doc_auth_vendor: 'feedabee')

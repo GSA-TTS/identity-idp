@@ -8,6 +8,12 @@ module Idv
   # each answer names the next step. Phone and password are the pages the app
   # already draws from their descriptions, so the answer gives their path.
   #
+  # The evidence is only taken with a way to verify the person to it, an IAL2
+  # verification pathway of NIST SP 800-63A-4 section 4.2.6 (see
+  # Idv::DigitalEvidence). A passport chip read needs the selfie step here
+  # first: a live capture compared with the chip's photo by the configured
+  # FaceMatch service, the biometric pathway.
+  #
   # The steps are the ones the website uses. Where those would redirect a
   # browser, the redirect is turned into the name of the step it leads to, so
   # that every rule about which step may follow which stays in one place.
@@ -45,11 +51,14 @@ module Idv
       'idv/phone_errors#failure' => ['rate_limited', :too_many_requests],
     }.freeze
 
+    SELFIE_NONCE_SESSION_KEY = :digital_evidence_selfie_nonce
+    MAX_SELFIE_BYTES = 4.megabytes.freeze
+
     prepend_before_action :confirm_api_ready
     # Outermost, so that a redirect from any check before the action is described too
     prepend_around_action :describe_redirects
     before_action :confirm_not_rate_limited_after_doc_auth
-    before_action :confirm_digital_evidence, except: :show
+    before_action :confirm_digital_evidence, except: [:show, :selfie_capture, :selfie]
 
     rescue_from ActionController::InvalidAuthenticityToken do
       answer(error: 'csrf', status: :unprocessable_content)
@@ -60,6 +69,47 @@ module Idv
     # that was started.
     def show
       return poll_resolution if idv_session.verify_info_step_document_capture_session_uuid
+      return if !accept_digital_evidence
+      next_step
+    end
+
+    # What the app needs to take the selfie for a passport chip read: a nonce
+    # for the app attestation over the selfie, and, when the comparison service
+    # runs its own live capture, what the app needs to run it.
+    def selfie_capture
+      return if !selfie_step_open?
+
+      capture = face_match.begin_capture(reference: chip_portrait)
+      return answer(error: 'selfie_unavailable', step: 'selfie', status: :unprocessable_content) if
+        capture.nil? && face_match.capture_kind.present?
+
+      valid_for = capture&.delete('expires_in') || AppAttestation::RequestVerifier::CHALLENGE_TTL
+      if capture
+        PassportChip::LivenessSession.keep(
+          document_capture_session.uuid, capture['session_id'], expires_in: valid_for
+        )
+      end
+      analytics.idv_passport_chip_selfie_requested(capture: capture&.dig('kind'))
+      answer(step: 'selfie', nonce: issue_selfie_nonce, expires_in: valid_for.to_i, capture:)
+    end
+
+    # Compares the selfie with the chip's photo. When they match, the document
+    # step is done and the answer names the next step.
+    def selfie
+      return if !selfie_step_open?
+
+      failure = selfie_request_failure
+      result = failure ? nil : compare_selfie
+      failure ||= result.failure(liveness_required: FaceMatch.liveness_required?)&.to_s
+      record_selfie(result) if result
+      analytics.idv_passport_chip_selfie_submitted(
+        success: failure.nil?,
+        error: failure,
+        attested: app_attested?,
+        liveness_required: FaceMatch.liveness_required?,
+        **result&.to_log.to_h,
+      )
+      return answer(error: failure, step: 'selfie', status: :unprocessable_content) if failure
       return if !accept_digital_evidence
       next_step
     end
@@ -153,22 +203,36 @@ module Idv
                      idv_session.remote_document_capture_complete?
 
       evidence = Idv::DigitalEvidence.type_of(stored_result)
+      pathway, error = Idv::DigitalEvidence.pathway_for(stored_result)
       error = if !document_step_reached?
                 'document_step_not_reached'
               elsif evidence.nil?
                 'evidence_missing'
+              elsif error == 'selfie_required' && !self_serve_selfie?
+                'verification_to_evidence_required'
+              elsif error
+                error
               elsif !validation_requirements_met?
                 selfie_requirement_met? ? 'evidence_not_accepted' : 'facial_match_required'
               end
       if error
         analytics.idv_digital_evidence_refused(error:, evidence:)
-        answer(error:, status: :conflict)
+        if error == 'selfie_required'
+          # The app's next step, not a failure, when it asks where it is
+          answer(
+            step: 'selfie', path: idv_digital_evidence_selfie_path,
+            **(action_name == 'show' ? {} : { error:, status: :conflict })
+          )
+        else
+          answer(error:, status: :conflict)
+        end
         return false
       end
 
       clear_future_steps_from!(controller: Idv::LinkSentController)
       extract_pii_from_doc(current_user)
-      analytics.idv_digital_evidence_accepted(evidence:)
+      idv_session.verification_pathway = pathway if pathway
+      analytics.idv_digital_evidence_accepted(evidence:, pathway:)
       idv_session.flow_path ||= 'hybrid'
       idv_session.redo_document_capture = nil
       finish_passport_chip_hand_off
@@ -182,6 +246,93 @@ module Idv
       idv_session.idv_consent_given? && (
         step_allowed?(Idv::LinkSentController) || step_allowed?(Idv::DocumentCaptureController)
       )
+    end
+
+    # A chip read whose photo was kept can be compared with a selfie by the
+    # configured service. Without one, the only way to verify the person to
+    # the passport is a visual comparison by a person (section 4.2.6.1).
+    def self_serve_selfie?
+      chip_portrait.present? && face_match.class != FaceMatch::Adapters::Refusing
+    end
+
+    # The selfie step is for a passport chip read whose evidence is not yet taken
+    def selfie_step_open?
+      error = if !document_step_reached?
+                'document_step_not_reached'
+              elsif Idv::DigitalEvidence.type_of(stored_result) !=
+                    Idv::DigitalEvidence::PASSPORT_CHIP
+                'selfie_not_needed'
+              elsif chip_portrait.blank?
+                'chip_read_missing'
+              end
+      return true if !error
+      answer(error:, status: :conflict)
+      false
+    end
+
+    def selfie_request_failure
+      return 'attestation' if !app_attested?
+      return 'nonce' if !consume_selfie_nonce
+      return 'rate_limited' if selfie_rate_limiter.limited?
+      return 'selfie_malformed' if selfie_probe.bytesize > MAX_SELFIE_BYTES
+      if face_match.capture_kind.present?
+        liveness = params.dig(:selfie, :liveness)
+        named = liveness.respond_to?(:[]) && params.dig(:selfie, :image).blank? &&
+                liveness[:provider].to_s == face_match.capture_kind
+        return 'selfie_malformed' if !named
+      end
+      nil
+    end
+
+    def compare_selfie
+      selfie_rate_limiter.increment!
+      session_id = face_match.capture_kind.present? &&
+                   PassportChip::LivenessSession.take(document_capture_session.uuid)
+      face_match.compare(reference: chip_portrait, probe: selfie_probe, capture: session_id || nil)
+    end
+
+    # The outcome is the selfie status of the capture session's result, where
+    # the document step and the profile's level already read it.
+    def record_selfie(result)
+      return if result.error.present? || result.usable == false
+      passed = result.passed?(liveness_required: FaceMatch.liveness_required?)
+      document_capture_session.store_selfie_status(passed ? :success : :fail)
+      PassportChip::StoredPortrait.discard(document_capture_session.uuid) if passed
+      remove_instance_variable(:@stored_result) if defined?(@stored_result)
+    end
+
+    def issue_selfie_nonce
+      nonce = SecureRandom.urlsafe_base64(32)
+      session[AppAttestationConcern::CHALLENGE_SESSION_KEY] = {
+        'value' => nonce, 'issued_at' => Time.zone.now.to_i
+      }
+      session[SELFIE_NONCE_SESSION_KEY] = {
+        'value' => nonce, 'uuid' => document_capture_session.uuid
+      }
+      nonce
+    end
+
+    def consume_selfie_nonce
+      issued = session.delete(SELFIE_NONCE_SESSION_KEY)
+      issued.present? && issued['uuid'] == document_capture_session.uuid &&
+        ActiveSupport::SecurityUtils.secure_compare(issued['value'].to_s, params[:nonce].to_s)
+    end
+
+    def chip_portrait
+      return @chip_portrait if defined?(@chip_portrait)
+      @chip_portrait = PassportChip::StoredPortrait.image_for(document_capture_session.uuid)
+    end
+
+    def selfie_probe
+      @selfie_probe ||= Base64.decode64(params.dig(:selfie, :image).to_s)
+    end
+
+    def face_match
+      @face_match ||= FaceMatch.adapter
+    end
+
+    def selfie_rate_limiter
+      @selfie_rate_limiter ||= RateLimiter.new(user: current_user, rate_limit_type: :idv_doc_auth)
     end
 
     def address_missing?

@@ -36,6 +36,13 @@ module Idv
       idv_session.digital_evidence_type if idv_session.remote_document_capture_complete?
     end
 
+    # The IAL2 verification pathway of NIST SP 800-63A-4 section 4.2.6 the
+    # person was verified by, which section 4.2.6 requires to be recorded:
+    # digital_evidence or biometric. Recorded for the digital evidence path.
+    def verification_pathway
+      idv_session.verification_pathway if digital_evidence
+    end
+
     def source_check
       idv_session.source_check_vendor
     end
@@ -93,6 +100,7 @@ module Idv
         document_check:,
         document_type_received:,
         digital_evidence:,
+        verification_pathway:,
         source_check:,
         residential_resolution_check:,
         resolution_check:,
