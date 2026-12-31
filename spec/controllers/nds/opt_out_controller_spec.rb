@@ -6,6 +6,9 @@ RSpec.describe NDS::OptOutController do
 
     before { request.env['HTTP_REFERER'] = referer }
 
+    let(:previous_bucket) { 'nds' }
+    before { cookies[:nds_layout] = previous_bucket }
+
     it 'persists the opt-out in an httponly cookie and redirects back' do
       post :create
 
@@ -17,13 +20,12 @@ RSpec.describe NDS::OptOutController do
 
     it 'logs the opt-out event' do
       stub_analytics
-      allow(controller).to receive(:nds_layout?).and_return(true)
 
       post :create
 
       expect(@analytics).to have_logged_event(
         :nds_look_and_feel_opted_out,
-        previous_bucket: 'nds',
+        previous_bucket:,
       )
     end
 

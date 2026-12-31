@@ -173,7 +173,8 @@ class ApplicationController < ActionController::Base
   def resolve_nds_layout
     return false if cookies[:nds_layout] == 'opt_out'
 
-    remember_nds_layout_for_allowed_sp
+    opt_in_ui_refresh_for_allowed_sp
+    opt_in_ui_refresh_if_bucketed unless cookies[:nds_layout].present?
 
     if IdentityConfig.store.ui_test_bucket_params_enabled
       case params[:ui_test_bucket]
@@ -192,13 +193,29 @@ class ApplicationController < ActionController::Base
     cookies[:nds_layout] == 'nds'
   end
 
-  def remember_nds_layout_for_allowed_sp
+  def opt_in_ui_refresh_for_allowed_sp
     return if cookies[:nds_layout] == 'nds'
 
     allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers
     return unless allowed_issuers.include?(current_sp&.issuer)
 
     cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
+  end
+
+  def opt_in_ui_refresh_if_bucketed
+    bucket = ab_test_bucket(:UI_REFRESH, request:)
+    return if bucket.blank?
+
+    if bucket == :updated_ui
+      cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
+    else
+      cookies.permanent[:nds_layout] = { value: 'legacy', httponly: true }
+    end
+  end
+
+  def ui_experiment_uuid
+    @ui_experiment_uuid ||= cookies[:ui_experiment_uuid].presence ||
+                            cookies.permanent[:ui_experiment_uuid] = SecureRandom.uuid
   end
 
   def attempts_api_enabled_for_session?

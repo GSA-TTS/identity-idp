@@ -286,4 +286,15 @@ module AbTests
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
+
+  UI_REFRESH = AbTest.new(
+    experiment_name: 'UI Refresh Phase 1',
+    should_log: AbTest::ALL_EVENTS,
+    buckets: {
+      updated_ui: IdentityConfig.store.ui_refresh_enabled_percentage,
+    },
+    persist: true,
+  ) do |request:, **|
+    request&.cookie_jar&.[](:ui_experiment_uuid) || 'anon'
+  end.freeze
 end

@@ -3,7 +3,7 @@
 module NDS
   class OptOutController < ApplicationController
     def create
-      previous_bucket = nds_layout? ? 'nds' : nil
+      previous_bucket = cookies[:nds_layout] || 'legacy'
 
       cookies.permanent[:nds_layout] = { value: 'opt_out', httponly: true }
       cookies.delete(:ui_test_bucket)

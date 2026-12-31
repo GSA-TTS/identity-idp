@@ -618,6 +618,81 @@ RSpec.describe AbTests do
     it_behaves_like 'an A/B test that uses document_capture_session_uuid as a discriminator'
   end
 
+  describe 'UI_REFRESH' do
+    let(:ab_test) { :UI_REFRESH }
+    it 'is registered in AbTests.all' do
+      expect(AbTests.all[:UI_REFRESH]).to be_a(AbTest)
+    end
+
+    context 'when ui_refresh_enabled_percentage is 0' do
+      before do
+        allow(IdentityConfig.store).to receive(:ui_refresh_enabled_percentage).and_return(0)
+        reload_ab_tests
+      end
+
+      it 'does not assign the updated_ui bucket' do
+        bucket = AbTests.all[:UI_REFRESH].bucket(
+          request: nil, service_provider: nil,
+          session: { session_id: 'sid' }, user: nil, user_session: nil
+        )
+        expect(bucket).to be_nil
+      end
+    end
+
+    context 'when ui_refresh_enabled_percentage is 100' do
+      before do
+        allow(IdentityConfig.store).to receive(:ui_refresh_enabled_percentage).and_return(100)
+        reload_ab_tests
+      end
+
+      let(:ui_experiment_uuid) { SecureRandom.uuid }
+      let(:request) do
+        cookie_jar = { ui_experiment_uuid: ui_experiment_uuid }
+        instance_double(
+          ActionDispatch::Request,
+          cookie_jar:,
+        )
+      end
+
+      it 'assigns the updated_ui bucket' do
+        bucket = AbTests.all[:UI_REFRESH].bucket(
+          request: nil, service_provider: nil,
+          session: { session_id: 'sid' }, user: nil, user_session: nil
+        )
+        expect(bucket).to eq(:updated_ui)
+      end
+
+      it 'uses the UI experiment UUID as the discriminator' do
+        ab_test = AbTests.all[:UI_REFRESH]
+        discriminator = ab_test.instance_variable_get(:@discriminator)
+
+        expect(discriminator.call(request:)).to eq(ui_experiment_uuid)
+      end
+
+      it 'falls back to an anon discriminator when both user and session are nil' do
+        bucket = AbTests.all[:UI_REFRESH].bucket(
+          request: nil, service_provider: nil,
+          session: nil, user: nil, user_session: nil
+        )
+        expect(bucket).to eq(:updated_ui)
+      end
+
+      it 'persists assignment to database' do
+        expect do
+          AbTests.all[:UI_REFRESH].bucket(
+            request:, service_provider: nil,
+            session: nil, user: nil, user_session: nil
+          )
+        end.to change { AbTestAssignment.count }.by(1)
+
+        assignment = AbTestAssignment.last
+        expect(assignment.experiment).to eq('UI Refresh Phase 1')
+        expect(assignment.discriminator).to eq(ui_experiment_uuid)
+        expect(assignment.bucket).to eq('updated_ui')
+      end
+    end
+  end
+
   describe 'CLEAR1_ALLOWED' do
     let(:ab_test) { :CLEAR1_ALLOWED }
 

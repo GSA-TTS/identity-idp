@@ -600,6 +600,7 @@ token_exchange_enabled: false
 token_exchange_subject_token_expires_in: 600
 totp_code_interval: 30
 ui_test_bucket_params_enabled: true
+ui_refresh_enabled_percentage: 0
 unauthorized_scope_enabled: false
 update_cancel_account_reset_path: false
 use_dashboard_service_providers: false

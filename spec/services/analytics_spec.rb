@@ -173,6 +173,28 @@ RSpec.describe Analytics do
           analytics.track_event('Trackable Event')
         end
       end
+
+      context 'when the user was bucketed into updated_ui by the A/B test' do
+        let(:nds_layout) { 'nds' }
+        let(:bucket) { 'nds' }
+
+        it 'reports the nds bucket, same as an allowlisted service provider' do
+          expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+
+          analytics.track_event('Trackable Event')
+        end
+      end
+
+      context 'when the user was bucketed into the A/B test legacy control group' do
+        let(:nds_layout) { 'legacy' }
+        let(:bucket) { nil }
+
+        it 'reports no ui refresh bucket' do
+          expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+
+          analytics.track_event('Trackable Event')
+        end
+      end
     end
 
     context 'tracing headers' do

@@ -61,4 +61,51 @@ RSpec.feature 'NDS look and feel for allowlisted service providers' do
 
     expect(page).not_to have_css('link[href*="nds_application"]', visible: :all)
   end
+
+  context 'A/B test bucketing for a service provider outside the allowlist' do
+    before do
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+        .and_return([])
+    end
+
+    scenario 'a 100% rollout moves a non-allowlisted service provider to the NDS layout' do
+      allow(IdentityConfig.store).to receive(:ui_refresh_enabled_percentage).and_return(100)
+      reload_ab_tests
+
+      visit_idp_from_sp_with_ial1(:saml)
+
+      expect(page).to have_css('link[href*="nds_application"]', visible: :all)
+    end
+
+    scenario 'a 0% rollout keeps a non-allowlisted service provider on the legacy layout' do
+      allow(IdentityConfig.store).to receive(:ui_refresh_enabled_percentage).and_return(0)
+      reload_ab_tests
+
+      visit_idp_from_sp_with_ial1(:saml)
+
+      expect(page).not_to have_css('link[href*="nds_application"]', visible: :all)
+    end
+
+    scenario 'opting out persists even at a 100% A/B test rollout' do
+      allow(IdentityConfig.store).to receive(:ui_refresh_enabled_percentage).and_return(100)
+      reload_ab_tests
+
+      visit_idp_from_sp_with_ial1(:saml)
+      click_button t('nds.footer.switch_to_legacy')
+      visit_idp_from_sp_with_ial1(:saml)
+
+      expect(page).not_to have_css('link[href*="nds_application"]', visible: :all)
+    end
+  end
+
+  scenario 'the allowlist persists the NDS layout even at a 0% A/B test rollout' do
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+      .and_return(allowed_issuers)
+    allow(IdentityConfig.store).to receive(:ui_refresh_enabled_percentage).and_return(0)
+    reload_ab_tests
+
+    visit_idp_from_sp_with_ial1(:oidc)
+
+    expect(page).to have_css('link[href*="nds_application"]', visible: :all)
+  end
 end
