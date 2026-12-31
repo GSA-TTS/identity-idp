@@ -21,6 +21,7 @@ Refer to the [_Local Development_ documentation](./docs/local-development.md) to
 - [Back-end Architecture](docs/backend.md)
 - [Front-end Architecture](docs/frontend.md)
 - [Local Development](docs/local-development.md)
+- [Machine clients (client_credentials pilot)](docs/machine-clients.md)
 - [Mobile local development](docs/mobile.md)
 - [Security](docs/SECURITY.md)
 - [Troubleshooting Local Development](docs/troubleshooting.md)
