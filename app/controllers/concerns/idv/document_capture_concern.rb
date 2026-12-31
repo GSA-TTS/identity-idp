@@ -78,11 +78,11 @@ module Idv
     # Only a state's mobile driver's license can: NIST SP 800-63A-4 lists an
     # mDL as SUPERIOR evidence, and its digital evidence pathway (4.2.6.2)
     # verifies the holder by the wallet's local activation. An ID a wallet
-    # platform made from a passport is issued by the platform, not a state.
+    # platform made from a passport is issued by the platform, not a state, and
+    # counts only when its issuer is named in digital_id_platform_id_issuers.
     def digital_id_satisfies_facial_match?
       digital_id_received? && stored_result.success? &&
-        stored_result.digital_id.to_h.with_indifferent_access[:doc_type] ==
-          DigitalId::Config::STATE_MDL_DOC_TYPE &&
+        DigitalId::Config.evidence_issuer_accepted?(stored_result.digital_id) &&
         IdentityConfig.store.digital_id_satisfies_facial_match
     end
 

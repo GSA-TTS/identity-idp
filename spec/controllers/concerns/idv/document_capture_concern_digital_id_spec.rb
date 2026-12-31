@@ -52,6 +52,21 @@ RSpec.describe Idv::DocumentCaptureConcern, type: :controller do
       expect(controller.selfie_requirement_met?).to eq(false)
     end
 
+    context 'when Login.gov names the platform as an issuer it accepts' do
+      let(:digital_id) do
+        { format: 'openid4vp_dc_api', doc_type: 'org.iso.23220.photoid.1', issuer: '/CN=Platform' }
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive(:digital_id_platform_id_issuers)
+          .and_return(['/CN=Platform'])
+      end
+
+      it 'lets the verified wallet ID stand in for the selfie' do
+        expect(controller.selfie_requirement_met?).to eq(true)
+      end
+    end
+
     context 'for a state mobile driver license' do
       let(:digital_id) { { format: 'openid4vp_dc_api', doc_type: 'org.iso.18013.5.1.mDL' } }
 

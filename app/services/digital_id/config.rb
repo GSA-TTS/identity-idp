@@ -20,6 +20,18 @@ module DigitalId
       IdentityConfig.store
     end
 
+    # Whether a verified wallet ID may stand in for the selfie: a state's mobile
+    # driver's license, or an ID a wallet platform made whose issuer Login.gov has
+    # named in digital_id_platform_id_issuers.
+    #
+    # @param [Hash] digital_id What was stored about the presentation
+    def evidence_issuer_accepted?(digital_id)
+      digital_id = digital_id.to_h.with_indifferent_access
+      return true if digital_id[:doc_type] == STATE_MDL_DOC_TYPE
+      issuer = digital_id[:issuer].to_s
+      issuer.present? && Array(store.digital_id_platform_id_issuers).include?(issuer)
+    end
+
     # @return [Hash{String => Array<String>}] PEM issuer certificates by document type
     def trusted_issuers
       store.digital_id_trusted_issuers.to_h
