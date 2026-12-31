@@ -88,6 +88,10 @@ Rails.application.routes.draw do
   post '/api/verify/digital_id' => 'idv/digital_id_presentations#create'
   get '/api/verify/passport_chip' => 'idv/passport_chip_reads#show'
   post '/api/verify/passport_chip' => 'idv/passport_chip_reads#create'
+  get '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#show'
+  post '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#create'
+  get '/api/verify/passport_chip/selfie' => 'idv/passport_chip_selfies#show'
+  post '/api/verify/passport_chip/selfie' => 'idv/passport_chip_selfies#create'
   post '/api/logger' => 'frontend_log#create'
 
   get '/robots.txt' => 'robots#index'
@@ -510,6 +514,8 @@ Rails.application.routes.draw do
           constraints: ->(request) { request.params['document-capture-session'].present? }
       get '/passport_chip' => 'passport_chip#show'
       delete '/passport_chip' => 'passport_chip#destroy'
+      put '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#update'
+      delete '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#destroy'
       get '/digital_evidence' => 'digital_evidence#show'
       post '/digital_evidence/ssn' => 'digital_evidence#ssn'
       post '/digital_evidence/address' => 'digital_evidence#address'
