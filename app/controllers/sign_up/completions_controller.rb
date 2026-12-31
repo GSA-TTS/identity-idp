@@ -7,10 +7,10 @@ module SignUp
     include IdvStepdownConcern
 
     before_action :confirm_two_factor_authenticated
+    before_action :verify_profiling_passed
     before_action :confirm_identity_verified, if: :identity_proofing_required?
     before_action :apply_secure_headers_override, only: [:show, :update]
     before_action :verify_needs_completions_screen
-    before_action :verify_profiling_passed
     before_action :redirect_if_user_duplicate_profile, only: :show
 
     def show
