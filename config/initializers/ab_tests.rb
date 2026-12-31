@@ -198,6 +198,28 @@ module AbTests
     IdentityConfig.store.socure_riskos_phone_risk_percent,
   ).freeze
 
+  # Picks whose finished checks are also sent to RiskOS, to compare the results.
+  #
+  # The experiment name is different from the one above on purpose. With the same name, this would
+  # mostly pick the users who move to RiskOS first, and their checks already run there. Both
+  # products share the name, so that they compare the same people.
+  def self.socure_riskos_shadow_test(percent)
+    AbTest.new(
+      experiment_name: 'Socure RiskOS Shadow Mode',
+      buckets: { shadow: IdentityConfig.store.socure_riskos_enabled ? percent : 0 },
+    ) do |user:, **|
+      user&.uuid
+    end
+  end
+
+  # Read these through Proofing::Socure::Riskos::ShadowMode.
+  SOCURE_RISKOS_SHADOW_KYC = socure_riskos_shadow_test(
+    IdentityConfig.store.socure_riskos_kyc_shadow_percent,
+  ).freeze
+  SOCURE_RISKOS_SHADOW_PHONE_RISK = socure_riskos_shadow_test(
+    IdentityConfig.store.socure_riskos_phone_risk_shadow_percent,
+  ).freeze
+
   PHONE_FINDER_RDP_VERSION = AbTest.new(
     experiment_name: 'phone_finder_rdp_version',
     should_log: /^idv/i,

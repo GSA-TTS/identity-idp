@@ -583,7 +583,11 @@ socure_riskos_docv_use_case_key_id_w_selfie: ''
 socure_riskos_enabled: false
 socure_riskos_fetch_timeout_in_seconds: 5
 socure_riskos_kyc_percent: 0
+socure_riskos_kyc_shadow_percent: 0
 socure_riskos_phone_risk_percent: 0
+socure_riskos_phone_risk_shadow_percent: 0
+socure_riskos_shadow_max_jobs: 10
+socure_riskos_shadow_other_vendors: false
 socure_riskos_timeout_in_seconds: 30
 socure_riskos_webhook_bearer_token: ''
 socure_riskos_webhook_bearer_token_queue: '[]'

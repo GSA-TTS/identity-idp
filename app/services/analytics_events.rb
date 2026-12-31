@@ -6687,6 +6687,36 @@ module AnalyticsEvents
     )
   end
 
+  # @param ["kyc", "phone_risk"] product Socure product that RiskOS ran
+  # @param ["verify_info", "phone"] step IdV step that the real check was for
+  # @param [String] agreement Whether the user would have had the same outcome: both_passed,
+  #   both_failed, only_real_check_passed, only_riskos_passed, or not_compared if either check had
+  #   an error
+  # @param [Hash] real_result Result of the check that the user's outcome came from
+  # @param [Hash] riskos_result Result from RiskOS, which had no effect on the user
+  # @param [Float] vendor_request_time_in_ms How long RiskOS took
+  # A finished check was run again on RiskOS, to compare the results
+  def idv_socure_riskos_shadow_result(
+    product:,
+    step:,
+    agreement:,
+    real_result:,
+    riskos_result:,
+    vendor_request_time_in_ms:,
+    **extra
+  )
+    track_event(
+      :idv_socure_riskos_shadow_result,
+      product:,
+      step:,
+      agreement:,
+      real_result:,
+      riskos_result:,
+      vendor_request_time_in_ms:,
+      **extra,
+    )
+  end
+
   # Logs a Socure Phone Risk result alongside a address proofing result for later comparison.
   # @param [Hash] socure_result Result from Socure PhoneRisk API call
   # @param [Hash] phone_result Result from address proofing
