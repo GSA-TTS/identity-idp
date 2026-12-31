@@ -13,7 +13,7 @@ class SessionEncryptor
     'same_address_as_id', 'ipp_current_address_matches_id', 'dob', 'phone_number', 'phone', 'ssn',
     'prev_address1', 'prev_address2', 'prev_city', 'prev_state', 'prev_zipcode', 'pii',
     'pii_from_doc', 'pii_from_user', 'password', 'personal_key', 'email', 'email_address',
-    'unconfirmed_phone'
+    'unconfirmed_phone', 'prf_output'
   ].to_set.freeze
   CIPHERTEXT_KEY = 't'
   COMPRESSED_KEY = 'c'

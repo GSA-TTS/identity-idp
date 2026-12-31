@@ -49,6 +49,7 @@
             <%= render NDS::WebauthnVerifyButtonComponent.new(
                   credentials: @presenter.credentials,
                   user_challenge: user_session[:webauthn_challenge],
+                  prf_salt: (UnlockKeys::Vault.prf_salt if platform),
                   data: {
                     auto_prompt: @presenter.auto_prompt? || nil,
                   },
@@ -86,6 +87,7 @@
   <%= render WebauthnVerifyButtonComponent.new(
         credentials: @presenter.credentials,
         user_challenge: user_session[:webauthn_challenge],
+        prf_salt: (UnlockKeys::Vault.prf_salt if @presenter.platform_authenticator?),
         data: {
           auto_prompt: @presenter.auto_prompt? || nil,
         },

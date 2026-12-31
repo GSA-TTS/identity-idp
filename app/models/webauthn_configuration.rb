@@ -4,6 +4,7 @@ class WebauthnConfiguration < ApplicationRecord
   include UserSuppliedNameAttributes
 
   belongs_to :user
+  has_one :unlock_wrap, class_name: 'WebauthnUnlockWrap', dependent: :destroy
   validates :name, presence: true,
                    length: {
                      maximum: UserSuppliedNameAttributes::MAX_NAME_LENGTH,

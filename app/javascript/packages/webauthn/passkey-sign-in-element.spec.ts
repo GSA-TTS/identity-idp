@@ -35,15 +35,18 @@ describe('PasskeySignInElement', () => {
     defineProperty(window, 'PublicKeyCredential', { configurable: true, value });
   }
 
-  function createElement() {
+  function createElement({ prfSalt }: { prfSalt?: string } = {}) {
     document.body.innerHTML = `
-      <lg-passkey-sign-in data-user-challenge="[1,2,3]">
+      <lg-passkey-sign-in data-user-challenge="[1,2,3]"${
+        prfSalt ? ` data-prf-salt="${prfSalt}"` : ''
+      }>
         <form>
           <input type="hidden" name="credential_id" value="">
           <input type="hidden" name="authenticator_data" value="">
           <input type="hidden" name="signature" value="">
           <input type="hidden" name="client_data_json" value="">
           <input type="hidden" name="webauthn_error" value="">
+          ${prfSalt ? '<input type="hidden" name="prf_output" value="">' : ''}
           <button type="button" class="passkey-sign-in__button" aria-describedby="hint" hidden>Sign in with a passkey</button>
           <p id="hint" class="passkey-sign-in__hint" hidden>Uses face or touch unlock</p>
         </form>
@@ -110,6 +113,19 @@ describe('PasskeySignInElement', () => {
         signature: 'mock-signature',
         webauthn_error: '',
       });
+    });
+
+    it('asks for the PRF result and submits it when given a salt', async () => {
+      verifyWebauthnDevice.resolves({ ...result, prfOutput: 'mock-prf' });
+      const { form } = createElement({ prfSalt: 'mock-salt' });
+
+      await userEvent.click(await screen.findByRole('button'));
+
+      await waitFor(() => expect(form.submit).to.have.been.calledOnce());
+      expect(verifyWebauthnDevice).to.have.been.calledOnceWith(
+        sinon.match({ prfSalt: 'mock-salt', userVerification: 'required' }),
+      );
+      expect(getFormValues(form)).to.include({ prf_output: 'mock-prf' });
     });
 
     it('does nothing if the user dismisses the passkey dialog', async () => {

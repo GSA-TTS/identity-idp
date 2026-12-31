@@ -49,6 +49,7 @@ class User < ApplicationRecord
   has_many :document_capture_sessions, dependent: :destroy
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy
+  has_one :unlock_key, dependent: :destroy
   has_many :service_providers,
            through: :identities,
            source: :service_provider_record

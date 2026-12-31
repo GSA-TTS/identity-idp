@@ -4,6 +4,7 @@ module TwoFactorAuthentication
   # The WebauthnVerificationController class is responsible webauthn verification at sign in
   class WebauthnVerificationController < ApplicationController
     include TwoFactorAuthenticatable
+    include PasskeyUnlockConcern
 
     before_action :confirm_user_is_not_suspended
     before_action :confirm_webauthn_enabled, only: :show
@@ -57,6 +58,10 @@ module TwoFactorAuthentication
     end
 
     def handle_valid_webauthn
+      unlock_with_passkey(
+        webauthn_configuration: form.webauthn_configuration,
+        user_verified: form.user_verified?,
+      )
       handle_remember_device_preference(params[:remember_device])
       redirect_to after_sign_in_path_for(current_user)
     end

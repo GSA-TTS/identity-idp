@@ -186,6 +186,14 @@ RSpec.describe Profile do
       expect(profile.encrypted_pii_recovery_multi_region).to_not match(ssn)
     end
 
+    it 'drops the passkey-openable copy, which the new ciphertext may no longer match' do
+      profile.encrypted_pii_unlock_key_multi_region = 'stale copy'
+
+      encrypt_pii
+
+      expect(profile.encrypted_pii_unlock_key_multi_region).to be_nil
+    end
+
     it 'generates new personal key' do
       expect(profile.encrypted_pii_recovery).to be_nil
       expect(profile.encrypted_pii_recovery_multi_region).to be_nil

@@ -39,7 +39,7 @@ class FakeAnalytics < Analytics
         end
       end
 
-      pii_attr_names = Pii::Attributes.members + [:personal_key] - [
+      pii_attr_names = Pii::Attributes.members + [:personal_key, :prf_output] - [
         :state, # state on its own is not enough to be a pii leak
       ]
 

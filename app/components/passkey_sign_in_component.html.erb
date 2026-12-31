@@ -4,7 +4,8 @@
       data: {
         **tag_options[:data].to_h,
         user_challenge: user_challenge.to_json,
-      },
+        prf_salt: UnlockKeys::Vault.prf_salt,
+      }.compact,
     ) do %>
   <%= form_tag(login_passkey_path, method: :post, class: 'passkey-sign-in__form') do %>
     <%= hidden_field_tag :credential_id, '', id: nil %>
@@ -12,6 +13,9 @@
     <%= hidden_field_tag :signature, '', id: nil %>
     <%= hidden_field_tag :client_data_json, '', id: nil %>
     <%= hidden_field_tag :webauthn_error, '', id: nil %>
+    <% if UnlockKeys::Vault.enabled? %>
+      <%= hidden_field_tag :prf_output, '', id: nil, autocomplete: 'off' %>
+    <% end %>
     <%= render ButtonComponent.new(
           type: :button,
           variant: :secondary,

@@ -33,6 +33,7 @@ module EventDisavowal
       ActiveRecord::Base.transaction do
         user.update!(password: password)
         user.site_key&.forget_password!
+        UnlockKey.forget_for!(user)
       end
     end
 

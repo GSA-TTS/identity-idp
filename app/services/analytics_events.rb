@@ -8234,6 +8234,17 @@ module AnalyticsEvents
     )
   end
 
+  # @param [String] outcome What the passkey did: "unlocked" when it opened the user's encrypted
+  #   profile attributes and site key, "wrapped" when it can open them from now on, "pending" when
+  #   it will be able to once the password is entered, "unsupported" when the browser or passkey
+  #   returned no PRF result, or "failed"
+  # @param [String, nil] error Class of the error that occurred, when the outcome is "failed"
+  # A passkey that supports the WebAuthn PRF extension was used to open, or to be able to open,
+  # the user's encrypted profile attributes and site key in place of their password
+  def passkey_unlock_attempted(outcome:, error: nil, **extra)
+    track_event(:passkey_unlock_attempted, outcome:, error:, **extra)
+  end
+
   # Tracks the health of the DoS Passports API
   # @param [Boolean] success Whether the passport api health check succeeded.
   # @param [Hash] body The health check body, if present.

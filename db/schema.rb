@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -575,6 +575,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
     t.datetime "gpo_verification_expired_at", comment: "sensitive=false"
     t.integer "idv_level", comment: "sensitive=false"
     t.string "encrypted_attempts_file_reference", comment: "sensitive=false"
+    t.text "encrypted_pii_unlock_key_multi_region", comment: "sensitive=true"
     t.index ["fraud_pending_reason"], name: "index_profiles_on_fraud_pending_reason"
     t.index ["fraud_rejection_at"], name: "index_profiles_on_fraud_rejection_at"
     t.index ["fraud_review_pending_at"], name: "index_profiles_on_fraud_review_pending_at"
@@ -669,6 +670,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
     t.text "encrypted_private_key", null: false, comment: "sensitive=true"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.text "encrypted_private_key_unlock_key", comment: "sensitive=true"
     t.index ["user_id"], name: "index_site_keys_on_user_id", unique: true
   end
 
@@ -744,6 +746,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
     t.datetime "updated_at", null: false, comment: "sensitive=false"
     t.index ["digested_base_email"], name: "index_suspended_emails_on_digested_base_email"
     t.index ["email_address_id"], name: "index_suspended_emails_on_email_address_id"
+  end
+
+  create_table "unlock_keys", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.text "encrypted_key_password", comment: "sensitive=true"
+    t.string "key_check", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["user_id"], name: "index_unlock_keys_on_user_id", unique: true
   end
 
   create_table "user_consent_sts", comment: "Records of user consent for STS token exchange flows", force: :cascade do |t|
@@ -840,6 +851,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
     t.index ["user_id"], name: "index_webauthn_configurations_on_user_id"
   end
 
+  create_table "webauthn_unlock_wraps", force: :cascade do |t|
+    t.bigint "unlock_key_id", null: false, comment: "sensitive=false"
+    t.bigint "webauthn_configuration_id", null: false, comment: "sensitive=false"
+    t.text "encrypted_key", null: false, comment: "sensitive=true"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["unlock_key_id"], name: "index_webauthn_unlock_wraps_on_unlock_key_id"
+    t.index ["webauthn_configuration_id"], name: "index_webauthn_unlock_wraps_on_webauthn_configuration_id", unique: true
+  end
+
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"
@@ -863,5 +884,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_170000) do
   add_foreign_key "partner_accounts", "partner_account_statuses"
   add_foreign_key "site_keys", "users", on_delete: :cascade
   add_foreign_key "sts_resources", "service_providers", column: "issuer", primary_key: "issuer", validate: false
+  add_foreign_key "unlock_keys", "users", on_delete: :cascade
   add_foreign_key "user_consent_sts", "users"
+  add_foreign_key "webauthn_unlock_wraps", "unlock_keys", on_delete: :cascade
+  add_foreign_key "webauthn_unlock_wraps", "webauthn_configurations", on_delete: :cascade
 end
