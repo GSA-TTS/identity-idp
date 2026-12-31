@@ -48,8 +48,16 @@ RSpec.describe Idv::DocumentCaptureConcern, type: :controller do
   context 'when the setting is on' do
     let(:flag) { true }
 
-    it 'lets a verified wallet ID stand in for the selfie' do
-      expect(controller.selfie_requirement_met?).to eq(true)
+    it 'does not let an ID a wallet platform made from a passport stand in for the selfie' do
+      expect(controller.selfie_requirement_met?).to eq(false)
+    end
+
+    context 'for a state mobile driver license' do
+      let(:digital_id) { { format: 'openid4vp_dc_api', doc_type: 'org.iso.18013.5.1.mDL' } }
+
+      it 'lets the verified wallet ID stand in for the selfie' do
+        expect(controller.selfie_requirement_met?).to eq(true)
+      end
     end
   end
 

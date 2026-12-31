@@ -11,6 +11,8 @@ module DigitalId
       'openid4vp_dc_api' => :openid4vp_dc_api,
     }.freeze
     PASSPORT_DERIVED = %w[org.iso.23220.photoid.1 com.google.wallet.idcard.1].freeze
+    # The ISO 18013-5 document type of a mobile driver's license, which a state issues
+    STATE_MDL_DOC_TYPE = 'org.iso.18013.5.1.mDL'
 
     module_function
 
