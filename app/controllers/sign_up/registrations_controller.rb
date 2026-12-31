@@ -8,6 +8,7 @@ module SignUp
     before_action :confirm_two_factor_authenticated, only: [:destroy_confirm]
     before_action :require_no_authentication
     before_action :redirect_if_idv_requested_and_unavailable
+    before_action :remember_nds_layout_for_direct_visit, only: [:new]
     before_action :allow_csp_recaptcha_src, if: :recaptcha_enabled?, only: [:new, :create]
     after_action :add_recaptcha_resource_hints, if: :recaptcha_enabled?, only: [:new, :create]
 

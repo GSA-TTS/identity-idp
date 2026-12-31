@@ -234,6 +234,26 @@ RSpec.describe 'throttling requests' do
       end
     end
 
+    context 'when the browser is in the NDS rollout for direct visits' do
+      before do
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_direct_visit_percent)
+          .and_return(100)
+        reload_ab_tests
+      end
+
+      after { reload_ab_tests_with_real_config }
+
+      it 'throttles with a custom response' do
+        get '/'
+        (logins_per_ip_limit + 1).times do |i|
+          post '/', params: { user: { email: "test#{i}@example.com" } },
+                    headers: { REMOTE_ADDR: '1.2.3.4' }
+        end
+
+        expect(response.status).to eq(429)
+      end
+    end
+
     context 'when the number of logins per ip is higher than the limit per period' do
       around do |ex|
         freeze_time { ex.run }

@@ -189,7 +189,8 @@ class ApplicationController < ActionController::Base
       return false if cookies[:ui_test_bucket] == 'legacy'
     end
 
-    cookies[:nds_layout] == 'nds'
+    cookies[:nds_layout] == 'nds' ||
+      (cookies[:nds_layout] == 'nds_direct_visit' && AbTests.nds_direct_visit?(request))
   end
 
   def remember_nds_layout_for_allowed_sp
@@ -199,6 +200,18 @@ class ApplicationController < ActionController::Base
     return unless allowed_issuers.include?(current_sp&.issuer)
 
     cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
+  end
+
+  # Only for the pages where a direct visit to Login.gov starts. On other pages, having no service
+  # provider can also mean an error or logout page of one that is not allowlisted.
+  def remember_nds_layout_for_direct_visit
+    return if cookies[:nds_layout].present? || current_sp.present?
+    return unless AbTests::NDS_LOOK_AND_FEEL_DIRECT_VISIT.active?
+
+    browser_id # The rollout picks browsers by this cookie, so make sure that it is set
+    return unless AbTests.nds_direct_visit?(request)
+
+    cookies.permanent[:nds_layout] = { value: 'nds_direct_visit', httponly: true }
   end
 
   def attempts_api_enabled_for_session?

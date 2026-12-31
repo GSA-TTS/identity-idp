@@ -1021,6 +1021,56 @@ RSpec.describe ApplicationController do
       end
     end
 
+    context 'when the browser was moved to NDS on a direct visit' do
+      let(:percent) { 100 }
+
+      before do
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_direct_visit_percent)
+          .and_return(percent)
+        reload_ab_tests
+        cookies[:nds_layout] = 'nds_direct_visit'
+        cookies[:browser_id] = 'browser'
+      end
+
+      after { reload_ab_tests_with_real_config }
+
+      it 'keeps NDS without a service provider' do
+        get :index
+
+        expect(controller.nds_layout?).to eq(true)
+      end
+
+      it 'keeps NDS for a service provider that is not allowlisted' do
+        allow(controller).to receive(:current_sp)
+          .and_return(build(:service_provider, issuer: other_issuer))
+
+        get :index
+
+        expect(controller.nds_layout?).to eq(true)
+      end
+
+      context 'when the percentage is set to 0' do
+        let(:percent) { 0 }
+
+        it 'resolves the legacy layout' do
+          get :index
+
+          expect(controller.nds_layout?).to eq(false)
+        end
+
+        it 'resolves NDS for an allowlisted service provider and remembers it' do
+          allow(controller).to receive(:current_sp)
+            .and_return(build(:service_provider, issuer: america_gov_issuer))
+
+          get :index
+
+          expect(controller.nds_layout?).to eq(true)
+          controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
+          expect(controller_set_cookies['nds_layout'][:value]).to eq('nds')
+        end
+      end
+    end
+
     context 'when forced via the ui_test_bucket param' do
       it 'resolves the nds/application layout' do
         get :index, params: { ui_test_bucket: 'nds' }

@@ -175,6 +175,54 @@ RSpec.describe Analytics do
       end
     end
 
+    context 'when the browser was moved to the uirefresh on a direct visit' do
+      let(:percent) { 100 }
+
+      before do
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_direct_visit_percent)
+          .and_return(percent)
+        reload_ab_tests
+        allow(request).to receive(:cookie_jar)
+          .and_return({ nds_layout: 'nds_direct_visit', browser_id: 'browser' })
+      end
+
+      after { reload_ab_tests_with_real_config }
+
+      it 'indicates that the user has the new UI' do
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'nds'))
+
+        analytics.track_event('Trackable Event')
+      end
+
+      context 'when the percentage is set to 0' do
+        let(:percent) { 0 }
+
+        it 'indicates that the user has the legacy UI' do
+          expect(ahoy).to receive(:track)
+            .with('Trackable Event', hash_including(ui_refresh_bucket: 'legacy'))
+
+          analytics.track_event('Trackable Event')
+        end
+      end
+
+      context 'when there is no sp' do
+        let(:sp) { nil }
+
+        it 'includes the bucket of the rollout' do
+          expect(ahoy).to receive(:track).with(
+            'Trackable Event',
+            hash_including(
+              ui_refresh_bucket: 'nds',
+              ab_tests: { nds_look_and_feel_direct_visit: { bucket: :nds } },
+            ),
+          )
+
+          analytics.track_event('Trackable Event')
+        end
+      end
+    end
+
     context 'tracing headers' do
       let(:amazon_trace_id) { SecureRandom.hex }
       let(:request) do

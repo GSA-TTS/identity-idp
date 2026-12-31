@@ -618,6 +618,72 @@ RSpec.describe AbTests do
     it_behaves_like 'an A/B test that uses document_capture_session_uuid as a discriminator'
   end
 
+  describe 'NDS_LOOK_AND_FEEL_DIRECT_VISIT' do
+    let(:service_provider) { nil }
+
+    before { set_percent(100) }
+    after { reload_ab_tests_with_real_config }
+
+    def set_percent(percent)
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_direct_visit_percent)
+        .and_return(percent)
+      reload_ab_tests
+    end
+
+    def request_from(browser_id)
+      instance_double(ActionDispatch::Request, cookie_jar: { browser_id: })
+    end
+
+    def bucket(request)
+      AbTests.all[:NDS_LOOK_AND_FEEL_DIRECT_VISIT].bucket(
+        request:,
+        service_provider:,
+        session: {},
+        user: nil,
+        user_session: nil,
+      )
+    end
+
+    it 'assigns every browser at 100 percent' do
+      expect(bucket(request_from('browser'))).to eq(:nds)
+    end
+
+    it 'does not assign a bucket at 0 percent' do
+      set_percent(0)
+
+      expect(bucket(request_from('browser'))).to be_nil
+    end
+
+    it 'does not assign a bucket without a browser ID' do
+      expect(bucket(request_from(nil))).to be_nil
+    end
+
+    it 'does not assign a bucket to a request without a cookie jar' do
+      expect(bucket(Rack::Attack::Request.new({}))).to be_nil
+    end
+
+    it 'adds browsers when the percentage goes up and only removes them when it goes down' do
+      requests = Array.new(1_000) { |i| request_from("browser-#{i}") }
+      picked = [5, 20, 5].map do |percent|
+        set_percent(percent)
+        requests.select { |request| AbTests.nds_direct_visit?(request) }
+      end
+
+      expect(picked[0].size).to be_between(25, 75)
+      expect(picked[1].size).to be_between(160, 240)
+      expect(picked[1]).to include(*picked[0])
+      expect(picked[2]).to eq(picked[0])
+    end
+
+    context 'when the user comes from a service provider' do
+      let(:service_provider) { 'urn:gov:gsa:openidconnect:sp:test' }
+
+      it 'does not assign a bucket' do
+        expect(bucket(request_from('browser'))).to be_nil
+      end
+    end
+  end
+
   describe 'CLEAR1_ALLOWED' do
     let(:ab_test) { :CLEAR1_ALLOWED }
 

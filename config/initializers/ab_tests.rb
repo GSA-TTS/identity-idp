@@ -42,6 +42,18 @@ module AbTests
     user && user_session&.key?(:idv)
   end
 
+  # Whether the NDS rollout for direct visits picks this browser. The answer only changes when the
+  # percentage does, so lowering the percentage moves people back.
+  def self.nds_direct_visit?(request)
+    NDS_LOOK_AND_FEEL_DIRECT_VISIT.bucket(
+      request:,
+      service_provider: nil,
+      session: nil,
+      user: nil,
+      user_session: nil,
+    ) == :nds
+  end
+
   # @returns [Hash]
   def self.all
     constants.index_with { |test_name| const_get(test_name) }
@@ -255,6 +267,20 @@ module AbTests
     },
   ) do |user:, user_session:, **|
     user&.uuid
+  end.freeze
+
+  # Percentage rollout of the NDS look and feel for people who come to Login.gov directly. People
+  # who come from a service provider are not in it, because for them the allowlist decides. It picks
+  # browsers, not users, because the layout is chosen before sign-in.
+  NDS_LOOK_AND_FEEL_DIRECT_VISIT = AbTest.new(
+    experiment_name: 'NDS Look and Feel for Direct Visits',
+    should_log: AbTest::ALL_EVENTS,
+    buckets: { nds: IdentityConfig.store.nds_look_and_feel_direct_visit_percent },
+  ) do |request:, service_provider:, **|
+    # Requests that are logged by rate limiting do not have a cookie jar
+    if service_provider.blank? && request.respond_to?(:cookie_jar)
+      request.cookie_jar[:browser_id]
+    end
   end.freeze
 
   CLEAR1_ALLOWED = AbTest.new(

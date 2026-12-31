@@ -131,6 +131,7 @@ class Analytics
     if nds_layout == 'nds' || IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers.include?(sp)
       return 'nds'
     end
+    return 'nds' if nds_layout == 'nds_direct_visit' && AbTests.nds_direct_visit?(request)
 
     return nil if sp.blank?
 

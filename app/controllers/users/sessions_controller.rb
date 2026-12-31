@@ -19,6 +19,7 @@ module Users
     skip_before_action :require_no_authentication, only: [:new]
     before_action :store_sp_metadata_in_session, only: [:new]
     before_action :check_user_needs_redirect, only: [:new]
+    before_action :remember_nds_layout_for_direct_visit, only: [:new]
     before_action :apply_secure_headers_override, only: [:new, :create]
     before_action :clear_session_sign_in_failure_count_if_window_expired, only: [:create]
     before_action :set_analytics_user_from_params, only: :create
