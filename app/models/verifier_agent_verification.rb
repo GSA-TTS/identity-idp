@@ -21,6 +21,27 @@ class VerifierAgentVerification < ApplicationRecord
   OPEN_STATUSES = %w[awaiting_consent consented evidence_verified awaiting_subject].freeze
   ATTESTATION_STATEMENTS = %w[in_person_v1].freeze
 
+  # The IAL2 pathway of NIST SP 800-63A-4 section 4.2.6 this verification
+  # follows, which that section requires the CSP to record: the non-biometric
+  # pathway (4.2.6.1), a person comparing the applicant's face with the
+  # evidence's portrait. The agent and the person are in the same place, so
+  # the attendance is on-site; the remote attended and asynchronous options
+  # of 4.2.6.1 are not offered (asynchronous would also require PAD and
+  # document presence checks).
+  VERIFICATION_PATHWAY = 'non_biometric'
+  COMPARISON_METHOD = 'visual_comparison_by_agent'
+  ATTENDANCE = 'on_site'
+
+  # Reasons an agent may flag a verification as possible fraud (63A-4
+  # on-site attended: a way to safely flag events for potential fraud).
+  FRAUD_FLAG_REASONS = %w[
+    face_mismatch
+    document_tampered
+    coercion_suspected
+    impersonation_suspected
+    other
+  ].freeze
+
   belongs_to :verifier_agent
   belongs_to :agent_user, class_name: 'User'
   belongs_to :subject_user, class_name: 'User', optional: true
@@ -62,6 +83,16 @@ class VerifierAgentVerification < ApplicationRecord
 
   def expire!
     update!(status: 'expired', completed_at: Time.zone.now, consent_code_fingerprint: nil)
+  end
+
+  def flag_fraud!(reason)
+    update!(
+      status: 'cancelled',
+      fraud_flagged_at: Time.zone.now,
+      fraud_flag_reason: reason,
+      completed_at: Time.zone.now,
+      consent_code_fingerprint: nil,
+    )
   end
 
   def cancel!

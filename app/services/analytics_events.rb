@@ -10024,6 +10024,9 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_attestation_submitted(
     success:,
     error:,
@@ -10031,6 +10034,9 @@ module AnalyticsEvents
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10041,6 +10047,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10051,12 +10060,18 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_consent_submitted(
     success:,
     error:,
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10066,6 +10081,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10079,6 +10097,9 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_evidence_submitted(
     success:,
     error:,
@@ -10088,6 +10109,9 @@ module AnalyticsEvents
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10100,6 +10124,41 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent flagged a verification as possible fraud, which ended it
+  # @param [String] reason Why: face_mismatch, document_tampered, coercion_suspected,
+  #   impersonation_suspected or other
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_fraud_flagged(
+    reason:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_fraud_flagged,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10109,11 +10168,17 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_request_refused(
     reason:,
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10122,6 +10187,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10156,11 +10224,17 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_status_requested(
     active:,
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10169,6 +10243,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10179,12 +10256,18 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_subject_submitted(
     success:,
     error:,
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10194,6 +10277,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10202,10 +10288,16 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_verification_cancelled(
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10213,6 +10305,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end
@@ -10223,12 +10318,18 @@ module AnalyticsEvents
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
   def verifier_agent_verification_started(
     success:,
     error:,
     verifier_agent:,
     verification_id: nil,
     subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
     **extra
   )
     track_event(
@@ -10238,6 +10339,9 @@ module AnalyticsEvents
       verifier_agent:,
       verification_id:,
       subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end

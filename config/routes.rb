@@ -45,6 +45,7 @@ Rails.application.routes.draw do
       post '/verifications/:id/attestation/challenge' => 'verifications#attestation_challenge',
            as: :attestation_challenge
       post '/verifications/:id/attestation' => 'verifications#attestation', as: :attestation
+      post '/verifications/:id/flag' => 'verifications#flag', as: :flag
       get '/consent' => 'subjects#consent_request', as: :consent
       post '/consent' => 'subjects#consent'
       get '/subject' => 'subjects#show', as: :subject

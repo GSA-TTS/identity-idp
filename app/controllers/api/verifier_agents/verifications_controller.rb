@@ -20,7 +20,7 @@ module Api
       before_action :confirm_agent
       before_action :load_verification, except: :create
       before_action :confirm_open,
-                    only: %i[evidence_request evidence attestation_challenge attestation]
+                    only: %i[evidence_request evidence attestation_challenge attestation flag]
 
       def create
         if rate_limiter.limited?
@@ -182,10 +182,29 @@ module Api
 
         @verification.update!(
           status: 'awaiting_subject',
+          verification_pathway: VerifierAgentVerification::VERIFICATION_PATHWAY,
+          comparison_method: VerifierAgentVerification::COMPARISON_METHOD,
+          attendance: VerifierAgentVerification::ATTENDANCE,
           attestation_statement: statement,
           attested_at: Time.zone.now,
           attestation_webauthn_configuration_id: check.configuration.id,
         )
+        render json: { status: @verification.status }
+      end
+
+      # The agent flags the verification as possible fraud. It ends at once and
+      # looks to the person like any other cancellation, so an agent facing
+      # someone who may be dangerous, or who seems to be pressing someone else,
+      # need not say so.
+      def flag
+        reason = params[:reason].to_s
+        if !VerifierAgentVerification::FRAUD_FLAG_REASONS.include?(reason)
+          return render_error('invalid_reason', :unprocessable_content)
+        end
+
+        @verification.flag_fraud!(reason)
+        ::VerifierAgents::HeldEvidence.discard(@verification)
+        analytics.verifier_agent_fraud_flagged(reason:, **verifier_agent_analytics(@verification))
         render json: { status: @verification.status }
       end
 

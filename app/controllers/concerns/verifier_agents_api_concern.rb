@@ -49,6 +49,9 @@ module VerifierAgentsApiConcern
       },
       verification_id: verification&.uuid,
       subject_user_id: verification&.subject_user&.uuid,
+      verification_pathway: VerifierAgentVerification::VERIFICATION_PATHWAY,
+      comparison_method: VerifierAgentVerification::COMPARISON_METHOD,
+      attendance: VerifierAgentVerification::ATTENDANCE,
     }
   end
 

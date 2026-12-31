@@ -5,9 +5,37 @@ them. The agent's phone reads the person's passport chip (or receives their mobi
 in person), shows the chip's signed photo beside a prompt to compare it with the person, and the
 agent attests that it is them with a fresh passkey. The person then adds their Social Security
 number, phone and address on their own phone, and the server runs the same resolution (SSA) and
-phone checks as the proofing agent API. This is meant as supervised in-person proofing in the sense
-of NIST SP 800-63A, with the agent as the trained operator; whether it meets that is Login.gov's
-decision (see "Open questions").
+phone checks as the proofing agent API.
+
+## Which NIST pathway
+
+NIST SP 800-63A-4 section 4.2.6 gives IAL2 three verification pathways, and the CSP must record
+which one each verification used. This is the **non-biometric pathway, section 4.2.6.1**: a
+person (the agent) visually compares the applicant's face with the portrait on the evidence (the
+passport chip's signed photo, DG2). Section 4.2.6.1 allows that comparison on-site, remote
+attended, or asynchronous; here it is **on-site attended**, the agent and the person in the same
+place. The asynchronous option is not offered: it would also require that "the CSP SHALL
+implement PAD" and passive or active document presence checks.
+
+Each verification records `verification_pathway: non_biometric`,
+`comparison_method: visual_comparison_by_agent` and `attendance: on_site`, on its row, in every
+`verifier_agent_*` analytics event and in the proofing components of `ProofingAgentJob`, the same
+way the digital evidence path (GSA-TTS/identity-idp#14224) records `verification_pathway`.
+
+On-site attended proofing also puts requirements on the CSP about the physical setting and on a
+way for the operator to "safely flag events for potential fraud":
+
+- **Flagging fraud safely.** `POST /api/verifier_agent/verifications/:id/flag` with a reason
+  (`face_mismatch`, `document_tampered`, `coercion_suspected`, `impersonation_suspected`,
+  `other`) ends the verification at once. To the person it looks like any other cancellation, so an
+  agent need not confront someone. It is recorded on the row and as `verifier_agent_fraud_flagged`.
+- **The physical setting** is the agency's, and is a term of its agreement, not something the
+  server can check: an agency office the agency controls, the agent able to see the person and the
+  document clearly, no one else handling the agent's phone, and the agent's phone signed in only to
+  the agent's own account. The location ID on each roster entry names that office.
+
+The mailed-code option for address confirmation does not apply here: a passport has no address,
+so the phone check (or another address source) is required.
 
 Everything is behind `verifier_agents_enabled`, which is off by default and also needs
 `idv_proofing_agent_enabled`, because it runs on that pipeline.
@@ -88,8 +116,8 @@ profile. The profile's level is `proofing_agent`.
 
 These are for Login.gov identity assurance and privacy, and nothing here assumes an answer:
 
-- Whether an agent's attestation, with a verified chip and its photo, meets IAL2 supervised
-  in-person proofing, and what the agent must check beyond the face.
+- Confirmation that this meets section 4.2.6.1 on-site attended, and what the agent must check
+  beyond the face; who receives fraud flags, and how fast.
 - Which agencies may have agents, and the training each must certify.
 - Insider fraud and coercion: an agent verifying a confederate, or a person pressed into
   consenting. Mitigations here are the roster, consent on the person's own phone, the passkey, rate

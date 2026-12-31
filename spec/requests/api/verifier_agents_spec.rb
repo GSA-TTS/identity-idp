@@ -112,6 +112,8 @@ RSpec.describe 'verifier agent API' do
   it 'takes a person from consent to proofing, with the agent attesting by passkey' do
     analytics = FakeAnalytics.new
     allow_any_instance_of(ApplicationController).to receive(:analytics).and_return(analytics)
+    job_analytics = FakeAnalytics.new
+    allow_any_instance_of(ProofingAgentJob).to receive(:analytics).and_return(job_analytics)
     register_passkey(agent_user)
     agent_session = signed_in(agent_user)
     person = signed_in(subject_user)
@@ -185,10 +187,27 @@ RSpec.describe 'verifier agent API' do
       subject_user_id: subject_user.id,
       attestation_statement: 'in_person_v1',
       document_type: 'passport',
+      verification_pathway: 'non_biometric',
+      comparison_method: 'visual_comparison_by_agent',
+      attendance: 'on_site',
     )
     expect(analytics).to have_logged_event(
       :verifier_agent_attestation_submitted,
-      hash_including(success: true, verification_id: id, subject_user_id: subject_user.uuid),
+      hash_including(
+        success: true,
+        verification_id: id,
+        subject_user_id: subject_user.uuid,
+        verification_pathway: 'non_biometric',
+      ),
+    )
+    expect(job_analytics).to have_logged_event(
+      'IdV: doc auth verify proofing results',
+      hash_including(
+        proofing_components: hash_including(
+          verification_pathway: 'non_biometric',
+          comparison_method: 'visual_comparison_by_agent',
+        ),
+      ),
     )
   end
 
@@ -248,6 +267,26 @@ RSpec.describe 'verifier agent API' do
     expect(agent_session.response).to have_http_status(:forbidden)
     expect(json(agent_session)).to eq(error: 'not_an_agent')
     expect(VerifierAgentVerification.find_by(uuid: id).status).to eq('cancelled')
+  end
+
+  it 'lets the agent flag possible fraud, which ends the verification' do
+    agent_session = signed_in(agent_user)
+    person = signed_in(subject_user)
+    send_json(agent_session, :post, '/api/verifier_agent/verifications')
+    started = json(agent_session)
+    send_json(person, :post, '/api/verifier_agent/consent', code: started[:consent][:code])
+
+    send_json(
+      agent_session, :post, "/api/verifier_agent/verifications/#{started[:id]}/flag",
+      reason: 'coercion_suspected'
+    )
+
+    expect(json(agent_session)).to eq(status: 'cancelled')
+    expect(VerifierAgentVerification.find_by(uuid: started[:id])).to have_attributes(
+      fraud_flag_reason: 'coercion_suspected',
+    )
+    person.get '/api/verifier_agent/subject', params: { verification_id: started[:id] }
+    expect(json(person)[:status]).to eq('cancelled')
   end
 
   it 'tells an account that is not on a roster that it is not an agent' do
