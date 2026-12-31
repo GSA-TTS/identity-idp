@@ -42,6 +42,8 @@ class VerifierAgentVerification < ApplicationRecord
     other
   ].freeze
 
+  STOPPED_FOR_REVIEW = 'stopped_for_review'
+
   belongs_to :verifier_agent
   belongs_to :agent_user, class_name: 'User'
   belongs_to :subject_user, class_name: 'User', optional: true
@@ -95,6 +97,21 @@ class VerifierAgentVerification < ApplicationRecord
     )
   end
 
+  # Ends a verification that VerifierAgents::RiskSignals stopped. Neither phone
+  # is told why: the signals are on the row and in analytics, for the reviewer.
+  def stop_for_review!
+    update!(
+      status: 'failed',
+      failure_reason: STOPPED_FOR_REVIEW,
+      completed_at: Time.zone.now,
+      consent_code_fingerprint: nil,
+    )
+  end
+
+  def stopped_for_review?
+    failure_reason == STOPPED_FOR_REVIEW
+  end
+
   def cancel!
     update!(status: 'cancelled', completed_at: Time.zone.now, consent_code_fingerprint: nil)
   end
@@ -111,7 +128,10 @@ class VerifierAgentVerification < ApplicationRecord
 
   def result_summary
     return nil unless %w[verified failed].include?(status)
-    { success: status == 'verified', reason: failure_reason }
+    {
+      success: status == 'verified',
+      reason: stopped_for_review? ? 'not_verified' : failure_reason,
+    }
   end
 
   private

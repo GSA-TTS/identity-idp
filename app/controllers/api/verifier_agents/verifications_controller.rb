@@ -187,6 +187,7 @@ module Api
           attendance: VerifierAgentVerification::ATTENDANCE,
           attestation_statement: statement,
           attested_at: Time.zone.now,
+          agent_trained_on: current_agent.trained_on,
           attestation_webauthn_configuration_id: check.configuration.id,
         )
         render json: { status: @verification.status }
@@ -211,12 +212,14 @@ module Api
       private
 
       def confirm_agent
-        return if current_agent.present?
+        reason = inactive_reason
+        return if current_agent.present? && reason.nil?
+        reason ||= 'not_an_agent'
         analytics.verifier_agent_request_refused(
-          reason: 'not_an_agent',
-          **verifier_agent_analytics(agent: nil),
+          reason:,
+          **verifier_agent_analytics(agent: current_agent),
         )
-        render_error('not_an_agent', :forbidden)
+        render_error(reason, :forbidden)
       end
 
       def load_verification

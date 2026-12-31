@@ -77,8 +77,9 @@ module Api
 
         result = proofing.call
         analytics.verifier_agent_subject_submitted(
-          success: result.success?,
-          error: result.error&.to_s,
+          success: result.success? && !verification.stopped_for_review?,
+          error: verification.stopped_for_review? ? 'stopped_for_review' : result.error&.to_s,
+          risk_signals: verification.risk_signals,
           **verifier_agent_analytics(verification),
         )
         if !result.success?
@@ -86,7 +87,8 @@ module Api
                         status: :unprocessable_content
         end
 
-        render json: { status: 'proofing' }, status: :accepted
+        # A verification stopped for review reads as one that did not pass, here and to the agent.
+        render json: { status: verification.status }, status: :accepted
       end
 
       private

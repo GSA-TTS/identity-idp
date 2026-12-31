@@ -36,4 +36,15 @@ RSpec.describe VerifierAgent do
 
     expect(agent).not_to be_active
   end
+
+  it 'is not active once a year has passed since its training' do
+    agent = create(:verifier_agent, team_uuid:, trained_on: 365.days.ago.to_date)
+    expect(described_class.active_for(agent.user)).to eq(agent)
+    expect(described_class.untrained_for(agent.user)).to be_nil
+
+    agent.update!(trained_on: 366.days.ago.to_date)
+    expect(agent).not_to be_active
+    expect(described_class.active_for(agent.user)).to be_nil
+    expect(described_class.untrained_for(agent.user)).to eq(agent)
+  end
 end

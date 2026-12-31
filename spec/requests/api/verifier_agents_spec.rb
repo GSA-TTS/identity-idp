@@ -190,6 +190,8 @@ RSpec.describe 'verifier agent API' do
       verification_pathway: 'non_biometric',
       comparison_method: 'visual_comparison_by_agent',
       attendance: 'on_site',
+      agent_trained_on: agent.trained_on,
+      risk_signals: ['rapid_comparison'],
     )
     expect(analytics).to have_logged_event(
       :verifier_agent_attestation_submitted,
@@ -295,6 +297,100 @@ RSpec.describe 'verifier agent API' do
     expect(json(person)).to eq(active: false)
     send_json(person, :post, '/api/verifier_agent/verifications')
     expect(person.response).to have_http_status(:forbidden)
+  end
+
+  it 'refuses an agent whose training lapsed, and says why' do
+    agent_session = signed_in(agent_user)
+    send_json(agent_session, :post, '/api/verifier_agent/verifications')
+    id = json(agent_session)[:id]
+
+    agent.update!(trained_on: 2.years.ago.to_date)
+
+    agent_session.get '/api/verifier_agent'
+    expect(json(agent_session)).to eq(active: false, reason: 'training_expired')
+    agent_session.get "/api/verifier_agent/verifications/#{id}"
+    expect(agent_session.response).to have_http_status(:forbidden)
+    expect(json(agent_session)).to eq(error: 'training_expired')
+  end
+
+  context 'when agents must use a phone their agency manages' do
+    let(:digests) { [Digest::SHA256.hexdigest('token-from-mdm')] }
+
+    before do
+      allow(IdentityConfig.store).to receive_messages(
+        verifier_agents_managed_device_required: true,
+        verifier_agents_allowed_teams: [{ 'team_uuid' => team_uuid,
+                                          'agency_name' => 'Sample Agency',
+                                          'managed_device_token_digests' => digests }],
+      )
+    end
+
+    def status_with(token, session: signed_in(agent_user))
+      session.get '/api/verifier_agent', headers: { 'X-Login-Managed-Device' => token }.compact
+      json(session)
+    end
+
+    it 'lets the agent in only with the token from device management' do
+      session = signed_in(agent_user)
+      expect(status_with('token-from-mdm', session:)).to include(active: true)
+      expect(status_with('another', session:)).to eq(active: false, reason: 'device_not_managed')
+      expect(status_with(nil, session:)).to eq(active: false, reason: 'device_not_managed')
+    end
+
+    it 'refuses to start a verification from any other phone' do
+      agent_session = signed_in(agent_user)
+      send_json(agent_session, :post, '/api/verifier_agent/verifications')
+      expect(agent_session.response).to have_http_status(:forbidden)
+      expect(json(agent_session)).to eq(error: 'device_not_managed')
+      expect(VerifierAgentVerification.count).to eq(0)
+    end
+
+    it 'says nothing about phones to someone on no roster' do
+      person = signed_in(subject_user)
+      person.get '/api/verifier_agent'
+      expect(json(person)).to eq(active: false)
+    end
+
+    context 'with no token set for the team' do
+      let(:digests) { [] }
+
+      it 'refuses' do
+        expect(status_with('token-from-mdm')).to eq(active: false, reason: 'device_not_managed')
+      end
+    end
+  end
+
+  it 'stops a verification whose phone number is on the agent’s account, telling neither side' do
+    create(:phone_configuration, user: agent_user, phone: '+1 202-555-0188')
+    verification = create(
+      :verifier_agent_verification,
+      verifier_agent: agent, agent_user:, subject_user:, status: 'awaiting_subject',
+    )
+    VerifierAgents::HeldEvidence.store(
+      verification,
+      first_name: 'ANNA', last_name: 'ERIKSSON', dob: '1974-08-12', id_type: 'passport',
+      passport: {
+        mrz: 'x', expiration_date: '2032-04-15', issue_date: nil, issuing_country_code: 'USA'
+      }
+    )
+    allow_any_instance_of(Idv::ProofingAgent::AgentPiiForm).to receive(:submit)
+      .and_return(FormResponse.new(success: true))
+    expect(ProofingAgent::ProofUser).not_to receive(:new)
+    person = signed_in(subject_user)
+
+    send_json(
+      person, :post, '/api/verifier_agent/subject',
+      verification_id: verification.uuid, ssn: '900-12-3456', phone: '(202) 555-0188'
+    )
+
+    expect(person.response).to have_http_status(:accepted)
+    expect(json(person)).to eq(status: 'failed')
+    expect(verification.reload).to have_attributes(
+      failure_reason: 'stopped_for_review', risk_signals: ['shared_phone'],
+    )
+    agent_session = signed_in(agent_user)
+    agent_session.get "/api/verifier_agent/verifications/#{verification.uuid}"
+    expect(json(agent_session)[:result]).to eq(success: false, reason: 'not_verified')
   end
 
   it 'does not let an agent verify themselves' do

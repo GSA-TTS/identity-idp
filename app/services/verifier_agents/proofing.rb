@@ -30,6 +30,15 @@ module VerifierAgents
         return Result.new(success: false, error: :invalid, errors: form.errors.keys.map(&:to_s))
       end
 
+      # Asked only once the details are complete, so nobody can learn a signal by trying numbers.
+      risk = RiskSignals.new(verification:, phone:)
+      verification.update!(risk_signals: risk.signals)
+      if risk.blocking?
+        verification.stop_for_review!
+        HeldEvidence.discard(verification)
+        return Result.new(success: true)
+      end
+
       session = DocumentCaptureSession.create!(
         user: subject,
         doc_auth_vendor: Idp::Constants::Vendors::PROOFING_AGENT,

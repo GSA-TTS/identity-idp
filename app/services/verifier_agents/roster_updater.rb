@@ -81,6 +81,10 @@ module VerifierAgents
       expires_at = parse_time(entry[:expires_at])
       problems << 'expires_at must be in the future' if expires_at.nil? || expires_at <= now
       problems << 'expires_at must be within a year' if expires_at && expires_at > now + MAX_TERM
+      # A lapsed date is kept, so the agent can be told; a missing one is refused.
+      trained_on = parse_date(entry[:trained_on])
+      problems << 'trained_on is required' if trained_on.nil?
+      problems << 'trained_on must not be in the future' if trained_on && trained_on > now.to_date
       problems
     end
 
@@ -95,6 +99,7 @@ module VerifierAgents
         name: entry[:name].to_s.strip,
         location_id: entry[:location_id].to_s.strip,
         expires_at: parse_time(entry[:expires_at]),
+        trained_on: parse_date(entry[:trained_on]),
       )
       cancel_open_verifications([agent]) if agent.persisted? && agent.user_id_changed?
       agent.save!
@@ -112,6 +117,12 @@ module VerifierAgents
 
     def cancel_open_verifications(agents)
       VerifierAgentVerification.open.where(verifier_agent_id: agents.map(&:id)).find_each(&:cancel!)
+    end
+
+    def parse_date(value)
+      Date.iso8601(value.to_s)
+    rescue Date::Error
+      nil
     end
 
     def parse_time(value)

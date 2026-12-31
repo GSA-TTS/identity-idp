@@ -9,6 +9,12 @@ module VerifierAgents
   #   [{ "team_uuid": "…", "agency_name": "Sample Agency" }]
   #
   # Taking a team off the list stops all of its agents at once.
+  #
+  # A team also lists the SHA-256 digests (hex) of the tokens its device
+  # management (MDM) puts in the app's managed configuration, for
+  # VerifierAgents::ManagedDevice. More than one lets a token be rotated:
+  #
+  #   "managed_device_token_digests": ["…"]
   module AllowedTeams
     module_function
 
@@ -18,6 +24,10 @@ module VerifierAgents
 
     def agency_name(team_uuid)
       entry(team_uuid)&.dig('agency_name')
+    end
+
+    def managed_device_token_digests(team_uuid)
+      Array(entry(team_uuid)&.dig('managed_device_token_digests')).map(&:to_s)
     end
 
     def entry(team_uuid)

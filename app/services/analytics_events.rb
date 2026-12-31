@@ -10221,6 +10221,7 @@ module AnalyticsEvents
 
   # The app asked whether the signed-in account is an active agent
   # @param [Boolean] active Whether it is
+  # @param [String, nil] reason Why someone on a roster is not: training_expired, device_not_managed
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
@@ -10230,6 +10231,7 @@ module AnalyticsEvents
   def verifier_agent_status_requested(
     active:,
     verifier_agent:,
+    reason: nil,
     verification_id: nil,
     subject_user_id: nil,
     verification_pathway: nil,
@@ -10240,6 +10242,7 @@ module AnalyticsEvents
     track_event(
       :verifier_agent_status_requested,
       active:,
+      reason:,
       verifier_agent:,
       verification_id:,
       subject_user_id:,
@@ -10253,6 +10256,7 @@ module AnalyticsEvents
   # A person being verified added their Social Security number, phone and address on their own phone
   # @param [Boolean] success Whether proofing started
   # @param [String, nil] error Why it did not
+  # @param [Array<String>, nil] risk_signals Signs of collusion found (VerifierAgents::RiskSignals)
   # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
   # @param [String, nil] verification_id The verification's UUID
   # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
@@ -10263,6 +10267,7 @@ module AnalyticsEvents
     success:,
     error:,
     verifier_agent:,
+    risk_signals: nil,
     verification_id: nil,
     subject_user_id: nil,
     verification_pathway: nil,
@@ -10274,6 +10279,7 @@ module AnalyticsEvents
       :verifier_agent_subject_submitted,
       success:,
       error:,
+      risk_signals:,
       verifier_agent:,
       verification_id:,
       subject_user_id:,

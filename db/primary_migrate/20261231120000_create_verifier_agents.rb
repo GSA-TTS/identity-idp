@@ -14,6 +14,7 @@ class CreateVerifierAgents < ActiveRecord::Migration[8.1]
       t.string :name, null: false, comment: 'sensitive=true'
       t.string :location_id, null: false, comment: 'sensitive=false'
       t.datetime :expires_at, null: false, comment: 'sensitive=false'
+      t.date :trained_on, null: false, comment: 'sensitive=false'
       t.timestamps comment: 'sensitive=false'
 
       t.index :dashboard_id, unique: true
@@ -44,6 +45,8 @@ class CreateVerifierAgents < ActiveRecord::Migration[8.1]
       t.string :attendance, comment: 'sensitive=false'
       t.datetime :fraud_flagged_at, comment: 'sensitive=false'
       t.string :fraud_flag_reason, comment: 'sensitive=false'
+      t.date :agent_trained_on, comment: 'sensitive=false'
+      t.string :risk_signals, array: true, default: [], null: false, comment: 'sensitive=false'
       t.bigint :document_capture_session_id, comment: 'sensitive=false'
       t.string :failure_reason, comment: 'sensitive=false'
       t.datetime :completed_at, comment: 'sensitive=false'

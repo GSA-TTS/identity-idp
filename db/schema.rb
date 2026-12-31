@@ -859,6 +859,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.string "attendance", comment: "sensitive=false"
     t.datetime "fraud_flagged_at", comment: "sensitive=false"
     t.string "fraud_flag_reason", comment: "sensitive=false"
+    t.date "agent_trained_on", comment: "sensitive=false"
+    t.string "risk_signals", default: [], null: false, comment: "sensitive=false", array: true
     t.bigint "document_capture_session_id", comment: "sensitive=false"
     t.string "failure_reason", comment: "sensitive=false"
     t.datetime "completed_at", comment: "sensitive=false"
@@ -880,6 +882,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.string "name", null: false, comment: "sensitive=true"
     t.string "location_id", null: false, comment: "sensitive=false"
     t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.date "trained_on", null: false, comment: "sensitive=false"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
     t.index ["dashboard_id"], name: "index_verifier_agents_on_dashboard_id", unique: true

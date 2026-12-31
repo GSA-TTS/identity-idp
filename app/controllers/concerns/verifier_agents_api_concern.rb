@@ -35,6 +35,16 @@ module VerifierAgentsApiConcern
     @current_agent = VerifierAgent.active_for(current_user)
   end
 
+  # Why someone on a roster may not verify anyone right now, or nil. An account
+  # on no roster gets no reason.
+  def inactive_reason
+    if current_agent.nil?
+      return VerifierAgent.untrained_for(current_user) ? 'training_expired' : nil
+    end
+    token = request.headers[VerifierAgents::ManagedDevice::HEADER]
+    'device_not_managed' if !VerifierAgents::ManagedDevice.allowed?(agent: current_agent, token:)
+  end
+
   # Analytics properties for a verification. They name the agent by roster
   # entry, the agency's team, the place and the person verified by account
   # UUID, never by name or document.
