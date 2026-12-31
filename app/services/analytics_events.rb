@@ -1540,6 +1540,31 @@ module AnalyticsEvents
     )
   end
 
+  # @param ["mdl_wallet","passport_chip"] evidence Which signed credential the server verified
+  # A native app's document step was satisfied by an ID the server verified itself, from a
+  # phone's wallet or a passport chip, without document photos
+  def idv_digital_evidence_accepted(evidence:, **extra)
+    track_event(:idv_digital_evidence_accepted, evidence:, **extra)
+  end
+
+  # @param [String] error Why the evidence was not taken: document_step_not_reached,
+  #   evidence_missing, evidence_not_accepted or facial_match_required
+  # @param ["mdl_wallet","passport_chip",nil] evidence Which signed credential was on the
+  #   capture session, if any
+  # A native app asked to go on from the document step with digital evidence, and was refused
+  def idv_digital_evidence_refused(error:, evidence: nil, **extra)
+    track_event(:idv_digital_evidence_refused, error:, evidence:, **extra)
+  end
+
+  # @param [String] action The JSON step the app called: show, ssn, address or verify
+  # @param [String, nil] step The step the app was told comes next
+  # @param [String, nil] resolution For the identity resolution check: pending or ready
+  # @param [String, nil] error The failure code the app was given
+  # A native app on the digital evidence path was told its next step
+  def idv_digital_evidence_step_answered(action:, step: nil, resolution: nil, error: nil, **extra)
+    track_event(:idv_digital_evidence_step_answered, action:, step:, resolution:, error:, **extra)
+  end
+
   # @param [String, nil] via Whether they used the page's button or navigated away
   # The person left the page that offers a wallet ID, to choose another kind of ID
   def idv_digital_id_left(via: nil, **extra)

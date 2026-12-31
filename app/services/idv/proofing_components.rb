@@ -30,6 +30,12 @@ module Idv
       idv_session.pii_from_doc&.document_type_received
     end
 
+    # Which signed credential the server verified in place of document photos:
+    # 'mdl_wallet' or 'passport_chip'. Recorded only with idv_digital_evidence_enabled.
+    def digital_evidence
+      idv_session.digital_evidence_type if idv_session.remote_document_capture_complete?
+    end
+
     def source_check
       idv_session.source_check_vendor
     end
@@ -86,6 +92,7 @@ module Idv
         document_capture_session_uuid:,
         document_check:,
         document_type_received:,
+        digital_evidence:,
         source_check:,
         residential_resolution_check:,
         resolution_check:,

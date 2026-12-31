@@ -184,6 +184,7 @@ module Idv
         response,
         attempt: rate_limiter.attempts,
         mrz_response: result.success? ? issuing_source_response(result.mrz) : nil,
+        digital_evidence: result.success? ? Idv::DigitalEvidence::PASSPORT_CHIP : nil,
       )
     end
 

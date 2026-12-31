@@ -209,6 +209,27 @@ RSpec.describe Idv::ProofingComponents do
     end
   end
 
+  describe '#digital_evidence' do
+    it 'is nil before the document step' do
+      idv_session.digital_evidence_type = 'mdl_wallet'
+      expect(subject.digital_evidence).to be_nil
+    end
+
+    context 'after the document step' do
+      let(:pii_from_doc) { Pii::StateId.new(**Idp::Constants::MOCK_IDV_APPLICANT) }
+
+      it 'names the evidence the server verified, and is in the hash' do
+        idv_session.digital_evidence_type = 'passport_chip'
+        expect(subject.digital_evidence).to eq('passport_chip')
+        expect(subject.to_h).to include(digital_evidence: 'passport_chip')
+      end
+
+      it 'is left out of the hash for document photos' do
+        expect(subject.to_h).not_to have_key(:digital_evidence)
+      end
+    end
+  end
+
   describe '#document_check' do
     let(:document_capture_session) do
       create(:document_capture_session, user:, doc_auth_vendor: 'feedabee')

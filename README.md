@@ -23,6 +23,7 @@ Refer to the [_Local Development_ documentation](./docs/local-development.md) to
 - [Local Development](docs/local-development.md)
 - [Mobile local development](docs/mobile.md)
 - [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
+- [Identity verification with digital evidence](docs/idv-digital-evidence.md)
 - [Security](docs/SECURITY.md)
 - [Troubleshooting Local Development](docs/troubleshooting.md)
 - [Upgrade and A/B test Acuant SDK](docs/sdk-upgrade.md)

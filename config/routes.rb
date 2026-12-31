@@ -510,6 +510,10 @@ Rails.application.routes.draw do
           constraints: ->(request) { request.params['document-capture-session'].present? }
       get '/passport_chip' => 'passport_chip#show'
       delete '/passport_chip' => 'passport_chip#destroy'
+      get '/digital_evidence' => 'digital_evidence#show'
+      post '/digital_evidence/ssn' => 'digital_evidence#ssn'
+      post '/digital_evidence/address' => 'digital_evidence#address'
+      post '/digital_evidence/verify' => 'digital_evidence#verify'
       get '/link_sent' => 'link_sent#show'
       put '/link_sent' => 'link_sent#update'
       get '/link_sent/poll' => 'link_sent_poll#show'

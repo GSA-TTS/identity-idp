@@ -49,6 +49,7 @@ module Idv
   # @attr resolution_successful [Boolean, nil]
   # @attr resolution_vendor [String,nil]
   # @attr digital_id_facial_match [Boolean, nil]
+  # @attr digital_evidence_type [String, nil]
   # @attr selfie_check_performed [Boolean, nil]
   # @attr selfie_check_required [Boolean, nil]
   # @attr skip_doc_auth_from_handoff [Boolean, nil]
@@ -121,6 +122,7 @@ module Idv
       resolution_successful
       resolution_vendor
       digital_id_facial_match
+      digital_evidence_type
       selfie_check_performed
       selfie_check_required
       skip_doc_auth_from_handoff
@@ -192,6 +194,7 @@ module Idv
           in_person_verification_needed: user_has_pending_enrollment,
           selfie_check_performed: session[:selfie_check_performed],
           digital_id_facial_match: session[:digital_id_facial_match],
+          digital_evidence: session[:digital_evidence_type],
           proofing_components:,
           proofing_agent_requested: agent_proofed,
         )

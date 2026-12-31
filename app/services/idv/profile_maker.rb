@@ -24,7 +24,8 @@ module Idv
       proofing_components:,
       deactivation_reason: nil,
       proofing_agent_requested: false,
-      digital_id_facial_match: false
+      digital_id_facial_match: false,
+      digital_evidence: nil
     )
       profile = Profile.new(user:, active: false, deactivation_reason:)
       profile.initiating_service_provider = initiating_service_provider
@@ -39,6 +40,7 @@ module Idv
         document_type_received: proofing_components[:document_type_received],
         proofing_agent_requested:,
         digital_id_facial_match:,
+        digital_evidence:,
       )
 
       profile.save!
@@ -57,7 +59,8 @@ module Idv
       selfie_check_performed:,
       document_type_received:,
       proofing_agent_requested:,
-      digital_id_facial_match: false
+      digital_id_facial_match: false,
+      digital_evidence: nil
     )
       if in_person_verification_needed
         if IdentityConfig.store.in_person_proofing_enforce_tmx &&
@@ -66,8 +69,7 @@ module Idv
         else
           :legacy_in_person
         end
-      elsif Idp::Constants::DocumentTypes::DIGITAL_ID_TYPES.include?(document_type_received) ||
-            digital_id_facial_match
+      elsif digital_id_level?(document_type_received:, digital_id_facial_match:, digital_evidence:)
         :unsupervised_with_digital_id
       elsif selfie_check_performed
         :unsupervised_with_selfie
@@ -76,6 +78,16 @@ module Idv
       else
         :legacy_unsupervised
       end
+    end
+
+    # An mDL a document vendor read counts as a digital ID, as it always has. One this server
+    # verified itself from a wallet or a passport chip is treated like any other document unless
+    # the setting that lets a wallet ID stand in for the selfie is on: whether it may is a
+    # policy decision, not something the document type decides.
+    def digital_id_level?(document_type_received:, digital_id_facial_match:, digital_evidence:)
+      return true if digital_id_facial_match
+      return false if digital_evidence.present?
+      Idp::Constants::DocumentTypes::DIGITAL_ID_TYPES.include?(document_type_received)
     end
 
     attr_accessor(
