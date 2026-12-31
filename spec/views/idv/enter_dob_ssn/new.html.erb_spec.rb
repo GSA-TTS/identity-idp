@@ -79,9 +79,9 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       )
     end
 
-    it 'posts the SSN and date of birth to the same path behind the submit gate' do
+    it 'posts the SSN and date of birth to the same path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_enter_dob_ssn_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{idv_enter_dob_ssn_path}'][method='post']",
       )
       expect(rendered).to have_css('.usa-input--ssn .usa-input__control--ssn[name="doc_auth[ssn]"]')
       expect(rendered).to have_css('button.usa-input__toggle[data-nds-ssn-toggle]')

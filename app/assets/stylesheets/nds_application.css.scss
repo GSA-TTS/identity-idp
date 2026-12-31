@@ -21,6 +21,9 @@
 // in the browser; hide them until then so they don't visibly change.
 @forward 'nds/time';
 
+// NDS fields keep a visible label above the field instead of the design system's floating label.
+@forward 'nds/static-labels';
+
 // Page-level styles owned by idp (see nds/pages/_index.scss), loaded last so they layer on top
 // of the design system. `@use`, not `@forward`: this bundle only needs their CSS, and their
 // variables and mixins stay private to nds/pages.

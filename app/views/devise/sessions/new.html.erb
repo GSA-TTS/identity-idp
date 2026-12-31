@@ -70,7 +70,7 @@
             </div>
           <% end %>
 
-          <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name), html: { data: { nds_submit_gate: true } }) do |f| %>
+          <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
             <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
               <%= render NDS::StackComponent.new(align: :stretch) do %>
                 <%= render NDS::InputComponent.new(
@@ -144,7 +144,6 @@
   <% end %>
 
   <%= javascript_packs_tag_once('platform-authenticator-available', preload_links_header: false) %>
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
   <% if IdentityConfig.store.participate_in_dap %>
     <!-- <%= t('notices.dap_participation') %> -->
     <%= javascript_packs_tag_once(

@@ -74,10 +74,10 @@ class MemorableDateComponent < BaseComponent
     @single_field = single_field
   end
 
-  # NDS only: progressively enhance the three fields into one floating "MM / DD / YYYY" field.
+  # NDS only: progressively enhance the three fields into one "MM / DD / YYYY" field.
   # The `lg-nds-date-field` element shows the single field and keeps the (hidden) month, day and
   # year inputs in sync with it, so the same three params submit and validate. The single field
-  # uses the NDS input markup (floating label, `usa-input__error` region), so the NDS input
+  # uses the NDS input markup (visible label above it, `usa-input__error` region), so the NDS input
   # validation reports its errors like any other NDS field. Without JavaScript the three date
   # fields render as usual.
   def single_field?

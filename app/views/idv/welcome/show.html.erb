@@ -19,7 +19,6 @@
           method: 'put',
           html: {
             class: 'js-consent-continue-form',
-            data: { nds_submit_gate: true },
           },
         ) do |f| %>
       <%= render NDS::FormPageComponent.new(
@@ -121,7 +120,7 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= javascript_packs_tag_once('document-capture-welcome', 'nds-auth-submit-gate') %>
+  <%= javascript_packs_tag_once('document-capture-welcome') %>
 <% else %>
 <%= render JavascriptRequiredComponent.new(
       header: t('idv.welcome.no_js_header'),

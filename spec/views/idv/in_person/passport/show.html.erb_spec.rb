@@ -192,7 +192,7 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
 
     it 'puts the same passport fields to the passport path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_in_person_passport_url}']:not([data-nds-submit-gate])",
+        "form[action='#{idv_in_person_passport_url}']",
       )
       expect(rendered).to have_css('input[name="_method"][value="put"]', visible: :all)
       expect(rendered).to have_field('in_person_passport[passport_surname]')

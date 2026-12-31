@@ -69,9 +69,9 @@ describe('SingleFieldDateElement', () => {
           </lg-memorable-date>
           <div id="error" class="usa-error-message display-none"></div>
           <div class="usa-input display-none" data-nds-date-single>
-            <label class="usa-input__label" for="single">Date of birth</label>
+            <label class="usa-input__label usa-input__label--visible" for="single">Date of birth</label>
             <div class="usa-input__shell">
-              <input id="single" class="usa-input__control usa-input__control--floating" placeholder=" " aria-describedby="hint">
+              <input id="single" class="usa-input__control" aria-describedby="hint">
             </div>
           </div>
         </lg-nds-date-field>
@@ -94,7 +94,7 @@ describe('SingleFieldDateElement', () => {
     document.body.innerHTML = '';
   });
 
-  it('shows the single field in place of the three fields, before the hint', () => {
+  it('shows the single field in place of the three fields, with the hint under its label', () => {
     const { field, single } = render();
 
     expect(
@@ -107,7 +107,9 @@ describe('SingleFieldDateElement', () => {
     expect(field.querySelector('#error')!.closest('lg-memorable-date')).to.exist();
     const singleField = single.closest('[data-nds-date-single]')!;
     expect(singleField.classList.contains('display-none')).to.be.false();
-    expect(singleField.nextElementSibling!.id).to.equal('hint');
+    const label = singleField.querySelector(':scope > .usa-input__label')!;
+    expect(label.nextElementSibling!.id).to.equal('hint');
+    expect(label.nextElementSibling!.nextElementSibling!.contains(single)).to.be.true();
   });
 
   it('keeps the three fields in the form but out of constraint validation and tab order', () => {

@@ -7,7 +7,6 @@
   <%= simple_form_for(
         @address_form,
         url: idv_address_path,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: @presenter.address_heading,
@@ -88,7 +87,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('formatted-fields', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('formatted-fields', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

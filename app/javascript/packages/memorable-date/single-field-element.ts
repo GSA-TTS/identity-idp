@@ -37,7 +37,7 @@ export function formatDateSegments(segments: string[], { complete = false } = {}
 }
 
 /**
- * Progressive enhancement for an NDS memorable date: shows one floating "MM / DD / YYYY" text
+ * Progressive enhancement for an NDS memorable date: shows one "MM / DD / YYYY" text
  * field in place of the three month, day and year fields, and keeps those fields (still in the
  * form, so the same params submit) in sync with it. The `<lg-memorable-date>` element keeps
  * validating the three fields; its message moves to the single field, which reports it in its own
@@ -68,7 +68,8 @@ export class SingleFieldDateElement extends HTMLElement {
       return;
     }
 
-    // Show the single field where the three fields were, followed by the hint.
+    // Show the single field where the three fields were, with the hint between its label and the
+    // field, as in the other NDS inputs.
     const groupLabel = this.querySelector(':scope > .usa-label');
     const hint = this.querySelector(':scope > .usa-hint');
     const error = this.querySelector(':scope > .usa-error-message');
@@ -76,7 +77,10 @@ export class SingleFieldDateElement extends HTMLElement {
     memorableDate.classList.add('display-none');
     singleField.classList.remove('display-none');
     memorableDate.after(singleField);
-    if (hint) {
+    const singleLabel = singleField.querySelector(':scope > .usa-input__label');
+    if (hint && singleLabel) {
+      singleLabel.after(hint);
+    } else if (hint) {
       singleField.after(hint);
     }
     // The single field reports errors in its own NDS error region; the three fields' shared

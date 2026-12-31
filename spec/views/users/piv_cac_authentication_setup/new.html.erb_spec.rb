@@ -106,7 +106,7 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
     end
 
     it 'renders the nickname with the NDS input component' do
-      expect(rendered).to have_css('div.usa-input input.usa-input__control--floating#name')
+      expect(rendered).to have_css('div.usa-input input.usa-input__control#name')
       expect(rendered).to have_css(
         'label.usa-input__label[for="name"]',
         text: t('nds.piv_cac_setup.nickname'),
@@ -125,8 +125,9 @@ RSpec.describe 'users/piv_cac_authentication_setup/new.html.erb' do
       end
     end
 
-    it 'gates the submit until the required nickname is valid' do
-      expect(rendered).to have_css('form[data-nds-submit-gate]')
+    it 'requires the nickname with the submit button enabled' do
+      expect(rendered).to have_css('form input#name[required]')
+      expect(rendered).not_to have_css('button[type=submit][disabled], [aria-disabled]')
     end
 
     it 'nests the nickname input inside the first step card' do
