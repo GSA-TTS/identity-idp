@@ -35,6 +35,23 @@ Rails.application.routes.draw do
       post '/result' => 'proofing_agent#result'
     end
 
+    namespace :verifier_agents, path: 'verifier_agent' do
+      get '/' => 'agents#show', as: :status
+      post '/verifications' => 'verifications#create', as: :verifications
+      get '/verifications/:id' => 'verifications#show', as: :verification
+      delete '/verifications/:id' => 'verifications#destroy'
+      get '/verifications/:id/evidence' => 'verifications#evidence_request', as: :evidence
+      post '/verifications/:id/evidence' => 'verifications#evidence'
+      post '/verifications/:id/attestation/challenge' => 'verifications#attestation_challenge',
+           as: :attestation_challenge
+      post '/verifications/:id/attestation' => 'verifications#attestation', as: :attestation
+      get '/consent' => 'subjects#consent_request', as: :consent
+      post '/consent' => 'subjects#consent'
+      get '/subject' => 'subjects#show', as: :subject
+      post '/subject' => 'subjects#create'
+    end
+    put '/verifier_agents/roster' => 'verifier_agents/rosters#update', as: :verifier_agents_roster
+
     namespace :internal do
       get '/app_attestation/challenge' => 'app_attestation#challenge'
       get '/sessions' => 'sessions#show'

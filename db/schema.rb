@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -834,6 +834,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.text "entry_multi_region", comment: "sensitive=false"
+  end
+
+  create_table "verifier_agent_verifications", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "verifier_agent_id", null: false, comment: "sensitive=false"
+    t.bigint "agent_user_id", null: false, comment: "sensitive=false"
+    t.bigint "subject_user_id", comment: "sensitive=false"
+    t.bigint "agency_id", comment: "sensitive=false"
+    t.string "location_id", null: false, comment: "sensitive=false"
+    t.string "status", null: false, comment: "sensitive=false"
+    t.string "consent_code_fingerprint", comment: "sensitive=false"
+    t.datetime "consent_expires_at", comment: "sensitive=false"
+    t.datetime "consented_at", comment: "sensitive=false"
+    t.string "document_type", comment: "sensitive=false"
+    t.string "document_issuer", comment: "sensitive=false"
+    t.date "document_expires_on", comment: "sensitive=false"
+    t.datetime "evidence_verified_at", comment: "sensitive=false"
+    t.string "attestation_statement", comment: "sensitive=false"
+    t.datetime "attested_at", comment: "sensitive=false"
+    t.bigint "attestation_webauthn_configuration_id", comment: "sensitive=false"
+    t.bigint "document_capture_session_id", comment: "sensitive=false"
+    t.string "failure_reason", comment: "sensitive=false"
+    t.datetime "completed_at", comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["agent_user_id"], name: "index_verifier_agent_verifications_on_agent_user_id"
+    t.index ["consent_code_fingerprint"], name: "index_verifier_agent_verifications_on_consent_code_fingerprint", unique: true
+    t.index ["subject_user_id"], name: "index_verifier_agent_verifications_on_subject_user_id"
+    t.index ["uuid"], name: "index_verifier_agent_verifications_on_uuid", unique: true
+    t.index ["verifier_agent_id"], name: "index_verifier_agent_verifications_on_verifier_agent_id"
+  end
+
+  create_table "verifier_agents", force: :cascade do |t|
+    t.string "dashboard_id", null: false, comment: "sensitive=false"
+    t.string "team_uuid", null: false, comment: "sensitive=false"
+    t.bigint "agency_id", comment: "sensitive=false"
+    t.bigint "user_id", comment: "sensitive=false"
+    t.string "name", null: false, comment: "sensitive=true"
+    t.string "location_id", null: false, comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["dashboard_id"], name: "index_verifier_agents_on_dashboard_id", unique: true
+    t.index ["team_uuid"], name: "index_verifier_agents_on_team_uuid"
+    t.index ["user_id"], name: "index_verifier_agents_on_user_id"
   end
 
   create_table "webauthn_configurations", force: :cascade do |t|

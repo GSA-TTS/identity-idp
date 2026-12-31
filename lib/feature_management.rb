@@ -236,6 +236,18 @@ class FeatureManagement
     IdentityConfig.store.idv_proofing_agent_enabled
   end
 
+  # Agency verifier agents run on the proofing agent pipeline, so both must be on.
+  def self.verifier_agents_enabled?
+    IdentityConfig.store.verifier_agents_enabled &&
+      IdentityConfig.store.idv_proofing_agent_enabled
+  end
+
+  # Documents typed in by hand, for trying the flow outside production only.
+  def self.verifier_agents_mock_evidence_enabled?
+    IdentityConfig.store.verifier_agents_mock_evidence_enabled &&
+      !(Identity::Hostdata.in_datacenter? && Identity::Hostdata.env == 'prod')
+  end
+
   def self.idv_proofing_agent_passport_enabled?
     IdentityConfig.store.idv_proofing_agent_passport_enabled
   end

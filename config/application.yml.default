@@ -678,6 +678,16 @@ vendor_status_sms: 'operational'
 vendor_status_voice: 'operational'
 verification_errors_report_configs: '[]'
 verification_funnel_s3_report_configs: '[]'
+verifier_agents_allowed_teams: '[]'
+verifier_agents_consent_max_attempts: 10
+verifier_agents_consent_minutes: 10
+verifier_agents_consent_window_in_minutes: 10
+verifier_agents_enabled: false
+verifier_agents_mdl_proximity_enabled: false
+verifier_agents_mock_evidence_enabled: false
+verifier_agents_per_agent_max_attempts: 20
+verifier_agents_per_agent_window_in_minutes: 480
+verifier_agents_session_minutes: 30
 verify_gpo_key_attempt_window_in_minutes: 10
 verify_gpo_key_max_attempts: 5
 verify_personal_key_attempt_window_in_minutes: 15
@@ -746,6 +756,7 @@ development:
   usps_upload_sftp_host: localhost
   usps_upload_sftp_password: test
   usps_upload_sftp_username: brady
+  verifier_agents_mock_evidence_enabled: true
 
 # These values serve as defaults for all production-like environments, which
 # includes *.identitysandbox.gov and *.login.gov.

@@ -1,0 +1,97 @@
+# frozen_string_literal: true
+
+# One in-person verification an agent runs for a person in front of them. It
+# records who, where, when and what kind of document, never what the document
+# says: the document's data waits in encrypted Redis (VerifierAgents::Evidence)
+# until the person adds their Social Security number and proofing starts.
+class VerifierAgentVerification < ApplicationRecord
+  include NonNullUuid
+
+  STATUSES = %w[
+    awaiting_consent
+    consented
+    evidence_verified
+    awaiting_subject
+    proofing
+    verified
+    failed
+    expired
+    cancelled
+  ].freeze
+  OPEN_STATUSES = %w[awaiting_consent consented evidence_verified awaiting_subject].freeze
+  ATTESTATION_STATEMENTS = %w[in_person_v1].freeze
+
+  belongs_to :verifier_agent
+  belongs_to :agent_user, class_name: 'User'
+  belongs_to :subject_user, class_name: 'User', optional: true
+  belongs_to :document_capture_session, optional: true
+
+  validates :status, inclusion: { in: STATUSES }
+  validates :location_id, :expires_at, presence: true
+
+  scope :open, -> { where(status: OPEN_STATUSES) }
+
+  def self.for_consent_code(code)
+    return nil if !code.is_a?(String) || code.blank?
+    find_by(consent_code_fingerprint: fingerprint(code))
+  end
+
+  def self.fingerprint(code)
+    Pii::Fingerprinter.fingerprint("verifier_agent_consent:#{code.to_s.upcase.delete('^A-Z0-9')}")
+  end
+
+  def open?
+    OPEN_STATUSES.include?(status)
+  end
+
+  def timed_out?
+    open? && expires_at.past?
+  end
+
+  def consent_open?
+    status == 'awaiting_consent' && consent_expires_at&.future?
+  end
+
+  # The status the agent's app is told, after settling any time-out and the
+  # outcome of proofing.
+  def current_status
+    expire! if timed_out?
+    settle_proofing! if status == 'proofing'
+    status
+  end
+
+  def expire!
+    update!(status: 'expired', completed_at: Time.zone.now, consent_code_fingerprint: nil)
+  end
+
+  def cancel!
+    update!(status: 'cancelled', completed_at: Time.zone.now, consent_code_fingerprint: nil)
+  end
+
+  def proofing_result
+    document_capture_session&.load_agent_proofed_user
+  end
+
+  def document_summary
+    return nil if document_type.blank?
+    { type: document_type, issuer: document_issuer, expires_on: document_expires_on&.iso8601 }
+      .compact
+  end
+
+  def result_summary
+    return nil unless %w[verified failed].include?(status)
+    { success: status == 'verified', reason: failure_reason }
+  end
+
+  private
+
+  def settle_proofing!
+    result = proofing_result
+    return if result.nil?
+    update!(
+      status: result.success ? 'verified' : 'failed',
+      failure_reason: result.success ? nil : result.reason,
+      completed_at: Time.zone.now,
+    )
+  end
+end
