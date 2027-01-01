@@ -5,10 +5,6 @@ require 'otp_code_generator'
 module UserOtpMethods
   extend ActiveSupport::Concern
 
-  def max_login_attempts?
-    second_factor_attempts_count.to_i >= IdentityConfig.store.login_otp_confirmation_max_attempts
-  end
-
   def create_direct_otp
     otp = OtpCodeGenerator.generate_digits(TwoFactorAuthenticatable::DIRECT_OTP_LENGTH)
 

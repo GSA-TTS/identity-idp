@@ -56,11 +56,6 @@ module Idv
       service_provider.issuer != active_profile.initiating_service_provider_issuer
     end
 
-    def initiating_sp_isnt_reproof_forcing?
-      active_profile.initiating_service_provider_issuer !=
-        IdentityConfig.store.reproof_forcing_service_provider
-    end
-
     # Document images are only kept for the retention window, so a partner that receives them
     # needs a verification recent enough to still have them. Reproofing is only useful when it
     # can produce images: never while sharing is turned off, and never again for a profile this

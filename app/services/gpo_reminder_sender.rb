@@ -18,6 +18,8 @@ class GpoReminderSender
         analytics.idv_gpo_reminder_email_sent(user_id: profile.user.uuid)
         gpo_code.update(reminder_sent_at: Time.zone.now)
       end
+    rescue StandardError => err
+      NewRelic::Agent.notice_error(err)
     end
   end
 
@@ -39,6 +41,7 @@ class GpoReminderSender
           gpo_confirmation_codes: { reminder_sent_at: nil },
           deactivation_reason: nil,
         )
+        .load # the timeout above ends with this transaction
     end
   end
 

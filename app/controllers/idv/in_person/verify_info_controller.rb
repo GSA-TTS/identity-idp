@@ -66,10 +66,6 @@ module Idv
         'in_person'
       end
 
-      def invalid_state?
-        pii_from_user.blank?
-      end
-
       def prev_url
         idv_in_person_ssn_url
       end

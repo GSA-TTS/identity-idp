@@ -234,6 +234,14 @@ RSpec.describe Api::Attempts::EventsController do
               end
             end
 
+            context 'when the maxEvents parameter is blank' do
+              let(:payload) { { maxEvents: '' } }
+
+              it 'uses the default' do
+                expect(JSON.parse(action.body)['sets'].length).to be 4
+              end
+            end
+
             context 'when there is no maxEvents parameter' do
               let(:payload) { { ack: } }
               it 'uses 1000 as the batch size' do

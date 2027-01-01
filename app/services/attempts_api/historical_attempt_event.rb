@@ -16,7 +16,7 @@ module AttemptsApi
     def transformed_metadata(metadata:, sp:)
       user = AgencyIdentity.find_by(uuid: metadata['user_uuid'])&.user
       user_uuid = user.present? ?
-        AgencyIdentityLinker.for(user:, service_provider: sp, skip_create: true).uuid :
+        AgencyIdentityLinker.for(user:, service_provider: sp, skip_create: true)&.uuid :
         nil
 
       metadata.merge(
