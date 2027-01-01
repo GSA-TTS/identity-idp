@@ -1,4 +1,5 @@
 import { request } from '@18f/identity-request';
+import { t } from '@18f/identity-i18n';
 import { forceSubmit } from '@18f/identity-url';
 import type { SpinnerButtonElement } from '@18f/identity-spinner-button/spinner-button-element';
 
@@ -190,7 +191,14 @@ class ManageableAuthenticatorElement extends HTMLElement {
     }
     await this.#checkForReauthentication();
 
-    const response = await request(this.apiURL, { method: 'DELETE', read: false });
+    let response: Response;
+    try {
+      response = await request(this.apiURL, { method: 'DELETE', read: false });
+    } catch {
+      this.deleteButton.toggleSpinner(false);
+      this.#setAlertMessage(t('errors.general'), { type: 'error' });
+      return;
+    }
     if (this.#reauthenticateIfUnauthorized(response)) {
       return;
     }
@@ -205,7 +213,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
       this.#setAlertMessage(this.strings.deleted, { type: 'success' });
       this.alert.focus();
     } else {
-      const { error } = (await response.json()) as ErrorResponse;
+      const error = await this.#getResponseError(response);
       this.deleteButton.toggleSpinner(false);
       this.#setAlertMessage(error, { type: 'error' });
     }
@@ -321,11 +329,18 @@ class ManageableAuthenticatorElement extends HTMLElement {
     event.preventDefault();
     await this.#checkForReauthentication();
     const name = this.renameInput.value;
-    const response = await request(this.apiURL, {
-      method: 'PUT',
-      json: { name },
-      read: false,
-    });
+    let response: Response;
+    try {
+      response = await request(this.apiURL, {
+        method: 'PUT',
+        json: { name },
+        read: false,
+      });
+    } catch {
+      this.saveRenameButton.toggleSpinner(false);
+      this.#setAlertMessage(t('errors.general'), { type: 'error' });
+      return;
+    }
     if (this.#reauthenticateIfUnauthorized(response)) {
       return;
     }
@@ -344,9 +359,23 @@ class ManageableAuthenticatorElement extends HTMLElement {
         this.#setAlertMessage(this.strings.renamed, { type: 'success' });
       }
     } else {
-      const { error } = (await response.json()) as ErrorResponse;
-      this.#setAlertMessage(error, { type: 'error' });
+      this.#setAlertMessage(await this.#getResponseError(response), { type: 'error' });
     }
+  }
+
+  /**
+   * Returns the error message from a failed response, or a generic one when the response has none
+   * (for example, an HTML error page from a proxy).
+   */
+  async #getResponseError(response: Response): Promise<string> {
+    try {
+      const { error } = (await response.json()) as ErrorResponse;
+      if (error) {
+        return error;
+      }
+    } catch {}
+
+    return t('errors.general');
   }
 
   /**

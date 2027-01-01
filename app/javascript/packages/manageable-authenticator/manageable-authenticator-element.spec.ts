@@ -361,6 +361,63 @@ describe('ManageableAuthenticatorElement', () => {
         expect(screen.queryByText('Unauthorized')).not.to.exist();
       });
     });
+    context('when the rename request fails to reach the server', () => {
+      beforeEach(() => {
+        server.use(http.put('/api/manage', () => HttpResponse.error()));
+      });
+
+      it('shows an error and resets the Save button', async () => {
+        const element = createElement();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+        await userEvent.keyboard('-new');
+        const saveButton = screen.getByRole('button', { name: 'Save' });
+        await userEvent.click(saveButton);
+
+        const alert = screen
+          .getAllByRole('status')
+          .find((candidate) => !candidate.closest('lg-spinner-button'))!;
+        await waitFor(() => expect(alert.textContent!.trim()).to.equal('errors.general'));
+        expect(alert.classList.contains('usa-alert--error')).to.be.true();
+        expect(element.classList.contains('manageable-authenticator--renaming')).to.be.true();
+        expect(saveButton.closest('.spinner-button--spinner-active')).not.to.exist();
+      });
+    });
+
+    context('when the server responds with an error that is not JSON', () => {
+      beforeEach(() => {
+        server.use(
+          http.put(
+            '/api/manage',
+            () => new HttpResponse('<html>Bad Gateway</html>', { status: 502 }),
+          ),
+        );
+      });
+
+      it('shows an error and resets the Save button', async () => {
+        const element = createElement();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+        const saveButton = screen.getByRole('button', { name: 'Save' });
+        await userEvent.click(saveButton);
+
+        const alert = screen
+          .getAllByRole('status')
+          .find((candidate) => !candidate.closest('lg-spinner-button'))!;
+        await waitFor(() => expect(alert.textContent!.trim()).to.equal('errors.general'));
+        expect(saveButton.closest('.spinner-button--spinner-active')).not.to.exist();
+      });
+    });
   });
 
   describe('deleting', () => {
@@ -502,6 +559,32 @@ describe('ManageableAuthenticatorElement', () => {
 
         await expect(forceSubmit).to.eventually.be.calledWith('#reauthenticate');
         expect(screen.queryByText('Unauthorized')).not.to.exist();
+      });
+    });
+    context('when the delete request fails to reach the server', () => {
+      beforeEach(() => {
+        server.use(http.delete('/api/manage', () => HttpResponse.error()));
+      });
+
+      it('shows an error and resets the Delete button', async () => {
+        const element = createElement();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+        );
+
+        sandbox.stub(window, 'confirm').returns(true);
+        const deleteButton = screen.getByRole('button', { name: 'Delete' });
+        await userEvent.click(deleteButton);
+
+        const alert = screen
+          .getAllByRole('status')
+          .find((candidate) => !candidate.closest('lg-spinner-button'))!;
+        await waitFor(() => expect(alert.textContent!.trim()).to.equal('errors.general'));
+        expect(alert.classList.contains('usa-alert--error')).to.be.true();
+        expect(deleteButton.closest('.spinner-button--spinner-active')).not.to.exist();
+        expect(element.classList.contains('manageable-authenticator--deleted')).to.be.false();
       });
     });
   });
