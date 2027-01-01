@@ -223,6 +223,18 @@ RSpec.describe OpenidConnectClientCredentialsForm do
       end
     end
 
+    it 'answers the same for an unknown client and a signature that does not verify' do
+      responses = [client_id, 'unknown'].map do |claimed|
+        payload = assertion_payload.merge(iss: claimed, sub: claimed)
+        client_assertion = JWT.encode(payload, OpenSSL::PKey::RSA.new(2048), 'RS256')
+        described_class.new(params.merge(client_id: claimed, client_assertion:)).response
+      end
+
+      expect(responses).to all eq(
+        error: 'invalid_client', error_description: 'client authentication failed',
+      )
+    end
+
     context 'without a client assertion' do
       before { params.delete(:client_assertion) }
 
@@ -340,19 +352,23 @@ RSpec.describe OpenidConnectClientCredentialsForm do
     end
   end
 
-  describe '.claimed_client_id' do
+  describe '#client_id_for_request' do
     it 'prefers the client_id parameter' do
-      expect(described_class.claimed_client_id(client_id: 'a', client_assertion:)).to eq('a')
+      params[:client_id] = 'a'
+
+      expect(form.client_id_for_request).to eq('a')
     end
 
     it 'falls back to the unverified assertion issuer' do
-      expect(described_class.claimed_client_id(client_id: nil, client_assertion:))
-        .to eq(client_id)
+      params.delete(:client_id)
+
+      expect(form.client_id_for_request).to eq(client_id)
     end
 
     it 'is nil for a malformed assertion' do
-      expect(described_class.claimed_client_id(client_id: nil, client_assertion: 'x.y'))
-        .to be_nil
+      params.merge!(client_id: nil, client_assertion: 'x.y')
+
+      expect(form.client_id_for_request).to be_nil
     end
   end
 end

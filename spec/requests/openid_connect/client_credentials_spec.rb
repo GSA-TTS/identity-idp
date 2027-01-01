@@ -198,40 +198,38 @@ RSpec.describe 'OpenID Connect client_credentials grant' do
   end
 
   describe 'rate limiting' do
-    before(:all) { Rack::Attack.cache.store = ActiveSupport::Cache::MemoryStore.new }
-    before { Rack::Attack.cache.store.clear }
-
     let(:limit) { IdentityConfig.store.client_credentials_requests_per_client_id_limit }
 
-    def throttled_request(ip)
-      post api_openid_connect_token_path, params:, headers: { REMOTE_ADDR: ip }
-    end
-
-    it 'throttles one client across addresses' do
-      limit.times { |i| throttled_request("1.2.3.#{i + 1}") }
-      expect(response.status).not_to eq(429)
-
-      throttled_request('1.2.3.200')
-      expect(response.status).to eq(429)
-    end
-
-    it 'does not throttle another client' do
-      (limit + 1).times { throttled_request('1.2.3.4') }
-
+    def signed_request(ip:, key: client_private_key)
+      payload = assertion_payload.merge(jti: SecureRandom.uuid)
       post api_openid_connect_token_path,
-           params: params.merge(client_id: 'another-client'),
-           headers: { REMOTE_ADDR: '1.2.3.5' }
-      expect(response.status).not_to eq(429)
+           params: params.merge(client_assertion: JWT.encode(payload, key, 'RS256')),
+           headers: { REMOTE_ADDR: ip }
     end
 
-    context 'when the feature flag is off' do
-      let(:feature_enabled) { false }
-
-      it 'does not apply' do
-        (limit + 1).times { |i| throttled_request("1.2.3.#{i + 1}") }
-
-        expect(response.status).to eq(400)
+    it 'limits one client across addresses' do
+      limit.times do |i|
+        signed_request(ip: "1.2.3.#{i + 1}")
+        expect(response).to have_http_status(:ok)
       end
+
+      signed_request(ip: '1.2.3.200')
+      expect(response).to have_http_status(:too_many_requests)
+      expect(json).to eq(
+        'error' => 'temporarily_unavailable',
+        'error_description' => 'Client has made too many token requests',
+      )
+    end
+
+    it "does not count requests that someone else makes in the client's name" do
+      stranger_key = OpenSSL::PKey::RSA.new(2048)
+      (limit + 1).times do |i|
+        signed_request(ip: "1.2.3.#{i + 1}", key: stranger_key)
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      signed_request(ip: '1.2.3.200')
+      expect(response).to have_http_status(:ok)
     end
   end
 
