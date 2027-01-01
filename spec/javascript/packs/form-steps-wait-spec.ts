@@ -8,7 +8,7 @@ import {
   getPageErrorMessage,
 } from '../../../app/javascript/packs/form-steps-wait';
 
-const POLL_PAGE_MARKUP = '<meta content="1" http-equiv="refresh">Example';
+const POLL_PAGE_MARKUP = '<div data-wait-page-poll></div>Example';
 const NON_POLL_PAGE_MARKUP = 'Example';
 
 describe('getDOMFromHTML', () => {
@@ -25,6 +25,12 @@ describe('isPollingPage', () => {
     const result = isPollingPage(dom);
 
     expect(result).to.equal(true);
+  });
+
+  it('returns true for a page that still uses a meta refresh', () => {
+    const dom = getDOMFromHTML('<meta content="1" http-equiv="refresh">Example');
+
+    expect(isPollingPage(dom)).to.equal(true);
   });
 
   it('returns false if polling markup does not exist in page', () => {

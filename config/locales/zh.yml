@@ -1469,7 +1469,7 @@ in_person_proofing.body.location.retail_hours_sat: 周六：
 in_person_proofing.body.location.retail_hours_sun: 周日：
 in_person_proofing.body.location.retail_hours_weekday: 周一到周五：
 in_person_proofing.body.location.selection: 这是你选择的地点：
-in_person_proofing.body.passport.info: We will verify this information against records. Your passport book must not be expired.
+in_person_proofing.body.passport.info: 我们会将这些信息与记录核对。你的护照本必须在有效期内。
 in_person_proofing.body.prepare.privacy_disclaimer: '%{app_name} 是一个安全的政府网站。我们和美国邮局使用你的数据来验证你的身份。'
 in_person_proofing.body.prepare.privacy_disclaimer_link: 了解有关隐私和安全的更多信息。
 in_person_proofing.body.prepare.privacy_disclaimer_questions: 有问题吗？
@@ -1482,17 +1482,17 @@ in_person_proofing.body.state_id.alert_text: '目前暂不接受使用护照进�
 in_person_proofing.body.state_id.info_html: 输入<strong>与州政府颁发的身份证件上完全一致的信息。</strong>我们将使用该信息来确认与你亲身出现所持身份证件上信息的一致性。
 in_person_proofing.form.address.errors.unsupported_chars: 我们的系统无法读取以下字符： %{char_list}. 请替换那些字符后再试一次。
 in_person_proofing.form.address.state_prompt: '- 选择 -'
-in_person_proofing.form.passport.dob: Date of birth
+in_person_proofing.form.passport.dob: 生日
 in_person_proofing.form.passport.dob_hint: 举例：4 28 1986
-in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: 'Enter a nine-character passport number'
+in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: '请输入九个字符的护照号码'
 in_person_proofing.form.passport.expiration_date: 过期日期
 in_person_proofing.form.passport.expiration_date_hint: 举例：4 28 2028
-in_person_proofing.form.passport.first_name: First name
-in_person_proofing.form.passport.first_name_hint: Do not include your middle name if you have one listed under ‘Given names’
+in_person_proofing.form.passport.first_name: 名
+in_person_proofing.form.passport.first_name_hint: 如果“Given names”（名字）一栏中列有你的中间名，请勿填写中间名
 in_person_proofing.form.passport.memorable_date.errors.expiration_date.expired: 你不能使用过期 ID。
-in_person_proofing.form.passport.passport_number: Passport number
-in_person_proofing.form.passport.passport_number_hint: 'Your passport number is 9 characters long. Refer to the top right corner of your passport book.'
-in_person_proofing.form.passport.surname: Surname
+in_person_proofing.form.passport.passport_number: 护照号码
+in_person_proofing.form.passport.passport_number_hint: '你的护照号码有 9 个字符。请查看护照本的右上角。'
+in_person_proofing.form.passport.surname: 姓
 in_person_proofing.form.state_id.address1: 地址第 1 行
 in_person_proofing.form.state_id.address1_hint: 举例： 150 Calle A Apt 3
 in_person_proofing.form.state_id.address2: 地址第 2 行
@@ -1536,23 +1536,23 @@ in_person_proofing.form.state_id.state_id_number_hint_forward_slashes: 前斜杠
 in_person_proofing.form.state_id.state_id_number_hint_spaces: 空格
 in_person_proofing.form.state_id.state_id_number_texas_hint: 这是你身份证件上的8位数。在这一字段中只输入数字。
 in_person_proofing.form.state_id.zipcode: 邮编
-in_person_proofing.form.verify_info.passport: U.S. passport book
-in_person_proofing.form.verify_info.passport_intro_text: We will check records to verify that your address and Social Security number match the information on your ID.
+in_person_proofing.form.verify_info.passport: 美国护照本
+in_person_proofing.form.verify_info.passport_intro_text: 我们会查看记录，以验证你的地址和社会保障号码与你身份证件上的信息相符。
 in_person_proofing.headings.address: 输入你当前住宅地址
 in_person_proofing.headings.barcode: 到邮局出示这一条形码和你政府颁发的身份证件来完成验证身份。
 in_person_proofing.headings.barcode_eipp: 携带该条形码和支持性文件到邮局去完成验证身份。
-in_person_proofing.headings.barcode_passport: Show this barcode and your U.S. passport book at a Post Office to finish verifying your identity
+in_person_proofing.headings.barcode_passport: 到邮局出示此条形码和你的美国护照本来完成身份验证
 in_person_proofing.headings.barcode_what_to_bring: 到邮局要带什么
 in_person_proofing.headings.cta: 尝试亲身去验证身份证件
 in_person_proofing.headings.id_address: 你身份证件上的地址
-in_person_proofing.headings.passport: Enter the information on your U.S. passport book
+in_person_proofing.headings.passport: 输入你美国护照本上的信息
 in_person_proofing.headings.po_search.location: 找到一个参与本项目的邮局
 in_person_proofing.headings.prepare: 亲身去验证身份
 in_person_proofing.headings.state_id_milestone_2: 输入你州政府颁发身份证件上的信息。
 in_person_proofing.headings.switch_back: 切换回你的电脑，来准备亲身去验证身份。
 in_person_proofing.headings.update_address: 更新你当前的住宅地址
 in_person_proofing.headings.update_state_id: 更新你身份证件上的信息
-in_person_proofing.info.choose_id_type: Select the type of document that you want to use. You’ll need to bring this document to the Post Office.
+in_person_proofing.info.choose_id_type: 选择你想使用的证件类型。你需要携带该证件去邮局。
 in_person_proofing.process.barcode.caption_label: 注册代码
 in_person_proofing.process.barcode.heading: 出示你的 %{app_name} 条形码
 in_person_proofing.process.barcode.info: 邮局工作人员需要扫描该页顶部的条形码。你可以把该页打印出来，或在你的移动设备上显示。
@@ -1579,8 +1579,8 @@ in_person_proofing.process.eipp_state_id_supporting_docs.info_list:
   - 车辆登记卡
   - 房屋保险单
   - 车辆保险单
-in_person_proofing.process.passport.heading: Show your U.S. passport book
-in_person_proofing.process.passport.info: We do not currently accept any other forms of identification, such as military IDs.
+in_person_proofing.process.passport.heading: 出示你的美国护照本
+in_person_proofing.process.passport.info: 我们目前不接受任何其他形式的身份证件，比如军队身份证件。
 in_person_proofing.process.real_id_and_supporting_docs.heading: B. REAL身份证 + 两种支持性文件
 in_person_proofing.process.real_id_and_supporting_docs.image_alt_text: REAL身份证和两种文件
 in_person_proofing.process.real_id_and_supporting_docs.info: '如果你的REAL身份证上的地址不是你当前的地址，请出示REAL身份证以及以下清单中的两种支持性文件:'
@@ -2279,6 +2279,7 @@ step_indicator.status.complete: 完成了
 step_indicator.status.current: 目前步骤
 step_indicator.status.not_complete: 未完成
 step_indicator.substep: 子步骤 %{current} / %{total}
+step_indicator.summary: 第 %{current} 步，共 %{total} 步：%{step}
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
@@ -2692,11 +2693,11 @@ user_mailer.in_person_failed.body.without_cta: 请尝试从 %{sp_name}的网站�
 user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
 user_mailer.in_person_failed.verifying_identity: '验证你的身份时:'
-user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
-user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照绝对没有过期。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
-user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
-user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
+user_mailer.in_person_failed.verifying_identity_passports_enabled: '如果你决定再次尝试验证身份：'
+user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照必须在有效期内。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
+user_mailer.in_person_failed.verifying_step_passports_enabledb1: 你的身份证件必须在有效期内。
+user_mailer.in_person_failed.verifying_step_passports_enabledb2: 我们只接受州身份证件或美国护照本。我们不接受军队身份证件。
+user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: 你带到邮局的身份证件必须与你在 %{app_name} 上创建条形码时使用的是<strong>同一</strong>证件。
 user_mailer.in_person_ready_to_verify_reminder.greeting: 你好，
 user_mailer.in_person_ready_to_verify_reminder.heading.one: 你距离亲身验证身份截止日期还有 %{count} 天
 user_mailer.in_person_ready_to_verify_reminder.heading.other: 你距离亲身验证身份截止日期还有 %{count} 天

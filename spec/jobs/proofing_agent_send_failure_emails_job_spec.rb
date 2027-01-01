@@ -122,6 +122,22 @@ RSpec.describe ProofingAgentSendFailureEmailsJob, type: :job do
       end
     end
 
+    context 'when the proofing result has expired' do
+      let(:user) { users.first }
+
+      before do
+        allow(EncryptedRedisStructStorage).to receive(:load).and_return(nil)
+        allow(failure_email_user_set).to receive(:find_by_time_range).and_return([user.uuid])
+        subject.perform(Time.zone.now)
+      end
+
+      it 'does not send an email and removes the user from the set' do
+        expect(failure_email_sender).to_not have_received(:call)
+        expect(failure_email_user_set).to have_received(:remove_uuids).with([user.uuid])
+        expect(@analytics).to_not have_logged_event(:proofing_agent_failure_email_job_error)
+      end
+    end
+
     context 'when failure email users do not exist' do
       before do
         allow(failure_email_user_set).to receive(:find_by_time_range).and_return([])

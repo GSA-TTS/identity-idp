@@ -334,6 +334,17 @@ RSpec.describe Idv::VerifyInfoController do
           )
         end
 
+        it 'leaves the event for the reload when a background poll is redirected' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response).to redirect_to(idv_ssn_url)
+          expect(@analytics).not_to have_logged_event(
+            :idv_verify_info_missing_threatmetrix_session_id,
+          )
+        end
+
         context 'when ssn is not present in idv_session' do
           before do
             controller.idv_session.ssn = nil
@@ -1457,6 +1468,40 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to render_template 'shared/wait'
         expect(@analytics).to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
       end
+
+      it 'renders the same wait template for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
+      end
+    end
+
+    context 'when the job finishes right after a background poll reads its state' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        document_capture_session.create_proofing_session
+        controller.idv_session.verify_info_step_document_capture_session_uuid =
+          document_capture_session.uuid
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_proofing_result)
+          .and_wrap_original do |original|
+            original.call.tap { document_capture_session.store_proofing_result({ success: true }) }
+          end
+      end
+
+      it 'keeps waiting and leaves the result for the reload' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).not_to have_logged_event('IdV: doc auth verify proofing results')
+        expect(controller.idv_session.verify_info_step_document_capture_session_uuid)
+          .to eq(document_capture_session.uuid)
+      end
     end
 
     context 'when the resolution proofing job result is missing' do
@@ -1474,6 +1519,17 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to render_template :show
         expect(controller.flash[:error]).to eq(I18n.t('idv.failure.timeout'))
         expect(@analytics).to have_logged_event('IdV: proofing resolution result missing')
+      end
+
+      it 'tells a background poll to reload without handling the result' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(controller.flash[:error]).to be_nil
+        expect(@analytics).not_to have_logged_event('IdV: proofing resolution result missing')
+        expect(@analytics).not_to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
       end
     end
 
