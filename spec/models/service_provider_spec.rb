@@ -223,6 +223,19 @@ RSpec.describe ServiceProvider do
     end
   end
 
+  describe '#id_token_encrypted_response?' do
+    it 'is false when the issuer is not listed' do
+      expect(service_provider.id_token_encrypted_response?).to be(false)
+    end
+
+    it 'is true when the issuer is listed' do
+      allow(IdentityConfig.store).to receive(:id_token_encryption_allowed_issuers)
+        .and_return(['an-issuer', service_provider.issuer])
+
+      expect(service_provider.id_token_encrypted_response?).to be(true)
+    end
+  end
+
   describe '#site_key_allowed?' do
     let(:service_provider) { create(:service_provider, pkce: true) }
 
