@@ -383,6 +383,7 @@ RSpec.describe MemorableDateComponent, type: :component do
       expect(single['inputmode']).to eq('numeric')
       expect(single['aria-describedby']).to eq(hint_id)
       expect(single['aria-invalid']).to eq('false')
+      expect(single['autocomplete']).to eq('off')
       expect(rendered).to have_css(
         "[data-nds-date-single] label.usa-input__label[for='#{single['id']}']",
         text: label,
@@ -397,6 +398,17 @@ RSpec.describe MemorableDateComponent, type: :component do
         "[data-nds-date-single] p.usa-input__error[data-nds-error][id='#{single['id']}_nds_error']",
         visible: :all,
       )
+    end
+
+    context 'with an autocomplete token' do
+      let(:tag_options) { { nds: true, single_field: true, autocomplete: 'bday' } }
+
+      it 'sets the token on the single field' do
+        single = rendered.css('[data-nds-date-single] input').first
+
+        expect(single['autocomplete']).to eq('bday')
+        expect(rendered).not_to have_css('lg-memorable-date[autocomplete]')
+      end
     end
 
     context 'without a hint' do
