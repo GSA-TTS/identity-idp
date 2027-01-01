@@ -314,6 +314,28 @@ RSpec.describe OpenidConnectAuthorizeForm do
       end
     end
 
+    context 'with an authorized and an unauthorized IAL in acr_values' do
+      let(:client_id) { 'urn:gov:gsa:openidconnect:test:loa1' }
+
+      [
+        [Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF, Saml::Idp::Constants::IAL_AUTH_ONLY_ACR],
+        [Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
+         Saml::Idp::Constants::LOA1_AUTHN_CONTEXT_CLASSREF],
+        [Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
+         Saml::Idp::Constants::IAL_AUTH_ONLY_ACR],
+      ].each do |values|
+        context "with #{values.join(' ')}" do
+          let(:acr_values) { values.join(' ') }
+
+          it 'checks the highest requested IAL' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:acr_values])
+              .to include(t('openid_connect.authorization.errors.no_auth'))
+          end
+        end
+      end
+    end
+
     context 'with unknown acr_values' do
       let(:acr_values) { 'unknown-value' }
 
