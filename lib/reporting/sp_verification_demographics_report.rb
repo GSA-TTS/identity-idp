@@ -195,7 +195,8 @@ module Reporting
     # TODO: END ----------------------------------------------------------------
 
     def age_bins
-      current_year = Time.zone.today.year
+      # Ages in the year of the reporting period, not the year the report runs
+      current_year = time_range.end.year
       bins = Hash.new(0)
 
       user_metadata.each do |_user_id, metadata|

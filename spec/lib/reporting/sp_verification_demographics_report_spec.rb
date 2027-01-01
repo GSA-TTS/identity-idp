@@ -27,9 +27,9 @@ RSpec.describe Reporting::SpVerificationDemographicsReport do
   let(:expected_age_metrics_table) do
     [
       ['Age Range', 'User Count'],
+      ['0-9', '2'],
       ['10-19', '2'],
       ['20-29', '2'],
-      ['30-39', '2'],
     ]
   end
   let(:expected_state_metrics_table) do
@@ -130,6 +130,41 @@ RSpec.describe Reporting::SpVerificationDemographicsReport do
         report.age_metrics_table.zip(expected_age_metrics_table).each do |actual, expected|
           expect(actual).to eq(expected)
         end
+      end
+    end
+
+    context 'when the report for the last quarter of a year runs in the next year',
+            timezone: 'UTC' do
+      let(:time_range) { Date.new(2026, 12, 31).in_time_zone('UTC').all_quarter }
+
+      before do
+        travel_to Time.zone.parse('2027-01-01 00:30:00 UTC')
+        stub_cloudwatch_logs(
+          [
+            { 'user_id' => 'user1',
+              'name' => 'IdV: doc auth verify proofing results',
+              'birth_year' => '1997',
+              'state' => 'MD' },
+            { 'user_id' => 'user1',
+              'name' => 'SP redirect initiated' },
+            { 'user_id' => 'user2',
+              'name' => 'IdV: doc auth verify proofing results',
+              'birth_year' => '2007',
+              'state' => 'VA' },
+            { 'user_id' => 'user2',
+              'name' => 'SP redirect initiated' },
+          ],
+        )
+      end
+
+      it 'groups users by their age in the year of the reporting period' do
+        expect(report.age_metrics_table).to eq(
+          [
+            ['Age Range', 'User Count'],
+            ['10-19', '1'],
+            ['20-29', '1'],
+          ],
+        )
       end
     end
   end
