@@ -1,4 +1,4 @@
-FROM ruby:3.4.13-slim
+FROM ruby:4.0.10-slim
 
 # Set environment variables
 ENV RAILS_ROOT /app
@@ -10,7 +10,7 @@ ENV LOGIN_CONFIG_FILE $RAILS_ROOT/tmp/application.yml
 ENV RAILS_LOG_LEVEL debug
 ENV BUNDLE_PATH /usr/local/bundle
 ENV NODE_VERSION 22.11.0
-ENV BUNDLER_VERSION 2.6.3
+ENV BUNDLER_VERSION 4.0.20
 ENV POSTGRES_SSLMODE prefer
 ENV POSTGRES_NAME idp
 ENV POSTGRES_HOST postgres

@@ -22,7 +22,10 @@ default:
 
 
 .bundle_install: &bundle_install
-  - bundle check || bundle install --deployment --jobs=4 --retry=3 --without deploy development doc production --path vendor/ruby
+  - bundle config set --local deployment 'true'
+  - bundle config set --local path 'vendor/ruby'
+  - bundle config set --local without 'deploy development doc production'
+  - bundle check || bundle install --jobs=4 --retry=3
 
 .npm_install: &npm_install
   - npm ci --cache=.npm-cache
