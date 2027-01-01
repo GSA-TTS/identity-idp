@@ -73,12 +73,20 @@ namespace :rotate do
         phone_number_opt_outs.each do |phone_number_opt_out|
           next if phone_number_opt_out.phone.blank?
           fingerprint = Pii::Fingerprinter.fingerprint(phone_number_opt_out.formatted_phone)
-          # The number opted out again after the key changed, so it has a row already
-          next if PhoneNumberOptOut.exists?(phone_fingerprint: fingerprint)
+          next if phone_number_opt_out.phone_fingerprint == fingerprint
 
-          # rubocop:disable Rails/SkipsModelValidations
-          phone_number_opt_out.update_columns(phone_fingerprint: fingerprint)
-          # rubocop:enable Rails/SkipsModelValidations
+          # A savepoint, so a number added in the meantime doesn't undo the rest of the batch
+          PhoneNumberOptOut.transaction(requires_new: true) do
+            if PhoneNumberOptOut.exists?(phone_fingerprint: fingerprint)
+              # The number has a newer row. Left in place, this one would still be found with the
+              # old key and block a person who opts back in.
+              phone_number_opt_out.destroy!
+            else
+              # rubocop:disable Rails/SkipsModelValidations
+              phone_number_opt_out.update_columns(phone_fingerprint: fingerprint)
+              # rubocop:enable Rails/SkipsModelValidations
+            end
+          end
         rescue StandardError => err # Don't use the phone number in output...
           Kernel.puts "Error with phone number opt out id:#{phone_number_opt_out.id} " \
                       "#{err.message} #{err.backtrace}"
