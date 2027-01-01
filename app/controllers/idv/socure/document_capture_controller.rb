@@ -15,7 +15,7 @@ module Idv
       before_action :confirm_not_rate_limited, except: :update
       before_action -> do
         confirm_not_rate_limited(check_last_submission: true)
-      end, only: :update
+      end, only: :update, unless: :wait_page_poll_request?
 
       before_action :confirm_step_allowed
       before_action :update_doc_auth_vendor, only: :show

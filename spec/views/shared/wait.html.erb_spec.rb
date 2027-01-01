@@ -18,7 +18,10 @@ RSpec.describe 'shared/wait.html.erb' do
 
     expect(view.content_for(:meta_refresh)).to be_nil
     expect(view.content_for(:noscript_meta_refresh)).to eq('15')
-    expect(rendered).to have_css('[data-wait-page-poll][data-poll-interval-ms="15000"]')
+    expect(rendered).to have_css(
+      '[data-wait-page-poll][data-poll-interval-ms="15000"]',
+      visible: :hidden,
+    )
   end
 
   it 'does not render the NDS form-page card in the default layout' do
@@ -55,7 +58,7 @@ RSpec.describe 'shared/wait.html.erb' do
     it 'polls like the legacy page and renders no actions' do
       expect(view.content_for(:meta_refresh)).to be_nil
       expect(view.content_for(:noscript_meta_refresh)).to eq('15')
-      expect(rendered).to have_css('[data-wait-page-poll]')
+      expect(rendered).to have_css('[data-wait-page-poll]', visible: :hidden)
       expect(rendered).to_not have_selector('.auth__actions')
       expect(rendered).to_not have_selector('form')
     end

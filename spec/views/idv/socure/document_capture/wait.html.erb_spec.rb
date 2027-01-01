@@ -16,7 +16,10 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
 
     expect(view.content_for(:meta_refresh)).to be_nil
     expect(view.content_for(:noscript_meta_refresh)).to eq('15')
-    expect(rendered).to have_css('[data-wait-page-poll][data-poll-interval-ms="15000"]')
+    expect(rendered).to have_css(
+      '[data-wait-page-poll][data-poll-interval-ms="15000"]',
+      visible: :hidden,
+    )
   end
 
   it 'polls at the controller-provided interval' do
@@ -25,7 +28,10 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
     render
 
     expect(view.content_for(:noscript_meta_refresh)).to eq('7')
-    expect(rendered).to have_css('[data-wait-page-poll][data-poll-interval-ms="7000"]')
+    expect(rendered).to have_css(
+      '[data-wait-page-poll][data-poll-interval-ms="7000"]',
+      visible: :hidden,
+    )
   end
 
   context 'in the default layout' do
@@ -84,7 +90,7 @@ RSpec.describe 'idv/socure/document_capture/wait.html.erb' do
 
     it 'polls like the legacy page and drops the legacy step indicator and illustration' do
       expect(view.content_for(:noscript_meta_refresh)).to eq('15')
-      expect(rendered).to have_css('[data-wait-page-poll]')
+      expect(rendered).to have_css('[data-wait-page-poll]', visible: :hidden)
       expect(view.content_for(:pre_flash_content)).to be_nil
       expect(rendered).to_not have_css('img')
     end

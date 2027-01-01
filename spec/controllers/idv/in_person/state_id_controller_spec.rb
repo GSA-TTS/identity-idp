@@ -736,6 +736,19 @@ RSpec.describe Idv::InPerson::StateIdController do
         end
       end
 
+      context 'when the AAMVA check was already handled, such as in another tab' do
+        it 'tells a background poll to reload without logging a visit' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(
+            'IdV: in person proofing state_id visited',
+          )
+        end
+      end
+
       context 'when async AAMVA check completes successfully' do
         let(:document_capture_session) do
           create(:document_capture_session, user:, requested_at: Time.zone.now)

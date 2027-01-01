@@ -181,10 +181,6 @@ module Idv
       idv_session_errors_warning_url(flow: flow_param)
     end
 
-    def wait_page_poll_ready?
-      wait_page_poll_request? && !load_async_state.in_progress?
-    end
-
     def process_async_state(current_async_state)
       if current_async_state.done?
         async_state_done(current_async_state)

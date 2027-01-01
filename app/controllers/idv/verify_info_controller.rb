@@ -9,11 +9,12 @@ module Idv
     include Steps::ThreatMetrixStepHelper
 
     before_action :confirm_not_rate_limited_after_doc_auth, except: [:show]
-    before_action :log_event_for_missing_threatmetrix_session_id
+    before_action :log_event_for_missing_threatmetrix_session_id, unless: :wait_page_poll_request?
     before_action :confirm_step_allowed
 
     def show
-      return render_wait_page_poll_ready if wait_page_poll_ready?
+      async_state = load_async_state
+      return render_wait_page_poll_ready if wait_page_poll_request? && !async_state.in_progress?
 
       @step_indicator_steps = step_indicator_steps
       @ssn = idv_session.ssn
@@ -26,7 +27,7 @@ module Idv
       @had_barcode_read_failure = idv_session.had_barcode_read_failure
       @resolution_warning = flash[:resolution_warning]
       @resolution_warning_attempts = flash[:resolution_warning_attempts]
-      process_async_state(load_async_state)
+      process_async_state(async_state)
     end
 
     def update

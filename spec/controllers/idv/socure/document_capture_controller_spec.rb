@@ -802,6 +802,48 @@ RSpec.describe Idv::Socure::DocumentCaptureController do
       end
     end
 
+    context 'when the last allowed attempt fails while the user is on the wait page' do
+      let(:doc_auth_success) { false }
+
+      before do
+        stub_attempts_tracker
+        allow(@attempts_api_tracker).to receive(:idv_rate_limited)
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_result)
+          .and_return(stored_result)
+        RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+      end
+
+      it 'logs the rate limit once, on the reload and not on the background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+        get :update
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(@analytics).not_to have_logged_event('Rate Limit Reached')
+        expect(@attempts_api_tracker).not_to have_received(:idv_rate_limited)
+
+        request.headers['X-Wait-Page-Poll'] = nil
+        get :update
+
+        expect(response).to redirect_to(idv_session_errors_rate_limited_url)
+        expect(@analytics.events['Rate Limit Reached'].count).to eq(1)
+        expect(@attempts_api_tracker).to have_received(:idv_rate_limited)
+          .with(limiter_type: :idv_doc_auth).once
+      end
+
+      context 'when the result is not in yet' do
+        let(:stored_result) { nil }
+
+        it 'keeps a background poll waiting without logging the rate limit' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+          get :update
+
+          expect(response).to render_template('idv/socure/document_capture/wait')
+          expect(@analytics).not_to have_logged_event('Rate Limit Reached')
+          expect(@attempts_api_tracker).not_to have_received(:idv_rate_limited)
+        end
+      end
+    end
+
     context 'when stored_result is nil' do
       let(:stored_result) { nil }
 

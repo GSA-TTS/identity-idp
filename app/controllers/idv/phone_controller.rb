@@ -18,8 +18,9 @@ module Idv
     before_action :set_idv_form
 
     def new
-      if wait_page_poll_request? && !step.async_state_in_progress?
-        return render_wait_page_poll_ready
+      if wait_page_poll_request?
+        return render_wait_page_poll_ready unless step.async_state_in_progress?
+        return render 'shared/wait'
       end
 
       flash.keep(:success) if should_keep_flash_success?
