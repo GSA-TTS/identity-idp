@@ -127,7 +127,7 @@ class SealedEnvelope
   # @raise [InvalidKeyError]
   def self.public_jwk(jwk)
     public_key(jwk)
-    jwk.to_h.stringify_keys.slice('kty', 'crv', 'x', 'y')
+    jwk.stringify_keys.slice('kty', 'crv', 'x', 'y')
   end
 
   # @return [String] the RFC 7638 thumbprint, used as the key's `kid`
@@ -141,7 +141,7 @@ class SealedEnvelope
   # @return [OpenSSL::PKey::EC]
   # @raise [InvalidKeyError] when it isn't a point on the P-256 curve
   def self.public_key(jwk)
-    parts = jwk.respond_to?(:to_h) ? jwk.to_h.stringify_keys : {}
+    parts = jwk.is_a?(Hash) ? jwk.stringify_keys : {}
     x, y = parts.values_at('x', 'y').map { decode(_1) }
     unless parts['kty'] == 'EC' && parts['crv'] == 'P-256' &&
            x&.bytesize == COORDINATE_BYTES && y&.bytesize == COORDINATE_BYTES
