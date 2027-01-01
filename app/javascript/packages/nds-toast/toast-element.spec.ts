@@ -95,6 +95,95 @@ describe('NDS ToastElement', () => {
     (window.matchMedia as sinon.SinonStub).restore();
   });
 
+  context('while hovered or focused', () => {
+    function openToast(attrs = 'data-show-delay="0" data-dismiss-after="3000"') {
+      const toast = addToast(attrs);
+      clock.tick(150);
+      clock.next();
+      expect(toast.dataset.open).to.equal('true');
+      return toast;
+    }
+
+    it('pauses the automatic dismissal while hovered and resumes it on leave', () => {
+      const toast = openToast();
+
+      clock.tick(1000);
+      toast.dispatchEvent(new MouseEvent('mouseenter'));
+      clock.tick(10000);
+      expect(toast.dataset.open).to.equal('true');
+
+      toast.dispatchEvent(new MouseEvent('mouseleave'));
+      clock.tick(1999);
+      expect(toast.dataset.open).to.equal('true');
+
+      clock.tick(1);
+      expect(toast.dataset.open).to.equal('false');
+    });
+
+    it('pauses the automatic dismissal while focused and resumes it on blur', () => {
+      const toast = openToast();
+      toast.insertAdjacentHTML('beforeend', '<a href="#">One</a><a href="#">Two</a>');
+      const [one, two] = toast.querySelectorAll('a');
+
+      clock.tick(2500);
+      one.focus();
+      clock.tick(10000);
+      expect(toast.dataset.open).to.equal('true');
+
+      // Moving focus within the toast keeps it paused.
+      two.focus();
+      clock.tick(10000);
+      expect(toast.dataset.open).to.equal('true');
+
+      two.blur();
+      clock.tick(499);
+      expect(toast.dataset.open).to.equal('true');
+
+      clock.tick(1);
+      expect(toast.dataset.open).to.equal('false');
+    });
+
+    it('stays paused until both the pointer and focus leave', () => {
+      const toast = openToast();
+      toast.insertAdjacentHTML('beforeend', '<a href="#">Link</a>');
+      const link = toast.querySelector('a')!;
+
+      toast.dispatchEvent(new MouseEvent('mouseenter'));
+      link.focus();
+      toast.dispatchEvent(new MouseEvent('mouseleave'));
+      clock.tick(10000);
+      expect(toast.dataset.open).to.equal('true');
+
+      link.blur();
+      clock.tick(3000);
+      expect(toast.dataset.open).to.equal('false');
+    });
+
+    it('starts paused when hovered before it opens', () => {
+      const toast = addToast('data-show-delay="500" data-dismiss-after="3000"');
+
+      toast.dispatchEvent(new MouseEvent('mouseenter'));
+      clock.tick(500);
+      clock.next();
+      expect(toast.dataset.open).to.equal('true');
+      clock.tick(10000);
+      expect(toast.dataset.open).to.equal('true');
+
+      toast.dispatchEvent(new MouseEvent('mouseleave'));
+      clock.tick(3000);
+      expect(toast.dataset.open).to.equal('false');
+    });
+
+    it('does not schedule a dismissal on leave when dismiss_after <= 0', () => {
+      const toast = openToast('data-show-delay="0" data-dismiss-after="0"');
+
+      toast.dispatchEvent(new MouseEvent('mouseenter'));
+      toast.dispatchEvent(new MouseEvent('mouseleave'));
+      clock.tick(100000);
+      expect(toast.dataset.open).to.equal('true');
+    });
+  });
+
   it('does not auto-dismiss when dismiss_after <= 0', () => {
     const toast = addToast('data-show-delay="0" data-dismiss-after="0"');
     clock.tick(150);

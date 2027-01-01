@@ -18,9 +18,7 @@ module Proofing
           end,
         )
       rescue Faraday::TimeoutError, Faraday::ConnectionFailed => e
-        # NOTE: This is only for when Faraday is using NET::HTTP if the adapter is changed
-        # this will have to change to handle timeouts
-        if e.message == 'execution expired'
+        if timeout_error?(e)
           raise ::Proofing::TimeoutError,
                 'LexisNexis timed out waiting for verification response'
         else
