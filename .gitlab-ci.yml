@@ -108,6 +108,9 @@ install:
   stage: build
   variables:
     RAILS_ENV: test
+    # assets:precompile otherwise runs `npm install` once for jsbundling and once for
+    # cssbundling, after `npm ci` has already installed everything.
+    SKIP_YARN_INSTALL: 'true'
   cache:
     - <<: *ruby_cache
       policy: pull-push
@@ -371,6 +374,7 @@ js_build:
     - <<: *npm_production_cache
   variables:
     NODE_ENV: 'production'
+    SKIP_YARN_INSTALL: 'true'
   script:
     - *bundle_install
     - *npm_production_install
