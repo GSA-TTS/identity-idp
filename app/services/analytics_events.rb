@@ -10137,6 +10137,341 @@ module AnalyticsEvents
     )
   end
 
+  # An agent attested, with a fresh passkey, that the document's photo is the person present
+  # @param [Boolean] success Whether the attestation was accepted
+  # @param [String, nil] error Why it was refused
+  # @param [String, nil] statement Which attestation text the agent agreed to
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_attestation_submitted(
+    success:,
+    error:,
+    statement:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_attestation_submitted,
+      success:,
+      error:,
+      statement:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # A person consented, on their own phone, to be verified by an agent
+  # @param [Boolean] success Whether the consent was accepted
+  # @param [String, nil] error Why it was refused
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_consent_submitted(
+    success:,
+    error:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_consent_submitted,
+      success:,
+      error:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent's phone sent the document it read from the person in front of them
+  # @param [Boolean] success Whether the document was verified
+  # @param [String, nil] error Why it was refused
+  # @param [String, nil] evidence_kind passport_chip, mdl_proximity or mock_document
+  # @param [String, nil] document_type The kind of document
+  # @param [String, nil] document_issuer The issuing country or state
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_evidence_submitted(
+    success:,
+    error:,
+    evidence_kind:,
+    document_type:,
+    document_issuer:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_evidence_submitted,
+      success:,
+      error:,
+      evidence_kind:,
+      document_type:,
+      document_issuer:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent flagged a verification as possible fraud, which ended it
+  # @param [String] reason Why: face_mismatch, document_tampered, coercion_suspected,
+  #   impersonation_suspected or other
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_fraud_flagged(
+    reason:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_fraud_flagged,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # A request to the agent API came from an account that is not an active agent
+  # @param [String] reason Why the request was refused
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_request_refused(
+    reason:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_request_refused,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # The Partner Portal pushed a team's roster of verifier agents
+  # @param [Boolean] success Whether the roster was accepted
+  # @param [String] team_uuid The Partner Portal team
+  # @param [Integer] agent_count How many entries were accepted
+  # @param [Integer] linked_count How many entries matched a Login.gov account
+  # @param [Hash, nil] errors Why the roster was refused
+  def verifier_agent_roster_updated(
+    success:,
+    team_uuid:,
+    agent_count:,
+    linked_count:,
+    errors: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_roster_updated,
+      success:,
+      team_uuid:,
+      agent_count:,
+      linked_count:,
+      errors:,
+      **extra,
+    )
+  end
+
+  # The app asked whether the signed-in account is an active agent
+  # @param [Boolean] active Whether it is
+  # @param [String, nil] reason Why someone on a roster is not: training_expired, device_not_managed
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_status_requested(
+    active:,
+    verifier_agent:,
+    reason: nil,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_status_requested,
+      active:,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # A person being verified added their Social Security number, phone and address on their own phone
+  # @param [Boolean] success Whether proofing started
+  # @param [String, nil] error Why it did not
+  # @param [Array<String>, nil] risk_signals Signs of collusion found (VerifierAgents::RiskSignals)
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_subject_submitted(
+    success:,
+    error:,
+    verifier_agent:,
+    risk_signals: nil,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_subject_submitted,
+      success:,
+      error:,
+      risk_signals:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent cancelled a verification
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_verification_cancelled(
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_verification_cancelled,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent started a verification
+  # @param [Boolean] success Whether it started
+  # @param [String, nil] error Why it did not
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_verification_started(
+    success:,
+    error:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_verification_started,
+      success:,
+      error:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
   # @param [Boolean] success Whether the submission was successful
   # @param [Integer] configuration_id Database ID for the configuration
   # @param [Boolean] platform_authenticator Whether the configuration was a platform authenticator
