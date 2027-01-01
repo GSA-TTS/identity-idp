@@ -11,6 +11,8 @@ RSpec.feature 'confirming a name of record change from an agency' do
 
   before do
     allow(IdentityConfig.store).to receive(:name_update_from_agency_enabled).and_return(enabled)
+    allow(IdentityConfig.store).to receive(:name_update_allowed_issuers)
+      .and_return(['urn:gov:gsa:openidconnect:sp:ssa'])
     SecurityEvent.create!(
       user:,
       event_type: SecurityEvent::NAME_OF_RECORD_CHANGED,

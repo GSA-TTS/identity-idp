@@ -25,13 +25,16 @@ class SecurityEvent < ApplicationRecord
     where(event_type: NAME_OF_RECORD_CHANGED).where.not(encrypted_payload: nil)
   }
 
-  # @return [SecurityEvent, nil] the newest unexpired name change to ask the user to confirm
+  # @return [SecurityEvent, nil] the newest unexpired name change to ask the user to confirm, from
+  #   an issuer that is still in name_update_allowed_issuers
   def self.pending_name_update_for(user)
     return unless IdentityConfig.store.name_update_from_agency_enabled
     return if user.active_profile.blank? || user.pending_profile.present?
 
     expires = IdentityConfig.store.name_update_pending_expiration_days.days.ago
-    pending_name_updates.where(user:, created_at: expires..).order(occurred_at: :desc).first
+    pending_name_updates
+      .where(user:, created_at: expires.., issuer: IdentityConfig.store.name_update_allowed_issuers)
+      .order(occurred_at: :desc).first
   end
 
   def name_payload=(payload)

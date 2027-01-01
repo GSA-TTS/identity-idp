@@ -37,10 +37,17 @@ RSpec.describe SecurityEvent do
 
     before do
       allow(IdentityConfig.store).to receive(:name_update_from_agency_enabled).and_return(true)
+      allow(IdentityConfig.store).to receive(:name_update_allowed_issuers)
+        .and_return(['urn:example'])
     end
 
     it 'returns the pending change for a user with an active profile' do
       expect(described_class.pending_name_update_for(user)).to eq(name_update)
+    end
+
+    it 'ignores changes from an issuer that is no longer allowed' do
+      allow(IdentityConfig.store).to receive(:name_update_allowed_issuers).and_return([])
+      expect(described_class.pending_name_update_for(user)).to be_nil
     end
 
     it 'ignores changes past the expiration window' do
