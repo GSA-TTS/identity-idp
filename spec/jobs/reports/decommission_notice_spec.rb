@@ -1,7 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Reports::DecommissionNotice do
-  subject(:notice) { Class.new { include Reports::DecommissionNotice }.new.decommission_notice }
+  let(:report) { Class.new { include Reports::DecommissionNotice }.new }
+
+  subject(:notice) { Capybara.string(report.decommission_notice) }
 
   before do
     allow(IdentityConfig.store).to receive(:decommissioned_reports_notice_date)
