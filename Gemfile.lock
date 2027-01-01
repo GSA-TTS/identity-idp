@@ -628,7 +628,7 @@ GEM
     pg_query (6.2.2)
       google-protobuf (>= 3.25.3)
     phonelib (0.11.2)
-    pkcs11 (0.3.4)
+    pkcs11 (0.4.0)
     pp (0.6.4)
       prettyprint
     premailer (1.35.0)
@@ -1088,7 +1088,7 @@ DEPENDENCIES
   zxcvbn (= 0.1.12)
 
 RUBY VERSION
-  ruby 4.0.10
+  ruby 4.1.0
 
 BUNDLED WITH
-  4.0.20
+  4.1.4

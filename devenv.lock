@@ -128,10 +128,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1795120127,
+        "lastModified": 1798529952,
         "owner": "bobvanderlinden",
         "repo": "nixpkgs-ruby",
-        "rev": "189ac8d78384c79bbf93fc311a09cc30e23c5937",
+        "rev": "5c78baa5fe81772bec6a41f9d12ea1cfce457fe6",
         "type": "github"
       },
       "original": {
