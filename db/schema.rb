@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -654,6 +654,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
     t.string "post_idv_follow_up_url", comment: "sensitive=false"
     t.boolean "saml_emailaddress_attribute_enabled", default: false, comment: "sensitive=false"
     t.index ["issuer"], name: "index_service_providers_on_issuer", unique: true
+  end
+
+  create_table "sign_in_approval_requests", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.bigint "device_id", comment: "sensitive=false"
+    t.string "issuer", comment: "sensitive=false"
+    t.string "status", null: false, comment: "sensitive=false"
+    t.string "number_fingerprint", null: false, comment: "sensitive=true"
+    t.string "webauthn_challenge", null: false, comment: "sensitive=true"
+    t.integer "wrong_number_count", default: 0, null: false, comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["expires_at"], name: "index_sign_in_approval_requests_on_expires_at"
+    t.index ["user_id"], name: "index_sign_in_approval_requests_on_pending_user_id", unique: true, where: "((status)::text = 'pending'::text)"
+    t.index ["user_id"], name: "index_sign_in_approval_requests_on_user_id"
+    t.index ["uuid"], name: "index_sign_in_approval_requests_on_uuid", unique: true
   end
 
   create_table "sign_in_restrictions", force: :cascade do |t|

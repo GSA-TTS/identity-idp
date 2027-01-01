@@ -9166,6 +9166,12 @@ module AnalyticsEvents
     track_event('User Maximum Session Length Exceeded')
   end
 
+  # Sign-in approval requests were deleted, a day after they expired.
+  # @param [Integer] deleted_count number of requests deleted
+  def sign_in_approval_requests_deleted(deleted_count:, **extra)
+    track_event(:sign_in_approval_requests_deleted, deleted_count:, **extra)
+  end
+
   # User events missing sign_in_notification_timeframe_expired
   def sign_in_notification_timeframe_expired_absent
     track_event(:sign_in_notification_timeframe_expired_absent)

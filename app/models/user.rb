@@ -52,6 +52,7 @@ class User < ApplicationRecord
   has_many :service_providers,
            through: :identities,
            source: :service_provider_record
+  has_many :sign_in_approval_requests, dependent: :destroy
   has_many :sign_in_restrictions, dependent: :destroy
   has_many :in_person_enrollments, dependent: :destroy
   has_many :fraud_review_requests, dependent: :destroy

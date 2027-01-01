@@ -582,6 +582,8 @@ module IdentityConfig
     config.add(:show_user_attribute_deprecation_warnings, type: :boolean)
     config.add(:short_term_phone_otp_max_attempts, type: :integer)
     config.add(:short_term_phone_otp_max_attempt_window_in_seconds, type: :integer)
+    config.add(:sign_in_approval_expiration_minutes, type: :integer)
+    config.add(:sign_in_approval_max_wrong_numbers, type: :integer)
     config.add(:sign_in_user_id_per_ip_attempt_window_exponential_factor, type: :float)
     config.add(:sign_in_user_id_per_ip_attempt_window_in_minutes, type: :integer)
     config.add(:sign_in_user_id_per_ip_attempt_window_max_minutes, type: :integer)

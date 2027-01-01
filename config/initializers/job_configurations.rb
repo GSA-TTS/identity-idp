@@ -59,6 +59,12 @@ else
         cron: cron_1h,
         args: -> { [Time.zone.now] },
       },
+      # Delete sign-in approval requests a day after they expire
+      delete_expired_sign_in_approval_requests: {
+        class: 'DeleteExpiredSignInApprovalRequestsJob',
+        cron: cron_1h,
+        args: -> { [Time.zone.now] },
+      },
       # Send Total Monthly Auths Report to S3
       total_monthly_auths: {
         class: 'Reports::TotalMonthlyAuthsReport',
