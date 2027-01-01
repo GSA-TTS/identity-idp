@@ -96,6 +96,29 @@ RSpec.describe 'SAML requests', type: :request do
     end
   end
 
+  describe 'SAML parameters that are not strings' do
+    let(:path_year) { SamlAuthHelper::PATH_YEAR }
+    let(:redirect_binding) { { security: { embed_sign: false } } }
+
+    {
+      'GET /api/saml/auth' => [:get, :saml_authn_request_url],
+      'GET /api/saml/logout' => [:get, :saml_logout_request_url],
+      'POST /api/saml/remotelogout' => [:post, :saml_remote_logout_request_url],
+    }.each do |endpoint, (verb, url_helper)|
+      %i[SAMLRequest SigAlg Signature].each do |key|
+        it "returns bad request for #{endpoint} with #{key} as an array" do
+          url = send(url_helper, overrides: redirect_binding)
+          params = UriService.params(url)
+          expect(params.keys).to include(key.to_s)
+
+          send(verb, URI(url).path, params: params.merge(key => [params[key], 'x']))
+
+          expect(response).to be_bad_request
+        end
+      end
+    end
+  end
+
   describe 'GET /api/saml/metadata' do
     let(:path_year) { SamlAuthHelper::PATH_YEAR }
 
