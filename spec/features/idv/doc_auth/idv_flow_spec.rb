@@ -16,7 +16,6 @@ RSpec.describe 'Completing all IDV steps', :js, :allow_browser_log do
     allow(IdentityConfig.store).to receive(:doc_auth_passport_vendor_default).and_return(
       doc_auth_vendor,
     )
-    allow(IdentityConfig.store).to receive(:doc_auth_vendor_switching_enabled).and_return(true)
     allow(IdentityConfig.store).to receive(:dos_passport_mrz_endpoint)
       .and_return(fake_dos_api_endpoint)
     stub_health_check_settings
