@@ -137,6 +137,7 @@ RSpec.describe 'idv/address/new' do
 
   context 'in the NDS layout' do
     let(:nds_layout) { true }
+    let(:address_form) { Idv::AddressForm.new({}) }
 
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
@@ -148,7 +149,7 @@ RSpec.describe 'idv/address/new' do
           address_update_request: address_update_request,
         )
       )
-      assign(:address_form, Idv::AddressForm.new({}))
+      assign(:address_form, address_form)
       render
     end
 
@@ -178,6 +179,26 @@ RSpec.describe 'idv/address/new' do
       expect(view.content_for(:nds_header_progress)).to have_css(
         '.progress .progress__step[aria-current="step"]',
       )
+    end
+
+    context 'when the submitted address is invalid' do
+      let(:address_form) do
+        Idv::AddressForm.new({}).tap do |form|
+          form.submit(address1: ' ', city: ' ', state: 'MT', zipcode: '59010')
+        end
+      end
+
+      it 'shows each field error on its field' do
+        page = Nokogiri::HTML(rendered)
+        %w[address1 city].each do |field|
+          input = page.at_css("input[name='idv_form[#{field}]']")
+          error = page.at_css("##{input['aria-describedby'].split.last}")
+          expect(input['aria-invalid']).to eq('true')
+          expect(error.text.squish).to eq(t('errors.messages.blank'))
+        end
+        zipcode = page.at_css("input[name='idv_form[zipcode]']")
+        expect(zipcode['aria-invalid']).to eq('false')
+      end
     end
 
     context 'when updating the address' do
