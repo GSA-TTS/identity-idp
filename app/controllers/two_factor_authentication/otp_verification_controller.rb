@@ -5,6 +5,8 @@ module TwoFactorAuthentication
     include TwoFactorAuthenticatable
     include MfaSetupConcern
 
+    self.allow_account_recovery_enrollment = true
+
     before_action :confirm_multiple_factors_enabled
     before_action :redirect_if_blank_phone, only: [:show]
     before_action :confirm_voice_capability, only: [:show]
