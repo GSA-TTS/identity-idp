@@ -33,7 +33,7 @@ class UserPivCacSetupForm
       x509_issuer: x509_issuer,
     )
     true
-  rescue PG::UniqueViolation
+  rescue ActiveRecord::RecordNotUnique
     self.error_type = 'piv_cac.already_associated'
     false
   end
