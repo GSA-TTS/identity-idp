@@ -476,6 +476,45 @@ RSpec.describe SecurityEventForm do
       expect(SecurityEvent.pending_name_updates.where(user:)).to eq([newer])
     end
 
+    context 'when a second change continues the first before the person signs in' do
+      def submit_change(prior_last:, new_last:, occurred_at:)
+        payload = jwt_payload.deep_dup
+        payload[:jti] = SecureRandom.urlsafe_base64
+        payload[:events][event_type].merge!(
+          occurred_at: occurred_at.to_i,
+          new_name: { first: 'FAKEY', last: new_last },
+          prior_name: { first: 'FAKEY', last: prior_last },
+        )
+        SecurityEventForm.new(body: JWT.encode(payload, rp_private_key, 'RS256', jwt_headers))
+          .submit
+      end
+
+      def held_payload
+        SecurityEvent.pending_name_updates.find_by!(user:).name_payload
+      end
+
+      it 'keeps the prior name of the first change when they arrive in order' do
+        submit_change(prior_last: 'MCFAKERSON', new_last: 'JONES', occurred_at: 2.days.ago)
+        submit_change(prior_last: 'JONES', new_last: 'LEE', occurred_at: 1.day.ago)
+
+        expect(held_payload).to include(prior_last_name: 'MCFAKERSON', last_name: 'LEE')
+      end
+
+      it 'keeps the prior name of the first change when they arrive out of order' do
+        submit_change(prior_last: 'JONES', new_last: 'LEE', occurred_at: 1.day.ago)
+        submit_change(prior_last: 'MCFAKERSON', new_last: 'JONES', occurred_at: 2.days.ago)
+
+        expect(held_payload).to include(prior_last_name: 'MCFAKERSON', last_name: 'LEE')
+      end
+
+      it 'keeps its own prior name when the changes do not connect' do
+        submit_change(prior_last: 'MCFAKERSON', new_last: 'JONES', occurred_at: 2.days.ago)
+        submit_change(prior_last: 'BROWN', new_last: 'LEE', occurred_at: 1.day.ago)
+
+        expect(held_payload).to include(prior_last_name: 'BROWN', last_name: 'LEE')
+      end
+    end
+
     context 'when the feature is disabled' do
       let(:enabled) { false }
 
