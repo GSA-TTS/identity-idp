@@ -3,14 +3,12 @@ import { useEffect, useRef } from 'react';
 /**
  * Returns the value from the previous render's same hook call argument.
  *
- * @template T
+ * @param value Value to recall later.
  *
- * @param {T} value Value to recall later.
- *
- * @return {T=} Previous value, or undefined on first render.
+ * @return Previous value, or undefined on first render.
  */
-function usePrevious(value) {
-  const ref = useRef(/** @type {T=} */ (undefined));
+function usePrevious<T>(value: T): T | undefined {
+  const ref = useRef<T | undefined>(undefined);
 
   useEffect(() => {
     ref.current = value;

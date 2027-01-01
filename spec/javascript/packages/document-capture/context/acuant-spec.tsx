@@ -1,12 +1,22 @@
 import AcuantContext, {
-  Provider as AcuantContextProvider,
+  Provider as BaseAcuantContextProvider,
   dirname,
 } from '@18f/identity-document-capture/context/acuant';
 import { AnalyticsContext, DeviceContext } from '@18f/identity-document-capture';
 import { renderHook } from '@testing-library/react-hooks';
+import type { RenderHookResult } from '@testing-library/react-hooks';
 import sinon from 'sinon';
+import type { SinonSpy } from 'sinon';
 import { useContext } from 'react';
+import type { ComponentProps, ComponentType, ContextType } from 'react';
 import { render, useAcuant } from '../../../support/document-capture';
+
+// Specs render the provider with only the props relevant to each case.
+const AcuantContextProvider = BaseAcuantContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantContextProvider>>
+>;
+
+type AnalyticsContextValue = ContextType<typeof AnalyticsContext>;
 
 describe('document-capture/context/acuant', () => {
   const { initialize } = useAcuant();
@@ -123,14 +133,16 @@ describe('document-capture/context/acuant', () => {
     });
 
     context('successful initialization', () => {
-      let result;
-      let trackEvent;
+      let result: RenderHookResult<unknown, ContextType<typeof AcuantContext>>['result'];
+      let trackEvent: SinonSpy;
 
       beforeEach(() => {
         trackEvent = sinon.spy();
         ({ result } = renderHook(() => useContext(AcuantContext), {
           wrapper: ({ children }) => (
-            <AnalyticsContext.Provider value={{ trackEvent }}>
+            <AnalyticsContext.Provider
+              value={{ trackEvent } as Partial<AnalyticsContextValue> as AnalyticsContextValue}
+            >
               <DeviceContext.Provider value={{ isMobile: true }}>
                 <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
                   {children}
@@ -185,14 +197,16 @@ describe('document-capture/context/acuant', () => {
     });
 
     context('failed initialization', () => {
-      let result;
-      let trackEvent;
+      let result: RenderHookResult<unknown, ContextType<typeof AcuantContext>>['result'];
+      let trackEvent: SinonSpy;
 
       beforeEach(() => {
         trackEvent = sinon.spy();
         ({ result } = renderHook(() => useContext(AcuantContext), {
           wrapper: ({ children }) => (
-            <AnalyticsContext.Provider value={{ trackEvent }}>
+            <AnalyticsContext.Provider
+              value={{ trackEvent } as Partial<AnalyticsContextValue> as AnalyticsContextValue}
+            >
               <DeviceContext.Provider value={{ isMobile: true }}>
                 <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
                   {children}
