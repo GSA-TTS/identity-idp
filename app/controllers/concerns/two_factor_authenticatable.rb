@@ -37,11 +37,23 @@ module TwoFactorAuthenticatable
   end
 
   included do
+    class_attribute :allow_account_recovery_enrollment,
+                    instance_writer: false,
+                    default: false
+
     # rubocop:disable Rails/LexicallyScopedActionFilter
     before_action :authenticate_user
+    before_action :redirect_recovery_authentication_to_setup
     before_action :check_already_authenticated
     before_action :reset_attempt_count_if_user_no_longer_locked_out, only: :create
     before_action :apply_secure_headers_override, only: %i[show create]
     # rubocop:enable Rails/LexicallyScopedActionFilter
+  end
+
+  def redirect_recovery_authentication_to_setup
+    return if allow_account_recovery_enrollment &&
+              UserSessionContext.confirmation_context?(context)
+
+    redirect_to_replacement_mfa_setup_if_pending
   end
 end

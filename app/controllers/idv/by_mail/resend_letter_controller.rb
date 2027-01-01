@@ -18,11 +18,11 @@ module Idv
       end
 
       def create
-        update_tracking
-
         if pii_locked?
+          user_session[:stored_location] = idv_resend_letter_url
           redirect_to capture_password_url
         elsif resend_requested?
+          update_tracking
           resend_letter
           flash[:success] = t('idv.messages.gpo.another_letter_on_the_way')
           redirect_to idv_letter_enqueued_url

@@ -111,6 +111,10 @@ module Users
       @recaptcha_response ||= recaptcha_form.submit(
         recaptcha_token: params.require(:user)[:recaptcha_token],
       )
+    rescue Google::Cloud::Error
+      # Let the ensure block log the failed attempt without resubmitting the token.
+      @recaptcha_response = FormResponse.new(success: false)
+      raise
     end
 
     def recaptcha_assessment_id
@@ -299,22 +303,13 @@ module Users
       ).get_account_reset_request
     end
 
-    # A password-verified recovery resumes at the recovery continuation. An
-    # unredeemed request takes the normal first-MFA route, where the
-    # pending-recovery banner is shown and successful MFA cancels the request.
     def account_recovery_url
       return @account_recovery_url if defined?(@account_recovery_url)
 
-      recovery_request = AccountRecoveryRequest.active_for_user(current_user)
-      recovery_state = recovery_request&.state
-      expired = AccountRecovery::ReconcileRequest.new(
-        account_recovery_request: recovery_request,
-      ).call
-
-      analytics.account_recovery_expired(recovery_state:) if expired
+      reconcile_lapsed_request
 
       @account_recovery_url =
-        if !expired && recovery_request&.state == AccountRecoveryRequest::PASSWORD_VERIFIED
+        if replacement_mfa_pending?
           account_recovery_new_mfa_setup_url
         end
     end
