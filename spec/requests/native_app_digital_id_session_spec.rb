@@ -75,6 +75,26 @@ RSpec.describe 'native app digital ID session' do
     expect(Nokogiri::HTML(response.body).at_css('#user_email')['value']).to eq(APP_NAME)
   end
 
+  context 'when the app adds a passkey' do
+    let(:settings) { { passport_chip_passkey_enabled: true } }
+
+    it 'lets the person delete the account, which has no password to ask for' do
+      uuid = start_digital_id_session
+      send_passport_chip_read(uuid)
+      add_passkey(uuid)
+      user = capture_session(uuid).user
+
+      get '/account/delete'
+      form = Nokogiri::HTML(response.body).at_css('form[action="/account/delete"]')
+      expect(form.css('input[type=password]')).to be_empty
+      post '/account/delete',
+           params: { authenticity_token: form.at_css('[name=authenticity_token]')['value'] }
+
+      expect(response).to redirect_to(root_url)
+      expect(User.exists?(user.id)).to eq(false)
+    end
+  end
+
   it 'lets only the client that started a check go on with it' do
     uuid = start_digital_id_session
     switch_phones
