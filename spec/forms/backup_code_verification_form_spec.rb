@@ -74,11 +74,36 @@ RSpec.describe BackupCodeVerificationForm do
             )
           end
         end
+
+        context 'with a valid code after one invalid code' do
+          let(:code) { backup_codes.first }
+
+          before do
+            described_class.new(user:, request:).submit(backup_code: 'invalid')
+          end
+
+          it 'returns success' do
+            expect(result.success?).to eq(true)
+          end
+        end
+
+        context 'after signing in with valid codes as many times as the limit' do
+          let(:code) { backup_codes.third }
+
+          before do
+            described_class.new(user:, request:).submit(backup_code: backup_codes.first)
+            described_class.new(user:, request:).submit(backup_code: backup_codes.second)
+          end
+
+          it 'returns success for another valid code' do
+            expect(result.success?).to eq(true)
+          end
+        end
       end
 
       context 'after hitting rate limit' do
         before do
-          form.submit(params.merge(backup_code: 'invalid'))
+          2.times { described_class.new(user:, request:).submit(backup_code: 'invalid') }
         end
 
         context 'with an invalid code' do

@@ -17,17 +17,20 @@ class BackupCodeVerificationForm
 
   def submit(params)
     @backup_code = params[:backup_code]
+    @success = valid?
 
-    rate_limiter.increment!
+    rate_limiter.increment! if !success
 
     FormResponse.new(
-      success: valid?,
+      success:,
       errors:,
       extra: extra_analytics_attributes,
     )
   end
 
   private
+
+  attr_reader :success
 
   def validate_rate_limited
     return if !rate_limiter.limited?
@@ -68,7 +71,7 @@ class BackupCodeVerificationForm
   end
 
   def multi_factor_auth_method_created_at
-    return nil if !valid?
+    return nil if !success
     valid_backup_code_config_created_at.strftime('%s%L')
   end
 end
