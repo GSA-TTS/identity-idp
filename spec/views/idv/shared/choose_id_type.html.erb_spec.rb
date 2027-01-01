@@ -102,5 +102,52 @@ RSpec.describe 'idv/shared/choose_id_type.html.erb' do
         )
       end
     end
+
+    context 'when passports are unavailable' do
+      let(:disable_passports) { true }
+
+      it 'explains why the passport option is disabled' do
+        expect(rendered).to have_content(t('doc_auth.info.dos_passport_api_down_message'))
+      end
+    end
+
+    context 'in the hybrid flow' do
+      let(:presenter) { Idv::HybridMobile::ChooseIdTypePresenter.new }
+      let(:collecting_enabled) { true }
+      let(:locals) do
+        super().merge(
+          threatmetrix_session_id: 'session-id',
+          threatmetrix_javascript_urls: ['/threatmetrix.js'],
+          threatmetrix_iframe_url: '/threatmetrix',
+        )
+      end
+
+      before do
+        allow(view).to receive(:decorated_sp_session)
+          .and_return(instance_double(ServiceProviderSession, sp_name: 'Test SP'))
+        allow(FeatureManagement).to receive(:proofing_device_hybrid_profiling_collecting_enabled?)
+          .and_return(collecting_enabled)
+      end
+
+      it 'renders the device profiling script' do
+        expect(rendered).to have_css('script[src="/threatmetrix.js"]', visible: :all)
+      end
+
+      context 'when hybrid device profiling is off' do
+        let(:collecting_enabled) { false }
+
+        it 'does not render the device profiling script' do
+          expect(rendered).not_to have_css('script[src="/threatmetrix.js"]', visible: :all)
+        end
+      end
+
+      context 'when passports are unavailable' do
+        let(:disable_passports) { true }
+
+        it 'explains why the passport option is disabled' do
+          expect(rendered).to have_content(t('doc_auth.info.dos_passport_api_down_message'))
+        end
+      end
+    end
   end
 end

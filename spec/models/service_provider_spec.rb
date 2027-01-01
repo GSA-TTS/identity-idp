@@ -414,6 +414,15 @@ RSpec.describe ServiceProvider do
     end
   end
 
+  describe '#display_name' do
+    it 'falls back to the issuer without a friendly name or an agency' do
+      service_provider = build(:service_provider, friendly_name: nil, agency: nil)
+
+      expect(service_provider.display_name).to eq(service_provider.issuer)
+      expect(service_provider.agency_name).to be_nil
+    end
+  end
+
   describe '#receives_client_id_in_risc?' do
     context 'when client is included in allowlist' do
       before do

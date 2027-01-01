@@ -139,11 +139,11 @@ class ServiceProvider < ApplicationRecord
   end
 
   def display_name
-    friendly_name || agency.name || issuer
+    friendly_name || agency&.name || issuer
   end
 
   def agency_name
-    agency.name
+    agency&.name
   end
 
   private

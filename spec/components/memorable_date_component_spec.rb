@@ -277,6 +277,9 @@ RSpec.describe MemorableDateComponent, type: :component do
     expect(
       MemorableDateComponent.extract_date_param('abcd'),
     ).to be_nil
+    expect(
+      MemorableDateComponent.extract_date_param(nil),
+    ).to be_nil
   end
 
   describe 'placeholder values (LG-17733)' do

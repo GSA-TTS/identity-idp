@@ -56,6 +56,16 @@ RSpec.describe SignUp::SelectEmailController do
       expect(assigns(:can_add_email)).to eq(true)
     end
 
+    context 'when the service provider has no friendly name' do
+      let(:sp) { create(:service_provider, friendly_name: nil) }
+
+      it 'falls back to the agency name' do
+        response
+
+        expect(assigns(:sp_name)).to eq(sp.agency.name)
+      end
+    end
+
     context 'when users has max number of emails' do
       before do
         allow(user).to receive(:email_address_count).and_return(2)

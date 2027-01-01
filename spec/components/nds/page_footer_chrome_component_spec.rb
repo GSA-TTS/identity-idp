@@ -96,6 +96,17 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered.css('.popover-menu__item:not([aria-current]) svg')).to be_empty
   end
 
+  it 'keeps the whole path in the language links when the locale is a query parameter' do
+    rendered = with_request_url('/sign_up/enter_email?locale=es') do
+      render_inline(NDS::PageFooterChromeComponent.new)
+    end
+
+    expect(rendered).to have_css(
+      ".popover-menu__item[lang='fr'][href^='/fr/sign_up/enter_email']",
+      visible: :all,
+    )
+  end
+
   it 'repeats Help inside More as the design-system overflow item' do
     expect(rendered).to have_css(
       '.page-footer__popover a.popover-menu__item.page-footer__overflow-help',

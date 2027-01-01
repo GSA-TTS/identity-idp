@@ -402,6 +402,32 @@ RSpec.describe UserMailer, type: :mailer do
 
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
+
+    context 'when the device has since been used from somewhere else' do
+      let(:event) do
+        create(
+          :event,
+          event_type: :sign_in_after_2fa,
+          user:,
+          ip: '97.73.13.33',
+          device: create(:device, last_ip: '8.8.8.8'),
+        )
+      end
+
+      it 'shows where the sign-in happened' do
+        event
+        allow(IpGeocoder).to receive(:new) do |ip|
+          instance_double(IpGeocoder, location: "at #{ip}")
+        end
+
+        expect(mail.html_part.body).to have_content(
+          t(
+            'user_mailer.new_device_sign_in_attempts.new_sign_in_from',
+            location: 'at 97.73.13.33',
+          ),
+        )
+      end
+    end
   end
 
   describe '#personal_key_regenerated' do
