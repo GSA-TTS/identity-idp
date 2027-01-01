@@ -30,12 +30,6 @@ module Users
 
       self.resource = User.find_with_email(email) || resource_class.new
 
-      if resource.persisted?
-        resource.email = email
-        resource.requesting_reset_email_address = EmailAddress.confirmed.find_with_email(email)
-        resource.send_reset_password_instructions
-      end
-
       yield resource if block_given?
 
       if successfully_sent?(resource)
