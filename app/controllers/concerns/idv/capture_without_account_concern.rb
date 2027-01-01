@@ -12,9 +12,11 @@ module Idv
 
     private
 
-    def hold_capture_session(capture_session, app_key_id:)
+    def hold_capture_session(capture_session, app_key_id:, consent_given_at:)
       session[HELD_CAPTURE_SESSION_KEY] = {
-        'uuid' => capture_session.uuid, 'app_key_id' => app_key_id
+        'uuid' => capture_session.uuid,
+        'app_key_id' => app_key_id,
+        'consent_given_at' => consent_given_at.iso8601,
       }
     end
 

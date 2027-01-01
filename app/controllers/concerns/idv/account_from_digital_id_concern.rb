@@ -56,8 +56,9 @@ module Idv
       Idv::Session.new(user_session:, current_user:, service_provider: current_sp).tap do |idv|
         idv.proofing_started_at = Time.zone.now.iso8601
         idv.welcome_visited = true
-        # The website asks for this with a checkbox. The app has to ask before it starts a check.
-        idv.idv_consent_given_at = Time.zone.now
+        # Given when the check was started. With none, the steps that follow refuse to go on.
+        idv.idv_consent_given_at =
+          session.dig(CaptureWithoutAccountConcern::HELD_CAPTURE_SESSION_KEY, 'consent_given_at')
         idv.document_capture_session_uuid = document_capture_session.uuid
         idv.flow_path = 'hybrid'
       end
