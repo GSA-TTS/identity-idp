@@ -45,6 +45,9 @@ RSpec.feature 'IdV wait page', :js do
       %r{<noscript><meta content="15" http-equiv="refresh"\s*/?></noscript>},
     )
 
+    # This browser does run JavaScript, so leave the page first. Otherwise its own poll could reload
+    # the page while the visit below is handling the result.
+    visit account_path
     perform_enqueued_jobs
     # Without JavaScript, the browser reloads the page, which handles the result.
     visit idv_verify_info_path
