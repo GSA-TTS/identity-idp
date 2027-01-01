@@ -88,6 +88,22 @@ RSpec.describe 'rotate' do
     end
   end
 
+  describe 'attribute_encryption_key with an in-person notification phone' do
+    it 're-encrypts the phone with the new key' do
+      notification_phone = create(:notification_phone_configuration, phone: '+1 703-555-0102')
+      old_encrypted_phone = notification_phone.encrypted_phone
+
+      rotate_attribute_encryption_key
+      Rake::Task['rotate:attribute_encryption_key'].execute
+
+      # Once the old key leaves the queue, only the new key can read the phone
+      allow(IdentityConfig.store).to receive(:attribute_encryption_key_queue).and_return([])
+      notification_phone = NotificationPhoneConfiguration.find(notification_phone.id)
+      expect(notification_phone.formatted_phone).to eq('+1 703-555-0102')
+      expect(notification_phone.encrypted_phone).to_not eq(old_encrypted_phone)
+    end
+  end
+
   describe 'hmac_fingerprinter_key' do
     it 'runs successfully' do
       old_email = user.email_addresses.first.email

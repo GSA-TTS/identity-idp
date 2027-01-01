@@ -9,8 +9,12 @@ namespace :rotate do
   task attribute_encryption_key: :environment do
     num_users = User.count
     num_phone_opt_outs = PhoneNumberOptOut.count
+    num_notification_phones = NotificationPhoneConfiguration.count
     progress = new_progress_bar('Users', num_users)
     progress_phone_number_opt_outs = new_progress_bar('PhoneNumberOptOuts', num_phone_opt_outs)
+    progress_notification_phones = new_progress_bar(
+      'NotificationPhoneConfigurations', num_notification_phones
+    )
 
     User.find_in_batches.with_index do |users, _batch|
       User.transaction do
@@ -44,6 +48,19 @@ namespace :rotate do
           progress_phone_number_opt_outs&.increment
         rescue StandardError => err # Don't use the phone number in output...
           Kernel.puts "Error with phone number opt out id:#{phone_number_opt_out.id} " \
+                      "#{err.message} #{err.backtrace}"
+        end
+      end
+    end
+
+    NotificationPhoneConfiguration.find_in_batches do |notification_phones|
+      NotificationPhoneConfiguration.transaction do
+        notification_phones.each do |notification_phone|
+          rotator = KeyRotator::AttributeEncryption.new(notification_phone)
+          rotator.rotate
+          progress_notification_phones&.increment
+        rescue StandardError => err # Don't use the phone number in output...
+          Kernel.puts "Error with notification phone configuration id:#{notification_phone.id} " \
                       "#{err.message} #{err.backtrace}"
         end
       end
