@@ -83,6 +83,44 @@ RSpec.describe TwoFactorAuthentication::WebauthnDeleteForm do
       end
     end
 
+    context 'with an account that has no password' do
+      let(:user) { create(:user, :with_phone, password: nil) }
+      let(:configuration) { create(:webauthn_configuration, :platform_authenticator, user:) }
+
+      it 'keeps the last passkey, which is the only way to sign in' do
+        expect(result.to_h).to eq(
+          success: false,
+          error_details: { configuration_id: { only_way_to_sign_in: true } },
+          configuration_id:,
+          platform_authenticator: true,
+        )
+        expect(result.first_error_message)
+          .to eq(t('errors.manage_authenticator.remove_last_passkey_error'))
+        expect(user.reload.webauthn_configurations).to eq([configuration])
+      end
+
+      it 'removes it when there is another' do
+        create(:webauthn_configuration, :platform_authenticator, user:)
+
+        expect(result.success?).to eq(true)
+      end
+
+      it 'removes a security key, which does not sign anyone in alone' do
+        security_key = create(:webauthn_configuration, user:)
+        form = described_class.new(user:, configuration_id: security_key.id)
+
+        expect(form.submit.success?).to eq(true)
+      end
+
+      context 'with skipped multiple mfa validation' do
+        let(:skip_multiple_mfa_validation) { true }
+
+        it 'removes it, since the person is about to add another' do
+          expect(result.success?).to eq(true)
+        end
+      end
+    end
+
     context 'with user not having another mfa enabled' do
       let(:user) { create(:user) }
 

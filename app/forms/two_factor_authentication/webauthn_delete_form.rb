@@ -11,6 +11,7 @@ module TwoFactorAuthentication
 
     validate :validate_configuration_exists
     validate :validate_has_multiple_mfa
+    validate :validate_another_way_to_sign_in
 
     def initialize(user:, configuration_id:, skip_multiple_mfa_validation: false)
       @user = user
@@ -66,6 +67,19 @@ module TwoFactorAuthentication
         :configuration_id,
         :only_method,
         message: t('errors.manage_authenticator.remove_only_method_error'),
+      )
+    end
+
+    # Someone with no password signs in with a passkey alone, and any other method they have is only
+    # a second step.
+    def validate_another_way_to_sign_in
+      return if skip_multiple_mfa_validation? || errors.any? || !platform_authenticator?
+      return if user.password_set? || user.webauthn_configurations.platform_authenticators.many?
+
+      errors.add(
+        :configuration_id,
+        :only_way_to_sign_in,
+        message: t('errors.manage_authenticator.remove_last_passkey_error'),
       )
     end
 
