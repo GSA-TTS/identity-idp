@@ -2255,6 +2255,7 @@ step_indicator.status.complete: Completado
 step_indicator.status.current: Este paso
 step_indicator.status.not_complete: No completado
 step_indicator.substep: Subpaso %{current} de %{total}
+step_indicator.summary: 'Paso %{current} de %{total}: %{step}'
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
