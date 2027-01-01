@@ -13,6 +13,25 @@
 // URLs are root-relative to match idp's legacy public-sans @font-face
 // (compiled as url("/public-sans/...")); idp serves app/assets/fonts/ at the
 // asset root, so inter/ resolves at /inter/. Faces mirror Path 4's _base.scss.
+//
+// The upright variable face is split by unicode-range. Pages in our languages only download
+// InterVariable-latin.woff2 (see "Fonts" in docs/frontend.md for how it is made). The full file
+// stays as a second face for the rest of Inter's characters, such as Vietnamese, Cyrillic or Greek
+// letters in a name, so those still render in Inter.
+$inter-latin-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+  U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+
+@font-face {
+  font-display: swap;
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  src:
+    url('/inter/InterVariable-latin.woff2') format('woff2-variations'),
+    url('/inter/InterVariable-latin.woff2') format('woff2');
+  unicode-range: $inter-latin-range;
+}
+
 @font-face {
   font-display: swap;
   font-family: 'Inter Variable';
@@ -21,6 +40,11 @@
   src:
     url('/inter/InterVariable.woff2') format('woff2-variations'),
     url('/inter/InterVariable.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02D9, U+02DB,
+    U+02DD-0303, U+0306-0307, U+0309-0328, U+032C-052F, U+0E3F, U+1D00-1FFE, U+2070-20AB,
+    U+20AD-2121, U+2126-2190, U+2192, U+2194-2211, U+221A-27FA, U+2913, U+2A38-2B24, U+2C7C-2C7F,
+    U+2DFF-2E18, U+A69F, U+A7FF, U+A92E, U+E000-E2DC, U+EE01-EEE1, U+F6C3, U+1F12F-1F16B,
+    U+1F850-1F852;
 }
 
 @font-face {

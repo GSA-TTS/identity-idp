@@ -553,6 +553,15 @@ Font files are optimized to remove unused character data. If a new character is 
 
 At this point, your working directory should reflect changes to all of the files within `app/assets/fonts/public-sans`, and new or removed characters in `app/assets/fonts/glyphs.txt`. These changes should be committed to resolve the lint failure for character data.
 
+The refreshed design (NDS) uses Inter. `app/assets/fonts/inter/InterVariable-latin.woff2` is `InterVariable.woff2` reduced to the Latin `unicode-range` in `app/assets/stylesheets/nds/_fonts.scss`, with the OpenType features that the NDS styles use (`case`, `cv01`, `cv10`, `ss07`, `ss08`, `tnum`, plus the defaults). If `make lint_font_glyphs` finds a new character outside that range, add it to the range in `_fonts.scss` (and remove it from the second face's range), then make the file again with fonttools 4.69.1:
+
+```
+uvx --from 'fonttools[woff]==4.69.1' pyftsubset app/assets/fonts/inter/InterVariable.woff2 \
+  --unicodes='U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD' \
+  --layout-features+=case,cv01,cv10,ss07,ss08,tnum \
+  --flavor=woff2 --output-file=app/assets/fonts/inter/InterVariable-latin.woff2
+```
+
 ## Devices
 
 The application should support:

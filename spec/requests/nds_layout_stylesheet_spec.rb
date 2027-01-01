@@ -42,10 +42,11 @@ RSpec.describe 'NDS layout stylesheet swap', type: :request do
       expect(response.body).to match(%r{stylesheet["'][^>]*/assets/nds_application[-.]})
     end
 
-    it 'preloads inter/InterVariable, not public-sans/PublicSans' do
+    it 'preloads the Latin Inter file, not the full one or public-sans/PublicSans' do
       get root_url, params: { ui_test_bucket: 'nds' }
+      preloads = Nokogiri::HTML(response.body).css('link[rel=preload][as=font]').map { |l| l['href'] }
 
-      expect(response.body).to include('inter/InterVariable')
+      expect(preloads).to contain_exactly(%r{/inter/InterVariable-latin-\h+\.woff2\z})
       expect(response.body).not_to include('public-sans/PublicSans')
     end
 
