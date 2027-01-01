@@ -6,6 +6,7 @@ module Idv
     extend ActiveSupport::Concern
 
     include IdvStepdownConcern
+    include WaitPagePollConcern
 
     STEP_NAME = 'verify_info'
 

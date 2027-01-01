@@ -3,7 +3,11 @@
 module AppAttestation
   # Verifies Android hardware key attestation certificate chains and the
   # signatures made by the attested key. Everything is checked in process
-  # against Google's hardware attestation roots; no request is made to Google.
+  # against the configured root certificates; no request is made to Google.
+  #
+  # Google's list of revoked attestation keys is not checked yet, so a chain
+  # signed by a leaked device key passes. Nothing may rely on the Android result
+  # until it is: https://android.googleapis.com/attestation/status
   class AndroidVerifier
     PLATFORM = 'android'
     HARDWARE_SECURITY_LEVELS = %i[trusted_environment strong_box].freeze
@@ -11,14 +15,14 @@ module AppAttestation
     APPLICATION_ID_TAG = AndroidKeyAttestation::AuthorizationList::ATTESTATION_APPLICATION_ID_TAG
     VERIFIED_BOOT_STATE_VERIFIED = 0
 
-    def initialize(apps:, root_certificates: nil, time: Time.zone.now)
+    def initialize(apps:, root_certificates:, time: Time.zone.now)
       @apps = apps
-      @root_certificates = root_certificates.presence ||
-                           AndroidKeyAttestation::Statement::GOOGLE_ROOT_CERTIFICATES
+      @root_certificates = root_certificates
       @time = time
     end
 
     def verify_attestation(attestation:, key_id:, client_data:)
+      verify_roots_configured
       certificates = Array(attestation).map do |encoded|
         OpenSSL::X509::Certificate.new(Base64.decode64(encoded.to_s))
       end
@@ -30,11 +34,11 @@ module AppAttestation
       verify_security_level(statement)
       verify_key_properties(statement)
       verify_root_of_trust(statement)
-      app_id = verify_application(statement)
+      app_id, signing_cert_digests = verify_application(statement)
       public_key = statement.attestation_certificate.public_key.to_der
       verify_key_id(public_key, key_id)
 
-      AttestedKey.new(platform: PLATFORM, key_id:, public_key:, app_id:)
+      AttestedKey.new(platform: PLATFORM, key_id:, public_key:, app_id:, signing_cert_digests:)
     rescue AndroidKeyAttestation::CertificateVerificationError
       raise Error.new(:certificate_chain)
     rescue AndroidKeyAttestation::ChallengeMismatchError
@@ -42,6 +46,12 @@ module AppAttestation
     rescue AndroidKeyAttestation::Error, OpenSSL::OpenSSLError, KeyError, TypeError,
            NoMethodError
       raise Error.new(:malformed)
+    end
+
+    # Checks an enrolled key against the apps that are allowed now
+    def verify_allowed(app_id:, signing_cert_digests:)
+      verify_roots_configured
+      raise Error.new(:app_id) if find_app(app_id, signing_cert_digests).nil?
     end
 
     def verify_assertion(assertion:, client_data:, public_key:)
@@ -55,6 +65,10 @@ module AppAttestation
     private
 
     attr_reader :apps, :root_certificates, :time
+
+    def verify_roots_configured
+      raise Error.new(:root_certificates) if root_certificates.empty?
+    end
 
     def verify_security_level(statement)
       return if HARDWARE_SECURITY_LEVELS.include?(statement.attestation_security_level) &&
@@ -86,12 +100,16 @@ module AppAttestation
       package_names = packages.value.map { |package| package.value.first.value }
       signature_digests = digests.value.map { |digest| digest.value.unpack1('H*') }
 
-      app = apps.find do |candidate|
-        package_names == [candidate['package_name']] &&
-          (signature_digests & configured_digests(candidate)).present?
-      end
+      app = find_app(package_names.first, signature_digests) if package_names.one?
       raise Error.new(:app_id) if app.nil?
-      app['package_name']
+      [app['package_name'], signature_digests]
+    end
+
+    def find_app(package_name, signature_digests)
+      apps.find do |app|
+        app['package_name'] == package_name &&
+          (signature_digests & configured_digests(app)).present?
+      end
     end
 
     def configured_digests(app)

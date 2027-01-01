@@ -151,6 +151,8 @@ anonymous_mailer.password_reset_missing_user.info_no_account: You tried to reset
 anonymous_mailer.password_reset_missing_user.subject: Email not found
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
+app_push.account_change: Your account was changed.
+app_push.sign_in: New sign-in to your account.
 auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
 auth_entry.whats_new_intro: '%{app_name} has a new look'
@@ -2291,6 +2293,7 @@ step_indicator.status.complete: Completed
 step_indicator.status.current: Current step
 step_indicator.status.not_complete: Not completed
 step_indicator.substep: Substep %{current} of %{total}
+step_indicator.summary: 'Step %{current} of %{total}: %{step}'
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}

@@ -41,7 +41,8 @@ module AppAttestation
       verify_key_id(credential_certificate, key_id)
       app_id = verify_app_id(auth_data)
       raise Error.new(:counter) if counter(auth_data) != 0
-      verify_environment(auth_data)
+      development = development?(auth_data)
+      verify_environment(development:)
       verify_credential_id(auth_data, key_id)
 
       AttestedKey.new(
@@ -49,9 +50,16 @@ module AppAttestation
         key_id:,
         public_key: credential_certificate.public_key.to_der,
         app_id:,
+        development:,
       )
-    rescue OpenSSL::OpenSSLError, CBOR::MalformedFormatError, EOFError, TypeError
+    rescue OpenSSL::OpenSSLError, CBOR::UnpackError, EOFError, TypeError
       raise Error.new(:malformed)
+    end
+
+    # Checks an enrolled key against the apps and builds that are allowed now
+    def verify_allowed(app_id:, development:)
+      raise Error.new(:app_id) if !app_ids.include?(app_id)
+      verify_environment(development:)
     end
 
     # @return [Integer] the counter to store for the key
@@ -71,7 +79,7 @@ module AppAttestation
       raise Error.new(:counter) if counter(auth_data) <= stored_counter
 
       counter(auth_data)
-    rescue OpenSSL::OpenSSLError, CBOR::MalformedFormatError, EOFError, TypeError
+    rescue OpenSSL::OpenSSLError, CBOR::UnpackError, EOFError, TypeError
       raise Error.new(:malformed)
     end
 
@@ -116,11 +124,16 @@ module AppAttestation
       app_id
     end
 
-    def verify_environment(auth_data)
-      aaguid = auth_data.byteslice(37, 16)
-      return if aaguid == PRODUCTION_AAGUID
-      return if allow_development && aaguid == DEVELOPMENT_AAGUID
-      raise Error.new(:environment)
+    def development?(auth_data)
+      case auth_data.byteslice(37, 16)
+      when PRODUCTION_AAGUID then false
+      when DEVELOPMENT_AAGUID then true
+      else raise Error.new(:environment)
+      end
+    end
+
+    def verify_environment(development:)
+      raise Error.new(:environment) if development && !allow_development
     end
 
     def verify_credential_id(auth_data, key_id)
