@@ -1,5 +1,6 @@
 import sinon from 'sinon';
 import { JSDOM, ResourceLoader } from 'jsdom';
+import type { FetchOptions } from 'jsdom';
 import matchMediaPolyfill from 'mq-polyfill';
 import * as clipboard from 'clipboard-polyfill'; // See: https://github.com/jsdom/jsdom/issues/1568
 
@@ -8,18 +9,14 @@ const TEST_URL = 'http://example.test';
 /**
  * Returns an instance of a JSDOM DOM instance configured for the test environment.
  *
- * @return {import('jsdom').JSDOM} DOM instance.
+ * @return DOM instance.
  */
-export function createDOM() {
+export function createDOM(): JSDOM {
   const dom = new JSDOM('<!doctype html><html lang="en"><head><title>JSDOM</title></head></html>', {
     url: TEST_URL,
     pretendToBeVisual: true,
     resources: new (class extends ResourceLoader {
-      /**
-       * @param {string} url
-       * @param {import('jsdom').FetchOptions} options
-       */
-      fetch(url, options) {
+      fetch(url: string, options: FetchOptions) {
         if (url.startsWith('data:') && options.element instanceof window.HTMLImageElement) {
           const [header, content] = url.split(',');
           const isBase64 = header.endsWith(';base64');
@@ -90,9 +87,9 @@ export function createDOM() {
 /**
  * Test lifecycle helper which ensures a clean DOM document for each test case.
  *
- * @param {JSDOM} dom instance.
+ * @param dom instance.
  */
-export function useCleanDOM(dom) {
+export function useCleanDOM(dom: JSDOM) {
   beforeEach(() => {
     for (const element of [document.head, document.body]) {
       while (element.firstChild) {

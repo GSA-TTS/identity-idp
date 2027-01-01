@@ -120,7 +120,6 @@ class ServiceProvider < ApplicationRecord
   end
 
   def idv_stepdown_allowed?
-    # TODO: update this key in PR after deploy to avoid 50-50 state
     IdentityConfig.store.idv_resolution_stepdown_allowed_issuer.include?(issuer)
   end
 
