@@ -13,6 +13,8 @@ class GrantAccountRecoveryRequestsAndSendEmailsJob < ApplicationJob
 
     requests_past_waiting_period(now).each do |account_recovery_request|
       notifications_sent += 1 if grant_request_and_send_email(account_recovery_request)
+    rescue StandardError => err
+      NewRelic::Agent.notice_error(err)
     end
 
     analytics.account_recovery_notifications(count: notifications_sent)

@@ -6,7 +6,7 @@ RSpec.describe Analytics do
       user_id: current_user.uuid,
       new_event: true,
       path: path,
-      service_provider: 'http://localhost:3000',
+      service_provider: sp,
       session_duration: nil,
       locale: I18n.locale,
       git_sha: IdentityConfig::GIT_SHA,
@@ -17,6 +17,7 @@ RSpec.describe Analytics do
 
   let(:nds_layout) { 'nds' }
   let(:bucket) { nds_layout }
+  let(:sp) { 'http://localhost:3000' }
 
   let(:request_attributes) do
     {
@@ -49,7 +50,7 @@ RSpec.describe Analytics do
     Analytics.new(
       user: current_user,
       request: request,
-      sp: 'http://localhost:3000',
+      sp:,
       session: session,
       ahoy: ahoy,
     )
@@ -121,6 +122,25 @@ RSpec.describe Analytics do
       end
     end
 
+    context 'when there is no sp' do
+      let(:bucket) { nil }
+      let(:sp) { nil }
+      before do
+        allow(request).to receive(:cookie_jar).and_return({})
+      end
+
+      it 'does not indicate a ui refresh bucket' do
+        stub_const(
+          'IdentityConfig::GIT_BRANCH',
+          'my branch',
+        )
+
+        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+
+        analytics.track_event('Trackable Event')
+      end
+    end
+
     context 'when the event includes a user who has no uirefresh cookie' do
       let(:bucket) { 'legacy' }
 
@@ -144,7 +164,7 @@ RSpec.describe Analytics do
 
         before do
           allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
-            .and_return(['http://localhost:3000'])
+            .and_return([sp])
         end
 
         it 'identifies the user and sends the event to the backend' do
@@ -434,7 +454,7 @@ RSpec.describe Analytics do
         it 'logs the SP' do
           expect(ahoy).to receive(:track).with(
             'Trackable Event',
-            hash_including(service_provider: 'http://localhost:3000'),
+            hash_including(service_provider: sp),
           )
           analytics.track_event('Trackable Event')
         end
@@ -447,7 +467,7 @@ RSpec.describe Analytics do
       analytics = Analytics.new(
         user: current_user,
         request: request,
-        sp: 'http://localhost:3000',
+        sp: sp,
         session: { session_started_at: 7.seconds.ago },
         ahoy: ahoy,
       )
@@ -618,7 +638,7 @@ RSpec.describe Analytics do
             let(:current_user) do
               build(
                 :user, :proofed,
-                identities: [build(:service_provider_identity, service_provider: 'http://localhost:3000')]
+                identities: [build(:service_provider_identity, service_provider: sp)]
               )
             end
             let(:sp_request) do
@@ -669,7 +689,7 @@ RSpec.describe Analytics do
                 identities: [
                   build(
                     :service_provider_identity,
-                    service_provider: 'http://localhost:3000',
+                    service_provider: sp,
                     deleted_at: 5.minutes.ago,
                   ),
                 ]

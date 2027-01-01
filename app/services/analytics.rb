@@ -132,6 +132,8 @@ class Analytics
       return 'nds'
     end
 
+    return nil if sp.blank?
+
     'legacy'
   end
 

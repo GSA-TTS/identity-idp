@@ -51,6 +51,25 @@ RSpec.describe GrantAccountResetRequestsAndSendEmailsJob do
 
           expect(notifications_sent).to eq(2)
         end
+
+        it 'goes on to the next request when one fails' do
+          before_waiting_the_full_wait_period(now) do
+            create_account_reset_request_for(user)
+            create_account_reset_request_for(user2)
+          end
+          error = StandardError.new('could not grant')
+          failing_request = instance_double(DestructiveAccountReset::GrantRequest)
+          allow(failing_request).to receive(:call).and_raise(error)
+          allow(DestructiveAccountReset::GrantRequest).to receive(:new).and_call_original
+          allow(DestructiveAccountReset::GrantRequest).to receive(:new).with(user)
+            .and_return(failing_request)
+          expect(NewRelic::Agent).to receive(:notice_error).with(error)
+
+          notifications_sent = GrantAccountResetRequestsAndSendEmailsJob.new.perform(now)
+
+          expect(notifications_sent).to eq(1)
+          expect(DestructiveAccountResetRequest.find_by(user: user2).granted_at).to be_present
+        end
       end
 
       context 'possible fraud user' do
