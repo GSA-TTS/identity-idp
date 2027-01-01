@@ -10,6 +10,8 @@ class GrantAccountResetRequestsAndSendEmailsJob < ApplicationJob
       tvalue: now - IdentityConfig.store.account_reset_wait_period_days.days,
     ).order('requested_at ASC').each do |arr|
       notifications_sent += 1 if grant_request_and_send_email(arr)
+    rescue StandardError => err
+      NewRelic::Agent.notice_error(err)
     end
 
     analytics.account_reset_notifications(count: notifications_sent)
