@@ -130,16 +130,17 @@ class PasskeyLoginForm
       signature: Base64.decode64(signature),
     ).valid?(
       challenge.pack('c*'),
-      [original_origin],
+      expected_origins.origins,
       public_key: Base64.decode64(configuration.credential_public_key),
       sign_count: 0,
+      **expected_origins.verification_options,
     )
   rescue StandardError
     false
   end
 
-  def original_origin
-    "#{protocol}#{self.class.domain_name}"
+  def expected_origins
+    @expected_origins ||= WebauthnExpectedOrigins.new("#{protocol}#{self.class.domain_name}")
   end
 
   def authenticator_data_flags
