@@ -9,11 +9,24 @@ const SEPARATOR = ' / ';
 const SEGMENT_LENGTHS = [2, 2, 4];
 
 /**
+ * A complete year-first (ISO 8601) date, such as "1986-04-28". Browsers autofill a `bday` text
+ * field in this format.
+ */
+const YEAR_FIRST_DATE = /^\s*(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})\s*$/;
+
+/**
  * Splits what the user typed into month, day and year segments. Pure digits fill the segments in
  * order (2, 2, then 4 digits). A typed separator (any non-digit) ends the current segment early,
- * so "4/28/1986" reads as month 4, day 28, year 1986.
+ * so "4/28/1986" reads as month 4, day 28, year 1986. A complete year-first date, as browsers
+ * autofill it ("1986-04-28"), reads as month 04, day 28, year 1986.
  */
 export function parseDateSegments(value: string): string[] {
+  const yearFirst = YEAR_FIRST_DATE.exec(value);
+  if (yearFirst) {
+    const [, year, month, day] = yearFirst;
+    return [month, day, year];
+  }
+
   const segments: string[] = [];
   value.split(/\D+/).forEach((group) => {
     let digits = group;
@@ -34,6 +47,17 @@ export function formatDateSegments(segments: string[], { complete = false } = {}
   const [month = '', day = '', year = ''] = segments;
   const pad = (segment: string) => (complete && segment.length === 1 ? `0${segment}` : segment);
   return [pad(month), pad(day), year].filter(Boolean).join(SEPARATOR);
+}
+
+/**
+ * Whether an input event comes from typing or deleting, rather than autofill or a paste.
+ */
+function isEditing({ inputType = '' }: InputEvent): boolean {
+  return (
+    inputType === 'insertText' ||
+    inputType === 'insertCompositionText' ||
+    inputType.startsWith('delete')
+  );
 }
 
 /**
@@ -115,7 +139,10 @@ export class SingleFieldDateElement extends HTMLElement {
 
     const segments = parseDateSegments(singleInput.value);
     const isDeleting = event.inputType?.startsWith('delete');
-    let formatted = formatDateSegments(segments);
+    // A full date that arrives at once, such as an autofilled one, displays with a padded month and
+    // day. While someone types, padding would finish a month or day they are still correcting.
+    const isComplete = !isEditing(event) && segments.length === 3 && segments[2].length === 4;
+    let formatted = formatDateSegments(segments, { complete: isComplete });
     const typedSeparator = /\D$/.test(singleInput.value) && !isDeleting;
     if (typedSeparator && segments.length > 0 && segments.length < 3) {
       // A separator typed after a one-digit month or day completes that segment.

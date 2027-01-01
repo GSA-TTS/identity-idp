@@ -146,6 +146,16 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       expect(rendered).to have_css('lg-nds-date-field .date-fields', count: 2)
       expect(rendered).to have_css('lg-nds-date-field [data-nds-date-single]', count: 2)
       expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="off"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
         '.usa-form-group > .usa-label + .usa-combo-box[data-select-only] select',
         count: 2,
       )
