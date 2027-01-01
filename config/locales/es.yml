@@ -149,6 +149,8 @@ anonymous_mailer.password_reset_missing_user.info_no_account: Intentó restablec
 anonymous_mailer.password_reset_missing_user.subject: Correo electrónico no encontrado
 anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una dirección de correo electrónico diferente
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
+app_push.account_change: Su cuenta fue modificada.
+app_push.sign_in: Nuevo inicio de sesión en su cuenta.
 auth_entry.body: Use la misma cuenta para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
 auth_entry.headline: Una cuenta para todos sus servicios gubernamentales
 auth_entry.whats_new_intro: '%{app_name} tiene un nuevo diseño'
