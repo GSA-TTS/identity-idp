@@ -57,6 +57,7 @@ class User < ApplicationRecord
   has_many :backup_code_configurations, dependent: :destroy
   has_many :account_recovery_requests, dependent: :destroy, inverse_of: :user
   has_many :document_capture_sessions, dependent: :destroy
+  has_many :app_push_devices, dependent: :destroy, inverse_of: :user
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy
   has_many :service_providers,

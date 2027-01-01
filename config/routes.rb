@@ -46,6 +46,8 @@ Rails.application.routes.draw do
         post '/representative_grants/approve' => 'representative_grants#approve'
         delete '/representative_grants/:id' => 'representative_grants#destroy',
                as: :representative_grant
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
       end
 
       namespace :two_factor_authentication do

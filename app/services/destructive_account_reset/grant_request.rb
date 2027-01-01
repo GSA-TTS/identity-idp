@@ -11,7 +11,7 @@ module DestructiveAccountReset
       arr = DestructiveAccountResetRequest.find_by(user_id: @user_id)
       return false if fraud_user?(arr) && fraud_wait_period_not_met?(arr)
       result = arr.with_lock do
-        if !arr.granted_token_valid?
+        if arr.cancelled_at.blank? && !arr.granted_token_valid?
           arr.update(
             granted_at: Time.zone.now,
             granted_token: token,

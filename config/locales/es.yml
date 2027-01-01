@@ -160,7 +160,6 @@ components.captcha_submit_button.mock_score_disclaimer: Uso interno
 components.captcha_submit_button.mock_score_label: 'Puntuación reCAPTCHA: (0.0 - 1.0)'
 components.clipboard_button.label: Copiar
 components.clipboard_button.tooltip: Copiado
-components.countdown_alert.time_remaining_html: Quedan %{countdown_html}
 components.download_button.label: Descargar
 components.input.errors.date: Ingrese una fecha
 components.input.errors.date_invalid: Ingrese una fecha válida
@@ -1448,7 +1447,7 @@ in_person_proofing.body.location.retail_hours_sat: 'Sábado:'
 in_person_proofing.body.location.retail_hours_sun: 'Domingo:'
 in_person_proofing.body.location.retail_hours_weekday: 'De lunes a viernes:'
 in_person_proofing.body.location.selection: 'Esta es la oficina que seleccionó:'
-in_person_proofing.body.passport.info: We will verify this information against records. Your passport book must not be expired.
+in_person_proofing.body.passport.info: Verificaremos esta información con los registros oficiales. Su libreta de pasaporte no debe estar vencida.
 in_person_proofing.body.prepare.privacy_disclaimer: '%{app_name} es un sitio web seguro del gobierno. Nosotros y el Servicio Postal de los EE. UU. utilizamos sus datos para verificar su identidad.'
 in_person_proofing.body.prepare.privacy_disclaimer_link: Obtenga más información sobre la privacidad y la seguridad.
 in_person_proofing.body.prepare.privacy_disclaimer_questions: '¿Tiene alguna pregunta?'
@@ -1461,17 +1460,17 @@ in_person_proofing.body.state_id.alert_text: 'Los pasaportes aún no se aceptan 
 in_person_proofing.body.state_id.info_html: Ingrese la información <strong>exactamente como aparece en su identificación emitida por el estado.</strong> Usaremos esta información para confirmar que coincida con su identificación en persona.
 in_person_proofing.form.address.errors.unsupported_chars: 'Nuestro sistema no puede leer estos caracteres: %{char_list}. Inténtelo de nuevo usando caracteres sustitutos.'
 in_person_proofing.form.address.state_prompt: '- Seleccione -'
-in_person_proofing.form.passport.dob: Date of birth
+in_person_proofing.form.passport.dob: Fecha de nacimiento
 in_person_proofing.form.passport.dob_hint: 'Ejemplo: 4 28 1986'
-in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: 'Enter a nine-character passport number'
+in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: 'Ingrese un número de pasaporte de nueve caracteres'
 in_person_proofing.form.passport.expiration_date: Fecha de vencimiento
 in_person_proofing.form.passport.expiration_date_hint: 'Ejemplo: 4 28 2028'
-in_person_proofing.form.passport.first_name: First name
-in_person_proofing.form.passport.first_name_hint: Do not include your middle name if you have one listed under ‘Given names’
+in_person_proofing.form.passport.first_name: Nombre
+in_person_proofing.form.passport.first_name_hint: No incluya su segundo nombre si figura en “Given names” (nombres)
 in_person_proofing.form.passport.memorable_date.errors.expiration_date.expired: No puede usar una identificación vencida.
-in_person_proofing.form.passport.passport_number: Passport number
-in_person_proofing.form.passport.passport_number_hint: 'Your passport number is 9 characters long. Refer to the top right corner of your passport book.'
-in_person_proofing.form.passport.surname: Surname
+in_person_proofing.form.passport.passport_number: Número de pasaporte
+in_person_proofing.form.passport.passport_number_hint: 'Su número de pasaporte tiene 9 caracteres. Búsquelo en la esquina superior derecha de su libreta de pasaporte.'
+in_person_proofing.form.passport.surname: Apellido
 in_person_proofing.form.state_id.address1: Línea de dirección 1
 in_person_proofing.form.state_id.address1_hint: 'Ejemplo: 150 Calle A Apt 3'
 in_person_proofing.form.state_id.address2: Línea de dirección 2
@@ -1515,23 +1514,23 @@ in_person_proofing.form.state_id.state_id_number_hint_forward_slashes: barras di
 in_person_proofing.form.state_id.state_id_number_hint_spaces: espacios
 in_person_proofing.form.state_id.state_id_number_texas_hint: Este es el número de 8 dígitos de su identificación. Ingrese únicamente números en este campo.
 in_person_proofing.form.state_id.zipcode: Código postal
-in_person_proofing.form.verify_info.passport: U.S. passport book
-in_person_proofing.form.verify_info.passport_intro_text: We will check records to verify that your address and Social Security number match the information on your ID.
+in_person_proofing.form.verify_info.passport: Libreta de pasaporte de los EE. UU.
+in_person_proofing.form.verify_info.passport_intro_text: Consultaremos los registros para verificar que su dirección y su número de Seguro Social coincidan con la información de su identificación.
 in_person_proofing.headings.address: Ingrese su domicilio actual
 in_person_proofing.headings.barcode: Muestre este código de barras y su identificación emitida por el estado en una oficina de correos para terminar de verificar su identidad.
 in_person_proofing.headings.barcode_eipp: Lleve este código de barras y los documentos comprobatorios a una oficina de correos para terminar de verificar su identidad
-in_person_proofing.headings.barcode_passport: Show this barcode and your U.S. passport book at a Post Office to finish verifying your identity
+in_person_proofing.headings.barcode_passport: Muestre este código de barras y su libreta de pasaporte de los EE. UU. en una oficina de correos para terminar de verificar su identidad
 in_person_proofing.headings.barcode_what_to_bring: Lo que debe llevar a la oficina de correos
 in_person_proofing.headings.cta: Intente verificar su identidad en persona
 in_person_proofing.headings.id_address: Domicilio que figura en su identificación
-in_person_proofing.headings.passport: Enter the information on your U.S. passport book
+in_person_proofing.headings.passport: Ingrese la información de su libreta de pasaporte de los EE. UU.
 in_person_proofing.headings.po_search.location: Busque una oficina de correos participante
 in_person_proofing.headings.prepare: Verifique su identidad en persona
 in_person_proofing.headings.state_id_milestone_2: Ingrese la información de su identificación emitida por el estado
 in_person_proofing.headings.switch_back: Vuelva a su computadora para preparar la verificación de su identidad en persona
 in_person_proofing.headings.update_address: Actualice su domicilio actual
 in_person_proofing.headings.update_state_id: Actualice la información de su identificación
-in_person_proofing.info.choose_id_type: Select the type of document that you want to use. You’ll need to bring this document to the Post Office.
+in_person_proofing.info.choose_id_type: Seleccione el tipo de documento que quiere usar. Tendrá que llevar este documento a la oficina de correos.
 in_person_proofing.process.barcode.caption_label: Código de registro
 in_person_proofing.process.barcode.heading: Muestre su código de barras de %{app_name}
 in_person_proofing.process.barcode.info: El empleado debe escanear el código de barras que aparece en la parte superior de esta página. Puede imprimir esta página o mostrarla en su dispositivo móvil.
@@ -1558,8 +1557,8 @@ in_person_proofing.process.eipp_state_id_supporting_docs.info_list:
   - Tarjeta de registro de su vehículo
   - Póliza de seguro de su vivienda
   - Póliza de seguro de su vehículo
-in_person_proofing.process.passport.heading: Show your U.S. passport book
-in_person_proofing.process.passport.info: We do not currently accept any other forms of identification, such as military IDs.
+in_person_proofing.process.passport.heading: Muestre su libreta de pasaporte de los EE. UU.
+in_person_proofing.process.passport.info: Actualmente no aceptamos otras formas de identificación, como identificaciones militares.
 in_person_proofing.process.real_id_and_supporting_docs.heading: B. REAL ID + dos documentos comprobatorios
 in_person_proofing.process.real_id_and_supporting_docs.image_alt_text: REAL ID y dos documentos
 in_person_proofing.process.real_id_and_supporting_docs.info: 'Si la dirección que figura en su REAL ID no es su dirección actual, presente un REAL ID, junto con dos documentos comprobatorios de esta lista:'
@@ -2258,6 +2257,7 @@ step_indicator.status.complete: Completado
 step_indicator.status.current: Este paso
 step_indicator.status.not_complete: No completado
 step_indicator.substep: Subpaso %{current} de %{total}
+step_indicator.summary: 'Paso %{current} de %{total}: %{step}'
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
@@ -2671,11 +2671,11 @@ user_mailer.in_person_failed.body.without_cta: Vuelva a intentar verificar su id
 user_mailer.in_person_failed.intro: No se pudo verificar su identidad en la oficina de correos de %{location} el %{date}.
 user_mailer.in_person_failed.subject: No se pudo verificar su identidad en persona
 user_mailer.in_person_failed.verifying_identity: 'Cuando verifique su identidad:'
-user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
+user_mailer.in_person_failed.verifying_identity_passports_enabled: 'Si decide volver a intentar verificar su identidad:'
 user_mailer.in_person_failed.verifying_step_not_expired: Su licencia de conducir o identificación emitida por el estado debe estar vigente. Actualmente no aceptamos otras formas de identificación, como pasaportes o identificaciones militares.
-user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
-user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
+user_mailer.in_person_failed.verifying_step_passports_enabledb1: Su documento de identificación no debe estar vencido.
+user_mailer.in_person_failed.verifying_step_passports_enabledb2: Solo aceptamos una identificación estatal o una libreta de pasaporte de los EE. UU. No aceptamos identificaciones militares.
+user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: Debe llevar a la oficina de correos el <strong>mismo</strong> documento de identificación que usó en %{app_name} para crear el código de barras.
 user_mailer.in_person_ready_to_verify_reminder.greeting: 'Hola:'
 user_mailer.in_person_ready_to_verify_reminder.heading.one: Le queda %{count} día para verificar su identidad en persona
 user_mailer.in_person_ready_to_verify_reminder.heading.other: Le quedan %{count} días para verificar su identidad en persona
