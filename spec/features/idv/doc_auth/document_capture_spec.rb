@@ -262,6 +262,24 @@ RSpec.feature 'document capture step', :js do
           .to_return_json({ status: 200, body: { response: 'YES' } })
       end
 
+      it 'keeps the person on the address step until they enter an address' do
+        visit idv_choose_id_type_url
+        choose(t('doc_auth.forms.id_type_preference.passport'))
+        click_on t('forms.buttons.continue')
+        expect(page).to have_current_path(idv_document_capture_url, wait: 10)
+        attach_passport_image(passport_image)
+        submit_images
+        expect(page).to have_content(t('doc_auth.headings.capture_complete'))
+        fill_out_ssn_form_ok
+        click_idv_continue
+        expect(page).to have_current_path(idv_address_path)
+
+        visit idv_verify_info_path
+
+        expect(page).to have_current_path(idv_address_path)
+        expect(page).to have_content(t('doc_auth.headings.address'))
+      end
+
       it 'happy path' do
         # Navigate to choose ID type page and select passport
         visit idv_choose_id_type_url

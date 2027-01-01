@@ -125,6 +125,59 @@ RSpec.describe Idv::VerifyInfoController do
       expect(assigns(:resolution_warning_attempts)).to be_nil
     end
 
+    context 'with a document that has no address to use' do
+      let(:entered_address) do
+        Pii::Address.new(
+          address1: '123 Main St', address2: nil, city: 'Springfield', state: 'IL',
+          zipcode: '62701'
+        )
+      end
+
+      shared_examples 'verify info waits for the address step' do
+        it 'redirects to the address step before an address is entered' do
+          get :show
+
+          expect(response).to redirect_to(idv_address_url)
+        end
+
+        it 'renders the show template once an address is entered' do
+          subject.idv_session.updated_user_address = entered_address
+
+          get :show
+
+          expect(response).to render_template :show
+          expect(assigns(:pii)[:address1]).to eq('123 Main St')
+        end
+
+        it 'keeps polling while the check runs' do
+          subject.idv_session.updated_user_address = entered_address
+          allow(controller).to receive(:load_async_state).and_return(
+            ProofingSessionAsyncResult.new(status: ProofingSessionAsyncResult::IN_PROGRESS),
+          )
+
+          get :show
+
+          expect(response).to render_template 'shared/wait'
+        end
+      end
+
+      context 'with a passport' do
+        let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT }
+
+        it_behaves_like 'verify info waits for the address step'
+      end
+
+      context 'with a Puerto Rico ID' do
+        before do
+          subject.idv_session.pii_from_doc = Pii::StateId.new(
+            **Idp::Constants::MOCK_IDV_APPLICANT, state: 'PR',
+          )
+        end
+
+        it_behaves_like 'verify info waits for the address step'
+      end
+    end
+
     context 'when a session error redirected here with a warning in the flash' do
       it 'assigns the warning and the remaining attempts for the alert' do
         get :show, flash: { resolution_warning: 'sessions', resolution_warning_attempts: 3 }
@@ -424,6 +477,14 @@ RSpec.describe Idv::VerifyInfoController do
         context 'when user proofs with a passport' do
           let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT }
           let(:applicant_pii) { Idp::Constants::MOCK_IDV_PROOFING_PASSPORT_APPLICANT }
+
+          before do
+            subject.idv_session.updated_user_address = Pii::Address.new(
+              address1: '123 Main St', address2: nil, city: 'Springfield', state: 'IL',
+              zipcode: '62701'
+            )
+          end
+
           it 'tracks the attempts events' do
             expect(@attempts_api_tracker).to receive(:idv_device_risk_assessment).with(
               success: true,
@@ -432,18 +493,18 @@ RSpec.describe Idv::VerifyInfoController do
             )
             expect(@attempts_api_tracker).to receive(:idv_verification_submitted).with(
               success: true,
-              document_state: nil,
+              document_state: 'IL',
               document_number: applicant_pii[:document_number],
               document_issued: applicant_pii[:passport_issued],
               document_expiration: applicant_pii[:passport_expiration],
               first_name: applicant_pii[:first_name],
               last_name: applicant_pii[:last_name],
               date_of_birth: applicant_pii[:dob],
-              address1: nil,
+              address1: '123 Main St',
               address2: nil,
               ssn: SsnFormatter.format(applicant_pii[:ssn]),
-              city: nil,
-              state: nil,
+              city: 'Springfield',
+              state: 'IL',
               zip: applicant_pii[:zip],
               failure_reason: nil,
             )
@@ -1623,6 +1684,19 @@ RSpec.describe Idv::VerifyInfoController do
       put :update
 
       expect(response).to redirect_to idv_verify_info_url
+    end
+
+    context 'with a passport and no address entered yet' do
+      let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT }
+
+      it 'redirects to the address step without starting the check' do
+        expect(Idv::Agent).not_to receive(:new)
+
+        put :update
+
+        expect(response).to redirect_to(idv_address_url)
+        expect(subject.idv_session.verify_info_step_document_capture_session_uuid).to be_nil
+      end
     end
 
     context '#proofing_vendor' do

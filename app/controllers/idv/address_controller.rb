@@ -37,8 +37,16 @@ module Idv
         controller: self,
         action: :new,
         next_steps: [:verify_info],
-        preconditions: ->(idv_session:, user:) { idv_session.remote_document_capture_complete? },
-        undo_step: ->(idv_session:, user:) { idv_session.updated_user_address = nil },
+        # After the SSN step, when verify info is still missing an address
+        preconditions: ->(idv_session:, user:) do
+          idv_session.remote_document_capture_complete? &&
+            idv_session.ssn_step_complete? &&
+            Idv::VerifyInfoController.threatmetrix_session_id_present_or_not_required?(
+              idv_session:,
+            )
+        end,
+        # Keep the address when the SSN is changed: the person goes straight back to verify info
+        undo_step: ->(idv_session:, user:) {},
       )
     end
 
