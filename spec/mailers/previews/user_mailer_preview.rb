@@ -351,6 +351,10 @@ class UserMailerPreview < ActionMailer::Preview
     )
   end
 
+  def hosted_form_message
+    UserMailer.with(user: user, email_address: email_address_record).hosted_form_message
+  end
+
   def idv_please_call
     UserMailer.with(user: user, email_address: email_address_record).idv_please_call
   end

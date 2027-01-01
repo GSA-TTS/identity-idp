@@ -1,0 +1,20 @@
+<p class="lead">
+  <%= t('user_mailer.hosted_form_message.body.intro', app_name: APP_NAME) %>
+</p>
+
+<p>
+  <%= t('user_mailer.hosted_form_message.body.instructions', app_name: APP_NAME) %>
+</p>
+
+<p>
+  <%= t('user_mailer.hosted_form_message.body.lost_phone') %>
+</p>
+
+<p>
+  <%= t(
+        'user_mailer.hosted_form_message.help_html',
+        app_name_html: link_to(APP_NAME, IdentityConfig.store.mailer_domain_name, class: 'gray'),
+        help_link_html: link_to(t('user_mailer.help_link_text'), MarketingSite.help_url),
+        contact_link_html: link_to(t('user_mailer.contact_link_text'), MarketingSite.contact_url),
+      ) %>
+</p>

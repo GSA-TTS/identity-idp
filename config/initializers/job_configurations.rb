@@ -59,6 +59,12 @@ else
         cron: cron_1h,
         args: -> { [Time.zone.now] },
       },
+      # Delete sealed form answers and messages that nobody collected in time
+      expire_hosted_form_submissions: {
+        class: 'ExpireHostedFormSubmissionsJob',
+        cron: cron_1h,
+        args: -> { [Time.zone.now] },
+      },
       # Send Total Monthly Auths Report to S3
       total_monthly_auths: {
         class: 'Reports::TotalMonthlyAuthsReport',

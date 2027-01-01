@@ -53,6 +53,8 @@ class User < ApplicationRecord
            through: :identities,
            source: :service_provider_record
   has_many :sign_in_restrictions, dependent: :destroy
+  # What a person already sent is the agency's: deleting the account doesn't take it back.
+  has_many :hosted_form_submissions, dependent: :nullify, inverse_of: :user
   has_many :in_person_enrollments, dependent: :destroy
   has_many :fraud_review_requests, dependent: :destroy
   has_many :gpo_confirmation_codes, through: :profiles
