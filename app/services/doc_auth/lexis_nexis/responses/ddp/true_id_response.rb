@@ -192,7 +192,7 @@ module DocAuth
 
           def transaction_reason_code
             @transaction_reason_code ||=
-              raw_response.dig(:Status, :TransactionReasonCode, :Code)
+              parsed_response_body.dig(:Status, :TransactionReasonCode, :Code)
           end
 
           def product_status

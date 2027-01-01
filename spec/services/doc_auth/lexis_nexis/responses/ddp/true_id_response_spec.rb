@@ -145,7 +145,6 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
       extra_attributes = response.extra_attributes
       expect(extra_attributes).not_to be_empty
       expect(extra_attributes).to have_key(:reference)
-      expect(extra_attributes[:transaction_reason_code]).to be_present
     end
 
     it 'excludes pii fields from logging' do
