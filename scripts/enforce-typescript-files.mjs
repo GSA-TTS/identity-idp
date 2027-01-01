@@ -4,36 +4,8 @@ import assert from 'node:assert';
 import { readFile, glob } from 'node:fs/promises';
 import { dirname, relative, join } from 'node:path';
 
-// Do not add to this list! All new scripts should be written in TypeScript, so this list should
-// only ever shrink over time. Scripts which are loaded directly by Node.js should exist within
-// packages with a defined entrypoint.
-const LEGACY_FILE_EXCEPTIONS = [
-  'app/javascript/packages/document-capture/components/acuant-capture-canvas.jsx',
-  'app/javascript/packages/document-capture/components/acuant-selfie-capture-canvas.jsx',
-  'app/javascript/packages/document-capture/components/callback-on-mount.jsx',
-  'app/javascript/packages/document-capture/components/file-image.jsx',
-  'app/javascript/packages/document-capture/components/submission-interstitial.jsx',
-  'app/javascript/packages/document-capture/components/submission.jsx',
-  'spec/javascript/packages/document-capture/components/acuant-camera-spec.jsx',
-  'spec/javascript/packages/document-capture/components/acuant-capture-canvas-spec.jsx',
-  'spec/javascript/packages/document-capture/components/acuant-capture-spec.jsx',
-  'spec/javascript/packages/document-capture/components/acuant-sdk-spec.js',
-  'spec/javascript/packages/document-capture/components/acuant-selfie-camera-spec.jsx',
-  'spec/javascript/packages/document-capture/components/acuant-selfie-capture-canvas-spec.jsx',
-  'spec/javascript/packages/document-capture/components/callback-on-mount-spec.jsx',
-  'spec/javascript/packages/document-capture/components/document-capture-spec.jsx',
-  'spec/javascript/packages/document-capture/components/document-capture-warning-spec.jsx',
-  'spec/javascript/packages/document-capture/components/file-image-spec.jsx',
-  'spec/javascript/packages/document-capture/components/file-input-spec.jsx',
-  'spec/javascript/packages/document-capture/components/review-issues-step-spec.jsx',
-  'spec/javascript/packages/document-capture/components/submission-complete-spec.jsx',
-  'spec/javascript/packages/document-capture/components/submission-interstitial-spec.jsx',
-  'spec/javascript/packages/document-capture/components/submission-spec.jsx',
-  'spec/javascript/packages/document-capture/components/suspense-error-boundary-spec.jsx',
-  'spec/javascript/packages/document-capture/components/tip-list-spec.jsx',
-  'spec/javascript/packages/document-capture/components/general-error-spec.jsx',
-  'spec/javascript/packages/document-capture/components/warning-spec.jsx',
-];
+// All scripts should be written in TypeScript. Scripts which are loaded directly by Node.js should
+// exist within packages with a defined entrypoint.
 
 const packagesWithEntrypoints = await Array.fromAsync(
   glob('app/javascript/packages/*/package.json'),
@@ -57,21 +29,10 @@ const jsFiles = jsFileEntries.map(({ parentPath, name }) =>
   relative(process.cwd(), join(parentPath, name)),
 );
 
-const invalidExceptions = LEGACY_FILE_EXCEPTIONS.filter((file) => !jsFiles.includes(file));
-
 assert(
-  !invalidExceptions.length,
-  `Unnecessary exception should be removed from LEGACY_FILE_EXCEPTIONS allowlist.
-
-Found ${JSON.stringify(invalidExceptions)}`,
-);
-
-const unexpectedJSFiles = jsFiles.filter((file) => !LEGACY_FILE_EXCEPTIONS.includes(file));
-
-assert(
-  !unexpectedJSFiles.length,
+  !jsFiles.length,
   `All new JavaScript files should be written with TypeScript extensions (.ts, .tsx).
 
-Found ${JSON.stringify(unexpectedJSFiles)}
+Found ${JSON.stringify(jsFiles)}
 `,
 );

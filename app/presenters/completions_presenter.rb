@@ -148,6 +148,14 @@ class CompletionsPresenter
 
   private
 
+  # An ITIN is not released as a Social Security number, so it is not listed as shared.
+  # A stepped-down ITIN is never stored, which leaves the stepdown SSN blank.
+  def itin_withheld?
+    return decrypted_pii.to_h[:ssn].blank? if request_has_stepped_down
+
+    current_user.active_profile&.itin? == true
+  end
+
   def first_time_signing_in?
     current_user.identities.where.not(last_consented_at: nil).empty?
   end
@@ -191,6 +199,7 @@ class CompletionsPresenter
     # If the SP requests all emails, there is no reason to show them the sign
     # in email address in the consent screen
     sorted_attributes.delete(:email) if sorted_attributes.include?(:all_emails)
+    sorted_attributes.delete(:social_security_number) if itin_withheld?
     sorted_attributes.compact
   end
 end

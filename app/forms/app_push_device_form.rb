@@ -54,7 +54,9 @@ class AppPushDeviceForm
     AppPushDevice.transaction do
       @replaced = previous.present? && previous != token &&
                   user.app_push_devices.where(token: previous).destroy_all.any?
-      # A token belongs to one phone, so it moves here from any account that registered it before.
+      # A token belongs to one phone, so no other account keeps it. This phone then starts with
+      # nothing unread.
+      AppPushDevice.where(token:).where.not(user:).destroy_all
       # rubocop:disable Rails/SkipsModelValidations
       AppPushDevice.upsert(
         {
