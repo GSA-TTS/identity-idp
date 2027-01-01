@@ -56,10 +56,6 @@ class TwoFactorOptionsForm
     )
   end
 
-  def phone_selected?
-    selection.include?('phone') || selection.include?('voice') || selection.include?('sms')
-  end
-
   def has_minimum_required_mfa_methods?
     if piv_cac_required
       mfa_user.piv_cac_configurations.count > 0

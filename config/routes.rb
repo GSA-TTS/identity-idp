@@ -62,6 +62,11 @@ Rails.application.routes.draw do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
+      namespace :app do
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
+      end
+
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
         delete '/piv_cac/:id' => 'piv_cac#destroy', as: nil

@@ -236,10 +236,6 @@ module Idv
       address_verification_mechanism == 'gpo'
     end
 
-    def vendor_params
-      applicant.merge('uuid' => current_user.uuid)
-    end
-
     def profile_id=(value)
       session[:profile_id] = value
       @profile = nil
@@ -422,10 +418,6 @@ module Idv
 
     def proofing_agent_match?
       proofing_agent_match == true
-    end
-
-    def address_confirmed?
-      gpo_code_verified == true
     end
 
     def address_confirmed!

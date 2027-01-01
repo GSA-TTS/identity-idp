@@ -30,7 +30,7 @@ module Idv
     def write_with_data(image_storage_data:)
       image_storage_data.keys.each do |key|
         image = send(key)
-        next unless image.present?
+        next if image&.bytes.blank?
 
         encryption_key = Base64.strict_decode64(
           image_storage_data[key][image.attempts_tracker_encryption_key],
