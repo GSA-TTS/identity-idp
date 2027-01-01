@@ -17,8 +17,8 @@ RSpec.describe EventSummarizer::VendorResultEvaluators::SocurePhoneRisk do
     let(:result) do
       {
         'success' => success,
-        'timeout' => timeout,
         'vendor' => {
+          'timed_out' => timeout,
           'result' => vendor_result,
         },
       }

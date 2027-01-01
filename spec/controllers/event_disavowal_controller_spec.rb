@@ -84,6 +84,17 @@ RSpec.describe EventDisavowalController do
           build_analytics_hash(user_id: event.user.uuid),
         )
       end
+
+      it 'tells service providers that the password was reset' do
+        expect(PushNotification::HttpPush).to receive(:deliver).with(
+          PushNotification::PasswordResetEvent.new(user: event.user),
+        )
+
+        post :create, params: {
+          disavowal_token: disavowal_token,
+          event_disavowal_password_reset_from_disavowal_form: { password: 'salty pickles' },
+        }
+      end
     end
 
     context 'with an invalid password' do
