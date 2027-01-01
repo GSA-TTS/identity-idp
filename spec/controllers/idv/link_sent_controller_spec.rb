@@ -255,6 +255,12 @@ RSpec.describe Idv::LinkSentController do
 
           expect(response).to redirect_to(idv_hybrid_handoff_url)
         end
+
+        it 'tells the user that they canceled on their phone' do
+          put :update
+
+          expect(flash[:error]).to eq(error_message)
+        end
       end
 
       context 'document capture session result fails' do

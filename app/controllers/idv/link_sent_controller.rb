@@ -87,7 +87,8 @@ module Idv
     def render_document_capture_cancelled
       redirect_to idv_hybrid_handoff_url
       idv_session.flow_path = nil
-      failure(I18n.t('doc_auth.errors.document_capture_canceled'))
+      flash[:error] = I18n.t('doc_auth.errors.document_capture_canceled')
+      failure(flash[:error])
     end
 
     def render_step_incomplete_error
