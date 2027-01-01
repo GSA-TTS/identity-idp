@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -90,6 +90,27 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
     t.index ["key_thumbprint"], name: "index_agency_message_devices_on_key_thumbprint", unique: true
     t.index ["user_id", "issuer"], name: "index_agency_message_devices_on_user_id_and_issuer"
     t.index ["uuid"], name: "index_agency_message_devices_on_uuid", unique: true
+  end
+
+  create_table "agency_messages", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.string "recipient", null: false, comment: "sensitive=false"
+    t.string "template", null: false, comment: "sensitive=false"
+    t.string "category", null: false, comment: "sensitive=false"
+    t.string "reference", comment: "sensitive=false"
+    t.string "idempotency_key", null: false, comment: "sensitive=false"
+    t.string "request_digest", null: false, comment: "sensitive=false"
+    t.jsonb "envelopes", default: {}, null: false, comment: "sensitive=true"
+    t.datetime "delivered_at", comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["created_at"], name: "index_agency_messages_on_created_at"
+    t.index ["issuer", "idempotency_key"], name: "index_agency_messages_on_issuer_and_idempotency_key", unique: true
+    t.index ["user_id", "issuer", "created_at"], name: "index_agency_messages_on_user_id_and_issuer_and_created_at"
+    t.index ["uuid"], name: "index_agency_messages_on_uuid", unique: true
   end
 
   create_table "auth_app_configurations", force: :cascade do |t|
@@ -853,6 +874,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
   end
 
   add_foreign_key "agency_message_devices", "users"
+  add_foreign_key "agency_messages", "users"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"

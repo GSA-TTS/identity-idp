@@ -7,7 +7,10 @@ module AgencyMessagesHelper
     sender = create(:service_provider, :active)
     allow(IdentityConfig.store).to receive(:agency_messages_senders).and_return(
       IdentityConfig.store.agency_messages_senders.merge(
-        sender.issuer => { 'key' => public_jwk_for(signing_key).stringify_keys },
+        sender.issuer => {
+          'key' => public_jwk_for(signing_key).stringify_keys,
+          'templates' => { 'letter-ready' => { 'category' => 'status' } },
+        },
       ),
     )
     if user

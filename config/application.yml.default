@@ -49,6 +49,7 @@ acuant_sdk_initialization_endpoint: 'https://us.acas.acuant.net'
 add_email_link_valid_for_hours: 24
 address_identity_proofing_supported_country_codes: '["AS", "GU", "MP", "PR", "US", "VI"]'
 agency_messages_enabled: false
+agency_messages_max_per_day: 6
 agency_messages_senders: '{}'
 agent_proofed_user_time_validity_hours: 1
 all_redirect_uris_cache_duration_minutes: 2

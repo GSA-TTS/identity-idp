@@ -14,6 +14,12 @@ class AgencyMessageSender
       .sort_by(&:name)
   end
 
+  # @param service_provider [ServiceProvider]
+  # @return [AgencyMessageSender, nil] nil if it isn't registered to send messages
+  def self.find(service_provider)
+    new(service_provider) if registrations.key?(service_provider.issuer)
+  end
+
   def self.registrations
     IdentityConfig.store.agency_messages_senders
   end
@@ -31,6 +37,23 @@ class AgencyMessageSender
   # @return [Hash] the public key that checks the agency's signature on a message
   def key
     SealedEnvelope.public_jwk(registration['key'])
+  end
+
+  # @return [String, nil] the category of one of its registered templates
+  def category(template)
+    registration['templates'].dig(template, 'category')
+  end
+
+  # @param recipient [String] the identifier this agency received for a person at sign-in
+  # @return [User, nil]
+  def user_for(recipient)
+    AgencyIdentity.find_by(agency_id: service_provider.agency_id, uuid: recipient)&.user
+  end
+
+  # @return [ActiveRecord::Relation<AgencyMessageDevice>] the phones this person lets it reach
+  def devices_for(user)
+    turned_on = self.class.for_user(user).any? { |sender| sender.issuer == issuer }
+    turned_on ? user.agency_message_devices.where(issuer:) : AgencyMessageDevice.none
   end
 
   private

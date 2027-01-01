@@ -35,6 +35,10 @@ Rails.application.routes.draw do
       post '/result' => 'proofing_agent#result'
     end
 
+    get '/agency/recipients/:recipient/keys' => 'agency_messages#keys', as: :agency_message_keys
+    post '/agency/notifications' => 'agency_messages#create', as: :agency_messages
+    get '/agency/notifications/:id' => 'agency_messages#show', as: :agency_message
+
     namespace :internal do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'

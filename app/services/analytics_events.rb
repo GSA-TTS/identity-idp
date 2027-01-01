@@ -494,6 +494,51 @@ module AnalyticsEvents
     track_event(:agency_message_device_removed, issuer:, device_id:, **extra)
   end
 
+  # @param [String] issuer The agency's system that asked
+  # @param [Integer] phones_count How many phones it can seal a message to
+  # An agency asked for the keys of a person's phones, to seal a message to them
+  def agency_message_keys_viewed(issuer:, phones_count:, **extra)
+    track_event(:agency_message_keys_viewed, issuer:, phones_count:, **extra)
+  end
+
+  # @param [Boolean] success Whether the message was accepted
+  # @param [String] issuer The agency's system that sent it
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] template The registered template it uses
+  # @param [String, nil] message_id Identifies the message to the agency and to the app
+  # @param [Integer, nil] phones_count How many phones it is sealed to
+  # @param [Boolean, nil] replayed Whether this was a retry of an earlier request
+  # An agency sent a person a sealed message
+  def agency_message_sent(
+    success:,
+    issuer:,
+    error_details: nil,
+    template: nil,
+    message_id: nil,
+    phones_count: nil,
+    replayed: nil,
+    **extra
+  )
+    track_event(
+      :agency_message_sent,
+      success:,
+      error_details:,
+      issuer:,
+      template:,
+      message_id:,
+      phones_count:,
+      replayed:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] expired_count How many messages had what was sealed in them deleted
+  # @param [Integer] deleted_count How many records of old messages were deleted
+  # Sealed messages that no phone opened in time were deleted
+  def agency_messages_expired(expired_count:, deleted_count:, **extra)
+    track_event(:agency_messages_expired, expired_count:, deleted_count:, **extra)
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value

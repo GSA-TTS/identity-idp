@@ -36,6 +36,7 @@ class User < ApplicationRecord
   # rubocop:enable Rails/HasManyOrHasOneDependent
   has_many :agency_identities, dependent: :destroy
   has_many :agency_message_devices, dependent: :destroy
+  has_many :agency_messages, dependent: :destroy
   has_many :profiles, dependent: :destroy
   has_one :account_reset_request,
           class_name: 'DestructiveAccountResetRequest',
