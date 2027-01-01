@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe FraudOps::Tracker do
+  include TestAccountHelper
+
   let(:user) { create(:user) }
   let(:sp) { create(:service_provider) }
   let(:fraud_ops_private_key) { OpenSSL::PKey::RSA.new(2048) }
@@ -31,6 +33,14 @@ RSpec.describe FraudOps::Tracker do
     )
     allow(IdentityConfig.store).to receive(:fraud_ops_event_ttl_seconds).and_return(604800)
     allow(IdentityConfig.store).to receive(:aws_region).and_return('us-east-1')
+  end
+
+  it 'records nothing about a test account' do
+    enable_test_accounts
+    create(:test_account, user:)
+    expect(FraudOps::RedisClient).to_not receive(:new)
+
+    expect(tracker.track_event(:test_event, {})).to be_nil
   end
 
   describe 'inheritance and functionality' do

@@ -1128,6 +1128,7 @@ help_text.requested_attributes.document_metadata: Détails du document
 help_text.requested_attributes.email: Adresse e-mail
 help_text.requested_attributes.full_name: Nom complet
 help_text.requested_attributes.ial2_reverified_consent_info_html: 'Étant donné que vous avez revérifié votre identité, nous avons besoin de votre autorisation pour partager ces informations avec %{sp_html} :'
+help_text.requested_attributes.individual_taxpayer_identification_number: Numéro d’identification de contribuable individuel (ITIN)
 help_text.requested_attributes.intro_html: 'Nous partagerons ces informations avec %{sp_html}:'
 help_text.requested_attributes.phone: Numéro de téléphone
 help_text.requested_attributes.select_email_link: Sélectionner l’adresse e-mail
@@ -2242,6 +2243,13 @@ sts_consent.heading: Let %{america_gov_name} act for you
 sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
+test_accounts.refused.ended: 'Ce compte de test a pris fin. Si vous en avez encore besoin, adressez-vous à la personne qui l’a inscrit.'
+test_accounts.refused.heading: 'Ceci est un compte de test'
+test_accounts.refused.identity_verification: 'Un compte de test a une identité fictive et ne peut donc pas servir à en vérifier une.'
+test_accounts.refused.service_provider: '%{sp_name} n’a pas accepté de recevoir des comptes de test. Utilisez votre propre compte pour continuer.'
+test_accounts.refused.sign_out: 'Utiliser un autre compte'
+test_accounts.share.alert: 'Compte de test. Cette personne est fictive et %{sp_name} sera informé qu’il s’agit d’un test.'
+test_accounts.share.heading: 'Continuer vers %{sp_name} en tant que test'
 time.am: A.M.
 time.formats.event_date: '%-d %B %Y'
 time.formats.event_time: '%-l h %M %p'

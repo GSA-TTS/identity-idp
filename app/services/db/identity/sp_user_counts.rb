@@ -13,6 +13,7 @@ module Db
             MAX(app_id) AS app_id
           FROM identities, service_providers
           WHERE identities.service_provider = service_providers.issuer
+            AND NOT EXISTS (SELECT 1 FROM test_accounts WHERE test_accounts.user_id = identities.user_id)
           GROUP BY identities.service_provider ORDER BY identities.service_provider
         SQL
         ActiveRecord::Base.connection.execute(sql).to_a
@@ -26,6 +27,7 @@ module Db
             count(verified_at) AS ial2_total
           FROM identities
           WHERE identities.service_provider = ?
+            AND NOT EXISTS (SELECT 1 FROM test_accounts WHERE test_accounts.user_id = identities.user_id)
           LIMIT 1
         SQL
 
@@ -43,6 +45,7 @@ module Db
               identities.user_id
             , BOOL_OR(identities.verified_at IS NOT NULL) AS is_ial2
             FROM identities
+            WHERE NOT EXISTS (SELECT 1 FROM test_accounts WHERE test_accounts.user_id = identities.user_id)
             GROUP BY identities.user_id
           ) by_user
           GROUP BY by_user.is_ial2

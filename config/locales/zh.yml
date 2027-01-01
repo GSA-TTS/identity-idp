@@ -1141,6 +1141,7 @@ help_text.requested_attributes.document_metadata: 文件详情
 help_text.requested_attributes.email: 电邮地址
 help_text.requested_attributes.full_name: 姓名
 help_text.requested_attributes.ial2_reverified_consent_info_html: '因为你重新验证了身份，我们需要得到你的许可才能与 %{sp_html} 分享该信息。'
+help_text.requested_attributes.individual_taxpayer_identification_number: 个人纳税人识别号码（ITIN）
 help_text.requested_attributes.intro_html: 我们会与 %{sp_html} 分享这些信息：
 help_text.requested_attributes.phone: 电话号码
 help_text.requested_attributes.select_email_link: 选择电邮
@@ -2255,6 +2256,13 @@ sts_consent.heading: Let %{america_gov_name} act for you
 sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
+test_accounts.refused.ended: '该测试账户已终止。如果你仍需要测试账户，请联系登记该账户的人。'
+test_accounts.refused.heading: '这是一个测试账户'
+test_accounts.refused.identity_verification: '测试账户使用虚构身份，因此不能用来验证身份。'
+test_accounts.refused.service_provider: '%{sp_name} 尚未同意接受测试账户。请使用你自己的账户继续。'
+test_accounts.refused.sign_out: '使用其他账户'
+test_accounts.share.alert: '测试账户。此人是虚构的，%{sp_name} 会被告知这是一次测试。'
+test_accounts.share.heading: '以测试身份继续前往 %{sp_name}'
 time.am: 上午
 time.formats.event_date: '%Y年%B%-d日'
 time.formats.event_time: '%-l:%M %p'

@@ -49,6 +49,7 @@ class User < ApplicationRecord
   has_many :document_capture_sessions, dependent: :destroy
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy
+  has_one :test_account, dependent: nil # retained as a record of the enrollment after delete
   has_many :service_providers,
            through: :identities,
            source: :service_provider_record

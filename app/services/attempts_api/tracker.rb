@@ -64,6 +64,7 @@ module AttemptsApi
       return unless should_track?(event_type)
 
       overwrite_user_if_applicable(metadata.delete(:user_id))
+      return if test_account?
 
       event = AttemptEvent.new(
         event_type: event_type,
@@ -130,6 +131,11 @@ module AttemptsApi
 
     def overwrite_user_if_applicable(uuid)
       @user = User.find_by(uuid:) if user_blank? && uuid.present?
+    end
+
+    # What a test account does is not a signal about anyone.
+    def test_account?
+      user.is_a?(User) && user.test_account.present?
     end
 
     def user_blank?

@@ -32,6 +32,7 @@ class Profile < ApplicationRecord
   has_one :user_proofing_event, dependent: :destroy
 
   validates :active, uniqueness: { scope: :user_id, if: :active? }
+  validate :user_is_not_a_test_account, on: :create
 
   has_one :establishing_in_person_enrollment,
           -> { where(status: :establishing).order(created_at: :desc) },
@@ -493,6 +494,11 @@ class Profile < ApplicationRecord
   end
 
   private
+
+  # The last line of defense: made-up information can't become a verified profile.
+  def user_is_not_a_test_account
+    errors.add(:user, 'is a test account', type: :test_account) if user&.test_account
+  end
 
   def confirm_that_profile_can_be_activated!
     raise reason_not_to_activate if reason_not_to_activate

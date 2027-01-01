@@ -14,6 +14,7 @@ module OpenidConnect
     include IdvStepdownConcern
     include VerifySpAttributesConcern
     include SiteKeyConcern
+    include TestAccountConcern
 
     before_action :build_authorize_form_from_params, only: [:index]
     before_action :set_devise_failure_redirect_for_concurrent_session_logout
@@ -31,6 +32,7 @@ module OpenidConnect
     before_action :prompt_for_password_if_ial2_request_and_pii_locked, only: [:index]
     before_action :confirm_user_is_not_suspended, only: :index
     before_action :confirm_password_change_not_required, only: :index
+    before_action :handle_test_account, only: :index, if: :current_test_account
     before_action :confirm_site_key_available, only: :index
 
     def index
@@ -61,6 +63,33 @@ module OpenidConnect
     end
 
     private
+
+    # A test account takes its own way through: no identity verification, no bill, no Attempts API
+    # events, and only to a service provider that has agreed to it.
+    def handle_test_account
+      reason = current_test_account.refusal_reason(service_provider)
+      reason ||= :unsupported_scope if token_exchange_scope_requested?
+      return refuse_test_account(reason) if reason
+
+      agreed_request_id = user_session.delete(:test_account_share_request_id)
+      if agreed_request_id.blank? || agreed_request_id != sp_session[:request_id]
+        return redirect_to test_account_url
+      end
+
+      @linked_identity = @authorize_form.link_identity_to_service_provider(
+        current_user:,
+        ial: Idp::Constants::IAL1,
+        rails_session_id: session.id,
+        email_address_id: current_user.last_sign_in_email_address.id,
+      )
+      analytics.test_account_handoff(
+        issuer:,
+        identity_key: current_test_account.identity_key,
+      )
+      redirect_user(@authorize_form.success_redirect_uri)
+      sp_session[:successful_handoff] = true
+      delete_branded_experience
+    end
 
     def pending_profile_policy
       @pending_profile_policy ||= PendingProfilePolicy.new(

@@ -23,7 +23,9 @@ class OpenidConnectUserInfoPresenter
     info[:all_emails] = all_emails_from_sp_identity(identity) if scoper.all_emails_requested?
     info[:locale] = web_locale if scoper.locale_requested?
 
-    if identity_proofing_requested_for_verified_or_stepped_down_user?
+    if test_account
+      info.merge!(test_account_attributes(scoper))
+    elsif identity_proofing_requested_for_verified_or_stepped_down_user?
       info.merge!(ial2_attributes)
     end
 
@@ -86,6 +88,36 @@ class OpenidConnectUserInfoPresenter
       phone:,
       phone_verified: ial2_data.phone_verified,
     }.merge(stepdown_attr)
+  end
+
+  def test_account
+    identity.user&.test_account
+  end
+
+  # Always says it is a test. The made-up person is left out once the account has ended, or if the
+  # service provider asked only for authentication.
+  def test_account_attributes(scoper)
+    return { test_account: true } unless test_identity_releasable?
+
+    person = ial2_attributes
+    test_identity = {
+      id: test_identity_record.key,
+      number_type: test_identity_record.number_type,
+    }
+    if test_identity_record.itin?
+      itin = person.delete(:social_security_number)
+      test_identity[:itin] = itin if scoper.scopes.include?('social_security_number')
+    end
+    person.merge(test_account: true, test_identity:)
+  end
+
+  def test_identity_record
+    @test_identity_record ||= test_account&.identity
+  end
+
+  def test_identity_releasable?
+    test_account.permitted_for?(identity.service_provider_record) &&
+      (resolved_authn_context_result.identity_proofing? || resolved_authn_context_result.ialmax?)
   end
 
   def stepdown_attr
@@ -163,7 +195,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   def ial2_data
-    @ial2_data ||= proofing_data.pii
+    @ial2_data ||= test_identity_record&.pii || proofing_data.pii
   end
 
   def identity_proofing_requested_for_verified_or_stepped_down_user?

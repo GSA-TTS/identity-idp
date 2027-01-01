@@ -2168,6 +2168,37 @@ module Test
 
     # A persisted signed-in user (see NDSPageCatalog::SIGNED_IN_PAGES), so the header's account
     # email menu shows the email, as in Product Flows.
+    def setup_test_account_share
+      identity = TestIdentity.new(
+        key: 'explorer',
+        attributes: {
+          first_name: 'Testy',
+          last_name: 'Payer',
+          dob: '1980-01-01',
+          address1: '1 Test Way',
+          city: 'Exampleton',
+          state: 'UT',
+          zipcode: '84000',
+          phone: '801-555-0100',
+          ssn: params[:itin].present? ? '900-00-4567' : '123-00-4567',
+        },
+      )
+      @presenter = TestAccountSharePresenter.new(
+        test_account: Struct.new(:identity).new(identity),
+        service_provider: ServiceProvider.new(friendly_name: 'Example Agency'),
+        requested_attributes: %w[given_name family_name address phone birthdate
+                                 social_security_number],
+        email: 'tester@example.com',
+      )
+      {}
+    end
+
+    def setup_test_account_refused
+      @reason = params[:reason].presence || 'service_provider'
+      @sp_name = 'Example Agency'
+      {}
+    end
+
     def setup_sts_consent
       user = build_dashboard_user(minimal: true)
       @nds_current_user = user

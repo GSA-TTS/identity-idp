@@ -9469,6 +9469,59 @@ module AnalyticsEvents
     )
   end
 
+  # A dedicated account was enrolled for testing in production
+  # @param [String] identity_key Which made-up person the account was given
+  # @param [String] owner Who is responsible for the account
+  # @param [String] enrolled_by Who enrolled it
+  # @param [String] reason
+  # @param [String] expires_at
+  def test_account_enrolled(identity_key:, owner:, enrolled_by:, reason:, expires_at:, **extra)
+    track_event(
+      :test_account_enrolled,
+      identity_key:,
+      owner:,
+      enrolled_by:,
+      reason:,
+      expires_at:,
+      **extra,
+    )
+  end
+
+  # A test account's made-up person was sent to a service provider that accepts test accounts
+  # @param [String] issuer
+  # @param [String] identity_key Which made-up person was sent
+  def test_account_handoff(issuer:, identity_key:, **extra)
+    track_event(:test_account_handoff, issuer:, identity_key:, **extra)
+  end
+
+  # A test account was turned away
+  # @param [Symbol] reason
+  # @param [String, nil] issuer
+  def test_account_refused(reason:, issuer: nil, **extra)
+    track_event(:test_account_refused, reason:, issuer:, **extra)
+  end
+
+  # A test account's end date was moved
+  # @param [String] renewed_by
+  # @param [String] reason
+  # @param [String] expires_at
+  def test_account_renewed(renewed_by:, reason:, expires_at:, **extra)
+    track_event(:test_account_renewed, renewed_by:, reason:, expires_at:, **extra)
+  end
+
+  # A test account was ended for good
+  # @param [String] revoked_by
+  # @param [String] reason
+  def test_account_revoked(revoked_by:, reason:, **extra)
+    track_event(:test_account_revoked, revoked_by:, reason:, **extra)
+  end
+
+  # A test account saw what would be sent to a service provider
+  # @param [String] issuer
+  def test_account_share_visited(issuer:, **extra)
+    track_event(:test_account_share_visited, issuer:, **extra)
+  end
+
   # Tracks when a user visits TOTP device setup
   # @param [Boolean] user_signed_up
   # @param [Boolean] totp_secret_present

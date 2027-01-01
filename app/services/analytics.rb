@@ -36,6 +36,7 @@ class Analytics
     analytics_hash.merge!(sp_request_attributes) if sp_request_attributes
     analytics_hash.merge!(ab_test_attributes(event))
     analytics_hash[:sp_request_id] = sp_request_id if sp_request_id
+    analytics_hash[:test_account] = true if test_account?
 
     ahoy.track(event, analytics_hash)
 
@@ -48,6 +49,11 @@ class Analytics
       event_name: event,
       git_sha: IdentityConfig::GIT_SHA,
     )
+  end
+
+  # Marks everything a test account does, so that it can be left out of counts.
+  def test_account?
+    TestAccount.enabled? && user.is_a?(User) && user.test_account.present?
   end
 
   def update_session_events_and_paths_visited_for_analytics(event)

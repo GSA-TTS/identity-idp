@@ -37,7 +37,7 @@ module Api
       end
 
       def proof_user
-        return render_user_not_found if user.blank?
+        return render_user_not_found if user.blank? || user.test_account
         return render_user_email_unconfirmed unless email_confirmed?
         return render_already_proofed if already_proofed?
         return render_user_awaiting_binding if user.proofing_agent_user_awaiting_binding?

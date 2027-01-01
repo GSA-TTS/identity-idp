@@ -91,6 +91,11 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.site_key_allowed_issuers.include?(issuer) && dpop_required?
   end
 
+  # Whether this service provider has agreed to be sent made-up people by test accounts.
+  def test_accounts_allowed?
+    IdentityConfig.store.test_accounts_allowed_issuers.include?(issuer)
+  end
+
   def attempts_api_enabled?
     IdentityConfig.store.attempts_api_enabled && attempts_config.present?
   end

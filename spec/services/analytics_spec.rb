@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Analytics do
+  include TestAccountHelper
+
   let(:analytics_attributes) do
     {
       user_id: current_user.uuid,
@@ -70,6 +72,22 @@ RSpec.describe Analytics do
       expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
 
       analytics.track_event('Trackable Event')
+    end
+
+    context 'with a test account' do
+      let(:current_user) { create(:user) }
+
+      it 'marks the event' do
+        enable_test_accounts
+        create(:test_account, user: current_user)
+
+        expect(ahoy).to receive(:track).with(
+          'Trackable Event',
+          hash_including(test_account: true),
+        )
+
+        analytics.track_event('Trackable Event')
+      end
     end
 
     it 'tracks NDS opt out' do

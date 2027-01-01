@@ -16,6 +16,7 @@ class AuthnContextResolver
   end
 
   def asserted_ial_acr
+    return Saml::Idp::Constants::TEST_ACCOUNT_ACR if test_account?
     return resolve_acr(Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF) if result_is_stepped_down?
     return resolve_acr(Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF) unless
       user&.identity_verified?
@@ -43,10 +44,14 @@ class AuthnContextResolver
   end
 
   def result_is_stepped_down?
-    result.idv_stepdown_eligible? && user&.active_profile.blank?
+    result.idv_stepdown_eligible? && user&.active_profile.blank? && !test_account?
   end
 
   private
+
+  def test_account?
+    user.is_a?(User) && user.test_account.present?
+  end
 
   def acr_result_with_sp_defaults
     result_with_stepdown_eligibility(

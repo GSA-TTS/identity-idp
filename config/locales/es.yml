@@ -1139,6 +1139,7 @@ help_text.requested_attributes.document_metadata: Detalles del documento
 help_text.requested_attributes.email: Dirección de correo electrónico
 help_text.requested_attributes.full_name: Nombre completo
 help_text.requested_attributes.ial2_reverified_consent_info_html: 'Como volvió a verificar su identidad, necesitamos su permiso para divulgar esta información a %{sp_html}:'
+help_text.requested_attributes.individual_taxpayer_identification_number: Número de Identificación Personal del Contribuyente (ITIN)
 help_text.requested_attributes.intro_html: 'Divulgaremos esta información a %{sp_html}:'
 help_text.requested_attributes.phone: Número de teléfono
 help_text.requested_attributes.select_email_link: Seleccionar correo electrónico
@@ -2253,6 +2254,13 @@ sts_consent.heading: Let %{america_gov_name} act for you
 sts_consent.learn_more: Learn more about
 sts_consent.permissions_heading: What %{america_gov_name} can do
 sts_consent.shared_information_heading: Information shared with %{america_gov_name}
+test_accounts.refused.ended: 'Esta cuenta de prueba ha terminado. Si aún necesita una, pregunte a la persona que la registró.'
+test_accounts.refused.heading: 'Esta es una cuenta de prueba'
+test_accounts.refused.identity_verification: 'Una cuenta de prueba tiene una identidad ficticia, por lo que no se puede usar para verificar una identidad.'
+test_accounts.refused.service_provider: '%{sp_name} no ha acordado aceptar cuentas de prueba. Use su propia cuenta para continuar.'
+test_accounts.refused.sign_out: 'Usar otra cuenta'
+test_accounts.share.alert: 'Cuenta de prueba. Esta persona es ficticia y se informará a %{sp_name} de que se trata de una prueba.'
+test_accounts.share.heading: 'Continuar a %{sp_name} como prueba'
 time.am: a. m.
 time.formats.event_date: '%-d de %B de %Y'
 time.formats.event_time: '%-l:%M %p'

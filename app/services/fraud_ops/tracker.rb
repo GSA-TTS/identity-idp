@@ -22,6 +22,7 @@ module FraudOps
       return unless enabled?
 
       overwrite_user_if_applicable(metadata.delete(:user_id))
+      return if test_account?
 
       event = AttemptsApi::AttemptEvent.new(
         event_type: event_type,
