@@ -246,10 +246,14 @@ RSpec.describe NativeAppPage do
       )
     end
 
-    it 'asks a security key for no more than a touch' do
-      html.sub!('name="platform_authenticator" value="true"', 'name="platform_authenticator"')
+    context 'when it is for a security key' do
+      let(:html) do
+        super().sub('name="platform_authenticator" value="true"', 'name="platform_authenticator"')
+      end
 
-      expect(page[:webauthn]).to include(platform: false, user_verification: 'discouraged')
+      it 'asks for no more than a touch' do
+        expect(page[:webauthn]).to include(platform: false, user_verification: 'discouraged')
+      end
     end
   end
 
