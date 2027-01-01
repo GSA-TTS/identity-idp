@@ -99,6 +99,10 @@
         </section>
       <% end %>
 
+      <% if @representative_grants %>
+        <%= render 'accounts/representatives', grants: @representative_grants %>
+      <% end %>
+
       <section class="connected-services" aria-labelledby="suggested-services-heading">
         <header class="connected-services__header">
           <h2 id="suggested-services-heading" class="connected-services__heading">
@@ -180,5 +184,9 @@
       <% end %>
     </ul>
   </div>
+<% end %>
+
+<% if @representative_grants %>
+  <%= render 'accounts/representatives', grants: @representative_grants %>
 <% end %>
 <% end %>

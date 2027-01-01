@@ -2169,6 +2169,31 @@ profiling_failed.title: We couldn’t sign you into your account
 report_mailer.deleted_accounts_report.issuers: Issuers
 report_mailer.deleted_accounts_report.name: Name
 report_mailer.deleted_accounts_report.subject: Deleted accounts report
+representatives.added: Your representative was added.
+representatives.approve.button: Approve
+representatives.approve.days_legend: For how long?
+representatives.approve.heading: Let %{name} act for you?
+representatives.approve.intro: '%{name} asks to act for you at %{service}. They sign in with their own account, and %{service} sees that they are acting for you. You can remove them at any time.'
+representatives.approve.scopes_legend: What they can do
+representatives.code.button: Enter code
+representatives.code.heading: Enter your representative’s code
+representatives.code.intro: Someone who wants to act for you gets a code from %{app_name} and gives it to you. Only enter a code from someone you know and trust.
+representatives.code.label: 8-character code
+representatives.code.question: Did someone give you a code?
+representatives.description: They sign in with their own account and can do only what you allowed.
+representatives.errors.invalid_days: Choose for how long.
+representatives.errors.not_verified: You need to verify your identity with %{app_name} before someone can act for you.
+representatives.errors.own_request: This code is from your own request. Give it to the person you want to act for.
+representatives.errors.rate_limited: You entered too many wrong codes. Try again later.
+representatives.errors.unknown_code: That code isn’t right, or it no longer works. Check it, or ask for a new one.
+representatives.errors.unknown_scope: Choose at least one thing they can do.
+representatives.errors.unknown_to_service: You haven’t signed in to that service with %{app_name} yet. Sign in there once, then enter the code again.
+representatives.heading: People who can act for you
+representatives.remove.button: Remove
+representatives.remove.heading: Remove %{name}?
+representatives.remove.intro: '%{name} won’t be able to act for you at %{service} anymore. What they already did there doesn’t change.'
+representatives.removed: Your representative was removed.
+representatives.until: Until %{date}
 risc.security_event.errors.alg_unsupported: unsupported algorithm, must be signed with %{expected_alg}
 risc.security_event.errors.aud_invalid: invalid aud claim, expected %{url}
 risc.security_event.errors.event_type_missing: missing event
@@ -2736,6 +2761,8 @@ user_mailer.please_reset_password.step_1: Visit the %{app_name} website and sele
 user_mailer.please_reset_password.step_2: Select “forgot your password?” at the bottom of the page
 user_mailer.please_reset_password.step_3: Follow the instructions to reset your password
 user_mailer.please_reset_password.subject: Unusual activity — reset your %{app_name} password
+user_mailer.representative_added.instructions_html: You let %{name} act for you at %{service}. To see what they can do or to remove them, %{sign_in_link_html} and go to “%{connected_services}”.
+user_mailer.representative_added.subject: Someone can now act for you at %{service}
 user_mailer.reset_password_instructions.footer: This link expires in %{expires} minutes.
 user_mailer.reset_password_instructions.gpo_letter_description: If you reset your password, the verification code in your letter will no longer work and you’ll have to verify your identity again.
 user_mailer.reset_password_instructions.gpo_letter_header: Your letter is on the way

@@ -161,6 +161,15 @@ class UserMailerPreview < ActionMailer::Preview
       )
   end
 
+  def representative_added
+    UserMailer.with(user: user, email_address: email_address_record)
+      .representative_added(
+        representative_name: 'Susan Smith',
+        service_name: 'Sample App SP',
+        disavowal_token: SecureRandom.hex,
+      )
+  end
+
   def verify_by_mail_letter_requested
     service_provider = unsaveable(
       ServiceProvider.new(

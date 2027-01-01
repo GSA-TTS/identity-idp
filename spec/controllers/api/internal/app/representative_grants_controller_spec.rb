@@ -176,6 +176,10 @@ RSpec.describe Api::Internal::App::RepresentativeGrantsController do
         expires_at: be_within(5.seconds).of(30.days.from_now),
       )
       expect(person.events.pluck(:event_type)).to include('representative_added')
+      expect_delivered_email(
+        to: [person.email_addresses.first.email],
+        subject: t('user_mailer.representative_added.subject', service: 'Benefits'),
+      )
       expect(@analytics).to have_logged_event(
         :representative_grant_approved,
         success: true,

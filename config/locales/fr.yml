@@ -2169,6 +2169,31 @@ profiling_failed.title: Nous n’avons pas pu vous connecter à votre compte
 report_mailer.deleted_accounts_report.issuers: Émetteurs
 report_mailer.deleted_accounts_report.name: Nom
 report_mailer.deleted_accounts_report.subject: Rapport sur les comptes supprimés
+representatives.added: Votre représentant a été ajouté.
+representatives.approve.button: Approuver
+representatives.approve.days_legend: Pour combien de temps ?
+representatives.approve.heading: Autoriser %{name} à agir en votre nom ?
+representatives.approve.intro: '%{name} demande à agir en votre nom auprès de %{service}. Cette personne se connecte avec son propre compte et %{service} voit qu’elle agit en votre nom. Vous pouvez la retirer à tout moment.'
+representatives.approve.scopes_legend: Ce que cette personne peut faire
+representatives.code.button: Saisir le code
+representatives.code.heading: Saisissez le code de votre représentant
+representatives.code.intro: La personne qui souhaite agir en votre nom obtient un code auprès de %{app_name} et vous le donne. Ne saisissez que le code d’une personne que vous connaissez et en qui vous avez confiance.
+representatives.code.label: Code à 8 caractères
+representatives.code.question: Quelqu’un vous a donné un code ?
+representatives.description: Ces personnes se connectent avec leur propre compte et ne peuvent faire que ce que vous avez autorisé.
+representatives.errors.invalid_days: Choisissez pour combien de temps.
+representatives.errors.not_verified: Vous devez confirmer votre identité auprès de %{app_name} avant que quelqu’un puisse agir en votre nom.
+representatives.errors.own_request: Ce code provient de votre propre demande. Donnez-le à la personne au nom de laquelle vous souhaitez agir.
+representatives.errors.rate_limited: Vous avez saisi trop de codes incorrects. Réessayez plus tard.
+representatives.errors.unknown_code: Ce code est incorrect ou n’est plus valable. Vérifiez-le ou demandez-en un nouveau.
+representatives.errors.unknown_scope: Choisissez au moins une chose que cette personne peut faire.
+representatives.errors.unknown_to_service: Vous ne vous êtes pas encore connecté à ce service avec %{app_name}. Connectez-vous-y une fois, puis saisissez à nouveau le code.
+representatives.heading: Personnes qui peuvent agir en votre nom
+representatives.remove.button: Retirer
+representatives.remove.heading: Retirer %{name} ?
+representatives.remove.intro: '%{name} ne pourra plus agir en votre nom auprès de %{service}. Ce que cette personne y a déjà fait ne change pas.'
+representatives.removed: Votre représentant a été retiré.
+representatives.until: Jusqu’au %{date}
 risc.security_event.errors.alg_unsupported: algorithme non pris en charge, doit être signé avec %{expected_alg}
 risc.security_event.errors.aud_invalid: revendication aud non valide, %{url} attendu
 risc.security_event.errors.event_type_missing: event manquant
@@ -2736,6 +2761,8 @@ user_mailer.please_reset_password.step_1: Visitez le site Web %{app_name} et sé
 user_mailer.please_reset_password.step_2: Sélectionnez « Mot de passe oublié ? » au bas de la page
 user_mailer.please_reset_password.step_3: Suivez les instructions pour réinitialiser votre mot de passe
 user_mailer.please_reset_password.subject: Activité inhabituelle — réinitialisez votre mot de passe %{app_name}
+user_mailer.representative_added.instructions_html: Vous avez autorisé %{name} à agir en votre nom auprès de %{service}. Pour voir ce que cette personne peut faire ou pour la retirer, %{sign_in_link_html} et accédez à « %{connected_services} ».
+user_mailer.representative_added.subject: Une personne peut désormais agir en votre nom auprès de %{service}
 user_mailer.reset_password_instructions.footer: Ce lien expire dans %{expires} minutes.
 user_mailer.reset_password_instructions.gpo_letter_description: Si vous réinitialisez votre mot de passe, le code de vérification contenu dans votre lettre ne fonctionnera plus et vous devrez reconfirmer votre identité.
 user_mailer.reset_password_instructions.gpo_letter_header: Votre lettre est en route

@@ -2180,6 +2180,31 @@ profiling_failed.title: No pudimos iniciar sesión en su cuenta
 report_mailer.deleted_accounts_report.issuers: Emisores
 report_mailer.deleted_accounts_report.name: Nombre
 report_mailer.deleted_accounts_report.subject: Informe de cuentas eliminadas
+representatives.added: Se agregó a su representante.
+representatives.approve.button: Aprobar
+representatives.approve.days_legend: '¿Por cuánto tiempo?'
+representatives.approve.heading: '¿Permitir que %{name} actúe en su nombre?'
+representatives.approve.intro: '%{name} pide actuar en su nombre en %{service}. Esta persona inicia sesión con su propia cuenta y %{service} ve que actúa en nombre de usted. Puede eliminarla en cualquier momento.'
+representatives.approve.scopes_legend: Lo que puede hacer
+representatives.code.button: Ingresar el código
+representatives.code.heading: Ingrese el código de su representante
+representatives.code.intro: Quien quiera actuar en su nombre obtiene un código de %{app_name} y se lo da a usted. Ingrese solo el código de alguien a quien conozca y en quien confíe.
+representatives.code.label: Código de 8 caracteres
+representatives.code.question: '¿Alguien le dio un código?'
+representatives.description: Inician sesión con su propia cuenta y solo pueden hacer lo que usted permitió.
+representatives.errors.invalid_days: Elija por cuánto tiempo.
+representatives.errors.not_verified: Debe verificar su identidad con %{app_name} antes de que alguien pueda actuar en su nombre.
+representatives.errors.own_request: Este código es de su propia solicitud. Déselo a la persona en cuyo nombre quiere actuar.
+representatives.errors.rate_limited: Ingresó demasiados códigos incorrectos. Vuelva a intentarlo más tarde.
+representatives.errors.unknown_code: Ese código no es correcto o ya no funciona. Revíselo o pida uno nuevo.
+representatives.errors.unknown_scope: Elija al menos una cosa que pueda hacer.
+representatives.errors.unknown_to_service: Aún no ha iniciado sesión en ese servicio con %{app_name}. Inicie sesión allí una vez y luego vuelva a ingresar el código.
+representatives.heading: Personas que pueden actuar en su nombre
+representatives.remove.button: Eliminar
+representatives.remove.heading: '¿Eliminar a %{name}?'
+representatives.remove.intro: '%{name} ya no podrá actuar en su nombre en %{service}. Lo que ya hizo allí no cambia.'
+representatives.removed: Se eliminó a su representante.
+representatives.until: Hasta el %{date}
 risc.security_event.errors.alg_unsupported: algoritmo no admitido, debe firmarse con %{expected_alg}
 risc.security_event.errors.aud_invalid: notificación de audiencia no válida, prevista %{url}
 risc.security_event.errors.event_type_missing: evento ausente
@@ -2747,6 +2772,8 @@ user_mailer.please_reset_password.step_1: Visite el sitio web de %{app_name} y s
 user_mailer.please_reset_password.step_2: Seleccione “¿Olvidó su contraseña?” en la parte inferior de la página.
 user_mailer.please_reset_password.step_3: Siga las instrucciones para restablecer su contraseña.
 user_mailer.please_reset_password.subject: 'Actividad inusual: restablezca su contraseña de %{app_name}'
+user_mailer.representative_added.instructions_html: Usted permitió que %{name} actúe en su nombre en %{service}. Para ver lo que puede hacer o para eliminar a esta persona, %{sign_in_link_html} y vaya a “%{connected_services}”.
+user_mailer.representative_added.subject: Alguien ya puede actuar en su nombre en %{service}
 user_mailer.reset_password_instructions.footer: Este vínculo vence en %{expires} minutos.
 user_mailer.reset_password_instructions.gpo_letter_description: Si restablece su contraseña, el código de verificación que recibió en su carta ya no funcionará y tendrá que volver a verificar su identidad.
 user_mailer.reset_password_instructions.gpo_letter_header: Su carta está en camino
