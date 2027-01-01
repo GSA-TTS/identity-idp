@@ -10,7 +10,7 @@ class NativeAppAssociationPresenter
   # that the app's store build can finish. It can't finish a sign-in to an agency's website
   # (/openid_connect/authorize) or confirm a new account's email address (/sign_up/email/confirm).
   # It would open its start page, and what the address carried would be lost.
-  APP_LINK_PATHS = [].freeze
+  APP_LINK_PATHS = ['/verify/passport_chip'].freeze
 
   def apple_app_site_association
     {

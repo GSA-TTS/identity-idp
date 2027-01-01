@@ -74,6 +74,7 @@ make test     # run everything
 - [Security](docs/SECURITY.md)
 - [A/B testing](docs/ab-testing.md)
 - [Attempts API definition](docs/attempts-api/openapi.yml)
+- [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
 
 **How to**
 
