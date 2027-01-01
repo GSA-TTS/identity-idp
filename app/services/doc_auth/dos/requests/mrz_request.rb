@@ -55,6 +55,11 @@ module DocAuth
               extra:,
             )
           end
+        rescue JSON::ParserError => exception
+          handle_connection_error(
+            exception:,
+            correlation_id_received: response.headers['X-Correlation-ID'],
+          )
         end
 
         def endpoint

@@ -56,11 +56,6 @@ module Idv
       service_provider.issuer != active_profile.initiating_service_provider_issuer
     end
 
-    def initiating_sp_isnt_reproof_forcing?
-      active_profile.initiating_service_provider_issuer !=
-        IdentityConfig.store.reproof_forcing_service_provider
-    end
-
     def reproof_for_expired_documents?
       IdentityConfig.store.document_images_sharing_service_providers
         .include?(service_provider.issuer) && active_profile.document_artifacts.retained.empty?

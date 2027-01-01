@@ -72,6 +72,10 @@ RSpec.describe IdentityJobLogSubscriber, type: :job do
         name: 'TestEvent',
       )
 
+      expect(subscriber).to receive(:info) do |str|
+        expect(JSON.parse(str, symbolize_names: true)).to include(job_id: '1', wait_ms: 1000)
+      end
+
       hash = subscriber.enqueue_retry(event)
       expect(hash[:wait_ms]).to eq 1000
       expect(hash[:duration_ms]).to eq 1

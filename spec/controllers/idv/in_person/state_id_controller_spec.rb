@@ -118,6 +118,17 @@ RSpec.describe Idv::InPerson::StateIdController do
       expect(@analytics).to have_logged_event(analytics_name, analytics_args)
     end
 
+    it 'keeps the expiration date in the session when the page is viewed' do
+      subject.user_session['idv/in_person'][:pii_from_user] = { state_id_expiration: '2030-12-31' }
+
+      get :show
+
+      expect(subject.extra_view_variables[:pii]).to include(id_expiration: '2030-12-31')
+      expect(subject.user_session['idv/in_person'][:pii_from_user]).to include(
+        state_id_expiration: '2030-12-31',
+      )
+    end
+
     it 'has correct extra_view_variables' do
       expect(subject.extra_view_variables).to include(
         form: Idv::StateIdForm,
@@ -382,6 +393,37 @@ RSpec.describe Idv::InPerson::StateIdController do
           expect(pii_from_user).not_to have_key(:id_expiration)
           expect(pii_from_user).not_to have_key(:id_expiration_option)
           expect(response).to be_redirect
+        end
+      end
+
+      context 'when a saved date is cleared' do
+        let(:id_expiration) { { month: '', day: '', year: '' } }
+
+        it 'does not keep the saved date' do
+          subject.user_session['idv/in_person'][:pii_from_user] = {
+            state_id_expiration: '2030-12-31',
+          }
+
+          put :update, params: params
+
+          expect(response).to be_redirect
+          expect(pii_from_user[:state_id_expiration]).to be_blank
+        end
+      end
+
+      context 'when a saved date is changed and validation errors force a re-render' do
+        let(:formatted_expiration) { '2031-06-15' }
+        let(:params) { super().deep_merge(identity_doc: { first_name: 'S@ndy!' }) }
+
+        it 'shows the date that was submitted' do
+          subject.user_session['idv/in_person'][:pii_from_user] = {
+            state_id_expiration: '2030-12-31',
+          }
+
+          put :update, params: params
+
+          expect(response).to render_template :show
+          expect(subject.extra_view_variables[:parsed_expiration]).to eq(Date.new(2031, 6, 15))
         end
       end
 
@@ -725,6 +767,28 @@ RSpec.describe Idv::InPerson::StateIdController do
 
           expect(@analytics).to have_logged_event(:idv_ipp_aamva_verification_polling_wait)
         end
+
+        it 'renders the same wait page for a background poll' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response).to render_template('shared/wait')
+          expect(@analytics).to have_logged_event(:idv_ipp_aamva_verification_polling_wait)
+        end
+      end
+
+      context 'when the AAMVA check was already handled, such as in another tab' do
+        it 'tells a background poll to reload without logging a visit' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(
+            'IdV: in person proofing state_id visited',
+          )
+        end
       end
 
       context 'when async AAMVA check completes successfully' do
@@ -752,6 +816,16 @@ RSpec.describe Idv::InPerson::StateIdController do
           get :show
 
           expect(response).to redirect_to(idv_in_person_ssn_url)
+        end
+
+        it 'tells a background poll to reload without handling the result' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(subject.idv_session.ipp_aamva_result).to be_nil
+          expect(@analytics).not_to have_logged_event(:idv_ipp_aamva_verification_completed)
         end
 
         it 'stores AAMVA result in idv_session' do

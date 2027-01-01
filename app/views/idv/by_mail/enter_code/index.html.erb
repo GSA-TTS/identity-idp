@@ -22,7 +22,6 @@
   <%= simple_form_for(
         @gpo_verify_form,
         url: idv_verify_by_mail_enter_code_path,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(title: nds_title, subtitle: nds_subtitle) do |page| %>
       <% unless @can_request_another_letter %>
@@ -105,7 +104,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

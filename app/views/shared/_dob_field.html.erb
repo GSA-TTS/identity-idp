@@ -8,6 +8,7 @@ locals:
       nds: local_assigns.fetch(:nds, false),
       single_field: local_assigns.fetch(:nds, false),
       name: :dob,
+      autocomplete: 'bday',
       required: true,
       min: '1900-01-01',
       max: Time.zone.today,
