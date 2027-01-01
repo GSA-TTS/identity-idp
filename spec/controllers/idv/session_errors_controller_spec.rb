@@ -278,6 +278,18 @@ RSpec.describe Idv::SessionErrorsController do
         response
 
         expect(flash[:resolution_warning_attempts]).to eq(IdentityConfig.store.idv_max_attempts - 1)
+        expect(flash[:resolution_warning_stepdown]).to be_nil
+      end
+
+      context 'with a driver\'s license after a failure counted toward stepping down' do
+        before { controller.idv_session.stepdown_attempts = 1 }
+
+        it 'passes the stepdown retry and 1 remaining attempt to verify info' do
+          expect(response).to redirect_to(idv_verify_info_url)
+          expect(flash[:resolution_warning]).to eq('sessions')
+          expect(flash[:resolution_warning_stepdown]).to eq(true)
+          expect(flash[:resolution_warning_attempts]).to eq(1)
+        end
       end
 
       context 'when the user requested a passport book for online document capture' do

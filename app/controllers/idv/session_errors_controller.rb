@@ -111,6 +111,7 @@ module Idv
     def redirect_to_verify_info_with_warning(warning)
       flash[:resolution_warning] = warning.to_s
       flash[:resolution_warning_attempts] = @remaining_submit_attempts if @remaining_submit_attempts
+      flash[:resolution_warning_stepdown] = true if @stepdown_retry
       redirect_to idv_verify_info_url
     end
 

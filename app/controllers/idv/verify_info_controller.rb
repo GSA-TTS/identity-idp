@@ -27,6 +27,7 @@ module Idv
       @had_barcode_read_failure = idv_session.had_barcode_read_failure
       @resolution_warning = flash[:resolution_warning]
       @resolution_warning_attempts = flash[:resolution_warning_attempts]
+      @resolution_warning_stepdown = flash[:resolution_warning_stepdown].present?
       process_async_state(async_state)
     end
 
