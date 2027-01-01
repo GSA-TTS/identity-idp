@@ -1,0 +1,27 @@
+<% self.title = 'Test RiskOS Configuration' %>
+<h1>Test RiskOS Configuration</h1>
+<p>
+  The outcome of each product's next evaluation. Login.gov applies its own rules to the result of
+  each check, so a review decision from RiskOS alone does not fail anyone.
+</p>
+<hr />
+
+<%= form_tag(test_mock_socure_riskos_url, method: :post) do %>
+  <% { docv: 'Document verification', kyc: 'KYC', phone_risk: 'Phone Risk' }.each do |product, label| %>
+    <fieldset class="usa-fieldset margin-bottom-2">
+      <legend class="usa-legend text-bold"><%= label %></legend>
+      <% Proofing::Mock::SocureRiskos::OUTCOMES.each do |outcome| %>
+        <div class="usa-radio">
+          <%= radio_button_tag(
+                "outcomes[#{product}]",
+                outcome.id,
+                Proofing::Mock::SocureRiskos.instance.outcomes[product] == outcome.id,
+                class: 'usa-radio__input',
+              ) %>
+          <%= label_tag("outcomes_#{product}_#{outcome.id}", outcome.text, class: 'usa-radio__label') %>
+        </div>
+      <% end %>
+    </fieldset>
+  <% end %>
+  <%= submit_tag 'Save', class: 'usa-button' %>
+<% end %>

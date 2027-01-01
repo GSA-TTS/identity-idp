@@ -180,6 +180,14 @@ RSpec.describe DocAuth::Socure::Riskos::DocumentRequest do
       before { allow(DocAuth::Mock::Socure.instance).to receive(:enabled?).and_return(true) }
 
       it { is_expected.to eq(false) }
+
+      context 'when the local RiskOS mock is in use too' do
+        before do
+          allow(Proofing::Mock::SocureRiskos.instance).to receive(:enabled?).and_return(true)
+        end
+
+        it { is_expected.to eq(true) }
+      end
     end
   end
 end
