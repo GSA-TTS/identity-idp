@@ -9423,6 +9423,14 @@ module AnalyticsEvents
     )
   end
 
+  # A service provider requested a Social Security number for a person who verified with an
+  # Individual Taxpayer Identification Number (ITIN). The ITIN was not released.
+  # @param [String] issuer The service provider's issuer
+  # @param [Symbol] protocol The federation protocol (oidc or saml)
+  def sp_itin_withheld(issuer:, protocol:, **extra)
+    track_event(:sp_itin_withheld, issuer:, protocol:, **extra)
+  end
+
   # Tracks when a user is redirected back to the service provider
   # @param [Integer] ial
   # @param [Integer] billed_ial
