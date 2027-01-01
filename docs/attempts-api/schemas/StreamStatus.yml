@@ -1,5 +1,9 @@
 type: object
 properties:
+  reason:
+    type: string
+    example: not_yet_implemented
+    description: Why the stream has this status.
   status:
     type: string
     example: disabled

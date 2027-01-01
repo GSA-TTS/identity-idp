@@ -10,10 +10,12 @@ allOf:
           An OPTIONAL object. An associative array of attributes and errors if success is false
         properties:
           otp:
-            type: string
+            type: array
             description: An OPTIONAL key if the code does not match
-            enum:
-              - confirmation_code_incorrect
+            items:
+              type: string
+              enum:
+                - confirmation_code_incorrect
       success:
         type: boolean
         description: |

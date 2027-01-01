@@ -1,6 +1,7 @@
 description: |
   The initial interaction of an Agent initiating the process of the identity proofing agent flow.
 allOf:
+  - $ref: '../shared/EventProperties.yml'
   - type: object
     properties:
       proofing_agent_id:
@@ -40,6 +41,15 @@ allOf:
         type: string
       ssn:
         type: string
+      document_type:
+        type: string
+        description: The type of the identity document
+        enum:
+          - drivers_license
+          - identification_card
+          - passport
+          - passport_card
+          - state_id_card
       document_state_jurisdiction:
         type: string
         description: Driver's licenses document_state
@@ -270,11 +280,9 @@ allOf:
                 - 'cannot include both state_id and passport'
                 - 'either state_id or passport must be present'
           error:
-            type: array
-            items:
-              type: string
-              enum:
-                - 'Missing required headers: X-Correlation-ID'
+            type: string
+            enum:
+              - 'Missing required headers: X-Correlation-ID'
       success:
         type: boolean
         description: |

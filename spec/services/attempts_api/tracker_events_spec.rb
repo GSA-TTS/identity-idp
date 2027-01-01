@@ -27,15 +27,30 @@ RSpec.describe AttemptsApi::TrackerEvents do
     AttemptsApi::TrackerEvents.instance_methods
   end
 
+  let(:tracker) do
+    Class.new do
+      include AttemptsApi::TrackerEvents
+
+      attr_reader :event_type, :metadata
+
+      def track_event(event_type, metadata = {})
+        @event_type = event_type
+        @metadata = metadata
+      end
+    end.new
+  end
+
   @event_data.each do |name, props|
     it "defines a method for #{name} with the correct properties" do
       expect(methods).to include(name.underscore.to_sym)
 
       method = AttemptsApi::TrackerEvents.instance_method(name.underscore.to_sym)
+      required_args = method.parameters.filter_map { |type, param| [param, {}] if type == :keyreq }
+      tracker.public_send(name.underscore, **required_args.to_h)
 
-      # Remove :user_id from the method parameters as it is not part of the API
-      method_props = method.parameters.map(&:last).reject { |param| param == :user_id }
-      expect(method_props).to match_array(props)
+      expect(tracker.event_type).to eq(name.underscore.dasherize)
+      # Remove :user_id from the sent properties as it is not part of the API
+      expect(tracker.metadata.keys - [:user_id]).to match_array(props)
     end
   end
 end
