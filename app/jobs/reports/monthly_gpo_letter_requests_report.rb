@@ -6,7 +6,13 @@ module Reports
   class MonthlyGpoLetterRequestsReport < BaseReport
     REPORT_NAME = 'monthly-usps-letter-requests-report'
 
-    def perform(_date, start_time: first_of_this_month, end_time: end_of_today)
+    # Runs just after midnight, before that day's letters are sent, so it reports the month of
+    # the day before. The run on the 1st reports the whole of the month that just ended.
+    def perform(date, start_time: nil, end_time: nil)
+      report_day = date.to_date.yesterday
+      start_time ||= report_day.beginning_of_month.beginning_of_day
+      end_time ||= report_day.end_of_day
+
       daily_results = transaction_with_timeout do
         ::LetterRequestsToGpoFtpLog.where(ftp_at: start_time..end_time)
       end
