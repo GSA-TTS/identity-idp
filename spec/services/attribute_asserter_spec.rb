@@ -172,6 +172,17 @@ RSpec.describe AttributeAsserter do
             it 'transliterates attributes to ASCII' do
               expect(get_asserted_attribute(user, :first_name)).to eq 'Jane'
             end
+
+            context 'when the user has no value for a requested attribute' do
+              let(:attribute_bundle) { %w[first_name middle_name phone ascii] }
+              let(:decrypted_pii) { Pii::Attributes.new_from_hash(first_name: 'Jåné') }
+
+              it 'returns nil for that attribute' do
+                expect(get_asserted_attribute(user, :first_name)).to eq 'Jane'
+                expect(get_asserted_attribute(user, :middle_name)).to be_nil
+                expect(get_asserted_attribute(user, :phone)).to be_nil
+              end
+            end
           end
 
           context 'Service Provider does not specify bundle' do
