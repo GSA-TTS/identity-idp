@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runs the hooks a person already has, and then this project's checks. Each hook calls it with its
+# own name.
+hook=$1
+shift
+input=
+if [ "$hook" = pre-push ]; then input=$(cat); fi
+
+# core.hooksPath in this project takes the place of these two, so call them here.
+global=$(git config --global --type=path core.hooksPath)
+for directory in "$global" "$(git rev-parse --git-common-dir)/hooks"; do
+  if [ -n "$directory" ] && [ -x "$directory/$hook" ]; then
+    printf '%s\n' "$input" | "$directory/$hook" "$@" || exit
+  fi
+done
+
+if ! ruby -e 'exit RUBY_VERSION.to_f >= 3' 2>/dev/null; then
+  echo "Skipped the checks in scripts/commit_rules.rb: they need Ruby 3 or later." >&2
+  exit 0
+fi
+
+printf '%s\n' "$input" |
+  ruby "$(git rev-parse --show-toplevel)/scripts/commit_rules.rb" "$hook" "$@"

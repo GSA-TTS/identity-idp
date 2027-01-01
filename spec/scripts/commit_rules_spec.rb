@@ -123,6 +123,43 @@ RSpec.describe CommitRules do
       described_class.pre_push("refs/heads/feature #{head} refs/heads/feature #{since}\n")
     end
 
+    describe 'the hooks' do
+      let(:hooks) { File.expand_path('../../.githooks', __dir__) }
+      let(:bin) { File.expand_path('bin') }
+      let(:environment) { { 'GIT_CONFIG_GLOBAL' => File.expand_path('global') } }
+
+      def script(path, content)
+        FileUtils.mkdir_p(File.dirname(path))
+        File.write(path, "#!/bin/sh\n#{content}\n")
+        File.chmod(0o755, path)
+      end
+
+      def run_hook(name, *args, **)
+        Open3.capture2e(environment, File.join(hooks, name), *args, **)
+      end
+
+      it "runs a person's own hooks first, and stops when one fails" do
+        script('global-hooks/pre-push', 'echo "global: $(cat)"')
+        script('.git/hooks/pre-push', 'echo "own: $(cat)"; exit 3')
+        git('config', '--file', 'global', 'core.hooksPath', File.expand_path('global-hooks'))
+
+        output, status = run_hook('pre-push', stdin_data: "refs\n")
+
+        expect(output).to eq("global: refs\nown: refs\n")
+        expect(status.exitstatus).to eq(3)
+      end
+
+      it 'skips the checks when Ruby is too old' do
+        script('bin/ruby', 'exit 1')
+        environment['PATH'] = "#{bin}:#{ENV['PATH']}"
+
+        output, status = run_hook('commit-msg', 'message')
+
+        expect(output).to include('they need Ruby 3 or later')
+        expect(status).to be_success
+      end
+    end
+
     describe '.pre_commit' do
       it 'refuses a commit to main' do
         git('switch', '--quiet', 'main')
@@ -218,6 +255,14 @@ RSpec.describe CommitRules do
         expect(push_problems).to contain_exactly(/This push has 7 new commits/)
         expect(push_problems(since: pushed)).to contain_exactly(/This push has 6 new commits/)
         expect(push_problems(since: git('rev-parse', 'HEAD~1'))).to eq([])
+      end
+
+      it 'does not count the branches below it in a stack' do
+        below = commit("Add one#{changelog}", 'a' => '1')
+        git('update-ref', 'refs/remotes/origin/below', below)
+        5.times { |index| commit("Add #{index}", 'b' => index.to_s) }
+
+        expect(push_problems).to eq([])
       end
 
       it 'refuses a merge of main that had no conflict' do

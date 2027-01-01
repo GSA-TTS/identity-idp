@@ -202,19 +202,21 @@ module CommitRules
       if remote_ref == "refs/heads/#{MAIN}"
         next ["Open a pull request instead of pushing to #{MAIN}."]
       end
-      push_problems(commit:, remote_commit:, main: "#{remote}/#{MAIN}")
+      push_problems(commit:, remote_commit:, remote:)
     end
   end
 
-  def push_problems(commit:, remote_commit:, main:)
+  def push_problems(commit:, remote_commit:, remote:)
+    main = "#{remote}/#{MAIN}"
     return [] if !commit?(main)
-    known = commit?(remote_commit) ? [remote_commit] : []
-    commits = log(commit, '--no-merges', *exclude(main, *known))
+    # Not what the remote already has, such as the branches below this one in a stack.
+    fresh = ['--not', "--remotes=#{remote}"]
+    fresh << remote_commit if commit?(remote_commit)
 
     [
-      *unfinished_problems(commits),
-      *amount_problems(commits),
-      *merge_problems(commit, main, known),
+      *unfinished_problems(log(commit, '--no-merges', *fresh)),
+      *amount_problems(log(commit, '--no-merges', *fresh)),
+      *merge_problems(commit, main, fresh),
       *changelog_missing_problems(commit, main),
     ]
   end
@@ -237,8 +239,8 @@ module CommitRules
   end
 
   # Merging main in when nothing conflicts makes CI start over and can drop an approval.
-  def merge_problems(commit, main, known)
-    log(commit, '--merges', '--first-parent', *exclude(main, *known)).filter_map do |sha, _summary|
+  def merge_problems(commit, main, fresh)
+    log(commit, '--merges', '--first-parent', *fresh).filter_map do |sha, _summary|
       ours, theirs, *others = git('rev-parse', "#{sha}^@").split
       next if others.any? || !ancestor?(theirs, main)
       next if !clean_merge?(ours, theirs)
@@ -248,15 +250,11 @@ module CommitRules
   end
 
   def changelog_missing_problems(commit, main)
-    return [] if log(commit, *exclude(main)).empty?
+    return [] if log(commit, '--not', main).empty?
     return [] if commit_messages_contain_skip_changelog?(main, commit)
     return [] if generate_changelog(get_git_log(main, commit)).any?
     ['No commit has a changelog line, such as "changelog: Bug Fixes, Sign in, Keep the email ' \
       'address after an error".']
-  end
-
-  def exclude(*commits)
-    commits.map { |commit| "^#{commit}" }
   end
 
   # @return [Array<(String, String)>] short commit and summary

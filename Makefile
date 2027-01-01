@@ -63,7 +63,7 @@ setup $(CONFIG): config/application.yml.default ## Runs setup scripts (updates p
 	bin/setup
 
 hooks: ## Turns on the Git hooks that check commits against CONTRIBUTING.md
-	git config core.hooksPath .githooks
+	git config --local core.hooksPath .githooks
 
 check: lint test ## Runs lint tests and spec tests
 

@@ -87,7 +87,8 @@ the commit.
 ### Checks before you commit and push
 
 Git checks these rules for you on your own computer. `make setup` turns the checks on, and
-`make hooks` does only that.
+`make hooks` does only that. If you already have hooks for all your repositories, such as a secret
+scanner, `make setup` leaves them as they are, and `make hooks` runs both.
 
 - **When you commit:** you are on a branch, text is in all four languages, spec files are named
   correctly, and RuboCop, ERB Lint, ESLint and Stylelint pass on the files you staged. They don't
