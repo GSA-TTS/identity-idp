@@ -99,6 +99,44 @@ RSpec.describe Proofing::LexisNexis::InstantVerify::Proofer do
       end
     end
 
+    context 'when the vendor takes too long to respond' do
+      it 'returns a timeout result' do
+        stub_request(:post, verification_request.url)
+          .to_raise(Net::ReadTimeout.new('#<TCPSocket:(closed)>'))
+
+        result = subject.proof(applicant)
+
+        expect(result.exception).to be_a(Proofing::TimeoutError)
+        expect(result.timed_out?).to eq(true)
+      end
+    end
+
+    context 'when the connection cannot be opened in time' do
+      it 'returns a timeout result' do
+        stub_request(:post, verification_request.url).to_raise(
+          Net::OpenTimeout.new(
+            'Failed to open TCP connection to example.com:443 (execution expired)',
+          ),
+        )
+
+        result = subject.proof(applicant)
+
+        expect(result.exception).to be_a(Proofing::TimeoutError)
+        expect(result.timed_out?).to eq(true)
+      end
+    end
+
+    context 'when the connection is refused' do
+      it 'returns a result with an exception that is not a timeout' do
+        stub_request(:post, verification_request.url).to_raise(Errno::ECONNREFUSED)
+
+        result = subject.proof(applicant)
+
+        expect(result.exception).to be_a(Proofing::LexisNexis::RequestError)
+        expect(result.timed_out?).to eq(false)
+      end
+    end
+
     context 'when an error is raised' do
       it 'returns a result with an exception' do
         stub_request(
