@@ -85,16 +85,20 @@ function updateOTPDeliveryMethods(event: Event) {
     method.disabled = !isSupported;
     if (!isSupported) {
       setHintText(getHintTextForDisabledDeliveryOption(delivery, location));
-
-      if (method.checked) {
-        method.checked = false;
-        const nextEnabledInput = getFirstEnabledInput(methods);
-        if (nextEnabledInput) {
-          nextEnabledInput.checked = true;
-        }
-      }
     }
   });
+
+  // Once every method reflects the new country, keep one of its supported methods selected. This
+  // includes a method that was disabled for the previous country.
+  if (!methods.some((method) => method.checked && !method.disabled)) {
+    methods.forEach((method) => {
+      method.checked = false;
+    });
+    const nextEnabledInput = getFirstEnabledInput(methods);
+    if (nextEnabledInput) {
+      nextEnabledInput.checked = true;
+    }
+  }
 
   const isAllMethodsDisabled = isAllDisabled(methods);
   toggleDeliveryPreferencesVisible(!isAllMethodsDisabled);

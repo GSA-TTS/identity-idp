@@ -230,6 +230,37 @@ RSpec.feature 'Two Factor Authentication' do
         expect(page).to have_content(
           t('two_factor_authentication.otp_delivery_preference.instruction'),
         )
+        expect(sms_radio).to match_css(':checked')
+      end
+
+      scenario 'selects the remaining delivery option when moving between countries', :js do
+        sign_in_before_2fa
+        select_2fa_option(:phone)
+
+        option_with_disabled_voice = page.find(
+          '.phone-input__international-code :nth-child(2)',
+          visible: :all,
+        )
+        option_with_disabled_voice.execute_script('this.dataset.supportsVoice = "false"')
+        option_with_disabled_voice.execute_script('this.dataset.supportsSms = "true"')
+        option_with_disabled_sms = page.find(
+          '.phone-input__international-code :nth-child(3)',
+          visible: :all,
+        )
+        option_with_disabled_sms.execute_script('this.dataset.supportsVoice = "true"')
+        option_with_disabled_sms.execute_script('this.dataset.supportsSms = "false"')
+
+        sms_radio = page.find('.js-otp-delivery-preference[value="sms"]', visible: :all)
+        voice_radio = page.find('.js-otp-delivery-preference[value="voice"]', visible: :all)
+
+        select_country_and_type_phone_number(country: option_with_disabled_voice['value'].downcase)
+        expect(sms_radio).to match_css(':checked')
+        expect(voice_radio).to match_css(':disabled')
+
+        select_country_and_type_phone_number(country: option_with_disabled_sms['value'].downcase)
+        expect(sms_radio).to match_css(':disabled')
+        expect(sms_radio).not_to match_css(':checked')
+        expect(voice_radio).to match_css(':checked')
       end
 
       scenario 'allows a user to continue typing even if a number is invalid', :js do
