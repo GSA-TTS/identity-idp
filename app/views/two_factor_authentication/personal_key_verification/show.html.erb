@@ -27,7 +27,6 @@
       <%= simple_form_for(
             @personal_key_form,
             url: login_two_factor_personal_key_path,
-            html: { data: { nds_submit_gate: true } },
           ) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <%= render NDS::InputComponent.new(
@@ -54,7 +53,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('formatted-fields', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('formatted-fields', preload_links_header: false) %>
 <% else %>
 <% self.title = t('titles.enter_2fa_code.security_code') %>
 

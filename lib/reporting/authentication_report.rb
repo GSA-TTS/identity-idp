@@ -123,10 +123,6 @@ module Reporting
       data[Events::SP_REDIRECT].count
     end
 
-    def oidc_auth_request
-      data[Events::OIDC_AUTH_REQUEST].count
-    end
-
     def sp_redirect_initiated_after_oidc
       @sp_redirect_initiated_after_oidc ||=
         (data[Events::SP_REDIRECT] & data[Events::OIDC_AUTH_REQUEST]).count
@@ -206,6 +202,8 @@ module Reporting
 
     # @return [String]
     def format_as_percent(numerator:, denominator:)
+      return '0.0%' if denominator.zero?
+
       (100 * numerator.to_f / denominator.to_f).round(2).to_s + '%'
     end
   end

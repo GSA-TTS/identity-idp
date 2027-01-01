@@ -166,14 +166,6 @@ module DocAuth
           portrait_match_results&.dig(:FaceMatchResult)
         end
 
-        def product_status_passed?
-          product_status == 'pass'
-        end
-
-        def doc_auth_result_passed?
-          doc_auth_result == 'Passed'
-        end
-
         def doc_auth_result_attention?
           doc_auth_result == 'Attention'
         end

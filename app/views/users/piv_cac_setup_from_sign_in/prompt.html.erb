@@ -4,7 +4,6 @@
   <%= simple_form_for(
         '',
         url: submit_new_piv_cac_url,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('titles.piv_cac_login.add'),
@@ -30,7 +29,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('titles.piv_cac_login.add')) %>
 

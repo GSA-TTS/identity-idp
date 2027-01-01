@@ -6,7 +6,7 @@ interface SelectOnlyBehavior {
 }
 
 // The design system's `comboBox` export wraps the USWDS combo box with its select-only behavior
-// (`.usa-combo-box[data-select-only]`): a read-only floating field over the native select, which
+// (`.usa-combo-box[data-select-only]`): a read-only field over the native select, which
 // keeps the submitted name and value. The published typings don't describe the wrapper, so read
 // it off the module without a static member check.
 const { comboBox } = designSystem as unknown as { comboBox: SelectOnlyBehavior };
@@ -49,19 +49,10 @@ function carryDescription(group: Element) {
 }
 
 /**
- * Server-rendered NDS selects start as plain form groups (label above the native select) and
- * become floating-label groups only once the combo box takes over.
+ * NDS selects keep their label above the field, like every NDS input, so the combo box is
+ * the only enhancement.
  */
-function floatLabels(root: HTMLElement) {
-  const groups = Array.from(root.querySelectorAll('[data-nds-floating-select]'));
-  if (root.matches('[data-nds-floating-select]')) {
-    groups.push(root);
-  }
-  groups.forEach((group) => group.classList.add('usa-input-group--floating'));
-}
-
 export function enhanceNDSSelects(root: HTMLElement = document.body) {
-  floatLabels(root);
   comboBox.on(root);
   const groups = root.matches(SELECTOR) ? [root] : Array.from(root.querySelectorAll(SELECTOR));
   groups.forEach(carryDescription);
@@ -73,7 +64,7 @@ export function enhanceNDSSelects(root: HTMLElement = document.body) {
 export function observeNDSSelects(root: HTMLElement) {
   const enhanceNew = () =>
     root
-      .querySelectorAll<HTMLElement>('[data-nds-floating-select]:not(.usa-input-group--floating)')
+      .querySelectorAll<HTMLElement>(`${SELECTOR}:not([data-enhanced])`)
       .forEach((group) => enhanceNDSSelects(group));
   enhanceNew();
   const observer = new MutationObserver(enhanceNew);
@@ -85,6 +76,6 @@ export function removeNDSSelects(root: HTMLElement = document.body) {
   comboBox.off(root);
 }
 
-if (process.env.NODE_ENV !== 'test' && document.querySelector('[data-nds-floating-select]')) {
+if (process.env.NODE_ENV !== 'test' && document.querySelector(SELECTOR)) {
   enhanceNDSSelects();
 }

@@ -189,7 +189,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       render
 
       expect(rendered).to have_selector(
-        'form#webauthn-form[data-nds-submit-gate] section.auth.auth--form-page',
+        'form#webauthn-form section.auth.auth--form-page',
       )
     end
 

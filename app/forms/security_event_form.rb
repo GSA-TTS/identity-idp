@@ -76,7 +76,11 @@ class SecurityEventForm
 
   # @return [Array(Hash, Hash)] parses JWT into [payload, headers]
   def parse_jwt
-    JWT.decode(body, nil, false, algorithm: 'RS256', leeway: Float::INFINITY)
+    payload, headers = JWT.decode(
+      body, nil, false, algorithm: 'RS256', leeway: Float::INFINITY
+    )
+    raise JWT::DecodeError, 'payload is not an object' if !payload.is_a?(Hash)
+    [payload, headers]
   rescue JWT::DecodeError
     @error_code = ErrorCodes::JWT_PARSE
     [{}, {}]
@@ -246,22 +250,31 @@ class SecurityEventForm
   end
 
   def event
-    jwt_payload.dig('events', event_type) || {}
+    matching_event = events[event_type]
+    matching_event.is_a?(Hash) ? matching_event : {}
+  end
+
+  def events
+    jwt_payload['events'].is_a?(Hash) ? jwt_payload['events'] : {}
+  end
+
+  def subject
+    event['subject'].is_a?(Hash) ? event['subject'] : {}
   end
 
   def event_type
-    return nil if jwt_payload['events'].blank?
+    return nil if events.blank?
 
-    matching_event_types = jwt_payload['events'].keys & SecurityEvent::EVENT_TYPES
+    matching_event_types = events.keys & SecurityEvent::EVENT_TYPES
     if matching_event_types.present?
       matching_event_types.first
     else
-      jwt_payload['events'].keys.first
+      events.keys.first
     end
   end
 
   def subject_type
-    event.dig('subject', 'subject_type')
+    subject['subject_type']
   end
 
   def identity
@@ -277,14 +290,14 @@ class SecurityEventForm
 
   def identity_from_agency_identity
     AgencyIdentity.find_by(
-      uuid: event.dig('subject', 'sub'),
+      uuid: subject['sub'],
       agency_id: service_provider.agency_id,
     )
   end
 
   def identity_from_identity
     ServiceProviderIdentity.find_by(
-      uuid: event.dig('subject', 'sub'),
+      uuid: subject['sub'],
       service_provider: service_provider.issuer,
     )
   end
@@ -294,7 +307,7 @@ class SecurityEventForm
   end
 
   def occurred_at
-    occurred_at_int = event.dig('occurred_at')
+    occurred_at_int = Integer(event['occurred_at'], exception: false)
     Time.zone.at(occurred_at_int) if occurred_at_int
   end
 

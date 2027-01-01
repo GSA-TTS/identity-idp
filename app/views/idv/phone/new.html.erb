@@ -26,7 +26,6 @@
             alert_target: '#form-steps-wait-alert',
             wait_step_path: idv_phone_path,
             poll_interval_ms: IdentityConfig.store.poll_rate_for_verify_in_seconds * 1000,
-            nds_submit_gate: true,
           },
         },
       ) do |f| %>
@@ -114,7 +113,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('form-steps-wait', 'nds-auth-submit-gate', 'nds-idv-phone-alert', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('form-steps-wait', 'nds-idv-phone-alert', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

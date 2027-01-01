@@ -210,6 +210,32 @@ RSpec.describe AttributeAsserter do
                        aal ial],
                   )
               end
+
+              context 'when the person verified with an ITIN' do
+                let(:user) do
+                  create(
+                    :profile, :active, :verified,
+                    proofing_components: { national_id_type: Idp::Constants::NationalIdType::ITIN }
+                  ).user
+                end
+
+                it 'does not release the ITIN as an SSN' do
+                  expect(user.asserted_attributes.keys)
+                    .to eq(
+                      %i[uuid email first_name last_name phone_verified phone verified_at aal ial],
+                    )
+                end
+
+                it 'tracks that the ITIN was withheld' do
+                  user.asserted_attributes
+
+                  expect(fake_analytics).to have_logged_event(
+                    :sp_itin_withheld,
+                    issuer: service_provider.issuer,
+                    protocol: :saml,
+                  )
+                end
+              end
             end
           end
 
