@@ -13,7 +13,7 @@ RSpec.describe RiscDeliveryJob do
     let(:issuer) { 'issuer1' }
     let(:job) { RiscDeliveryJob.new }
     let(:job_analytics) { FakeAnalytics.new }
-    let(:jwt) { JWT.encode({ foo: 'bar' }, 'a') }
+    let(:jwt) { JWT.encode({ foo: 'bar', exp: 12.hours.from_now.to_i }, 'a') }
     let(:now) { 5.hours.ago }
     let(:push_notification_url) { 'https://push.example.gov' }
 
@@ -22,6 +22,7 @@ RSpec.describe RiscDeliveryJob do
         client_id: issuer,
         event_type: event_type,
         success: false,
+        attempts: 1,
       }
     end
 
@@ -92,10 +93,11 @@ RSpec.describe RiscDeliveryJob do
             )
           end
 
-          expect(a_request(:post, push_notification_url)).to have_been_made.times(2)
+          expect(a_request(:post, push_notification_url)).to have_been_made.times(11)
           expect(job_analytics).to have_logged_event(
             :risc_security_event_pushed,
             risc_event_payload.merge(
+              attempts: 11,
               error: 'Exception from WebMock',
             ),
           )
@@ -133,10 +135,11 @@ RSpec.describe RiscDeliveryJob do
             )
           end
 
-          expect(a_request(:post, push_notification_url)).to have_been_made.times(2)
+          expect(a_request(:post, push_notification_url)).to have_been_made.times(11)
           expect(job_analytics).to have_logged_event(
             :risc_security_event_pushed,
             risc_event_payload.merge(
+              attempts: 11,
               error: 'Exception from WebMock',
             ),
           )
@@ -178,10 +181,11 @@ RSpec.describe RiscDeliveryJob do
             )
           end
 
-          expect(@connection).to have_received(:post).exactly(2)
+          expect(@connection).to have_received(:post).exactly(11)
           expect(job_analytics).to have_logged_event(
             :risc_security_event_pushed,
             risc_event_payload.merge(
+              attempts: 11,
               error: 'Connection refused',
             ),
           )
@@ -260,6 +264,7 @@ RSpec.describe RiscDeliveryJob do
           expect(job_analytics).to have_logged_event(
             :risc_security_event_pushed,
             risc_event_payload.merge(
+              attempts: 0,
               error: 'RedisRateLimiter::LimitError',
             ),
           )
@@ -297,10 +302,216 @@ RSpec.describe RiscDeliveryJob do
     end
   end
 
+  describe 'trying again' do
+    let(:job_analytics) { FakeAnalytics.new }
+    let(:url) { 'https://push.example.gov' }
+    let(:sent_at) { Time.zone.now.change(usec: 0) }
+    let(:jwt) { JWT.encode({ jti: 'abc', exp: (sent_at + 12.hours).to_i }, 'a') }
+    let(:event) { { client_id: 'issuer1', event_type: 'password-reset' } }
+    let(:queue) { ActiveJob::Base.queue_adapter.enqueued_jobs }
+
+    before do
+      ActiveJob::Base.queue_adapter = :test
+      allow_any_instance_of(described_class).to receive(:analytics).and_return(job_analytics)
+      travel_to(sent_at)
+    end
+
+    def deliver_later
+      described_class.perform_later(
+        push_notification_url: url,
+        jwt:,
+        event_type: 'password-reset',
+        issuer: 'issuer1',
+      )
+    end
+
+    # Runs each waiting job at the time it is due, the way a worker would
+    # @return [Array<Float>] how long each job waited after the one before it
+    def work_until_done
+      waits = []
+      while (next_job = queue.min_by { |job| job[:at].to_f })
+        queue.delete(next_job)
+        due = next_job[:at] ? Time.zone.at(next_job[:at]) : Time.zone.now
+        waits << (due - Time.zone.now) if next_job[:at]
+        travel_to(due, with_usec: true) if due > Time.zone.now
+        ActiveJob::Base.execute(next_job.except(:job, :args, :queue, :at, :priority))
+      end
+      waits
+    end
+
+    it 'sends the same token again until the server recovers' do
+      request = stub_request(:post, url).with(body: jwt)
+        .to_return({ status: 503 }, { status: 500 }, { status: 202 })
+
+      deliver_later
+      waits = work_until_done
+
+      expect(request).to have_been_requested.times(3)
+      expect(waits).to match([be_between(3, 3.2), be_between(18, 20.5)])
+      expect(job_analytics.events[:risc_security_event_pushed].length).to eq(1)
+      expect(job_analytics).to have_logged_event(
+        :risc_security_event_pushed,
+        event.merge(success: true, status: 202, attempts: 3),
+      )
+    end
+
+    it 'gives up after eleven tries over about seven hours and logs one failure' do
+      request = stub_request(:post, url).to_return(status: 503)
+
+      deliver_later
+      waits = work_until_done
+
+      expect(request).to have_been_requested.times(11)
+      expect(waits.sum).to be_between(7.hours, 8.2.hours)
+      expect(job_analytics.events[:risc_security_event_pushed].length).to eq(1)
+      expect(job_analytics).to have_logged_event(
+        :risc_security_event_pushed,
+        event.merge(success: false, error: 'http_push_error', status: 503, attempts: 11),
+      )
+    end
+
+    [408, 429, 500, 502, 503, 504].each do |status|
+      it "tries again after a #{status}" do
+        stub_request(:post, url).to_return({ status: }, { status: 202 })
+
+        deliver_later
+        work_until_done
+
+        expect(a_request(:post, url)).to have_been_made.twice
+      end
+    end
+
+    [400, 401, 403, 404, 410].each do |status|
+      it "does not try again after a #{status}" do
+        stub_request(:post, url).to_return(status:)
+
+        deliver_later
+        work_until_done
+
+        expect(a_request(:post, url)).to have_been_made.once
+        expect(job_analytics).to have_logged_event(
+          :risc_security_event_pushed,
+          event.merge(success: false, error: 'http_push_error', status:, attempts: 1),
+        )
+      end
+    end
+
+    context 'when the server says how long to wait' do
+      def waits_after(retry_after)
+        stub_request(:post, url).to_return(
+          { status: 503, headers: { 'Retry-After' => retry_after } },
+          { status: 202 },
+        )
+        deliver_later
+        work_until_done
+      end
+
+      it 'waits that number of seconds' do
+        expect(waits_after('600')).to eq([600])
+      end
+
+      it 'waits until that date' do
+        expect(waits_after((sent_at + 20.minutes).httpdate)).to eq([20.minutes])
+      end
+
+      it 'uses the usual wait when the answer is sooner, in the past or unreadable' do
+        ['1', (sent_at - 1.hour).httpdate, 'soon', '-5'].each do |value|
+          expect(waits_after(value)).to match([be_between(3, 3.2)])
+        end
+      end
+
+      it 'gives up at once when the token would expire first' do
+        expect(waits_after(13.hours.to_i.to_s)).to eq([])
+        expect(job_analytics).to have_logged_event(
+          :risc_security_event_pushed,
+          event.merge(success: false, error: 'http_push_error', status: 503, attempts: 1),
+        )
+      end
+    end
+
+    it 'does not send a token that has already expired' do
+      request = stub_request(:post, url)
+
+      deliver_later
+      travel_to(sent_at + 12.hours + 1.second)
+      work_until_done
+
+      expect(request).to_not have_been_requested
+      expect(job_analytics).to have_logged_event(
+        :risc_security_event_pushed,
+        event.merge(success: false, error: 'token_expired', attempts: 0),
+      )
+    end
+
+    context 'when many deliveries to an address fail in a row' do
+      let(:health) { PushNotification::AddressHealth.new(url) }
+
+      before do
+        allow(IdentityConfig.store).to receive(:risc_notifications_pause_after_failures)
+          .and_return(3)
+        3.times { health.record_failure }
+      end
+
+      it 'waits for the pause to end without contacting the server or using up a try' do
+        request = stub_request(:post, url).to_return(status: 202)
+
+        deliver_later
+        perform_enqueued_jobs(at: Time.zone.now)
+
+        expect(request).to_not have_been_requested
+        expect(queue.length).to eq(1)
+        expect(queue.first[:at] - Time.zone.now.to_f).to be_between(15.minutes, 16.minutes + 1)
+        expect(queue.first['attempts_made']).to eq(0)
+
+        health.record_answer
+        work_until_done
+
+        expect(request).to have_been_requested.once
+        expect(job_analytics).to have_logged_event(
+          :risc_security_event_pushed,
+          event.merge(success: true, status: 202, attempts: 1),
+        )
+      end
+
+      it 'logs the event as undelivered when the address stays paused until the token expires' do
+        request = stub_request(:post, url)
+        allow_any_instance_of(PushNotification::AddressHealth).to receive(:paused_for)
+          .and_return(900)
+
+        deliver_later
+        work_until_done
+
+        expect(request).to_not have_been_requested
+        expect(job_analytics.events[:risc_security_event_pushed].length).to eq(1)
+        expect(job_analytics).to have_logged_event(
+          :risc_security_event_pushed,
+          event.merge(success: false, error: 'address_paused', attempts: 0),
+        )
+      end
+
+      it 'still sends to other addresses' do
+        request = stub_request(:post, 'https://other.example.gov').to_return(status: 202)
+
+        described_class.perform_now(
+          push_notification_url: 'https://other.example.gov',
+          jwt:,
+          event_type: 'password-reset',
+          issuer: 'issuer2',
+        )
+
+        expect(request).to have_been_requested.once
+      end
+    end
+  end
+
   describe '.warning_error_classes' do
-    it 'is all the network errors and rate limiting errors' do
+    it 'is the errors that lead to another try' do
       expect(described_class.warning_error_classes).to match_array(
-        [RiscDeliveryJob::DeliveryError, RedisRateLimiter::LimitError],
+        [
+          RiscDeliveryJob::DeliveryError,
+          RiscDeliveryJob::AddressPausedError,
+          RedisRateLimiter::LimitError,
+        ],
       )
     end
   end
