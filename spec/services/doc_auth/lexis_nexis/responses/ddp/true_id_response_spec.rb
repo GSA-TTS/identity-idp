@@ -145,6 +145,7 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
       extra_attributes = response.extra_attributes
       expect(extra_attributes).not_to be_empty
       expect(extra_attributes).to have_key(:reference)
+      expect(extra_attributes[:transaction_reason_code]).to be_present
     end
 
     it 'excludes pii fields from logging' do
@@ -409,6 +410,18 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
       it 'is not a successful result' do
         expect(response.success?).to eq(false)
       end
+    end
+  end
+
+  context 'when the response is not JSON' do
+    let(:ddp_response_body) { '<html></html>' }
+
+    it 'returns a failed result with a network error' do
+      expect(NewRelic::Agent).to receive(:notice_error).with(an_instance_of(JSON::ParserError))
+
+      expect(response.success?).to eq(false)
+      expect(response.errors).to eq({ network: true })
+      expect(response.exception).to be_a(JSON::ParserError)
     end
   end
 

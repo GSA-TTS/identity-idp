@@ -35,7 +35,7 @@ module DocAuth
             exception: e,
             extra: {
               backtrace: e.backtrace,
-              reference: reference,
+              reference: reference_if_readable,
             },
           )
         end

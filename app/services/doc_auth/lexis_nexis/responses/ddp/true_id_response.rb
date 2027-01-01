@@ -36,7 +36,7 @@ module DocAuth
               exception: e,
               extra: {
                 backtrace: e.backtrace,
-                reference: reference,
+                reference: reference_if_readable,
               },
             )
           end
@@ -83,8 +83,8 @@ module DocAuth
               # DDP may need a new fixture that correlates to this RDP fixture in order to better
               # test this branch.
               attrs = {
-                lexis_nexis_status: parsed_response_body[:Status],
-                lexis_nexis_info: parsed_response_body.dig(:Information),
+                lexis_nexis_status: raw_response[:Status],
+                lexis_nexis_info: raw_response[:Information],
                 exception: 'LexisNexis Response Unexpected: TrueID DDP response details not found.',
               }
             end
@@ -192,7 +192,7 @@ module DocAuth
 
           def transaction_reason_code
             @transaction_reason_code ||=
-              parsed_response_body.dig(:Status, :TransactionReasonCode, :Code)
+              raw_response.dig(:Status, :TransactionReasonCode, :Code)
           end
 
           def product_status

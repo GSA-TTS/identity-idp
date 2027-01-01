@@ -47,6 +47,8 @@ module DocAuth
         rescue JSON::JSONError
           {}
         end
+        response_body = {} if !response_body.is_a?(Hash)
+
         handle_connection_error(
           exception: exception,
           status: response_body.dig('status'),
