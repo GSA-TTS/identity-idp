@@ -409,7 +409,7 @@ class Profile < ApplicationRecord
   end
 
   # @param [Pii::Attributes] pii
-  def encrypt_pii(pii, password)
+  def encrypt_pii(pii, password, personal_key: nil)
     encrypt_ssn_fingerprint(pii)
     encrypt_compound_pii_fingerprint(pii)
     encryptor = Encryption::Encryptors::PiiEncryptor.new(password)
@@ -420,7 +420,7 @@ class Profile < ApplicationRecord
     # The passkey-openable copy is written again from the session by UnlockKeys::Vault#sync!, so it
     # never holds attributes other than the ones the password opens.
     self.encrypted_pii_unlock_key_multi_region = nil
-    encrypt_recovery_pii(pii)
+    encrypt_recovery_pii(pii, personal_key:)
   end
 
   # @param [Pii::Attributes] pii

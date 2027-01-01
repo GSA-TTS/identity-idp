@@ -200,6 +200,17 @@ RSpec.describe OpenidConnectUserInfoPresenter do
           end
         end
 
+        context 'when the second address line is blank' do
+          let(:pii) { super().merge(address2: '') }
+
+          it 'leaves no empty line in the address' do
+            expect(user_info[:address]).to include(
+              formatted: "123 Fake St\nWashington, DC 12345",
+              street_address: '123 Fake St',
+            )
+          end
+        end
+
         context 'with facial match comparison' do
           let(:acr_values) do
             [
