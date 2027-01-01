@@ -89,7 +89,7 @@ The client is authenticated before the endpoint says anything about its registra
 | `feature_client_credentials_enabled` | `false` | Turns the grant on. When off, the token endpoint answers `unsupported_grant_type` and discovery doesn't advertise the grant. |
 | `client_credentials_clients` | `[]` | The clients allowed to use the grant, with their scopes and audiences (below). |
 | `client_credentials_token_ttl_seconds` | `300` | Lifetime of a machine token. |
-| `client_credentials_requests_per_client_id_limit` | `60` | Token requests allowed per client per period (rack-attack). |
+| `client_credentials_requests_per_client_id_limit` | `60` | Token requests allowed per client per period. Only requests that the client signed count. Above it, the answer is a 429 with `temporarily_unavailable`. |
 | `client_credentials_requests_per_client_id_period` | `60` | The period, in seconds. |
 
 A client opts in through `client_credentials_clients`, the same allowlist-in-config pattern as

@@ -22,25 +22,12 @@ class OpenidConnectClientCredentialsForm
 
   attr_reader(*ATTRS)
 
-  # The client a request claims to be, for rate limiting before the request is authenticated: the
-  # `client_id` parameter, or else the unverified `iss` of the client assertion (RFC 7523 §3
-  # lets a client omit `client_id`). The assertion is still verified against this client's keys.
-  # @return [String, nil]
-  def self.claimed_client_id(client_id:, client_assertion:)
-    return client_id if client_id.is_a?(String) && client_id.present?
-    return unless client_assertion.is_a?(String) && client_assertion.present?
-
-    payload, _headers = JWT.decode(client_assertion, nil, false)
-    payload['iss'] if payload.is_a?(Hash) && payload['iss'].is_a?(String)
-  rescue JWT::DecodeError
-    nil
-  end
-
   # Ordered cheapest first; each check is skipped once an earlier one has failed, so a request is
   # authenticated before it learns anything about what the client is registered for.
   validate :validate_grant_type
   validate :validate_client_present, unless: :rejected?
   validate :validate_client_assertion, unless: :rejected?
+  validate :validate_rate_limit, unless: :rejected?
   validate :validate_client_allowed, unless: :rejected?
   validate :validate_audience, unless: :rejected?
   validate :validate_scope, unless: :rejected?
@@ -75,21 +62,38 @@ class OpenidConnectClientCredentialsForm
     }
   end
 
-  # RFC 6749 §5.2: client authentication failed is a 401; every other error is a 400.
+  # RFC 6749 §5.2: client authentication failed is a 401; every other error is a 400, apart from
+  # too many requests.
   def http_status
     return :ok if valid?
+    return :too_many_requests if rate_limited?
 
     oauth_error == 'invalid_client' ? :unauthorized : :bad_request
   end
 
+  # The client a request claims to be: the `client_id` parameter, or else the unverified `iss` of
+  # the client assertion (RFC 7523 §3 lets a client omit `client_id`). The assertion is still
+  # verified against this client's keys.
+  # @return [String, nil]
   def client_id_for_request
-    @client_id_for_request ||= self.class.claimed_client_id(client_id:, client_assertion:)
+    return @client_id_for_request if defined?(@client_id_for_request)
+
+    @client_id_for_request = client_id.is_a?(String) && client_id.presence || assertion_issuer
   end
 
   private
 
   def rejected?
     errors.any?
+  end
+
+  def assertion_issuer
+    return unless client_assertion.is_a?(String) && client_assertion.present?
+
+    payload, _headers = JWT.decode(client_assertion, nil, false)
+    payload['iss'] if payload.is_a?(Hash) && payload['iss'].is_a?(String)
+  rescue JWT::DecodeError
+    nil
   end
 
   def validate_grant_type
@@ -129,6 +133,27 @@ class OpenidConnectClientCredentialsForm
     validator.errors.each do |error|
       errors.add(error.attribute, error.message, type: error.type)
     end
+  end
+
+  # A well-behaved client reuses its token until it nears expiry, so a high rate is a fault or a
+  # misuse. Only requests that the client signed count, so nobody else can use up its limit. The
+  # limit for each IP address in Rack::Attack covers the rest.
+  def validate_rate_limit
+    rate_limiter.attempt! { nil }
+  rescue RedisRateLimiter::LimitError
+    errors.add(:client_id, :rate_limited, message: 'has made too many token requests')
+  end
+
+  def rate_limited?
+    errors.of_kind?(:client_id, :rate_limited)
+  end
+
+  def rate_limiter
+    RedisRateLimiter.new(
+      key: "client-credentials:#{Digest::SHA256.hexdigest(client_id_for_request)}",
+      max_requests: IdentityConfig.store.client_credentials_requests_per_client_id_limit,
+      interval: IdentityConfig.store.client_credentials_requests_per_client_id_period,
+    )
   end
 
   def validate_client_allowed
@@ -211,13 +236,23 @@ class OpenidConnectClientCredentialsForm
   end
 
   def error_response
-    { error: oauth_error, error_description: errors.full_messages.join(' ') }
+    { error: oauth_error, error_description: }
+  end
+
+  # The same words whether the client doesn't exist or its signature doesn't verify, so the answer
+  # doesn't say which clients exist. The log keeps the real reason.
+  def error_description
+    unauthenticated = errors.any? do |error|
+      [error.type, error.options[:type]].intersect?(%i[unknown_client invalid_signature])
+    end
+    unauthenticated ? 'client authentication failed' : errors.full_messages.join(' ')
   end
 
   # RFC 6749 §5.2, and RFC 8707 §2 for a resource server the client may not name.
   def oauth_error
     return 'unsupported_grant_type' if errors.include?(:grant_type)
     return 'invalid_client' if errors.include?(:client_assertion)
+    return 'temporarily_unavailable' if rate_limited?
     return 'unauthorized_client' if errors.of_kind?(:client_id, :unauthorized_client)
     return 'invalid_client' if errors.include?(:client_id)
     return 'invalid_target' if errors.include?(:audience)

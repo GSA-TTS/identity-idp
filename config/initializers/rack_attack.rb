@@ -211,34 +211,6 @@ module Rack
       end
     end
 
-    ### Throttle machine token requests ###
-
-    # A machine client gets its access token with the client_credentials grant. A well-behaved
-    # client reuses its token until it nears expiry, so a high rate from one client is a fault or
-    # a misuse, and each request costs a signature verification. Throttle per client, keyed on
-    # the client it claims to be before it is authenticated; the per-IP throttle still applies.
-    #
-    # Key: "rack::attack:#{Time.now.to_i/:period}:client_credentials/client_id:#{client_id}"
-    throttle(
-      'client_credentials/client_id',
-      limit: IdentityConfig.store.client_credentials_requests_per_client_id_limit,
-      period: IdentityConfig.store.client_credentials_requests_per_client_id_period,
-    ) do |req|
-      next unless IdentityConfig.store.feature_client_credentials_enabled
-      next unless req.post? && req.path == '/api/openid_connect/token'
-
-      params = req.POST
-      next unless params['grant_type'] == ClientCredentials::Constants::GRANT_TYPE
-
-      client_id = OpenidConnectClientCredentialsForm.claimed_client_id(
-        client_id: params['client_id'],
-        client_assertion: params['client_assertion'],
-      )
-      Digest::SHA256.hexdigest(client_id) if client_id.present?
-    rescue StandardError
-      nil
-    end
-
     # Lockout IP addresses that are attempting to sign in with the same username
     # over and over.
     # After maxretry requests in findtime minutes, block all requests from that IP for bantime.
