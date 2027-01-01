@@ -28,3 +28,13 @@ npx eslint path/to/file.ts
 ```
 
 If you could not run a check, say so in the pull request.
+
+## Commits and pushes
+
+Run `make hooks` once. Git then checks each commit and push against [CONTRIBUTING.md](CONTRIBUTING.md#checks-before-you-commit-and-push) and says what to change.
+
+- Write the summary as an instruction that says what changed, and say why under it.
+- Push when the work is ready, not after each step. Every push starts all of CI.
+- Put a fix for a commit you haven't pushed into that commit, with `git commit --amend` or `--fixup`.
+- Merge `main` in only to resolve a conflict.
+- Fix what a check finds. Use `--no-verify` only when the check is wrong, and say so in the pull request.

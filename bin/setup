@@ -62,6 +62,12 @@ Dir.chdir APP_ROOT do
   run "bundle check || bundle install --without deploy production"
   run "npm install"
 
+  # Devenv manages the Git hooks itself
+  if !ENV['DEVENV_ROOT'] || ENV['DEVENV_ROOT'].empty?
+    puts "\n== Turning on the Git hooks =="
+    run 'make hooks'
+  end
+
   puts "\n== Stopping running services to ensure clean start =="
   run "brew services stop --all" if brew_installed
 

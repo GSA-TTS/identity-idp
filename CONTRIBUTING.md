@@ -84,6 +84,23 @@ If multiple pull requests iterate on the same feature, it's a good idea to use t
 In the rare case that a change should not be included in release notes, add `[skip changelog]` to
 the commit.
 
+### Checks before you commit and push
+
+Git checks these rules for you on your own computer. `make setup` turns the checks on, and
+`make hooks` does only that.
+
+- **When you commit:** you are on a branch, text is in all four languages, spec files are named
+  correctly, and RuboCop, ERB Lint, ESLint and Stylelint pass on the files you staged. They don't
+  change your files.
+- **The message:** the summary is an instruction that says what changed, the text under it says why,
+  and a changelog line has the right format.
+- **When you push:** one commit has a changelog line, no `fixup!` commits are left, there are five
+  new commits or fewer, and `main` was merged in only to resolve a conflict. Every push starts all
+  of CI, so squash related commits first and push when the work is ready.
+
+If a check is wrong for what you're doing, such as when you need a fix from `main` to get CI to pass,
+add `--no-verify` to the command.
+
 ### Analytics for new user-facing behavior
 
 When a change adds or changes something a person can act on (a button, link, step, or option that can

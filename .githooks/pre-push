@@ -1,0 +1,10 @@
+#!/bin/sh
+# Checks your work against CONTRIBUTING.md. See scripts/commit_rules.rb.
+refs=$(cat)
+
+# A hook of your own in .git/hooks still runs.
+own="$(git rev-parse --git-common-dir)/hooks/pre-push"
+if [ -x "$own" ]; then printf '%s\n' "$refs" | "$own" "$@" || exit; fi
+
+printf '%s\n' "$refs" |
+  ruby "$(git rev-parse --show-toplevel)/scripts/commit_rules.rb" pre-push "$@"

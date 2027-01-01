@@ -1,0 +1,8 @@
+#!/bin/sh
+# Checks your work against CONTRIBUTING.md. See scripts/commit_rules.rb.
+
+# A hook of your own in .git/hooks still runs.
+own="$(git rev-parse --git-common-dir)/hooks/pre-commit"
+if [ -x "$own" ]; then "$own" "$@" || exit; fi
+
+exec ruby "$(git rev-parse --show-toplevel)/scripts/commit_rules.rb" pre-commit "$@"
