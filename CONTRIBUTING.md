@@ -104,7 +104,3 @@ dedication. By submitting a pull request, you are agreeing to comply
 with this waiver of copyright interest.
 
 [CC0]: https://creativecommons.org/publicdomain/zero/1.0/
-[FormResponse]: https://github.com/18F/identity-idp/blob/master/app/services/form_response.rb
-[EmailConfirmationTokenValidator]: https://github.com/18F/identity-idp/blob/master/app/services/email_confirmation_token_validator.rb
-[PasswordForm]: https://github.com/18F/identity-idp/blob/master/app/forms/password_form.rb
-[cache poisoning attacks]: https://github.com/rails/rails/issues/29893
