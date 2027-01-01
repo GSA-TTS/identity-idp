@@ -868,6 +868,7 @@ duplicate_profiles_detected.sign_back_in.heading: Sign back into %{app_name} wit
 duplicate_profiles_detected.sign_out: Sign out
 duplicate_profiles_detected.signed_in: Signed In
 email_address.not_found: 'Email not found'
+email_addresses.add.before_sp: Before you continue to %{sp_name}, add an email address. We’ll send you a link to confirm it.
 email_addresses.add.duplicate: This email address is already registered to your account.
 email_addresses.add.limit: You’ve added the maximum number of email addresses.
 email_addresses.delete.bullet1: You won’t be able to sign in to %{app_name} (or any of the government applications linked to your account) using this email address

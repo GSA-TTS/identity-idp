@@ -9,6 +9,7 @@
 class NativeAppPage
   VERSION = 2
 
+  # By controller, or by controller and action where a controller has more than one page
   SCREENS = {
     'accounts' => 'account',
     'accounts/two_factor_authentication' => 'methods',
@@ -54,6 +55,9 @@ class NativeAppPage
     'two_factor_authentication/webauthn_verification' => 'webauthn',
     'users/backup_code_setup' => 'backup_codes',
     'users/delete' => 'delete_account',
+    'users/emails#add' => 'add_email',
+    'users/emails#show' => 'add_email',
+    'users/emails#verify' => 'add_email_sent',
     'users/phone_setup' => 'phone_setup',
     'users/piv_cac_authentication_setup' => 'piv_cac_setup',
     'users/second_mfa_reminder' => 'second_method',
@@ -123,10 +127,11 @@ class NativeAppPage
   # @param [Hash] extra_data What the controller adds to the page's data
   # @param [Array<Hash>] extra_links Links the controller adds to the page's own
   # @param [Array<Hash>] extra_forms Forms that are outside the page's main content
-  def initialize(html:, controller_path:, path:, csrf_token:, host: nil, capture: nil,
-                 extra_data: {}, extra_links: [], extra_forms: [])
+  def initialize(html:, controller_path:, path:, csrf_token:, action_name: nil, host: nil,
+                 capture: nil, extra_data: {}, extra_links: [], extra_forms: [])
     @html = html
     @controller_path = controller_path
+    @action_name = action_name
     @path = path
     @csrf_token = csrf_token
     @host = host
@@ -163,7 +168,7 @@ class NativeAppPage
   end
 
   def screen
-    SCREENS.fetch(controller_path, OTHER_SCREEN)
+    SCREENS["#{controller_path}##{action_name}"] || SCREENS.fetch(controller_path, OTHER_SCREEN)
   end
 
   # What a native passkey API needs to do what the page's script does in a
@@ -175,8 +180,8 @@ class NativeAppPage
 
   private
 
-  attr_reader :html, :controller_path, :path, :csrf_token, :host, :capture, :extra_data,
-              :extra_links, :extra_forms
+  attr_reader :html, :controller_path, :action_name, :path, :csrf_token, :host, :capture,
+              :extra_data, :extra_links, :extra_forms
 
   def document
     @document ||= Nokogiri::HTML5(html)
