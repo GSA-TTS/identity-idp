@@ -1,10 +1,28 @@
 import { useContext } from 'react';
 import { renderHook } from '@testing-library/react-hooks';
+import type { ComponentProps, ComponentType } from 'react';
 import UploadContext, {
-  Provider as UploadContextProvider,
+  Provider as BaseUploadContextProvider,
+} from '@18f/identity-document-capture/context/upload';
+import type {
+  UploadImplementation,
+  UploadSuccessResponse,
 } from '@18f/identity-document-capture/context/upload';
 import defaultUpload from '@18f/identity-document-capture/services/upload';
 import { useSandbox } from '@18f/identity-test-helpers';
+
+// Specs render the provider with only the props relevant to each case.
+const UploadContextProvider = BaseUploadContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseUploadContextProvider>>
+>;
+
+// Custom uploaders in these specs echo the payload back rather than returning an upload response.
+const asUpload = (
+  upload: (payload: Record<string, any>, options: { endpoint: string }) => Promise<object>,
+) => upload as UploadImplementation;
+
+// The context's `upload` is called with only a payload, since the provider supplies the options.
+type ContextUpload = (payload: Record<string, any>) => Promise<UploadSuccessResponse>;
 
 describe('document-capture/context/upload', () => {
   const sandbox = useSandbox();
@@ -35,14 +53,14 @@ describe('document-capture/context/upload', () => {
     const { result } = renderHook(() => useContext(UploadContext), {
       wrapper: ({ children }) => (
         <UploadContextProvider
-          upload={(payload) => Promise.resolve({ ...payload, received: true })}
+          upload={asUpload((payload) => Promise.resolve({ ...payload, received: true }))}
         >
           {children}
         </UploadContextProvider>
       ),
     });
 
-    const uploadResult = await result.current.upload({ sent: true });
+    const uploadResult = await (result.current.upload as ContextUpload)({ sent: true });
     expect(uploadResult).to.deep.equal({ sent: true, received: true });
   });
 
@@ -78,12 +96,12 @@ describe('document-capture/context/upload', () => {
     const { result } = renderHook(() => useContext(UploadContext), {
       wrapper: ({ children }) => (
         <UploadContextProvider
-          upload={(payload, { endpoint }) =>
+          upload={asUpload((payload, { endpoint }) =>
             Promise.resolve({
               ...payload,
               receivedEndpoint: endpoint,
-            })
-          }
+            }),
+          )}
           endpoint="https://example.com"
         >
           {children}
@@ -91,7 +109,7 @@ describe('document-capture/context/upload', () => {
       ),
     });
 
-    const uploadResult = await result.current.upload({ sent: true });
+    const uploadResult = await (result.current.upload as ContextUpload)({ sent: true });
     expect(uploadResult).to.deep.equal({
       sent: true,
       receivedEndpoint: 'https://example.com',
@@ -102,7 +120,7 @@ describe('document-capture/context/upload', () => {
     const { result } = renderHook(() => useContext(UploadContext), {
       wrapper: ({ children }) => (
         <UploadContextProvider
-          upload={(payload) => Promise.resolve(payload)}
+          upload={asUpload((payload) => Promise.resolve(payload))}
           formData={{ foo: 'bar' }}
         >
           {children}
@@ -110,7 +128,7 @@ describe('document-capture/context/upload', () => {
       ),
     });
 
-    const uploadResult = await result.current.upload({ sent: true });
+    const uploadResult = await (result.current.upload as ContextUpload)({ sent: true });
     expect(uploadResult).to.deep.equal({
       sent: true,
       foo: 'bar',

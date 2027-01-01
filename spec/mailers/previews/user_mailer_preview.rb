@@ -144,12 +144,12 @@ class UserMailerPreview < ActionMailer::Preview
 
   def account_connected_to_sp
     UserMailer.with(user: user, email_address: email_address_record)
-      .account_connected_to_sp(sp_name: 'Sample App SP', disavowal_token: SecureRandom.hex)
+      .account_connected_to_sp(sp_name: 'Ferry Pass', disavowal_token: SecureRandom.hex)
   end
 
   def account_disconnected_from_sp
     UserMailer.with(user: user, email_address: email_address_record)
-      .account_disconnected_from_sp(sp_name: 'Sample App SP', disavowal_token: SecureRandom.hex)
+      .account_disconnected_from_sp(sp_name: 'Ferry Pass', disavowal_token: SecureRandom.hex)
   end
 
   def sts_consent_granted
@@ -164,7 +164,7 @@ class UserMailerPreview < ActionMailer::Preview
   def verify_by_mail_letter_requested
     service_provider = unsaveable(
       ServiceProvider.new(
-        friendly_name: 'Sample App SP',
+        friendly_name: 'Ferry Pass',
         return_to_sp_url: 'https://example.com',
       ),
     )
@@ -194,7 +194,7 @@ class UserMailerPreview < ActionMailer::Preview
   def account_verified
     service_provider = unsaveable(
       ServiceProvider.new(
-        friendly_name: 'Example Sinatra App',
+        friendly_name: 'Lake Permits Online',
         return_to_sp_url: 'http://example.com',
       ),
     )
@@ -495,7 +495,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: 'gsa.png',
         ),
@@ -516,7 +516,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: 'gsa.png',
         ),
@@ -545,7 +545,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: '18f.svg',
         ),
@@ -574,7 +574,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: '18f.svg',
         ),

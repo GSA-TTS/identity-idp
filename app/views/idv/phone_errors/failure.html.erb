@@ -25,16 +25,16 @@
                 url: idv_request_letter_path,
                 full_width: true,
               ).with_content(t('nds.phone_errors.gpo_button')) %>
-        <% else %>
-          <%= render ButtonComponent.new(
-                url: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
-                full_width: true,
-              ).with_content(
-                decorated_sp_session.sp_name.present? ?
-                  t('idv.failure.exit.return_to_sp', sp_name: decorated_sp_session.sp_name) :
-                  t('links.exit_login', app_name: APP_NAME),
-              ) %>
         <% end %>
+        <%= render ButtonComponent.new(
+              url: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+              variant: @gpo_letter_available ? :secondary : :primary,
+              full_width: true,
+            ).with_content(
+              decorated_sp_session.sp_name.present? ?
+                t('idv.failure.exit.return_to_sp', sp_name: decorated_sp_session.sp_name) :
+                t('links.exit_login', app_name: APP_NAME),
+            ) %>
         <%= render ButtonComponent.new(
               url: idv_cancel_path(step: :phone_error),
               variant: :tertiary,
