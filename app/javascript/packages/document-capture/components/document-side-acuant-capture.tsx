@@ -60,9 +60,10 @@ function DocumentSideAcuantCapture({
   showSelfieHelp,
 }: DocumentSideAcuantCaptureProps) {
   const isPassport = side === 'passport';
-  /* Passport errors default to 'front' see app/services/doc_auth/error_generator.rb line 28 */
-  const errorSide = isPassport ? 'front' : side;
-  const error = errors.find(({ field }) => field === errorSide)?.error;
+  const sideError = errors.find(({ field }) => field === side);
+  /* Passport errors from the server use 'front', see app/services/doc_auth/error_generator.rb */
+  const serverPassportError = isPassport && errors.find(({ field }) => field === 'front');
+  const error = (sideError || serverPassportError || undefined)?.error;
   const { changeStepCanComplete } = useContext(FormStepsContext);
   const { isDesktopTestMode, isUploadEnabled } = useContext(SelfieCaptureContext);
   const { idType } = useContext(UploadContext);

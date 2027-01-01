@@ -45,7 +45,11 @@ function success({ isLive, timeout }: SessionStatus) {
   setTimeout(ping, nextPingTimeout);
 }
 
-const ping = () => requestSessionStatus(sessionsURL).then(success);
+const ping = () =>
+  requestSessionStatus(sessionsURL)
+    .then(success)
+    // Keep checking after a failed request, so that the page still warns about or handles a timeout.
+    .catch(() => setTimeout(ping, frequency));
 
 function keepalive(event: MouseEvent) {
   event.preventDefault();

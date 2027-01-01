@@ -855,11 +855,39 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
         let(:id_type) { drivers_license_type }
         let(:state_id) { valid_state_id }
 
+        context 'when the SSN has been tried too many times with other accounts' do
+          before do
+            allow(attempts_api_tracker).to receive(:idv_rate_limited)
+            RateLimiter.new(
+              target: Pii::Fingerprinter.fingerprint(ssn),
+              rate_limit_type: :proof_ssn,
+            ).increment_to_limited!
+          end
+
+          it 'returns 429 and logs only the SSN limit' do
+            expect(action.status).to eq(429)
+            expect(@analytics).to have_logged_event(
+              'Rate Limit Reached',
+              limiter_type: :proof_ssn,
+              step_name: 'proof_user',
+            )
+            expect(@analytics).to_not have_logged_event(
+              'Rate Limit Reached',
+              hash_including(limiter_type: :idv_resolution),
+            )
+            expect(attempts_api_tracker).to have_received(:idv_rate_limited)
+              .with(limiter_type: :proof_ssn)
+          end
+        end
+
         context 'when rate limit reached for the user' do
           before do
             allow(attempts_api_tracker).to receive(:idv_rate_limited)
             RateLimiter.new(user:, rate_limit_type: :idv_resolution).increment_to_limited!
-            RateLimiter.new(user:, rate_limit_type: :proof_ssn).increment_to_limited!
+            RateLimiter.new(
+              target: Pii::Fingerprinter.fingerprint(ssn),
+              rate_limit_type: :proof_ssn,
+            ).increment_to_limited!
             ActionMailer::Base.deliveries.clear
           end
 
@@ -2147,7 +2175,10 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
         context 'when rate limit reached for the user' do
           before do
             RateLimiter.new(user:, rate_limit_type: :idv_resolution).increment_to_limited!
-            RateLimiter.new(user:, rate_limit_type: :proof_ssn).increment_to_limited!
+            RateLimiter.new(
+              target: Pii::Fingerprinter.fingerprint(ssn),
+              rate_limit_type: :proof_ssn,
+            ).increment_to_limited!
           end
 
           it 'returns 429 and logs events' do
@@ -2665,6 +2696,32 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
               issuer:,
               transaction_id:,
             )
+          end
+        end
+
+        context 'when the first request comes before the result is ready' do
+          it 'returns the result as soon as it is ready' do
+            session = DocumentCaptureSession.create!(
+              uuid: transaction_id,
+              user_id: user.id,
+              issuer:,
+            )
+            params = {
+              proofing_agent_id: agent_id,
+              proofing_location_id: location_id,
+              transaction_id:,
+            }
+
+            post(:result, params:)
+            expect(response.status).to eq(404)
+
+            session.store_agent_proofed_user(
+              { success: false, reason: 'id_fail', transaction_id: },
+            )
+            post(:result, params:)
+
+            expect(response.status).to eq(200)
+            expect(JSON.parse(response.body)['reason']).to eq('id_fail')
           end
         end
 

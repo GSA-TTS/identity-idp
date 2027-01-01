@@ -29,7 +29,14 @@ class RackRequestParser
     request.cookies.values
   end
 
-  def all_values(hash)
-    hash.values.flat_map { |value| value.is_a?(Hash) ? all_values(value) : [value] }
+  def all_values(param)
+    case param
+    when Hash
+      param.values.flat_map { |value| all_values(value) }
+    when Array
+      param.flat_map { |value| all_values(value) }
+    else
+      [param]
+    end
   end
 end

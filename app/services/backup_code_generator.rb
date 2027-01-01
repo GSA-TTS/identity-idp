@@ -60,10 +60,6 @@ class BackupCodeGenerator
     result
   end
 
-  def code_usable?(code)
-    code && code.used_at.nil?
-  end
-
   def save_code(code:, salt:)
     @user.backup_code_configurations.create!(
       code_salt: salt,

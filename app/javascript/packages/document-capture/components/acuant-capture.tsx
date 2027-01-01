@@ -232,8 +232,9 @@ function getFingerPrint(file: File): Promise<string | null> {
             .replace(/=+$/, '');
           resolve(urlSafeBase64String);
         })
-        .catch(() => null);
+        .catch(() => resolve(null));
     };
+    reader.onerror = () => resolve(null);
     reader.readAsArrayBuffer(file);
   });
 }
@@ -255,20 +256,14 @@ function getImageDimensions(file: File): Promise<{ width: number | null; height:
     : Promise.resolve({ width: null, height: null });
 }
 
-function getImageMetadata(
+async function getImageMetadata(
   file: File,
 ): Promise<{ width: number | null; height: number | null; fingerprint: string | null }> {
-  const dimension = getImageDimensions(file);
-  const fingerprint = getFingerPrint(file);
-  return new Promise<{ width: number | null; height: number | null; fingerprint: string | null }>(
-    function (resolve) {
-      Promise.all([dimension, fingerprint])
-        .then((results) => {
-          resolve({ width: results[0].width, height: results[0].height, fingerprint: results[1] });
-        })
-        .catch(() => ({ width: null, height: null, fingerprint: null }));
-    },
-  );
+  const [{ width, height }, fingerprint] = await Promise.all([
+    getImageDimensions(file),
+    getFingerPrint(file),
+  ]);
+  return { width, height, fingerprint };
 }
 
 /**
@@ -706,9 +701,9 @@ function AcuantCapture(
     onCameraAccessDeclined();
 
     // Due to a bug with Safari on iOS we force the page to refresh on the third
-    // time a user denies permissions.
+    // time a user denies permissions. The count does not include this attempt yet.
     onFailedCameraPermissionAttempt();
-    if (failedCameraPermissionAttempts > 2) {
+    if (failedCameraPermissionAttempts >= 2) {
       removeUnloadProtection();
       window.location.reload();
     }
@@ -828,9 +823,9 @@ function AcuantCapture(
       onCameraAccessDeclined();
 
       // Due to a bug with Safari on iOS we force the page to refresh on the third
-      // time a user denies permissions.
+      // time a user denies permissions. The count does not include this attempt yet.
       onFailedCameraPermissionAttempt();
-      if (failedCameraPermissionAttempts > 2) {
+      if (failedCameraPermissionAttempts >= 2) {
         removeUnloadProtection();
         window.location.reload();
       }

@@ -42,10 +42,12 @@ module Api
         return render_already_proofed if already_proofed?
         return render_user_awaiting_binding if user.proofing_agent_user_awaiting_binding?
 
-        if proofing_rate_limiter.limited? || ssn_rate_limiter.limited?
-          analytics.rate_limit_reached(limiter_type: :idv_resolution, step_name: 'proof_user')
-          analytics.rate_limit_reached(limiter_type: :proof_ssn, step_name: 'proof_user')
-          attempts_api_tracker.idv_rate_limited(limiter_type: :idv_resolution)
+        limiter_types = reached_rate_limit_types
+        if limiter_types.any?
+          limiter_types.each do |limiter_type|
+            analytics.rate_limit_reached(limiter_type:, step_name: 'proof_user')
+            attempts_api_tracker.idv_rate_limited(limiter_type:)
+          end
           ::ProofingAgent::FailureEmailSender.new(user: user, analytics: analytics).call(
             visited_at: Time.zone.now.iso8601,
             reason: 'maximum_attempts_reached',
@@ -85,8 +87,8 @@ module Api
 
         track_attempt(success: pii_validation.success?, transaction_id:)
 
-        proofing_rate_limiter&.increment!
-        ssn_rate_limiter&.increment!
+        proofing_rate_limiter.increment!
+        ssn_rate_limiter.increment!
 
         response_body = response_body.merge(
           { remaining_attempts: proofing_rate_limiter.remaining_count },
@@ -110,19 +112,23 @@ module Api
 
       def result
         proofing_result = Rails.cache.fetch(
-          "proofing_agent_result_#{transaction_id}",
+          # Servers from before this was a hash cannot read it, so it has a key of its own
+          "proofing_agent_result_hash_#{transaction_id}",
           expires_in: IdentityConfig.store.idv_proofing_agent_result_expiration_seconds,
+          # Do not cache a result that is not ready yet
+          skip_nil: true,
         ) do
           document_capture_session = DocumentCaptureSession.find_by(uuid: transaction_id)
-          document_capture_session&.load_agent_proofed_user
+          document_capture_session&.load_agent_proofed_user&.to_h
+            &.slice(:success, :reason, :transaction_id)
         end
 
         return render_proofing_result_not_found if proofing_result.nil?
 
         response_body = {
-          success: proofing_result.success,
-          reason: proofing_result.reason,
-          transaction_id: proofing_result.transaction_id,
+          success: proofing_result[:success],
+          reason: proofing_result[:reason],
+          transaction_id: proofing_result[:transaction_id],
         }
 
         analytics.idv_proofing_agent_result_requested(
@@ -424,7 +430,17 @@ module Api
       end
 
       def ssn_rate_limiter
-        @ssn_rate_limiter ||= RateLimiter.new(user: user, rate_limit_type: :proof_ssn)
+        @ssn_rate_limiter ||= RateLimiter.new(
+          target: Pii::Fingerprinter.fingerprint(SsnFormatter.normalize(ssn)),
+          rate_limit_type: :proof_ssn,
+        )
+      end
+
+      def reached_rate_limit_types
+        limiters = [proofing_rate_limiter]
+        # A missing SSN is reported when the rest of the request is validated
+        limiters << ssn_rate_limiter if ssn.present?
+        limiters.select(&:limited?).map(&:rate_limit_type)
       end
 
       def track_attempt(success:, transaction_id: nil, failure_reason: nil)
