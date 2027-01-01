@@ -100,23 +100,6 @@ module Proofing
           raise NotImplementedError
         end
 
-        # @param [Faraday::Error] err
-        def faraday_error_message(err)
-          message = begin
-            err.response[:body].dig('msg')
-          rescue
-            'HTTP request failed'
-          end
-
-          status = begin
-            err.response[:status]
-          rescue
-            'unknown status'
-          end
-
-          "#{message} (#{status})"
-        end
-
         def timeout_error?(err)
           err.is_a?(Faraday::TimeoutError) ||
             (err.is_a?(Faraday::ConnectionFailed) && err.wrapped_exception.is_a?(Net::OpenTimeout))

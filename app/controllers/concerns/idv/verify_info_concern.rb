@@ -164,10 +164,6 @@ module Idv
       )
     end
 
-    def rate_limited_url
-      idv_session_errors_failure_url
-    end
-
     def exception_url
       idv_session_errors_exception_url(flow: flow_param)
     end

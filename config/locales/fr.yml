@@ -151,7 +151,6 @@ components.captcha_submit_button.mock_score_disclaimer: Usage interne uniquement
 components.captcha_submit_button.mock_score_label: 'Score reCAPTCHA : (0,0 - 1,0)'
 components.clipboard_button.label: Copier
 components.clipboard_button.tooltip: Copié !
-components.countdown_alert.time_remaining_html: Il reste %{countdown_html}
 components.download_button.label: Télécharger
 components.input.errors.date: Saisissez une date
 components.input.errors.date_invalid: Saisissez une date valide
