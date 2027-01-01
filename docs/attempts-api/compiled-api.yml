@@ -598,6 +598,7 @@ paths:
                                             - backup_code
                                             - otp
                                             - piv_cac
+                                            - sign_in_approval
                                             - totp
                                             - webauthn
                                             - webauthn_platform
@@ -638,6 +639,13 @@ paths:
                                                   - not_auth_cert
                                                   - revoked
                                                   - unverified
+                                            sign_in_approval:
+                                              type: array
+                                              items:
+                                                type: string
+                                                enum:
+                                                  - denied
+                                                  - failed
                                             token:
                                               type: array
                                               items:
@@ -1536,7 +1544,6 @@ paths:
                                                   - fail_resolution_skip_state_id
                                                   - pass_resolution_and_state_id
                                                   - fail_state_id
-                                                  - fail_resolution_skip_state_id
                                                   - state_id_covers_failed_resolution
                                                   - fail_resolution_without_state_id_coverage
                                             device_profiling_adjudication_reason:

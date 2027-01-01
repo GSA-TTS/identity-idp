@@ -11,6 +11,7 @@ allOf:
           - backup_code
           - otp
           - piv_cac
+          - sign_in_approval
           - totp
           - webauthn
           - webauthn_platform
@@ -51,6 +52,13 @@ allOf:
                 - not_auth_cert
                 - revoked
                 - unverified
+          sign_in_approval:
+            type: array
+            items:
+              type: string
+              enum:
+                - denied
+                - failed
           token:
             type: array
             items:

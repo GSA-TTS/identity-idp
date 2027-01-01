@@ -57,6 +57,10 @@ class SignInApprovalRequest < ApplicationRecord
     status == PENDING && !expired?
   end
 
+  def cancelled?
+    status == CANCELLED
+  end
+
   def expired?
     expires_at < Time.zone.now
   end

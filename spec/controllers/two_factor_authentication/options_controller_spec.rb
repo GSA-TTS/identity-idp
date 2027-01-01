@@ -31,6 +31,12 @@ RSpec.describe TwoFactorAuthentication::OptionsController do
       )
     end
 
+    it 'redirects to login_two_factor_approval_url if user selects their phone' do
+      post :create, params: { two_factor_options_form: { selection: 'sign_in_approval' } }
+
+      expect(response).to redirect_to login_two_factor_approval_url
+    end
+
     it 'redirects to login_two_factor_url if user selects voice' do
       post :create, params: { two_factor_options_form: { selection: 'voice' } }
 

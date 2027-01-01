@@ -580,6 +580,13 @@ module Test
         ],
       ),
       Page.new(
+        key: 'sign-in-approval',
+        title: 'Approve a sign-in on your phone',
+        flow: OTP,
+        template: 'two_factor_authentication/sign_in_approval/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
         key: 'webauthn-verification',
         title: 'Passkey / security key sign-in',
         flow: OTP,

@@ -1,0 +1,56 @@
+<% self.title = t('two_factor_authentication.sign_in_approval.heading') %>
+
+<% if nds_layout? %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('two_factor_authentication.sign_in_approval.heading'),
+        subtitle: t('two_factor_authentication.sign_in_approval.instructions', app_name: APP_NAME),
+      ) do |page| %>
+    <% page.with_body do %>
+      <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
+        <%= render(
+              'two_factor_authentication/sign_in_approval/number',
+              number: @number,
+              class: 'nds-sign-in-approval__number',
+            ) %>
+        <p class="copy copy--centered copy--muted">
+          <%= t('two_factor_authentication.sign_in_approval.waiting', minutes: @minutes) %>
+        </p>
+        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+          <%= render 'two_factor_authentication/sign_in_approval/form' %>
+          <%= render ButtonComponent.new(
+                url: login_two_factor_approval_path,
+                method: :delete,
+                variant: :tertiary,
+                class: 'width-full',
+              ).with_content(t('nds.mfa.choose_another_method')) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render PageHeadingComponent.new.with_content(
+        t('two_factor_authentication.sign_in_approval.heading'),
+      ) %>
+
+  <p><%= t('two_factor_authentication.sign_in_approval.instructions', app_name: APP_NAME) %></p>
+
+  <%= render(
+        'two_factor_authentication/sign_in_approval/number',
+        number: @number,
+        class: 'font-sans-3xl text-bold text-center margin-y-4',
+      ) %>
+
+  <p><%= t('two_factor_authentication.sign_in_approval.waiting', minutes: @minutes) %></p>
+
+  <%= render 'two_factor_authentication/sign_in_approval/form' %>
+
+  <%= render ButtonComponent.new(
+        url: login_two_factor_approval_path,
+        method: :delete,
+        unstyled: true,
+      ).with_content(t('two_factor_authentication.login_options_link_text')) %>
+
+  <%= render 'shared/cancel', link: sign_out_path %>
+<% end %>
+
+<%= javascript_packs_tag_once('sign-in-approval-polling') %>

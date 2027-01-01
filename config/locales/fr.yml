@@ -2436,6 +2436,16 @@ two_factor_authentication.piv_cac.renamed: Votre méthode PIV/CAC a été renomm
 two_factor_authentication.please_try_again_html: Veuillez réessayer dans <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: En savoir plus sur l’authentification à deux facteurs
 two_factor_authentication.recommended: Recommandation
+two_factor_authentication.sign_in_approval.denied: Cette connexion a été refusée sur votre téléphone.
+two_factor_authentication.sign_in_approval.expired: Ce numéro n’est plus valable. Pour en obtenir un nouveau, choisissez à nouveau votre téléphone.
+two_factor_authentication.sign_in_approval.failed: Trop de numéros incorrects ont été saisis sur votre téléphone.
+two_factor_authentication.sign_in_approval.heading: Approuver sur votre téléphone
+two_factor_authentication.sign_in_approval.instructions: Ouvrez l’application %{app_name} sur votre téléphone et saisissez ce numéro.
+two_factor_authentication.sign_in_approval.number_label: 'Numéro :'
+two_factor_authentication.sign_in_approval.option_info: Saisissez un numéro affiché sur cet écran dans l’application %{app_name} de votre téléphone.
+two_factor_authentication.sign_in_approval.rate_limited: Vous avez demandé trop d’approbations. Choisissez une autre méthode ou réessayez dans %{timeout}.
+two_factor_authentication.sign_in_approval.still_waiting: Saisissez d’abord le numéro sur votre téléphone, puis continuez.
+two_factor_authentication.sign_in_approval.waiting: Cette page continuera d’elle-même une fois que vous aurez approuvé. Le numéro est valable %{minutes} minutes.
 two_factor_authentication.totp_header_text: Saisir votre code d’appli d’authentification
 two_factor_authentication.two_factor_aal3_choice: Authentification supplémentaire requise
 two_factor_authentication.two_factor_aal3_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’un dispositif physique tel qu’une clé de sécurité ou une carte d’employé fédéral (PIV ou CAC) pour accéder à vos informations.

@@ -7,7 +7,8 @@ class TwoFactorLoginOptionsForm
   attr_reader :configuration_id
 
   validates :selection, inclusion: { in: %w[voice sms auth_app piv_cac personal_key
-                                            webauthn webauthn_platform backup_code] }
+                                            webauthn webauthn_platform backup_code
+                                            sign_in_approval] }
 
   def initialize(user)
     self.user = user

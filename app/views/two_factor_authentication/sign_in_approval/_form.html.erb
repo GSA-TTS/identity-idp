@@ -1,0 +1,10 @@
+<%# The page submits this form once the phone has answered. Without JavaScript, the person does. %>
+<%= form_with(
+      url: login_two_factor_approval_path,
+      data: { sign_in_approval_status_url: login_two_factor_approval_status_path },
+    ) do %>
+  <noscript>
+    <%= render ButtonComponent.new(type: :submit, big: true, full_width: true)
+          .with_content(t('forms.buttons.continue')) %>
+  </noscript>
+<% end %>

@@ -651,7 +651,7 @@ module AttemptsApi
 
     # Tracks when user submits a verification attempt using their MFA.
     # @param mfa_device_type [String<'backup_code', 'otp', 'personal_key', 'piv_cac',
-    # 'remember_device', 'totp', 'webauthn', 'webauthn_platform'>]
+    # 'remember_device', 'sign_in_approval', 'totp', 'webauthn', 'webauthn_platform'>]
     # @param [Boolean] reauthentication
     # @param [Boolean] success
     # @param [Hash<Symbol,Array<Symbol>>] failure_reason

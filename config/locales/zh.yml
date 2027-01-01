@@ -2449,6 +2449,16 @@ two_factor_authentication.piv_cac.renamed: 成功重新命名了你的 PIV/CAC �
 two_factor_authentication.please_try_again_html: 请在 <strong>%{countdown}</strong> 后再试一次。
 two_factor_authentication.read_about_two_factor_authentication: 阅读有关双因素身份证实的内容
 two_factor_authentication.recommended: 建议
+two_factor_authentication.sign_in_approval.denied: 此次登录已在您的手机上被拒绝。
+two_factor_authentication.sign_in_approval.expired: 该号码已失效。要获取新号码，请再次选择您的手机。
+two_factor_authentication.sign_in_approval.failed: 您的手机上输入错误号码的次数过多。
+two_factor_authentication.sign_in_approval.heading: 在您的手机上批准
+two_factor_authentication.sign_in_approval.instructions: 打开您手机上的 %{app_name} 应用程序，输入此号码。
+two_factor_authentication.sign_in_approval.number_label: '号码：'
+two_factor_authentication.sign_in_approval.option_info: 将此屏幕上的号码输入您手机上的 %{app_name} 应用程序。
+two_factor_authentication.sign_in_approval.rate_limited: 您请求批准的次数过多。请选择其他方法，或在 %{timeout}后重试。
+two_factor_authentication.sign_in_approval.still_waiting: 请先在您的手机上输入号码，然后继续。
+two_factor_authentication.sign_in_approval.waiting: 您批准后，此页面会自动继续。号码在 %{minutes} 分钟内有效。
 two_factor_authentication.totp_header_text: 输入你的身份证实应用程序代码
 two_factor_authentication.two_factor_aal3_choice: 要求额外的身份证实
 two_factor_authentication.two_factor_aal3_choice_intro: 该应用程序要求更高的安全级别。要访问你信息，你需要使用一个实体设备 - 比如安全密钥或政府雇员身份证件（PIV 或 CAC）- 来验证你的身份。

@@ -19,6 +19,8 @@ module TwoFactorAuthenticatable
     PERSONAL_KEY = 'personal_key'
     PIV_CAC = 'piv_cac'
     REMEMBER_DEVICE = 'remember_device'
+    # Not phishing-resistant: a fake site can show the person the number from a real sign-in.
+    SIGN_IN_APPROVAL = 'sign_in_approval'
     SMS = 'sms'
     TOTP = 'totp'
     VOICE = 'voice'

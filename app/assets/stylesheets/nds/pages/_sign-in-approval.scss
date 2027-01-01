@@ -1,0 +1,12 @@
+// NDS sign-in approval layout: the number that the person types on their phone.
+
+@use 'tokens/nds' as nds;
+
+.nds-sign-in-approval__number {
+  color: nds.$text-primary;
+  font-size: nds.$text-heading-l;
+  font-weight: nds.$font-medium;
+  line-height: nds.$text-line-height-heading-l;
+  margin: 0;
+  text-align: center;
+}

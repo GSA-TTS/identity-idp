@@ -1,0 +1,7 @@
+<%# Screen readers would say one large number, so they get the digits one by one. %>
+<%= tag.p(class: local_assigns[:class]) do %>
+  <span class="usa-sr-only">
+    <%= t('two_factor_authentication.sign_in_approval.number_label') %> <%= number.chars.join(' ') %>
+  </span>
+  <span aria-hidden="true"><%= number.scan(/\d{1,3}/).join(' ') %></span>
+<% end %>

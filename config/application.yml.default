@@ -550,8 +550,11 @@ session_total_duration_timeout_in_minutes: 720
 short_term_phone_otp_max_attempt_window_in_seconds: 10
 short_term_phone_otp_max_attempts: 2
 show_user_attribute_deprecation_warnings: false
+sign_in_approval_enabled: false
 sign_in_approval_expiration_minutes: 10
 sign_in_approval_max_wrong_numbers: 3
+sign_in_approval_request_attempt_window_in_minutes: 60
+sign_in_approval_request_max_attempts: 5
 sign_in_password_compromised_percent_tested: 0
 sign_in_recaptcha_annotation_enabled: false
 sign_in_recaptcha_score_threshold: 0.0

@@ -297,6 +297,10 @@ class RateLimiter
           IdentityConfig.store.sign_in_user_id_per_ip_attempt_window_exponential_factor,
         attempt_window_max: IdentityConfig.store.sign_in_user_id_per_ip_attempt_window_max_minutes,
       },
+      sign_in_approval_request: {
+        max_attempts: IdentityConfig.store.sign_in_approval_request_max_attempts,
+        attempt_window: IdentityConfig.store.sign_in_approval_request_attempt_window_in_minutes,
+      },
       backup_code_user_id_per_ip: {
         max_attempts: IdentityConfig.store.backup_code_user_id_per_ip_max_attempts,
         attempt_window: IdentityConfig.store.backup_code_user_id_per_ip_attempt_window_in_minutes,

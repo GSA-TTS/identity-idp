@@ -9166,6 +9166,12 @@ module AnalyticsEvents
     track_event('User Maximum Session Length Exceeded')
   end
 
+  # Someone who entered their password asked to approve the sign-in on their phone.
+  # @param [Hash] recaptcha_annotation Details of reCAPTCHA annotation, if submitted
+  def sign_in_approval_requested(recaptcha_annotation: nil, **extra)
+    track_event(:sign_in_approval_requested, recaptcha_annotation:, **extra)
+  end
+
   # Sign-in approval requests were deleted, a day after they expired.
   # @param [Integer] deleted_count number of requests deleted
   def sign_in_approval_requests_deleted(deleted_count:, **extra)

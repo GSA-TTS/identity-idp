@@ -1325,6 +1325,12 @@ module Test
       {}
     end
 
+    def setup_sign_in_approval
+      @number = '123456'
+      @minutes = IdentityConfig.store.sign_in_approval_expiration_minutes
+      {}
+    end
+
     def setup_webauthn_verification
       platform = params[:platform].present?
       user = User.new

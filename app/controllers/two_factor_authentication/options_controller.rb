@@ -3,6 +3,7 @@
 module TwoFactorAuthentication
   class OptionsController < ApplicationController
     include TwoFactorAuthenticatable
+    include SignInApprovalConcern
 
     before_action :confirm_user_is_not_suspended
 
@@ -16,6 +17,7 @@ module TwoFactorAuthentication
       'webauthn_platform' => :login_two_factor_webauthn_url,
       'personal_key' => :login_two_factor_personal_key_url,
       'backup_code' => :login_two_factor_backup_code_url,
+      'sign_in_approval' => :login_two_factor_approval_url,
     }.freeze
 
     EXTRA_URL_OPTIONS = {
@@ -57,6 +59,7 @@ module TwoFactorAuthentication
         phishing_resistant_required: service_provider_mfa_policy.phishing_resistant_required?,
         piv_cac_required: service_provider_mfa_policy.piv_cac_required?,
         add_piv_cac_after_2fa: user_session[:add_piv_cac_after_2fa].present?,
+        sign_in_approval_allowed: sign_in_approval_allowed?,
       )
     end
 

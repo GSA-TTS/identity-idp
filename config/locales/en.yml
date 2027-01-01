@@ -2436,6 +2436,16 @@ two_factor_authentication.piv_cac.renamed: Successfully renamed your PIV/CAC met
 two_factor_authentication.please_try_again_html: Please try again in <strong>%{countdown}</strong>.
 two_factor_authentication.read_about_two_factor_authentication: Read about two-factor authentication
 two_factor_authentication.recommended: Recommended
+two_factor_authentication.sign_in_approval.denied: This sign-in was denied on your phone.
+two_factor_authentication.sign_in_approval.expired: That number no longer works. To get a new one, choose your phone again.
+two_factor_authentication.sign_in_approval.failed: Too many wrong numbers were typed on your phone.
+two_factor_authentication.sign_in_approval.heading: Approve on your phone
+two_factor_authentication.sign_in_approval.instructions: Open the %{app_name} app on your phone and type this number.
+two_factor_authentication.sign_in_approval.number_label: 'Number:'
+two_factor_authentication.sign_in_approval.option_info: Type a number from this screen into the %{app_name} app on your phone.
+two_factor_authentication.sign_in_approval.rate_limited: You asked for too many approvals. Choose another method, or try again in %{timeout}.
+two_factor_authentication.sign_in_approval.still_waiting: Type the number on your phone first, then continue.
+two_factor_authentication.sign_in_approval.waiting: This page continues by itself once you approve. The number works for %{minutes} minutes.
 two_factor_authentication.totp_header_text: Enter your authentication app code
 two_factor_authentication.two_factor_aal3_choice: Additional authentication required
 two_factor_authentication.two_factor_aal3_choice_intro: This app requires a higher level of security. You need to verify your identity using a physical device such as a security key or government employee ID (PIV or CAC) to access your information.

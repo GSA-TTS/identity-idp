@@ -14,6 +14,7 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
   let(:reauthentication_context) { false }
   let(:service_provider) { nil }
   let(:add_piv_cac_after_2fa) { false }
+  let(:sign_in_approval_allowed) { false }
 
   subject(:presenter) do
     TwoFactorLoginOptionsPresenter.new(
@@ -24,6 +25,7 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
       phishing_resistant_required:,
       piv_cac_required:,
       add_piv_cac_after_2fa:,
+      sign_in_approval_allowed:,
     )
   end
 
@@ -225,6 +227,18 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
           TwoFactorAuthentication::SignInPersonalKeySelectionPresenter,
         ],
       )
+    end
+
+    context 'when the person can approve on their phone' do
+      let(:user) { create(:user, :with_phone, :with_webauthn_platform) }
+      let(:sign_in_approval_allowed) { true }
+
+      it 'offers it, after passkeys' do
+        expect(options.map(&:type)).to include(:sign_in_approval)
+        expect(presenter.nds_options.first(2).map { it.option.type }).to eq(
+          %i[webauthn_platform sign_in_approval],
+        )
+      end
     end
 
     it 'has only one webauthn selection presenter' do
