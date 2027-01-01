@@ -1,0 +1,61 @@
+<% self.title = t('representatives.code.heading') %>
+
+<% if nds_layout? %>
+  <%= render NDS::FormPageComponent.new(
+        title: t('representatives.code.heading'),
+        subtitle: t('representatives.code.intro', app_name: APP_NAME),
+      ) do |page| %>
+    <% page.with_body do %>
+      <%= form_with(url: new_account_representative_path) do |f| %>
+        <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
+          <%= render NDS::InputComponent.new(
+                form: f,
+                attribute: :code,
+                value: params[:code],
+                label: t('representatives.code.label'),
+                error_message: @error_message,
+                required: true,
+                autocomplete: 'off',
+                autocapitalize: 'characters',
+              ) %>
+          <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+            <%= render ButtonComponent.new(type: :submit, full_width: true)
+                  .with_content(t('forms.buttons.continue')) %>
+            <%= render ButtonComponent.new(
+                  url: account_connected_services_path,
+                  variant: :tertiary,
+                  full_width: true,
+                ).with_content(t('links.cancel')) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render PageHeadingComponent.new.with_content(t('representatives.code.heading')) %>
+
+  <p><%= t('representatives.code.intro', app_name: APP_NAME) %></p>
+
+  <% if @error_message %>
+    <%= render AlertComponent.new(type: :error, class: 'margin-bottom-2', message: @error_message) %>
+  <% end %>
+
+  <%= form_with(url: new_account_representative_path) do |f| %>
+    <%= f.label :code, t('representatives.code.label'), class: 'usa-label' %>
+    <%= f.text_field(
+          :code,
+          value: params[:code],
+          class: 'usa-input margin-bottom-4',
+          required: true,
+          autocomplete: 'off',
+          autocapitalize: 'characters',
+          aria: { invalid: @error_message.present? },
+        ) %>
+    <%= render ButtonComponent.new(type: :submit, big: true, wide: true)
+          .with_content(t('forms.buttons.continue')) %>
+  <% end %>
+
+  <%= render PageFooterComponent.new do %>
+    <%= link_to(t('links.cancel'), account_connected_services_path) %>
+  <% end %>
+<% end %>

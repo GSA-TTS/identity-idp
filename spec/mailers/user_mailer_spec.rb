@@ -334,6 +334,29 @@ RSpec.describe UserMailer, type: :mailer do
       end
     end
   end
+
+  describe '#representative_added' do
+    let(:representative_name) { 'Dana <b>Cruz</b>' }
+    let(:mail) do
+      UserMailer.with(user:, email_address:).representative_added(
+        representative_name:, service_name: 'Benefits', disavowal_token: '123abc',
+      )
+    end
+
+    it_behaves_like 'a system email'
+    it_behaves_like 'an email that respects user email locale preference'
+
+    it 'says who can act for the person, and how to undo it' do
+      expect(mail.to).to eq [email_address.email]
+      expect(mail.subject).to eq(
+        t('user_mailer.representative_added.subject', service: 'Benefits'),
+      )
+      expect(mail.html_part.body).to have_content(representative_name)
+      expect(mail.html_part.body).to have_content(t('account.navigation.connected_services'))
+      expect(mail.html_part.body).to include('/events/disavow?disavowal_token=123abc')
+    end
+  end
+
   describe '#personal_key_sign_in' do
     let(:mail) do
       UserMailer.with(user: user, email_address: user.email_addresses.first)

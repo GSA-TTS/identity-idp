@@ -72,7 +72,7 @@ module Api
           analytics.representative_grant_approved(**result)
           return render_error(result) if !result.success?
 
-          create_user_event(:representative_added)
+          notify_of_representative(form.grant)
           render json: grant_json(form.grant, name: form.grant.representative_name)
         end
 

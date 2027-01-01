@@ -127,6 +127,16 @@ Rails.application.routes.draw do
           as: :sts_consent_revoke
       delete '/account/delegations/:id/revoke' => 'users/sts_consent_revoke#destroy'
 
+      get '/account/representatives/new' => 'accounts/representatives#new',
+          as: :new_account_representative
+      post '/account/representatives/new' => 'accounts/representatives#create'
+      get '/account/representatives/approve' => 'accounts/representative_approvals#new',
+          as: :account_representative_approval
+      post '/account/representatives/approve' => 'accounts/representative_approvals#create'
+      get '/account/representatives/:id/remove' => 'accounts/representatives#show',
+          as: :account_representative
+      delete '/account/representatives/:id/remove' => 'accounts/representatives#destroy'
+
       get '/' => 'users/sessions#new', as: :new_user_session
       get '/bounced' => 'users/sp_handoff_bounced#bounced'
       post '/' => 'users/sessions#create', as: :user_session

@@ -2172,6 +2172,31 @@ profiling_failed.title: 我们无法把你登入你的帐户。
 report_mailer.deleted_accounts_report.issuers: 发放方
 report_mailer.deleted_accounts_report.name: 姓名
 report_mailer.deleted_accounts_report.subject: 已删除账户报告
+representatives.added: 已添加您的代表。
+representatives.approve.button: 批准
+representatives.approve.days_legend: 期限多长？
+representatives.approve.heading: 允许 %{name} 代表您行事？
+representatives.approve.intro: '%{name} 请求在 %{service} 代表您行事。对方使用自己的帐户登录，%{service} 会看到对方是在代表您行事。您可以随时移除对方。'
+representatives.approve.scopes_legend: 对方可以做什么
+representatives.code.button: 输入代码
+representatives.code.heading: 输入您代表的代码
+representatives.code.intro: 想要代表您行事的人会从 %{app_name} 获得一个代码并交给您。请只输入您认识并信任的人给您的代码。
+representatives.code.label: 8 位代码
+representatives.code.question: 有人给了您代码吗？
+representatives.description: 他们使用自己的帐户登录，只能做您允许的事情。
+representatives.errors.invalid_days: 请选择期限。
+representatives.errors.not_verified: 您需要先在 %{app_name} 验证您的身份，然后他人才能代表您行事。
+representatives.errors.own_request: 此代码来自您自己的请求。请将它交给您想要代表的人。
+representatives.errors.rate_limited: 您输入错误代码的次数过多。请稍后再试。
+representatives.errors.unknown_code: 该代码不正确或已失效。请检查代码，或索取新代码。
+representatives.errors.unknown_scope: 请至少选择一项对方可以做的事情。
+representatives.errors.unknown_to_service: 您尚未通过 %{app_name} 登录该服务。请先在那里登录一次，然后重新输入代码。
+representatives.heading: 可以代表您行事的人
+representatives.remove.button: 移除
+representatives.remove.heading: 移除 %{name}？
+representatives.remove.intro: '%{name} 将无法再在 %{service} 代表您行事。对方已在那里完成的事项不会改变。'
+representatives.removed: 已移除您的代表。
+representatives.until: 至%{date}
 risc.security_event.errors.alg_unsupported: 不支持的算法，必须用 %{expected_alg} 签名
 risc.security_event.errors.aud_invalid: 受众声明无效，预期 %{url}
 risc.security_event.errors.event_type_missing: 缺失事件
@@ -2725,6 +2750,8 @@ user_mailer.please_reset_password.step_1: 访问 %{app_name} 网站并选择登�
 user_mailer.please_reset_password.step_2: 选择页面底部的“忘了你的密码？”
 user_mailer.please_reset_password.step_3: 按照说明重设你的密码
 user_mailer.please_reset_password.subject: 异常活动 — 重设你的 %{app_name} 密码
+user_mailer.representative_added.instructions_html: 您已允许 %{name} 在 %{service} 代表您行事。要查看对方可以做什么或移除对方，%{sign_in_link_html}，然后前往“%{connected_services}”。
+user_mailer.representative_added.subject: 现在有人可以在 %{service} 代表您行事
 user_mailer.reset_password_instructions.footer: 此链接将在 %{expires} 分钟后失效。
 user_mailer.reset_password_instructions.gpo_letter_description: 如果你重设密码，信件中的一次性代码就会失效，你需要再次验证身份。
 user_mailer.reset_password_instructions.gpo_letter_header: 你的信件已寄出。

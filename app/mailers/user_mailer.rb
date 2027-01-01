@@ -543,6 +543,18 @@ class UserMailer < ActionMailer::Base
     end
   end
 
+  def representative_added(representative_name:, service_name:, disavowal_token:)
+    with_user_locale(user) do
+      @representative_name = representative_name
+      @service_name = service_name
+      @disavowal_token = disavowal_token
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.representative_added.subject', service: service_name),
+      )
+    end
+  end
+
   def account_rejected
     with_user_locale(user) do
       mail(
