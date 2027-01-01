@@ -1384,7 +1384,17 @@ RSpec.describe Idv::ApiImageUploadForm do
       context 'passport details fail validation' do
         before do
           allow_any_instance_of(Idv::DocPiiForm).to receive(:submit).and_return(
-            Idv::DocAuthFormResponse.new(success: false, errors: { name: 'bad' }),
+            Idv::DocAuthFormResponse.new(
+              success: false,
+              errors: { name: 'bad' },
+              extra: {
+                attention_with_barcode: false,
+                id_issued_status: 'missing',
+                id_expiration_status: 'missing',
+                passport_issued_status: 'missing',
+                passport_expiration_status: 'missing',
+              },
+            ),
           )
         end
 
