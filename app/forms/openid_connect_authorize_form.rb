@@ -464,14 +464,8 @@ class OpenidConnectAuthorizeForm
     ial_values.blank? && identity_proofing_service_provider?
   end
 
-  # A request can name more than one level. The first by priority is the one the sign-in uses, so it
-  # is also the one the partner has to be allowed to ask for.
-  def requested_ial
-    Saml::Idp::Constants::AUTHN_CONTEXT_CLASSREF_TO_IAL[ial_values.first]
-  end
-
   def identity_proofing_requested?
-    requested_ial == ::Idp::Constants::IAL2
+    Saml::Idp::Constants::AUTHN_CONTEXT_CLASSREF_TO_IAL[ial_values.sort.max] == 2
   end
 
   def identity_proofing_service_provider?
@@ -483,7 +477,7 @@ class OpenidConnectAuthorizeForm
   end
 
   def ialmax_requested?
-    requested_ial == ::Idp::Constants::IAL_MAX
+    Saml::Idp::Constants::AUTHN_CONTEXT_CLASSREF_TO_IAL[ial_values.sort.max] == 0
   end
 
   def integration_errors

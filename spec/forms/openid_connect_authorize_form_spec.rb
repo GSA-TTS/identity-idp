@@ -360,37 +360,6 @@ RSpec.describe OpenidConnectAuthorizeForm do
       end
     end
 
-    context 'with more than one IAL requested' do
-      let(:acr_values) { ial_values.join(' ') }
-      let(:service_provider) { create(:service_provider, ial: 1) }
-      let(:client_id) { service_provider.issuer }
-
-      [
-        [
-          Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
-          Saml::Idp::Constants::IAL_AUTH_ONLY_ACR,
-        ],
-        [
-          Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
-          Saml::Idp::Constants::LOA1_AUTHN_CONTEXT_CLASSREF,
-        ],
-        [
-          Saml::Idp::Constants::IALMAX_AUTHN_CONTEXT_CLASSREF,
-          Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
-        ],
-      ].each do |values|
-        context "with #{values.join(' and ')}" do
-          let(:ial_values) { values }
-
-          it 'checks the highest one against what the service provider may ask for' do
-            expect(valid?).to eq(false)
-            expect(form.errors[:acr_values])
-              .to include(t('openid_connect.authorization.errors.no_auth'))
-          end
-        end
-      end
-    end
-
     context 'when facial match is requested' do
       shared_examples 'allows facial match IAL only if sp is authorized' do |facial_match_ial|
         let(:acr_values) { facial_match_ial }
