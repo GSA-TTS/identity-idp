@@ -305,4 +305,21 @@ RSpec.describe 'Add a new phone number' do
       href: webauthn_setup_url(platform: true),
     )
   end
+
+  scenario 'no warning about phishing vulnerability after an invalid number' do
+    user = create(:user, :fully_registered, :with_webauthn_platform)
+
+    sign_in_and_2fa_user(user)
+    within('.sidenav') do
+      click_on t('account.navigation.add_phone_number')
+    end
+    fill_in :new_phone_form_phone, with: '703-555-010'
+    click_send_one_time_code
+
+    expect(page).to have_current_path(phone_setup_path)
+    expect(page).to_not have_link(
+      t('links.setup_ft_unlock'),
+      href: webauthn_setup_url(platform: true),
+    )
+  end
 end
