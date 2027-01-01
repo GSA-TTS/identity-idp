@@ -251,6 +251,20 @@ RSpec.describe NativeAppPage do
 
       expect(page[:webauthn]).to include(platform: false, user_verification: 'discouraged')
     end
+
+    it 'asks for a PRF result only when the page does' do
+      expect(page[:webauthn]).to_not have_key(:prf_salt)
+      expect(page[:webauthn][:fields]).to_not have_key(:prf_output)
+    end
+
+    context 'when the page asks for a PRF result' do
+      before { html.sub!('<form ', '<form data-prf-salt="+/8=" ') }
+
+      it 'gives the salt as a native passkey API takes it, and the field for the result' do
+        expect(page[:webauthn]).to include(prf_salt: '-_8')
+        expect(page[:webauthn][:fields]).to include(prf_output: 'prf_output')
+      end
+    end
   end
 
   context 'with a page that holds the document capture form' do
@@ -311,6 +325,21 @@ RSpec.describe NativeAppPage do
         user_challenge: [1, 2, 3],
         credentials: [{ 'id' => 'YWJj', 'transports' => ['internal'] }],
       )
+    end
+
+    it 'does not have the phone check who is holding it' do
+      expect(page[:webauthn]).to include(kind: 'get', user_verification: 'discouraged')
+      expect(page[:webauthn]).to_not have_key(:prf_salt)
+      expect(page[:webauthn][:fields]).to_not have_key(:prf_output)
+    end
+
+    context 'when the page asks for a PRF result' do
+      before { html.sub!('data-user', 'data-prf-salt="+/8=" data-user') }
+
+      it 'gives the salt, and has the phone check who is holding it' do
+        expect(page[:webauthn]).to include(prf_salt: '-_8', user_verification: 'required')
+        expect(page[:webauthn][:fields]).to include(prf_output: 'prf_output')
+      end
     end
   end
 

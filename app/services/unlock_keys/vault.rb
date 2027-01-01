@@ -54,11 +54,13 @@ module UnlockKeys
     #
     # @param webauthn_configuration [WebauthnConfiguration] the passkey that signed the assertion
     # @param prf_output [String, nil] the base64-encoded PRF result the browser returned
+    # @param create [Boolean] whether the passkey may create a key that has nothing to open yet, for
+    #   an account with no password that is about to save its verified profile attributes
     # @return [Symbol] :unlocked when the passkey opened the unlock key, :wrapped when the passkey
     #   can open it from now on, :pending when the passkey will be wrapped once the password is
     #   entered in this session, :unsupported when the browser or passkey returned no PRF result,
     #   or :failed
-    def unlock_with_passkey(webauthn_configuration, prf_output)
+    def unlock_with_passkey(webauthn_configuration, prf_output, create: false)
       secret = decode_prf_output(prf_output)
       return track(:unsupported) if secret.nil?
 
@@ -68,7 +70,7 @@ module UnlockKeys
       else
         # The first passkey can create the key while the password has opened what it protects.
         # The password wrap is added the next time the password is entered.
-        create_key!(nil) if record.nil? && replaceable?
+        create_key!(nil) if create ? openable_by_none? : record.nil? && replaceable?
         if cached_key
           store_passkey_wrap!(webauthn_configuration, secret, cached_key)
           outcome = :wrapped
@@ -137,6 +139,16 @@ module UnlockKeys
       cached_key.present?
     end
 
+    # The profile attributes of an account that has no password to encrypt them with.
+    # @param pii [Pii::Attributes]
+    # @raise [Encryption::EncryptionError] if the unlock key is not open
+    def encrypt_pii(pii)
+      key = cached_key
+      raise Encryption::EncryptionError, 'unlock key is not open' if key.nil?
+
+      pii_encryptor(key).encrypt(pii.to_json, user_uuid: user.uuid)
+    end
+
     private
 
     attr_reader :analytics
@@ -193,6 +205,11 @@ module UnlockKeys
       else
         record.webauthn_unlock_wraps.none?
       end
+    end
+
+    # Without a password, a key is lost once no passkey opens it, and so is what it encrypted.
+    def openable_by_none?
+      cached_key.nil? && (record.nil? || record.webauthn_unlock_wraps.none?)
     end
 
     # A passkey used before the password in this session is wrapped once the unlock key is open.

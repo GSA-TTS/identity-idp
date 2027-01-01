@@ -42,6 +42,29 @@ RSpec.describe Idv::ProfileMaker do
       expect(pii.first_name).to eq('Some')
     end
 
+    context 'with an unlock key that a passkey opened' do
+      subject do
+        described_class.new(applicant:, user:, user_password: nil, unlock_key_vault:)
+      end
+
+      let(:unlock_key_vault) { instance_double(UnlockKeys::Vault, encrypt_pii: 'ciphertext') }
+
+      it 'encrypts PII with it, and with no password' do
+        profile = subject.save_profile(
+          fraud_pending_reason: nil,
+          gpo_verification_needed: false,
+          in_person_verification_needed: false,
+          selfie_check_performed: false,
+          proofing_components:,
+        )
+
+        expect(unlock_key_vault).to have_received(:encrypt_pii).with(subject.pii_attributes)
+        expect(profile.encrypted_pii_unlock_key_multi_region).to eq('ciphertext')
+        expect(profile.encrypted_pii_multi_region).to be_nil
+        expect(profile.personal_key).to be_present
+      end
+    end
+
     context 'with deactivation reason' do
       let(:profile) do
         subject.save_profile(

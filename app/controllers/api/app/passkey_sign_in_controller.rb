@@ -43,11 +43,19 @@ module Api
             rp_id: request.host,
             allow_credentials: [],
             user_verification: 'required',
-          },
+            prf_salt:,
+          }.compact,
         }
       end
 
       private
+
+      # With this, the passkey's answer also opens what was verified about the person
+      # (UnlockKeys::Vault). The app sends the result as prf_output.
+      def prf_salt
+        salt = UnlockKeys::Vault.prf_salt
+        Base64.urlsafe_encode64(Base64.strict_decode64(salt), padding: false) if salt
+      end
 
       # A challenge is good for one request, whatever comes of it.
       def take_request

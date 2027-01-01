@@ -465,6 +465,7 @@ class NativeAppPage
     data = webauthn_verification_data
     return if data[:user_challenge].blank?
     button = scope.at_css('lg-webauthn-verify-button')
+    prf_salt = button['data-prf-salt'].presence
 
     {
       kind: 'get',
@@ -473,7 +474,9 @@ class NativeAppPage
       allow: Array(data[:credentials]).map do |credential|
         base64url(Base64.decode64(credential['id'].to_s))
       end,
-      user_verification: 'discouraged',
+      # A passkey gives another PRF result when it doesn't check who is holding the phone.
+      user_verification: prf_salt ? 'required' : 'discouraged',
+      prf_salt: (base64url(Base64.decode64(prf_salt)) if prf_salt),
       timeout: WEBAUTHN_TIMEOUT,
       form: form_index(button),
       encoding: 'base64',
@@ -482,8 +485,9 @@ class NativeAppPage
         authenticator_data: 'authenticator_data',
         client_data_json: 'client_data_json',
         signature: 'signature',
-      },
-    }
+        prf_output: ('prf_output' if prf_salt),
+      }.compact,
+    }.compact
   end
 
   def webauthn_registration
@@ -494,6 +498,7 @@ class NativeAppPage
     challenge = parse_json(value.call('user_challenge'))
     return if !challenge.is_a?(Array)
     platform = value.call('platform_authenticator') == 'true'
+    prf_salt = form['data-prf-salt'].presence
 
     {
       kind: 'create',
@@ -511,6 +516,7 @@ class NativeAppPage
       # One held by the phone can sign in on its own, when the phone checks who is holding it
       # (PasskeyLoginForm).
       user_verification: platform ? 'required' : 'discouraged',
+      prf_salt: (base64url(Base64.decode64(prf_salt)) if prf_salt),
       timeout: WEBAUTHN_TIMEOUT,
       form: form_index(form),
       encoding: 'base64',
@@ -520,8 +526,9 @@ class NativeAppPage
         client_data_json: 'client_data_json',
         authenticator_data_flags: 'authenticator_data_value',
         transports: 'transports',
-      },
-    }
+        prf_output: ('prf_output' if prf_salt),
+      }.compact,
+    }.compact
   end
 
   def form_index(node)

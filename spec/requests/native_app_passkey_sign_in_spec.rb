@@ -101,6 +101,17 @@ RSpec.describe 'native app passkey sign-in' do
     expect(ask).not_to eq(asked)
   end
 
+  context 'when a passkey can open what a password opens' do
+    let(:settings) { { feature_passkey_unlock_enabled: true } }
+
+    it 'asks for a PRF result at the same salt as the website' do
+      salt = ask.dig('public_key', 'prf_salt')
+
+      expect(Base64.urlsafe_decode64(salt))
+        .to eq(Base64.strict_decode64(UnlockKeys::Vault.prf_salt))
+    end
+  end
+
   it 'signs the person in' do
     expect(sign_in_with_passkey).to eq('signed_in' => true, 'next' => '/account')
     expect(response).to have_http_status(:ok)

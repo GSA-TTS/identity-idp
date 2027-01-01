@@ -2194,6 +2194,11 @@ openid_connect.user_info.errors.no_authorization: Aucune en-tête d’autorisati
 openid_connect.user_info.errors.not_found: L’autorisation pour le contenu du access_token fourni introuvable ou il peut être expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: Nous vous recommandons de patienter quelques minutes, puis de réessayer. (503)
 pages.page_took_too_long.header: Le serveur a mis trop de temps à traiter votre demande.
+passkey_unlock.create_password: Créer un mot de passe à la place
+passkey_unlock.open.error: Nous n’avons pas pu ouvrir vos informations avec cette clé d’accès. Réessayez ou utilisez la clé d’accès qui vous a servi à vérifier votre identité.
+passkey_unlock.open.info: Vos informations sont chiffrées avec votre clé d’accès. Utilisez votre clé d’accès pour continuer.
+passkey_unlock.protect.error: Nous n’avons pas pu protéger vos informations avec cette clé d’accès. Réessayez ou créez un mot de passe à la place.
+passkey_unlock.protect.info: '%{app_name} chiffre vos informations avec votre clé d’accès. Cela signifie que vos informations sont sécurisées et que vous seul pourrez y accéder ou les modifier.'
 profiling_failed.details_html: 'Appelez notre centre de contact au <strong>(844) 875-6446</strong> en fournissant le code d’erreur <strong>LG22</strong>.'
 profiling_failed.title: Nous n’avons pas pu vous connecter à votre compte
 report_mailer.deleted_accounts_report.issuers: Émetteurs

@@ -9,7 +9,7 @@ module Idv
     include StepIndicatorConcern
     include VerifyByMailConcern
     include IppHelper
-    include PasskeyUnlockConcern
+    include PasskeyInPlaceOfPasswordConcern
 
     before_action :confirm_step_allowed
     before_action :confirm_no_profile_yet
@@ -37,13 +37,16 @@ module Idv
       @heading = heading
 
       @verify_by_mail = idv_session.verify_by_mail?
+
+      ask_for_passkey if passkey_in_place_of_password?
     end
 
     def create
       clear_future_steps!
 
       init_profile
-      unlock_with_password(password)
+      unlock_with_password(password) if !passkey_in_place_of_password?
+      user_session.delete(:creating_password_for_idv)
 
       record_user_proofing_events
 
@@ -88,7 +91,7 @@ module Idv
     end
 
     def step_indicator_step
-      return :re_enter_password unless idv_session.verify_by_mail?
+      return password_step unless idv_session.verify_by_mail?
       :verify_address
     end
 
@@ -128,16 +131,25 @@ module Idv
     end
 
     # An account made from an ID in the native app has no password yet, and this step encrypts the
-    # person's information with one. Users::PasswordsController sends them back here.
+    # person's information with one, or else with their passkey. Users::PasswordsController sends
+    # them back here.
     def confirm_password_set
-      return if current_user.password_set?
+      return if current_user.password_set? || passkey_in_place_of_password?
 
       user_session[:creating_password_for_idv] = true
       redirect_to manage_password_url
     end
 
+    # The page also offers to create a password, for a passkey that can't do this.
+    def ask_for_passkey
+      prepare_passkey_prompt
+      user_session[:creating_password_for_idv] = true
+      render :passkey
+    end
+
     def confirm_current_password
-      return if valid_password?
+      with_passkey = passkey_in_place_of_password?
+      return if with_passkey ? opened_with_passkey?(create: true) : valid_password?
 
       analytics.idv_enter_password_submitted(
         success: false,
@@ -151,7 +163,8 @@ module Idv
         **proofing_agent_analytics,
       )
 
-      flash[:error] = t('idv.errors.incorrect_password')
+      flash[:error] =
+        with_passkey ? t('passkey_unlock.protect.error') : t('idv.errors.incorrect_password')
       redirect_to idv_enter_password_url
     end
 
@@ -161,6 +174,7 @@ module Idv
         password,
         is_enhanced_ipp: resolved_authn_context_result.enhanced_ipp?,
         proofing_components: ProofingComponents.new(idv_session:).to_h,
+        unlock_key_vault: (passkey_unlock_vault if passkey_in_place_of_password?),
       )
 
       if profile.gpo_verification_pending?
@@ -255,6 +269,8 @@ module Idv
     def record_user_proofing_events
       return unless historical_events_enabled?
       return unless idv_requested?
+      # The record of these is encrypted with the password.
+      return if passkey_in_place_of_password?
 
       idv_session.profile.create_user_proofing_event(
         attempt_events:,

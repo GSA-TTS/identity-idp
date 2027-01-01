@@ -189,6 +189,64 @@ RSpec.describe UnlockKeys::Vault do
     end
   end
 
+  context 'with an account that has no password and is about to save what was verified' do
+    let(:user) { create(:user, email: nil, password: nil) }
+    let(:pii) { Pii::Attributes.new_from_hash(Idp::Constants::MOCK_IDV_APPLICANT) }
+
+    def unlock(session, with: passkey, prf: prf_output, create: true)
+      vault_for(session).unlock_with_passkey(with, prf, create:)
+    end
+
+    it 'creates a key that the passkey opens, with nothing to open yet' do
+      session = {}
+      expect(unlock(session)).to eq(:wrapped)
+      encrypted = vault_for(session).encrypt_pii(pii)
+      expect(encrypted).not_to include('FAKEY')
+      create(:profile, :active, user:).update!(
+        encrypted_pii_multi_region: nil, encrypted_pii_unlock_key_multi_region: encrypted,
+      )
+
+      new_session = {}
+      expect(unlock(new_session, create: false)).to eq(:unlocked)
+      expect(decrypted_pii(new_session)).to eq(pii)
+      expect(user.reload.unlock_key.encrypted_key_password).to be_nil
+    end
+
+    it 'creates no key unless asked to' do
+      expect(unlock({}, create: false)).to eq(:pending)
+      expect(user.reload.unlock_key).to be_nil
+    end
+
+    it 'creates no key for a passkey that cannot open one' do
+      expect(unlock({}, prf: nil)).to eq(:unsupported)
+      expect(user.reload.unlock_key).to be_nil
+    end
+
+    it 'keeps a key that another passkey opens' do
+      unlock({})
+      other_passkey = create(:webauthn_configuration, :platform_authenticator, user:)
+
+      expect { expect(unlock({}, with: other_passkey)).to eq(:pending) }
+        .to_not change { user.reload.unlock_key.key_check }
+    end
+
+    it 'replaces a key that no passkey opens any more' do
+      unlock({})
+      lost = user.reload.unlock_key.key_check
+      passkey.destroy!
+      other_passkey = create(:webauthn_configuration, :platform_authenticator, user:)
+
+      expect(unlock({}, with: other_passkey)).to eq(:wrapped)
+      expect(user.reload.unlock_key.key_check).to_not eq(lost)
+    end
+
+    it 'encrypts nothing while the key is locked' do
+      unlock({})
+
+      expect { vault_for({}).encrypt_pii(pii) }.to raise_error(Encryption::EncryptionError)
+    end
+  end
+
   describe 'site keys' do
     before do
       allow(IdentityConfig.store).to receive(:site_key_allowed_issuers).and_return(['issuer'])
