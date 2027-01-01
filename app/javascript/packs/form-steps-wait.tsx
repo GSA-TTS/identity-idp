@@ -56,7 +56,7 @@ export function getDOMFromHTML(html: string): Document {
  * @return Whether page polls.
  */
 export function isPollingPage(dom: Document): boolean {
-  return Boolean(dom.querySelector('meta[http-equiv="refresh"]'));
+  return Boolean(dom.querySelector('[data-wait-page-poll], meta[http-equiv="refresh"]'));
 }
 
 /**
@@ -120,14 +120,20 @@ export class FormStepsWait {
     // Clear error, if present.
     this.renderError('');
 
-    const response = await fetch(action, {
-      method,
-      body: new window.FormData(form),
-      headers: {
-        // Signal to backend that this request is coming from this JS.
-        'X-Form-Steps-Wait': '1',
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetch(action, {
+        method,
+        body: new window.FormData(form),
+        headers: {
+          // Signal to backend that this request is coming from this JS.
+          'X-Form-Steps-Wait': '1',
+        },
+      });
+    } catch {
+      this.handleFailedResponse();
+      return;
+    }
 
     this.handleResponse(response);
   }
@@ -198,7 +204,10 @@ export class FormStepsWait {
     if (message) {
       this.removeSuccessBanner();
       render(
-        <Alert type="error" className="margin-bottom-4">
+        <Alert
+          type="error"
+          className={errorRoot.closest('.auth--form-page') ? undefined : 'margin-bottom-4'}
+        >
           {message}
         </Alert>,
         errorRoot,
@@ -222,12 +231,19 @@ export class FormStepsWait {
 
   async poll() {
     const { waitStepPath } = this.options;
-    const response = await fetch(waitStepPath, {
-      headers: {
-        // Signal to backend that this request is coming from this JS.
-        'X-Form-Steps-Wait': '1',
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetch(waitStepPath, {
+        headers: {
+          // Signal to backend that this request is coming from this JS.
+          'X-Form-Steps-Wait': '1',
+        },
+      });
+    } catch {
+      // The work continues on the server, so try again at the next interval.
+      this.scheduleNextPollFetch();
+      return;
+    }
     this.handleResponse(response);
   }
 }

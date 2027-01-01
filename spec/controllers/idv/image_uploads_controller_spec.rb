@@ -784,7 +784,7 @@ RSpec.describe Idv::ImageUploadsController do
               address2: pii[:address2],
               city: pii[:city],
               state: pii[:state],
-              zip: pii[:zip_code],
+              zip: pii[:zipcode],
               country: pii[:issuing_country_code],
               failure_reason: nil,
             )
@@ -815,7 +815,7 @@ RSpec.describe Idv::ImageUploadsController do
               address2: pii[:address2],
               city: pii[:city],
               state: pii[:state],
-              zip: pii[:zip_code],
+              zip: pii[:zipcode],
               country: pii[:issuing_country_code],
               failure_reason: nil,
             )
@@ -1151,7 +1151,7 @@ RSpec.describe Idv::ImageUploadsController do
                   address2: nil,
                   city: nil,
                   state: state,
-                  zip: nil,
+                  zip: zipcode,
                   country: nil,
                   failure_reason: { name: [:name] },
                 )
@@ -1177,7 +1177,7 @@ RSpec.describe Idv::ImageUploadsController do
                   address2: nil,
                   city: nil,
                   state: state,
-                  zip: nil,
+                  zip: zipcode,
                   country: nil,
                   failure_reason: { name: [:name] },
                 )
@@ -1293,7 +1293,7 @@ RSpec.describe Idv::ImageUploadsController do
                   address2: nil,
                   city: nil,
                   state:,
-                  zip: nil,
+                  zip: zipcode,
                   country: nil,
                   failure_reason: { state: [:inclusion] },
                 )
@@ -1323,7 +1323,7 @@ RSpec.describe Idv::ImageUploadsController do
                   address2: nil,
                   city: nil,
                   state:,
-                  zip: nil,
+                  zip: zipcode,
                   country: nil,
                   failure_reason: { state: [:inclusion] },
                 )

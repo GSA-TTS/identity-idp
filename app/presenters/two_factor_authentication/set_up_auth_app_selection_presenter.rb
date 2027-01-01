@@ -7,7 +7,11 @@ module TwoFactorAuthentication
     end
 
     def mfa_configuration_count
-      user.auth_app_configurations.count
+      user.auth_app_configurations.available_for_authentication.count
+    end
+
+    def max_configurations
+      IdentityConfig.store.max_auth_apps_per_account
     end
 
     def label

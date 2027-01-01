@@ -1,13 +1,31 @@
-import { tooltip } from '@18f/identity-design-system';
+import { resetCopyFeedback, showCopyFeedback, tooltip } from '@18f/identity-design-system';
 
 class ClipboardButtonElement extends HTMLElement {
   button: HTMLButtonElement;
 
+  toast?: HTMLElement;
+
   connectedCallback() {
     this.button = this.querySelector('button')!;
 
+    if (this.isNDSCopy) {
+      this.button.addEventListener('click', () => this.handleNDSClick());
+      this.querySelector('input, textarea')?.addEventListener('copy', (event) =>
+        this.handleNDSCopy(event as ClipboardEvent),
+      );
+      return;
+    }
+
     this.setUpTooltip();
     this.button.addEventListener('click', () => this.handleClick());
+  }
+
+  /**
+   * Whether the element uses the design system copy markup (`data-nds-copy`), where the button is
+   * an input's trailing action and confirmation is shown as a toast instead of a tooltip.
+   */
+  get isNDSCopy(): boolean {
+    return this.hasAttribute('data-nds-copy');
   }
 
   /**
@@ -39,16 +57,61 @@ class ClipboardButtonElement extends HTMLElement {
   /**
    * Handles behaviors associated with clicking the button.
    */
-  handleClick() {
-    this.writeToClipboard();
-    this.showTooltip();
+  async handleClick() {
+    if (await this.writeToClipboard()) {
+      this.showTooltip();
+    }
   }
 
   /**
-   * Writes the element's clipboard text to the clipboard.
+   * Handles clicks for the design system copy markup: copies, swaps the button label for its
+   * `[data-copy-confirmation]` label, then shows the confirmation toast from the element's
+   * `template[data-copy-toast]`, replacing one that is still showing. With a toast, the label
+   * reverts when the toast dismisses, so both end together. Nothing is confirmed if the copy fails.
    */
-  writeToClipboard() {
-    navigator.clipboard.writeText(this.clipboardText);
+  async handleNDSClick() {
+    if (!(await this.writeToClipboard())) {
+      return;
+    }
+
+    const template = this.querySelector<HTMLTemplateElement>('template[data-copy-toast]');
+    const toast = template?.content.firstElementChild?.cloneNode(true);
+    if (!(toast instanceof HTMLElement)) {
+      showCopyFeedback(this);
+      return;
+    }
+
+    showCopyFeedback(this, { resetAfter: 0 });
+    this.toast?.remove();
+    this.toast = toast;
+    toast.addEventListener('lg-toast:dismiss', () => resetCopyFeedback(this), { once: true });
+    document.body.append(toast);
+  }
+
+  /**
+   * Copies a manual selection of the readout without the spaces that group it for reading.
+   */
+  handleNDSCopy(event: ClipboardEvent) {
+    const input = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
+    const selection = input.value.slice(input.selectionStart ?? 0, input.selectionEnd ?? 0);
+    if (!selection || !event.clipboardData) {
+      return;
+    }
+
+    event.preventDefault();
+    event.clipboardData.setData('text/plain', selection.replace(/\s+/g, ''));
+  }
+
+  /**
+   * Writes the element's clipboard text to the clipboard, resolving to whether it succeeded.
+   */
+  async writeToClipboard(): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(this.clipboardText);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**

@@ -17,6 +17,7 @@ import { FlowContext } from '@18f/identity-verify-flow';
 import { trackEvent as baseTrackEvent } from '@18f/identity-analytics';
 import { extendSession } from '@18f/identity-session';
 import type { FlowPath, DeviceContextValue } from '@18f/identity-document-capture';
+import { observeNDSSelects } from './nds-select';
 
 /**
  * @see MarketingSiteContextProvider
@@ -42,6 +43,7 @@ interface AppRootData {
   socureErrorsTimeoutURL: string;
   previousStepUrl: string;
   chooseIdTypePath: string;
+  passportChipPath?: string;
   docAuthDesktopTestMode: string;
   docAuthUploadEnabled: string;
   accountUrl: string;
@@ -129,6 +131,7 @@ const {
   socureErrorsTimeoutUrl,
   previousStepUrl,
   chooseIdTypePath,
+  passportChipPath,
   docAuthDesktopTestMode,
   locationsUrl: locationsURL,
   sessionsUrl: sessionsURL,
@@ -159,6 +162,7 @@ render(
           skipDocAuthFromSocure: skipDocAuthFromSocure === 'true',
           howToVerifyURL: howToVerifyUrl,
           chooseIdTypePath,
+          passportChipPath,
           socureErrorsTimeoutURL: socureErrorsTimeoutUrl,
           previousStepURL: previousStepUrl,
           ndsLayout: ndsLayout === 'true',
@@ -236,3 +240,8 @@ render(
   </MarketingSiteContextProvider>,
   appRoot,
 );
+
+// NDS in-person address search: turn on the DS floating select as the app renders it.
+if (ndsLayout === 'true') {
+  observeNDSSelects(appRoot);
+}

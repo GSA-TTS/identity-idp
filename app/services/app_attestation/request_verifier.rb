@@ -42,7 +42,7 @@ module AppAttestation
       verify_client_data
       enrolled = stored_key.nil?
       key = stored_key || enroll_key
-      verify_app(key)
+      verify_allowed(key)
       verify_assertion(key)
 
       Result.new(status: :verified, platform: payload['platform'], enrolled:)
@@ -62,6 +62,8 @@ module AppAttestation
       raise Error.new(:malformed) if !parsed.is_a?(Hash)
       raise Error.new(:platform) if !AppAttestationKey::PLATFORMS.include?(parsed['platform'])
       raise Error.new(:malformed) if parsed['key_id'].blank? || parsed['assertion'].blank?
+      raise Error.new(:malformed) if !parsed['key_id'].is_a?(String)
+      Base64.strict_decode64(parsed['key_id'])
       parsed
     rescue JSON::ParserError, ArgumentError
       raise Error.new(:malformed)
@@ -81,8 +83,9 @@ module AppAttestation
       if claims['body_sha256'] != OpenSSL::Digest::SHA256.hexdigest(body.to_s)
         raise Error.new(:request)
       end
-      raise Error.new(:expired) if (now.to_i - claims['iat'].to_i).abs > CLOCK_SKEW
-    rescue JSON::ParserError
+      raise Error.new(:malformed) if !claims['iat'].is_a?(Integer)
+      raise Error.new(:expired) if (now.to_i - claims['iat']).abs > CLOCK_SKEW
+    rescue JSON::ParserError, ArgumentError
       raise Error.new(:malformed)
     end
 
@@ -113,18 +116,26 @@ module AppAttestation
         key_id: attested.key_id,
         public_key: Base64.strict_encode64(attested.public_key),
         app_id: attested.app_id,
+        development: attested.development || false,
+        signing_cert_digests: attested.signing_cert_digests || [],
       )
     rescue ActiveRecord::RecordNotUnique
       AppAttestationKey.find_by!(platform: payload['platform'], key_id: payload['key_id'])
+    rescue ArgumentError
+      raise Error.new(:malformed)
     end
 
-    # A key is stored once and found again by its id alone. When a request is
-    # for named apps only, a key another app enrolled must not vouch for it.
-    def verify_app(key)
-      return if apps.nil?
-
-      allowed = ios? ? ios_app_ids : android_apps.map { |app| app['package_name'] }
-      raise Error.new(:app_id) if !allowed.include?(key.app_id)
+    # The settings may have changed since the key was enrolled. And when a request is for named apps
+    # only, a key another app enrolled must not vouch for it.
+    def verify_allowed(key)
+      if ios?
+        platform_verifier.verify_allowed(app_id: key.app_id, development: key.development)
+      else
+        platform_verifier.verify_allowed(
+          app_id: key.app_id,
+          signing_cert_digests: key.signing_cert_digests,
+        )
+      end
     end
 
     def ios_app_ids

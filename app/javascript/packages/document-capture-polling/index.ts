@@ -9,7 +9,10 @@ export const MAX_DOC_CAPTURE_POLL_ATTEMPTS = Math.floor(
 interface DocumentCapturePollingElements {
   form: HTMLFormElement;
 
-  backLink: HTMLAnchorElement;
+  /**
+   * Optional: the NDS link-sent page has no back link.
+   */
+  backLink?: HTMLAnchorElement | null;
 }
 
 interface DocumentCapturePollingOptions {
@@ -59,7 +62,7 @@ export class DocumentCapturePolling {
     this.trackEvent('IdV: Link sent capture doc polling started');
     this.schedulePoll();
     this.bindPromptOnNavigate(true);
-    this.elements.backLink.addEventListener('click', () => this.bindPromptOnNavigate(false));
+    this.elements.backLink?.addEventListener('click', () => this.bindPromptOnNavigate(false));
   }
 
   toggleFormVisible(isVisible: boolean) {
@@ -105,8 +108,16 @@ export class DocumentCapturePolling {
   }
 
   async poll() {
-    const response = await fetch(this.statusEndpoint);
-    const { redirect } = (await response.json()) as { redirect?: string };
+    let response: Response;
+    let redirect: string | undefined;
+    try {
+      response = await fetch(this.statusEndpoint);
+      ({ redirect } = (await response.json()) as { redirect?: string });
+    } catch {
+      // The request failed, or the response was not JSON. Try again at the next interval.
+      this.schedulePoll();
+      return;
+    }
 
     switch (response.status) {
       case StatusCodes.SUCCESS:

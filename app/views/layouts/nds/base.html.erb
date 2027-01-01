@@ -13,6 +13,10 @@
   <% if content_for?(:meta_refresh) %>
   <meta content="<%= yield(:meta_refresh) %>" http-equiv="refresh" />
   <% end %>
+  <%# Wait pages poll with JavaScript (see `wait-page-poll`) and only reload without it. %>
+  <% if content_for?(:noscript_meta_refresh) %>
+  <noscript><meta content="<%= yield(:noscript_meta_refresh) %>" http-equiv="refresh" /></noscript>
+  <% end %>
 
   <title><%= title %> | <%= APP_NAME %></title>
 
@@ -21,9 +25,8 @@
   <% end %>
   <%= preload_link_tag font_path('inter/InterVariable.woff2') %>
   <%= yield(:early_head) if content_for?(:early_head) %>
+  <%# NDS: design-system CSS only. Legacy component sidecar stylesheets (render_stylesheet_once_tags) are intentionally not loaded. %>
   <%= stylesheet_link_tag 'nds_application', nopush: false %>
-  <%= render_stylesheet_once_tags %>
-  <%= stylesheet_link_tag 'nds_utilities', nopush: false %>
   <%= stylesheet_link_tag 'nds_print', media: :print, preload_links_header: false %>
   <%= csrf_meta_tags %>
 

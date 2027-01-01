@@ -213,6 +213,8 @@ module AbTests
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.doc_auth_passport_selfie_vendor_default.to_sym,
     buckets: {
+      incode: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
+        IdentityConfig.store.doc_auth_passport_selfie_vendor_incode_percent : 0,
       socure: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
         IdentityConfig.store.doc_auth_passport_selfie_vendor_socure_percent : 0,
       lexis_nexis: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
@@ -272,6 +274,22 @@ module AbTests
       allowed: IdentityConfig.store.idv_superior_evidence_skip_phone_verification_enabled_percent,
     },
   ) do |user:, user_session:, **|
+    user&.uuid
+  end.freeze
+
+  # Where a person on an eligible phone is offered reading their passport's chip with the native
+  # app: suggested above the choice of ID (and wherever photographing an ID goes wrong), only where
+  # photographing an ID goes wrong, or nowhere. Buckets on user UUID, so a person gets the same
+  # answer on every request and on the app's requests for their capture session.
+  PASSPORT_CHIP_OFFER = AbTest.new(
+    experiment_name: 'Passport chip offer placement',
+    should_log: /^idv/i,
+    default_bucket: :control,
+    buckets: {
+      top_suggestion: IdentityConfig.store.passport_chip_top_suggestion_percent,
+      recovery_only: IdentityConfig.store.passport_chip_recovery_percent,
+    },
+  ) do |user:, **|
     user&.uuid
   end.freeze
 

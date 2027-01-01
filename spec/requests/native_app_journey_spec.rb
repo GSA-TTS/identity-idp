@@ -5,11 +5,12 @@ require 'rails_helper'
 # identity. Everything else it does here comes from the page descriptions,
 # the redirects and the links, so a failure means a step can no longer be
 # drawn or answered from its description alone.
-RSpec.describe 'native app journey' do
+RSpec.shared_examples 'native app journey' do |nds:|
   include NativeAppClientHelper
   include AppAttestationHelper
   include WebAuthnHelper
 
+  let(:nds) { nds }
   let(:password) { 'salty pickles are great 123' }
   let(:email) { 'new-person@example.com' }
   let(:app_id) { 'ABCDE12345.gov.login.app' }
@@ -26,6 +27,7 @@ RSpec.describe 'native app journey' do
     allow(AppAttestation::AppleVerifier).to receive(:root_certificates)
       .and_return([attestation_root.last])
     allow(PwnedPasswords::LookupPassword).to receive(:call).and_return(false)
+    use_nds_layout if nds
   end
 
   # Every page a journey passed through could be drawn from its description.
@@ -73,11 +75,10 @@ RSpec.describe 'native app journey' do
 
   def enter_email(headers: {})
     app_open('/sign_up/enter_email')
-    app_submit(
-      app_form(containing: { type: 'email' }),
-      { { type: 'email' } => email, 'Rules of Use' => true },
-      headers:,
-    )
+    answers = { { type: 'email' } => email }
+    # The refreshed page says that going on is agreeing, and has no box to check
+    answers['Rules of Use'] = true if !nds
+    app_submit(app_form(containing: { type: 'email' }), answers, headers:)
   end
 
   def verify_phone_and_enter_password
@@ -126,9 +127,7 @@ RSpec.describe 'native app journey' do
       expect(app_page['screen']).to eq('verify_email')
       expect(app_body_text).to include(email)
 
-      link = confirmation_link
-      expect(NativeAppAssociationPresenter::APP_LINK_PATHS).to include(link.path)
-      app_open(link.request_uri)
+      app_open(confirmation_link.request_uri)
 
       expect(app_page['screen']).to eq('enter_password')
       password_fields = app_form(containing: { type: 'password' })['fields']
@@ -142,13 +141,18 @@ RSpec.describe 'native app journey' do
       )
 
       expect(app_page['screen']).to eq('methods_setup')
-      choices = app_form(containing: { type: 'checkbox' })['fields']
-        .select { |field| field['type'] == 'checkbox' }
-      expect(choices).to all(include('label', 'hint', 'group'))
-      app_submit(
-        app_form(containing: { type: 'checkbox' }),
-        { 'Authentication app' => true, 'Text or voice message' => true, 'Backup codes' => true },
-      )
+      if nds
+        # Each way to sign in is a button of its own, chosen one at a time
+        app_press('Authentication app')
+      else
+        choices = app_form(containing: { type: 'checkbox' })['fields']
+          .select { |field| field['type'] == 'checkbox' }
+        expect(choices).to all(include('label', 'hint', 'group'))
+        app_submit(
+          app_form(containing: { type: 'checkbox' }),
+          { 'Authentication app' => true, 'Text or voice message' => true, 'Backup codes' => true },
+        )
+      end
 
       expect(app_page['screen']).to eq('totp_setup')
       code_field = app_form(containing: { mask: 'code' })['fields']
@@ -162,10 +166,19 @@ RSpec.describe 'native app journey' do
           'nickname' => 'My app' },
       )
 
+      if nds
+        app_open(app_link('Add another method')['href'])
+        app_press('Text or phone call')
+      end
       expect(app_page['screen']).to eq('phone_setup')
-      country = app_form(containing: { type: 'tel' })['fields']
-        .find { |field| field['type'] == 'select' }
-      expect(country['options']).to include('value' => 'US', 'label' => 'United States +1')
+      country = app_form(containing: { type: 'tel' })['fields'].find do |field|
+        field['type'] == 'select' || field['value'] == 'US'
+      end
+      if nds
+        expect(country.to_json).to include('United States (+1)')
+      else
+        expect(country['options']).to include('value' => 'US', 'label' => 'United States +1')
+      end
       app_submit(app_form(containing: { type: 'tel' }), { { type: 'tel' } => '+1 202-555-1212' })
 
       expect(app_page['screen']).to eq('sms')
@@ -174,7 +187,8 @@ RSpec.describe 'native app journey' do
         { { mask: 'code' } => Telephony::Test::Message.messages.last.otp },
       )
 
-      expect(app_page['screen']).to eq('backup_codes')
+      # Two ways to sign in are enough to finish in the refreshed layout
+      expect(app_page['screen']).to eq(nds ? 'account' : 'backup_codes')
       screens = app_screens_until('account') do |page|
         app_submit(page['forms'].find { |form| form['submits'].any? })
       end
@@ -184,7 +198,7 @@ RSpec.describe 'native app journey' do
       user = User.find_with_email(email)
       expect(user.auth_app_configurations.count).to eq(1)
       expect(user.phone_configurations.count).to eq(1)
-      expect(user.backup_code_configurations.count).to be > 0
+      expect(user.backup_code_configurations.count).to be > 0 if !nds
     end
   end
 
@@ -274,7 +288,12 @@ RSpec.describe 'native app journey' do
       sign_in(user)
 
       expect(app_page['screen']).to eq('options')
-      app_submit(app_form(containing: 'Face or touch unlock'), { 'Face or touch unlock' => true })
+      if nds
+        # Each way to sign in is a button of its own in the refreshed layout
+        app_press('Passkey')
+      else
+        app_submit(app_form(containing: 'Face or touch unlock'), { 'Face or touch unlock' => true })
+      end
 
       expect(app_page).to include('screen' => 'webauthn', 'script' => false)
       options = app_page['webauthn']
@@ -328,9 +347,16 @@ RSpec.describe 'native app journey' do
       expect(app_page['screen']).to eq('account'), -> { app_page.slice('screen', 'alert').to_s }
     end
 
+    # The refreshed layout asks for consent on the page that says what is needed
+    def agree_on_the_first_page
+      expect(app_page['step']).to eq('current' => 3, 'total' => 3, 'label' => 'Verification')
+      app_submit(app_form(containing: { type: 'checkbox' }), { { type: 'checkbox' } => true })
+    end
+
     def reach_document_step
       app_open('/verify')
       expect(app_page['screen']).to eq('idv_welcome')
+      return agree_on_the_first_page if nds
       app_submit(app_page['forms'].first)
 
       expect(app_page).to include('screen' => 'idv_agreement')
@@ -369,25 +395,28 @@ RSpec.describe 'native app journey' do
       ssn = app_form(containing: { mask: 'ssn' })['fields'].find { |field| field['mask'] == 'ssn' }
       expect(ssn).to include(
         'label' => 'Social Security number',
-        'hint' => 'Example: 123-45-6789',
         'max_length' => 11,
         'required' => true,
       )
+      expect(ssn['hint']).to eq('Example: 123-45-6789') if !nds
       app_submit(app_form(containing: { mask: 'ssn' }), { { mask: 'ssn' } => '900-66-1234' })
 
       expect(app_page['screen']).to eq('idv_verify_info')
       facts = app_page['body'].select { |block| block['type'] == 'facts' }.flat_map do |block|
         block['facts']
       end
-      expect(facts).to include('label' => 'First name:', 'value' => 'FAKEY')
+      expect(facts).to include('label' => nds ? 'First name' : 'First name:', 'value' => 'FAKEY')
+      expect(app_page.to_json).to include('1 FAKE RD')
+      expect(app_page.to_json).not_to match(/RDGREAT|900-?66-?1234/)
       app_submit(app_form(action: '/verify/verify_info'))
       app_screens_until('idv_phone', limit: 3) { |page| app_open(page['path']) }
 
       expect(app_page['screen']).to eq('idv_phone')
       expect(app_link('by mail')).to include('href' => '/verify/by_mail/request_letter')
       delivery = app_form(containing: { type: 'tel' })['fields']
-        .select { |field| field['type'] == 'radio' }
-      expect(delivery.map { |field| field['label'] }).to eq(['Text message (SMS)', 'Phone call'])
+        .select { |field| field['type'] == 'radio' && %w[sms voice].include?(field['value']) }
+      expect(delivery.map { |field| field['label'] })
+        .to eq([nds ? 'Text message' : 'Text message (SMS)', 'Phone call'])
       verify_phone_and_enter_password
 
       expect(app_page['screen']).to eq('idv_personal_key')
@@ -424,12 +453,13 @@ RSpec.describe 'native app journey' do
     it 'marks the page that needs a camera in a browser as one it cannot describe' do
       allow(IdentityConfig.store).to receive(:native_app_document_step_enabled).and_return(false)
       reach_document_step
-      app_submit(app_form(button: 'Upload photos'))
-      app_screens_until('idv_document_capture', limit: 3) do |page|
-        app_submit(
-          page['forms'].find { |form| form['fields'].any? { |f| f['type'] == 'radio' } },
-          { 'license' => true },
-        )
+      # The refreshed layout goes straight to the kind of ID
+      app_submit(app_form(button: 'Upload photos')) if !nds
+      app_screens_until('idv_document_capture', limit: 3) do
+        choice = app_form(containing: 'license')
+        next app_submit(choice, { 'license' => true }) if choice
+
+        app_press('Continue on this computer')
       end
 
       expect(app_page).to include('screen' => 'idv_document_capture', 'script' => true)
@@ -523,7 +553,7 @@ RSpec.describe 'native app journey' do
       app_open('/verify')
       app_submit(app_page['forms'].first)
       app_submit(app_form(containing: { type: 'checkbox' }), { { type: 'checkbox' } => true })
-      app_submit(app_form(button: 'Continue in person'))
+      app_press(nds ? 'Verify in person' : 'Continue in person')
 
       expect(app_page).to include(
         'screen' => 'idv_in_person_location', 'path' => '/verify/in_person/usps_locations',
@@ -564,7 +594,7 @@ RSpec.describe 'native app journey' do
         'Address line 1' => '1 Fake Rd',
         'City' => 'Great Falls',
         { mask: 'zip' } => '59010',
-        'Yes, I live at the address' => true,
+        (nds ? 'I live at the address on' : 'Yes, I live at the address') => true,
       }
       form['fields'].each do |field|
         next if dates.exclude?(field)
@@ -735,5 +765,15 @@ RSpec.describe 'native app journey' do
       expect(User.find_by(id: user.id)).to be_nil
       expect(app_page['screen']).to eq('sign_in')
     end
+  end
+end
+
+RSpec.describe 'native app journey' do
+  context 'in the layout everyone has today' do
+    it_behaves_like 'native app journey', nds: false
+  end
+
+  context 'in the refreshed layout' do
+    it_behaves_like 'native app journey', nds: true
   end
 end

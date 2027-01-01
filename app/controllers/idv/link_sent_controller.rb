@@ -6,12 +6,14 @@ module Idv
     include DocumentCaptureConcern
     include IdvStepConcern
     include StepIndicatorConcern
+    include Idv::PassportChipLeaveConcern
 
     before_action -> do
       confirm_not_rate_limited(check_last_submission: true)
     end
 
     before_action :confirm_step_allowed
+    before_action :confirm_a_link_was_sent, only: :show
 
     def show
       analytics.idv_doc_auth_link_sent_visited(**analytics_arguments)
@@ -36,6 +38,7 @@ module Idv
       end
 
       # Otherwise, we assume the user is still in the remote doc auth flow.
+      store_sandbox_phone_result if sandbox_complete?
 
       return render_step_incomplete_error unless take_photo_with_phone_successful?
 
@@ -43,6 +46,7 @@ module Idv
       # to fetch them again here to add the PII to this session
       handle_document_verification_success
       idv_session.redo_document_capture = nil
+      finish_passport_chip_hand_off
 
       redirect_to idv_ssn_url
     end
@@ -63,12 +67,20 @@ module Idv
           idv_session.had_barcode_attention_error = nil
           idv_session.had_barcode_read_failure = nil
           idv_session.selfie_check_performed = nil
+          idv_session.source_check_vendor = nil
           idv_session.aamva_verified_attributes = nil
         end,
       )
     end
 
     private
+
+    # The path that waits for a phone is also the one that waits for the
+    # native app. This page says a message was sent to a phone, which is not
+    # so for a person who was handed to the app, so they are shown that page.
+    def confirm_a_link_was_sent
+      redirect_to idv_passport_chip_url if passport_chip_hand_off_pending?
+    end
 
     def analytics_arguments
       {
@@ -97,6 +109,28 @@ module Idv
 
       flash.now[:error] = I18n.t('doc_auth.errors.phone_step_incomplete')
       render :show, locals: extra_view_variables
+    end
+
+    def sandbox_complete?
+      params[:sandbox_complete].present? &&
+        FeatureManagement.development_and_telephony_test_adapter?
+    end
+
+    def store_sandbox_phone_result
+      passport = document_capture_session.passport_requested?
+      applicant = passport ?
+        Idp::Constants::MOCK_IDV_APPLICANT_WITH_PASSPORT : Idp::Constants::MOCK_IDV_APPLICANT
+      mock_upload = { 'doc_auth_result' => 'Passed', 'document' => applicant.deep_stringify_keys }
+      document_capture_session.store_result_from_response(
+        DocAuth::Mock::ResultResponse.new(
+          mock_upload.to_yaml,
+          DocAuth::Mock::Config.new,
+          selfie_required: resolved_authn_context_result.facial_match?,
+          passport_submittal: passport,
+          passport_requested: passport,
+        ),
+        attempt: 1,
+      )
     end
 
     def take_photo_with_phone_successful?

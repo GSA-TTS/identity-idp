@@ -446,6 +446,14 @@ RSpec.describe Reporting::IdentityVerificationReport do
       it 'combines fraud results across issuers' do
         expect(report.successfully_verified_users).to eql(3)
       end
+
+      context 'report is for more than one issuer' do
+        let(:issuer) { %w[issuer1 issuer2] }
+
+        it 'counts fraud rejections for users of any of the issuers' do
+          expect(report.idv_fraud_rejected).to eql(1)
+        end
+      end
     end
   end
 

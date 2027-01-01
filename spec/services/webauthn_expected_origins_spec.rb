@@ -36,6 +36,14 @@ RSpec.describe WebauthnExpectedOrigins do
     end
   end
 
+  context 'when enabled with no Android apps configured' do
+    let(:android_apps) { [] }
+
+    it 'expects only the web origin' do
+      expect(expected_origins.origins).to eq([web_origin])
+    end
+  end
+
   context 'when enabled' do
     it 'adds the configured Android origins and pins the relying party id to the web host' do
       expect(expected_origins.origins).to eq([web_origin, android_origin])

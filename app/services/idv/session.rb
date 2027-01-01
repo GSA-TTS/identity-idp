@@ -28,6 +28,7 @@ module Idv
   # @attr ipp_aamva_redirect_url [String, nil]
   # @attr ipp_aamva_result [Hash, nil]
   # @attr mail_only_warning_shown [Boolean, nil]
+  # @attr national_id_type [String, nil]
   # @attr opted_in_to_in_person_proofing [Boolean, nil]
   # @attr passport_requested [Boolean, nil]
   # @attr personal_key [String, nil]
@@ -98,6 +99,7 @@ module Idv
       ipp_aamva_redirect_url
       ipp_aamva_result
       mail_only_warning_shown
+      national_id_type
       opted_in_to_in_person_proofing
       personal_key
       phone_confirmation_manually_reviewed
@@ -232,10 +234,6 @@ module Idv
 
     def verify_by_mail?
       address_verification_mechanism == 'gpo'
-    end
-
-    def vendor_params
-      applicant.merge('uuid' => current_user.uuid)
     end
 
     def profile_id=(value)
@@ -395,6 +393,7 @@ module Idv
       if user_session[:idv].has_key?(:ssn)
         user_session[:idv].delete(:ssn)
       end
+      user_session[:idv].delete(:national_id_type)
     end
 
     def verify_info_step_complete?
@@ -419,10 +418,6 @@ module Idv
 
     def proofing_agent_match?
       proofing_agent_match == true
-    end
-
-    def address_confirmed?
-      gpo_code_verified == true
     end
 
     def address_confirmed!
@@ -507,6 +502,10 @@ module Idv
       Idp::Constants::DocumentTypes::SUPERIOR_EVIDENCE_DOCUMENT_TYPES.include?(
         pii_from_doc&.document_type_received,
       )
+    end
+
+    def itin?
+      national_id_type == Idp::Constants::NationalIdType::ITIN
     end
 
     private

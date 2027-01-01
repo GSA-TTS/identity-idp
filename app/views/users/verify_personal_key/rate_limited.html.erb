@@ -3,28 +3,29 @@
 <% if nds_layout? %>
   <%= render NDS::FormPageComponent.new(title: t('headings.verify_personal_key')) do |page| %>
     <% page.with_media do %>
-      <span class="nds-status-icon nds-status-icon--error">
-        <%= render NDS::IconComponent.new(icon: :lock, size: 24) %>
-      </span>
+      <%= render NDS::StatusIconComponent.new(status: :error, icon: :lock) %>
     <% end %>
 
     <% page.with_body do %>
-      <hr class="divider" />
-
-      <p>
-        <%= t(
-              'errors.verify_personal_key.rate_limited',
-              timeout: distance_of_time_in_words(
-                Time.zone.now,
-                [@expires_at, Time.zone.now].compact.max,
-                except: :seconds,
-              ),
-            ) %>
-      </p>
+      <div class="copy copy--muted copy--centered">
+        <p>
+          <%= t(
+                'errors.verify_personal_key.rate_limited',
+                timeout: distance_of_time_in_words(
+                  Time.zone.now,
+                  [@expires_at, Time.zone.now].compact.max,
+                  except: :seconds,
+                ),
+              ) %>
+        </p>
+        <p><%= t('instructions.account.reactivate.modal.copy') %></p>
+      </div>
     <% end %>
 
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(url: reactivate_account_path, method: :put, full_width: true)
+              .with_content(t('nds.verify_personal_key.reverify')) %>
         <%= render ButtonComponent.new(url: account_path, variant: :secondary, full_width: true)
               .with_content(t('links.go_back')) %>
       <% end %>
@@ -44,4 +45,14 @@
       ) %>
   <%= link_to(t('links.go_back'), account_path) %>.
 </p>
+
+<div>
+  <%= t('forms.personal_key.alternative') %>
+  <%= render ButtonComponent.new(
+        url: reactivate_account_path,
+        method: :put,
+        variant: :secondary,
+        unstyled: true,
+      ).with_content(t('links.reverify')) %>
+</div>
 <% end %>

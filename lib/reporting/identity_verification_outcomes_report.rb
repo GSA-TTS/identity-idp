@@ -28,7 +28,7 @@ module Reporting
       # these for verification code not received
       IDV_PHONE_CONF_OTP_VISITED = 'IdV: phone confirmation otp visited'
       IDV_PHONE_CONF_OTP_SUBMITTED = 'IdV: phone confirmation otp submitted'
-      IDV_ENTER_PASSWORD_VISITED = 'IdV: enter password visited'
+      IDV_ENTER_PASSWORD_VISITED = 'idv_enter_password_visited'
       # these for doc/selfie ux challenges - Lexis
       IDV_FRONT_IMAGE_ADDED = 'Frontend: IdV: front image added'
       IDV_BACK_IMAGE_ADDED = 'Frontend: IdV: back image added'
@@ -66,13 +66,15 @@ module Reporting
       end
     end
 
+    # Each query returns one row of totals, counting each user once. Totals from separate time
+    # slices can't be combined, so the whole time range is queried at once by default.
     # @param [Range<Time>] time_range
     def initialize(
       issuers:,
       time_range:,
       verbose: false,
       progress: false,
-      slice: 6.hours,
+      slice: false,
       threads: 5
     )
       @issuers = issuers
@@ -909,17 +911,15 @@ module Reporting
         issuers: quote(issuers),
         troubleshooting_option: quote(Events::TROUBLESHOOTING_OPTION),
         ipp_ready_to_verify: quote(Events::IPP_READY),
-        ipp_barcode_output: quote(Events::IPP_BARCODE_OUTPUT),
-
       }
 
       format(<<~QUERY, params)
-        filter (name = %{troubleshooting_option}) or  
-            (name = %{ipp_barcode_output})
+        filter (name = %{troubleshooting_option}) or
+            (name = %{ipp_ready_to_verify})
         | filter properties.service_provider in %{issuers} or properties.event_properties.issuer in %{issuers}
         | fields 
             (name = %{troubleshooting_option}) as @ipp_clicked_troubleshooting,
-            (name = %{ipp_barcode_output}) as @ipp_barcode
+            (name = %{ipp_ready_to_verify}) as @ipp_barcode
         | stats 
             max(@ipp_clicked_troubleshooting) as ipp_clicked_troubleshooting,
             max(@ipp_barcode) as ipp_barcode

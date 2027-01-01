@@ -43,6 +43,13 @@ Rails.application.routes.draw do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
+      namespace :app do
+        get '/notices' => 'notices#index'
+        post '/notices/seen' => 'notices#seen'
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
+      end
+
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
         delete '/piv_cac/:id' => 'piv_cac#destroy', as: nil
@@ -57,10 +64,12 @@ Rails.application.routes.draw do
   # Attempts API
   get '/.well-known/ssf-configuration' => 'api/attempts/configuration#index'
 
-  # Native app association
-  get '/.well-known/apple-app-site-association' => 'native_app_association#apple',
-      format: false
-  get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
+  # Native app association. Until it is turned on, these paths fall through to the catch-all 404.
+  constraints(->(_request) { IdentityConfig.store.native_app_association_enabled }) do
+    get '/.well-known/apple-app-site-association' => 'native_app_association#apple',
+        format: false
+    get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
+  end
 
   # SAML secret rotation paths
   constraints(path_year: SamlEndpoint.suffixes) do
@@ -87,6 +96,10 @@ Rails.application.routes.draw do
 
   post '/api/service_provider' => 'service_provider#update'
   post '/api/verify/images' => 'idv/image_uploads#create'
+  get '/api/verify/passport_chip' => 'idv/passport_chip_reads#show'
+  post '/api/verify/passport_chip' => 'idv/passport_chip_reads#create'
+  get '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#show'
+  post '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#create'
   post '/api/logger' => 'frontend_log#create'
 
   get '/robots.txt' => 'robots#index'
@@ -153,12 +166,13 @@ Rails.application.routes.draw do
       get '/account_reset/pending' => 'destructive_account_reset/pending#show'
       post '/account_reset/pending/cancel' => 'destructive_account_reset/pending#cancel'
       # Account-preserving MFA recovery.
-      # `new_mfa_setup#create` is committed but inert until replacement MFA is added.
       scope 'account_recovery' do
         get '/start' => 'account_recovery/start#show', as: :account_recovery_start
         post '/start' => 'account_recovery/start#create'
         get '/confirm_request' => 'account_recovery/confirm_request#show',
             as: :account_recovery_confirm_request
+        post '/resend_request' => 'account_recovery/resend_request#create',
+             as: :account_recovery_resend_request
         get '/verify' => 'account_recovery/verify#show', as: :account_recovery_verify
         post '/verify' => 'account_recovery/verify#create'
         get '/new_mfa_setup' => 'account_recovery/new_mfa_setup#show',
@@ -250,6 +264,9 @@ Rails.application.routes.draw do
         post '/nds/set_identity_level' => 'nds_pages#set_identity_level',
              as: :nds_set_identity_level
         post '/nds/sign_out' => 'nds_pages#sign_out_dev', as: :nds_sign_out
+        post '/nds/simulated_document_capture_failure' =>
+               'nds_pages#simulated_document_capture_failure',
+             as: :nds_simulated_document_capture_failure
         get '/nds/:page' => 'nds_pages#show', as: :nds_page
 
         get '/mock_socure/document_capture' => 'mock_socure#index'
@@ -488,11 +505,20 @@ Rails.application.routes.draw do
       get '/hybrid_mobile/socure/document_capture_errors' => 'hybrid_mobile/socure/errors#show', as: :hybrid_mobile_socure_document_capture_errors
       get '/hybrid_mobile/choose_id_type' => 'hybrid_mobile/choose_id_type#show'
       put '/hybrid_mobile/choose_id_type' => 'hybrid_mobile/choose_id_type#update'
+      get '/hybrid_mobile/passport_chip' => 'hybrid_mobile/passport_chip#show'
+      put '/hybrid_mobile/passport_chip' => 'hybrid_mobile/passport_chip#update'
+      delete '/hybrid_mobile/passport_chip' => 'hybrid_mobile/passport_chip#destroy'
       get '/hybrid_handoff' => 'hybrid_handoff#show'
       get '/phone_required' => 'phone_required#show'
       put '/hybrid_handoff' => 'hybrid_handoff#update'
       get '/choose_id_type' => 'choose_id_type#show'
       put '/choose_id_type' => 'choose_id_type#update'
+      get '/passport_chip' => 'passport_chip_app#show',
+          constraints: ->(request) { request.params['document-capture-session'].present? }
+      get '/passport_chip' => 'passport_chip#show'
+      delete '/passport_chip' => 'passport_chip#destroy'
+      put '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#update'
+      delete '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#destroy'
       get '/link_sent' => 'link_sent#show'
       put '/link_sent' => 'link_sent#update'
       get '/link_sent/poll' => 'link_sent_poll#show'

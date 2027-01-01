@@ -3,7 +3,7 @@
 
 <% if nds_layout? %>
   <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 2) %>
+    <%= nds_account_creation_progress(step: :verification, substep: :choose_id_type) %>
   <% end %>
 
   <% id_type_options = [
@@ -25,7 +25,17 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.choose_id_type.title'),
-          subtitle: t('nds.choose_id_type.subtitle'),
+          subtitle: t(
+            'nds.choose_id_type.subtitle_html',
+            link_html: new_tab_link_to(
+              t('nds.choose_id_type.id_types_link'),
+              help_center_redirect_url(
+                category: 'verify-your-identity',
+                article: 'accepted-identification-documents',
+              ),
+              class: 'link link--nowrap',
+            ),
+          ),
         ) do |page| %>
       <% if presenter.hybrid_flow? %>
         <% page.with_alert do %>
@@ -46,29 +56,22 @@
       <% end %>
 
       <% page.with_body do %>
-        <fieldset class="usa-fieldset radio-group">
-          <legend class="usa-sr-only"><%= t('doc_auth.headings.choose_id_type') %></legend>
+        <%= render NDS::RadioGroupComponent.new(
+              form: f,
+              attribute: :choose_id_type_preference,
+              legend: t('nds.choose_id_type.title'),
+              legend_hidden: true,
+              required: true,
+              aria: { invalid: false },
+            ) do |group| %>
           <% id_type_options.each do |label, value, disabled| %>
-            <div class="radio">
-              <%= f.radio_button(
-                    :choose_id_type_preference,
-                    value,
-                    class: 'radio__input usa-sr-only',
-                    checked: auto_check_value == value,
-                    disabled: disabled,
-                    required: true,
-                    aria: { invalid: false },
-                  ) %>
-              <%= f.label "choose_id_type_preference_#{value}", class: 'radio__label' do %>
-                <%= label %>
-              <% end %>
-            </div>
+            <% group.with_option(value:, label:, checked: auto_check_value == value, disabled:) %>
           <% end %>
-        </fieldset>
+        <% end %>
       <% end %>
 
       <% page.with_actions do %>
-        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render NDS::StackComponent.new(kind: :actions, gap: 32, align: :stretch) do %>
           <%= render ButtonComponent.new(
                 type: :submit,
                 full_width: true,
@@ -144,6 +147,10 @@
     )
 %>
 
+<% if local_assigns[:passport_chip_suggestion_url].present? %>
+  <%= render 'idv/passport_chip/suggestion', url: passport_chip_suggestion_url %>
+<% end %>
+
 <%= simple_form_for(
       :doc_auth,
       url: form_submit_url,
@@ -167,6 +174,12 @@
             error_messages: { valueMissing: t('doc_auth.errors.choose_id_type_check') },
           ) %>
   <%= f.submit t('forms.buttons.continue'), class: 'margin-bottom-2' %>
+<% end %>
+
+<% if local_assigns[:passport_chip_url].present? %>
+  <p class="margin-top-2">
+    <%= link_to t('doc_auth.passport_chip.choose_link', app_name: APP_NAME), passport_chip_url %>
+  </p>
 <% end %>
 
 <%= render 'idv/doc_auth/cancel', step: 'choose_id_type' %>

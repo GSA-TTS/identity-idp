@@ -61,6 +61,29 @@ describe('document-capture/components/document-capture', () => {
     expect(step).to.be.ok();
   });
 
+  context('with the app name configured', () => {
+    let config;
+
+    beforeEach(() => {
+      config = document.createElement('script');
+      config.type = 'application/json';
+      config.setAttribute('data-config', '');
+      config.textContent = JSON.stringify({ appName: 'Login.gov' });
+      document.head.appendChild(config);
+    });
+
+    afterEach(() => {
+      config.remove();
+    });
+
+    it('titles the page with the same separator as the rest of the site', () => {
+      render(<DocumentCapture />);
+
+      expect(document.title).to.match(/^\S.* \| Login\.gov$/);
+      expect(document.title).not.to.include(' - Login.gov');
+    });
+  });
+
   it('shows top-level step errors', async () => {
     const { getByLabelText, findByText } = render(
       <DeviceContext.Provider value={{ isMobile: true }}>
@@ -311,14 +334,19 @@ describe('document-capture/components/document-capture', () => {
       it('does not render the step indicator', () => {
         const { queryByText, getByRole } = render(
           <InPersonContext.Provider
-            value={{ inPersonURL: '/in_person', skipDocAuthFromHandoff: true, ndsLayout: true }}
+            value={{
+              inPersonURL: '/in_person',
+              skipDocAuthFromHandoff: true,
+              ndsLayout: true,
+              usStatesTerritories: [],
+            }}
           >
             <DocumentCapture />
           </InPersonContext.Provider>,
         );
 
         expect(
-          getByRole('heading', { level: 1, name: 'in_person_proofing.headings.prepare' }),
+          getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' }),
         ).to.exist();
         expect(queryByText('step_indicator.flows.idv.find_a_post_office')).not.to.exist();
       });

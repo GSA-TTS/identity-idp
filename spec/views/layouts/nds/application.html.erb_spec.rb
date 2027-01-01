@@ -30,8 +30,75 @@ RSpec.describe 'layouts/nds/application.html.erb' do
     expect(rendered).to have_css('main.auth-page__main h1', text: 'Page body')
   end
 
+  it 'renders no empty flash wrapper in the main stack when there is no flash' do
+    render
+
+    main = Nokogiri::HTML(rendered).at_css('main.auth-page__main')
+    expect(main.element_children.map(&:name)).to eq(['h1'])
+  end
+
+  it 'wraps the layout flash when there is one' do
+    flash[:success] = 'Saved'
+    render
+
+    expect(rendered).to have_css('main.auth-page__main > div > .usa-alert', text: 'Saved')
+    expect(rendered).not_to have_css('.auth-page__flash')
+  end
+
+  it 'leaves the page gutter to the DS page shell' do
+    render
+
+    expect(rendered).to have_css('main.auth-page__main')
+    expect(rendered).not_to have_css('.padding-x-1')
+  end
+
+  it 'uses the DS mobile-compact density by default (Product Flows mobile insets)' do
+    render
+
+    expect(rendered).to have_css('.auth-page.auth-page--density-mobile-compact')
+  end
+
+  context 'when the page asks for another DS page density' do
+    before { view.content_for(:nds_page_density, 'spacious') }
+
+    it 'puts that density modifier on the page shell' do
+      render
+
+      expect(rendered).to have_css('.auth-page.auth-page--density-spacious')
+    end
+  end
+
+  context 'when a signed-in auth-flow page asks for the signed-in header' do
+    before { view.content_for(:nds_signed_in_header, 'true') }
+
+    it 'renders the account email menu and keeps the auth-flow density' do
+      render
+
+      expect(rendered).to have_css(
+        'header.account-header .account-header__menu-email',
+        text: 'form-page@example.com',
+      )
+      expect(rendered).not_to have_css('header.auth-page__top-chrome')
+      expect(rendered).to have_css('.auth-page.auth-page--density-mobile-compact')
+    end
+
+    it 'keeps the default chrome without a signed-in user' do
+      allow(view).to receive(:current_user).and_return(nil)
+      render
+
+      expect(rendered).to have_css('header.auth-page__top-chrome')
+      expect(rendered).not_to have_css('header.account-header')
+    end
+  end
+
   context 'when the page asks for the signed-in account header' do
     before { view.content_for(:nds_account_header, 'true') }
+
+    it 'keeps the default page density' do
+      render
+
+      expect(rendered).not_to have_css('.auth-page--density-mobile-compact')
+    end
 
     it 'renders the account header in place of the default chrome' do
       render

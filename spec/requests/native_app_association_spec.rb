@@ -13,6 +13,17 @@ RSpec.describe 'native app association files' do
     allow(IdentityConfig.store).to receive(:native_app_android_apps).and_return(android_apps)
   end
 
+  def expect_same_response_as_unknown_path
+    disabled = response
+    get '/.well-known/not-a-real-file', headers: { 'Accept' => 'application/json' }
+
+    expect(disabled.status).to eq(response.status)
+    expect(disabled.media_type).to eq(response.media_type)
+    expect(disabled.body).to eq(response.body)
+    expect(disabled.headers['Cache-Control']).to eq(response.headers['Cache-Control'])
+    expect(disabled.headers['Set-Cookie'].to_s).not_to include(APPLICATION_SESSION_COOKIE_KEY)
+  end
+
   describe 'GET /.well-known/apple-app-site-association' do
     it 'responds with JSON and no session cookie' do
       get '/.well-known/apple-app-site-association'
@@ -26,10 +37,11 @@ RSpec.describe 'native app association files' do
     context 'when disabled' do
       let(:enabled) { false }
 
-      it 'responds not found' do
-        get '/.well-known/apple-app-site-association'
+      it 'responds as an unknown path does' do
+        get '/.well-known/apple-app-site-association', headers: { 'Accept' => 'application/json' }
 
         expect(response).to have_http_status(:not_found)
+        expect_same_response_as_unknown_path
       end
     end
   end
@@ -46,10 +58,11 @@ RSpec.describe 'native app association files' do
     context 'when disabled' do
       let(:enabled) { false }
 
-      it 'responds not found' do
-        get '/.well-known/assetlinks.json'
+      it 'responds as an unknown path does' do
+        get '/.well-known/assetlinks.json', headers: { 'Accept' => 'application/json' }
 
         expect(response).to have_http_status(:not_found)
+        expect_same_response_as_unknown_path
       end
     end
   end
