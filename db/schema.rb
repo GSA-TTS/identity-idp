@@ -113,6 +113,21 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
     t.index ["uuid"], name: "index_agency_messages_on_uuid", unique: true
   end
 
+  create_table "app_push_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.bigint "device_id", comment: "sensitive=false"
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "environment", null: false, comment: "sensitive=false"
+    t.string "token", null: false, comment: "sensitive=true"
+    t.string "kinds", default: [], null: false, comment: "sensitive=false", array: true
+    t.boolean "previews", default: false, null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["device_id"], name: "index_app_push_devices_on_device_id"
+    t.index ["token"], name: "index_app_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_app_push_devices_on_user_id"
+  end
+
   create_table "auth_app_configurations", force: :cascade do |t|
     t.integer "user_id", null: false, comment: "sensitive=false"
     t.string "encrypted_otp_secret_key", null: false, comment: "sensitive=true"
@@ -875,6 +890,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
 
   add_foreign_key "agency_message_devices", "users"
   add_foreign_key "agency_messages", "users"
+  add_foreign_key "app_push_devices", "devices"
+  add_foreign_key "app_push_devices", "users"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"

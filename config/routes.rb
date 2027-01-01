@@ -49,6 +49,8 @@ Rails.application.routes.draw do
         get '/message_agencies' => 'message_agencies#index'
         post '/message_devices' => 'message_devices#create'
         delete '/message_devices/:id' => 'message_devices#destroy', as: :message_device
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
       end
 
       namespace :two_factor_authentication do
