@@ -88,7 +88,9 @@ describe('FullAddressSearch', () => {
         </SWRConfig>,
       );
 
-      const searchLabel = queryByText('in_person_proofing.headings.po_search.address_search_label');
+      const searchLabel = queryByText(
+        'in_person_proofing.body.location.po_search.address_search_label',
+      );
       expect(searchLabel).not.to.exist();
     });
 
@@ -273,7 +275,7 @@ describe('FullAddressSearch', () => {
         await findByText('in_person_proofing.body.location.po_search.search_button'),
       );
 
-      expect(queryByText('idv.errors.pattern_mismatch.zipcode')).not.to.exist();
+      expect(queryByText('idv.errors.pattern_mismatch.zipcode_five')).not.to.exist();
     });
   });
 
