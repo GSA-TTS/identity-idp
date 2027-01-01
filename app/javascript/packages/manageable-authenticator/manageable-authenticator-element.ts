@@ -191,6 +191,10 @@ class ManageableAuthenticatorElement extends HTMLElement {
     await this.#checkForReauthentication();
 
     const response = await request(this.apiURL, { method: 'DELETE', read: false });
+    if (this.#reauthenticateIfUnauthorized(response)) {
+      return;
+    }
+
     if (response.ok) {
       if (this.#showToast('deleted')) {
         this.#removeDeletedRow();
@@ -322,6 +326,9 @@ class ManageableAuthenticatorElement extends HTMLElement {
       json: { name },
       read: false,
     });
+    if (this.#reauthenticateIfUnauthorized(response)) {
+      return;
+    }
 
     this.saveRenameButton.toggleSpinner(false);
 
@@ -340,6 +347,20 @@ class ManageableAuthenticatorElement extends HTMLElement {
       const { error } = (await response.json()) as ErrorResponse;
       this.#setAlertMessage(error, { type: 'error' });
     }
+  }
+
+  /**
+   * The server answers 401 once its reauthentication window has passed, which the check against
+   * `reauthenticate-at` can miss (for example, when the device clock is behind). Sends the user to
+   * reauthenticate, as that check would, and returns whether it did.
+   */
+  #reauthenticateIfUnauthorized(response: Response): boolean {
+    if (response.status !== 401) {
+      return false;
+    }
+
+    forceSubmit(this.reauthenticationURL);
+    return true;
   }
 
   #checkForReauthentication(): Promise<void> {
