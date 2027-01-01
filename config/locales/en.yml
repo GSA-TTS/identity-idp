@@ -2000,7 +2000,7 @@ nds.post_office.search.subtitle: We’ll find nearby participating United States
 nds.post_office.search.zipcode_label: Zip code
 nds.protocol_errors.sign_in_heading: We couldn’t sign you in
 nds.protocol_errors.sign_out_heading: We couldn’t sign you out
-nds.reactivate_account.info: When you created and verified your identity, you received a unique 16-digit code.
+nds.reactivate_account.info: When you created and verified your identity, you received a unique 16-character code.
 nds.request_letter.heading: Verify by mail instead
 nds.request_letter.info: We’ll mail a letter with a code to your address. It takes 5 to 10 days to arrive.
 nds.reset_password.email_heading: Enter your email

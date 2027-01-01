@@ -2013,7 +2013,7 @@ nds.post_office.search.subtitle: 我们会找到你附近参与本项目的美�
 nds.post_office.search.zipcode_label: 邮编
 nds.protocol_errors.sign_in_heading: 我们无法让您登录
 nds.protocol_errors.sign_out_heading: 我们无法让您退出登录
-nds.reactivate_account.info: 您在创建并验证身份时，收到了一个 16 位的唯一代码。
+nds.reactivate_account.info: 您在创建并验证身份时，收到了一个 16 个字符的唯一代码。
 nds.request_letter.heading: 改为通过邮寄验证
 nds.request_letter.info: 我们会向您的地址邮寄一封含验证码的信件，送达需要 5 到 10 天。
 nds.reset_password.email_heading: 输入您的电子邮件
