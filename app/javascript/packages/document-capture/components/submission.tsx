@@ -7,14 +7,14 @@ import SubmissionComplete from './submission-complete';
  * Given an object where some values may be promises, returns a promise which resolves to an object
  * with the same keys and all resolved promise values.
  *
- * @template {Record<string, any>} T
+ * @param object Object whose values may be promises.
  *
- * @param {T} object
- *
- * @return {Promise<Record<keyof T, any>>} Object with all values resolved.
+ * @return Object with all values resolved.
  */
-export async function resolveObjectValues(object) {
-  const resolved = {};
+export async function resolveObjectValues<T extends Record<string, unknown>>(
+  object: T,
+): Promise<{ [K in keyof T]: Awaited<T[K]> }> {
+  const resolved: Record<string, unknown> = {};
 
   for (const [key, value] of Object.entries(object)) {
     // Disable reason: While typically inadvisable since await blocks continued iteration of the
@@ -23,32 +23,31 @@ export async function resolveObjectValues(object) {
     resolved[key] = await value;
   }
 
-  return /** @type {Record<keyof T, any>} */ (resolved);
+  return resolved as { [K in keyof T]: Awaited<T[K]> };
 }
 
 /**
  * Returns a function which runs an array of promise creator functions in series (sequential) order.
  *
- * @param {Array<(...args:any)=>Promise<any>>} promiseCreators Promise creator functions.
+ * @param promiseCreators Promise creator functions.
  *
- * @return {(...args:any)=>Promise<any>} Promise resolving once all promise creators in series have
- * run.
+ * @return Promise resolving once all promise creators in series have run.
  */
+// Each creator receives the previous creator's resolved value, so the chain cannot be typed
+// without variadic generics. `any` keeps parity with the original JSDoc signature.
 export const series =
-  (...promiseCreators) =>
-  (value) =>
+  (...promiseCreators: Array<(...args: any[]) => Promise<any>>) =>
+  (value: unknown): Promise<any> =>
     promiseCreators.reduce((current, next) => current.then(next), Promise.resolve(value));
 
-/**
- * @typedef SubmissionProps
- *
- * @prop {Record<string,string>} payload Payload object.
- */
+interface SubmissionProps {
+  /**
+   * Payload object.
+   */
+  payload: Record<string, unknown>;
+}
 
-/**
- * @param {SubmissionProps} props Props object.
- */
-function Submission({ payload }) {
+function Submission({ payload }: SubmissionProps) {
   const { upload } = useContext(UploadContext);
   const resource = useAsync(series(resolveObjectValues, upload), payload);
 

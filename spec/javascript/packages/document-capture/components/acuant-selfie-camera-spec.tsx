@@ -1,8 +1,24 @@
-import { AcuantContextProvider, DeviceContext } from '@18f/identity-document-capture';
-import AcuantSelfieCamera from '@18f/identity-document-capture/components/acuant-selfie-camera';
-import AcuantSelfieCaptureCanvas from '@18f/identity-document-capture/components/acuant-selfie-capture-canvas';
+import type { SinonStub } from 'sinon';
+import type { ComponentProps, ComponentType } from 'react';
+import {
+  AcuantContextProvider as BaseAcuantContextProvider,
+  DeviceContext,
+} from '@18f/identity-document-capture';
+import BaseAcuantSelfieCamera from '@18f/identity-document-capture/components/acuant-selfie-camera';
+import BaseAcuantSelfieCaptureCanvas from '@18f/identity-document-capture/components/acuant-selfie-capture-canvas';
 import { t } from '@18f/identity-i18n';
 import { render, useAcuant } from '../../../support/document-capture';
+
+// Specs render these components with only the props relevant to each case.
+const AcuantContextProvider = BaseAcuantContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantContextProvider>>
+>;
+const AcuantSelfieCamera = BaseAcuantSelfieCamera as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantSelfieCamera>>
+>;
+const AcuantSelfieCaptureCanvas = BaseAcuantSelfieCaptureCanvas as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantSelfieCaptureCanvas>>
+>;
 
 describe('document-capture/components/acuant-selfie-camera', () => {
   const { initialize } = useAcuant();
@@ -24,9 +40,9 @@ describe('document-capture/components/acuant-selfie-camera', () => {
 
     initialize();
 
-    expect(window.AcuantPassiveLiveness.start.calledOnce).to.be.true();
+    expect((window.AcuantPassiveLiveness.start as SinonStub).calledOnce).to.be.true();
 
-    const callbacks = window.AcuantPassiveLiveness.start.getCall(0).args[0];
+    const callbacks = (window.AcuantPassiveLiveness.start as SinonStub).getCall(0).args[0];
     const callbackNames = Object.keys(callbacks).sort;
     const expectedCallbackNames = [
       'onDetectorInitialized',
@@ -40,7 +56,7 @@ describe('document-capture/components/acuant-selfie-camera', () => {
     ].sort;
     expect(callbackNames).to.equal(expectedCallbackNames);
 
-    expect(window.AcuantPassiveLiveness.start.getCall(0).args[1]).to.deep.equal({
+    expect((window.AcuantPassiveLiveness.start as SinonStub).getCall(0).args[1]).to.deep.equal({
       FACE_NOT_FOUND: t('doc_auth.info.selfie_capture_status.face_not_found'),
       TOO_MANY_FACES: t('doc_auth.info.selfie_capture_status.too_many_faces'),
       FACE_TOO_SMALL: t('doc_auth.info.selfie_capture_status.face_too_small'),
@@ -67,6 +83,6 @@ describe('document-capture/components/acuant-selfie-camera', () => {
     initialize();
     unmount();
 
-    expect(window.AcuantPassiveLiveness.end.calledOnce).to.be.true();
+    expect((window.AcuantPassiveLiveness.end as SinonStub).calledOnce).to.be.true();
   });
 });

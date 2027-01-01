@@ -1,9 +1,11 @@
+import type { ComponentProps, ComponentType } from 'react';
 import { createRef } from 'react';
 import sinon from 'sinon';
 import userEvent from '@testing-library/user-event';
 import { fireEvent } from '@testing-library/react';
+import type { SelectorMatcherOptions } from '@testing-library/react';
 import { expect } from 'chai';
-import FileInput, {
+import BaseFileInput, {
   getAcceptPattern,
   isImage,
   isValidForAccepts,
@@ -12,8 +14,18 @@ import DeviceContext from '@18f/identity-document-capture/context/device';
 import { render } from '../../../support/document-capture';
 import { getFixtureFile } from '../../../support/file';
 
+// Specs render these components with only the props relevant to each case.
+// Some cases also pass `className`, which `FileInput` does not read.
+const FileInput = BaseFileInput as ComponentType<
+  Partial<ComponentProps<typeof BaseFileInput>> & { className?: string }
+>;
+
+// The original specs pass `hidden: true` to text queries. Testing Library ignores it there (it is a
+// role query option), and `SelectorMatcherOptions` does not declare it.
+const HIDDEN_TEXT_OPTIONS = { hidden: true } as SelectorMatcherOptions;
+
 describe('document-capture/components/file-input', () => {
-  let file;
+  let file: File;
   before(async () => {
     file = await getFixtureFile('doc_auth_images/id-front.jpg');
   });
@@ -21,7 +33,7 @@ describe('document-capture/components/file-input', () => {
   describe('getAcceptPattern', () => {
     it('returns a pattern for audio matching', () => {
       const accept = 'audio/*';
-      const pattern = getAcceptPattern(accept);
+      const pattern = getAcceptPattern(accept)!;
 
       expect(pattern.test('audio/mp3')).to.be.true();
       expect(pattern.test('xaudio/mp3')).to.be.false();
@@ -31,7 +43,7 @@ describe('document-capture/components/file-input', () => {
 
     it('returns a pattern for video matching', () => {
       const accept = 'video/*';
-      const pattern = getAcceptPattern(accept);
+      const pattern = getAcceptPattern(accept)!;
 
       expect(pattern.test('video/mp4')).to.be.true();
       expect(pattern.test('xvideo/mp4')).to.be.false();
@@ -41,7 +53,7 @@ describe('document-capture/components/file-input', () => {
 
     it('returns a pattern for image matching', () => {
       const accept = 'image/*';
-      const pattern = getAcceptPattern(accept);
+      const pattern = getAcceptPattern(accept)!;
 
       expect(pattern.test('image/jpg')).to.be.true();
       expect(pattern.test('ximage/jpg')).to.be.false();
@@ -51,7 +63,7 @@ describe('document-capture/components/file-input', () => {
 
     it('returns a pattern for mime type matching', () => {
       const accept = 'image/jpeg';
-      const pattern = getAcceptPattern(accept);
+      const pattern = getAcceptPattern(accept)!;
 
       expect(pattern.test('image/jpeg')).to.be.true();
       expect(pattern.test('ximage/jpeg')).to.be.false();
@@ -115,14 +127,14 @@ describe('document-capture/components/file-input', () => {
       const url = 'image/gif';
       const accept = null;
 
-      expect(isValidForAccepts(url, accept)).to.be.true();
+      expect(isValidForAccepts(url, accept as unknown as undefined)).to.be.true();
     });
   });
 
   it('renders file input with label', () => {
     const { getByLabelText } = render(<FileInput label="File" />);
 
-    const input = getByLabelText('File');
+    const input = getByLabelText('File') as HTMLInputElement;
 
     expect(input.nodeName).to.equal('INPUT');
     expect(input.type).to.equal('file');
@@ -133,15 +145,15 @@ describe('document-capture/components/file-input', () => {
       <FileInput label="File" bannerText="File Goes Here" className="my-custom-class" />,
     );
 
-    expect(getByText('File Goes Here', { hidden: true })).to.be.ok();
+    expect(getByText('File Goes Here', HIDDEN_TEXT_OPTIONS)).to.be.ok();
   });
 
   it('renders an optional hint', () => {
     const { getByLabelText } = render(<FileInput label="File" hint="Must be small" />);
 
     const input = getByLabelText('File');
-    const hintId = input.getAttribute('aria-describedby');
-    const hint = document.getElementById(hintId).textContent;
+    const hintId = input.getAttribute('aria-describedby')!;
+    const hint = document.getElementById(hintId)!.textContent;
 
     expect(hint).to.equal('Must be small');
   });
@@ -156,7 +168,7 @@ describe('document-capture/components/file-input', () => {
 
     expect(input).to.be.ok();
     expect(preview.getAttribute('src')).to.match(/^data:image\/jpeg;base64,/);
-    expect(container.querySelector('.usa-file-input__preview-heading').textContent).to.equal(
+    expect(container.querySelector('.usa-file-input__preview-heading')!.textContent).to.equal(
       'doc_auth.forms.change_file',
     );
   });
@@ -171,7 +183,7 @@ describe('document-capture/components/file-input', () => {
 
     expect(input).to.be.ok();
     expect(preview.getAttribute('src')).to.match(/^data:image\/jpeg;base64,/);
-    expect(container.querySelector('.usa-file-input__preview-heading').textContent).to.equal(
+    expect(container.querySelector('.usa-file-input__preview-heading')!.textContent).to.equal(
       'doc_auth.forms.selected_file: id-front.jpg doc_auth.forms.change_file',
     );
   });
@@ -189,7 +201,7 @@ describe('document-capture/components/file-input', () => {
 
     expect(input).to.be.ok();
     expect(preview.getAttribute('src')).to.match(/^data:image\/png;base64,/);
-    expect(container.querySelector('.usa-file-input__preview-heading').textContent).to.equal(
+    expect(container.querySelector('.usa-file-input__preview-heading')!.textContent).to.equal(
       'doc_auth.forms.change_file',
     );
   });
@@ -207,7 +219,7 @@ describe('document-capture/components/file-input', () => {
       <FileInput label="File" accept={['image/png', 'image/bmp']} />,
     );
 
-    expect(getByLabelText('File').accept).to.equal('image/png,image/bmp');
+    expect((getByLabelText('File') as HTMLInputElement).accept).to.equal('image/png,image/bmp');
   });
 
   it('calls onChange with next value', async () => {
@@ -229,7 +241,7 @@ describe('document-capture/components/file-input', () => {
   it('has aria-describedby set to hintId when hint shown and neither success or error shown', () => {
     const { getByLabelText, container } = render(<FileInput label="File" hint="Must be small" />);
 
-    const labelElement = container.querySelector('.usa-hint');
+    const labelElement = container.querySelector('.usa-hint')!;
     const hintId = labelElement.getAttribute('id');
     const input = getByLabelText('File');
     expect(input.getAttribute('aria-describedby')).to.be.equal(hintId);
@@ -240,7 +252,7 @@ describe('document-capture/components/file-input', () => {
     const { getByLabelText, container } = render(<FileInput {...props} />);
 
     // Extract the id of the error message
-    const errorMessageElement = container.querySelector('.usa-error-message');
+    const errorMessageElement = container.querySelector('.usa-error-message')!;
     const errorId = errorMessageElement.getAttribute('id');
 
     // Now check that the aria-describedby is what we expect
@@ -262,7 +274,7 @@ describe('document-capture/components/file-input', () => {
     expect(getByText('File updated')).to.be.ok();
 
     // Extract the id of the success message
-    const successMessageElement = container.querySelector('.usa-success-message');
+    const successMessageElement = container.querySelector('.usa-success-message')!;
     const successId = successMessageElement.getAttribute('id');
 
     // Now check that the aria-describedby is what we expect
@@ -280,9 +292,9 @@ describe('document-capture/components/file-input', () => {
     const { getByLabelText, container } = render(<FileInput {...props} />);
 
     // Extract the ids of the hint and error message
-    const labelElement = container.querySelector('.usa-hint');
+    const labelElement = container.querySelector('.usa-hint')!;
     const hintId = labelElement.getAttribute('id');
-    const errorMessageElement = container.querySelector('.usa-error-message');
+    const errorMessageElement = container.querySelector('.usa-error-message')!;
     const errorId = errorMessageElement.getAttribute('id');
 
     // Now check that the aria-describedby is what we expect
@@ -304,9 +316,9 @@ describe('document-capture/components/file-input', () => {
     expect(getByText('File updated')).to.be.ok();
 
     // Extract the ids of the hint and success message
-    const labelElement = container.querySelector('.usa-hint');
+    const labelElement = container.querySelector('.usa-hint')!;
     const hintId = labelElement.getAttribute('id');
-    const successMessageElement = container.querySelector('.usa-success-message');
+    const successMessageElement = container.querySelector('.usa-success-message')!;
     const successId = successMessageElement.getAttribute('id');
 
     // Now check that the aria-describedby is what we expect
@@ -355,7 +367,7 @@ describe('document-capture/components/file-input', () => {
     await userEvent.upload(input, file);
     await userEvent.upload(input, []);
     expect(onChange.getCall(1).args[0]).to.be.null();
-    expect(input.value).to.be.empty();
+    expect((input as HTMLInputElement).value).to.be.empty();
   });
 
   it('omits desktop-relevant details in mobile context', async () => {
@@ -365,7 +377,7 @@ describe('document-capture/components/file-input', () => {
       </DeviceContext.Provider>,
     );
 
-    expect(() => getByText('doc_auth.forms.choose_file_html', { hidden: true })).to.throw();
+    expect(() => getByText('doc_auth.forms.choose_file_html', HIDDEN_TEXT_OPTIONS)).to.throw();
 
     rerender(
       <DeviceContext.Provider value={{ isMobile: true }}>
@@ -373,8 +385,8 @@ describe('document-capture/components/file-input', () => {
       </DeviceContext.Provider>,
     );
 
-    expect(() => getByText('doc_auth.forms.choose_file_html', { hidden: true })).to.throw();
-    expect(getByText('File goes here', { hidden: true })).to.be.ok();
+    expect(() => getByText('doc_auth.forms.choose_file_html', HIDDEN_TEXT_OPTIONS)).to.throw();
+    expect(getByText('File goes here', HIDDEN_TEXT_OPTIONS)).to.be.ok();
 
     rerender(
       <DeviceContext.Provider value={{ isMobile: true }}>
@@ -394,7 +406,7 @@ describe('document-capture/components/file-input', () => {
     const { getByLabelText } = render(<FileInput label="File" />);
 
     const input = getByLabelText('File');
-    const container = input.closest('.usa-file-input');
+    const container = input.closest('.usa-file-input')!;
 
     fireEvent.dragOver(input);
     expect(container.classList.contains('usa-file-input--drag')).to.be.true();
@@ -522,10 +534,10 @@ describe('document-capture/components/file-input', () => {
   });
 
   it('forwards ref', () => {
-    const ref = createRef();
+    const ref = createRef<HTMLInputElement>();
     render(<FileInput ref={ref} label="File" />);
 
-    expect(ref.current.nodeName).to.equal('INPUT');
+    expect(ref.current!.nodeName).to.equal('INPUT');
   });
 
   it('renders pending value', () => {
@@ -544,7 +556,7 @@ describe('document-capture/components/file-input', () => {
     expect(container.querySelector('.usa-file-input--has-value')).not.to.exist();
     expect(container.querySelector('.usa-file-input__preview-heading')).not.to.exist();
     expect(queryByRole('img', { hidden: true })).not.to.exist();
-    expect(queryByText('File loading').classList.contains('usa-sr-only')).to.be.true();
+    expect(queryByText('File loading')!.classList.contains('usa-sr-only')).to.be.true();
     expect(container.querySelector('.spinner-dots')).to.exist();
     expect(queryByText('Banner')).not.to.exist();
     expect(input.getAttribute('aria-busy')).to.equal('true');
@@ -581,13 +593,13 @@ describe('document-capture/components/file-input', () => {
 
   it('sets capture attribute to environment when capture prop is environment', () => {
     const { container } = render(<FileInput label="File" capture="environment" />);
-    const input = container.querySelector('input[type="file"]');
+    const input = container.querySelector('input[type="file"]')!;
     expect(input.getAttribute('capture')).to.equal('environment');
   });
 
   it('does not set capture attribute when capture prop is not provided', () => {
     const { container } = render(<FileInput label="File" />);
-    const input = container.querySelector('input[type="file"]');
+    const input = container.querySelector('input[type="file"]')!;
     expect(input.hasAttribute('capture')).to.be.false();
   });
 });

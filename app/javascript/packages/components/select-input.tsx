@@ -35,7 +35,7 @@ function SelectInput(
 ) {
   const instanceId = useInstanceId();
   const inputId = id ?? `select-input-${instanceId}`;
-  const hintId = id ?? `select-input-hint-${instanceId}`;
+  const hintId = `${inputId}-hint`;
   const classes = ['usa-select', className].filter(Boolean).join(' ');
 
   return (

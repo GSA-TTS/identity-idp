@@ -8,8 +8,8 @@ import { useObservableProperty } from '../hooks/use-observable-property';
 function AcuantCaptureCanvas() {
   const { isReady, acuantCaptureMode, setAcuantCaptureMode } = useContext(AcuantContext);
   const { t } = useI18n();
-  const cameraRef = useRef(/** @type {HTMLDivElement?} */ (null));
-  const [canvas, setCanvas] = useState(/** @type {HTMLElement? } */ (null));
+  const cameraRef = useRef<HTMLDivElement | null>(null);
+  const [canvas, setCanvas] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     const onAcuantCameraCreated = () => setCanvas(document.getElementById('acuant-ui-canvas'));
@@ -19,7 +19,7 @@ function AcuantCaptureCanvas() {
   }, [cameraRef.current]);
 
   const onCallback = useCallback(
-    (callback) => {
+    (callback: unknown) => {
       setAcuantCaptureMode(callback ? 'TAP' : 'AUTO');
     },
     [setAcuantCaptureMode],

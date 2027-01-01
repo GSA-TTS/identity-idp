@@ -94,9 +94,13 @@ class IdentityJobLogSubscriber < ActiveSupport::LogSubscriber
     if ex
       error_or_warn(event: event, extra_attributes: { wait_ms: wait_ms })
     else
-      default_attributes(event, job).merge(
+      json = default_attributes(event, job).merge(
         wait_ms: wait_ms,
       )
+
+      info(json.to_json)
+
+      json
     end
   end
 

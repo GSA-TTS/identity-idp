@@ -1,8 +1,14 @@
+import type { ComponentProps, ComponentType } from 'react';
 import { lazy, useState } from 'react';
 import sinon from 'sinon';
 import { waitFor } from '@testing-library/dom';
-import SuspenseErrorBoundary from '@18f/identity-document-capture/components/suspense-error-boundary';
+import BaseSuspenseErrorBoundary from '@18f/identity-document-capture/components/suspense-error-boundary';
 import { render } from '../../../support/document-capture';
+
+// Specs render these components with only the props relevant to each case.
+const SuspenseErrorBoundary = BaseSuspenseErrorBoundary as ComponentType<
+  Partial<ComponentProps<typeof BaseSuspenseErrorBoundary>>
+>;
 
 describe('document-capture/components/suspense-error-boundary', () => {
   it('renders its children', () => {
@@ -14,7 +20,7 @@ describe('document-capture/components/suspense-error-boundary', () => {
   });
 
   it('renders fallback prop if suspense pending', async () => {
-    const Child = lazy(() => Promise.resolve({ default: () => 'Done' }));
+    const Child = lazy(() => Promise.resolve({ default: () => <>Done</> }));
 
     const { container, findByText } = render(
       <SuspenseErrorBoundary fallback="Loading">

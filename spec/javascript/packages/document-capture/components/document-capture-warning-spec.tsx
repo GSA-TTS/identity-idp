@@ -1,15 +1,38 @@
+import type { ComponentProps, ComponentType, ContextType } from 'react';
+import type { SinonSpy } from 'sinon';
 import sinon from 'sinon';
 import { AnalyticsContext } from '@18f/identity-document-capture';
 import { render, screen, within } from '@testing-library/react';
 import { InPersonContext } from '@18f/identity-document-capture/context';
-import { toFormEntryError } from '@18f/identity-document-capture/services/upload';
+import { toFormEntryError as baseToFormEntryError } from '@18f/identity-document-capture/services/upload';
+import type { UploadFieldError } from '@18f/identity-document-capture/context/upload';
+import type { FormStepError } from '@18f/identity-form-steps';
 import { expect } from 'chai';
-import DocumentCaptureWarning from '@18f/identity-document-capture/components/document-capture-warning';
+import BaseDocumentCaptureWarning from '@18f/identity-document-capture/components/document-capture-warning';
+
+// Specs exercise field names (e.g. `general`) beyond the typed server field union.
+const toFormEntryError = (error: { field?: string; message: string | boolean; type?: string }) =>
+  baseToFormEntryError(error as UploadFieldError);
+
+type UnknownFieldErrors = FormStepError<Record<string, unknown>>[];
+
+// Specs render these components with only the props relevant to each case.
+const DocumentCaptureWarning = BaseDocumentCaptureWarning as ComponentType<
+  Partial<Omit<ComponentProps<typeof BaseDocumentCaptureWarning>, 'unknownFieldErrors'>> & {
+    unknownFieldErrors?: UnknownFieldErrors;
+  }
+>;
+
+// Specs only provide `trackEvent`; the remaining analytics context members are unused.
+const analyticsValue = (trackEvent: SinonSpy) =>
+  ({ trackEvent }) as Partial<ContextType<typeof AnalyticsContext>> as ContextType<
+    typeof AnalyticsContext
+  >;
 
 describe('DocumentCaptureWarning', () => {
   const trackEvent = sinon.spy();
 
-  function validateHeader(headerName, level, existing) {
+  function validateHeader(headerName: string, level: number, existing: boolean) {
     const h = screen.queryByRole('heading', {
       name: headerName,
       level,
@@ -30,12 +53,12 @@ describe('DocumentCaptureWarning', () => {
     expect(troubleShootingListItem).to.be.ok();
     const hrefLinks = within(troubleShootingList).getAllByRole('link');
     hrefLinks.forEach((hrefLink) => {
-      expect(hrefLink.href).to.contains('location=post_submission_warning');
-      expect(hrefLink.href).to.contains('article=');
+      expect((hrefLink as HTMLAnchorElement).href).to.contains('location=post_submission_warning');
+      expect((hrefLink as HTMLAnchorElement).href).to.contains('article=');
     });
   }
 
-  function validateIppSection(existing) {
+  function validateIppSection(existing: boolean) {
     validateHeader('in_person_proofing.headings.cta', 2, existing);
     /* ipp prompt */
     const prompt = screen.queryByText('in_person_proofing.body.cta.prompt_detail');
@@ -47,6 +70,15 @@ describe('DocumentCaptureWarning', () => {
     }
   }
 
+  interface RenderContentOptions {
+    isFailedDocType: boolean;
+    isFailedResult: boolean;
+    isFailedSelfieLivenessOrQuality?: boolean;
+    isFailedSelfieFaceMatch?: boolean;
+    unknownFieldErrors?: UnknownFieldErrors;
+    inPersonUrl: string;
+  }
+
   function renderContent({
     isFailedDocType,
     isFailedResult,
@@ -54,7 +86,7 @@ describe('DocumentCaptureWarning', () => {
     isFailedSelfieFaceMatch = false,
     unknownFieldErrors,
     inPersonUrl,
-  }) {
+  }: RenderContentOptions) {
     const defaultUnknownFieldErrors = [
       {
         field: 'general',
@@ -63,8 +95,10 @@ describe('DocumentCaptureWarning', () => {
     ];
     const finalUnknownFieldErrors = unknownFieldErrors || defaultUnknownFieldErrors;
     return render(
-      <AnalyticsContext.Provider value={{ trackEvent }}>
-        <InPersonContext.Provider value={{ inPersonURL: inPersonUrl }}>
+      <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
+        <InPersonContext.Provider
+          value={{ inPersonURL: inPersonUrl } as ContextType<typeof InPersonContext>}
+        >
           <DocumentCaptureWarning
             isResultCodeInvalid={false}
             isFailedDocType={isFailedDocType}

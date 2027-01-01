@@ -1,9 +1,19 @@
+import type { SinonStub } from 'sinon';
+import type { ComponentProps, ComponentType } from 'react';
 import sinon from 'sinon';
 import userEvent from '@testing-library/user-event';
 import { act } from '@testing-library/react';
-import { AcuantContextProvider, DeviceContext } from '@18f/identity-document-capture';
+import {
+  AcuantContextProvider as BaseAcuantContextProvider,
+  DeviceContext,
+} from '@18f/identity-document-capture';
 import AcuantCaptureCanvas from '@18f/identity-document-capture/components/acuant-capture-canvas';
 import { render, useAcuant } from '../../../support/document-capture';
+
+// Specs render these components with only the props relevant to each case.
+const AcuantContextProvider = BaseAcuantContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantContextProvider>>
+>;
 
 describe('document-capture/components/acuant-capture-canvas', () => {
   const { initialize } = useAcuant();
@@ -19,15 +29,20 @@ describe('document-capture/components/acuant-capture-canvas', () => {
 
     act(() => {
       initialize();
-      window.AcuantCameraUI.start();
+      (window.AcuantCameraUI.start as SinonStub)();
     });
-    const button = getByRole('button', { name: 'doc_auth.buttons.take_picture' });
+    const button = getByRole('button', {
+      name: 'doc_auth.buttons.take_picture',
+    }) as HTMLButtonElement;
 
     expect(button.disabled).to.be.true();
 
     // This assumes that Acuant SDK will assign its own click handlers to respond to clicks on the
     // canvas, which happens in combination with assigning the callback property to the canvas.
-    const canvas = container.querySelector('canvas');
+    // The Acuant SDK assigns a `callback` property to its canvas, which is not part of the DOM type.
+    const canvas = container.querySelector('canvas') as HTMLCanvasElement & {
+      callback?: () => void;
+    };
     canvas.callback = () => {};
 
     expect(button.disabled).to.be.false();

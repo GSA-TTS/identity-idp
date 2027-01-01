@@ -123,5 +123,15 @@ RSpec.describe 'idv/welcome/show.html.erb' do
         visible: :all,
       )
     end
+
+    it 'has an inline error region for the consent checkbox' do
+      field = Capybara.string(rendered).find('[data-nds-checkbox-field]')
+
+      expect(JSON.parse(field['data-nds-validation-messages'])).to eq(
+        'valueMissing' => t('forms.validation.required_checkbox'),
+      )
+      expect(field).to have_css('input[type=checkbox][required]', visible: :all)
+      expect(field).to have_css('.usa-input__error[data-nds-error][id]', visible: :all)
+    end
   end
 end

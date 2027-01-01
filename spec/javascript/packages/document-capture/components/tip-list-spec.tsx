@@ -1,6 +1,12 @@
-import TipList from '@18f/identity-document-capture/components/tip-list';
+import type { ComponentProps, ComponentType } from 'react';
+import BaseTipList from '@18f/identity-document-capture/components/tip-list';
 
 import { render } from '../../../support/document-capture';
+
+// The original specs pass `translationNeeded`, which `TipList` does not read.
+const TipList = BaseTipList as ComponentType<
+  ComponentProps<typeof BaseTipList> & { translationNeeded?: boolean }
+>;
 
 describe('document-capture/components/tip-list', () => {
   const title = 'doc_auth.tips.document_capture_selfie_id_header_text';
