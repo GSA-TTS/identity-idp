@@ -118,7 +118,8 @@ module NativeAppDigitalIdSessionHelper
     response.parsed_body['document_capture_session_uuid']
   end
 
-  def present_wallet_mdl(uuid, elements: MDL_ELEMENTS)
+  def present_wallet_mdl(uuid, **changes)
+    elements = MDL_ELEMENTS.transform_values { |values| values.merge(changes.stringify_keys) }
     get '/api/verify/digital_id', params: { 'document-capture-session' => uuid }
     expect(response).to have_http_status(:ok), -> { response.body }
     nonce = response.parsed_body['nonce']

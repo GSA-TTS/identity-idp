@@ -22,7 +22,7 @@ class AddressProofingJob < ApplicationJob
     proofer_result = timer.time('address') do
       Proofing::AddressProofer.new(
         user_uuid: user.uuid,
-        user_email: user.last_sign_in_email_address.email,
+        user_email: user.last_sign_in_email_address&.email,
       ).proof(
         applicant_pii:,
         current_sp: ServiceProvider.find_by(issuer: issuer),

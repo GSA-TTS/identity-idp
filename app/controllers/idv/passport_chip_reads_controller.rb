@@ -130,7 +130,7 @@ module Idv
     # photo, which it only does in order to compare a selfie with it. A check
     # started in the app has no browser to go back to.
     def next_step
-      return if capture_session_started_here?
+      return verification_step_after_id if capture_session_started_here?
       'selfie' if IdentityConfig.store.passport_chip_portrait_requested
     end
 

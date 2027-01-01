@@ -6,6 +6,7 @@ module Idv
       @applicant = applicant.symbolize_keys
     end
 
+    # @param [Boolean] in_request Whether to wait for the result instead of queueing the check
     def proof_resolution(
       document_capture_session,
       trace_id:,
@@ -14,7 +15,8 @@ module Idv
       ipp_enrollment_in_progress:,
       proofing_vendor:,
       hybrid_mobile_threatmetrix_session_id: nil,
-      hybrid_mobile_request_ip: nil
+      hybrid_mobile_request_ip: nil,
+      in_request: false
     )
       document_capture_session.create_proofing_session
 
@@ -36,7 +38,7 @@ module Idv
         proofing_vendor:,
       }
 
-      if IdentityConfig.store.ruby_workers_idv_enabled
+      if IdentityConfig.store.ruby_workers_idv_enabled && !in_request
         ResolutionProofingJob.perform_later(**job_arguments)
       else
         ResolutionProofingJob.perform_now(**job_arguments)

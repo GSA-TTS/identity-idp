@@ -17,6 +17,10 @@ module Idv
   # The steps are the ones the website uses. Where those would redirect a
   # browser, the redirect is turned into the name of the step it leads to, so
   # that every rule about which step may follow which stays in one place.
+  #
+  # They need a second factor, with one exception: the session that made its
+  # account from this very check (AccountFromDigitalIdConcern), until that
+  # account has one. The app adds the passkey last.
   class DigitalEvidenceController < ApplicationController
     include Idv::AvailabilityConcern
     include IdvStepConcern
@@ -25,6 +29,7 @@ module Idv
     include Steps::ThreatMetrixStepHelper
     include Idv::PassportChipLeaveConcern
     include Idv::DigitalIdLeaveConcern
+    include Idv::AccountFromDigitalIdConcern
 
     # Where a step would send a browser => what the app is told
     STEPS = {
@@ -119,21 +124,7 @@ module Idv
     end
 
     def ssn
-      return redirect_to url_for_latest_step if !step_allowed?(Idv::SsnController)
-      clear_future_steps_from!(controller: Idv::SsnController)
-
-      form_response = Idv::SsnFormatForm.new(nil).submit(ssn: params[:ssn].to_s)
-      track_ssn_submission(form_response)
-      analytics.idv_doc_auth_ssn_submitted(
-        **ssn_analytics_arguments, **form_response.to_h,
-      )
-      return answer(error: 'ssn_invalid', status: :unprocessable_content) if !form_response.success?
-
-      idv_session.previous_ssn = idv_session.ssn
-      idv_session.ssn = SsnFormatter.normalize(params[:ssn].to_s)
-      idv_session.national_id_type = Idp::Constants::NationalIdType::SSN
-      generate_threatmetrix_session_id(false)
-      next_step
+      next_step if take_ssn
     end
 
     def address
@@ -176,16 +167,50 @@ module Idv
 
     private
 
+    # @return [Boolean] Whether the number was taken. If it was not, the answer says why.
+    def take_ssn
+      if !step_allowed?(Idv::SsnController)
+        redirect_to url_for_latest_step
+        return false
+      end
+      clear_future_steps_from!(controller: Idv::SsnController)
+
+      form_response = Idv::SsnFormatForm.new(nil).submit(ssn: params[:ssn].to_s)
+      track_ssn_submission(form_response)
+      analytics.idv_doc_auth_ssn_submitted(
+        **ssn_analytics_arguments, **form_response.to_h,
+      )
+      if !form_response.success?
+        answer(error: 'ssn_invalid', status: :unprocessable_content)
+        return false
+      end
+
+      idv_session.previous_ssn = idv_session.ssn
+      idv_session.ssn = SsnFormatter.normalize(params[:ssn].to_s)
+      idv_session.national_id_type = Idp::Constants::NationalIdType::SSN
+      generate_threatmetrix_session_id(false)
+      true
+    end
+
     def confirm_api_ready
       if !Idv::DigitalEvidence.enabled?
         answer(error: 'unavailable', status: :service_unavailable)
-      elsif !user_fully_authenticated?
+      elsif !signed_in_for_verification?
         answer(error: 'unauthenticated', status: :unauthorized)
       elsif !capture_session_named?
         answer(error: 'not_found', status: :not_found)
       elsif document_capture_session.cancelled_at
         answer(error: 'cancelled', status: :gone)
       end
+    end
+
+    def signed_in_for_verification?
+      user_fully_authenticated? || signed_in_to_new_account?
+    end
+
+    # Called by IdvStepConcern before every step
+    def confirm_two_factor_authenticated
+      super if !signed_in_to_new_account?
     end
 
     # The capture session the app was given for the document step is the one
@@ -426,14 +451,10 @@ module Idv
       {
         step:,
         resolution:,
-        evidence: idv_session_ready? ? idv_session.digital_evidence_type : nil,
+        evidence: signed_in_for_verification? ? idv_session.digital_evidence_type : nil,
         device_profiling: step == 'verify_info' ? device_profiling : nil,
         **fields,
       }.compact
-    end
-
-    def idv_session_ready?
-      user_fully_authenticated?
     end
 
     def verify_info_resolution
