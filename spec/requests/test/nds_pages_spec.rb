@@ -235,6 +235,18 @@ RSpec.describe 'Test::NdsPages', type: :request do
       end
     end
 
+    context 'with the STS consent page in another language' do
+      it 'shows the service texts in that language' do
+        get test_nds_page_path(page: 'sts-consent', locale: 'es')
+
+        expect(response).to have_http_status(:ok)
+        page = Capybara.string(response.body)
+        expect(page).to have_css('.consent-service__description', text: 'Solicitud de su pasaporte')
+        expect(page).to have_content('Nombre completo, fecha de nacimiento')
+        expect(page).not_to have_content('Applying for your passport')
+      end
+    end
+
     context 'with an unknown page' do
       it 'renders 404' do
         get test_nds_page_path(page: 'does-not-exist')

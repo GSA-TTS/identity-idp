@@ -2174,19 +2174,48 @@ module Test
       @sts_consent_form = StsConsentForm.new(
         user:, target_issuer: 'urn:gov:gsa:test:nds-explorer-sts', actor_issuer: DEV_SP_ISSUER,
       )
+      # State's texts as they were in the locale files before the page read them from the resource
       consent_text = {
-        'about' => 'Use Travel.State.Gov to apply for, renew, or track a U.S. passport online.',
-        'permissions_description' => 'Apply for, renew, and track your passport. View your ' \
-                                     'uploaded documents, but not change them.',
-        'service_permission' => 'Applying for your passport',
-        'shared_info_description' => 'Full name, date of birth, Social Security number, and ' \
-                                     'mailing address.',
+        'en' => {
+          'about' => 'Use Travel.State.Gov to apply for, renew, or track a U.S. passport online.',
+          'permissions_description' => 'Apply for, renew, and track your passport. View your ' \
+                                       'uploaded documents, but not change them.',
+          'service_permission' => 'Applying for your passport',
+          'shared_info_description' => 'Full name, date of birth, Social Security number, and ' \
+                                       'mailing address.',
+        },
+        'es' => {
+          'about' => 'Use Travel.State.Gov para solicitar, renovar o hacer el seguimiento de un ' \
+                     'pasaporte de EE. UU. en línea.',
+          'permissions_description' => 'Solicitar, renovar y hacer el seguimiento de su ' \
+                                       'pasaporte. Ver los documentos que subió, pero no ' \
+                                       'cambiarlos.',
+          'service_permission' => 'Solicitud de su pasaporte',
+          'shared_info_description' => 'Nombre completo, fecha de nacimiento, número de Seguro ' \
+                                       'Social y dirección postal.',
+        },
+        'fr' => {
+          'about' => 'Utilisez Travel.State.Gov pour demander, renouveler ou suivre un passeport ' \
+                     'américain en ligne.',
+          'permissions_description' => 'Demander, renouveler et suivre votre passeport. Voir les ' \
+                                       'documents que vous avez téléversés, sans pouvoir les ' \
+                                       'modifier.',
+          'service_permission' => 'Demande de votre passeport',
+          'shared_info_description' => 'Nom complet, date de naissance, numéro de sécurité ' \
+                                       'sociale et adresse postale.',
+        },
+        'zh' => {
+          'about' => '使用 Travel.State.Gov 在网上申请、更新或跟踪美国护照。',
+          'permissions_description' => '申请、更新和跟踪你的护照。查看你上传的文件，但不能更改。',
+          'service_permission' => '申请你的护照',
+          'shared_info_description' => '姓名、生日、社会保障号码和邮寄地址。',
+        },
       }
       @sts_presenter = StsConsentPresenter.new(
         resource: StsResource.new(
           consent_image_uri: "sp-logos/#{DEV_SP_LOGO}",
           learn_link: 'https://mytravel.state.gov/s/',
-          consent_text: I18n.available_locales.index_with { consent_text }.stringify_keys,
+          consent_text:,
         ),
         sp: ServiceProvider.new(friendly_name: DEV_SP_AGENCY),
       )
