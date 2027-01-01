@@ -57,6 +57,18 @@ RSpec.describe Idv::ByMail::EnterCodeController do
         expect(assigns(:can_request_another_letter)).to eql(true)
       end
 
+      it 'uses the date the last letter was sent' do
+        letter_sent_at = profile_created_at.change(usec: 0)
+        confirmation_code = pending_profile.gpo_confirmation_codes.last
+        confirmation_code.update!(code_sent_at: letter_sent_at)
+        # The reminder email updates the same record
+        confirmation_code.update!(reminder_sent_at: Time.zone.now)
+
+        action
+
+        expect(assigns(:last_date_letter_was_sent)).to eq(letter_sent_at)
+      end
+
       context 'when the user is rate limited' do
         before do
           RateLimiter.new(rate_limit_type: :verify_gpo_key, user: user).increment_to_limited!
