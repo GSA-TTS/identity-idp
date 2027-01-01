@@ -687,7 +687,6 @@
   "spec/lib/tasks/check_for_pending_migrations_rake_spec.rb": 0.06602455,
   "spec/lib/tasks/dev_rake_spec.rb": 8.74051789,
   "spec/lib/tasks/document_capture_sessions_rake_spec.rb": 0.20502707,
-  "spec/lib/tasks/events_rake_spec.rb": 0.06382378,
   "spec/lib/tasks/partners_rake_spec.rb": 0.501208244,
   "spec/lib/tasks/rotate_rake_spec.rb": 0.116224727,
   "spec/lib/telephony/alert_sender_spec.rb": 0.018636417,
