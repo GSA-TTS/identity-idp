@@ -123,6 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
     t.boolean "previews", default: false, null: false, comment: "sensitive=false"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.datetime "notices_seen_at", comment: "sensitive=false"
     t.index ["device_id"], name: "index_app_push_devices_on_device_id"
     t.index ["token"], name: "index_app_push_devices_on_token", unique: true
     t.index ["user_id"], name: "index_app_push_devices_on_user_id"
