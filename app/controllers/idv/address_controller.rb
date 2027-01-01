@@ -38,10 +38,7 @@ module Idv
         action: :new,
         next_steps: [:verify_info],
         preconditions: ->(idv_session:, user:) { idv_session.remote_document_capture_complete? },
-        undo_step: ->(idv_session:, user:) do
-          idv_session.updated_user_address = nil
-          idv_session.address_edited = nil
-        end,
+        undo_step: ->(idv_session:, user:) { idv_session.updated_user_address = nil },
       )
     end
 

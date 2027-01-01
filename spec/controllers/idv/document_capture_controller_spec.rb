@@ -574,6 +574,20 @@ RSpec.describe Idv::DocumentCaptureController do
       )
     end
 
+    it 'clears an address entered for an earlier document' do
+      subject.idv_session.skip_hybrid_handoff = true
+      subject.idv_session.updated_user_address = Pii::Address.new(
+        address1: '1 Other St', address2: nil, city: 'Elsewhere', state: 'MD', zipcode: '20001',
+      )
+      subject.idv_session.address_edited = true
+
+      put :update
+
+      expect(response).to redirect_to(idv_ssn_url)
+      expect(subject.idv_session.updated_user_address).to be_nil
+      expect(subject.idv_session.address_edited).to be_nil
+    end
+
     it 'does not raise an exception when stored_result is nil' do
       allow(subject).to receive(:stored_result).and_return(nil)
       put :update

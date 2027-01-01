@@ -49,6 +49,9 @@ module Idv
         idv_session.aamva_verified_attributes = stored_result.aamva_verified_attributes
         idv_session.selfie_check_performed = stored_result.selfie_check_passed?
         idv_session.source_check_vendor = stored_result.source_check_vendor
+        # An address entered for an earlier document does not belong to this one.
+        idv_session.updated_user_address = nil
+        idv_session.address_edited = nil
       end
 
       track_document_issuing_state(user, stored_result.pii_from_doc[:state])
