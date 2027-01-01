@@ -237,8 +237,16 @@ RSpec.describe 'users/two_factor_authentication_setup/index.html.erb' do
       expect(rendered).to have_css('.mfa-options__more', text: t('mfa.more_options'))
     end
 
+    it 'tracks clicks on the more options button' do
+      expect(rendered).to have_css(
+        "lg-click-observer[event-name='user_registration_2fa_setup_more_options_clicked'] " \
+        ".mfa-options__more",
+        text: t('mfa.more_options'),
+      )
+    end
+
     it 'renders more options after the card list, not inside it' do
-      expect(rendered).to have_css('.mfa-options + .mfa-options__more')
+      expect(rendered).to have_css('.mfa-options + lg-click-observer .mfa-options__more')
       expect(rendered).to have_no_css('.mfa-options .mfa-options__more')
     end
 

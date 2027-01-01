@@ -98,7 +98,7 @@ during application deployment.
 
 - All new code is expected to be written using [TypeScript](https://www.typescriptlang.org/) (`.ts` or `.tsx` file extension)
 - The site should be functional even when JavaScript is disabled, with a few specific exceptions (identity proofing)
-- The code follows [TTS JavaScript standards](https://guides.18f.org/engineering/languages-runtimes/javascript/), using a [custom ESLint configuration](https://github.com/18F/identity-idp/tree/main/app/javascript/packages/eslint-plugin)
+- The code follows [TTS JavaScript standards](https://guides.18f.org/engineering/languages-runtimes/javascript/), using a [custom ESLint configuration](../app/javascript/packages/eslint-plugin)
 - Code styling is formatted automatically using [Prettier](https://prettier.io/)
 - Packages are managed with [npm](https://docs.npmjs.com/), organized using [npm workspaces](https://docs.npmjs.com/cli/using-npm/workspaces)
 - JavaScript is transpiled, bundled, and minified via [Webpack](https://webpack.js.org/) and [Babel](https://babeljs.io/)
@@ -151,7 +151,7 @@ In practice:
 
 As with any public npm package, a workspace package should ideally be reusable and avoid direct
 references to page elements. In order to integrate a package within a particular page, you should
-either reference it within [a ViewComponent component's accompanying script](https://github.com/18F/identity-idp/blob/main/app/components/README.md),
+either reference it within [a ViewComponent component's accompanying script](../app/components/README.md),
 or by creating a new `app/javascript/packs` file to be loaded on a page.
 
 Because npm will alias workspace packages using symlinks, you can reference a package using the
@@ -212,10 +212,10 @@ and reference that attribute in JavaScript.
 how [`Idv::AnalyticsEventEnhancer`][analytics_events_enhancer.rb] is implemented.
 
 [analytics_package]: ../app/javascript/packages/analytics/README.md
-[frontend_log_controller.rb]: https://github.com/18F/identity-idp/blob/main/app/controllers/frontend_log_controller.rb
-[analytics_events.rb]: https://github.com/18F/identity-idp/blob/main/app/services/analytics_events.rb
+[frontend_log_controller.rb]: ../app/controllers/frontend_log_controller.rb
+[analytics_events.rb]: ../app/services/analytics_events.rb
 [data_attributes]: https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes
-[analytics_events_enhancer.rb]: https://github.com/18F/identity-idp/blob/main/app/services/idv/analytics_events_enhancer.rb
+[analytics_events_enhancer.rb]: ../app/services/idv/analytics_events_enhancer.rb
 
 ### JavaScript Build Tooling
 
@@ -284,8 +284,8 @@ image types. Consider using a tool like [Squoosh][squoosh] (web) or [ImageOptim]
 Since images, GIFs, and videos are artifacts authored in other tools, there is no need to keep
 multiple variants of an asset (e.g., SVG and PNG) in the repository if they are not in use.
 
-[email-images]: https://github.com/18F/identity-idp/tree/main/app/assets/images/email
-[lint-optimized-assets]: https://github.com/18F/identity-idp/blob/a1b4c5687739c080cb1d8c66db01956c87b63792/Makefile#L250-L251
+[email-images]: ../app/assets/images/email
+[lint-optimized-assets]: https://github.com/GSA-TTS/identity-idp/blob/a1b4c5687739c080cb1d8c66db01956c87b63792/Makefile#L250-L251
 [squoosh]: https://squoosh.app/
 [imageoptim]: https://imageoptim.com/mac
 
@@ -313,7 +313,7 @@ To preview components and their available options, we use [Lookbook](https://loo
 generate a navigable index of our available components. These previews are available at the [`/components/` route](http://localhost:3000/components/)
 in local development, review applications, and in the `dev` environment. When adding a new component
 or an option to an existing component, you should also make this component or option available in
-Lookbook previews, found under [`spec/components/previews`](https://github.com/18F/identity-idp/tree/main/spec/components/previews).
+Lookbook previews, found under [`spec/components/previews`](../spec/components/previews).
 Refer to [Lookbook's _Previews Overview_ documentation](https://lookbook.build/guide/previews) for
 more information on how to author Lookbook previews.
 
@@ -327,7 +327,7 @@ using [hooks](https://react.dev/reference/react) to manage the component lifecyc
 * Application state is managed using [context](https://react.dev/learn/passing-data-deeply-with-context),
 where domain-specific state is passed from a context provider to a child component.
 * Client-side routing is not a concern that you should typically encounter, since the project is not
-a single-page application. However, the [`@18f/identity-form-steps` package](https://github.com/18F/identity-idp/tree/main/app/javascript/packages/form-steps)
+a single-page application. However, the [`@18f/identity-form-steps` package](../app/javascript/packages/form-steps)
 is available if you need to implement a series of steps within a page.
 
 #### Custom Elements
@@ -485,7 +485,7 @@ manages these behaviors.
 
 #### ValidatedFieldComponent
 
-The [`ValidatedFieldComponent` View Component](https://github.com/18F/identity-idp/blob/main/app/components/validated_field_component.rb)
+The [`ValidatedFieldComponent` View Component](../app/components/validated_field_component.rb)
 is a wrapper component for Simple Form's `f.input` helper. It enhances the behavior of an input by:
 
 - Displaying an error message on the page when form submission results in a validation error

@@ -664,6 +664,9 @@ RSpec.describe OpenidConnectUserInfoPresenter do
             pii: Pii::Attributes.new_from_hash(first_name: 'Jane', ssn: '666661234'),
             document_capture_session_uuid: document_capture_session.uuid,
             expiration: 5.minutes.in_seconds,
+            # Consent must not be before the stepdown. Without a fixed time, the clock could
+            # cross a second between the two calls and make consent look older.
+            stepped_down_at: identity.biometric_sharing_consent_at - 1.minute,
           )
           create(
             :document_artifact,

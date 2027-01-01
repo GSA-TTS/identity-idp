@@ -93,6 +93,8 @@ account.links.delete_account: Eliminar
 account.links.regenerate_personal_key: Restablecer
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> requiere que vuelva a ingresar su correo electrónico y contraseña.'
 account.login.forgot_password: ¿Olvidó su contraseña?
+account.login.passkey: Inicie sesión con una clave de acceso
+account.login.passkey_hint: Use el desbloqueo facial o táctil para iniciar sesión sin contraseña ni PIN.
 account.login.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 account.login.piv_cac_on_website: '¿PIV o CAC? Inicie sesión en el sitio web.'
 account.login.tab_navigation: Pestañas para creación de cuentas
@@ -963,6 +965,8 @@ errors.messages.wrong_length.one: tiene la longitud incorrecta (debe ser de 1 c
 errors.messages.wrong_length.other: tiene la longitud incorrecta (debe ser de %{count} caracteres)
 errors.piv_cac_setup.unique_name: Ese nombre ya fue seleccionado. Elija un nombre diferente.
 errors.registration.terms: Antes de continuar, debe darnos permiso. Marque la casilla a continuación y luego haga clic en continuar.
+errors.sign_in.passkey.general: No pudimos iniciar su sesión con su clave de acceso. Vuelva a intentarlo o inicie sesión con su dirección de correo electrónico y contraseña.
+errors.sign_in.passkey.not_found: No pudimos encontrar una cuenta para esa clave de acceso. Inicie sesión con su dirección de correo electrónico y contraseña.
 errors.sign_in.sign_in_failure_limit: Superó el número máximo de intentos de inicio de sesión. Debe esperar %{time_left} antes de volver a intentarlo.
 errors.two_factor_auth_setup.must_select_additional_option: Seleccione un método de autenticación adicional.
 errors.two_factor_auth_setup.must_select_option: Seleccione un método de autenticación.
@@ -1992,6 +1996,7 @@ nds.mfa_setup.options.webauthn: Llave de seguridad
 nds.mfa_setup.options.webauthn_info: Inserte una pequeña llave física en su dispositivo para comprobar que realmente es usted.
 nds.mfa_setup.options.webauthn_platform: Clave de acceso
 nds.mfa_setup.options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión. Nada que recordar, nada que los piratas informáticos puedan robar.
+nds.mfa_setup.options.webauthn_platform_only_info: Use su rostro o huella digital para iniciar sesión sin contraseña ni PIN. Nada que recordar, nada que los piratas informáticos puedan robar.
 nds.mfa.auth_app_limit: Agregó el número máximo de aplicaciones de autenticación.
 nds.mfa.choose_another_method: Elija otro método
 nds.mfa.piv_cac_limit: Agregó el número máximo de ID de empleado público.
@@ -2103,6 +2108,7 @@ nds.verify_info.address: Dirección
 nds.verify_info.intro: Asegúrese de que esta información sea correcta. La compararemos con registros oficiales.
 nds.verify_password.heading: Ingrese su contraseña
 nds.verify_personal_key.info: Después de ingresarla, recibirá una nueva clave.
+nds.verify_personal_key.reverify: Verificar su identidad de nuevo
 nds.webauthn_platform_recommended.cta: Agregar clave de acceso
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Use su rostro, su huella dactilar o el bloqueo de pantalla para iniciar sesión, tal como desbloquea su dispositivo. Las claves de acceso están %{phishing_resistant_html} y nunca almacenamos su rostro ni su huella dactilar.
@@ -2503,6 +2509,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clave de seguridad
 two_factor_authentication.two_factor_choice_options.webauthn_info: Conecte su clave de seguridad física a su dispositivo. No necesita introducir un código.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Desbloqueo facial o táctil
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Use su rostro o huella dactilar para acceder a su cuenta sin un código de un solo uso.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Use su rostro o huella dactilar para iniciar sesión sin contraseña ni PIN.
 two_factor_authentication.two_factor_hspd12_choice: Se requiere autenticación adicional
 two_factor_authentication.two_factor_hspd12_choice_intro: Esta aplicación requiere un nivel más alto de seguridad. Debe verificar su identidad con una identificación de empleado de gobierno (tarjeta PIV o CAC), para acceder a su información.
 two_factor_authentication.webauthn_authenticating: Autenticando sus credenciales…
@@ -2848,12 +2855,12 @@ webauthn_platform_recommended.description_security: Proteja su inicio de sesión
 webauthn_platform_recommended.heading: Configuración del desbloqueo facial o táctil para un inicio de sesión más seguro
 webauthn_platform_recommended.skip: Omitir
 webauthn_platform_recommended.upsell: El desbloqueo facial o táctil está protegido contra el phishing y no almacenamos ninguna grabación de su rostro ni de su huella dactilar, con el fin de resguardar la privacidad de su información.
-webauthn_platform_setup.ft_unlock: Face or touch unlock
-webauthn_platform_setup.heading: Use Face or Touch unlock for a faster, more secure sign in
-webauthn_platform_setup.info_html: '%{ft_unlock_html} is %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.'
-webauthn_platform_setup.instructions: Use your face, fingerprint, or screen lock to verify it’s really you. No passwords, apps, or codes needed.
-webauthn_platform_setup.phishing_resistant: phishing-resistant
-webauthn_platform_setup.upsell: Use face or touch unlock for a faster, more secure sign in
+webauthn_platform_setup.ft_unlock: El desbloqueo facial o táctil
+webauthn_platform_setup.heading: Use el desbloqueo facial o táctil para iniciar sesión de forma más rápida y segura
+webauthn_platform_setup.info_html: '%{ft_unlock_html} está %{phishing_resistant_html} y no almacenamos ninguna grabación de su rostro ni de su huella dactilar, por lo que su información se mantiene privada.'
+webauthn_platform_setup.instructions: Use su rostro, su huella dactilar o el bloqueo de pantalla para verificar que realmente es usted. No necesita contraseñas, aplicaciones ni códigos.
+webauthn_platform_setup.phishing_resistant: protegido contra el phishing
+webauthn_platform_setup.upsell: Use el desbloqueo facial o táctil para iniciar sesión de forma más rápida y segura
 webauthn_setup_mismatch.description_undo: Haga clic en “Deshacer” para quitar esta opción.
 webauthn_setup_mismatch.description.webauthn: Sabemos que está usando una clave de seguridad en lugar de desbloqueo facial o táctil. Haga clic en “Continuar” para iniciar sesión con su clave de seguridad de aquí en adelante.
 webauthn_setup_mismatch.description.webauthn_platform: Sabemos que está usando desbloqueo facial o táctil en lugar de una clave de seguridad. Haga clic en “Continuar” para iniciar sesión con desbloqueo facial o táctil de aquí en adelante.

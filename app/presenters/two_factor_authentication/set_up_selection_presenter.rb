@@ -39,6 +39,10 @@ module TwoFactorAuthentication
       raise NotImplementedError
     end
 
+    def nds_info
+      t("nds.mfa_setup.options.#{type}_info")
+    end
+
     def phishing_resistant?
       raise NotImplementedError
     end

@@ -584,6 +584,19 @@ RSpec.describe FakeAnalytics do
         .to raise_error(FakeAnalytics::PiiDetected)
     end
 
+    it 'throws an error when an ITIN is passed in' do
+      expect { analytics.track_event('Trackable Event', itin: '900-70-1234') }
+        .to raise_error(FakeAnalytics::PiiDetected)
+
+      expect do
+        analytics.track_event(
+          'Trackable Event',
+          errors: { itin: ['invalid'] },
+          pii_like_keypaths: [[:errors, :itin]],
+        )
+      end.to_not raise_error
+    end
+
     it 'throws an error when it detects sample PII in the payload' do
       expect { analytics.track_event('Trackable Event', some_benign_key: 'FAKEY MCFAKERSON') }
         .to raise_error(FakeAnalytics::PiiDetected)

@@ -493,6 +493,7 @@ class NativeAppPage
     value = ->(name) { form.at_css(%(input[name="#{name}"]))&.[]('value').to_s }
     challenge = parse_json(value.call('user_challenge'))
     return if !challenge.is_a?(Array)
+    platform = value.call('platform_authenticator') == 'true'
 
     {
       kind: 'create',
@@ -505,9 +506,11 @@ class NativeAppPage
       exclude: value.call('exclude_credentials').split(',').map do |id|
         base64url(Base64.decode64(id))
       end,
-      platform: value.call('platform_authenticator') == 'true',
+      platform:,
       algorithms: WEBAUTHN_ALGORITHMS,
-      user_verification: 'discouraged',
+      # One held by the phone can sign in on its own, when the phone checks who is holding it
+      # (PasskeyLoginForm).
+      user_verification: platform ? 'required' : 'discouraged',
       timeout: WEBAUTHN_TIMEOUT,
       form: form_index(form),
       encoding: 'base64',
