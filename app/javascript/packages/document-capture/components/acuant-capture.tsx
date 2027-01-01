@@ -738,6 +738,7 @@ function AcuantCapture(
       );
 
     const isManualCaptureTriggered =
+      assessment !== 'success' &&
       documentSide !== null &&
       manualCaptureAfterFailuresEnabled &&
       failedQualityCheckAttempts[documentSide] + PENDING_FAILURE_OFFSET >=

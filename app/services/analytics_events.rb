@@ -5007,11 +5007,12 @@ module AnalyticsEvents
     )
   end
 
-  # @param ["front","back"] document_side Side of the ID being captured
+  # @param ["front","back","passport"] document_side Side of the ID, or the passport, being
+  #   captured
   # @param [Integer] failure_count Number of failed quality checks for this side of the ID,
   #   counting the image that triggered manual capture
-  # @param ["success","glare","blurry","unsupported"] failure_type Result of the quality check of
-  #   the image that triggered manual capture
+  # @param ["glare","blurry","unsupported"] failure_type Result of the quality check of the image
+  #   that triggered manual capture
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # The number of failed quality checks for a side of the ID reached the limit, and document
   # capture switched to manual capture, where the user takes the photo themselves.
