@@ -444,7 +444,7 @@ RSpec.describe Idv::VerifyInfoController do
               ssn: SsnFormatter.format(applicant_pii[:ssn]),
               city: nil,
               state: nil,
-              zip: applicant_pii[:zipcode],
+              zip: nil,
               failure_reason: nil,
             )
 
