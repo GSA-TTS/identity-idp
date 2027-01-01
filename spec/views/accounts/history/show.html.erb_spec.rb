@@ -33,6 +33,38 @@ RSpec.describe 'accounts/history/show.html.erb' do
     expect(rendered).to_not have_content(t('account.navigation.forget_browsers'))
   end
 
+  context 'with a sign-in at a service provider that no longer exists' do
+    before do
+      create(
+        :service_provider_identity,
+        :active,
+        user:,
+        service_provider: 'urn:gov:gsa:openidconnect:sp:removed',
+      )
+    end
+
+    it 'names it by its issuer' do
+      render
+
+      expect(rendered).to have_content(
+        t('event_types.authenticated_at', service_provider: 'urn:gov:gsa:openidconnect:sp:removed'),
+      )
+    end
+
+    it 'names it by its issuer in the NDS layout' do
+      allow(view).to receive(:nds_layout?).and_return(true)
+
+      render
+
+      expect(rendered).to have_content(
+        t(
+          'nds.dashboard_history.signed_in_with',
+          service_provider: 'urn:gov:gsa:openidconnect:sp:removed',
+        ),
+      )
+    end
+  end
+
   context 'in the NDS layout' do
     let(:device) do
       create(
