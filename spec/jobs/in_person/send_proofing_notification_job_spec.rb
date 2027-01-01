@@ -147,7 +147,7 @@ RSpec.describe InPerson::SendProofingNotificationJob do
         end
 
         context 'sends a message that respects the user email locale preference' do
-          let(:proofed_date) { Time.zone.now }
+          let(:proofed_date) { Time.zone.parse('2026-03-10 16:00:00 UTC') }
           let(:phone_number) { passed_enrollment.notification_phone_configuration.formatted_phone }
           let(:contact_number) { '(844) 555-5555' }
           let(:reference_string) { passed_enrollment.enrollment_code }
@@ -161,8 +161,8 @@ RSpec.describe InPerson::SendProofingNotificationJob do
 
           it 'handles English language preference' do
             passed_enrollment.user.update!(email_language: 'en')
-            passed_enrollment.update!(proofed_at: Time.zone.now)
-            formatted_date = I18n.l(proofed_date, format: :sms_date, locale: 'en')
+            passed_enrollment.update!(proofed_at: proofed_date)
+            formatted_date = '03/10/2026'
 
             expect(Telephony)
               .to(
@@ -182,8 +182,8 @@ RSpec.describe InPerson::SendProofingNotificationJob do
 
           it 'handles French language preference' do
             passed_enrollment.user.update!(email_language: 'fr')
-            passed_enrollment.update!(proofed_at: Time.zone.now)
-            formatted_date = I18n.l(proofed_date, format: :sms_date, locale: 'fr')
+            passed_enrollment.update!(proofed_at: proofed_date)
+            formatted_date = '10/03/2026'
 
             expect(Telephony)
               .to(
@@ -203,8 +203,8 @@ RSpec.describe InPerson::SendProofingNotificationJob do
 
           it 'handles Spanish language preference' do
             passed_enrollment.user.update!(email_language: 'es')
-            passed_enrollment.update!(proofed_at: Time.zone.now)
-            formatted_date = I18n.l(proofed_date, format: :sms_date, locale: 'es')
+            passed_enrollment.update!(proofed_at: proofed_date)
+            formatted_date = '03/10/2026'
 
             expect(Telephony)
               .to(
@@ -220,6 +220,27 @@ RSpec.describe InPerson::SendProofingNotificationJob do
               )
 
             job.perform(passed_enrollment.id)
+          end
+
+          context 'when the visit was in the evening', timezone: 'UTC' do
+            # USPS reports 6:30 pm Central time on March 10, which is already March 11 in UTC, the
+            # time zone of the app
+            let(:proofed_date) { Time.zone.parse('2026-03-11 00:30:00 UTC') }
+
+            it 'gives the date of the visit in the time zone of the results email' do
+              passed_enrollment.user.update!(email_language: 'en')
+              passed_enrollment.update!(proofed_at: proofed_date)
+
+              expect(Telephony).to receive(:send_notification).with(
+                hash_including(
+                  message: start_with(
+                    'Login.gov: You visited the Post Office on 03/10/2026.',
+                  ),
+                ),
+              )
+
+              job.perform(passed_enrollment.id)
+            end
           end
         end
       end
