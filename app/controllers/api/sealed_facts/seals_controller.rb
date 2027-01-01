@@ -30,13 +30,13 @@ module Api
 
         render json: signed
       rescue ::SealedFacts::Signer::InvalidRequest
-        refuse(:seal_invalid, :unprocessable_entity)
+        refuse(:seal_invalid, :unprocessable_content)
       end
 
       private
 
       def require_fact_listed_for_sealer
-        return refuse(:seal_invalid, :unprocessable_entity) if seal_request.keys.sort != FIELDS
+        return refuse(:seal_invalid, :unprocessable_content) if seal_request.keys.sort != FIELDS
         return if Array(sealer['facts']).include?(seal_request['fact'])
         refuse(:fact_not_allowed, :forbidden)
       end

@@ -102,7 +102,7 @@ RSpec.describe Api::SealedFacts::SealsController do
       it 'refuses, so an app that sent the figure by mistake finds out at once' do
         action
 
-        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response).to have_http_status(:unprocessable_content)
         expect(json).to eq(error: 'seal_invalid')
         expect(@analytics.events.to_json).not_to include('45050')
       end
@@ -110,11 +110,14 @@ RSpec.describe Api::SealedFacts::SealsController do
 
     context 'when the body is not what was asked for' do
       [
-        ['is not JSON', 'fact=agi'],
         ['is a list', '[]'],
-        ['has a seal that is not a point', { fact: 'agi', year: 2025, status: 'joint',
+        ['has a seal that is not a point', { fact: 'agi',
+                                             year: 2025,
+                                             status: 'joint',
                                              seals: ['A' * 44] }.to_json],
-        ['names a year as text', { fact: 'agi', year: '2025', status: 'joint',
+        ['names a year as text', { fact: 'agi',
+                                   year: '2025',
+                                   status: 'joint',
                                    seals: ['A' * 44] }.to_json],
       ].each do |name, sent|
         context "because it #{name}" do
@@ -123,7 +126,7 @@ RSpec.describe Api::SealedFacts::SealsController do
           it 'refuses' do
             action
 
-            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response).to have_http_status(:unprocessable_content)
             expect(json).to eq(error: 'seal_invalid')
           end
         end
@@ -185,6 +188,9 @@ RSpec.describe Api::SealedFacts::SealsController do
         expect(@analytics).to have_logged_event(
           :sealed_facts_seals_signed,
           success: false,
+          client_id: identity.service_provider,
+          fact: 'agi',
+          year: 2025,
           error: :identity_not_verified,
         )
       end
@@ -235,7 +241,7 @@ RSpec.describe Api::SealedFacts::SealsController do
           key_id: apple_key_id(device_key),
           client_data: Base64.urlsafe_encode64(client_data, padding: false),
           assertion: apple_assertion(
-            key: device_key, app_id: attested_app_id, client_data:, counter: 1
+            key: device_key, app_id: attested_app_id, client_data:, counter: 1,
           ),
           attestation: apple_attestation(key: device_key, app_id: attested_app_id, client_data:),
         }

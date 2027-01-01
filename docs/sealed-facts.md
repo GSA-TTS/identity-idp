@@ -1,6 +1,6 @@
 # Sealed facts
 
-A sketch, behind `sealed_facts_enabled` and off by default. Nothing here has been run: the specs were written without a working Ruby environment for this repository, and the routes have never answered a request. Read it as a proposal in code.
+A sketch, behind `sealed_facts_enabled` and off by default. The specs run and pass, but the routes have never answered a real app. Read it as a proposal in code.
 
 ## What it is for
 

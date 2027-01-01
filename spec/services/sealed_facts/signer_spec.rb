@@ -44,7 +44,7 @@ RSpec.describe SealedFacts::Signer do
 
     it 'dates a seal by the day, so the date cannot tell two seals apart' do
       later = described_class.new(
-        private_key:, issuer:, lifetime_days: 30, max_seals: 16, now: now + 6.hours
+        private_key:, issuer:, lifetime_days: 30, max_seals: 16, now: now + 6.hours,
       ).sign(fact: 'agi', year: 2025, status: 'joint', seals:)
 
       expect(JSON.parse(decode(later[:tokens].first.split('.')[1]))['iat']).to eq(day)
