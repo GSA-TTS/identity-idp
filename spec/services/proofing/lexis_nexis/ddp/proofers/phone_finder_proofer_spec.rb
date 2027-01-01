@@ -38,6 +38,16 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::PhoneFinderProofer do
       end
     end
 
+    context 'when the vendor takes too long to respond' do
+      it 'raises a timeout error' do
+        stub_request(:post, proofing_verification_request.url)
+          .to_raise(Net::ReadTimeout.new('#<TCPSocket:(closed)>'))
+
+        expect { proofing_verification_request.send_request }
+          .to raise_error(Proofing::TimeoutError)
+      end
+    end
+
     context 'when the request is made' do
       it 'it looks like the right request' do
         request =
