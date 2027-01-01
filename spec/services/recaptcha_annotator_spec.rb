@@ -74,6 +74,27 @@ RSpec.describe RecaptchaAnnotator do
           allow(recaptcha_service).to receive(:annotate_assessment).and_raise(error)
         end
 
+        it 'logs the failed annotation and fails open' do
+          expect(annotate).to eq(assessment_id:, reason:, annotation:)
+
+          expect(analytics).to have_logged_event(
+            :recaptcha_annotation_result_received,
+            reason:,
+            annotation:,
+            success: false,
+            exception_class: 'Google::Cloud::Error',
+            duration_ms: kind_of(Integer),
+          )
+        end
+      end
+
+      context 'when annotation submission raises a non-Google error' do
+        let(:error) { StandardError.new('unexpected') }
+
+        before do
+          allow(recaptcha_service).to receive(:annotate_assessment).and_raise(error)
+        end
+
         it 'logs the failed annotation and re-raises the error' do
           expect { annotate }.to raise_error(error)
 
@@ -82,7 +103,7 @@ RSpec.describe RecaptchaAnnotator do
             reason:,
             annotation:,
             success: false,
-            exception_class: 'Google::Cloud::Error',
+            exception_class: 'StandardError',
             duration_ms: kind_of(Integer),
           )
         end
