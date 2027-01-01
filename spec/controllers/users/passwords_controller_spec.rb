@@ -33,6 +33,49 @@ RSpec.describe Users::PasswordsController do
     end
   end
 
+  context 'with a profile waiting on a mailed code' do
+    let(:user) { create(:user, :with_pending_gpo_profile) }
+    let(:params) do
+      {
+        update_user_password_form: {
+          password: 'salty new password',
+          password_confirmation: 'salty new password',
+        },
+      }
+    end
+
+    before { stub_sign_in(user) }
+
+    it 'asks for the current password when the PII is locked' do
+      get :edit
+
+      expect(response).to redirect_to(capture_password_url)
+      expect(controller.user_session[:stored_location]).to eq(manage_password_url)
+    end
+
+    it 'does not change the password or the profile when the PII is locked' do
+      expect { patch :update, params: }
+        .not_to(change { user.reload.encrypted_password_digest_multi_region })
+
+      expect(response).to redirect_to(capture_password_url)
+      expect(user.gpo_verification_pending_profile.deactivation_reason).to be_nil
+    end
+
+    it 'keeps the profile pending when the PII is unlocked' do
+      profile = user.gpo_verification_pending_profile
+      Pii::Cacher.new(user, controller.user_session).save_decrypted_pii(
+        Pii::Attributes.new(ssn: '111-22-3333'),
+        profile.id,
+      )
+
+      patch(:update, params:)
+
+      expect(response).to redirect_to(manage_personal_key_url)
+      expect(profile.reload.deactivation_reason).to be_nil
+      expect(profile.decrypt_pii('salty new password').ssn).to eq('111-22-3333')
+    end
+  end
+
   describe '#update' do
     context 'form returns success' do
       it 'redirects to profile and sends a password change email' do

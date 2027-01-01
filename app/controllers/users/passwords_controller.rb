@@ -57,8 +57,10 @@ module Users
       site_key_vault.locked? && !user_session[:site_key_unlock_attempted]
     end
 
+    # A pending profile counts too. Changing the password without its PII deactivates it, and the
+    # person has to verify their identity again.
     def pii_locked?
-      current_user.identity_verified? &&
+      current_user.active_or_pending_profile.present? &&
         !Pii::Cacher.new(current_user, user_session).exists_in_session?
     end
 
