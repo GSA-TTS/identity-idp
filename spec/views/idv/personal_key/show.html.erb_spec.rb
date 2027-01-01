@@ -54,7 +54,7 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
       )
     end
 
-    it 'gates continue on the safe-place acknowledgment' do
+    it 'requires the safe-place acknowledgment with Continue enabled' do
       expect(rendered).to have_css(
         'input.checkbox__input--bordered[name="acknowledgment"][required]',
         visible: :all,
@@ -64,7 +64,7 @@ RSpec.describe 'idv/personal_key/show.html.erb' do
         text: t('nds.personal_key.acknowledgment'),
       )
       expect(rendered).to have_css(
-        'form[data-nds-submit-gate] .auth__actions button[type=submit]',
+        'form .auth__actions button[type=submit]',
         text: t('forms.buttons.continue'),
       )
     end

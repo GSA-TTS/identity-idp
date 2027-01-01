@@ -206,16 +206,19 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       end
     end
 
-    it 'renders a floating-label email input' do
+    it 'renders the email input with a visible label above it' do
       render
 
       expect(rendered).to have_css(
-        '.usa-input__control--floating[type="email"] ~ .usa-input__floating-label',
+        'label.usa-input__label--visible + .usa-input__shell .usa-input__control[type="email"]',
+      )
+      expect(rendered).to have_css(
+        'label.usa-input__label--visible',
         text: t('account.index.email_short'),
       )
     end
 
-    it 'renders the email error after the floating-label group, so the label stays in the field' do
+    it 'renders the email error directly below the field' do
       @register_user_email_form.errors.add(:email, :invalid, message: 'Email address is not valid')
       render
 
@@ -282,10 +285,10 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       )
     end
 
-    it 'includes the submit-gate javascript pack' do
+    it 'does not include the removed submit-gate javascript pack' do
       allow(view).to receive(:javascript_packs_tag_once)
-      expect(view).to receive(:javascript_packs_tag_once)
-        .with('nds-auth-submit-gate', preload_links_header: false)
+      expect(view).not_to receive(:javascript_packs_tag_once)
+        .with('nds-auth-submit-gate', anything)
 
       render
     end

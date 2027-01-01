@@ -28,13 +28,14 @@ describe('NDSSelectInput', () => {
     expect(error.classList.contains('usa-input__error--visible')).to.be.false();
   });
 
-  it('renders the DS floating-select markup around the select', () => {
+  it('renders the DS select markup with the label above the select', () => {
     const { container, getByLabelText } = renderSelect();
 
-    const group = container.querySelector('.usa-form-group[data-nds-floating-select]')!;
-    expect(group.querySelector(':scope > label.usa-label')).to.exist();
+    const group = container.querySelector('.usa-form-group')!;
+    expect(group.hasAttribute('data-nds-floating-select')).to.be.false();
+    expect(group.firstElementChild!.matches('label.usa-label')).to.be.true();
     const combo = group.querySelector(':scope > .usa-combo-box[data-select-only]')!;
-    expect(combo.getAttribute('data-placeholder')).to.equal(' ');
+    expect(combo.hasAttribute('data-placeholder')).to.be.false();
     expect(combo.querySelector(':scope > select')).to.equal(getByLabelText('State'));
   });
 

@@ -58,7 +58,7 @@ RSpec.describe 'users/verify_personal_key/new.html.erb' do
       render
 
       form = Nokogiri::HTML(rendered).at_css(
-        "form[action='#{create_verify_personal_key_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{create_verify_personal_key_path}'][method='post']",
       )
       expect(form).to be_present
       input = form.at_css('input[name="personal_key"]')

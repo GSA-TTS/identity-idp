@@ -417,10 +417,18 @@ minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
 native_app_android_apps: '[]'
 native_app_association_enabled: false
+native_app_attestation_allow_development: false
+native_app_attestation_android_root_certificates: '[]'
+native_app_attestation_enabled: false
 native_app_ios_app_ids: '[]'
 native_app_ios_app_store_id: ''
+native_app_push_adapter: test
 native_app_push_enabled: false
+native_app_push_pinpoint_config: '{}'
+native_app_push_rate_limit_interval: 3_600
+native_app_push_rate_limit_max_requests: 20
 nds_look_and_feel_allowed_sp_issuers: '[]'
+nds_look_and_feel_enabled: false
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
 newrelic_license_key: ''
@@ -724,6 +732,7 @@ production:
   lexisnexis_threatmetrix_mock_enabled: false
   logins_per_ip_period: 20
   logins_per_ip_track_only_mode: true
+  native_app_push_adapter: pinpoint
   new_device_alert_window_start_in_minutes: null
   openid_connect_content_security_form_action_enabled: true
   openid_connect_redirect: server_side

@@ -2,6 +2,7 @@
                 class: field_classes,
                 data: field_data.merge(nds_validation_messages: validation_error_messages) do %>
   <%= form.label attribute, label, class: label_classes, for: input_id %>
+  <%= content %>
   <% if country_selector %>
     <div class="usa-input__phone-shell">
       <%= form.label(
@@ -29,17 +30,11 @@
       </div>
       <div class="usa-input__phone-body">
         <%= render_input %>
-        <% if @floating_label %>
-          <span class="usa-input__floating-label" aria-hidden="true"><%= floating_label_text %></span>
-        <% end %>
       </div>
     </div>
   <% else %>
     <div class="usa-input__shell">
       <%= render_input %>
-      <% if @floating_label %>
-        <span class="usa-input__floating-label" aria-hidden="true"><%= floating_label_text %></span>
-      <% end %>
       <% if password? || ssn? %>
         <button
           type="button"
@@ -63,5 +58,4 @@
     id="<%= error_id %>"
     aria-live="polite"
   ><%= render NDS::IconComponent.new(icon: :error) %><span class="usa-input__error-inner"><%= error_message %></span></p>
-  <%= content %>
 <% end %>

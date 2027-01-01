@@ -21,7 +21,6 @@
         current_user,
         url: idv_enter_password_path,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: @heading,
@@ -67,7 +66,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(
