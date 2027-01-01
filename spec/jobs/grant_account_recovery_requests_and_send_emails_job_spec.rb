@@ -49,6 +49,20 @@ RSpec.describe GrantAccountRecoveryRequestsAndSendEmailsJob do
       expect(described_class.new.perform(now)).to eq(2)
     end
 
+    it 'goes on to the next request when one fails' do
+      failing_request = create_waiting_request_for(user, requested_at: now - 3.days)
+      other_request = create_waiting_request_for(user2, requested_at: now - 2.days)
+      error = StandardError.new('could not grant')
+      allow(AccountRecovery::GrantRequest).to receive(:new).and_call_original
+      allow(AccountRecovery::GrantRequest).to receive(:new)
+        .with(account_recovery_request: failing_request)
+        .and_raise(error)
+      expect(NewRelic::Agent).to receive(:notice_error).with(error)
+
+      expect(described_class.new.perform(now)).to eq(1)
+      expect(other_request.reload.state).to eq(AccountRecoveryRequest::GRANTED)
+    end
+
     it 'is idempotent across runs' do
       create_waiting_request_for(user, requested_at: now - 2.days)
 

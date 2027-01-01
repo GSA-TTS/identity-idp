@@ -278,6 +278,17 @@ RSpec.describe 'throttling requests' do
           Rack::Attack.cache.store.clear
         end
       end
+
+      it 'does not accept passkey sign-in attempts at paths which are not throttled' do
+        allow(IdentityConfig.store).to receive(:feature_passkey_sign_in_enabled).and_return(true)
+
+        Rack::Attack::PASSKEY_SIGN_IN_PATHS.each do |path|
+          post "#{path}.json", headers: { REMOTE_ADDR: '1.2.3.4' }
+
+          expect(response).to have_http_status(:not_found)
+          Rack::Attack.cache.store.clear
+        end
+      end
     end
   end
 
