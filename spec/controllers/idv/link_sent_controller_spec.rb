@@ -15,6 +15,14 @@ RSpec.describe Idv::LinkSentController do
     it 'returns a valid StepInfo object' do
       expect(Idv::LinkSentController.step_info).to be_valid
     end
+
+    it 'clears the vendor that checked the document when undone' do
+      subject.idv_session.source_check_vendor = 'aamva:state_id'
+
+      described_class.step_info.undo_step.call(idv_session: subject.idv_session, user:)
+
+      expect(subject.idv_session.source_check_vendor).to be_nil
+    end
   end
 
   describe 'before_actions' do
@@ -48,6 +56,7 @@ RSpec.describe Idv::LinkSentController do
         analytics_id: 'Doc Auth',
         flow_path: 'hybrid',
         step: 'link_sent',
+        proofing_components: a_kind_of(Hash),
       }
     end
 
@@ -120,6 +129,7 @@ RSpec.describe Idv::LinkSentController do
         analytics_id: 'Doc Auth',
         flow_path: 'hybrid',
         step: 'link_sent',
+        proofing_components: a_kind_of(Hash),
       }
     end
 

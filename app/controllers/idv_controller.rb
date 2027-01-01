@@ -8,6 +8,7 @@ class IdvController < ApplicationController
   include Idv::VerifyByMailConcern
 
   before_action :confirm_two_factor_authenticated
+  before_action :confirm_user_is_not_suspended
   before_action :profile_needs_reactivation?, only: [:index]
   before_action :handle_pending_profile, only: [:index]
   before_action :confirm_not_rate_limited

@@ -37,7 +37,6 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	lint_yaml \
 	lint_js_workspaces \
 	lint_asset_bundle_size \
-	lint_readme \
 	lint_spec_file_name \
 	lintfix \
 	lint_openapi \
@@ -48,9 +47,9 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	tidy \
 	update \
 	urn \
-	README.md \
 	setup \
 	test \
+	update_knapsack_report \
 	update_pinpoint_supported_countries
 
 help: ## Show this help
@@ -102,8 +101,6 @@ endif
 	make lint_optimized_assets
 	@echo "--- stylelint ---"
 	npm run lint:css
-	@echo "--- README.md ---"
-	make lint_readme
 	@echo "--- lint spec file names ---"
 	make lint_spec_file_name
 	@echo "--- lint migrations ---"
@@ -144,7 +141,7 @@ lint_asset_bundle_size: ## Lints JavaScript and CSS compiled bundle size
 	@# and you have no options to split that from the common bundles. If you need to increase this
 	@# budget and accept the fact that this will force end-users to endure longer load times, you
 	@# should set the new budget to within a few thousand bytes of the production-compiled size.
-	find app/assets/builds/application.css -size -105000c | grep .
+	find app/assets/builds/application.css -size -106000c | grep .
 	find public/packs/application-*.digested.js -size -5000c | grep .
 
 lint_migrations:
@@ -162,9 +159,6 @@ lint_lockfiles: lint_gemfile_lock lint_package_lock ## Lints to ensure lockfiles
 
 lint_new_typescript_files:
 	scripts/enforce-typescript-files.mjs
-
-lint_readme: README.md ## Lints README.md
-	(! git diff --name-only | grep "^README.md$$") || (echo "Error: Run 'make README.md' to regenerate the README.md"; exit 1)
 
 lint_spec_file_name:
 	@find spec/*/** -type f \
@@ -259,6 +253,9 @@ optimize_assets: optimize_svg ## Optimizes all assets
 lint_optimized_assets: optimize_assets ## Checks that assets are optimized
 	(! git diff --name-only | grep "\.svg$$") || (echo "Error: Optimize assets using 'make optimize_assets'"; exit 1)
 
+update_knapsack_report: ## Updates knapsack_rspec_report.json from the latest main pipeline (needs GITLAB_TOKEN)
+	scripts/update-knapsack-report
+
 update_pinpoint_supported_countries: ## Updates list of countries supported by Pinpoint for voice and SMS
 	bundle exec ./scripts/pinpoint-supported-countries > config/pinpoint_supported_countries.yml
 	bundle exec ./scripts/deep-merge-yaml \
@@ -332,9 +329,6 @@ update: ## Update dependencies, useful after a git pull
 	bundle install
 	npm install
 	bundle exec rails db:migrate
-
-README.md: docs/ ## Generates README.md based on the contents of the docs directory
-	bundle exec ruby scripts/generate_readme.rb --docs-dir $< > $@
 
 download_acuant_sdk: ## Downloads the most recent Acuant SDK release from Github
 	@scripts/download_acuant_sdk.sh

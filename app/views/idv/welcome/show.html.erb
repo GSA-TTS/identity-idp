@@ -1,7 +1,8 @@
-<% self.title = @presenter.title %>
+<% self.title = @presenter.title unless nds_layout? %>
 <% if nds_layout? %>
+  <% self.title = t('nds.idv_welcome.title') %>
   <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 1) %>
+    <%= nds_account_creation_progress(step: :verification, substep: :welcome) %>
   <% end %>
 
   <%= render JavascriptRequiredComponent.new(
@@ -18,25 +19,18 @@
           method: 'put',
           html: {
             class: 'js-consent-continue-form',
-            data: { nds_submit_gate: true },
           },
         ) do |f| %>
       <%= render NDS::FormPageComponent.new(
-            title: t('nds.idv_welcome.title', sp_name: @presenter.sp_name),
+            title: t('nds.idv_welcome.title'),
             subtitle: t('nds.idv_welcome.intro', sp_name: @presenter.sp_name),
-            divider: true,
           ) do |page| %>
         <% if logo_url.present? %>
           <% page.with_media do %>
-            <span class="agency-seal agency-seal--100">
-              <%= image_tag(
-                    logo_url,
-                    alt: '',
-                    class: 'agency-seal__image',
-                    width: 100,
-                    height: 100,
-                  ) %>
-            </span>
+            <%= render NDS::HeroSealComponent.new(
+                  service_provider: current_sp,
+                  show_agency_name: false,
+                ) %>
           <% end %>
         <% end %>
 
@@ -49,62 +43,80 @@
         <% end %>
 
         <% page.with_body do %>
-          <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-            <div class="copy">
-              <h2 class="heading-s"><%= t('nds.idv_welcome.what_youll_need') %></h2>
-            </div>
-            <%= render NDS::StackComponent.new(align: :stretch) do %>
-              <% @presenter.bullet_points.each do |point| %>
+          <hr class="divider" />
+
+          <div class="stack stack--gap-20">
+            <h2 class="heading-s"><%= t('nds.idv_welcome.what_youll_need') %></h2>
+            <% @presenter.bullet_points(nds: true).each do |point| %>
+              <div class="stack stack--gap-4">
                 <div class="copy">
                   <p class="text-body-emphasis"><%= point.bullet %></p>
-                  <p class="copy--muted"><%= point.text %></p>
                 </div>
-              <% end %>
+                <div class="copy copy--muted">
+                  <p><%= point.text %></p>
+                </div>
+              </div>
             <% end %>
+          </div>
 
-            <hr class="divider" />
+          <hr class="divider" />
 
-            <div class="copy">
-              <h2 class="heading-s"><%= t('nds.idv_welcome.how_we_protect_heading') %></h2>
-              <p class="copy--muted"><%= t('nds.idv_welcome.how_we_protect_info') %></p>
+          <div class="stack stack--gap-20">
+            <h2 class="heading-s"><%= t('nds.idv_welcome.how_we_protect_heading') %></h2>
+            <div class="copy copy--muted">
+              <p><%= t('nds.idv_welcome.how_we_protect_info') %></p>
             </div>
+          </div>
 
-            <div class="card card--bleed">
-              <%= render ClickObserverComponent.new(
-                    event_name: 'IdV: consent checkbox toggled',
-                  ) do %>
-                <div class="usa-checkbox">
-                  <%= f.check_box(
-                        :idv_consent_given,
-                        {
-                          class: 'usa-checkbox__input',
-                          required: true,
-                          aria: { describedby: 'consent-learn-more', invalid: false },
-                        },
-                        '1',
-                        '0',
-                      ) %>
-                  <%= f.label :idv_consent_given,
-                              class: 'usa-checkbox__label usa-checkbox__label--regular' do %>
-                    <span id="consent-learn-more">
-                      <%= t(
-                            'nds.idv_welcome.consent_html',
-                            app_name: APP_NAME,
-                            link_html: new_tab_link_to(
-                              t('nds.idv_welcome.consent_link'),
-                              policy_redirect_url(
-                                policy: :privacy_act_statement,
-                                flow: :idv,
-                                step: :agreement,
-                                location: :consent,
-                              ),
+          <%# The checkbox input itself is off screen, so the browser has nowhere to show its message. %>
+          <%= tag.div(
+                data: {
+                  nds_checkbox_field: true,
+                  nds_validation_messages: {
+                    valueMissing: t('forms.validation.required_checkbox'),
+                  },
+                },
+              ) do %>
+            <%= render ClickObserverComponent.new(
+                  event_name: 'IdV: consent checkbox toggled',
+                ) do %>
+              <div class="usa-checkbox">
+                <%= f.check_box(
+                      :idv_consent_given,
+                      {
+                        class: 'usa-checkbox__input usa-checkbox__input--bordered',
+                        required: true,
+                        aria: { describedby: 'consent-learn-more', invalid: false },
+                      },
+                      '1',
+                      '0',
+                    ) %>
+                <%= f.label :idv_consent_given,
+                            class: 'usa-checkbox__label usa-checkbox__label--regular' do %>
+                  <span id="consent-learn-more">
+                    <%= t(
+                          'nds.idv_welcome.consent_html',
+                          app_name: APP_NAME,
+                          link_html: new_tab_link_to(
+                            t('nds.idv_welcome.consent_link'),
+                            policy_redirect_url(
+                              policy: :privacy_act_statement,
+                              flow: :idv,
+                              step: :agreement,
+                              location: :consent,
                             ),
-                          ) %>
-                    </span>
-                  <% end %>
-                </div>
-              <% end %>
-            </div>
+                          ),
+                        ) %>
+                  </span>
+                <% end %>
+              </div>
+            <% end %>
+            <p
+              class="usa-input__error usa-error-message"
+              data-nds-error
+              id="doc_auth_idv_consent_given_nds_error"
+              aria-live="polite"
+            ><%= render NDS::IconComponent.new(icon: :error) %><span class="usa-input__error-inner"></span></p>
           <% end %>
         <% end %>
 
@@ -124,7 +136,7 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= javascript_packs_tag_once('document-capture-welcome', 'nds-auth-submit-gate') %>
+  <%= javascript_packs_tag_once('document-capture-welcome', 'nds-input-validation') %>
 <% else %>
 <%= render JavascriptRequiredComponent.new(
       header: t('idv.welcome.no_js_header'),

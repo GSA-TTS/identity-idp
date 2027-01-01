@@ -40,7 +40,10 @@ class EventDisavowalController < ApplicationController
   end
 
   def password_reset_params
-    params.require(:event_disavowal_password_reset_from_disavowal_form).permit(:password)
+    params.require(:event_disavowal_password_reset_from_disavowal_form).permit(
+      :password,
+      :password_confirmation,
+    )
   end
 
   def validate_disavowed_event
@@ -57,8 +60,14 @@ class EventDisavowalController < ApplicationController
 
   def handle_successful_password_reset
     EventDisavowal::DisavowEvent.new(disavowed_event).call
+    send_password_reset_risc_event
     flash[:info] = t('devise.passwords.updated_not_active') if is_flashing_format?
     redirect_to new_user_session_url
+  end
+
+  def send_password_reset_risc_event
+    event = PushNotification::PasswordResetEvent.new(user: disavowed_event.user)
+    PushNotification::HttpPush.deliver(event)
   end
 
   def disavowal_token

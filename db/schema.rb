@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -41,6 +41,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.string "failure_reason", comment: "sensitive=false"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["state", "requested_at"], name: "index_account_recovery_requests_on_state_and_requested_at"
+    t.index ["token_fingerprint"], name: "index_account_recovery_requests_on_token_fingerprint", unique: true, where: "(token_fingerprint IS NOT NULL)"
     t.index ["user_id"], name: "index_account_recovery_requests_on_active_user_id", unique: true, where: "((completed_at IS NULL) AND (cancelled_at IS NULL) AND (expired_at IS NULL))"
     t.index ["user_id"], name: "index_account_recovery_requests_on_user_id"
   end
@@ -77,6 +79,35 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.index ["uuid"], name: "index_agency_identities_on_uuid", unique: true
   end
 
+  create_table "app_attestation_keys", force: :cascade do |t|
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "key_id", null: false, comment: "sensitive=false"
+    t.text "public_key", null: false, comment: "sensitive=false"
+    t.string "app_id", null: false, comment: "sensitive=false"
+    t.boolean "development", default: false, null: false, comment: "sensitive=false"
+    t.string "signing_cert_digests", default: [], null: false, comment: "sensitive=false", array: true
+    t.bigint "sign_count", default: 0, null: false, comment: "sensitive=false"
+    t.datetime "last_verified_at", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["platform", "key_id"], name: "index_app_attestation_keys_on_platform_and_key_id", unique: true
+  end
+
+  create_table "app_push_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.bigint "device_id", comment: "sensitive=false"
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "environment", null: false, comment: "sensitive=false"
+    t.string "token", null: false, comment: "sensitive=true"
+    t.string "kinds", default: [], null: false, comment: "sensitive=false", array: true
+    t.boolean "previews", default: false, null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["device_id"], name: "index_app_push_devices_on_device_id"
+    t.index ["token"], name: "index_app_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_app_push_devices_on_user_id"
+  end
+
   create_table "auth_app_configurations", force: :cascade do |t|
     t.integer "user_id", null: false, comment: "sensitive=false"
     t.string "encrypted_otp_secret_key", null: false, comment: "sensitive=true"
@@ -84,6 +115,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.integer "totp_timestamp", comment: "sensitive=false"
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_auth_app_configurations_on_user_id_and_created_at", unique: true
     t.index ["user_id", "name"], name: "index_auth_app_configurations_on_user_id_and_name", unique: true
   end
@@ -96,6 +128,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.string "salted_code_fingerprint", comment: "sensitive=false"
     t.string "code_salt", comment: "sensitive=true"
     t.string "code_cost", comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_backup_code_configurations_on_user_id_and_created_at"
     t.index ["user_id", "salted_code_fingerprint"], name: "index_backup_codes_on_user_id_and_salted_code_fingerprint"
   end
@@ -520,6 +553,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "made_default_at", precision: nil, comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "made_default_at", "created_at"], name: "index_phone_configurations_on_made_default_at"
   end
 
@@ -540,6 +574,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.string "x509_issuer", comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id", "created_at"], name: "index_piv_cac_configurations_on_user_id_and_created_at", unique: true
     t.index ["user_id", "name"], name: "index_piv_cac_configurations_on_user_id_and_name", unique: true
     t.index ["x509_dn_uuid"], name: "index_piv_cac_configurations_on_x509_dn_uuid", unique: true
@@ -658,6 +693,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.index ["user_id", "service_provider"], name: "index_sign_in_restrictions_on_user_id_and_service_provider", unique: true
   end
 
+  create_table "site_keys", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.text "encrypted_private_key", null: false, comment: "sensitive=true"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["user_id"], name: "index_site_keys_on_user_id", unique: true
+  end
+
   create_table "socure_reason_codes", force: :cascade do |t|
     t.string "code", comment: "sensitive=false"
     t.string "group", comment: "sensitive=false"
@@ -707,6 +750,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.datetime "updated_at", null: false, comment: "sensitive=false"
     t.index ["issuer", "upgraded_at"], name: "index_sp_upgraded_biometric_profiles_on_issuer_and_upgraded_at"
     t.index ["user_id"], name: "index_sp_upgraded_biometric_profiles_on_user_id"
+  end
+
+  create_table "sts_resources", force: :cascade do |t|
+    t.string "consent_image_uri", null: false, comment: "sensitive=false"
+    t.jsonb "consent_text", null: false, comment: "sensitive=false"
+    t.string "initiate_login_uri", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.string "uri", null: false, comment: "sensitive=false"
+    t.string "learn_link", null: false, comment: "sensitive=false"
+    t.string "min_ial", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["issuer"], name: "index_sts_resources_on_issuer"
+    t.index ["uri"], name: "index_sts_resources_on_uri", unique: true
   end
 
   create_table "suspended_emails", force: :cascade do |t|
@@ -807,9 +864,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
     t.string "transports", comment: "sensitive=false", array: true
     t.jsonb "authenticator_data_flags", comment: "sensitive=false"
     t.string "aaguid", comment: "sensitive=false"
+    t.bigint "account_recovery_request_id", comment: "sensitive=false"
     t.index ["user_id"], name: "index_webauthn_configurations_on_user_id"
   end
 
+  add_foreign_key "app_push_devices", "devices"
+  add_foreign_key "app_push_devices", "users"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"
@@ -831,5 +891,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_185526) do
   add_foreign_key "integrations", "service_providers"
   add_foreign_key "partner_accounts", "agencies"
   add_foreign_key "partner_accounts", "partner_account_statuses"
+  add_foreign_key "site_keys", "users", on_delete: :cascade
+  add_foreign_key "sts_resources", "service_providers", column: "issuer", primary_key: "issuer", validate: false
   add_foreign_key "user_consent_sts", "users"
 end

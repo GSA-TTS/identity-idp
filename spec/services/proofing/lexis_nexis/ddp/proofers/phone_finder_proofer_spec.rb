@@ -38,6 +38,16 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::PhoneFinderProofer do
       end
     end
 
+    context 'when the vendor takes too long to respond' do
+      it 'raises a timeout error' do
+        stub_request(:post, proofing_verification_request.url)
+          .to_raise(Net::ReadTimeout.new('#<TCPSocket:(closed)>'))
+
+        expect { proofing_verification_request.send_request }
+          .to raise_error(Proofing::TimeoutError)
+      end
+    end
+
     context 'when the request is made' do
       it 'it looks like the right request' do
         request =
@@ -97,6 +107,13 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::PhoneFinderProofer do
             risk_count_med: '1',
             risk_count_low: '4',
             review_status: 'pass',
+            request_id: '987654321',
+            account_lex_id: 'redacted',
+            carrier: 'T-MOBILE USA, INC.',
+            deceased: 'N',
+            consumer_time_last_seen_with_phones: '10',
+            phone_verification_msg: 'Input phone number matches name',
+            phone_status: 'ACTIVE',
           }
         end
 
@@ -153,6 +170,13 @@ RSpec.describe Proofing::LexisNexis::Ddp::Proofers::PhoneFinderProofer do
               risk_count_med: nil,
               risk_count_low: nil,
               review_status: 'pass',
+              request_id: nil,
+              account_lex_id: nil,
+              carrier: nil,
+              deceased: nil,
+              consumer_time_last_seen_with_phones: nil,
+              phone_verification_msg: nil,
+              phone_status: nil,
             )
           end
         end

@@ -64,6 +64,15 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
         expect(rendered).to have_content(t('forms.buttons.submit.default'))
       end
 
+      it 'identifies the purpose of the name fields (WCAG 1.3.5)' do
+        expect(rendered).to have_css(
+          "[name='in_person_passport[passport_surname]'][autocomplete='family-name']",
+        )
+        expect(rendered).to have_css(
+          "[name='in_person_passport[passport_first_name]'][autocomplete='given-name']",
+        )
+      end
+
       it 'renders troubleshooting content' do
         expect(rendered).to have_content(t('components.troubleshooting_options.default_heading'))
         expect(rendered).to have_content(t('idv.troubleshooting.options.use_another_id_type'))
@@ -180,19 +189,28 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
     it 'renders the form-page card with the passport heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.passport'))
-      expect(rendered).to have_content(t('in_person_proofing.body.passport.info'))
+      expect(rendered).to have_content(t('nds.in_person_passport.intro'))
     end
 
-    it 'pins the verification stepper' do
+    it 'shows no progress stepper, as in Figma' do
       rendered
 
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '4 / 12')
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
+    end
+
+    it 'identifies the purpose of the name fields (WCAG 1.3.5)' do
+      expect(rendered).to have_css(
+        "[name='in_person_passport[passport_surname]'][autocomplete='family-name']",
+      )
+      expect(rendered).to have_css(
+        "[name='in_person_passport[passport_first_name]'][autocomplete='given-name']",
+      )
     end
 
     it 'puts the same passport fields to the passport path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_in_person_passport_url}']:not([data-nds-submit-gate])",
+        "form[action='#{idv_in_person_passport_url}']",
       )
       expect(rendered).to have_css('input[name="_method"][value="put"]', visible: :all)
       expect(rendered).to have_field('in_person_passport[passport_surname]')
@@ -209,13 +227,26 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
       expect(rendered).to have_content(t('in_person_proofing.form.passport.passport_number_hint'))
     end
 
+    it 'identifies only the date of birth field for autofill' do
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="off"]',
+        visible: :all,
+        count: 1,
+      )
+    end
+
     it 'renders Submit, the cancel link and the other ID type option' do
       expect(rendered).to have_css(
         '.auth__actions button[type=submit]',
         text: t('forms.buttons.submit.default'),
       )
       expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'passport'))
-      expect(rendered).to have_content(t('components.troubleshooting_options.default_heading'))
+      expect(rendered).not_to have_content(t('components.troubleshooting_options.default_heading'))
       expect(rendered).to have_link(
         t('idv.troubleshooting.options.use_another_id_type'),
         href: idv_in_person_choose_id_type_url,

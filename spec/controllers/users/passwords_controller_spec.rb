@@ -33,6 +33,49 @@ RSpec.describe Users::PasswordsController do
     end
   end
 
+  context 'with a profile waiting on a mailed code' do
+    let(:user) { create(:user, :with_pending_gpo_profile) }
+    let(:params) do
+      {
+        update_user_password_form: {
+          password: 'salty new password',
+          password_confirmation: 'salty new password',
+        },
+      }
+    end
+
+    before { stub_sign_in(user) }
+
+    it 'asks for the current password when the PII is locked' do
+      get :edit
+
+      expect(response).to redirect_to(capture_password_url)
+      expect(controller.user_session[:stored_location]).to eq(manage_password_url)
+    end
+
+    it 'does not change the password or the profile when the PII is locked' do
+      expect { patch :update, params: }
+        .not_to(change { user.reload.encrypted_password_digest_multi_region })
+
+      expect(response).to redirect_to(capture_password_url)
+      expect(user.gpo_verification_pending_profile.deactivation_reason).to be_nil
+    end
+
+    it 'keeps the profile pending when the PII is unlocked' do
+      profile = user.gpo_verification_pending_profile
+      Pii::Cacher.new(user, controller.user_session).save_decrypted_pii(
+        Pii::Attributes.new(ssn: '111-22-3333'),
+        profile.id,
+      )
+
+      patch(:update, params:)
+
+      expect(response).to redirect_to(manage_personal_key_url)
+      expect(profile.reload.deactivation_reason).to be_nil
+      expect(profile.decrypt_pii('salty new password').ssn).to eq('111-22-3333')
+    end
+  end
+
   describe '#update' do
     context 'form returns success' do
       it 'redirects to profile and sends a password change email' do
@@ -387,6 +430,93 @@ RSpec.describe Users::PasswordsController do
         get :edit
 
         expect(response).to render_template(:edit)
+      end
+    end
+
+    context 'auth-only user has a site key' do
+      let(:user) { create(:user) }
+
+      before do
+        create_site_key(user)
+        stub_sign_in(user)
+      end
+
+      it 'redirects to capture password when the site key is locked' do
+        get :edit
+
+        expect(response).to redirect_to(capture_password_path)
+        expect(controller.user_session[:stored_location]).to eq(manage_password_url)
+      end
+
+      it 'renders form when the site key is unlocked in the session' do
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).unlock(user.password)
+
+        get :edit
+
+        expect(response).to render_template(:edit)
+      end
+
+      it 'keeps prompting until the person enters their password' do
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).mark_unavailable
+
+        2.times do
+          get :edit
+
+          expect(response).to redirect_to(capture_password_path)
+        end
+      end
+
+      it 'does not change the password while the site key is locked and no unlock was attempted' do
+        get :edit
+
+        expect do
+          patch :update, params: {
+            update_user_password_form: {
+              password: 'salty pickles #2',
+              password_confirmation: 'salty pickles #2',
+            },
+          }
+        end.to_not(change { user.reload.encrypted_password_digest })
+
+        expect(response).to redirect_to(capture_password_path)
+      end
+
+      it 'keeps the password and logs when the cached site key cannot be decrypted' do
+        stub_analytics
+        SiteKeys::Vault.new(user:, user_session: controller.user_session).unlock(user.password)
+        allow_any_instance_of(SessionEncryptor).to receive(:kms_decrypt)
+          .and_raise(Encryption::EncryptionError, 'cannot decrypt')
+
+        expect do
+          patch :update, params: {
+            update_user_password_form: {
+              password: 'salty pickles #2',
+              password_confirmation: 'salty pickles #2',
+            },
+          }
+        end.to_not(change { user.reload.encrypted_password_digest })
+
+        expect(response).to render_template(:edit)
+        expect(@analytics).to have_logged_event(
+          :site_key_unlock_failed, error: 'cannot decrypt', replaced: false
+        )
+      end
+
+      it 'allows the password change if the site key stayed locked after an unlock attempt' do
+        controller.user_session[:site_key_unlock_attempted] = true
+
+        get :edit
+        expect(response).to render_template(:edit)
+
+        patch :update, params: {
+          update_user_password_form: {
+            password: 'salty pickles #2',
+            password_confirmation: 'salty pickles #2',
+          },
+        }
+
+        expect(response).to redirect_to(account_path)
+        expect(controller.user_session).to_not have_key(:site_key_unlock_attempted)
       end
     end
   end

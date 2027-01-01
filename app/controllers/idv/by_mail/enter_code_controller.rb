@@ -184,7 +184,7 @@ module Idv
         @last_date_letter_was_sent = current_user
           .gpo_verification_pending_profile
           &.gpo_confirmation_codes
-          &.pluck(:updated_at)
+          &.pluck(:code_sent_at)
           &.max
       end
     end

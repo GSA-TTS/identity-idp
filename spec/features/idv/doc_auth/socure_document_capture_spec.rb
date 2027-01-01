@@ -71,6 +71,39 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
         click_idv_continue
       end
 
+      context 'when the result arrives while the user is on the wait page' do
+        before do
+          allow(IdentityConfig.store).to receive(
+            :doc_auth_socure_wait_polling_refresh_max_seconds,
+          ).and_return(1)
+        end
+
+        it 'checks in the background without reloading, then continues' do
+          visit idv_socure_document_capture_path
+          socure_docv_upload_documents(
+            docv_transaction_token: @docv_transaction_token,
+            webhooks: %w[WAITING_FOR_USER_TO_REDIRECT APP_OPENED DOCUMENT_FRONT_UPLOADED],
+          )
+
+          visit idv_socure_document_capture_update_path
+          expect(page).to have_content(t('doc_auth.headings.interstitial'))
+          expect(page).not_to have_css('meta[http-equiv="refresh"]', visible: :all)
+          page.execute_script('window.waitPageNotReloaded = true')
+
+          # Several poll intervals pass, and the page is the same document.
+          sleep 3
+          expect(page.evaluate_script('window.waitPageNotReloaded')).to eq(true)
+          expect(page).to have_current_path(idv_socure_document_capture_update_path)
+
+          socure_docv_upload_documents(
+            docv_transaction_token: @docv_transaction_token,
+            webhooks: %w[DOCUMENT_BACK_UPLOADED DOCUMENTS_UPLOADED SESSION_COMPLETE],
+          )
+
+          expect(page).to have_current_path(idv_ssn_path, wait: 5)
+        end
+      end
+
       context 'when the user times out waiting for results' do
         before do
           DocAuth::Mock::DocAuthMockClient.reset!
@@ -518,14 +551,16 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
           expect(profile.active).to be(true)
           # mDL is a digital ID / "superior evidence" document type
           expect(profile.idv_level).to eq('unsupervised_with_digital_id')
-          expect(profile.proofing_components).to eq(
+          expect(profile.proofing_components).to match(
             'document_check' => 'socure',
             'document_type_received' => 'mobile_drivers_license',
+            'document_capture_session_uuid' => an_instance_of(String),
             'resolution_check' => 'ResolutionMock',
             'residential_resolution_check' => 'ResidentialAddressNotRequired',
             'address_check' => 'lexis_nexis_address',
             'threatmetrix' => true,
             'threatmetrix_review_status' => 'pass',
+            'national_id_type' => 'SSN',
           )
           expect(profile.decrypt_pii(user.password)).to have_attributes(
             first_name: 'Dwayne',

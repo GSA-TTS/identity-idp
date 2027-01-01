@@ -147,17 +147,18 @@ RSpec.describe OpenidConnectTokenForm do
     end
 
     context 'with a token exchange authorization code' do
-      let(:target_issuer) { 'passport-issuer' }
       let(:scope) { 'token_exchange' }
+      let(:target_sp) { create(:service_provider) }
+      let(:target_issuer) { target_sp.issuer }
       let(:resource) { 'https://passport.gov' }
       let(:handoff_code) { identity&.session_uuid }
+      let(:actor_issuer) { client_id }
 
       before do
         allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
         allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
-          .and_return([client_id])
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([{ issuer: target_issuer, scope: 'passport', resource: }])
+          .and_return([actor_issuer])
+        create(:sts_resource, issuer: target_issuer, uri: resource) if target_issuer
         TokenExchange::ActorHandoff.store(
           code: handoff_code,
           actor_return_log_id: nil,
@@ -215,71 +216,63 @@ RSpec.describe OpenidConnectTokenForm do
         let(:handoff_code) { nil }
         it 'adds a missing delegator error' do
           expect(valid?).to be false
-          expect(form.errors.details[:code]).to include(error: :delegation_consent_required)
-        end
-      end
-    end
-
-    context 'with the token exchange enabled and a client that is not a delegation actor' do
-      before do
-        allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
-          .and_return(['some-other-actor'])
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([{ issuer: 'passport-issuer',
-                         scope: 'passport',
-                         resource: 'https://passport.gov' }])
-      end
-
-      shared_examples 'an ordinary code redemption' do
-        it 'is valid without a code error' do
-          expect(valid?).to be true
-          expect(form.errors[:code]).to be_empty
-        end
-
-        it 'returns the ordinary token response' do
-          response = form.response
-
-          expect(response).to include(
-            access_token: identity.access_token,
-            token_type: 'Bearer',
-            id_token: be_present,
-          )
-          expect(response).to_not have_key(:subject_token)
-          expect(response).to_not have_key(:error)
-        end
-
-        it 'reports the ordinary operation to analytics' do
-          expect(form.submit.to_h).to include(
-            success: true,
-            token_exchange_stage: nil,
-            token_endpoint_operation: 'authorization_code',
-            token_exchange_resource: nil,
-          )
+          expect(form.errors[:code]).to include(t('openid_connect.token.errors.invalid_code'))
         end
       end
 
-      context 'with a code from an identity-only sign-in' do
-        let(:scope) { 'openid email' }
+      context 'with a client that is not a delegation actor' do
+        let(:actor_issuer) { 'some-other-client-actor ' }
 
-        include_examples 'an ordinary code redemption'
-      end
+        shared_examples 'an ordinary code redemption' do
+          it 'is valid without a code error' do
+            expect(valid?).to be true
+            expect(form.errors[:code]).to be_empty
+          end
 
-      context 'with a code from a verified sign-in that requested profile attributes' do
-        let(:user) { create(:user, :proofed) }
-        let(:scope) { 'openid email profile' }
-        let!(:identity) do
-          IdentityLinker.new(user, service_provider)
-            .link_identity(
-              acr_values: Saml::Idp::Constants::IAL_VERIFIED_ACR,
-              nonce: nonce,
-              rails_session_id: SecureRandom.hex,
-              ial: 2,
-              scope:,
+          it 'returns the ordinary token response' do
+            response = form.response
+
+            expect(response).to include(
+              access_token: identity.access_token,
+              token_type: 'Bearer',
+              id_token: be_present,
             )
+            expect(response).to_not have_key(:subject_token)
+            expect(response).to_not have_key(:error)
+          end
+
+          it 'reports the ordinary operation to analytics' do
+            expect(form.submit.to_h).to include(
+              success: true,
+              token_exchange_stage: nil,
+              token_endpoint_operation: 'authorization_code',
+              token_exchange_resource: nil,
+            )
+          end
         end
 
-        include_examples 'an ordinary code redemption'
+        context 'with a code from an identity-only sign-in' do
+          let(:scope) { 'openid email' }
+
+          include_examples 'an ordinary code redemption'
+        end
+
+        context 'with a code from a verified sign-in that requested profile attributes' do
+          let(:user) { create(:user, :proofed) }
+          let(:scope) { 'openid email profile' }
+          let!(:identity) do
+            IdentityLinker.new(user, service_provider)
+              .link_identity(
+                acr_values: Saml::Idp::Constants::IAL_VERIFIED_ACR,
+                nonce: nonce,
+                rails_session_id: SecureRandom.hex,
+                ial: 2,
+                scope:,
+              )
+          end
+
+          include_examples 'an ordinary code redemption'
+        end
       end
     end
 
@@ -416,6 +409,128 @@ RSpec.describe OpenidConnectTokenForm do
 
           it 'is still valid' do
             expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with no expiration' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload.except!(:exp)
+          end
+
+          it 'is invalid' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:client_assertion]).to include(
+              OpenidConnectClientAssertionValidator::MISSING_EXP_MESSAGE,
+            )
+          end
+        end
+
+        context 'with no expiration and validation is turned off' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(false)
+            jwt_payload.except!(:exp)
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an expiration further out than the maximum lifetime' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload[:exp] = 1.hour.from_now.to_i
+          end
+
+          it 'is invalid' do
+            expect(valid?).to eq(false)
+            expect(form.errors[:client_assertion]).to include(
+              format(
+                OpenidConnectClientAssertionValidator::INVALID_EXP_MESSAGE,
+                IdentityConfig.store.client_assertion_max_lifetime_seconds,
+              ),
+            )
+          end
+        end
+
+        context 'with an expiration greater than the maximum lifetime by the allowed leeway' do
+          # this accounts for clock skew between servers and we currently allow 10 seconds
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload[:exp] = 310.seconds.from_now.to_i
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an expiration less than the maximum lifetime' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload[:exp] = 200.seconds.from_now.to_i
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with an expiration greater than max allowed and validation turned off' do
+          before do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(false)
+            jwt_payload[:exp] = 400.seconds.from_now.to_i
+          end
+
+          it 'is valid' do
+            expect(valid?).to eq(true)
+          end
+        end
+
+        context 'with no jti' do
+          it 'is invalid' do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+            jwt_payload.except!(:jti)
+
+            expect(valid?).to eq(false)
+            expect(form.errors[:client_assertion]).to include(
+              OpenidConnectClientAssertionValidator::MISSING_JTI_MESSAGE,
+            )
+          end
+        end
+
+        context 'when the same client assertion is presented again' do
+          it 'accepts the first request and refuses the replay' do
+            allow(IdentityConfig.store).to receive(
+              :validate_private_key_jwt_exp_and_jti,
+            ).and_return(true)
+
+            expect(form.submit.success?).to eq(true)
+            expect(form.response).to include(:access_token)
+
+            # A fresh authorization code, so the only thing the second request repeats is the
+            # client assertion.
+            identity.update!(session_uuid: SecureRandom.uuid)
+            replay = OpenidConnectTokenForm.new(params.merge(code: identity.session_uuid))
+            expect(replay.submit.success?).to eq(false)
+            expect(replay.errors[:client_assertion]).to include(
+              OpenidConnectClientAssertionValidator::REPLAYED_JTI_MESSAGE,
+            )
           end
         end
 
@@ -562,6 +677,33 @@ RSpec.describe OpenidConnectTokenForm do
       let(:code_challenge) { Digest::SHA256.urlsafe_base64digest(code_verifier) }
 
       before { service_provider.update!(pkce: false) }
+
+      context 'when the partner is on the exclusion list' do
+        let(:code_verifier) { nil }
+        let(:code_challenge) { Digest::SHA256.urlsafe_base64digest('a' * 43) }
+
+        before do
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_enabled,
+          ).and_return(true)
+          allow(IdentityConfig.store).to receive(
+            :openid_connect_private_key_jwt_pkce_excluded_issuers,
+          ).and_return([client_id])
+        end
+
+        it 'still requires the verifier for the previously protected code' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:code_verifier]).to be_present
+        end
+
+        context 'with a legacy code issued while excluded' do
+          let(:private_key_jwt_pkce) { false }
+
+          it 'allows JWT authentication without a verifier' do
+            expect(valid?).to eq(true)
+          end
+        end
+      end
 
       it 'requires both proofs and succeeds even with admission disabled' do
         expect(IdentityConfig.store.openid_connect_private_key_jwt_pkce_enabled).to eq(false)
@@ -782,17 +924,16 @@ RSpec.describe OpenidConnectTokenForm do
 
       context 'when the sign-in requested delegation' do
         let(:scope) { 'openid email token_exchange' }
+        let(:target_sp) { create(:service_provider) }
+        let(:target_issuer) { target_sp.issuer }
 
         before do
           allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
           allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
             .and_return([service_provider.issuer])
-          allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-            .and_return([{ issuer: 'records-issuer',
-                           scope: 'records',
-                           resource: }])
+          create(:sts_resource, issuer: target_issuer, uri: resource)
           create(
-            :user_consent_sts, user:, target_issuer: 'records-issuer',
+            :user_consent_sts, user:, target_issuer:,
                                actor_issuer: service_provider.issuer
           )
         end
@@ -1015,7 +1156,8 @@ RSpec.describe OpenidConnectTokenForm do
     end
 
     context 'with a token exchange authorization code' do
-      let(:target_issuer) { 'passport-issuer' }
+      let(:target_sp) { create(:service_provider) }
+      let(:target_issuer) { target_sp.issuer }
       let(:resource) { 'https://passport.gov' }
       let(:scope) { 'openid token_exchange' }
 
@@ -1026,10 +1168,8 @@ RSpec.describe OpenidConnectTokenForm do
           .and_return([client_id])
         allow(IdentityConfig.store).to receive(:token_exchange_subject_token_expires_in)
           .and_return(600)
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([{ issuer: target_issuer,
-                         scope: 'passport',
-                         resource: 'https://passport.gov' }])
+
+        create(:sts_resource, issuer: target_issuer, uri: resource)
         TokenExchange::ActorHandoff.store(
           code:,
           actor_return_log_id: 123,

@@ -386,47 +386,6 @@ RSpec.describe AccountShowPresenter do
     end
   end
 
-  describe '#totp_content' do
-    context 'user has enabled an authenticator app' do
-      it 'returns localization for auth_app_enabled' do
-        user = User.new
-        allow_any_instance_of(
-          TwoFactorAuthentication::AuthAppPolicy,
-        ).to receive(:enabled?).and_return(true)
-
-        profile_index = AccountShowPresenter.new(
-          decrypted_pii: {},
-          user: user,
-          sp_session_request_url: nil,
-          authn_context: nil,
-          sp_name: nil,
-          locked_for_session: false,
-        )
-
-        expect(profile_index.totp_content).to eq t('account.index.auth_app_enabled')
-      end
-    end
-
-    context 'user does not have an authenticator app enabled' do
-      it 'returns localization for auth_app_disabled' do
-        user = User.new
-        allow_any_instance_of(
-          TwoFactorAuthentication::AuthAppPolicy,
-        ).to receive(:enabled?).and_return(false)
-        profile_index = AccountShowPresenter.new(
-          decrypted_pii: {},
-          user: user,
-          sp_session_request_url: nil,
-          authn_context: nil,
-          sp_name: nil,
-          locked_for_session: false,
-        )
-
-        expect(profile_index.totp_content).to eq t('account.index.auth_app_disabled')
-      end
-    end
-  end
-
   describe '#connected_apps' do
     let(:user) { create(:user, identities: [create(:service_provider_identity)]) }
 
@@ -612,6 +571,37 @@ RSpec.describe AccountShowPresenter do
     end
   end
 
+  describe '#can_start_idv_from_account?' do
+    subject(:can_start_idv_from_account?) { presenter.can_start_idv_from_account? }
+
+    let(:user) { create(:user, :fully_registered) }
+    let(:idv_sp_required) { false }
+
+    before do
+      allow(IdentityConfig.store).to receive(:idv_sp_required).and_return(idv_sp_required)
+    end
+
+    it { is_expected.to eq(true) }
+
+    context 'when identity verification requires an agency' do
+      let(:idv_sp_required) { true }
+
+      it { is_expected.to eq(false) }
+
+      context 'when the user had a profile before' do
+        before { create(:profile, :verification_cancelled, user:) }
+
+        it { is_expected.to eq(true) }
+      end
+
+      context 'when the agency asked for identity verification' do
+        let(:acr_values) { Saml::Idp::Constants::IAL_VERIFIED_ACR }
+
+        it { is_expected.to eq(true) }
+      end
+    end
+  end
+
   describe '#show_manage_personal_key_partial?' do
     subject(:show_manage_personal_key_partial?) { presenter.show_manage_personal_key_partial? }
 
@@ -657,7 +647,7 @@ RSpec.describe AccountShowPresenter do
       end
 
       context 'for a personal key MFA user' do
-        let(:user) { build(:user, :with_personal_key, :with_phone) }
+        let(:user) { create(:user, :with_personal_key, :with_phone) }
 
         it 'hides the regenerate action' do
           expect(show_regenerate_personal_key_action?).to eq(false)

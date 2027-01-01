@@ -46,7 +46,7 @@ RSpec.describe 'users/emails/show.html.erb' do
       expect(view.content_for(:nds_account_header)).to eq('true')
       expect(rendered).to have_css('.auth--form-page h1', text: t('headings.add_email'))
       expect(rendered).to have_css(
-        "form[action='#{add_email_path}'][method=post][data-nds-submit-gate] " \
+        "form[action='#{add_email_path}'][method=post] " \
           "input[type=email][name='user[email]'][required][autocomplete=email]",
       )
       expect(rendered).to have_css('label', text: t('account.index.email_short'))

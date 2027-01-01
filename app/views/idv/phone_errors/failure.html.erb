@@ -1,51 +1,46 @@
 <% if nds_layout? %>
-  <%= render(
-        'idv/shared/error',
-        title: t('titles.failure.phone_verification'),
-        heading: t('idv.failure.phone.rate_limited.heading'),
-        current_step: :verify_phone,
-        action: @gpo_letter_available && {
-          text: t('idv.failure.phone.rate_limited.gpo.button'),
-          url: idv_request_letter_path,
-        },
-        secondary_action: {
-          text: t('idv.troubleshooting.options.contact_support', app_name: APP_NAME),
-          url: contact_redirect_url,
-          new_tab: true,
-        },
-        options: [
-          {
-            text: t('links.cancel'),
-            url: idv_cancel_path(step: :phone_error),
-          },
-        ],
-        troubleshooting_heading: '',
-      ) do %>
-    <p>
-      <%= t('idv.failure.phone.rate_limited.body') %>
-    </p>
-    <% if @gpo_letter_available %>
-      <p>
-        <%= t(
-              'idv.failure.phone.rate_limited.option_try_again_later_html',
-              time_left: distance_of_time_in_words(
-                Time.zone.now,
-                [@expires_at, Time.zone.now].compact.max,
-                except: :seconds,
-              ),
+  <% self.title = t('idv.failure.phone.rate_limited.heading') %>
+  <% unless nds_in_person_proofing_steps? %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: :phone) %>
+    <% end %>
+  <% end %>
+  <% timeout = distance_of_time_in_words(
+       Time.zone.now,
+       [@expires_at, Time.zone.now].compact.max,
+       except: :seconds,
+     ) %>
+
+  <%= render NDS::FormPageComponent.new(
+        title: t('idv.failure.phone.rate_limited.heading'),
+        subtitle: @gpo_letter_available ?
+          t('nds.idv_status.limit_gpo_html', timeout:) :
+          t('nds.idv_status.limit_html', timeout:),
+        status: :error,
+      ) do |page| %>
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <% if @gpo_letter_available %>
+          <%= render ButtonComponent.new(
+                url: idv_request_letter_path,
+                full_width: true,
+              ).with_content(t('nds.phone_errors.gpo_button')) %>
+        <% end %>
+        <%= render ButtonComponent.new(
+              url: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+              variant: @gpo_letter_available ? :secondary : :primary,
+              full_width: true,
+            ).with_content(
+              decorated_sp_session.sp_name.present? ?
+                t('idv.failure.exit.return_to_sp', sp_name: decorated_sp_session.sp_name) :
+                t('links.exit_login', app_name: APP_NAME),
             ) %>
-      </p>
-    <% else %>
-      <p>
-        <%= t(
-              'idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html',
-              time_left: distance_of_time_in_words(
-                Time.zone.now,
-                [@expires_at, Time.zone.now].compact.max,
-                except: :seconds,
-              ),
-            ) %>
-      </p>
+        <%= render ButtonComponent.new(
+              url: idv_cancel_path(step: :phone_error),
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('links.cancel')) %>
+      <% end %>
     <% end %>
   <% end %>
 <% else %>
@@ -102,6 +97,20 @@
               ).with_content(t('idv.failure.phone.rate_limited.gpo.button')) %>
         </div>
       <% end %>
+
+      <p>
+        <strong>
+          <%= link_to(
+                decorated_sp_session.sp_name.present? ?
+                  t(
+                    'idv.failure.exit.with_sp',
+                    app_name: APP_NAME, sp_name: decorated_sp_session.sp_name,
+                  ) :
+                  t('idv.failure.exit.without_sp'),
+                return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+              ) %>
+        </strong>
+      </p>
     <% end %>
     <%= render PageFooterComponent.new do %>
       <%= link_to(t('links.cancel'), idv_cancel_path(step: :phone_error)) %>

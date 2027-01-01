@@ -2,6 +2,7 @@
 
 class PasswordCaptureController < ApplicationController
   include Ial2ProfileConcern
+  include SiteKeyConcern
   include TwoFactorAuthenticatableMethods
   include SecureHeadersConcern
   include Idv::HistoricalAttemptsConcern
@@ -40,9 +41,20 @@ class PasswordCaptureController < ApplicationController
 
   def handle_valid_password
     cache_profiles(password)
+    unlock_site_key(password)
+    track_site_key_unlock_attempt
     cache_user_proofing_events(password:)
     session[:password_attempts] = 0
     redirect_to after_sign_in_path_for(current_user)
+  end
+
+  # Lets Users::PasswordsController stop prompting for a key that the password did not open.
+  def track_site_key_unlock_attempt
+    if site_key_vault.locked?
+      user_session[:site_key_unlock_attempted] = true
+    else
+      user_session.delete(:site_key_unlock_attempted)
+    end
   end
 
   def handle_invalid_password

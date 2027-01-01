@@ -73,6 +73,7 @@ RSpec.describe Idv::ByMail::ResendLetterController do
         first_letter_requested_at: user.pending_profile.gpo_verification_pending_at,
         hours_since_first_letter: 24,
         phone_step_attempts: 0,
+        proofing_components: a_kind_of(Hash),
       )
 
       expect(@analytics).to have_logged_event(
@@ -86,15 +87,18 @@ RSpec.describe Idv::ByMail::ResendLetterController do
       )
     end
 
-    it 'redirects to capture password controller if the PII is locked' do
+    it 'asks for the password and records no letter if the PII is locked' do
+      expect(@attempts_api_tracker).not_to receive(:idv_verify_by_mail_letter_requested)
       pii_cacher = instance_double(Pii::Cacher)
       allow(pii_cacher).to receive(:fetch).and_return(nil)
       allow(pii_cacher).to receive(:exists_in_session?).and_return(false)
       allow(Pii::Cacher).to receive(:new).and_return(pii_cacher)
 
-      put :create
+      expect { put :create }.not_to(change { user.events.gpo_mail_sent.count })
 
       expect(response).to redirect_to capture_password_path
+      expect(controller.user_session[:stored_location]).to eq(idv_resend_letter_url)
+      expect(@analytics).not_to have_logged_event('IdV: USPS address letter requested')
     end
   end
 
