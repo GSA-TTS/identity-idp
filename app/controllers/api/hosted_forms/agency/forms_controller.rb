@@ -28,11 +28,13 @@ module Api
         private
 
         def version_params
-          params.permit(
+          version = params.permit(
             version: [
               :number, :definition, :acr_values, :retention_days, :sign_in_again, { prefill: [] }
             ],
           )[:version]
+          # A list of versions gets through permit as a list.
+          version if version.is_a?(ActionController::Parameters)
         end
       end
     end

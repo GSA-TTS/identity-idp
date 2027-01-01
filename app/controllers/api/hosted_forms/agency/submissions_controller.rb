@@ -72,7 +72,7 @@ module Api
 
         def filtered
           submissions = agency.submissions
-          submissions = submissions.where(status: params[:status]) if params[:status].present?
+          submissions = submissions.where(status: params[:status].to_s) if params[:status].present?
           if params[:form].present?
             submissions = submissions.where(
               hosted_form_version: HostedFormVersion.joins(:hosted_form).where(
