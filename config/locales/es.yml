@@ -2067,6 +2067,7 @@ nds.verify_info.address: Dirección
 nds.verify_info.intro: Asegúrese de que esta información sea correcta. La compararemos con registros oficiales.
 nds.verify_password.heading: Ingrese su contraseña
 nds.verify_personal_key.info: Después de ingresarla, recibirá una nueva clave.
+nds.verify_personal_key.reverify: Verificar su identidad de nuevo
 nds.webauthn_platform_recommended.cta: Agregar clave de acceso
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Use su rostro, su huella dactilar o el bloqueo de pantalla para iniciar sesión, tal como desbloquea su dispositivo. Las claves de acceso están %{phishing_resistant_html} y nunca almacenamos su rostro ni su huella dactilar.
