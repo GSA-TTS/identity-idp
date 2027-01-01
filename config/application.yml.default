@@ -128,6 +128,7 @@ digital_id_iso_mdoc_certificate: ''
 digital_id_iso_mdoc_private_key: ''
 digital_id_openid4vp_certificate: ''
 digital_id_openid4vp_private_key: ''
+digital_id_platform_id_issuers: '[]'
 digital_id_requested_documents: '{"org.iso.23220.photoid.1":{"org.iso.23220.1":["family_name_unicode","given_name_unicode","birth_date","document_number","issuing_country","issuing_authority_unicode","expiry_date","issue_date","nationality"]},"org.iso.18013.5.1.mDL":{"org.iso.18013.5.1":["family_name","given_name","birth_date","document_number","issuing_country","issuing_authority","issuing_jurisdiction","expiry_date","issue_date","resident_address","resident_city","resident_state","resident_postal_code"]}}'
 digital_id_requested_documents_by_format: '{"openid4vp_dc_api":{"org.iso.23220.photoid.1":{"org.iso.23220.1":["family_name","given_name","birth_date","document_number","issuing_country","issuing_authority","expiry_date","issue_date","nationality"]},"com.google.wallet.idcard.1":{"org.iso.18013.5.1":["family_name","given_name","birth_date","document_number","issuing_country","issuing_authority","expiry_date","issue_date","nationality"]},"org.iso.18013.5.1.mDL":{"org.iso.18013.5.1":["family_name","given_name","birth_date","document_number","issuing_country","issuing_authority","issuing_jurisdiction","expiry_date","issue_date","resident_address","resident_city","resident_state","resident_postal_code"]}}}'
 digital_id_satisfies_facial_match: false
