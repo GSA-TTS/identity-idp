@@ -84,6 +84,7 @@ Rails.application.routes.draw do
 
   post '/api/service_provider' => 'service_provider#update'
   post '/api/app/digital_id_sessions' => 'api/app/digital_id_sessions#create'
+  post '/api/app/digital_id_sessions/ssn' => 'api/app/digital_id_ssn#create'
   post '/api/verify/images' => 'idv/image_uploads#create'
   get '/api/verify/digital_id' => 'idv/digital_id_presentations#show'
   post '/api/verify/digital_id' => 'idv/digital_id_presentations#create'

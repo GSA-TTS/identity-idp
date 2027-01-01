@@ -10,7 +10,7 @@ module Idv
   class DigitalIdPresentationsController < ApplicationController
     include RenderConditionConcern
     include Idv::DigitalIdResultConcern
-    include Idv::CaptureWithoutAccountConcern
+    include Idv::AccountFromDigitalIdConcern
 
     REQUEST_SESSION_KEY = :digital_id_app_request
 
@@ -59,7 +59,9 @@ module Idv
       if failure
         render json: { verified: false, error: failure }, status: :unprocessable_content
       else
-        render json: { verified: true }
+        render json: {
+          verified: true, account: make_account_for_verified_id, next: next_step
+        }.compact
       end
     end
 
@@ -70,6 +72,11 @@ module Idv
     end
 
     private
+
+    # A browser that handed the person over works out the next step itself.
+    def next_step
+      verification_step_after_id if capture_session_started_here?
+    end
 
     # A hint of whose account the ID is for, so that a person sent a link by
     # someone else can see that it is not theirs before presenting their ID.

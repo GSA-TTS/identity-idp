@@ -10,7 +10,7 @@ RSpec.describe 'users/emails/show.html.erb' do
     allow(view).to receive(:nds_layout?).and_return(false)
     allow(view).to receive(:current_user).and_return(user)
     allow(view).to receive(:decorated_sp_session)
-      .and_return(instance_double(ServiceProviderSession, cancel_link_url:))
+      .and_return(instance_double(ServiceProviderSession, cancel_link_url:, sp_name: 'Example'))
     assign(:add_user_email_form, form)
     assign(:pending_completions_consent, pending_completions_consent)
   end
@@ -27,6 +27,29 @@ RSpec.describe 'users/emails/show.html.erb' do
     expect(rendered).to have_css('h1', text: t('headings.add_email'))
     expect(rendered).to have_css("form[action='#{add_email_path}'] input[name='user[email]']")
     expect(rendered).to have_link(t('notices.privacy.privacy_act_statement'))
+  end
+
+  context 'when an agency is waiting and the account has no email address' do
+    let(:pending_completions_consent) { true }
+
+    before { assign(:needed_for_sp, true) }
+
+    [false, true].each do |nds|
+      context "with nds_layout? #{nds}" do
+        before { allow(view).to receive(:nds_layout?).and_return(nds) }
+
+        it 'says why, and goes back to the agency, not to the page that leads here' do
+          render
+
+          expect(rendered).to have_content(t('email_addresses.add.before_sp', sp_name: 'Example'))
+          expect(rendered).to have_link(
+            t('links.back_to_sp', sp: 'Example'), href: return_to_sp_cancel_path(step: :add_email)
+          )
+          expect(rendered).to_not have_link(href: sign_up_completed_url)
+          expect(rendered).to_not have_link(t('links.cancel'))
+        end
+      end
+    end
   end
 
   it 'does not render the NDS form page in the default layout' do

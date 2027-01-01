@@ -7,10 +7,16 @@ module Idv
   # when the person confirms it in the browser where they are signed in
   # (Idv::PassportChipPasskeyConfirmationsController). Holding the hand-off
   # link must not be enough to add a way to sign in.
+  #
+  # An account made from an ID checked in the app (AccountFromDigitalIdConcern)
+  # has no browser to confirm it in, and no other way to sign in yet. The app
+  # is signed in to that account, so its first passkey is added at once.
   class PassportChipPasskeysController < ApplicationController
     include RenderConditionConcern
     include NativeAppCaptureConcern
     include PassportChipApiConcern
+    include AccountFromDigitalIdConcern
+    include TwoFactorAuthenticatableMethods
 
     NONCE_SESSION_KEY = :passport_chip_passkey_nonce
     CHALLENGE_BYTES = 32
@@ -35,6 +41,9 @@ module Idv
 
     def create
       failure = request_failure
+      at_once = failure.nil? && signed_in_to_new_account?
+      failure = :passkey if at_once && !add_first_passkey
+      PassportChip::PendingPasskey.keep(@passkey) if failure.nil? && !at_once
       analytics.idv_passport_chip_passkey_submitted(
         success: failure.nil?, error: failure, attested: app_attested?,
       )
@@ -42,13 +51,15 @@ module Idv
       if failure
         refuse(failure)
       else
-        render json: { verified: true, pending: 'browser_confirmation' }
+        render json: {
+          verified: true, pending: at_once ? nil : 'browser_confirmation'
+        }.compact
       end
     end
 
     private
 
-    # A check started in the app has no account to add a passkey to.
+    # A check started in the app has no account until the ID is verified.
     def confirm_account
       return if document_capture_session.user
       render json: { error: 'not_found' }, status: :not_found
@@ -68,8 +79,25 @@ module Idv
       return :passkey if response.nil?
       return :passkey_user_verification if !flags(response)[:uv]
 
-      PassportChip::PendingPasskey.keep(pending(response))
+      @passkey = pending(response)
       nil
+    end
+
+    # What the website does with a passkey made during sign-up (Users::WebauthnSetupController).
+    def add_first_passkey
+      added = @passkey.add_to(
+        current_user, default_name: DeviceName.from_user_agent(request.user_agent)
+      )
+      return false if !added
+
+      send_mfa_added_email(event_type: :webauthn_platform_added)
+      handle_valid_verification_for_confirmation_context(
+        auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN_PLATFORM,
+      )
+      Funnel::Registration::AddMfa.call(
+        current_user.id, 'webauthn_platform', analytics, threatmetrix_attrs
+      )
+      true
     end
 
     def attestation_response(issued)
@@ -118,7 +146,8 @@ module Idv
     # itself, because this is answered to whoever holds the link.
     def creation_options(challenge)
       user = document_capture_session.user
-      hint = EmailMasker.mask(user.last_sign_in_email_address.email)
+      email = user.last_sign_in_email_address&.email
+      hint = email ? EmailMasker.mask(email) : APP_NAME
       {
         challenge: Base64.urlsafe_encode64(challenge, padding: false),
         rp: { id: URI.parse(request.base_url).host, name: APP_NAME },

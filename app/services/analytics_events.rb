@@ -474,9 +474,16 @@ module AnalyticsEvents
     track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
   end
 
+  # @param [String] user_id The new account
+  # A wallet ID or passport checked in the native app made an account with no email and no password
+  def app_digital_id_account_created(user_id:, **extra)
+    track_event(:app_digital_id_account_created, user_id:, **extra)
+  end
+
   # @param [Boolean] success Whether the check was started
-  # @param [Symbol, nil] error Why not: attestation or rate_limited
-  # Someone with no account started a wallet or passport check in the native app
+  # @param [Symbol, nil] error Why not: attestation, consent_required or rate_limited
+  # Someone with no account agreed to an identity check and started one in the native app, with a
+  # wallet ID or passport
   def app_digital_id_session_started(success:, error: nil, **extra)
     track_event(:app_digital_id_session_started, success:, error:, **extra)
   end

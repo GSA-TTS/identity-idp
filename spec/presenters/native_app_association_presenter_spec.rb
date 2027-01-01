@@ -24,6 +24,7 @@ RSpec.describe NativeAppAssociationPresenter do
       expect(result[:webcredentials]).to eq(apps: ios_app_ids)
       expect(result[:applinks][:details].first[:appIDs]).to eq(ios_app_ids)
       expect(result[:applinks][:details].first[:components]).to include(
+        { '/': '/add/email/confirm' },
         { '/': '/sign_up/email/confirm' },
       )
     end

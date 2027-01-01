@@ -12,6 +12,7 @@ module Idv
 
     before_action :confirm_step_allowed
     before_action :confirm_no_profile_yet
+    before_action :confirm_password_set
     before_action :confirm_current_password, only: [:create]
     before_action :save_proofing_agent_threatmetrix_status, only: [:new]
 
@@ -122,6 +123,15 @@ module Idv
       else
         t('idv.titles.session.enter_password', app_name: APP_NAME)
       end
+    end
+
+    # An account made from an ID in the native app has no password yet, and this step encrypts the
+    # person's information with one. Users::PasswordsController sends them back here.
+    def confirm_password_set
+      return if current_user.password_set?
+
+      user_session[:creating_password_for_idv] = true
+      redirect_to manage_password_url
     end
 
     def confirm_current_password

@@ -61,6 +61,36 @@ RSpec.describe OpenidConnect::AuthorizationController do
         freeze_time { ex.run }
       end
 
+      context 'with an account that has no email address' do
+        let(:user) { create(:user, :with_webauthn_platform, email: nil) }
+
+        [
+          Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+          Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF,
+        ].each do |acr|
+          context "with a request for #{acr}" do
+            let(:acr_values) { acr }
+
+            it 'asks for one before anything else' do
+              action
+
+              expect(response).to redirect_to(add_email_url)
+            end
+          end
+        end
+
+        context 'with an address that is not confirmed' do
+          let(:acr_values) { Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF }
+
+          it 'still asks' do
+            create(:email_address, :unconfirmed, user:)
+            action
+
+            expect(response).to redirect_to(add_email_url)
+          end
+        end
+      end
+
       context 'acr with valid params' do
         let(:acr_values) { Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF }
 

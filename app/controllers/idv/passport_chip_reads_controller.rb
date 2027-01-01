@@ -9,7 +9,7 @@ module Idv
   # cannot carry the attestation header.
   class PassportChipReadsController < ApplicationController
     include PassportChipApiConcern
-    include CaptureWithoutAccountConcern
+    include AccountFromDigitalIdConcern
 
     PORTRAIT_DATA_GROUP = '2'
     NONCE_SESSION_KEY = :passport_chip_nonce
@@ -68,7 +68,9 @@ module Idv
       if failure
         render json: { verified: false, error: failure }, status: :unprocessable_content
       else
-        render json: { verified: true, next: next_step }.compact
+        render json: {
+          verified: true, account: make_account_for_verified_id, next: next_step
+        }.compact
       end
     end
 
@@ -125,8 +127,10 @@ module Idv
     end
 
     # The browser asks for a selfie next when the server asked for the chip's
-    # photo, which it only does in order to compare a selfie with it.
+    # photo, which it only does in order to compare a selfie with it. A check
+    # started in the app has no browser to go back to.
     def next_step
+      return verification_step_after_id if capture_session_started_here?
       'selfie' if IdentityConfig.store.passport_chip_portrait_requested
     end
 

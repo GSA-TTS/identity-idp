@@ -879,6 +879,7 @@ duplicate_profiles_detected.sign_back_in.heading: 使用一个帐户重新登录
 duplicate_profiles_detected.sign_out: 登出
 duplicate_profiles_detected.signed_in: 登录
 email_address.not_found: 未找到电子邮件
+email_addresses.add.before_sp: 在继续到 %{sp_name} 之前，请添加一个电邮地址。我们会给你发送一个确认链接。
 email_addresses.add.duplicate: 该电邮地址已注册到你的账户。
 email_addresses.add.limit: 你添加的电邮地址数目已达最多。
 email_addresses.delete.bullet1: 使用该电邮地址你无法登录进入 %{app_name}（或任何其他与你账户关联的政府应用程序）。

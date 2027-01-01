@@ -20,6 +20,11 @@ module UserAccessKeyOverrides
     result
   end
 
+  # An account made from an ID checked in the native app has none until the person sets one.
+  def password_set?
+    password_regional_digest_pair.multi_or_single_region_ciphertext.present?
+  end
+
   def password=(new_password)
     @password = new_password
     return if @password.blank?

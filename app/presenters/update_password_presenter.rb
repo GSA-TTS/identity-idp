@@ -15,9 +15,16 @@ class UpdatePasswordPresenter
     end.uniq
   end
 
+  # An account made from an ID in the native app has no password until one is set here.
+  def first_password?
+    !user.password_set?
+  end
+
   def submit_text
     if required_password_change?
       I18n.t('forms.passwords.edit.buttons.submit')
+    elsif first_password?
+      I18n.t('forms.buttons.continue')
     else
       I18n.t('forms.buttons.submit.update')
     end

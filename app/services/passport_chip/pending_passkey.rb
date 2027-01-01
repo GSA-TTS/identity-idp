@@ -31,6 +31,26 @@ module PassportChip
         client.del(EncryptedRedisStructStorage.key(uuid, type: self))
       end
     end
+
+    # @return [Boolean] Whether the account has the passkey now
+    def add_to(user, default_name:)
+      user.webauthn_configurations.create(
+        credential_public_key:,
+        credential_id:,
+        name: unique_name(user, name.presence || default_name),
+        platform_authenticator: true,
+        transports:,
+        authenticator_data_flags:,
+        aaguid:,
+      ).persisted?
+    end
+
+    private
+
+    def unique_name(user, name)
+      taken = user.webauthn_configurations.where('name LIKE ?', "#{name}%").count
+      taken.zero? ? name : "#{name} (#{taken})"
+    end
   end
 end
 # rubocop:enable Style/MutableConstant

@@ -79,6 +79,21 @@ RSpec.describe Idv::Agent do
         proof_resolution
       end
 
+      it 'waits for the result when asked to' do
+        expect(ResolutionProofingJob).not_to receive(:perform_later)
+        expect(ResolutionProofingJob).to receive(:perform_now)
+
+        agent.proof_resolution(
+          document_capture_session,
+          trace_id:,
+          threatmetrix_session_id: nil,
+          request_ip:,
+          ipp_enrollment_in_progress:,
+          proofing_vendor:,
+          in_request: true,
+        )
+      end
+
       context 'when a proofing timeout occurs' do
         let(:applicant) do
           super().merge(first_name: 'Time Exception')
