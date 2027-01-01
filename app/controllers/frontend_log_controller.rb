@@ -70,6 +70,7 @@ class FrontendLogController < ApplicationController
     passkey_authentication_initiated
     phone_input_country_changed
     tab_navigation_current_page_clicked
+    user_registration_2fa_setup_more_options_clicked
   ].freeze
 
   EVENT_MAP = ALLOWED_EVENTS.index_by(&:to_s).merge(LEGACY_EVENT_MAP).freeze

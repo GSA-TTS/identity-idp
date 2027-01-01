@@ -37,7 +37,6 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	lint_yaml \
 	lint_js_workspaces \
 	lint_asset_bundle_size \
-	lint_readme \
 	lint_spec_file_name \
 	lintfix \
 	lint_openapi \
@@ -48,7 +47,6 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	tidy \
 	update \
 	urn \
-	README.md \
 	setup \
 	test \
 	update_knapsack_report \
@@ -103,8 +101,6 @@ endif
 	make lint_optimized_assets
 	@echo "--- stylelint ---"
 	npm run lint:css
-	@echo "--- README.md ---"
-	make lint_readme
 	@echo "--- lint spec file names ---"
 	make lint_spec_file_name
 	@echo "--- lint migrations ---"
@@ -163,9 +159,6 @@ lint_lockfiles: lint_gemfile_lock lint_package_lock ## Lints to ensure lockfiles
 
 lint_new_typescript_files:
 	scripts/enforce-typescript-files.mjs
-
-lint_readme: README.md ## Lints README.md
-	(! git diff --name-only | grep "^README.md$$") || (echo "Error: Run 'make README.md' to regenerate the README.md"; exit 1)
 
 lint_spec_file_name:
 	@find spec/*/** -type f \
@@ -336,9 +329,6 @@ update: ## Update dependencies, useful after a git pull
 	bundle install
 	npm install
 	bundle exec rails db:migrate
-
-README.md: docs/ ## Generates README.md based on the contents of the docs directory
-	bundle exec ruby scripts/generate_readme.rb --docs-dir $< > $@
 
 download_acuant_sdk: ## Downloads the most recent Acuant SDK release from Github
 	@scripts/download_acuant_sdk.sh
