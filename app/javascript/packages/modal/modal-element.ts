@@ -31,6 +31,7 @@ class ModalElement extends HTMLElement {
   hide() {
     this.ownerDocument.body.classList.remove('usa-js-modal--active');
     this.ownerDocument.body.classList.remove('modal--active');
+    this.#collapseOpenTriggers();
 
     const dialog = this.#dialog;
     if (dialog.classList.contains('is-open')) {
@@ -65,6 +66,21 @@ class ModalElement extends HTMLElement {
   // Upper bound on the nds close animation; kept in sync with the .modal
   // is-closing keyframe duration.
   #closeAnimationFallbackMs = 400;
+
+  /**
+   * Returns the design system triggers that opened this modal to collapsed, undoing the
+   * `aria-expanded="true"` set when it was opened.
+   */
+  #collapseOpenTriggers() {
+    const { id } = this.#dialog;
+    this.ownerDocument
+      .querySelectorAll('[data-nds-modal-open][aria-expanded="true"]')
+      .forEach((trigger) => {
+        if (id && trigger.getAttribute('aria-controls') === id) {
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+  }
 
   get #isNdsModal(): boolean {
     return this.#dialog.classList.contains('modal');
