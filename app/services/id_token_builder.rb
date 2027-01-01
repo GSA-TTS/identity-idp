@@ -13,13 +13,14 @@ class IdTokenBuilder
     @now = now
   end
 
+  # For a service provider listed in `id_token_encryption_allowed_issuers` the signed token is
+  # then encrypted to that provider's registered key, a nested JWT (OpenID Connect Core 1.0 §10.2,
+  # §16.14; RFC 7519 §5.2): sign, then encrypt, with `cty: JWT` naming the signed payload.
   def id_token
-    JWT.encode(
-      jwt_payload,
-      AppArtifacts.store.oidc_primary_private_key,
-      'RS256',
-      kid: JWT::JWK.new(AppArtifacts.store.oidc_primary_private_key).kid,
-    )
+    jws = signed_id_token
+    return jws unless service_provider&.id_token_encrypted_response?
+
+    OpenidConnect::JweEncryptor.encrypt(jws, service_provider:, typ: 'JWT', cty: 'JWT')
   end
 
   def ttl
@@ -29,6 +30,19 @@ class IdTokenBuilder
   private
 
   attr_reader :code
+
+  def service_provider
+    identity.service_provider_record
+  end
+
+  def signed_id_token
+    JWT.encode(
+      jwt_payload,
+      AppArtifacts.store.oidc_primary_private_key,
+      'RS256',
+      kid: JWT::JWK.new(AppArtifacts.store.oidc_primary_private_key).kid,
+    )
+  end
 
   def jwt_payload
     OpenidConnectUserInfoPresenter.new(identity, session_accessor: session_accessor)
