@@ -49,6 +49,13 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
     it 'renders the explanation with the sp name' do
       expect(rendered).to include(sp_name)
     end
+
+    it 'names the sp on the exit button' do
+      expect(rendered).to have_link(
+        t('idv.failure.exit.with_sp', app_name: APP_NAME, sp_name: sp_name),
+        href: return_to_sp_failure_to_proof_path(step: 'unavailable', location: 'unavailable'),
+      )
+    end
   end
 
   it 'does not render the NDS form-page card in the default layout' do
@@ -117,6 +124,21 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
       render
 
       expect(rendered).not_to include('%{')
+    end
+
+    context 'with sp' do
+      let(:sp_name) { 'Department of Ice Cream' }
+
+      it 'names the sp on the exit action button' do
+        expect(rendered).to have_css(
+          '.auth__actions a.usa-button',
+          text: t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+        )
+        expect(rendered).to have_link(
+          t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+          href: return_to_sp_failure_to_proof_path(step: 'unavailable', location: 'unavailable'),
+        )
+      end
     end
   end
 end
