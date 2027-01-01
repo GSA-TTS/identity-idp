@@ -2648,7 +2648,7 @@ user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮�
 user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
 user_mailer.in_person_failed.verifying_identity: '验证你的身份时:'
 user_mailer.in_person_failed.verifying_identity_passports_enabled: '如果你决定再次尝试验证身份：'
-user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照绝对没有过期。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
+user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照必须在有效期内。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
 user_mailer.in_person_failed.verifying_step_passports_enabledb1: 你的身份证件必须在有效期内。
 user_mailer.in_person_failed.verifying_step_passports_enabledb2: 我们只接受州身份证件或美国护照本。我们不接受军队身份证件。
 user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: 你带到邮局的身份证件必须与你在 %{app_name} 上创建条形码时使用的是<strong>同一</strong>证件。
