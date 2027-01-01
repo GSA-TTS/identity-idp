@@ -76,10 +76,6 @@ class OpenidConnectAttributeScoper
     @scopes = parse_scope(scope)
   end
 
-  def ial2_scopes_requested?
-    (scopes & IAL2_SCOPES).any?
-  end
-
   def x509_scopes_requested?
     (scopes & X509_SCOPES).any?
   end
