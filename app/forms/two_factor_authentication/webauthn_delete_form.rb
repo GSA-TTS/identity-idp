@@ -12,6 +12,7 @@ module TwoFactorAuthentication
     validate :validate_configuration_exists
     validate :validate_has_multiple_mfa
     validate :validate_another_way_to_sign_in
+    validate :validate_another_way_to_open_verified_information
 
     def initialize(user:, configuration_id:, skip_multiple_mfa_validation: false)
       @user = user
@@ -81,6 +82,26 @@ module TwoFactorAuthentication
         :only_way_to_sign_in,
         message: t('errors.manage_authenticator.remove_last_passkey_error'),
       )
+    end
+
+    # Without a password, only passkeys open someone's verified information. Once none does, they
+    # can't share it or create a password.
+    def validate_another_way_to_open_verified_information
+      return if skip_multiple_mfa_validation? || errors.any? || user.password_set?
+      return if !only_passkey_to_open_verified_information?
+
+      errors.add(
+        :configuration_id,
+        :only_way_to_open_verified_information,
+        message: t('errors.manage_authenticator.remove_last_unlock_passkey_error'),
+      )
+    end
+
+    def only_passkey_to_open_verified_information?
+      return false if [user.active_profile, user.pending_profile].none?
+
+      wraps = user.unlock_key&.webauthn_unlock_wraps
+      wraps.present? && wraps.pluck(:webauthn_configuration_id) == [configuration.id]
     end
 
     def extra_analytics_attributes

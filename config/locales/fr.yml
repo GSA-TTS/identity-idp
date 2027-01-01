@@ -905,6 +905,7 @@ errors.general: Oups, une erreur s’est produite. Veuillez réessayer.
 errors.invalid_totp: Code non valide. Veuillez réessayer.
 errors.manage_authenticator.internal_error: Une erreur interne s’est produite lors du traitement de votre demande. Veuillez réessayer.
 errors.manage_authenticator.remove_last_passkey_error: Vous n’avez pas de mot de passe et avez donc besoin de cette clé d’accès pour vous connecter. Créez un mot de passe avant de la supprimer.
+errors.manage_authenticator.remove_last_unlock_passkey_error: Vous n’avez pas de mot de passe et avez donc besoin de cette clé d’accès pour ouvrir vos informations vérifiées. Créez un mot de passe avant de la supprimer.
 errors.manage_authenticator.remove_only_method_error: Vous ne pouvez pas supprimer votre seule méthode d’authentification.
 errors.manage_authenticator.unique_name_error: Ce nom est déjà pris. Veuillez utiliser un nom différent.
 errors.max_password_attempts_reached: Vous avez saisi des mots de passe inexacts à trop de reprises. Vous pouvez réinitialiser votre mot de passe en utilisant le lien « Mot de passe oublié ? »

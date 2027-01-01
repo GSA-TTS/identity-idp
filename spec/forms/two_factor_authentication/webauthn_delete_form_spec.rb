@@ -112,6 +112,49 @@ RSpec.describe TwoFactorAuthentication::WebauthnDeleteForm do
         expect(form.submit.success?).to eq(true)
       end
 
+      context 'when it is the only passkey that opens their verified information' do
+        let(:unlock_key) { create(:unlock_key, user:) }
+        let!(:other_passkey) do
+          create(:webauthn_configuration, :platform_authenticator, user:)
+        end
+
+        before do
+          create(:profile, :active, :verified, user:)
+          create(:webauthn_unlock_wrap, unlock_key:, webauthn_configuration: configuration)
+          user.reload
+        end
+
+        it 'keeps it' do
+          expect(result.to_h).to eq(
+            success: false,
+            error_details: { configuration_id: { only_way_to_open_verified_information: true } },
+            configuration_id:,
+            platform_authenticator: true,
+          )
+          expect(result.first_error_message)
+            .to eq(t('errors.manage_authenticator.remove_last_unlock_passkey_error'))
+          expect(user.reload.webauthn_configurations).to include(configuration)
+        end
+
+        it 'removes another passkey' do
+          form = described_class.new(user:, configuration_id: other_passkey.id)
+
+          expect(form.submit.success?).to eq(true)
+        end
+
+        it 'removes it once another passkey opens the information too' do
+          create(:webauthn_unlock_wrap, unlock_key:, webauthn_configuration: other_passkey)
+
+          expect(result.success?).to eq(true)
+        end
+
+        it 'removes it when nothing has been verified' do
+          user.profiles.destroy_all
+
+          expect(result.success?).to eq(true)
+        end
+      end
+
       context 'with skipped multiple mfa validation' do
         let(:skip_multiple_mfa_validation) { true }
 

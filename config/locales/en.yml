@@ -905,6 +905,7 @@ errors.general: Oops, something went wrong. Please try again.
 errors.invalid_totp: Invalid code. Please try again.
 errors.manage_authenticator.internal_error: There was an internal error processing your request. Please try again.
 errors.manage_authenticator.remove_last_passkey_error: You don’t have a password, so you need this passkey to sign in. Create a password before you delete it.
+errors.manage_authenticator.remove_last_unlock_passkey_error: You don’t have a password, so you need this passkey to open your verified information. Create a password before you delete it.
 errors.manage_authenticator.remove_only_method_error: You cannot remove your only authentication method.
 errors.manage_authenticator.unique_name_error: Name already in use. Please use a different name.
 errors.max_password_attempts_reached: You’ve entered too many incorrect passwords. You can reset your password using the “Forgot your password?” link.
