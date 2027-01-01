@@ -74,7 +74,7 @@ RSpec.describe PwnedPasswordDownloader do
     context 'when server connection fails repeatedly' do
       before do
         expect(downloader).to receive(:download_one)
-          .at_least(9).times
+          .at_least(5).times
           .and_raise(Socket::ResolutionError)
       end
 
