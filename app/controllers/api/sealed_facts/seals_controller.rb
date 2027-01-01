@@ -99,11 +99,13 @@ module Api
       end
 
       def track(success:, error: nil, count: nil)
+        # Only values the signer accepts are logged, in case an app put the figure in one of them
+        fact, year = seal_request.values_at('fact', 'year')
         analytics.sealed_facts_seals_signed(
           success:,
           client_id: current_identity.service_provider,
-          fact: seal_request['fact'].is_a?(String) ? seal_request['fact'] : nil,
-          year: seal_request['year'].is_a?(Integer) ? seal_request['year'] : nil,
+          fact: ::SealedFacts::Signer.fact?(fact) ? fact : nil,
+          year: ::SealedFacts::Signer.year?(year) ? year : nil,
           count:,
           error:,
         )

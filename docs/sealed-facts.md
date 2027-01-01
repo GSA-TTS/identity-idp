@@ -16,6 +16,8 @@ Not the figure. Login.gov cannot tell a true seal from a false one.
 
 It vouches for who asked: a person whose identity is verified, signed in to a service provider that is listed for the fact, through an attested copy of that service provider's own app. The app reads the figure and seals it, so the app being genuine is what the whole thing rests on. `SealedFacts::AppCheck` is that check. Do not turn `sealed_facts_require_app_attestation` off outside a test.
 
+Nor does it vouch for who shows a seal. Nothing in a signed seal ties it to a person, so someone could prove a limit with a friend's seal and the numbers that open it. A checker who sees Login.gov's signature must not take the figure to be about the person in front of them.
+
 ## Routes
 
 | Route | Caller | |
@@ -91,7 +93,7 @@ The key is kept for seals alone, so a seal can never be taken for an ID token. I
 
 ## What is logged
 
-`sealed_facts_seals_signed` records the service provider, the fact's name, the year, how many seals were signed and why a request was refused. It does not record a seal, and the event is not tied to the person. The rate limit counts requests against the person in Redis for a day.
+`sealed_facts_seals_signed` records the service provider, the fact's name and the year if they are ones that can be signed, how many seals were signed and why a request was refused. It does not record a seal, and the event is not tied to the person. The rate limit counts requests against the person in Redis for a day.
 
 ## What is not here
 
@@ -99,4 +101,3 @@ The key is kept for seals alone, so a seal can never be taken for an ID token. I
 - **Unlinkable signatures.** Login.gov signs each seal and could recognise one if a checker sent it back. Nothing does. Making it impossible needs a blind or anonymous-credential signature.
 - **Any agency's agreement.** `SealedFacts::Signer::FACTS` lists five facts so that one flow can be shown to five agencies: `agi` (IRS), `ssa_earnings` (Social Security), `va_rating` (VA), `medicare_b` (Medicare) and `medicaid_ut` (Utah's Medicaid agency). None of them has been asked, and none has an app that seals anything. A fact is only signed for a service provider whose `sealed_facts_sealers` entry lists it, so with the default `{}` nothing is signed for anyone.
 - **A legal reading.** Whether a seal made by an agency's app from return information, and a signature on it from Login.gov, fit 26 U.S.C. 6103 has not been put to counsel.
-- **The stored key's app on Login.gov's own routes.** `AppAttestation::RequestVerifier` now refuses a stored key from an app that is not one of the apps named for the request. Without named apps it behaves as before and finds a stored key by its id alone.

@@ -29,6 +29,14 @@ module SealedFacts
     YEARS_BACK = 7
     SECONDS_PER_DAY = 86_400
 
+    def self.fact?(fact)
+      fact.is_a?(String) && FACTS.key?(fact)
+    end
+
+    def self.year?(year, now: Time.zone.now)
+      year.is_a?(Integer) && year.between?(now.utc.year - YEARS_BACK, now.utc.year)
+    end
+
     # @param [OpenSSL::PKey::EC] private_key A P-256 key kept for seals alone
     # @param [String] issuer What a checker will expect in `iss`
     def initialize(private_key:, issuer:, lifetime_days:, max_seals:, now: Time.zone.now)
@@ -81,10 +89,8 @@ module SealedFacts
     attr_reader :private_key, :issuer, :lifetime_days, :max_seals, :now
 
     def validate(fact:, year:, status:, seals:)
-      raise InvalidRequest, 'fact' if !fact.is_a?(String) || !FACTS.key?(fact)
-      raise InvalidRequest, 'year' if !year.is_a?(Integer) || !year.between?(
-        now.utc.year - YEARS_BACK, now.utc.year
-      )
+      raise InvalidRequest, 'fact' if !self.class.fact?(fact)
+      raise InvalidRequest, 'year' if !self.class.year?(year, now:)
       raise InvalidRequest, 'status' if !FACTS.fetch(fact).include?(status)
       raise InvalidRequest, 'seals' if !seals.is_a?(Array) || seals.empty? || seals.size > max_seals
       raise InvalidRequest, 'seals' if seals.uniq.size != seals.size || !seals.all? { |s| seal?(s) }

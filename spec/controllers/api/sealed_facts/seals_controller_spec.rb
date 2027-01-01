@@ -108,6 +108,26 @@ RSpec.describe Api::SealedFacts::SealsController do
       end
     end
 
+    [
+      ['year', { fact: 'agi', year: 45_050 }],
+      ['fact', { fact: 'agi=45050', year: 2025 }],
+    ].each do |field, sent|
+      context "when the app puts the figure in the #{field}" do
+        let(:seal_request) { { **sent, status: 'joint', seals: } }
+
+        it 'refuses and does not log the figure' do
+          action
+
+          expect(response).not_to be_successful
+          expect(@analytics).to have_logged_event(
+            :sealed_facts_seals_signed,
+            hash_including(success: false),
+          )
+          expect(@analytics.events.to_json).not_to include('45050')
+        end
+      end
+    end
+
     context 'when the body is not what was asked for' do
       [
         ['is a list', '[]'],
