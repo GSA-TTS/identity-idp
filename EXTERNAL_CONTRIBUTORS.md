@@ -18,7 +18,7 @@ All contributions to this project will be released under the [CC0 dedication](ht
 
 You may report a bug or submit a feature request by:
 - [Submitting a ticket](https://zendesk.login.gov/) at the Login.gov Partner help center.
-- [Creating an issue](https://github.com/18F/identity-idp/issues) in our GitHub repo
+- [Creating an issue](https://github.com/GSA-TTS/identity-idp/issues) in our GitHub repo
 
 #### Bug reports
 
