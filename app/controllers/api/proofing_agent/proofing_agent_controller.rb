@@ -112,7 +112,8 @@ module Api
 
       def result
         proofing_result = Rails.cache.fetch(
-          "proofing_agent_result_#{transaction_id}",
+          # Servers from before this was a hash cannot read it, so it has a key of its own
+          "proofing_agent_result_hash_#{transaction_id}",
           expires_in: IdentityConfig.store.idv_proofing_agent_result_expiration_seconds,
           # Do not cache a result that is not ready yet
           skip_nil: true,
