@@ -140,6 +140,37 @@ RSpec.describe UnlockKeys::Vault do
       end
     end
 
+    context 'when the passkey is used before another one that opens the key' do
+      let(:new_passkey) { create(:webauthn_configuration, :platform_authenticator, user:) }
+      let(:new_prf_output) { Base64.strict_encode64(SecureRandom.random_bytes(32)) }
+
+      before do
+        session = {}
+        sign_in_with_password(session)
+        vault_for(session).unlock_with_passkey(passkey, prf_output)
+      end
+
+      it 'waits for the other passkey, then opens the profile alone next time' do
+        session = {}
+        expect(vault_for(session).unlock_with_passkey(new_passkey, new_prf_output)).to eq(:pending)
+        expect(vault_for(session).unlock_with_passkey(passkey, prf_output)).to eq(:unlocked)
+        expect(session).not_to have_key(described_class::PENDING_SESSION_KEY)
+
+        next_session = {}
+        expect(vault_for(next_session).unlock_with_passkey(new_passkey, new_prf_output))
+          .to eq(:unlocked)
+        expect(decrypted_pii(next_session)).to be_present
+      end
+
+      it 'keeps a working wrap when the same passkey first gave a different PRF result' do
+        session = {}
+        expect(vault_for(session).unlock_with_passkey(passkey, new_prf_output)).to eq(:pending)
+        expect(vault_for(session).unlock_with_passkey(passkey, prf_output)).to eq(:unlocked)
+
+        expect(vault_for({}).unlock_with_passkey(passkey, prf_output)).to eq(:unlocked)
+      end
+    end
+
     context 'with a different PRF result than the one the passkey was wrapped with' do
       it 'does not open the profile' do
         session = {}

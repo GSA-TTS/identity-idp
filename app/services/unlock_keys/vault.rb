@@ -10,9 +10,9 @@ module UnlockKeys
   # with the session KMS key, the way the site key vault keeps the site key.
   #
   # The unlock key is created the first time the password is entered while there is something to
-  # protect, and a passkey is wrapped the first time it is used while the key is open. Copies are
-  # written lazily: whenever the unlock key and a plaintext secret are both in the session, the
-  # missing copy of that secret is written. No backfill is needed.
+  # protect, and a passkey is wrapped once it has been used in a session where the key is open.
+  # Copies are written lazily: whenever the unlock key and a plaintext secret are both in the
+  # session, the missing copy of that secret is written. No backfill is needed.
   class Vault
     SESSION_KEY = :encrypted_unlock_key
     CHECK_SESSION_KEY = :unlock_key_check
@@ -55,9 +55,9 @@ module UnlockKeys
     # @param webauthn_configuration [WebauthnConfiguration] the passkey that signed the assertion
     # @param prf_output [String, nil] the base64-encoded PRF result the browser returned
     # @return [Symbol] :unlocked when the passkey opened the unlock key, :wrapped when the passkey
-    #   can open it from now on, :pending when the passkey will be wrapped once the password is
-    #   entered in this session, :unsupported when the browser or passkey returned no PRF result,
-    #   or :failed
+    #   can open it from now on, :pending when the passkey will be wrapped once the password or
+    #   another passkey opens the key in this session, :unsupported when the browser or passkey
+    #   returned no PRF result, or :failed
     def unlock_with_passkey(webauthn_configuration, prf_output)
       secret = decode_prf_output(prf_output)
       return track(:unsupported) if secret.nil?
@@ -65,6 +65,8 @@ module UnlockKeys
       outcome = open_with_passkey(webauthn_configuration, secret)
       if outcome == :unlocked
         open_secrets!
+        # With no password to enter, this may be the only way another passkey gets the key
+        complete_pending!(except: webauthn_configuration)
       else
         # The first passkey can create the key while the password has opened what it protects.
         # The password wrap is added the next time the password is entered.
@@ -195,10 +197,12 @@ module UnlockKeys
       end
     end
 
-    # A passkey used before the password in this session is wrapped once the unlock key is open.
-    def complete_pending!
+    # A passkey used earlier in this session is wrapped once the password or another passkey opens
+    # the unlock key.
+    # @param except [WebauthnConfiguration, nil] a passkey whose wrap already works, and is kept
+    def complete_pending!(except: nil)
       pending = take_pending
-      return if pending.nil?
+      return if pending.nil? || pending['id'] == except&.id
 
       webauthn_configuration = user.webauthn_configurations.find_by(id: pending['id'])
       return if webauthn_configuration.nil?
