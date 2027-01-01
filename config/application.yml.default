@@ -90,6 +90,7 @@ client_assertion_max_lifetime_seconds: 300
 component_previews_embed_frame_ancestors: '[]'
 component_previews_enabled: false
 country_phone_number_overrides: '{}'
+dark_mode_enabled: false
 dashboard_api_token: ''
 dashboard_url: https://dashboard.demo.login.gov
 data_warehouse_enabled: false
@@ -412,6 +413,9 @@ mfa_report_config: '[]'
 min_password_score: 3
 minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
+native_app_android_apps: '[]'
+native_app_association_enabled: false
+native_app_ios_app_ids: '[]'
 native_app_push_adapter: test
 native_app_push_enabled: false
 native_app_push_pinpoint_config: '{}'
@@ -421,6 +425,7 @@ nds_look_and_feel_allowed_sp_issuers: '[]'
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
 newrelic_license_key: ''
+official_banner_enabled: true
 openid_connect_authorization_code_expiration_seconds: 300
 openid_connect_content_security_form_action_enabled: false
 openid_connect_private_key_jwt_pkce_enabled: false
