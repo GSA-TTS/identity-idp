@@ -72,6 +72,7 @@ make test     # run everything
 - [Back-end architecture](docs/backend.md)
 - [Front-end architecture](docs/frontend.md)
 - [Machine clients (client_credentials pilot)](docs/machine-clients.md)
+- [Forms (pilot)](docs/hosted-forms.md)
 - [Security](docs/SECURITY.md)
 - [A/B testing](docs/ab-testing.md)
 - [Attempts API definition](docs/attempts-api/openapi.yml)
