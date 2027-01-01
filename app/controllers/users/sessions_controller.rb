@@ -57,6 +57,7 @@ module Users
     def destroy
       analytics.logout_initiated(sp_initiated: false, oidc: false)
       attempts_api_tracker.logout_initiated(success: true)
+      stop_app_alerts
       super
     end
 
@@ -65,6 +66,14 @@ module Users
     end
 
     private
+
+    # Signing out on a phone ends its alerts, even if the app's own request to end them was lost.
+    def stop_app_alerts
+      return if !current_user
+      removed = current_user.app_push_devices.holding_cookie(cookies[:device]).destroy_all
+      return if removed.empty?
+      analytics.app_push_device_removed(count: removed.count, source: 'sign_out')
+    end
 
     def clear_session_sign_in_failure_count_if_window_expired
       locked_at = session[:max_sign_in_failures_at]

@@ -8,6 +8,8 @@ require 'active_support/core_ext/string/filters'
 
 module Reporting
   class CloudwatchClient
+    class QueryError < StandardError; end
+
     DEFAULT_NUM_THREADS = 5
     DEFAULT_WAIT_DURATION = 3
     MAX_RESULTS_LIMIT = 10_000
@@ -145,7 +147,8 @@ module Reporting
         end
       end
 
-      until (num_in_progress = in_progress.sum(&:last)).zero?
+      # Once there is an error, the in-progress counts are no longer accurate
+      until errors.any? || (num_in_progress = in_progress.sum(&:last)).zero?
         with_progress_bar(&:refresh)
         log(:debug, "waiting, num_in_progress=#{num_in_progress}, queue_size=#{queue.size}")
         sleep wait_duration
@@ -284,7 +287,9 @@ module Reporting
         sleep wait_duration
         response = aws_client.get_query_results(query_id: query_id)
         case response.status
-        when 'Complete', 'Failed', 'Cancelled'
+        when 'Failed', 'Cancelled', 'Timeout'
+          raise QueryError, "query_id=#{query_id} did not complete, status=#{response.status}"
+        when 'Complete'
           duration = Time.now.to_f - start
           log(
             :debug,

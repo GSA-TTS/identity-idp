@@ -108,8 +108,16 @@ export class DocumentCapturePolling {
   }
 
   async poll() {
-    const response = await fetch(this.statusEndpoint);
-    const { redirect } = (await response.json()) as { redirect?: string };
+    let response: Response;
+    let redirect: string | undefined;
+    try {
+      response = await fetch(this.statusEndpoint);
+      ({ redirect } = (await response.json()) as { redirect?: string });
+    } catch {
+      // The request failed, or the response was not JSON. Try again at the next interval.
+      this.schedulePoll();
+      return;
+    }
 
     switch (response.status) {
       case StatusCodes.SUCCESS:
