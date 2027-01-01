@@ -39,7 +39,6 @@ class User < ApplicationRecord
   has_one :account_reset_request,
           class_name: 'DestructiveAccountResetRequest',
           dependent: :destroy
-  has_many :account_recovery_requests, dependent: :destroy, inverse_of: :user
   has_many :grants_as_person,
            class_name: 'RepresentativeGrant',
            foreign_key: :person_id,
@@ -56,6 +55,7 @@ class User < ApplicationRecord
   has_many :piv_cac_configurations, dependent: :destroy, inverse_of: :user
   has_many :auth_app_configurations, dependent: :destroy, inverse_of: :user
   has_many :backup_code_configurations, dependent: :destroy
+  has_many :account_recovery_requests, dependent: :destroy, inverse_of: :user
   has_many :document_capture_sessions, dependent: :destroy
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy

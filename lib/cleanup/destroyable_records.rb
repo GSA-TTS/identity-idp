@@ -47,11 +47,10 @@ class DestroyableRecords
     stdout.puts "\n"
 
     stdout.puts '*******'
-    stdout.puts 'These are the IAA orders that will be affected: \n'
     if iaa_orders.blank?
       stdout.puts 'No IAA orders will be affected'
     else
-      stdout.puts 'These are the IAA orders that will be affected: \n'
+      stdout.puts "These are the IAA orders that will be affected: \n"
       iaa_orders.each do |iaa_order|
         stdout.puts "#{iaa_order.iaa_gtc.gtc_number} Order #{iaa_order.order_number}"
       end
@@ -72,9 +71,7 @@ class DestroyableRecords
     stdout.puts "Destroying service provider issuer #{service_provider.issuer}"
     service_provider.destroy!
 
-    stdout.puts do
-      "ServiceProvider with issuer #{issuer} and associated records has been destroyed."
-    end
+    stdout.puts "ServiceProvider with issuer #{issuer} and associated records has been destroyed."
   end
 
   private

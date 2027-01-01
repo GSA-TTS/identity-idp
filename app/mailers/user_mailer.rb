@@ -18,10 +18,12 @@ class UserMailer < ActionMailer::Base
   include Mailable
   include LocaleHelper
   include DestructiveAccountResetConcern
-  include AccountRecoveryConcern
   include ActionView::Helpers::DateHelper
 
   class UserEmailAddressMismatchError < StandardError; end
+  RECOVERY_MFA_METHOD_NAMES = %w[
+    auth_app backup_codes phone piv_cac webauthn webauthn_platform
+  ].freeze
 
   before_action :validate_user_and_email_address
   before_action :attach_images
@@ -138,9 +140,34 @@ class UserMailer < ActionMailer::Base
     end
   end
 
+  def account_recovery_expired
+    with_user_locale(user) do
+      @replacement_mfa_window = AccountRecovery::TimeIntervals.replacement_mfa_window_interval
+      @header = t('user_mailer.account_recovery_expired.header', app_name: APP_NAME)
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.account_recovery_expired.subject', app_name: APP_NAME),
+      )
+    end
+  end
+
+  def account_recovery_completed(removed_mfa_methods:)
+    with_user_locale(user) do
+      @removed_mfa_method_names = Array(removed_mfa_methods)
+        .map(&:to_s)
+        .select { |method| RECOVERY_MFA_METHOD_NAMES.include?(method) }
+        .map { |method| t("account_recovery.mfa_methods.#{method}") }
+      @header = t('user_mailer.account_recovery_completed.header', app_name: APP_NAME)
+      mail(
+        to: email_address.email,
+        subject: t('user_mailer.account_recovery_completed.subject', app_name: APP_NAME),
+      )
+    end
+  end
+
   def account_recovery_request
     with_user_locale(user) do
-      @waiting_period_interval = account_recovery_wait_period_interval
+      @waiting_period_interval = AccountRecovery::TimeIntervals.wait_period_interval
       @header = t('user_mailer.account_recovery_request.header', app_name: APP_NAME)
       mail(
         to: email_address.email,
@@ -153,7 +180,8 @@ class UserMailer < ActionMailer::Base
   def account_recovery_granted(token:)
     with_user_locale(user) do
       @token = token
-      @token_valid_period = account_recovery_token_valid_period
+      @token_valid_period = AccountRecovery::TimeIntervals.token_valid_period_interval
+      @replacement_mfa_window = AccountRecovery::TimeIntervals.replacement_mfa_window_interval
       @header = t('user_mailer.account_recovery_granted.header', app_name: APP_NAME)
       mail(
         to: email_address.email,
