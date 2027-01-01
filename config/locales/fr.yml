@@ -94,7 +94,7 @@ account.links.regenerate_personal_key: Réinitialiser
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> nécessite que vous saisissiez à nouveau votre adresse e-mail et votre mot de passe.'
 account.login.forgot_password: Mot de passe oublié ?
 account.login.passkey: Connectez-vous avec une clé d’accès
-account.login.passkey_hint: Utilise le déverrouillage facial ou tactile, ou le verrouillage de l’écran de votre appareil.
+account.login.passkey_hint: Utilisez le déverrouillage facial ou tactile pour vous connecter sans mot de passe ni PIN.
 account.login.piv_cac: Connectez-vous avec votre identifiant d’employé.
 account.login.tab_navigation: Onglets de création de compte
 account.navigation.add_authentication_apps: Ajouter des applis d’authentification
@@ -1949,6 +1949,7 @@ nds.mfa_setup.options.webauthn: Clé de sécurité
 nds.mfa_setup.options.webauthn_info: Insérez une petite clé physique dans votre appareil pour prouver que c’est bien vous.
 nds.mfa_setup.options.webauthn_platform: Clé d’accès
 nds.mfa_setup.options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter. Rien à retenir, rien à voler pour les pirates.
+nds.mfa_setup.options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe ni PIN. Rien à retenir, rien à voler pour les pirates.
 nds.mfa.auth_app_limit: Vous avez ajouté le nombre maximum d’applications d’authentification.
 nds.mfa.choose_another_method: Choisir une autre méthode
 nds.mfa.piv_cac_limit: Vous avez ajouté le nombre maximum d’ID d’employé fédéral.
@@ -2461,6 +2462,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clé de sécurité
 two_factor_authentication.two_factor_choice_options.webauthn_info: Connectez votre clé de sécurité physique à votre appareil. Vous n’aurez pas besoin de saisir un code.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Déverrouillage facial ou tactile
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Utilisez votre visage ou votre empreinte digitale pour accéder à votre compte sans code à usage unique.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe ni PIN.
 two_factor_authentication.two_factor_hspd12_choice: Authentification supplémentaire requise
 two_factor_authentication.two_factor_hspd12_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’une carte d’employé fédéral (carte PIC/CAC) pour accéder à vos informations.
 two_factor_authentication.webauthn_authenticating: Authentification de vos certificats en cours…

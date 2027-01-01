@@ -20,7 +20,7 @@
   <%= render NDS::AuthMethodCardComponent.new(
         icon: icons.fetch(option.type),
         title: t("nds.mfa_setup.options.#{option.type}"),
-        description: (t("nds.mfa_setup.options.#{option.type}_info") unless option.disabled?),
+        description: (option.nds_info unless option.disabled?),
         badges:,
         disabled: option.disabled?,
         name: 'two_factor_options_form[selection][]',
