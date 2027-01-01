@@ -94,7 +94,7 @@ account.links.regenerate_personal_key: Reset
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> needs you to enter your email and password again.'
 account.login.forgot_password: Forgot password?
 account.login.passkey: Sign in with a passkey
-account.login.passkey_hint: Use face or touch unlock to sign in without a password or PIN.
+account.login.passkey_hint: Use face or touch unlock to sign in without a password.
 account.login.piv_cac: Sign in with your government employee ID
 account.login.tab_navigation: Account creation tabs
 account.navigation.add_authentication_apps: Add authentication apps
@@ -1949,7 +1949,7 @@ nds.mfa_setup.options.webauthn: Security key
 nds.mfa_setup.options.webauthn_info: Insert a small physical key into your device, to prove it’s really you.
 nds.mfa_setup.options.webauthn_platform: Passkey
 nds.mfa_setup.options.webauthn_platform_info: Use your face, fingerprint, or a PIN to sign in. Nothing to remember, nothing for hackers to steal.
-nds.mfa_setup.options.webauthn_platform_only_info: Use your face or fingerprint to sign in without a password or PIN. Nothing to remember, nothing for hackers to steal.
+nds.mfa_setup.options.webauthn_platform_only_info: Use your face or fingerprint to sign in without a password. Nothing to remember, nothing for hackers to steal.
 nds.mfa.auth_app_limit: You’ve added the maximum number of authentication apps.
 nds.mfa.choose_another_method: Choose another method
 nds.mfa.piv_cac_limit: You’ve added the maximum number of government employee IDs.
@@ -2462,7 +2462,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Security key
 two_factor_authentication.two_factor_choice_options.webauthn_info: Connect your physical security key to your device. You won’t need to enter a code.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Face or touch unlock
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Use your face or fingerprint to access your account without a one-time code.
-two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Use your face or fingerprint to sign in without a password or PIN.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Use your face or fingerprint to sign in without a password.
 two_factor_authentication.two_factor_hspd12_choice: Additional authentication required
 two_factor_authentication.two_factor_hspd12_choice_intro: This app requires a higher level of security. You need to verify your identity using a government employee ID (PIV/CAC) to access your information.
 two_factor_authentication.webauthn_authenticating: Authenticating your credentials…
