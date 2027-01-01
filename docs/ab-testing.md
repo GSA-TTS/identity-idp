@@ -84,10 +84,19 @@ test alternatives, to be considered part of the control group.
 
 Defaults to `:default`.
 
-### `buckets` (`Hash<String, Integer>`)
+### `buckets` (`Hash<String, Integer>` or `Proc`)
 
 The set of test variations for an experiment, with keys denoting the test name and the value a
 percent of visitors who should be included in the test.
+
+To change a percentage without a recycle, pass a proc that reads it from application config, and add
+the setting to `IdentityConfig::LIVE_SETTINGS`. In a test with one variation, raising the percentage
+only adds visitors and lowering it only removes them. With several variations, changing one also moves
+visitors between the ones listed after it.
+
+```rb
+buckets: ->(config) { { emphasize_security: config.face_touch_unlock_security_percent } },
+```
 
 ### `persist` (`Boolean`)
 

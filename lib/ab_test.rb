@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 class AbTest
-  attr_reader :buckets,
-              :experiment_name,
+  attr_reader :experiment_name,
               :default_bucket,
               :should_log,
               :report,
@@ -26,8 +25,10 @@ class AbTest
   end.freeze
 
   # @param [String] experiment_name A human-readable short description of the experiment.
-  # @param [Hash<String, Integer>] buckets The set of test variations for an experiment, with keys
-  #   denoting the test name and the value a percent of visitors who should be included in the test.
+  # @param [Hash<String, Integer>, Proc] buckets The set of test variations for an experiment, with
+  #   keys denoting the test name and the value a percent of visitors who should be included in the
+  #   test. This can also be a proc that takes the config and returns the hash. It is called each
+  #   time, so that percentages in IdentityConfig::LIVE_SETTINGS can change while the app runs.
   # @param [Regexp,#include?,nil] should_log A list of analytics event names for which the A/B test
   #   bucket assignment should be logged, or a regular expression pattern which is tested against an
   #   analytics event name when an event is being logged.
@@ -60,10 +61,22 @@ class AbTest
     @persist = persist
     raise 'max_participants requires persist to be true' if max_participants.finite? && !persist?
     @max_participants = max_participants
-    raise 'invalid bucket data structure' unless valid_bucket_data_structure?
-    ensure_numeric_percentages
-    raise 'bucket percentages exceed 100' unless within_100_percent?
-    @active = buckets.present? && buckets.values.any?(&:positive?)
+    validate_buckets(IdentityConfig.store)
+  end
+
+  # @return [Hash<String, Numeric>]
+  def buckets
+    return @buckets if !@buckets.is_a?(Proc)
+    @buckets.call(IdentityConfig.store).tap { |buckets| ensure_numeric_percentages(buckets) }
+  end
+
+  # @param [RedactedStruct] config The config to read percentages from
+  # @raise [RuntimeError] if its percentages can not be used
+  def validate_buckets(config)
+    buckets = @buckets.is_a?(Proc) ? @buckets.call(config) : @buckets
+    raise 'invalid bucket data structure' unless valid_bucket_data_structure?(buckets)
+    ensure_numeric_percentages(buckets)
+    raise 'bucket percentages exceed 100' unless buckets.values.sum <= 100
   end
 
   # @param [ActionDispatch::Request] request
@@ -82,7 +95,8 @@ class AbTest
     user_session:,
     persisted_read_only: false
   )
-    return nil if !active?
+    buckets = self.buckets # Read once, because they can change while the app runs
+    return nil if buckets.values.none?(&:positive?)
 
     discriminator = resolve_discriminator(
       request:, service_provider:, session:, user:,
@@ -127,7 +141,7 @@ class AbTest
   end
 
   def active?
-    @active
+    buckets.values.any?(&:positive?)
   end
 
   def participants_count
@@ -154,7 +168,7 @@ class AbTest
     Digest::SHA256.hexdigest("#{discriminator}:#{experiment_name}").to_i(16).to_f / MAX_SHA * 100
   end
 
-  def valid_bucket_data_structure?
+  def valid_bucket_data_structure?(buckets)
     return false if !buckets.is_a?(Hash)
 
     buckets.values.each { |v| Float(v) }
@@ -164,13 +178,9 @@ class AbTest
     false
   end
 
-  def ensure_numeric_percentages
+  def ensure_numeric_percentages(buckets)
     buckets.keys.each do |key|
       buckets[key] = buckets[key].to_f if buckets[key].is_a?(String)
     end
-  end
-
-  def within_100_percent?
-    valid_bucket_data_structure? && buckets.values.sum <= 100
   end
 end

@@ -149,6 +149,61 @@ RSpec.describe AbTest do
       end
     end
 
+    context 'configured with a proc for the buckets' do
+      let(:percent) { 0 }
+      let(:buckets) { ->(config) { { foo: config.idv_clear1_enabled_percent } } }
+
+      before { stub_percent(percent) }
+
+      it 'reads the percentages each time' do
+        expect(ab_test.bucket(**bucket_options)).to eq(nil)
+
+        stub_percent(100)
+        expect(ab_test.bucket(**bucket_options)).to eq(:foo)
+
+        stub_percent(0)
+        expect(ab_test.bucket(**bucket_options)).to eq(nil)
+      end
+
+      it 'picks the same people as fixed percentages' do
+        users = Array.new(50) { build(:user, uuid: SecureRandom.uuid) }
+        live, fixed = [buckets, { foo: 40 }].map do |buckets|
+          AbTest.new(experiment_name: 'test', buckets:)
+        end
+        stub_percent(40)
+
+        picked = users.map { |user| live.bucket(**bucket_options, user:) }
+        expect(picked).to eq(users.map { |user| fixed.bucket(**bucket_options, user:) })
+        expect(picked).to include(:foo, :default)
+      end
+
+      context 'with percentages that are strings' do
+        let(:buckets) { ->(_config) { { foo: '100' } } }
+
+        it { is_expected.to eq(:foo) }
+      end
+
+      context 'with percentages that add up to more than 100' do
+        let(:percent) { 101 }
+
+        it 'raises a RuntimeError' do
+          expect { ab_test }.to raise_error(RuntimeError, 'bucket percentages exceed 100')
+        end
+      end
+
+      context 'with something other than percentages' do
+        let(:buckets) { ->(_config) { { foo: 'foo' } } }
+
+        it 'raises a RuntimeError' do
+          expect { ab_test }.to raise_error(RuntimeError, 'invalid bucket data structure')
+        end
+      end
+
+      def stub_percent(percent)
+        allow(IdentityConfig.store).to receive(:idv_clear1_enabled_percent).and_return(percent)
+      end
+    end
+
     context 'misconfigured with buckets in the wrong data structure' do
       let(:buckets) { [[:foo, 10], [:bar, 20]] }
 

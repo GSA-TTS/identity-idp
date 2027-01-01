@@ -45,6 +45,8 @@ class LiveSettings
 
       updated = current.dup
       latest.each { |key, value| updated[key] = value }
+      # A new server would not start with these percentages either
+      AbTests.all.each_value { |ab_test| ab_test.validate_buckets(updated) }
       @config = updated # In one step, so that nothing sees only some of the changes
 
       version = reader.configuration_version.dig(:app_override, :version)

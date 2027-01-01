@@ -99,6 +99,23 @@ RSpec.describe LiveSettings do
       end
     end
 
+    context 'with the percentage of an A/B test' do
+      let(:live_settings) { %i[account_creation_passkey_auto_prompt_percent] }
+      let(:file) { { 'account_creation_passkey_auto_prompt_percent' => 100 } }
+
+      it 'changes who is in the test' do
+        expect { refresh }.to change {
+          AbTests::PASSKEY_AUTO_PROMPT.bucket(
+            request: nil,
+            service_provider: nil,
+            session: {},
+            user: build(:user),
+            user_session: {},
+          )
+        }.from(nil).to(:auto_passkey_prompt)
+      end
+    end
+
     shared_examples 'a file that is not used' do |error_class|
       it 'keeps all of the current values and reports the error' do
         expect { refresh }.to_not change { IdentityConfig.store }
@@ -118,6 +135,27 @@ RSpec.describe LiveSettings do
 
     context 'when a value is not one of the allowed ones' do
       let(:file) { { 'idv_available' => false, 'proofing_device_profiling' => 'sometimes' } }
+
+      it_behaves_like 'a file that is not used', RuntimeError
+    end
+
+    context 'when the percentages of an A/B test add up to more than 100' do
+      let(:live_settings) do
+        %i[
+          doc_auth_vendor_lexis_nexis_percent
+          doc_auth_vendor_socure_percent
+          doc_auth_vendor_switching_enabled
+          idv_available
+        ]
+      end
+      let(:file) do
+        {
+          'doc_auth_vendor_lexis_nexis_percent' => 60,
+          'doc_auth_vendor_socure_percent' => 60,
+          'doc_auth_vendor_switching_enabled' => true,
+          'idv_available' => false,
+        }
+      end
 
       it_behaves_like 'a file that is not used', RuntimeError
     end
