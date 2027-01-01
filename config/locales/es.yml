@@ -781,7 +781,7 @@ doc_auth.info.verify_at_post_office_instruction: Ingrese su información en lín
 doc_auth.info.verify_at_post_office_link_text: Obtenga más información sobre la verificación en persona
 doc_auth.info.verify_identity: Le pediremos su identificación, número de teléfono y otros datos personales para verificar su identidad comparándola con los registros públicos.
 doc_auth.info.verify_online_description: Puede utilizar una libreta o tarjeta de pasaporte, licencia de conducir o una identificación estatal de los EE. UU.
-doc_auth.info.verify_online_description_mdl_and_passport_card: Puede usar una libreta or tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
+doc_auth.info.verify_online_description_mdl_and_passport_card: Puede usar una libreta o tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
 doc_auth.info.verify_online_instruction: Deberá tomar fotos de su documento de identidad para verificar su identidad en línea.
 doc_auth.info.verify_online_instruction_selfie: Tómese una selfi y fotos de su identificación.
 doc_auth.info.verify_online_link_text: Obtenga más información sobre la verificación en línea
@@ -1885,7 +1885,7 @@ nds.idv_welcome.consent_html: Al marcar esta casilla, usted permite que %{app_na
 nds.idv_welcome.consent_link: privacidad y seguridad
 nds.idv_welcome.how_we_protect_heading: Cómo protegemos sus datos
 nds.idv_welcome.how_we_protect_info: Solo usamos lo que usted ingresa para verificar su identidad con la Administración del Seguro Social. Su información nunca se compartirá ni se venderá fuera del Gobierno.
-nds.idv_welcome.id_types_mdl_and_passport_card: Debe tener una libreta or tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil o una tarjeta de identificación estatal.
+nds.idv_welcome.id_types_mdl_and_passport_card: Debe tener una libreta o tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil o una tarjeta de identificación estatal.
 nds.idv_welcome.intro: '%{sp_name} necesita que verifique su identidad. La mayoría de las personas terminan en unos 7 minutos.'
 nds.idv_welcome.title: Verifique su identidad
 nds.idv_welcome.what_youll_need: Lo que necesitará
@@ -2099,7 +2099,7 @@ notices.forgot_password.resend_email_success: Enviamos otro correo electrónico 
 notices.password_changed: Cambió su contraseña.
 notices.phishing_warning_html: Los teléfonos son vulnerables a %{common_scams_link_html}. Si es posible, %{ft_unlock_setup_link_html} para mayor seguridad de la cuenta.
 notices.phone_confirmed: Se agregó un teléfono a su cuenta.
-notices.piv_cac_configured: Agregue su identificación de empleado gubernamental.
+notices.piv_cac_configured: Se agregó una identificación de empleado gubernamental a su cuenta.
 notices.privacy.privacy_act_statement: Declaración de Privacidad y seguridad
 notices.privacy.security_and_privacy_practices: Prácticas de seguridad y declaración de privacidad
 notices.resend_confirmation_email.success: Enviamos otro correo electrónico de confirmación.
@@ -2574,7 +2574,7 @@ user_mailer.agent_proofing_failure.help_center_html: Por favor, visite nuestro %
 user_mailer.agent_proofing_failure.help_center_link: 'centro de ayuda de %{app_name}'
 user_mailer.agent_proofing_failure.subject: Completemos su verificación de identidad
 user_mailer.agent_proofing_succeeded.alert_lead: No lo retrase
-user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html}: confirme su cuenta antes del final del día %{deadline} para comenzar ha acceder a sus servicios gubernamentales.'
+user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html}: confirme su cuenta antes del final del día %{deadline} para comenzar a acceder a sus servicios gubernamentales.'
 user_mailer.agent_proofing_succeeded.body: 'Verificamos su identidad el %{verified_at}. Confirmar su cuenta le permite:'
 user_mailer.agent_proofing_succeeded.bullet1: Acceder a su cuenta de My Social Security y a otros servicios gubernamentales con una sola cuenta segura.
 user_mailer.agent_proofing_succeeded.bullet2: Proteger su información personal
@@ -2676,7 +2676,7 @@ user_mailer.multi_factor_authentication.auth_app_deleted: Se eliminó una aplica
 user_mailer.multi_factor_authentication.authentication_methods_link: métodos de autenticación
 user_mailer.multi_factor_authentication.backup_codes_added: Se añadieron códigos de recuperación como método de autenticación
 user_mailer.multi_factor_authentication.backup_codes_deleted: Los códigos de recuperación se eliminaron de sus métodos de autenticación
-user_mailer.multi_factor_authentication.change_password_link: restablecer su contraseña
+user_mailer.multi_factor_authentication.change_password_link: restablezca su contraseña
 user_mailer.multi_factor_authentication.instructions_html: Si no fue usted, %{change_password_link_html} y cambie sus %{authentication_methods_link_html} inmediatamente.
 user_mailer.multi_factor_authentication.new_auth_added: Se ha añadido un nuevo método de autenticación a su cuenta de %{app_name}
 user_mailer.multi_factor_authentication.phone_added: Se añadió un número de teléfono como método de autenticación.
@@ -2695,7 +2695,7 @@ user_mailer.new_device_sign_in_after_2fa.reset_password: restablezca la contrase
 user_mailer.new_device_sign_in_after_2fa.subject: Nuevo inicio de sesión y autenticación con su cuenta de %{app_name}
 user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: Cuenta bloqueada
 user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: Autenticado
-user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Inicia sesión con contraseña
+user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Inició sesión con contraseña
 user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Error al autenticar
 user_mailer.new_device_sign_in_attempts.new_sign_in_from: El nuevo inicio de sesión se encuentra potencialmente en %{location}
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: Su correo electrónico y su contraseña de %{app_name} se usaron para ingresar desde un nuevo dispositivo, pero <strong>no se logró la autenticación</strong>.
@@ -2703,12 +2703,12 @@ user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Su correo electró
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: Su correo electrónico y su contraseña de %{app_name} se usaron para ingresar desde un nuevo dispositivo, pero <strong>no se logró la autenticación</strong>.
 user_mailer.new_device_sign_in_before_2fa.info_p2: Si reconoce esta actividad, no tiene que hacer nada.
 user_mailer.new_device_sign_in_before_2fa.info_p3_html: La autenticación de dos factores protege su cuenta contra un acceso no autorizado. Si no fue usted, %{reset_password_link_html}.
-user_mailer.new_device_sign_in_before_2fa.reset_password: restablezca de inmediato su contraseña.
+user_mailer.new_device_sign_in_before_2fa.reset_password: restablezca de inmediato su contraseña
 user_mailer.new_device_sign_in_before_2fa.subject: Nuevo inicio de sesión con su cuenta de %{app_name}
 user_mailer.password_changed.disavowal_link: restablezca su contraseña
 user_mailer.password_changed.help_html: Si usted no hizo este cambio, %{disavowal_link_html}. Para obtener más ayuda, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
 user_mailer.password_changed.intro_html: Tiene una contraseña nueva para su cuenta de %{app_name_html}.
-user_mailer.personal_key_regenerated.help_html: <p>Se acaba de emitir una nueva clave personal de 16 caracteres para su cuenta de %{app_name}. Está recibiendo este correo electrónico comprobar que se trata de usted. </p><p>Si acaba de iniciar sesión y restablecer su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no acaba de restablecer su clave personal o no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta. </li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal</strong>. Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
+user_mailer.personal_key_regenerated.help_html: <p>Se acaba de emitir una nueva clave personal de 16 caracteres para su cuenta de %{app_name}. Está recibiendo este correo electrónico para comprobar que se trata de usted. </p><p>Si acaba de iniciar sesión y restablecer su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no acaba de restablecer su clave personal o no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta. </li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal</strong>. Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
 user_mailer.personal_key_regenerated.intro: Nueva clave personal emitida
 user_mailer.personal_key_regenerated.subject: Alerta de seguridad de la cuenta
 user_mailer.personal_key_sign_in.help_html: <p>Su cuenta de %{app_name} acaba de ser usada para iniciar sesión con su clave personal de 16 caracteres. Está recibiendo este correo electrónico para comprobar que se trata de usted.</p><p>Si acaba de iniciar sesión con su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no inició sesión con una clave personal, o si no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta.</li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal.</strong> Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
