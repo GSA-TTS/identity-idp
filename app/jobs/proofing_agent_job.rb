@@ -62,6 +62,8 @@ class ProofingAgentJob < ApplicationJob
     applicant_pii[:uuid_prefix] = current_sp&.app_id
     applicant_pii[:uuid] = user.uuid
 
+    record_verifier_agent_pathway(correlation_id)
+
     proofing_result = make_vendor_proofing_requests(
       timer:,
       applicant_pii:,
@@ -170,6 +172,17 @@ class ProofingAgentJob < ApplicationJob
   end
 
   private
+
+  # A verification by an agency's verifier agent follows the non-biometric
+  # pathway of NIST SP 800-63A-4 section 4.2.6.1, a person comparing the
+  # applicant's face with the portrait, which section 4.2.6 requires recorded.
+  def record_verifier_agent_pathway(correlation_id)
+    return if correlation_id.blank? || !IdentityConfig.store.verifier_agents_enabled
+    return if !VerifierAgentVerification.exists?(uuid: correlation_id)
+
+    proofing_components[:verification_pathway] = VerifierAgentVerification::VERIFICATION_PATHWAY
+    proofing_components[:comparison_method] = VerifierAgentVerification::COMPARISON_METHOD
+  end
 
   # @return [ProofingAgent::ProofingResult]
   def make_vendor_proofing_requests(
