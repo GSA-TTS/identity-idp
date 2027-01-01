@@ -31,5 +31,22 @@ RSpec.describe NDS::AnonymousMailer, type: :mailer do
       )
       expect(mail.html_part.body).to have_link(href: sign_up_register_url(request_id:))
     end
+
+    context 'when the request is in another language' do
+      let(:locale) { :es }
+
+      it 'links to pages in the same language as the email' do
+        I18n.with_locale(locale) do
+          expect(mail.html_part.body).to have_link(
+            t('nds.anonymous_mailer.password_reset_missing_user.try_different_email'),
+            href: new_user_session_url(request_id:, locale:),
+          )
+          expect(mail.html_part.body).to have_link(
+            t('anonymous_mailer.password_reset_missing_user.create_new_account'),
+            href: sign_up_register_url(request_id:, locale:),
+          )
+        end
+      end
+    end
   end
 end
