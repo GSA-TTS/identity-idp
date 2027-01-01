@@ -789,7 +789,7 @@ doc_auth.info.verify_with_clear1: '¿Ha usado CLEAR® antes? Verifique su identi
 doc_auth.info.verify_with_clear1_link_text: Más información sobre cómo vincular cuentas
 doc_auth.info.welcome_sp_reproof_alert: Por su seguridad, %{sp_name} requiere que verifique su identidad nuevamente.
 doc_auth.info.you_entered: 'Usted ingresó:'
-doc_auth.instructions.bullet1: Tener un libreta o tarjeta de pasaporte, licencia de conducir o una tarjeta de identificación estatal de los EE. UU.
+doc_auth.instructions.bullet1: Tener una libreta o tarjeta de pasaporte, licencia de conducir o una tarjeta de identificación estatal de los EE. UU.
 doc_auth.instructions.bullet1_mdl_and_passport_card: Debe tener una libreta o tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
 doc_auth.instructions.bullet2: Ingresar su número de Seguro Social
 doc_auth.instructions.bullet3: Hacer coincidir su número de teléfono
