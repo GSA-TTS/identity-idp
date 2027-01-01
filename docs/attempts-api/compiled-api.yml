@@ -1699,7 +1699,6 @@ components:
                                 type: string
                                 enum:
                                   - age does not meet minimum requirements
-                                  - must be a string
                             phone:
                               type: array
                               items:
@@ -1717,6 +1716,7 @@ components:
                                   - is too long (maximum is 9 characters)
                                   - is too short (minimum is 9 characters)
                                   - Enter a nine-digit Social Security number
+                                  - Please fill in this field.
                                   - must contain only digits
                                   - must be a string
                             id_type:
@@ -1787,25 +1787,34 @@ components:
                               type: array
                               items:
                                 type: string
-                                enum:
-                                  - cannot be blank
-                                  - is too long (maximum is 255 characters)
-                                  - has invalid characters
+                                anyOf:
+                                  - enum:
+                                      - cannot be blank
+                                      - is too long (maximum is 255 characters)
+                                  - pattern: ^has invalid characters \(.+\)$
+                                    description: |
+                                      Names the characters that are not allowed, for example `has invalid characters (1, 2)`
                             address2:
                               type: array
                               items:
                                 type: string
-                                enum:
-                                  - is too long (maximum is 255 characters)
-                                  - has invalid characters
+                                anyOf:
+                                  - enum:
+                                      - is too long (maximum is 255 characters)
+                                  - pattern: ^has invalid characters \(.+\)$
+                                    description: |
+                                      Names the characters that are not allowed, for example `has invalid characters (1, 2)`
                             city:
                               type: array
                               items:
                                 type: string
-                                enum:
-                                  - cannot be blank
-                                  - is too long (maximum is 255 characters)
-                                  - has invalid characters
+                                anyOf:
+                                  - enum:
+                                      - cannot be blank
+                                      - is too long (maximum is 255 characters)
+                                  - pattern: ^has invalid characters \(.+\)$
+                                    description: |
+                                      Names the characters that are not allowed, for example `has invalid characters (1, 2)`
                             state:
                               type: array
                               items:
@@ -1826,12 +1835,14 @@ components:
                                 type: string
                                 enum:
                                   - is too long (maximum is 64 characters)
+                                  - must be a string
                             state_id.jurisdiction:
                               type: array
                               items:
                                 type: string
                                 enum:
                                   - is too long (maximum is 64 characters)
+                                  - must be a string
                             state_id.expiration_date:
                               type: array
                               items:
@@ -1839,6 +1850,7 @@ components:
                                 enum:
                                   - must be in YYYY-MM-DD format
                                   - is too long (maximum is 10 characters)
+                                  - must be a string
                             state_id.issue_date:
                               type: array
                               items:
@@ -1846,6 +1858,7 @@ components:
                                 enum:
                                   - must be in YYYY-MM-DD format
                                   - is too long (maximum is 10 characters)
+                                  - must be a string
                             base:
                               type: array
                               description: The overall structure of the request
