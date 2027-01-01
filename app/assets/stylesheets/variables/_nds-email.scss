@@ -1,0 +1,51 @@
+// Identity design system tokens, resolved to values that email clients support
+$background-primary: #fff;
+$background-secondary: rgb(230, 232, 237);
+$text-primary: #000c1f;
+$text-secondary: rgb(89, 97, 109);
+$base: #001c48;
+$base-dark: #001637;
+$secondary: #e21d3e;
+$secondary-dark: #ad142b;
+$border-tertiary: rgb(230, 232, 237);
+$info-lighter: #f5f9fc;
+$warning-lighter: #faf5e6;
+$shadow-large: 0 10px 40px rgb(1, 14, 36, 8%);
+$stroke-hairline: 1px;
+$font-family:
+  'Inter Variable',
+  'Inter Web',
+  -apple-system,
+  blinkmacsystemfont,
+  'Segoe UI',
+  roboto,
+  helvetica,
+  arial,
+  sans-serif;
+$font-regular: 400;
+$text-weight-body-m-emphasis: 500;
+$text-weight-label-m-emphasis: 500;
+$text-weight-heading-section: 600;
+$text-body-m: 16px;
+$text-body-s: 12px;
+$text-heading-section: 24px;
+$text-line-height-body: 1.5;
+$text-line-height-heading-section: 1.2;
+$text-letter-spacing-label: -0.01em;
+$text-letter-spacing-heading-section: -0.02em;
+$text-secondary-on-info: rgb(86, 95, 108);
+$text-secondary-on-warning: rgb(88, 94, 101);
+$space-2: 2px;
+$space-4: 4px;
+$space-8: 8px;
+$space-12: 12px;
+$space-16: 16px;
+$space-20: 20px;
+$space-24: 24px;
+$space-32: 32px;
+$space-40: 40px;
+$space-48: 48px;
+$space-64: 64px;
+$space-96: 96px;
+$radius-24: 24px;
+$radius-pill: 9999px;

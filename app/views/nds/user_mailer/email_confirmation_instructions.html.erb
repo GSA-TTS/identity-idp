@@ -1,0 +1,12 @@
+<p class="lead">
+  <%= t('nds.user_mailer.email_confirmation_instructions.header', intro: @first_sentence) %>
+  <%= t('nds.user_mailer.email_confirmation_instructions.time_limit', confirmation_period: @confirmation_period) %>
+</p>
+
+<%= render 'nds/user_mailer/shared/action',
+           label: t('nds.user_mailer.email_confirmation_instructions.link_text'),
+           url: sign_up_create_email_confirmation_url(
+             _request_id: @request_id,
+             confirmation_token: @token,
+             locale: @locale,
+           ) %>

@@ -16,6 +16,7 @@
 #
 class UserMailer < ActionMailer::Base
   include Mailable
+  include NDSMailer
   include LocaleHelper
   include DestructiveAccountResetConcern
   include AccountRecoveryConcern
@@ -38,19 +39,19 @@ class UserMailer < ActionMailer::Base
     ),
   )
 
-  layout 'mailer'
-
   def email_confirmation_instructions(token, request_id:)
     with_user_locale(user) do
       presenter = ConfirmationEmailPresenter.new(user, view_context)
-      @first_sentence = presenter.first_sentence
+      @first_sentence = nds_email? ? presenter.nds_first_sentence : presenter.first_sentence
       @confirmation_period = presenter.confirmation_period
       @request_id = request_id
       @locale = locale_url_param
       @token = token
       mail(
         to: email_address.email,
-        subject: t('user_mailer.email_confirmation_instructions.subject'),
+        subject: nds_email? ?
+          t('nds.user_mailer.email_confirmation_instructions.subject') :
+          t('user_mailer.email_confirmation_instructions.subject'),
       )
     end
   end
@@ -69,13 +70,13 @@ class UserMailer < ActionMailer::Base
       @request_id = request_id
       @gpo_verification_pending_profile = user.gpo_verification_pending_profile?
       @in_person_verification_pending_profile = user.in_person_pending_profile?
-      @hide_title = @gpo_verification_pending_profile || @in_person_verification_pending_profile
+      @hide_title = @gpo_verification_pending_profile ||
+                    (@in_person_verification_pending_profile && !nds_email?)
       mail(
         to: email_address.email,
-        subject: t(
-          'user_mailer.reset_password_instructions.subject',
-          app_name: APP_NAME,
-        ),
+        subject: nds_email? ?
+          t('nds.user_mailer.reset_password_instructions.subject', app_name: APP_NAME) :
+          t('user_mailer.reset_password_instructions.subject', app_name: APP_NAME),
       )
     end
   end

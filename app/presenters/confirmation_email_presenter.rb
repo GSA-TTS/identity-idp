@@ -20,6 +20,14 @@ class ConfirmationEmailPresenter
     end
   end
 
+  def nds_first_sentence
+    if user.confirmed_at?
+      I18n.t('nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed')
+    else
+      I18n.t('nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed')
+    end
+  end
+
   def app_link
     view.link_to(APP_NAME, view.root_url, class: 'gray')
   end

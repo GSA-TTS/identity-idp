@@ -7,6 +7,14 @@ class UserMailerPreview < ActionMailer::Preview
       )
   end
 
+  def email_confirmation_instructions_nds
+    UserMailer.with(user: user, email_address: email_address_record, nds: true)
+      .email_confirmation_instructions(
+        SecureRandom.hex,
+        request_id: SecureRandom.uuid,
+      )
+  end
+
   def signup_with_your_email
     UserMailer.with(user: user, email_address: email_address_record)
       .signup_with_your_email(request_id: SecureRandom.uuid)
@@ -21,6 +29,22 @@ class UserMailerPreview < ActionMailer::Preview
   def reset_password_instructions_with_pending_gpo_letter
     UserMailer.with(
       user: user_with_pending_gpo_letter, email_address: email_address_record,
+    ).reset_password_instructions(
+      token: SecureRandom.hex, request_id: SecureRandom.hex,
+    )
+  end
+
+  def reset_password_instructions_nds
+    UserMailer.with(
+      user: user, email_address: email_address_record, nds: true,
+    ).reset_password_instructions(
+      token: SecureRandom.hex, request_id: SecureRandom.hex,
+    )
+  end
+
+  def reset_password_instructions_with_pending_gpo_letter_nds
+    UserMailer.with(
+      user: user_with_pending_gpo_letter, email_address: email_address_record, nds: true,
     ).reset_password_instructions(
       token: SecureRandom.hex, request_id: SecureRandom.hex,
     )

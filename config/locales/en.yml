@@ -1898,6 +1898,10 @@ nds.link_sent.heading: Your phone is connected
 nds.link_sent.instructions: Follow the instructions to capture your ID photos and selfie, then return here to finish.
 nds.link_sent.keep_open: Keep this page open.
 nds.links.cancel_account_creation: Cancel account creation
+nds.mailer.gsa_name: 'U.S. General Services Administration'
+nds.mailer.help_link: Help Center
+nds.mailer.official_communication: This is an official communication of the %{agency}.
+nds.mailer.privacy_link: Privacy policy
 nds.manage_phone.heading: Manage phone settings
 nds.manage_phone.info_html: Choose how to get your code at <span class="text-no-wrap">%{phone}</span>. If it’s a landline, choose Phone call.
 nds.manage_phone.one_number_instruction: You must have more than one phone number to select a different default.
@@ -2052,6 +2056,19 @@ nds.totp_setup.new.step_1: Enter a nickname
 nds.totp_setup.new.step_2: Open your preferred authentication app
 nds.totp_setup.new.step_3: Scan the QR code or enter the set up code manually in your authentication app
 nds.totp_verification.invalid_code_body: That code is invalid. Enter the current code from your authentication app.
+nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: 'Confirm your new email address'
+nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 'Confirm your email address'
+nds.user_mailer.email_confirmation_instructions.header: '%{intro} to protect your account and receive important notices.'
+nds.user_mailer.email_confirmation_instructions.link_text: Confirm email address
+nds.user_mailer.email_confirmation_instructions.subject: 'Confirm your email address'
+nds.user_mailer.email_confirmation_instructions.time_limit: You have %{confirmation_period} to confirm.
+nds.user_mailer.reset_password_instructions.gpo_letter_description: 'If you reset your password, you’ll need to verify your identity again.'
+nds.user_mailer.reset_password_instructions.gpo_letter_header: 'Resetting your password will cancel the code in your letter'
+nds.user_mailer.reset_password_instructions.ignore: 'Didn’t request this? Ignore this email.'
+nds.user_mailer.reset_password_instructions.intro: 'We received a request to reset your %{app_name} password.'
+nds.user_mailer.reset_password_instructions.link_text: Reset your password
+nds.user_mailer.reset_password_instructions.subject: Reset your %{app_name} password
+nds.user_mailer.reset_password_instructions.warning_html: 'Report suspicious activity to the <a href="%{url}">%{app_name} Help Center</a>. We’ll never ask for your password, security codes or other sensitive information by email, phone or text.'
 nds.verify_info.address: Address
 nds.verify_info.intro: Make sure this is correct. We’ll check it against official records.
 nds.verify_password.heading: Enter your password
