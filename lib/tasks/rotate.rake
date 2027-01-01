@@ -53,7 +53,9 @@ namespace :rotate do
   desc 'hmac fingerprinter key'
   task hmac_fingerprinter_key: :environment do
     num_users = User.count
+    num_phone_opt_outs = PhoneNumberOptOut.count
     progress = new_progress_bar('Users', num_users)
+    progress_phone_number_opt_outs = new_progress_bar('PhoneNumberOptOuts', num_phone_opt_outs)
 
     User.find_in_batches.with_index do |users, _batch|
       User.transaction do
@@ -62,6 +64,26 @@ namespace :rotate do
           progress&.increment
         rescue StandardError => err # Don't use user.email in output...
           Kernel.puts "Error with user id:#{user.id} #{err.message} #{err.backtrace}"
+        end
+      end
+    end
+
+    PhoneNumberOptOut.find_in_batches do |phone_number_opt_outs|
+      PhoneNumberOptOut.transaction do
+        phone_number_opt_outs.each do |phone_number_opt_out|
+          next if phone_number_opt_out.phone.blank?
+          fingerprint = Pii::Fingerprinter.fingerprint(phone_number_opt_out.formatted_phone)
+          # The number opted out again after the key changed, so it has a row already
+          next if PhoneNumberOptOut.exists?(phone_fingerprint: fingerprint)
+
+          # rubocop:disable Rails/SkipsModelValidations
+          phone_number_opt_out.update_columns(phone_fingerprint: fingerprint)
+          # rubocop:enable Rails/SkipsModelValidations
+        rescue StandardError => err # Don't use the phone number in output...
+          Kernel.puts "Error with phone number opt out id:#{phone_number_opt_out.id} " \
+                      "#{err.message} #{err.backtrace}"
+        ensure
+          progress_phone_number_opt_outs&.increment
         end
       end
     end
