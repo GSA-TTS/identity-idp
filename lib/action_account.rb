@@ -49,7 +49,7 @@ class ActionAccount
 
           * #{basename} deactivate-duplicate uuid1 uuid2
 
-          * #{basename} close-inconclusive-duplicate uuid1 uuid2
+          * #{basename} clear-duplicate uuid1 uuid2
         Options:
     EOS
   end

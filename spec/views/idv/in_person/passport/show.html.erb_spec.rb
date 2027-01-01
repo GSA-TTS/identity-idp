@@ -199,6 +199,15 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
       expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
+    it 'identifies the purpose of the name fields (WCAG 1.3.5)' do
+      expect(rendered).to have_css(
+        "[name='in_person_passport[passport_surname]'][autocomplete='family-name']",
+      )
+      expect(rendered).to have_css(
+        "[name='in_person_passport[passport_first_name]'][autocomplete='given-name']",
+      )
+    end
+
     it 'puts the same passport fields to the passport path' do
       expect(rendered).to have_css(
         "form[action='#{idv_in_person_passport_url}']:not([data-nds-submit-gate])",
