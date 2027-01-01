@@ -65,12 +65,6 @@ make test     # run everything
 | [`config/application.yml.default`](config/application.yml.default) | Every setting and feature flag, with its default |
 | [`config/locales`](config/locales) | Text in English, Spanish, French, and Chinese |
 
-## Before you change something
-
-- **Keep personal information out of logs.** That includes analytics events and anything in a `FormResponse`.
-- **Put text in all four languages.** Strings live in `config/locales`, not in code. Run `make normalize_yaml` after editing them.
-- **Add a changelog line.** One commit in each pull request needs one. [The contributing guide](CONTRIBUTING.md#changelog-messages) has the format.
-
 ## Learn more
 
 **How it works**
@@ -95,6 +89,6 @@ make test     # run everything
 
 ## Contribute
 
-Read [the contributing guide](CONTRIBUTING.md). If you do not work on Login.gov, start with the [guidelines for external contributors](EXTERNAL_CONTRIBUTORS.md).
+Read [the contributing guide](CONTRIBUTING.md) before you change something. Coding agents should also read [`AGENTS.md`](AGENTS.md). If you do not work on Login.gov, start with the [guidelines for external contributors](EXTERNAL_CONTRIBUTORS.md).
 
 This project is in the [public domain](LICENSE.md).
