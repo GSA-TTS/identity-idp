@@ -61,7 +61,9 @@ RSpec.describe CompletionsPresenter do
     end
 
     context 'when the service provider has no friendly name' do
-      let(:current_sp) { create(:service_provider, friendly_name: nil) }
+      let(:current_sp) do
+        create(:service_provider).tap { |sp| sp.update_column(:friendly_name, nil) }
+      end
 
       it 'falls back to the agency name' do
         expect(presenter.sp_name).to eq(current_sp.agency.name)

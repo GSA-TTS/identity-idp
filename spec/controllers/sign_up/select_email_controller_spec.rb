@@ -57,7 +57,7 @@ RSpec.describe SignUp::SelectEmailController do
     end
 
     context 'when the service provider has no friendly name' do
-      let(:sp) { create(:service_provider, friendly_name: nil) }
+      let(:sp) { create(:service_provider).tap { |sp| sp.update_column(:friendly_name, nil) } }
 
       it 'falls back to the agency name' do
         response
