@@ -1714,6 +1714,29 @@ describe('document-capture/components/acuant-capture', () => {
     );
   });
 
+  it('still adds the image if its fingerprint cannot be computed', async () => {
+    const onChange = sinon.stub();
+    sinon.stub(window.crypto.subtle, 'digest').rejects(new Error('digest failed'));
+    try {
+      const { getByLabelText } = render(
+        <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
+          <AcuantCapture
+            label="Image"
+            name="front"
+            onChange={onChange}
+            requestedAcuantDocumentType={AcuantDocumentType.ID}
+          />
+        </AcuantContextProvider>,
+      );
+      uploadFile(getByLabelText('Image'), validUpload);
+      await waitFor(() => expect(onChange).to.have.been.calledOnce());
+
+      expect(onChange.firstCall.args[1]).to.include({ fingerprint: null });
+    } finally {
+      window.crypto.subtle.digest.restore();
+    }
+  });
+
   it('logs clicks', async () => {
     const trackEvent = sinon.stub();
     const { getByText, getByLabelText } = render(
