@@ -14,7 +14,7 @@ class SecurityEvent < ApplicationRecord
   ].freeze
 
   NAME_PAYLOAD_ATTRIBUTES = %i[
-    first_name middle_name last_name prior_first_name prior_last_name dob
+    first_name middle_name last_name prior_first_name prior_last_name dob password_copy_updated
   ].freeze
 
   belongs_to :user
@@ -58,6 +58,15 @@ class SecurityEvent < ApplicationRecord
       updated.middle_name = name_payload[:middle_name]
       updated.last_name = name_payload[:last_name]
     end
+  end
+
+  # Whether step 1 (NameOfRecordUpdateConcern) rewrote the password copy with this change
+  def password_copy_updated?
+    name_payload[:password_copy_updated] == true
+  end
+
+  def mark_password_copy_updated!
+    update!(name_payload: name_payload.merge(password_copy_updated: true))
   end
 
   # @param [Pii::Attributes] pii

@@ -7741,7 +7741,7 @@ module AnalyticsEvents
   # @param [Boolean] success Whether the name was updated
   # @param [String] issuer Issuer of the agency that sent the change
   # @param [String, nil] mismatch_reason Why the change was discarded: prior_name,
-  #   first_name_changed or dob
+  #   first_name_changed, dob or already_current (the profile already had the new name)
   def name_update_applied(success:, issuer:, mismatch_reason: nil, **extra)
     track_event(:name_update_applied, success:, issuer:, mismatch_reason:, **extra)
   end

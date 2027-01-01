@@ -8,6 +8,7 @@ RSpec.feature 'confirming a name of record change from an agency' do
   let(:user) { create(:user, :proofed) }
   let(:enabled) { true }
   let(:prior_last_name) { 'MCFAKERSON' }
+  let(:dob) { '1938-10-06' }
 
   before do
     allow(IdentityConfig.store).to receive(:name_update_from_agency_enabled).and_return(enabled)
@@ -25,7 +26,7 @@ RSpec.feature 'confirming a name of record change from an agency' do
         last_name: 'NEWNAME',
         prior_first_name: 'FAKEY',
         prior_last_name:,
-        dob: '1938-10-06',
+        dob:,
       },
     )
   end
@@ -144,6 +145,33 @@ RSpec.feature 'confirming a name of record change from an agency' do
       expect(page).to have_content(t('users.name_update.mismatch'))
       expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('MCFAKERSON')
       expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
+    end
+  end
+
+  context 'when the profile already has the new name from another verification' do
+    let(:dob) { '1990-01-01' }
+
+    before do
+      profile = user.active_profile
+      pii = profile.decrypt_pii(user.password)
+      pii.last_name = 'NEWNAME'
+      profile.encrypt_pii(pii, user.password)
+      profile.save!
+    end
+
+    scenario 'the change is discarded without a new personal key, email or agency credit' do
+      recovery_copy = user.active_profile.encrypted_pii_recovery_multi_region
+
+      sign_in_live_with_2fa(user)
+
+      expect(page).to have_current_path(account_path)
+      expect(page).not_to have_content(t('users.name_update.mismatch'))
+      profile = user.active_profile.reload
+      expect(profile.encrypted_pii_recovery_multi_region).to eq(recovery_copy)
+      expect(profile.proofing_components.to_h).not_to have_key('name_of_record_update')
+      expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
+      expect(ActionMailer::Base.deliveries.map(&:subject))
+        .not_to include(t('user_mailer.verified_name_updated.subject', app_name: APP_NAME))
     end
   end
 

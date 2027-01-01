@@ -5,6 +5,7 @@
 #
 # 1. When the password is entered (before MFA), rewrite the password copy of the verified PII with
 #    the new middle and last name. Only then is the password available.
+#    The change records that this step ran, and step 2 runs only for a change that has it.
 # 2. Once fully authenticated, issue a new personal key for the recovery copy from the cached PII
 #    and show it, as fix_broken_personal_key_url does. Rotating the key needs MFA, so a password
 #    alone can't replace it. Without a password at sign-in (PIV/CAC), the existing password page
@@ -19,7 +20,16 @@ module NameOfRecordUpdateConcern
   # @param [Pii::Attributes] pii the active profile's PII, just decrypted with the password
   def apply_name_update_to_password_copy(password, pii)
     name_update = SecurityEvent.pending_name_update_for(current_user)
-    return if name_update.blank? || pii.blank? || name_update.name_update_applied_to?(pii)
+    return if name_update.blank? || pii.blank? || name_update.password_copy_updated?
+
+    if name_update.name_update_applied_to?(pii)
+      # The profile got this name another way (for example by verifying again): nothing to apply.
+      name_update.update!(encrypted_payload: nil)
+      analytics.name_update_applied(
+        success: false, issuer: name_update.issuer, mismatch_reason: :already_current,
+      )
+      return
+    end
 
     if (mismatch_reason = name_update.name_update_mismatch(pii))
       name_update.update!(encrypted_payload: nil)
@@ -31,7 +41,10 @@ module NameOfRecordUpdateConcern
     profile = current_user.active_profile
     updated_pii = name_update.apply_name_update(pii)
     profile.encrypt_password_pii(updated_pii, password)
-    profile.save!
+    Profile.transaction do
+      profile.save!
+      name_update.mark_password_copy_updated!
+    end
     Pii::Cacher.new(current_user, user_session).save_decrypted_pii(updated_pii, profile.id)
   end
 
@@ -43,8 +56,14 @@ module NameOfRecordUpdateConcern
     return if name_update.blank?
 
     pii = Pii::Cacher.new(current_user, user_session).fetch(current_user.active_profile.id)
-    if pii.present? && name_update.name_update_applied_to?(pii)
-      return name_update_personal_key_url(name_update, pii)
+    if pii.present? && name_update.password_copy_updated?
+      if name_update.name_update_applied_to?(pii)
+        return name_update_personal_key_url(name_update, pii)
+      end
+
+      # The profile changed after step 1: the change no longer applies.
+      name_update.update!(encrypted_payload: nil)
+      return
     end
 
     # Signed in without a password (PIV/CAC), or the change arrived after sign-in: ask for it on
