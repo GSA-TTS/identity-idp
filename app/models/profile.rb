@@ -410,7 +410,7 @@ class Profile < ApplicationRecord
   end
 
   # @param [Pii::Attributes] pii
-  def encrypt_pii(pii, password)
+  def encrypt_pii(pii, password, personal_key: nil)
     encrypt_ssn_fingerprint(pii)
     encrypt_compound_pii_fingerprint(pii)
     encryptor = Encryption::Encryptors::PiiEncryptor.new(password)
@@ -418,7 +418,7 @@ class Profile < ApplicationRecord
     self.encrypted_pii_multi_region = encryptor.encrypt(
       pii.to_json, user_uuid: user.uuid
     )
-    encrypt_recovery_pii(pii)
+    encrypt_recovery_pii(pii, personal_key:)
   end
 
   # @param [Pii::Attributes] pii

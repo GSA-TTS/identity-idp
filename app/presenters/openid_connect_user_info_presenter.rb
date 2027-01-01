@@ -187,7 +187,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   def street_address
-    [ial2_data.address1, ial2_data.address2].compact.join("\n")
+    [ial2_data.address1, ial2_data.address2].compact_blank.join("\n")
   end
 
   def stringify_attr(attribute)
