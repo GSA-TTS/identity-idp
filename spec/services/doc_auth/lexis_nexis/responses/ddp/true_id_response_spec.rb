@@ -147,6 +147,10 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
       expect(extra_attributes).to have_key(:reference)
     end
 
+    it 'logs the TrueID transaction reason code' do
+      expect(response.extra_attributes[:transaction_reason_code]).to eq('trueid_pass')
+    end
+
     it 'excludes pii fields from logging' do
       expect(response.extra_attributes.keys).to_not include(*described_class::PII_EXCLUDES)
     end
