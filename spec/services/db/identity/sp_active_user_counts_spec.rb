@@ -153,6 +153,23 @@ RSpec.describe Db::Identity::SpActiveUserCounts do
         'total_ial2_active' => 1,
       )
     end
+
+    it 'counts users as ial1 active when their ial2 activity was before the window' do
+      create(
+        :service_provider_identity,
+        user_id: users[0].id,
+        service_provider_record: sp1,
+        last_ial1_authenticated_at: now,
+        last_ial2_authenticated_at: fiscal_start_date - 1.day,
+      )
+
+      result = subject.overall(fiscal_start_date)
+
+      expect(result.first).to include(
+        'total_ial1_active' => 1,
+        'total_ial2_active' => 0,
+      )
+    end
   end
 
   describe '.overall_apg' do
