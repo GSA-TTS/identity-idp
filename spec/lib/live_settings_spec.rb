@@ -157,7 +157,21 @@ RSpec.describe LiveSettings do
         }
       end
 
-      it_behaves_like 'a file that is not used', RuntimeError
+      it 'keeps all of the current values and names the test in the error' do
+        expect { refresh }.to_not change { IdentityConfig.store }
+
+        expect(NewRelic::Agent).to have_received(:notice_error).with(
+          an_instance_of(LiveSettings::AbTestError)
+            .and(having_attributes(message: 'DOC_AUTH_VENDOR: bucket percentages exceed 100')),
+        )
+        expect(Rails.logger).to have_received(:error).with(
+          {
+            name: 'live_settings_failed',
+            error: 'LiveSettings::AbTestError',
+            ab_test: 'DOC_AUTH_VENDOR',
+          }.to_json,
+        )
+      end
     end
 
     context 'when the file is not valid YAML' do

@@ -70,6 +70,37 @@ RSpec.describe IdentityConfig do
       expect(IdentityConfig::LIVE_SETTINGS & read_at_load).to be_empty
     end
 
+    it 'lists all of the percentages of an A/B test or none of them' do
+      expect(settings_read_by_buckets(AbTests::DOC_AUTH_VENDOR)).to include(
+        :doc_auth_vendor_switching_enabled,
+        :doc_auth_vendor_socure_percent,
+        :doc_auth_vendor_lexis_nexis_percent,
+      )
+
+      AbTests.all.each_pair do |name, ab_test|
+        settings = settings_read_by_buckets(ab_test)
+        live = settings & IdentityConfig::LIVE_SETTINGS
+        expect(live).to be_empty.or(match_array(settings)),
+                        "#{name} has live settings #{live}, but not #{settings - live}"
+      end
+    end
+
+    # The settings that the percentages of an A/B test are read from
+    def settings_read_by_buckets(ab_test)
+      buckets = ab_test.instance_variable_get(:@buckets)
+      return [] if !buckets.is_a?(Proc)
+
+      read = []
+      config = Object.new
+      config.define_singleton_method(:method_missing) do |name|
+        read << name
+        # Turns switches on, so that the percentages behind them are read too
+        IdentityConfig.store.public_send(name).then { |value| value == false || value }
+      end
+      buckets.call(config)
+      read.uniq
+    end
+
     # Reads in constants and class bodies, and in the methods of the same file that they call,
     # such as RateLimiter::CACHED_RATE_LIMIT_CONFIG. Reads in other methods and in lambdas are live.
     def settings_read_at_load(tree)
