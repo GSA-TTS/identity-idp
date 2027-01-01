@@ -2500,7 +2500,7 @@ user_authorization_confirmation.continue: 继续
 user_authorization_confirmation.currently_logged_in: '你已用以下电邮登入:'
 user_authorization_confirmation.or: 或者
 user_authorization_confirmation.sign_in: 换电邮
-user_mailer.account_connected_to_sp.intro_html: 要断开您的帐户与 %{sp_name}、%{sign_in_link_html} 的连接，请转到侧边栏中的“您的已连接服务”，然后单击服务下方的“断开连接”。
+user_mailer.account_connected_to_sp.intro_html: 要断开您的帐户与 %{sp_name} 的连接，%{sign_in_link_html}，转到侧边栏中的“您的互联服务”，然后点击服务下方的“切断连接”。
 user_mailer.account_connected_to_sp.sign_in_link: 请登录您的帐户
 user_mailer.account_connected_to_sp.subject: 您已将您的帐户关联到 %{sp_name}。
 user_mailer.account_disconnected_from_sp.intro: 如果您想重新关联您的账户，请访问%{sp_name}。
@@ -2642,13 +2642,13 @@ user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 如需要更
 user_mailer.in_person_failed_suspected_fraud.body.intro: 我们知道你曾经试图通过 %{app_name} 验证身份，但是你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed_suspected_fraud.greeting: 你好，
 user_mailer.in_person_failed_suspected_fraud.subject: 你的身份未能亲身被验证。
-user_mailer.in_person_failed.body.with_cta: 点击按钮或复制下面的链接，尝试通过 %{sp_or_app_name} 再次验证你的身份。
+user_mailer.in_person_failed.body.with_cta: 点击按钮或复制下面的链接，尝试通过 %{sp_or_app_name} 再次验证你的身份。如果你仍然遇到问题，请联系你要访问的政府机构。
 user_mailer.in_person_failed.body.without_cta: 请尝试从 %{sp_name}的网站再次验证你的身份。如果你仍然遇到问题，请联系你要访问的政府机构。
 user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
 user_mailer.in_person_failed.verifying_identity: '验证你的身份时:'
 user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
-user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照绝对没有过期。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
+user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照必须在有效期内。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
 user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
 user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
 user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
@@ -2656,8 +2656,8 @@ user_mailer.in_person_ready_to_verify_reminder.greeting: 你好，
 user_mailer.in_person_ready_to_verify_reminder.heading.one: 你距离亲身验证身份截止日期还有 %{count} 天
 user_mailer.in_person_ready_to_verify_reminder.heading.other: 你距离亲身验证身份截止日期还有 %{count} 天
 user_mailer.in_person_ready_to_verify_reminder.intro: 不要错过到你附近邮局验证身份的机会。完成这一步以访问 %{sp_name}。
-user_mailer.in_person_ready_to_verify_reminder.subject.one: 第二天去邮局验证身份。
-user_mailer.in_person_ready_to_verify_reminder.subject.other: 过%{count} 天去邮局验证身份。
+user_mailer.in_person_ready_to_verify_reminder.subject.one: 请在未来一天内到邮局验证你的身份
+user_mailer.in_person_ready_to_verify_reminder.subject.other: 请在未来 %{count} 天内到邮局验证你的身份
 user_mailer.in_person_ready_to_verify.subject: 你可以在 %{app_name} 亲身验证身份了
 user_mailer.in_person_verified.greeting: 你好，
 user_mailer.in_person_verified.intro: 你于 %{date}在 %{location} 邮局成功地验证了身份。
@@ -2691,7 +2691,7 @@ user_mailer.multi_factor_authentication.webauthn_platform_deleted: 面部或触�
 user_mailer.new_device_sign_in_after_2fa.authentication_methods: 身份证实方法
 user_mailer.new_device_sign_in_after_2fa.info_p1: 你的 %{app_name} 电邮和密码在一个新设备上被用来登录和进行身份验证。
 user_mailer.new_device_sign_in_after_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
-user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你，%{reset_password_link_html} 并立即改变你的验%{authentication_methods_link_html}。
+user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你，%{reset_password_link_html} 并立即改变你的%{authentication_methods_link_html}。
 user_mailer.new_device_sign_in_after_2fa.reset_password: 重设密码
 user_mailer.new_device_sign_in_after_2fa.subject: '%{app_name} 账户有新的登录和身份验证'
 user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: 帳戶已被鎖定
@@ -2701,7 +2701,7 @@ user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 身份�
 user_mailer.new_device_sign_in_attempts.new_sign_in_from: 新登录可能是在 %{location}
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>%{count}次都没通过身份证实</strong>。
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: 你的 %{app_name} 点邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
 user_mailer.new_device_sign_in_before_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
 user_mailer.new_device_sign_in_before_2fa.info_p3_html: 双重身份验证保护你账户不受未经授权的访问。如果不是你，请马上 %{reset_password_link_html}.
 user_mailer.new_device_sign_in_before_2fa.reset_password: 重设密码
@@ -2729,7 +2729,7 @@ user_mailer.reset_password_instructions.gpo_letter_header: 你的信件已寄出
 user_mailer.reset_password_instructions.header_html: '如果您提出了此请求，请点击重置您的密码继续。<br/><br/>如果您没有提出此请求，请勿更改您的密码。请向我们的帮助中心报告任何可疑活动。<br/><br/>我们绝不会通过电子邮件、电话或短信要求您分享您的密码、安全代码或其他敏感信息。'
 user_mailer.reset_password_instructions.link_text: 重设你的密码
 user_mailer.reset_password_instructions.subject: 您的 %{app_name} 账户已请求重置密码
-user_mailer.signup_with_your_email.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{app_name_html}的 %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.signup_with_your_email.help_html: 如果你没有要求设立新账户或怀疑有错， 请访问 %{app_name_html}的 %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.signup_with_your_email.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能用它设立新账户。要使用你现有账户登录，请点击以下链接。 如果你未试图用此电邮地址登录，可以忽略这一信息。
 user_mailer.signup_with_your_email.link_text: 请到 %{app_name}
 user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
