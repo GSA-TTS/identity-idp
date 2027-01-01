@@ -262,7 +262,7 @@ RSpec.describe NativeAppPage do
     end
 
     context 'when the page asks for a PRF result' do
-      before { html.sub!('<form ', '<form data-prf-salt="+/8=" ') }
+      let(:html) { super().sub('<form ', '<form data-prf-salt="+/8=" ') }
 
       it 'gives the salt as a native passkey API takes it, and the field for the result' do
         expect(page[:webauthn]).to include(prf_salt: '-_8')
@@ -338,7 +338,7 @@ RSpec.describe NativeAppPage do
     end
 
     context 'when the page asks for a PRF result' do
-      before { html.sub!('data-user', 'data-prf-salt="+/8=" data-user') }
+      let(:html) { super().sub('data-user', 'data-prf-salt="+/8=" data-user') }
 
       it 'gives the salt, and has the phone check who is holding it' do
         expect(page[:webauthn]).to include(prf_salt: '-_8', user_verification: 'required')

@@ -148,6 +148,13 @@ module Test
         ],
       ),
       Page.new(
+        key: 'capture-password-passkey',
+        title: 'Use a passkey instead of a password (sign in)',
+        flow: SIGN_IN,
+        template: 'password_capture/passkey',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
         key: 'piv-cac-setup-from-sign-in',
         title: 'Add PIV/CAC after sign in',
         flow: SIGN_IN,
@@ -1184,6 +1191,13 @@ module Test
           Permutation.new(label: 'Phone verified toast', params: { toast: '1' }),
           Permutation.new(label: 'Verify by mail', params: { gpo: '1' }),
         ],
+      ),
+      Page.new(
+        key: 'idv-enter-password-passkey',
+        title: 'Use a passkey instead of a password (finish verifying)',
+        flow: IDV,
+        template: 'idv/enter_password/passkey',
+        permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
         key: 'idv-forgot-password',
