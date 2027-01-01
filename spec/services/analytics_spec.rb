@@ -58,6 +58,8 @@ RSpec.describe Analytics do
 
   before do
     allow(request).to receive(:cookie_jar).and_return({ nds_layout: }) if request
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+      .and_return(['urn:gov:gsa:openidconnect:sp:allowed'])
   end
 
   describe '#track_event' do
@@ -123,19 +125,33 @@ RSpec.describe Analytics do
     end
 
     context 'when there is no sp' do
-      let(:bucket) { nil }
       let(:sp) { nil }
+
       before do
         allow(request).to receive(:cookie_jar).and_return({})
       end
 
-      it 'does not indicate a ui refresh bucket' do
-        stub_const(
-          'IdentityConfig::GIT_BRANCH',
-          'my branch',
-        )
+      it 'indicates that a direct visitor has the legacy UI' do
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'legacy'))
 
-        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+        analytics.track_event('Trackable Event')
+      end
+
+      it 'indicates that a direct visitor has the new UI when it is enabled' do
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_enabled).and_return(true)
+
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'nds'))
+
+        analytics.track_event('Trackable Event')
+      end
+
+      it 'does not indicate a ui refresh bucket for a request from a server' do
+        allow(request).to receive(:session_options).and_return({ skip: true })
+
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: nil))
 
         analytics.track_event('Trackable Event')
       end
