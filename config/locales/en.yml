@@ -134,6 +134,9 @@ account.verified_information.full_name: Full name
 account.verified_information.phone_number: Phone number
 account.verified_information.ssn: Social Security number
 account.welcome: Welcome
+acting_for.heading: Who are you signing in for?
+acting_for.intro: If you choose someone else, %{service} sees that you are acting for them.
+acting_for.oneself: Yourself
 anonymous_mailer.password_reset_missing_user.create_new_account: create a new account
 anonymous_mailer.password_reset_missing_user.info_no_account: You tried to reset your %{app_name} password but we don’t have an account linked to this email address.
 anonymous_mailer.password_reset_missing_user.subject: Email not found
@@ -2179,6 +2182,7 @@ representatives.errors.unknown_code: That code isn’t right, or it no longer wo
 representatives.errors.unknown_scope: Choose at least one thing they can do.
 representatives.errors.unknown_to_service: You haven’t signed in to that service with %{app_name} yet. Sign in there once, then enter the code again.
 representatives.heading: People who can act for you
+representatives.last_used: Last signed in for you on %{date}
 representatives.remove.button: Remove
 representatives.remove.heading: Remove %{name}?
 representatives.remove.intro: '%{name} won’t be able to act for you at %{service} anymore. What they already did there doesn’t change.'

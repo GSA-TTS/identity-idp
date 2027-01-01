@@ -106,6 +106,7 @@ module Api
             name:,
             approved_at: grant.approved_at,
             expires_at: grant.expires_at,
+            last_used_at: grant.last_used_at,
           }
         end
 

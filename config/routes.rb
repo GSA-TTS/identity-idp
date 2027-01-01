@@ -438,6 +438,9 @@ Rails.application.routes.draw do
     post '/user_authorization_confirmation' => 'users/authorization_confirmation#create'
     match '/user_authorization_confirmation/reset' => 'users/authorization_confirmation#destroy',
           as: :reset_user_authorization, via: %i[put delete]
+    get '/acting_for' => 'users/acting_for#new', as: :acting_for
+    post '/acting_for' => 'users/acting_for#create'
+
     get '/sts/consent' => 'users/sts_consent#new', as: :sts_consent
     post '/sts/consent' => 'users/sts_consent#create'
     get '/sts/consent/cancel' => 'users/sts_consent#cancel', as: :sts_consent_cancel

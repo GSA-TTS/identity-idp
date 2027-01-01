@@ -21,6 +21,8 @@ class ServiceProviderIdentity < ApplicationRecord
   has_one :agency, through: :service_provider_record
 
   belongs_to :email_address
+  # Set while the user's latest sign-in to the service is for someone else
+  belongs_to :representative_grant
 
   scope :not_deleted, -> { where(deleted_at: nil) }
 
