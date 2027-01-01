@@ -160,7 +160,6 @@ components.captcha_submit_button.mock_score_disclaimer: 只针对内部
 components.captcha_submit_button.mock_score_label: reCAPTCHA 分数：（0.0 - 1.0）
 components.clipboard_button.label: 复制
 components.clipboard_button.tooltip: 复制了！
-components.countdown_alert.time_remaining_html: 余下 %{countdown_html}
 components.download_button.label: 下载
 components.input.errors.date: 请输入日期
 components.input.errors.date_invalid: 请输入有效的日期
