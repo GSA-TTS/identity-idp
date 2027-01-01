@@ -50,13 +50,16 @@ RSpec.describe 'PUT /api/verifier_agents/roster' do
     expect(VerifierAgent.active_for(user)).to have_attributes(location_id: 'LOC-0042')
   end
 
-  it 'links an entry by account UUID' do
-    push_roster({ team_uuid:, agents: [entry.except(:email).merge(login_uuid: user.uuid)] })
+  it "links an entry by the agency's own ID for the person, and no other" do
+    identity = create(:agency_identity, user:, agency: create(:agency), uuid: SecureRandom.uuid)
+    link = lambda do |login_uuid, agency_id|
+      push_roster({ team_uuid:, agency_id:, agents: [entry.except(:email).merge(login_uuid:)] })
+      JSON.parse(response.body)['agents'].sole['linked']
+    end
 
-    expect(JSON.parse(response.body)['agents']).to eq(
-      [{ 'id' => 'roster-entry-1',
-         'linked' => true }],
-    )
+    expect(link.call(identity.uuid, identity.agency_id)).to eq(true)
+    expect(link.call(identity.uuid, create(:agency).id)).to eq(false)
+    expect(link.call(user.uuid, identity.agency_id)).to eq(false)
   end
 
   it 'removes entries left out, at once' do

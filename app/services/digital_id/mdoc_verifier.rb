@@ -23,6 +23,8 @@ module DigitalId
     DIGESTS = { 'SHA-256' => 'SHA256', 'SHA-384' => 'SHA384', 'SHA-512' => 'SHA512' }.freeze
     EMBEDDED = 24
     MAX_CHAIN = 4
+    # The extended key usage of a certificate that signs mobile driver's licenses
+    MDL_DOCUMENT_SIGNER = '1.0.18013.5.1.2'
 
     # @param [String] device_response The CBOR bytes
     # @param [Array<Array>] session_transcripts The transcripts the response may be bound to. One
@@ -80,6 +82,8 @@ module DigitalId
       roots = Array(trusted_issuers[doc_type]).map { |pem| OpenSSL::X509::Certificate.new(pem) }
       raise Error.new(:untrusted_issuer) if roots.empty?
 
+      raise Error.new(:untrusted_issuer) if !document_signer?(signer, doc_type)
+
       certificate = signer
       MAX_CHAIN.times do
         raise Error.new(:issuer_certificate_validity) if !valid_now?(certificate)
@@ -88,10 +92,30 @@ module DigitalId
           raise Error.new(:issuer_certificate_validity) if !valid_now?(root)
           return root
         end
-        certificate = intermediates.find { |candidate| issued_by?(certificate, candidate) }
+        certificate = intermediates.find do |candidate|
+          certificate_authority?(candidate) && issued_by?(certificate, candidate)
+        end
         break if certificate.nil?
       end
       raise Error.new(:untrusted_issuer)
+    end
+
+    # Without this, anyone holding a document signer's key could certify more signers with it.
+    def certificate_authority?(certificate)
+      extensions = certificate.extensions.to_h { |extension| [extension.oid, extension.value] }
+      extensions['basicConstraints'].to_s.include?('CA:TRUE') &&
+        (extensions['keyUsage'].nil? || extensions['keyUsage'].include?('Certificate Sign'))
+    end
+
+    # A state's root certifies other things too, such as readers and revocation lists. ISO 18013-5
+    # requires a certificate that signs mobile driver's licenses to say that is what it is for.
+    def document_signer?(signer, doc_type)
+      return true if doc_type != Config::STATE_MDL_DOC_TYPE
+      usage = signer.extensions.find { |extension| extension.oid == 'extendedKeyUsage' }
+      usage.present? && OpenSSL::ASN1.decode(usage.value_der).value.map(&:oid)
+        .include?(MDL_DOCUMENT_SIGNER)
+    rescue OpenSSL::OpenSSLError
+      false
     end
 
     def issued_by?(certificate, issuer)

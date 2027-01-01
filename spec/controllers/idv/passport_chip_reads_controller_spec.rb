@@ -376,6 +376,29 @@ RSpec.describe Idv::PassportChipReadsController do
           'verified' => false, 'error' => 'portrait_missing',
         )
       end
+
+      context 'and it was read' do
+        let(:photo) { "biometric header\xFF\xD8\xFFthis passport".b }
+        let(:chip_data_groups) { super().merge(2 => photo) }
+
+        it 'keeps the photo for the selfie' do
+          expect(JSON.parse(response.body)).to include('verified' => true, 'next' => 'selfie')
+          expect(PassportChip::StoredPortrait.image_for(document_capture_session.uuid))
+            .to end_with('this passport'.b)
+        end
+
+        context 'but has no picture in it' do
+          let(:photo) { 'no picture here'.b }
+
+          it 'refuses the read, and keeps no photo from an earlier one' do
+            expect(JSON.parse(response.body)).to eq(
+              'verified' => false, 'error' => 'portrait_unreadable',
+            )
+            expect(document_capture_session.reload.load_result.success?).to eq(false)
+            expect(PassportChip::StoredPortrait.image_for(document_capture_session.uuid)).to be_nil
+          end
+        end
+      end
     end
 
     context 'when the chip has an Active Authentication key' do

@@ -102,7 +102,7 @@ RSpec.describe DigitalId::Presentation do
         )
         signer = digital_id_certificate(
           subject: '/C=US/ST=AZ/CN=Spec State Signer', key: signer_key, issuer: root,
-          issuer_key: root_key
+          issuer_key: root_key, usage: DigitalId::MdocVerifier::MDL_DOCUMENT_SIGNER
         )
         { root:, root_key:, signer:, signer_key: }
       end

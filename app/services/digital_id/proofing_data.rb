@@ -23,6 +23,8 @@ module DigitalId
     def error
       return :elements_missing if REQUIRED.any? { |name| text(name).blank? }
       return :elements_missing if date('birth_date').nil?
+      minimum_age = IdentityConfig.store.idv_min_age_years
+      return :minimum_age if date('birth_date') > today - minimum_age.years
       expiry = date('expiry_date')
       return :document_expired if expiry && expiry < today
       nil

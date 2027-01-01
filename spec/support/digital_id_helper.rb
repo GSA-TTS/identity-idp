@@ -4,7 +4,7 @@ module DigitalIdHelper
   CURVE = 'prime256v1'.freeze
 
   def digital_id_certificate(subject:, key:, issuer: nil, issuer_key: nil, ca: false,
-                             not_before: 1.day.ago, not_after: 1.year.from_now)
+                             not_before: 1.day.ago, not_after: 1.year.from_now, usage: nil)
     certificate = OpenSSL::X509::Certificate.new
     certificate.version = 2
     certificate.serial = SecureRandom.random_number(2 ** 64)
@@ -19,6 +19,7 @@ module DigitalIdHelper
     certificate.add_extension(
       extensions.create_extension('basicConstraints', ca ? 'CA:TRUE' : 'CA:FALSE', true),
     )
+    certificate.add_extension(extensions.create_extension('extendedKeyUsage', usage)) if usage
     certificate.sign(issuer_key || key, OpenSSL::Digest.new('SHA256'))
     certificate
   end
@@ -30,7 +31,7 @@ module DigitalIdHelper
       root = digital_id_certificate(subject: '/C=US/CN=Spec IACA', key: root_key, ca: true)
       signer = digital_id_certificate(
         subject: '/C=US/CN=Spec Document Signer', key: signer_key, issuer: root,
-        issuer_key: root_key
+        issuer_key: root_key, usage: DigitalId::MdocVerifier::MDL_DOCUMENT_SIGNER
       )
       { root:, root_key:, signer:, signer_key: }
     end
@@ -99,7 +100,9 @@ module DigitalIdHelper
     issuer_auth = DigitalId::Cose.sign1(
       issuer[:signer_key],
       payload: CBOR.encode(CBOR::Tagged.new(24, CBOR.encode(mso))),
-      unprotected: { DigitalId::Cose::X5CHAIN => issuer[:signer].to_der },
+      unprotected: {
+        DigitalId::Cose::X5CHAIN => issuer[:chain]&.map(&:to_der) || issuer[:signer].to_der,
+      },
     )
     device_name_spaces = CBOR::Tagged.new(24, CBOR.encode({}))
     authentication = CBOR.encode(

@@ -92,6 +92,16 @@ RSpec.describe DigitalId::ProofingData do
     end
   end
 
+  context 'with someone under the minimum age' do
+    before { allow(IdentityConfig.store).to receive(:idv_min_age_years).and_return(18) }
+
+    it 'cannot be used until the birthday they reach it' do
+      elements['org.iso.23220.1/birth_date'] = { 'birth_date' => '2008-12-16' }
+      expect(described_class.new(result, today: Date.new(2026, 12, 15)).error).to eq(:minimum_age)
+      expect(described_class.new(result, today: Date.new(2026, 12, 16)).error).to be_nil
+    end
+  end
+
   context 'when the document it was made from has expired' do
     let(:elements) { super().merge('org.iso.23220.1/expiry_date' => '2026-12-01') }
 

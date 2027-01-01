@@ -78,6 +78,59 @@ RSpec.describe DigitalId::MdocVerifier do
     end
   end
 
+  context 'with a signer certified through another certificate' do
+    let(:middle_is_authority) { true }
+    let(:mdoc) do
+      issuer = digital_id_issuer
+      middle_key = OpenSSL::PKey::EC.generate('prime256v1')
+      middle = digital_id_certificate(
+        subject: '/C=US/CN=Spec Middle', key: middle_key, issuer: issuer[:root],
+        issuer_key: issuer[:root_key], ca: middle_is_authority
+      )
+      key = OpenSSL::PKey::EC.generate('prime256v1')
+      signer = digital_id_certificate(
+        subject: '/C=US/CN=Spec Second Signer', key:, issuer: middle, issuer_key: middle_key,
+      )
+      { issuer: { signer:, signer_key: key, chain: [signer, middle] } }
+    end
+
+    it 'accepts it when that certificate is an authority' do
+      expect(result.error).to be_nil
+    end
+
+    context 'that is only a document signer' do
+      let(:middle_is_authority) { false }
+
+      it 'refuses it' do
+        expect(result.error).to eq(:untrusted_issuer)
+        expect(result.elements).to eq({})
+      end
+    end
+  end
+
+  context 'with a mobile driver license' do
+    let(:doc_type) { 'org.iso.18013.5.1.mDL' }
+    let(:trusted_issuers) { digital_id_trusted_issuers(doc_type) }
+    let(:mdoc) { { doc_type: } }
+
+    it 'accepts a signer whose certificate is for signing them' do
+      expect(result.error).to be_nil
+    end
+
+    [nil, 'clientAuth'].each do |usage|
+      it "refuses a signer the state certified for #{usage || 'nothing in particular'}" do
+        key = OpenSSL::PKey::EC.generate('prime256v1')
+        signer = digital_id_certificate(
+          subject: '/C=US/CN=Spec Other', key:, issuer: digital_id_issuer[:root],
+          issuer_key: digital_id_issuer[:root_key], usage:
+        )
+        mdoc[:issuer] = { signer:, signer_key: key }
+
+        expect(result.error).to eq(:untrusted_issuer)
+      end
+    end
+  end
+
   context 'with a security object signed by another key' do
     let(:mdoc) do
       { issuer: digital_id_issuer.merge(signer_key: OpenSSL::PKey::EC.generate('prime256v1')) }

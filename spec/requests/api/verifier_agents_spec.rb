@@ -8,6 +8,7 @@ RSpec.describe 'verifier agent API' do
 
   let(:team_uuid) { 'team-uuid-1' }
   let(:enabled) { true }
+  let(:attested) { true }
   let(:origin) { 'http://www.example.com' }
   let(:fake_client) { WebAuthn::FakeClient.new(origin) }
   let(:agent_user) { create(:user, :fully_registered, password: RequestHelper::VALID_PASSWORD) }
@@ -46,6 +47,8 @@ RSpec.describe 'verifier agent API' do
                                         'agency_name' => 'Sample Agency' }],
       passport_chip_csca_certificates: [country_certificate.to_pem],
     )
+    allow_any_instance_of(Api::VerifierAgents::VerificationsController)
+      .to receive(:app_attested?) { attested }
     allow(DocAuth::Dos::Requests::MrzRequest).to receive(:new).and_return(
       instance_double(
         DocAuth::Dos::Requests::MrzRequest,
@@ -256,6 +259,28 @@ RSpec.describe 'verifier agent API' do
     )
 
     expect(json(agent_session)).to eq(error: 'portrait_missing')
+  end
+
+  context 'when the phone did not prove it runs the app' do
+    let(:attested) { false }
+
+    it 'refuses what it says it read, and asks the app to attest the nonce it was given' do
+      agent_session = signed_in(agent_user)
+      person = signed_in(subject_user)
+      send_json(agent_session, :post, '/api/verifier_agent/verifications')
+      started = json(agent_session)
+      send_json(person, :post, '/api/verifier_agent/consent', code: started[:consent][:code])
+      path = "/api/verifier_agent/verifications/#{started[:id]}/evidence"
+      agent_session.get path
+      nonce = json(agent_session)[:nonce]
+      expect(agent_session.session[:app_attestation_challenge]).to include('value' => nonce)
+
+      # A made-up document sent beside it does not excuse the chip read
+      send_json(agent_session, :post, path, chip_evidence(nonce).merge(mock_document: { a: 1 }))
+
+      expect(json(agent_session)).to eq(error: 'attestation')
+      expect(VerifierAgentVerification.find_by(uuid: started[:id]).status).to eq('consented')
+    end
   end
 
   it 'refuses an agent removed from the roster at the next step' do

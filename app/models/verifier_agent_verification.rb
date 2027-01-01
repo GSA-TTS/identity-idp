@@ -52,6 +52,9 @@ class VerifierAgentVerification < ApplicationRecord
   validates :status, inclusion: { in: STATUSES }
   validates :location_id, :expires_at, presence: true
 
+  # However it ends, including by timing out or by a change to the roster
+  after_update_commit :discard_held_evidence, unless: :open?
+
   scope :open, -> { where(status: OPEN_STATUSES) }
 
   def self.for_consent_code(code)
@@ -135,6 +138,10 @@ class VerifierAgentVerification < ApplicationRecord
   end
 
   private
+
+  def discard_held_evidence
+    VerifierAgents::HeldEvidence.discard(self)
+  end
 
   def settle_proofing!
     result = proofing_result

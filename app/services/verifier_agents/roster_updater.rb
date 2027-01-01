@@ -108,7 +108,8 @@ module VerifierAgents
 
     def account_for(entry)
       if entry[:login_uuid].present?
-        User.find_by(uuid: entry[:login_uuid].to_s)
+        # Agencies know a person by an ID of their own, never by the account's
+        AgencyIdentity.find_by(uuid: entry[:login_uuid].to_s, agency_id:)&.user
       else
         address = EmailAddress.find_with_email(entry[:email].to_s)
         address.user if address&.confirmed_at.present?

@@ -64,6 +64,16 @@ RSpec.describe DigitalId::Jose do
     end
   end
 
+  describe '.decrypt with an authentication tag of another length' do
+    it 'refuses it, even when what is left of it is right' do
+      *rest, tag = digital_id_jwe('hello', key).split('.')
+      short = described_class.encode64(described_class.decode64(tag).byteslice(0, 4))
+
+      expect { described_class.decrypt([*rest, short].join('.'), key) }
+        .to raise_error(DigitalId::Error)
+    end
+  end
+
   describe '.sign' do
     it 'makes an ES256 signature the public key verifies' do
       header, payload, signature = described_class.sign({ 'a' => 1 }, key:, header: {}).split('.')

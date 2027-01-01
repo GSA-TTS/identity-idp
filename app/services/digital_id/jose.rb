@@ -8,6 +8,7 @@ module DigitalId
   module Jose
     CURVE = 'prime256v1'
     ENCRYPTIONS = { 'A128GCM' => 16, 'A256GCM' => 32 }.freeze
+    TAG_BYTES = 16
 
     module_function
 
@@ -66,7 +67,10 @@ module DigitalId
       cipher = OpenSSL::Cipher.new("aes-#{key_length * 8}-gcm").decrypt
       cipher.key = content_key
       cipher.iv = decode64(parts[2])
-      cipher.auth_tag = decode64(parts[4])
+      # OpenSSL takes a tag cut down to as little as a byte, which would be easy to guess
+      tag = decode64(parts[4])
+      raise Error.new(:decryption) if tag.bytesize != TAG_BYTES
+      cipher.auth_tag = tag
       cipher.auth_data = parts[0]
       cipher.update(decode64(parts[3])) + cipher.final
     rescue JSON::ParserError

@@ -72,7 +72,6 @@ module Api
       def destroy
         if @verification.open?
           @verification.cancel!
-          ::VerifierAgents::HeldEvidence.discard(@verification)
           analytics.verifier_agent_verification_cancelled(**verifier_agent_analytics(@verification))
         end
         render json: { status: @verification.status }
@@ -87,6 +86,9 @@ module Api
         end
 
         nonce = SecureRandom.urlsafe_base64(32)
+        # The same value is what the app attests, so the read is tied to this phone and this request
+        session[AppAttestationConcern::CHALLENGE_SESSION_KEY] =
+          { 'value' => nonce, 'issued_at' => Time.zone.now.to_i }
         session[EVIDENCE_NONCE_KEY] =
           { 'value' => nonce,
             'verification' => @verification.uuid,
@@ -108,6 +110,7 @@ module Api
           )
         end
         issued = session.delete(EVIDENCE_NONCE_KEY)
+        return render_error('attestation', :unprocessable_content) if !evidence_attested?
         return render_error('nonce', :unprocessable_content) if !nonce_matches?(issued)
 
         result = ::VerifierAgents::Evidence.new(params:, nonce: params[:nonce].to_s).call
@@ -204,12 +207,19 @@ module Api
         end
 
         @verification.flag_fraud!(reason)
-        ::VerifierAgents::HeldEvidence.discard(@verification)
         analytics.verifier_agent_fraud_flagged(reason:, **verifier_agent_analytics(@verification))
         render json: { status: @verification.status }
       end
 
       private
+
+      # A made-up document, which only works where that is switched on, comes from a browser
+      def evidence_attested?
+        app_attested? ||
+          (params[:mock_document].present? && params[:passport_chip].blank? &&
+            params[:mdl_proximity].blank? &&
+            FeatureManagement.verifier_agents_mock_evidence_enabled?)
+      end
 
       def confirm_agent
         reason = inactive_reason

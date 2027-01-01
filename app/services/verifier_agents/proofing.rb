@@ -35,7 +35,6 @@ module VerifierAgents
       verification.update!(risk_signals: risk.signals)
       if risk.blocking?
         verification.stop_for_review!
-        HeldEvidence.discard(verification)
         return Result.new(success: true)
       end
 
@@ -48,7 +47,6 @@ module VerifierAgents
       ssn_rate_limiter.increment!
 
       verification.update!(status: 'proofing', document_capture_session: session)
-      HeldEvidence.discard(verification)
 
       ::ProofingAgent::ProofUser.new(proof_params).call(
         proofing_agent_id: agent.dashboard_id,
