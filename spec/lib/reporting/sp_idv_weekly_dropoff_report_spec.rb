@@ -217,4 +217,12 @@ RSpec.describe Reporting::SpIdvWeeklyDropoffReport do
       )
     end
   end
+
+  describe '#out_of_band_query' do
+    it 'has balanced parentheses' do
+      query = report.out_of_band_query(time_range.end.end_of_day)
+
+      expect(query.count('(')).to eq(query.count(')'))
+    end
+  end
 end

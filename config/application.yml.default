@@ -417,6 +417,9 @@ minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
 native_app_android_apps: '[]'
 native_app_association_enabled: false
+native_app_attestation_allow_development: false
+native_app_attestation_android_root_certificates: '[]'
+native_app_attestation_enabled: false
 native_app_ios_app_ids: '[]'
 native_app_ios_app_store_id: ''
 native_app_push_adapter: test
@@ -650,6 +653,7 @@ verify_personal_key_max_attempts: 5
 version_headers_enabled: false
 voice_otp_pause_time: '0.5s'
 voice_otp_speech_rate: 'slow'
+webauthn_native_app_origins_enabled: false
 weekly_auth_funnel_report_config: '[]'
 
 development:

@@ -13,7 +13,7 @@ module Idv
       before_action :initialize_pii_from_user, only: [:show]
 
       def show
-        if idv_session.ipp_aamva_document_capture_session_uuid.present?
+        if idv_session.ipp_aamva_document_capture_session_uuid.present? || wait_page_poll_request?
           process_aamva_async_state
           return
         end

@@ -360,6 +360,8 @@ test:
     active: false
 
 development:
+  # The names are made up, but sound like real partners, so that pages read the way they will for
+  # people. The issuer says which sample app each one is.
   'https://rp1.serviceprovider.com/auth/saml/metadata':
     agency_id: 2
     metadata_url: 'http://localhost:3000/test/saml/metadata'
@@ -371,11 +373,11 @@ development:
       - 'saml_test_sp'
     logo: 'generic.svg'
     agency: 'GSA'
-    friendly_name: 'Awesome test SP'
+    friendly_name: 'Bureau of Lakes and Ferries'
 
   'urn:gov:gsa:SAML:2.0.profiles:sp:sso:localhost':
     agency_id: 1
-    friendly_name: 'Example SAML App'
+    friendly_name: 'National Orchard Service'
     acs_url: 'http://localhost:4567/consume'
     sp_initiated_login_url: 'http://localhost:4567/test/saml'
     assertion_consumer_logout_service_url: 'http://localhost:4567/slo_logout'
@@ -395,7 +397,7 @@ development:
       - 'sp_micropurchase'
     agency: 'TTS Acquisition'
     logo: '18f.svg'
-    friendly_name: 'Micro-purchase Dev'
+    friendly_name: 'Small Purchases Desk'
     return_to_sp_url: 'http://localhost:3000'
     attribute_bundle:
       - email
@@ -409,7 +411,7 @@ development:
       - 'sp_rails_demo'
     agency: '18F'
     agency_id: 1
-    friendly_name: '18F Test Service Provider'
+    friendly_name: 'Office of Public Lighthouses'
     logo: 'generic.svg'
     return_to_sp_url: 'http://localhost:3003'
     attribute_bundle:
@@ -432,7 +434,7 @@ development:
   'urn:gov:gsa:openidconnect:development':
     redirect_uris:
       - 'gov.gsa.openidconnect.development://result'
-    friendly_name: 'Example iOS App'
+    friendly_name: 'Trail Passport'
     agency: '18F'
     agency_id: 1
     logo: 'generic.svg'
@@ -448,7 +450,7 @@ development:
       - 'http://localhost:9292/logout'
     certs:
       - 'sp_sinatra_demo'
-    friendly_name: 'Example OIDC App'
+    friendly_name: 'Lake Permits Online'
     in_person_proofing_enabled: true
 
   'urn:gov:gsa:openidconnect:sp:sinatra_pkce':
@@ -462,7 +464,7 @@ development:
       - 'http://localhost:9292/logout'
     certs:
       - 'sp_sinatra_demo'
-    friendly_name: 'Example OIDC App with PKCE'
+    friendly_name: 'Ferry Pass'
     in_person_proofing_enabled: true
     pkce: true
 
@@ -470,7 +472,7 @@ development:
     agency: 'GSA'
     certs:
       - 'sp_expressjs_demo'
-    friendly_name: 'Example OIDC Client (Express.js)'
+    friendly_name: 'Orchard Grants'
     logo: '18f.svg'
     redirect_uris:
       - 'http://localhost:9393/'
@@ -480,7 +482,7 @@ development:
     agency: 'GSA'
     certs:
       - 'sp_gin_demo'
-    friendly_name: 'Example OIDC Client (Gin)'
+    friendly_name: 'Covered Bridge Registry'
     logo: '18f.svg'
     redirect_uris:
       - 'http://localhost:8080/'
@@ -490,7 +492,7 @@ development:
     agency: 'GSA'
     certs:
       - 'sp_phoenix_demo'
-    friendly_name: 'Example OIDC Client (Phoenix)'
+    friendly_name: 'Volunteer Weather Stations'
     logo: '18f.svg'
     redirect_uris:
       - 'http://localhost:4000/'
@@ -505,7 +507,7 @@ development:
       - 'http://localhost:3000/test/oidc/auth_result'
     certs:
       - 'sp_sinatra_demo'
-    friendly_name: 'Example Test OIDC SP'
+    friendly_name: 'Lighthouse Keeper Applications'
     in_person_proofing_enabled: true
 
 # These are fake production service providers needed for the

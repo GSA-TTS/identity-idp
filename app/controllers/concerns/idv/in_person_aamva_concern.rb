@@ -4,6 +4,8 @@ module Idv
   module InPersonAamvaConcern
     extend ActiveSupport::Concern
 
+    include WaitPagePollConcern
+
     def start_aamva_async_state
       return if idv_session.ipp_aamva_document_capture_session_uuid
 
@@ -30,6 +32,7 @@ module Idv
 
     def process_aamva_async_state
       current_state = load_aamva_async_state
+      return render_wait_page_poll_ready if wait_page_poll_request? && !current_state.in_progress?
 
       if current_state.done?
         handle_aamva_async_done(current_state)

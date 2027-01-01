@@ -79,6 +79,20 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.index ["uuid"], name: "index_agency_identities_on_uuid", unique: true
   end
 
+  create_table "app_attestation_keys", force: :cascade do |t|
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "key_id", null: false, comment: "sensitive=false"
+    t.text "public_key", null: false, comment: "sensitive=false"
+    t.string "app_id", null: false, comment: "sensitive=false"
+    t.boolean "development", default: false, null: false, comment: "sensitive=false"
+    t.string "signing_cert_digests", default: [], null: false, comment: "sensitive=false", array: true
+    t.bigint "sign_count", default: 0, null: false, comment: "sensitive=false"
+    t.datetime "last_verified_at", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["platform", "key_id"], name: "index_app_attestation_keys_on_platform_and_key_id", unique: true
+  end
+
   create_table "app_push_devices", force: :cascade do |t|
     t.bigint "user_id", null: false, comment: "sensitive=false"
     t.bigint "device_id", comment: "sensitive=false"

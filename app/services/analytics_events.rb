@@ -498,6 +498,15 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the request carried a valid app attestation
+  # @param [String, nil] platform Platform named by the request, "ios" or "android"
+  # @param [Boolean, nil] enrolled Whether the attested key was seen for the first time
+  # @param [Symbol, nil] error Which check refused the attestation
+  # A request carried the native app attestation header and it was checked
+  def app_attestation_verified(success:, platform: nil, enrolled: nil, error: nil, **extra)
+    track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
+  end
+
   # @param [Integer] notice_count How many lines of activity were listed
   # @param [Integer] unread_count How many of them are new since the list was last opened
   # Someone opened their account activity in the native app
