@@ -310,8 +310,8 @@ module Reporting
         filter name = "account_creation_tmx_result"
         | fields
             properties.user_id as uuid,
-            @timestamp as timestamp,
-         | limit 10000
+            @timestamp as timestamp
+        | limit 10000
       QUERY
     end
 
@@ -348,7 +348,7 @@ module Reporting
     def aamva_query
       <<~QUERY
         fields @timestamp, @message, @log, id 
-        | filter name IN ['IdV: doc auth verify proofing results', ‘idv_state_id_validation’]
+        | filter name IN ['IdV: doc auth verify proofing results', 'idv_state_id_validation']
         | fields jsonParse(@message) as message
         | unnest message.properties.event_properties.proofing_results.context.stages.state_id into state_id
         | unnest message.properties.event_properties.proofing_results.context.should_proof_state_id into @should_proof_state_id

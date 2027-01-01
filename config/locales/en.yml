@@ -160,7 +160,6 @@ components.captcha_submit_button.mock_score_disclaimer: Internal Only
 components.captcha_submit_button.mock_score_label: 'reCAPTCHA score: (0.0 - 1.0)'
 components.clipboard_button.label: Copy
 components.clipboard_button.tooltip: Copied!
-components.countdown_alert.time_remaining_html: '%{countdown_html} remaining'
 components.download_button.label: Download
 components.input.errors.date: Enter a date
 components.input.errors.date_invalid: Enter a valid date
@@ -2630,6 +2629,11 @@ user_mailer.email_deleted.header: An email address was deleted from your %{app_n
 user_mailer.email_deleted.help_html: If you did not want to delete this email address, please visit the %{app_name_html} %{help_link_html} or %{contact_link_html}.
 user_mailer.email_deleted.subject: Email address deleted
 user_mailer.help_link_text: Help Center
+user_mailer.hosted_form_message.body.instructions: To read it, open the app on the phone you sent the form from. The message is locked to that phone, so %{app_name} can’t read it or tell you what it says.
+user_mailer.hosted_form_message.body.intro: An agency wrote to you about a form you sent through %{app_name}.
+user_mailer.hosted_form_message.body.lost_phone: If you no longer have that phone, contact the agency.
+user_mailer.hosted_form_message.help_html: If you did not send a form or suspect an error, please visit the %{app_name_html} %{help_link_html} or %{contact_link_html}.
+user_mailer.hosted_form_message.subject: You have a message about a form you sent
 user_mailer.idv_please_call.body.contact_message_html: Call <strong>%{contact_number}</strong> and provide them with the error code <strong>%{support_code}</strong>.
 user_mailer.idv_please_call.body.intro_html: Call our contact center by <strong>%{date}</strong> to continue verifying your identity.
 user_mailer.idv_please_call.header: Please give us a call

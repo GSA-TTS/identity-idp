@@ -106,4 +106,16 @@ RSpec.describe Reporting::ApiTransactionCountReport do
       expect(reports.first.table).to eq(report.api_transaction_count)
     end
   end
+
+  describe 'queries' do
+    it 'quotes event names with straight quotes' do
+      expect(report.send(:aamva_query)).to include(
+        "['IdV: doc auth verify proofing results', 'idv_state_id_validation']",
+      )
+    end
+
+    it 'does not end the list of fields with a comma' do
+      expect(report.send(:threat_metrix_auth_only_query)).to_not match(/,\s*\|/)
+    end
+  end
 end

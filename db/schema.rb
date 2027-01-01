@@ -113,6 +113,21 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
     t.index ["uuid"], name: "index_agency_messages_on_uuid", unique: true
   end
 
+  create_table "app_push_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.bigint "device_id", comment: "sensitive=false"
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "environment", null: false, comment: "sensitive=false"
+    t.string "token", null: false, comment: "sensitive=true"
+    t.string "kinds", default: [], null: false, comment: "sensitive=false", array: true
+    t.boolean "previews", default: false, null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["device_id"], name: "index_app_push_devices_on_device_id"
+    t.index ["token"], name: "index_app_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_app_push_devices_on_user_id"
+  end
+
   create_table "auth_app_configurations", force: :cascade do |t|
     t.integer "user_id", null: false, comment: "sensitive=false"
     t.string "encrypted_otp_secret_key", null: false, comment: "sensitive=true"
@@ -387,6 +402,87 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
     t.index ["user_id"], name: "index_fraud_review_requests_on_user_id"
+  end
+
+  create_table "hosted_form_keys", force: :cascade do |t|
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.string "role", null: false, comment: "sensitive=false"
+    t.jsonb "sealing_jwk", null: false, comment: "sensitive=false"
+    t.jsonb "signing_jwk", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["issuer", "role"], name: "index_hosted_form_keys_on_issuer_and_role", unique: true
+  end
+
+  create_table "hosted_form_messages", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "hosted_form_submission_id", null: false, comment: "sensitive=false"
+    t.string "sender", null: false, comment: "sensitive=false"
+    t.string "signed_by", null: false, comment: "sensitive=false"
+    t.jsonb "envelopes", comment: "sensitive=true"
+    t.jsonb "copies", comment: "sensitive=true"
+    t.integer "byte_size", null: false, comment: "sensitive=false"
+    t.datetime "collected_at", comment: "sensitive=false"
+    t.datetime "expired_at", comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["expires_at"], name: "index_hosted_form_messages_on_expires_at"
+    t.index ["hosted_form_submission_id", "uuid"], name: "idx_on_hosted_form_submission_id_uuid_8867fea63a", unique: true
+  end
+
+  create_table "hosted_form_submissions", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "hosted_form_version_id", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.bigint "user_id", comment: "sensitive=false"
+    t.string "subject", null: false, comment: "sensitive=false"
+    t.string "status", null: false, comment: "sensitive=false"
+    t.string "shared_attributes", default: [], null: false, comment: "sensitive=false", array: true
+    t.datetime "verified_at", comment: "sensitive=false"
+    t.jsonb "agency_keys", null: false, comment: "sensitive=false"
+    t.jsonb "device_jwk", comment: "sensitive=false"
+    t.jsonb "identity_signing_jwk", comment: "sensitive=false"
+    t.jsonb "identity_envelopes", comment: "sensitive=true"
+    t.jsonb "envelopes", comment: "sensitive=true"
+    t.text "statement", comment: "sensitive=true"
+    t.integer "byte_size", comment: "sensitive=false"
+    t.datetime "submitted_at", comment: "sensitive=false"
+    t.datetime "picked_up_at", comment: "sensitive=false"
+    t.datetime "acknowledged_at", comment: "sensitive=false"
+    t.datetime "expired_at", comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["hosted_form_version_id"], name: "index_hosted_form_submissions_on_hosted_form_version_id"
+    t.index ["issuer", "status", "submitted_at"], name: "idx_on_issuer_status_submitted_at_be9581793c"
+    t.index ["status", "expires_at"], name: "index_hosted_form_submissions_on_status_and_expires_at"
+    t.index ["user_id"], name: "index_hosted_form_submissions_on_user_id"
+    t.index ["uuid"], name: "index_hosted_form_submissions_on_uuid", unique: true
+  end
+
+  create_table "hosted_form_versions", force: :cascade do |t|
+    t.bigint "hosted_form_id", null: false, comment: "sensitive=false"
+    t.integer "number", null: false, comment: "sensitive=false"
+    t.string "name", null: false, comment: "sensitive=false"
+    t.text "definition", null: false, comment: "sensitive=false"
+    t.string "acr_values", null: false, comment: "sensitive=false"
+    t.string "prefill", default: [], null: false, comment: "sensitive=false", array: true
+    t.integer "retention_days", null: false, comment: "sensitive=false"
+    t.boolean "sign_in_again", default: false, null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["hosted_form_id", "number"], name: "index_hosted_form_versions_on_hosted_form_id_and_number", unique: true
+  end
+
+  create_table "hosted_forms", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.datetime "retired_at", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["issuer"], name: "index_hosted_forms_on_issuer"
+    t.index ["uuid"], name: "index_hosted_forms_on_uuid", unique: true
   end
 
   create_table "iaa_gtcs", force: :cascade do |t|
@@ -875,6 +971,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_130100) do
 
   add_foreign_key "agency_message_devices", "users"
   add_foreign_key "agency_messages", "users"
+  add_foreign_key "app_push_devices", "devices"
+  add_foreign_key "app_push_devices", "users"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"

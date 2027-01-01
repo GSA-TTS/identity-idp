@@ -165,6 +165,29 @@ describe('FormStepsWait', () => {
       });
     });
 
+    context('network error', () => {
+      const errorMessage = 'An error occurred!';
+
+      beforeEach(() => {
+        sandbox
+          .stub(global, 'fetch')
+          .withArgs(action, sandbox.match({ method }))
+          .rejects(new TypeError('Failed to fetch'));
+      });
+
+      it('stops spinner and shows message', async () => {
+        const form = createForm({ action, method, options: { errorMessage } });
+        const onSpinnerStop = sandbox.stub();
+        form.addEventListener('spinner.stop', onSpinnerStop);
+
+        fireEvent.submit(form);
+
+        const alert = await findByRole(form, 'alert');
+        expect(alert.textContent).to.equal(errorMessage);
+        expect(onSpinnerStop).to.have.been.calledOnce();
+      });
+    });
+
     context('handled error', () => {
       context('alert not in response', () => {
         const redirect = window.location.href;
@@ -355,6 +378,43 @@ describe('FormStepsWait', () => {
       expect(timeout).to.equal(pollIntervalMs);
       callback();
     }) as typeof setTimeout);
+    await expect(navigate).to.eventually.be.calledWith(redirect);
+  });
+
+  it('keeps polling after a failed request', async () => {
+    const action = new URL('/', window.location.href).toString();
+    const waitStepPath = '/wait';
+    const redirect = new URL('/next', window.location.href).toString();
+    const method = 'post';
+    const navigate = sandbox.stub();
+    const form = createForm({
+      action,
+      method,
+      options: { waitStepPath, pollIntervalMs: 0 },
+      navigate,
+    });
+    const fetch = sandbox.stub(global, 'fetch');
+    fetch.withArgs(action, sandbox.match({ method })).resolves({
+      status: 200,
+      redirected: true,
+      url: new URL(waitStepPath, window.location.href).toString(),
+      text: () => Promise.resolve(POLL_PAGE_MARKUP),
+    } as Response);
+    fetch
+      .withArgs(waitStepPath)
+      .onFirstCall()
+      .rejects(new TypeError('Failed to fetch'))
+      .onSecondCall()
+      .resolves({
+        status: 200,
+        redirected: true,
+        url: redirect,
+        text: () => Promise.resolve(NON_POLL_PAGE_MARKUP),
+      } as Response);
+    sandbox.clock.restore(); // Disable fake clock since we'll poll instantly
+
+    fireEvent.submit(form);
+
     await expect(navigate).to.eventually.be.calledWith(redirect);
   });
 });
