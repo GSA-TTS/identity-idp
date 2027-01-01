@@ -239,6 +239,15 @@ RSpec.describe OpenidConnectTokenExchangeForm do
       end
     end
 
+    context 'when the target service provider is not active' do
+      before { target.update!(active: false) }
+
+      it 'is invalid' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors[:audience]).to include('is invalid')
+      end
+    end
+
     context 'when the subject token belongs to another actor' do
       let(:other_actor) { create(:service_provider, :active, issuer: 'other-actor-issuer') }
       let(:client_id) { other_actor.issuer }

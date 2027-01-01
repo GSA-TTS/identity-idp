@@ -125,7 +125,7 @@ class OpenidConnectTokenExchangeForm
 
   def validate_target
     return if audience.blank?
-    return if target_config.present?
+    return if target_config&.service_provider&.active?
 
     errors.add(:audience, :invalid)
   end
