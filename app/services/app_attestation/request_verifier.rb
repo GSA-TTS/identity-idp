@@ -22,17 +22,13 @@ module AppAttestation
     # @param [String, nil] header Value of the request header
     # @param [Hash, nil] challenge The challenge issued to this session, with
     #   'value' and 'issued_at' keys
-    # @param [Hash, nil] apps The only apps that may make this request, as
-    #   'ios_app_ids' and 'android_apps' in the shape of the configuration.
-    #   Without it the request may come from any configured Login.gov app.
-    def initialize(header:, challenge:, method:, path:, body:, now: Time.zone.now, apps: nil)
+    def initialize(header:, challenge:, method:, path:, body:, now: Time.zone.now)
       @header = header
       @challenge = challenge
       @method = method
       @path = path
       @body = body
       @now = now
-      @apps = apps
     end
 
     def call
@@ -52,7 +48,7 @@ module AppAttestation
 
     private
 
-    attr_reader :header, :challenge, :method, :path, :body, :now, :payload, :apps
+    attr_reader :header, :challenge, :method, :path, :body, :now, :payload
 
     def parse_header
       version, encoded = header.to_s.split('.', 2)
@@ -125,8 +121,7 @@ module AppAttestation
       raise Error.new(:malformed)
     end
 
-    # The settings may have changed since the key was enrolled. And when a request is for named apps
-    # only, a key another app enrolled must not vouch for it.
+    # The settings may have changed since the key was enrolled
     def verify_allowed(key)
       if ios?
         platform_verifier.verify_allowed(app_id: key.app_id, development: key.development)
@@ -136,14 +131,6 @@ module AppAttestation
           signing_cert_digests: key.signing_cert_digests,
         )
       end
-    end
-
-    def ios_app_ids
-      apps.nil? ? IdentityConfig.store.native_app_ios_app_ids : Array(apps['ios_app_ids'])
-    end
-
-    def android_apps
-      apps.nil? ? IdentityConfig.store.native_app_android_apps : Array(apps['android_apps'])
     end
 
     def verify_assertion(key)
@@ -176,7 +163,7 @@ module AppAttestation
 
     def apple_verifier
       AppleVerifier.new(
-        app_ids: ios_app_ids,
+        app_ids: IdentityConfig.store.native_app_ios_app_ids,
         allow_development: IdentityConfig.store.native_app_attestation_allow_development,
         time: now,
       )
@@ -184,7 +171,7 @@ module AppAttestation
 
     def android_verifier
       AndroidVerifier.new(
-        apps: android_apps,
+        apps: IdentityConfig.store.native_app_android_apps,
         root_certificates: android_root_certificates,
         time: now,
       )
