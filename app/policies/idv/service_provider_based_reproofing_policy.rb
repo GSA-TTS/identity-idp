@@ -56,9 +56,24 @@ module Idv
       service_provider.issuer != active_profile.initiating_service_provider_issuer
     end
 
+    # Document images are only kept for the retention window, so a partner that receives them
+    # needs a verification recent enough to still have them. Reproofing is only useful when it
+    # can produce images: never while sharing is turned off, and never again for a profile this
+    # partner's own verification flow produced inside the window. If that profile has no
+    # images (for example in-person proofing, or an image retrieval failure), another pass
+    # through the same flow would not add any, and requiring one sends the person back to
+    # identity verification on every return to the partner.
     def reproof_for_expired_documents?
-      IdentityConfig.store.document_images_sharing_service_providers
-        .include?(service_provider.issuer) && active_profile.document_artifacts.retained.empty?
+      return false unless service_provider.document_images_sharing_allowed?
+      return false if active_profile.document_artifacts.retained.exists?
+
+      !verified_for_service_provider_within_retention_window?
+    end
+
+    def verified_for_service_provider_within_retention_window?
+      active_profile.initiating_service_provider_issuer == service_provider.issuer &&
+        active_profile.verified_at.present? &&
+        active_profile.verified_at >= DocumentArtifact.retention_cutoff
     end
   end
 end

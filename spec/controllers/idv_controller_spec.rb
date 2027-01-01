@@ -184,6 +184,9 @@ RSpec.describe IdvController do
           allow(IdentityConfig.store)
             .to receive(:document_images_sharing_service_providers)
             .and_return([service_provider.issuer])
+          allow(IdentityConfig.store)
+            .to receive(:document_images_sharing_enabled)
+            .and_return(true)
           stub_sign_in(user)
           session[:sp] =
             {
@@ -236,6 +239,26 @@ RSpec.describe IdvController do
               initiating_sp_issuer: user.active_profile.initiating_service_provider_issuer,
               previous_idv_level: user.active_profile.idv_level,
             )
+          end
+        end
+
+        context 'when the person has just reproofed for this service provider' do
+          before do
+            user.active_profile.update!(
+              verified_at: Time.zone.now,
+              initiating_service_provider_issuer: service_provider.issuer,
+            )
+          end
+
+          it 'redirects to activated instead of starting identity verification again' do
+            get :index
+            expect(response).to redirect_to idv_activated_url
+          end
+
+          it 'does not track idv_reproof_needed' do
+            stub_analytics
+            get :index
+            expect(@analytics).not_to have_logged_event(:idv_reproof_needed)
           end
         end
 
