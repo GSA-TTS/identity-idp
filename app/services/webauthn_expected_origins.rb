@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# The origins a passkey ceremony may come from: the site itself and, when turned on, the Android
+# apps named in native_app_android_apps, which Credential Manager identifies by the SHA-256 of
+# their signing certificate.
 class WebauthnExpectedOrigins
   attr_reader :web_origin
 

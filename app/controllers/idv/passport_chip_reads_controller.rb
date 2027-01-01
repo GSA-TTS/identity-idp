@@ -47,10 +47,10 @@ module Idv
     def create
       failure = request_failure
       result = failure ? nil : verified_read
-      failure ||= result.error
+      failure ||= result.error || document_failure(result) || portrait_failure
       rate_limiter.increment! if result
-      store_result(result) if result
-      keep_portrait if result&.success?
+      store_result(result, failure) if result
+      replace_portrait(failure.nil? ? portrait : nil) if result
 
       analytics.idv_passport_chip_read_submitted(
         success: failure.nil?,
@@ -115,10 +115,22 @@ module Idv
 
     # The photo is kept only when the server asked for it, and its hash has
     # already been checked against the security object with the other groups.
-    def keep_portrait
-      return if !IdentityConfig.store.passport_chip_portrait_requested
-      portrait = PassportChip::Portrait.from_data_group(data_groups[PORTRAIT_DATA_GROUP.to_i])
+    # One kept from an earlier read goes first: it may be of another passport,
+    # and a selfie must only be compared with the photo of the one just read.
+    def replace_portrait(portrait)
+      PassportChip::StoredPortrait.discard(document_capture_session.uuid)
       PassportChip::StoredPortrait.keep(document_capture_session.uuid, portrait) if portrait
+    end
+
+    def portrait
+      return if !IdentityConfig.store.passport_chip_portrait_requested
+      @portrait ||= PassportChip::Portrait.from_data_group(data_groups[PORTRAIT_DATA_GROUP.to_i])
+    end
+
+    # The photo was sent and is the one the passport's issuer signed, but there
+    # is no picture in it that a selfie could be compared with.
+    def portrait_failure
+      :portrait_unreadable if IdentityConfig.store.passport_chip_portrait_requested && !portrait
     end
 
     def portrait_missing?
@@ -185,19 +197,29 @@ module Idv
       EmailMasker.mask(email) if email.present?
     end
 
-    def store_result(result)
+    # The checks a photographed passport gets once it has been read: a name, the
+    # minimum age, a country whose passports are accepted, and the issuing source.
+    def document_failure(result)
+      pii = pii_from_chip(result.mrz)
+      return :document_details if !Idv::DocPiiForm.new(pii: pii.to_h).submit.success?
+
+      @mrz_response = issuing_source_response(result.mrz)
+      :issuing_source if !@mrz_response.success?
+    end
+
+    def store_result(result, failure)
       response = DocAuth::Response.new(
-        success: result.success?,
-        errors: result.success? ? {} : { passport_chip: [result.error.to_s] },
+        success: failure.nil?,
+        errors: failure ? { passport_chip: [failure.to_s] } : {},
         extra: { vendor: VENDOR, document_signer_issuer: result.issuer },
-        pii_from_doc: result.success? ? pii_from_chip(result.mrz) : nil,
+        pii_from_doc: failure ? nil : pii_from_chip(result.mrz),
       )
       document_capture_session.request_passport_book!
       document_capture_session.store_result_from_response(
         response,
         attempt: rate_limiter.attempts,
-        mrz_response: result.success? ? issuing_source_response(result.mrz) : nil,
-        digital_evidence: result.success? ? Idv::DigitalEvidence::PASSPORT_CHIP : nil,
+        mrz_response: @mrz_response,
+        digital_evidence: failure.nil? ? Idv::DigitalEvidence::PASSPORT_CHIP : nil,
       )
     end
 

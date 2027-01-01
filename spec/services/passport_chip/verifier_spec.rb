@@ -48,7 +48,7 @@ RSpec.describe PassportChip::Verifier do
     expect(result.mrz.first_name).to eq('ANNA')
     expect(result.mrz.middle_name).to eq('MARIA')
     expect(result.mrz.document_number).to eq('L898902C3')
-    expect(result.mrz.issuing_country_code).to eq('UTO')
+    expect(result.mrz.issuing_country_code).to eq('USA')
     expect(result.mrz.birth_date).to eq(Date.new(1974, 8, 12))
     expect(result.mrz.expiration_date).to eq(Date.new(2032, 4, 15))
     expect(result.mrz.sex).to eq('female')

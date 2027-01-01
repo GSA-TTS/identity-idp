@@ -104,7 +104,7 @@ class WebauthnVerificationForm
       sign_count: 0,
       **expected_origins.verification_options,
     )
-  rescue OpenSSL::PKey::PKeyError, IOError
+  rescue OpenSSL::PKey::PKeyError, IOError, JSON::ParserError
     false
   end
 

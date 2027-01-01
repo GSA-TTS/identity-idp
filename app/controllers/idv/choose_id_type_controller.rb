@@ -13,6 +13,7 @@ module Idv
 
     before_action :leave_pending_passport_chip_hand_off
     before_action :leave_pending_digital_id_hand_off
+    before_action :return_native_app_to_standard_path
     before_action :confirm_step_allowed
 
     def show

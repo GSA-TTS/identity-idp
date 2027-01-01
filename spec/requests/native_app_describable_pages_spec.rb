@@ -119,6 +119,16 @@ RSpec.describe 'pages a native app can draw' do
     ]
   end
 
+  # In the refreshed layout these send the person back to the page before, which
+  # shows what went wrong itself.
+  let(:no_page_of_their_own) do
+    %w[
+      /verify/session/errors/address_warning
+      /verify/session/errors/exception
+      /verify/session/errors/warning
+    ]
+  end
+
   let(:password) { 'salty pickles are great 123' }
 
   before do
@@ -186,12 +196,17 @@ RSpec.describe 'pages a native app can draw' do
     response.parsed_body['live'] == true
   end
 
-  it 'can draw every page it can reach, apart from the ones listed' do
+  def start_over(nds:)
+    reset!
+    use_nds_layout if nds
+  end
+
+  def expect_every_page_to_be_drawable(nds:)
     described = {}
     unreached = pages
 
     states.each_value do |prepare|
-      reset!
+      start_over(nds:)
       prepare.call
       fully_signed_in = session_live?
 
@@ -203,15 +218,24 @@ RSpec.describe 'pages a native app can draw' do
         end
         next if !fully_signed_in || session_live?
 
-        reset!
+        start_over(nds:)
         prepare.call
       end
     end
 
     expect(described.compact).to eq(not_describable)
+    unreached -= no_page_of_their_own if nds
     expect(unreached - needs_a_journey).to be_empty, -> do
       "Not shown in any state here: #{unreached - needs_a_journey}. Reach it in the " \
         "journey spec and add it to the list."
     end
+  end
+
+  it 'can draw every page it can reach, apart from the ones listed' do
+    expect_every_page_to_be_drawable(nds: false)
+  end
+
+  it 'can draw the same pages in the refreshed layout' do
+    expect_every_page_to_be_drawable(nds: true)
   end
 end

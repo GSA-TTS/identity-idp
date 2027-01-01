@@ -312,7 +312,7 @@ RSpec.describe NativeAppPage do
     let(:html) { '<main><code id="qr-code"> ABCD EFGH </code></main>' }
 
     it 'includes the secret' do
-      expect(page[:data]).to eq(totp_secret: 'ABCD EFGH')
+      expect(page[:data]).to eq(totp_secret: 'ABCDEFGH')
     end
   end
 
@@ -370,6 +370,143 @@ RSpec.describe NativeAppPage do
         lookup: { path: '/verify/in_person/location/search', param: 'address' },
       )
       expect(form[:submits]).to eq([{ label: 'Remove', primary: false }])
+    end
+  end
+
+  context 'with buttons outside the form they send' do
+    let(:html) do
+      <<~HTML
+        <main><form id="a" action="/a" method="post"><input name="x" type="text"></form>
+          <form id="b" action="/b" method="post"><button type="submit">Send b</button></form>
+          <button type="submit" form="a" class="usa-button usa-button--secondary">Later</button>
+          <button type="submit" form="a" class="usa-button">Send a</button></main>
+      HTML
+    end
+
+    it 'lists each button with the form it names' do
+      expect(page[:forms].map { |form| form[:submits] }).to match(
+        [
+          [include(label: 'Later', primary: false), include(label: 'Send a', primary: true)],
+          [include(label: 'Send b', primary: true)],
+        ],
+      )
+    end
+  end
+
+  context 'with a button that sends the form somewhere else' do
+    let(:html) do
+      <<~HTML
+        <main><form action="/a" method="post"><input name="x" type="text" required>
+          <button type="submit">Send link</button>
+          <button type="submit" formaction="/a?type=desktop" formnovalidate
+            class="usa-button--tertiary">Continue here</button></form></main>
+      HTML
+    end
+
+    it 'says where, and that the fields can be left empty' do
+      expect(page[:forms].first[:submits]).to eq(
+        [
+          { label: 'Send link', primary: true },
+          {
+            label: 'Continue here',
+            primary: false,
+            action: '/a?type=desktop',
+            skips_validation: true,
+          },
+        ],
+      )
+    end
+  end
+
+  context 'with a personal key drawn with room around its hyphens' do
+    let(:html) { '<main><code>TXH6 - 2FW1 - 1NEF - M825</code></main>' }
+
+    it 'gives the key as it is typed' do
+      expect(page[:body]).to eq([{ type: 'code', text: 'TXH6-2FW1-1NEF-M825' }])
+    end
+  end
+
+  context 'with a form whose only button is a quiet one' do
+    let(:html) do
+      <<~HTML
+        <main><form action="/a" method="post">#{method_field}
+          <button type="submit" class="usa-button usa-button--secondary">Go</button></form></main>
+      HTML
+    end
+    let(:method_field) { '' }
+
+    it 'is sent with that button' do
+      expect(page[:forms].first[:submits]).to match([include(label: 'Go', primary: true)])
+    end
+
+    context 'when the form deletes something' do
+      let(:method_field) { '<input type="hidden" name="_method" value="delete">' }
+
+      it 'has no main button' do
+        expect(page[:forms].first[:submits]).to match([include(label: 'Go', primary: false)])
+      end
+    end
+  end
+
+  context 'with the progress bar in the header' do
+    let(:html) do
+      <<~HTML
+        <header><ol class="progress__stepper">
+          <li><span class="progress__step-label">Account</span></li>
+          <li><span aria-current="step"><span class="progress__step-label">Security</span></span>
+          </li></ol></header><main><h1>Secure your account</h1></main>
+      HTML
+    end
+
+    it 'gives the step' do
+      expect(page[:step]).to eq(current: 2, total: 2, label: 'Security')
+    end
+  end
+
+  context 'with a masked Social Security number beside its label' do
+    let(:html) do
+      <<~HTML
+        <main><div>Social Security number:
+          <span><span class="masked-text__text" data-masked="true">9**-**-***4</span>
+          <span class="masked-text__text" data-masked="false" hidden>900-66-1234</span></span>
+        </div></main>
+      HTML
+    end
+
+    it 'gives the masked number and never the whole one' do
+      expect(page[:body]).to eq(
+        [
+          {
+            type: 'facts',
+            facts: [{ label: 'Social Security number:', value: '9**-**-***4' }],
+          },
+        ],
+      )
+      expect(page.to_json).not_to include('900-66-1234')
+    end
+  end
+
+  context 'with a masked Social Security number in a list, and an address of two lines' do
+    let(:html) do
+      <<~HTML
+        <main><dl><dt>Address</dt><dd>1 FAKE RD<br>GREAT FALLS, MT</dd>
+          <dt>Social Security number</dt><dd><span class="masked-text__masked">•••-••-1234</span>
+          <span class="masked-text__revealed" hidden>900-66-1234</span></dd></dl></main>
+      HTML
+    end
+
+    it 'keeps the lines apart and never gives the whole number' do
+      expect(page[:body]).to eq(
+        [
+          {
+            type: 'facts',
+            facts: [
+              { label: 'Address', value: '1 FAKE RD GREAT FALLS, MT' },
+              { label: 'Social Security number', value: '•••-••-1234' },
+            ],
+          },
+        ],
+      )
     end
   end
 

@@ -170,10 +170,6 @@ module Idv
       )
     end
 
-    def rate_limited_url
-      idv_session_errors_failure_url
-    end
-
     def exception_url
       idv_session_errors_exception_url(flow: flow_param)
     end
@@ -479,7 +475,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
 
@@ -498,7 +494,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
     end
