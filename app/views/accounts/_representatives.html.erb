@@ -21,6 +21,11 @@
                 <p class="connected-service__meta">
                   <%= t('representatives.until', date: l(grant.expires_at, format: :event_date)) %>
                 </p>
+                <% if grant.last_used_at %>
+                  <p class="connected-service__meta">
+                    <%= t('representatives.last_used', date: l(grant.last_used_at, format: :event_date)) %>
+                  </p>
+                <% end %>
               </div>
               <div class="connected-service__actions">
                 <%= render ButtonComponent.new(
@@ -67,12 +72,18 @@
             <% grant.scopes.each do |scope| %>
               <p class="margin-y-0"><%= grant.service.description(scope) %></p>
             <% end %>
-            <p class="margin-top-0 margin-bottom-1">
+            <p class="margin-y-0">
               <%= t('representatives.until', date: l(grant.expires_at, format: :event_date)) %>
             </p>
+            <% if grant.last_used_at %>
+              <p class="margin-y-0">
+                <%= t('representatives.last_used', date: l(grant.last_used_at, format: :event_date)) %>
+              </p>
+            <% end %>
             <%= render ButtonComponent.new(
                   url: account_representative_path(id: grant.uuid),
                   outline: true,
+                  class: 'margin-top-1',
                   aria: {
                     label: t('representatives.remove.heading', name: grant.representative_name),
                   },

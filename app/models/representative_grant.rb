@@ -88,6 +88,14 @@ class RepresentativeGrant < ApplicationRecord
     RepresentativeService.find(issuer)
   end
 
+  # @return [ServiceProviderIdentity, nil] what the service knows the person by. It is nil if they
+  #   can't sign in there themselves, so that nobody can do it for them either.
+  def person_identity
+    return if person.suspended? || BannedUserResolver.new(person).banned_for_sp?(issuer:)
+
+    person.identities.not_deleted.find_by(service_provider: issuer)
+  end
+
   def waiting?
     current? && approved_at.nil?
   end

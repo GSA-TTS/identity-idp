@@ -57,6 +57,22 @@ RSpec.feature 'A person manages who can act for them' do
     end
   end
 
+  scenario 'seeing when someone last signed in for them' do
+    create(
+      :representative_grant,
+      :approved,
+      person:,
+      issuer: service.issuer,
+      last_used_at: 3.days.ago,
+    )
+    sign_in_and_2fa_user(person)
+    visit account_connected_services_path
+
+    expect(page).to have_content(
+      t('representatives.last_used', date: I18n.l(3.days.ago, format: :event_date)),
+    )
+  end
+
   scenario 'entering the password first after signing in without it' do
     sign_in_and_2fa_user(person)
     visit new_account_representative_path

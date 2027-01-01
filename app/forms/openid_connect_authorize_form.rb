@@ -124,7 +124,8 @@ class OpenidConnectAuthorizeForm
     current_user:,
     ial:,
     rails_session_id:,
-    email_address_id:
+    email_address_id:,
+    representative_grant: nil
   )
     identity_linker = IdentityLinker.new(current_user, service_provider)
     @identity = identity_linker.link_identity(
@@ -137,6 +138,7 @@ class OpenidConnectAuthorizeForm
       code_challenge: code_challenge,
       private_key_jwt_pkce: private_key_jwt_pkce_requested?,
       email_address_id: email_address_id,
+      representative_grant: representative_grant,
     )
   end
 
@@ -155,6 +157,11 @@ class OpenidConnectAuthorizeForm
   # client is listed for it.
   def site_key_requested?
     scope.include?('site_key') && service_provider&.site_key_allowed? == true
+  end
+
+  # Whether the service asks who the person is signing in for
+  def acting_for_requested?
+    scope.include?('acting_for')
   end
 
   def ial_values
@@ -422,9 +429,11 @@ class OpenidConnectAuthorizeForm
   end
 
   def scopes
-    return base_scopes unless token_exchange_scope_available?
-
-    base_scopes + ['token_exchange']
+    [
+      *base_scopes,
+      ('token_exchange' if token_exchange_scope_available?),
+      ('acting_for' if RepresentativeService.registrations.key?(client_id)),
+    ].compact
   end
 
   def base_scopes

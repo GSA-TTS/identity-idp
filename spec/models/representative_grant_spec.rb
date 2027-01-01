@@ -93,6 +93,42 @@ RSpec.describe RepresentativeGrant do
     end
   end
 
+  describe '#person_identity' do
+    let(:person) { create(:user) }
+    let(:grant) { create(:representative_grant, :approved, person:, issuer:) }
+    let!(:identity) do
+      create(
+        :service_provider_identity,
+        user: person,
+        service_provider_record: ServiceProvider.find_by(issuer:),
+      )
+    end
+
+    it 'is what the service knows the person by' do
+      create(:service_provider_identity, user: person)
+
+      expect(grant.person_identity).to eq(identity)
+    end
+
+    it 'is nil after the person disconnected from the service' do
+      identity.update!(deleted_at: Time.zone.now)
+
+      expect(grant.person_identity).to be_nil
+    end
+
+    it 'is nil while the person is suspended' do
+      person.update!(suspended_at: Time.zone.now)
+
+      expect(grant.person_identity).to be_nil
+    end
+
+    it 'is nil when the person is banned from the service' do
+      SignInRestriction.create!(user: person, service_provider: issuer)
+
+      expect(grant.person_identity).to be_nil
+    end
+  end
+
   describe '#active?' do
     let(:grant) { create(:representative_grant, :approved, issuer:) }
 

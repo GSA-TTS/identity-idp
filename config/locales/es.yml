@@ -143,6 +143,9 @@ account.verified_information.full_name: Nombre completo
 account.verified_information.phone_number: Número de teléfono
 account.verified_information.ssn: Número de Seguro Social
 account.welcome: Bienvenido
+acting_for.heading: '¿Por quién inicia sesión?'
+acting_for.intro: Si elige a otra persona, %{service} ve que usted actúa en su nombre.
+acting_for.oneself: Usted
 anonymous_mailer.password_reset_missing_user.create_new_account: crea una cuenta nueva
 anonymous_mailer.password_reset_missing_user.info_no_account: Intentó restablecer su contraseña de %{app_name} pero no tenemos una cuenta vinculada a esta dirección de correo electrónico.
 anonymous_mailer.password_reset_missing_user.subject: Correo electrónico no encontrado
@@ -2200,6 +2203,7 @@ representatives.errors.unknown_code: Ese código no es correcto o ya no funciona
 representatives.errors.unknown_scope: Elija al menos una cosa que pueda hacer.
 representatives.errors.unknown_to_service: Aún no ha iniciado sesión en ese servicio con %{app_name}. Inicie sesión allí una vez y luego vuelva a ingresar el código.
 representatives.heading: Personas que pueden actuar en su nombre
+representatives.last_used: 'Última vez que inició sesión en su nombre: %{date}'
 representatives.remove.button: Eliminar
 representatives.remove.heading: '¿Eliminar a %{name}?'
 representatives.remove.intro: '%{name} ya no podrá actuar en su nombre en %{service}. Lo que ya hizo allí no cambia.'

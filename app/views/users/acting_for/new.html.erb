@@ -1,0 +1,57 @@
+<% heading = t('acting_for.heading') %>
+<% intro = t('acting_for.intro', service: decorated_sp_session.sp_name) %>
+<% options = [
+     [ActingForConcern::ONESELF, t('acting_for.oneself')],
+     *@grants.map { |grant| [grant.uuid, grant.person_name] },
+   ] %>
+<% self.title = heading %>
+
+<% if nds_layout? %>
+  <% content_for(:nds_signed_in_header, 'true') %>
+  <%= render NDS::FormPageComponent.new(title: heading, subtitle: intro) do |page| %>
+    <% page.with_body do %>
+      <%= form_with(url: acting_for_path) do %>
+        <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
+          <%= render NDS::RadioGroupComponent.new(
+                name: 'acting_for',
+                legend: heading,
+                legend_hidden: true,
+                required: true,
+                aria: { invalid: false },
+              ) do |group| %>
+            <% options.each do |value, label| %>
+              <% group.with_option(value:, label:) %>
+            <% end %>
+          <% end %>
+          <%= render ButtonComponent.new(type: :submit, full_width: true)
+                .with_content(t('forms.buttons.continue')) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render PageHeadingComponent.new.with_content(heading) %>
+
+  <p><%= intro %></p>
+
+  <%= form_with(url: acting_for_path) do %>
+    <fieldset class="usa-fieldset">
+      <legend class="usa-sr-only"><%= heading %></legend>
+      <% options.each do |value, label| %>
+        <div class="usa-radio">
+          <%= radio_button_tag(
+                :acting_for,
+                value,
+                false,
+                class: 'usa-radio__input',
+                required: true,
+                aria: { invalid: false },
+              ) %>
+          <%= label_tag("acting_for_#{value}", label, class: 'usa-radio__label') %>
+        </div>
+      <% end %>
+    </fieldset>
+    <%= render ButtonComponent.new(type: :submit, big: true, wide: true, class: 'margin-top-4')
+          .with_content(t('forms.buttons.continue')) %>
+  <% end %>
+<% end %>

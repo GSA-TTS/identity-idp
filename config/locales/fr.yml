@@ -143,6 +143,9 @@ account.verified_information.full_name: Nom complet
 account.verified_information.phone_number: Numéro de téléphone
 account.verified_information.ssn: Numéro de sécurité sociale
 account.welcome: Bienvenue
+acting_for.heading: Pour qui vous connectez-vous ?
+acting_for.intro: Si vous choisissez une autre personne, %{service} voit que vous agissez en son nom.
+acting_for.oneself: Vous-même
 anonymous_mailer.password_reset_missing_user.create_new_account: créer un nouveau compte
 anonymous_mailer.password_reset_missing_user.info_no_account: Vous avez essayé de réinitialiser le mot de passe de votre compte %{app_name}, mais nous ne possédons pas de compte associé à cette adresse courriel.
 anonymous_mailer.password_reset_missing_user.subject: Email non trouvé
@@ -2189,6 +2192,7 @@ representatives.errors.unknown_code: Ce code est incorrect ou n’est plus valab
 representatives.errors.unknown_scope: Choisissez au moins une chose que cette personne peut faire.
 representatives.errors.unknown_to_service: Vous ne vous êtes pas encore connecté à ce service avec %{app_name}. Connectez-vous-y une fois, puis saisissez à nouveau le code.
 representatives.heading: Personnes qui peuvent agir en votre nom
+representatives.last_used: 'Dernière connexion en votre nom : %{date}'
 representatives.remove.button: Retirer
 representatives.remove.heading: Retirer %{name} ?
 representatives.remove.intro: '%{name} ne pourra plus agir en votre nom auprès de %{service}. Ce que cette personne y a déjà fait ne change pas.'

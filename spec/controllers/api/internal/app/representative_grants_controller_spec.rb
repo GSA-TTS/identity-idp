@@ -215,7 +215,8 @@ RSpec.describe Api::Internal::App::RepresentativeGrantsController do
 
   describe '#index' do
     it "lists the person's representatives, the people they act for, and the services" do
-      representing = create(:representative_grant, :approved, person:, issuer:)
+      last_used_at = Time.zone.now.change(usec: 0)
+      representing = create(:representative_grant, :approved, person:, issuer:, last_used_at:)
       represented = create(:representative_grant, :approved, representative: person, issuer:)
       waiting = create(:representative_grant, representative: person, issuer:)
       create(:representative_grant, :approved, person:, issuer:, ended_at: Time.zone.now)
@@ -224,7 +225,9 @@ RSpec.describe Api::Internal::App::RepresentativeGrantsController do
       get :index, format: :json
 
       expect(json[:services].sole).to include(id: issuer, name: 'Benefits')
-      expect(json[:representatives].sole).to include(id: representing.uuid, name: 'Dana Cruz')
+      expect(json[:representatives].sole).to include(
+        id: representing.uuid, name: 'Dana Cruz', last_used_at: last_used_at.as_json,
+      )
       expect(json[:people].map { it.slice(:id, :name) }).to match_array(
         [{ id: represented.uuid, name: 'Jordan Rivera' }, { id: waiting.uuid, name: nil }],
       )

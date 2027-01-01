@@ -9058,6 +9058,13 @@ module AnalyticsEvents
     )
   end
 
+  # @param [String] issuer The service the representative signed in to
+  # @param [String] grant_id Identifies the grant in all of its events
+  # A representative signed in to a service to act for someone
+  def representative_grant_used(issuer:, grant_id:, **extra)
+    track_event(:representative_grant_used, issuer:, grant_id:, **extra)
+  end
+
   # @param [Integer] count The number of requests deleted
   # Requests to act for someone were deleted, because nobody approved them in time
   def representative_requests_deleted(count:, **extra)

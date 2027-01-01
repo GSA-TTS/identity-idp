@@ -14,6 +14,7 @@ module OpenidConnect
     include IdvStepdownConcern
     include VerifySpAttributesConcern
     include SiteKeyConcern
+    include ActingForConcern
 
     before_action :build_authorize_form_from_params, only: [:index]
     before_action :set_devise_failure_redirect_for_concurrent_session_logout
@@ -55,6 +56,9 @@ module OpenidConnect
       if auth_count == 1 && first_visit_for_sp?
         track_handoff_analytics(result, user_sp_authorized: false)
         return redirect_to(user_authorization_confirmation_url)
+      end
+      if @authorize_form.acting_for_requested? && acting_for_choice_needed?
+        return redirect_to(acting_for_url)
       end
       track_handoff_analytics(result, user_sp_authorized: true)
       handle_successful_handoff
@@ -103,6 +107,7 @@ module OpenidConnect
         ial: linked_identity_ial,
         rails_session_id: session.id,
         email_address_id: sp_email_preference_id_for_auth,
+        representative_grant: (chosen_grant if @authorize_form.acting_for_requested?),
       )
     end
 
@@ -171,6 +176,8 @@ module OpenidConnect
       redirect_user(@authorize_form.success_redirect_uri)
 
       sp_session[:successful_handoff] = true
+      # The next sign-in asks again, even if its request is the same.
+      sp_session.delete(:acting_for)
 
       delete_branded_experience
     end
@@ -324,6 +331,15 @@ module OpenidConnect
 
       attempts_api_tracker.login_completed
       track_billing_events(resource: @authorize_form.resource)
+      record_grant_use(@linked_identity.representative_grant)
+    end
+
+    # The person sees when someone last signed in for them.
+    def record_grant_use(grant)
+      return if grant.nil?
+
+      grant.update!(last_used_at: Time.zone.now)
+      analytics.representative_grant_used(issuer:, grant_id: grant.uuid)
     end
 
     def redirect_user(redirect_uri)

@@ -797,3 +797,73 @@ RSpec.describe OpenidConnectUserInfoPresenter do
     end
   end
 end
+
+RSpec.describe OpenidConnectUserInfoPresenter, 'when the user acts for someone' do
+  let(:service_provider) { register_representative_service }
+  let(:agency) { service_provider.agency }
+  let(:user) { create(:user) }
+  let(:person) { create(:user) }
+  let(:grant) do
+    create(
+      :representative_grant,
+      :approved,
+      representative: user,
+      person:,
+      issuer: service_provider.issuer,
+      scopes: %w[records:read records:file],
+    )
+  end
+  let(:identity) do
+    create(
+      :service_provider_identity,
+      user:,
+      service_provider_record: service_provider,
+      scope: 'openid acting_for',
+      rails_session_id: SecureRandom.uuid,
+      representative_grant: grant,
+    )
+  end
+
+  before do
+    create(:service_provider_identity, user: person, service_provider_record: service_provider)
+    create(:agency_identity, user: person, agency:, uuid: 'person-at-agency')
+    create(:agency_identity, user:, agency:, uuid: 'user-at-agency')
+  end
+
+  def user_info
+    OpenidConnectUserInfoPresenter.new(ServiceProviderIdentity.find(identity.id)).user_info
+  end
+
+  it 'has both identifiers the agency knows, what the user may do and until when' do
+    expect(user_info).to include(
+      sub: 'user-at-agency',
+      acting_for: {
+        sub: 'person-at-agency',
+        act: { sub: 'user-at-agency' },
+        scope: 'records:read records:file',
+        exp: grant.expires_at.to_i,
+      },
+    )
+  end
+
+  it 'no longer says so once the grant ended' do
+    identity
+    grant.end!
+
+    expect(user_info).not_to have_key(:acting_for)
+  end
+
+  it 'no longer says so once the person can not sign in there themselves' do
+    identity
+    person.update!(suspended_at: Time.zone.now)
+
+    expect(user_info).not_to have_key(:acting_for)
+  end
+
+  it 'does not say so while representatives are turned off' do
+    identity
+    allow(IdentityConfig.store).to receive(:representatives_enabled).and_return(false)
+
+    expect(user_info).not_to have_key(:acting_for)
+  end
+end

@@ -143,6 +143,9 @@ account.verified_information.full_name: 姓名
 account.verified_information.phone_number: 电话号码
 account.verified_information.ssn: 社会保障号码
 account.welcome: 欢迎。
+acting_for.heading: 您是为谁登录？
+acting_for.intro: 如果您选择他人，%{service} 会看到您是在代表对方行事。
+acting_for.oneself: 您本人
 anonymous_mailer.password_reset_missing_user.create_new_account: 设立新帐户
 anonymous_mailer.password_reset_missing_user.info_no_account: 你试图重设 %{app_name} 密码，但我们没有与此电邮地址相连接的账户。
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
@@ -2202,6 +2205,7 @@ representatives.errors.unknown_code: 该代码不正确或已失效。请检查�
 representatives.errors.unknown_scope: 请至少选择一项对方可以做的事情。
 representatives.errors.unknown_to_service: 您尚未通过 %{app_name} 登录该服务。请先在那里登录一次，然后重新输入代码。
 representatives.heading: 可以代表您行事的人
+representatives.last_used: 上次代表您登录的日期：%{date}
 representatives.remove.button: 移除
 representatives.remove.heading: 移除 %{name}？
 representatives.remove.intro: '%{name} 将无法再在 %{service} 代表您行事。对方已在那里完成的事项不会改变。'
