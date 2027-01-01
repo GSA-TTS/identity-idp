@@ -123,10 +123,6 @@ module Reporting
       data[Events::SP_REDIRECT].count
     end
 
-    def oidc_auth_request
-      data[Events::OIDC_AUTH_REQUEST].count
-    end
-
     def sp_redirect_initiated_after_oidc
       @sp_redirect_initiated_after_oidc ||=
         (data[Events::SP_REDIRECT] & data[Events::OIDC_AUTH_REQUEST]).count

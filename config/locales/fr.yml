@@ -160,7 +160,6 @@ components.captcha_submit_button.mock_score_disclaimer: Usage interne uniquement
 components.captcha_submit_button.mock_score_label: 'Score reCAPTCHA : (0,0 - 1,0)'
 components.clipboard_button.label: Copier
 components.clipboard_button.tooltip: Copié !
-components.countdown_alert.time_remaining_html: Il reste %{countdown_html}
 components.download_button.label: Télécharger
 components.input.errors.date: Saisissez une date
 components.input.errors.date_invalid: Saisissez une date valide
@@ -2630,6 +2629,11 @@ user_mailer.email_deleted.header: Une adresse e-mail a été supprimée de votre
 user_mailer.email_deleted.help_html: Si vous ne souhaitez pas supprimer cette adresse e-mail, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
 user_mailer.email_deleted.subject: Adresse e-mail supprimée
 user_mailer.help_link_text: Centre d’aide
+user_mailer.hosted_form_message.body.instructions: Pour le lire, ouvrez l’application sur le téléphone à partir duquel vous avez envoyé le formulaire. Le message ne peut être ouvert que sur ce téléphone, donc %{app_name} ne peut ni le lire ni vous dire ce qu’il contient.
+user_mailer.hosted_form_message.body.intro: Une agence vous a écrit au sujet d’un formulaire que vous avez envoyé par l’intermédiaire de %{app_name}.
+user_mailer.hosted_form_message.body.lost_phone: Si vous n’avez plus ce téléphone, contactez l’agence.
+user_mailer.hosted_form_message.help_html: Si vous n’avez pas envoyé de formulaire ou soupçonnez qu’une erreur s’est produite, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
+user_mailer.hosted_form_message.subject: Vous avez un message au sujet d’un formulaire que vous avez envoyé
 user_mailer.idv_please_call.body.contact_message_html: Appelez le <strong>%{contact_number}</strong> et indiquez le code d’erreur <strong>%{support_code}</strong>.
 user_mailer.idv_please_call.body.intro_html: Appelez notre centre de contact avant le <strong>%{date}</strong> pour continuer à vérifier votre identité.
 user_mailer.idv_please_call.header: S’il vous plaît, appelez-nous

@@ -527,6 +527,44 @@ module AnalyticsEvents
     track_event(:agency_message_device_removed, issuer:, device_id:, **extra)
   end
 
+  # @param [Boolean] success Whether the phone was registered
+  # @param [String, nil] platform "ios" or "android"
+  # @param [String] environment Apple's push environment, "production" or "development"
+  # @param [Array<String>, nil] kinds The kinds of alert the phone asked for
+  # @param [Boolean] previews Whether alerts may say what happened on the lock screen
+  # @param [Boolean, nil] replaced Whether this took the place of the phone's earlier token
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # A phone asked for account alerts, or changed which ones it wants
+  def app_push_device_registered(
+    success:,
+    platform:,
+    environment:,
+    kinds:,
+    previews:,
+    replaced: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :app_push_device_registered,
+      success:,
+      platform:,
+      environment:,
+      kinds:,
+      previews:,
+      replaced:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count How many registered phones were removed
+  # @param ["app", "sign_out"] source What removed them
+  # Account alerts were turned off for a phone
+  def app_push_device_removed(count:, source:, **extra)
+    track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value
@@ -1182,6 +1220,210 @@ module AnalyticsEvents
   # Historic Attempt data was saved when a user completed the IdV process
   def historic_event_data_saved(profile_id:, **extra)
     track_event(:historic_event_data_saved, profile_id:, **extra)
+  end
+
+  # @param ['partner_portal', 'machine_client'] via Who confirmed it for the agency
+  # @param [String] issuer The agency's client
+  # @param [String] form_id
+  # @param [Integer] form_version
+  # @param [String] submission_id
+  # An agency confirmed that it has a submission, so the sealed answers were deleted here
+  def hosted_form_acknowledged(
+    via:,
+    issuer:,
+    form_id:,
+    form_version:,
+    submission_id:,
+    **extra
+  )
+    track_event(
+      :hosted_form_acknowledged,
+      via:,
+      issuer:,
+      form_id:,
+      form_version:,
+      submission_id:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] success
+  # @param [String] issuer The agency's client
+  # @param [Integer] key_count How many public keys the agency has now: a current one and maybe a
+  #   spare
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # The Partner Portal sent an agency's public keys for forms
+  def hosted_form_keys_updated(success:, issuer:, key_count:, error_details: nil, **extra)
+    track_event(
+      :hosted_form_keys_updated,
+      success:,
+      issuer:,
+      key_count:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] success
+  # @param [String, nil] error Why it was refused
+  # @param ['agency', 'person'] sender
+  # @param [Integer, nil] byte_size Size of the sealed message
+  # @param [String] issuer The agency's client
+  # @param [String] form_id
+  # @param [Integer] form_version
+  # @param [String] submission_id
+  # An agency or a person sent a sealed message about a submission
+  def hosted_form_message_sent(
+    success:,
+    sender:,
+    issuer:,
+    form_id:,
+    form_version:,
+    submission_id:,
+    error: nil,
+    byte_size: nil,
+    **extra
+  )
+    track_event(
+      :hosted_form_message_sent,
+      success:,
+      error:,
+      sender:,
+      byte_size:,
+      issuer:,
+      form_id:,
+      form_version:,
+      submission_id:,
+      **extra,
+    )
+  end
+
+  # @param ['partner_portal', 'machine_client'] via Who picked it up for the agency
+  # @param [Boolean] first_time Whether nobody had picked it up before
+  # @param [String] issuer The agency's client
+  # @param [String] form_id
+  # @param [Integer] form_version
+  # @param [String] submission_id
+  # An agency picked up a sealed submission
+  def hosted_form_picked_up(
+    via:,
+    first_time:,
+    issuer:,
+    form_id:,
+    form_version:,
+    submission_id:,
+    **extra
+  )
+    track_event(
+      :hosted_form_picked_up,
+      via:,
+      first_time:,
+      issuer:,
+      form_id:,
+      form_version:,
+      submission_id:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] success
+  # @param [String] issuer The agency's client
+  # @param [String] form_id
+  # @param [Integer, nil] form_version The version published, unless the form was only retired
+  # @param [Boolean] retired Whether the form takes no more answers
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # The Partner Portal published a version of an agency's form, or retired the form
+  def hosted_form_published(
+    success:,
+    issuer:,
+    form_id:,
+    form_version:,
+    retired:,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :hosted_form_published,
+      success:,
+      issuer:,
+      form_id:,
+      form_version:,
+      retired:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] success
+  # @param [String, nil] error What was missing, if the person couldn't start
+  # @param [String, nil] issuer The agency's client
+  # @param [String] form_id
+  # @param [Integer, nil] form_version
+  # A person started a form, or was told what they need first
+  def hosted_form_started(success:, error:, issuer:, form_id:, form_version:, **extra)
+    track_event(
+      :hosted_form_started,
+      success:,
+      error:,
+      issuer:,
+      form_id:,
+      form_version:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] started_count Submissions that were started, never sent and now deleted
+  # @param [Integer] expired_count Submissions whose sealed answers were deleted before an agency
+  #   confirmed it had them
+  # @param [Integer] message_count Sealed messages that were deleted before anyone collected them
+  # @param [Integer] deleted_count Old records of finished submissions that were deleted
+  # The hourly job deleted sealed answers and messages that were kept as long as the form allows
+  def hosted_form_submissions_expired(
+    started_count:,
+    expired_count:,
+    message_count:,
+    deleted_count:,
+    **extra
+  )
+    track_event(
+      :hosted_form_submissions_expired,
+      started_count:,
+      expired_count:,
+      message_count:,
+      deleted_count:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] success
+  # @param [String, nil] error Why the sealed answers were refused
+  # @param [Integer, nil] byte_size Size of the sealed answers
+  # @param [String] issuer The agency's client
+  # @param [String] form_id
+  # @param [Integer] form_version
+  # @param [String] submission_id
+  # A person sent their sealed answers to a form
+  def hosted_form_submitted(
+    success:,
+    issuer:,
+    form_id:,
+    form_version:,
+    submission_id:,
+    error: nil,
+    byte_size: nil,
+    **extra
+  )
+    track_event(
+      :hosted_form_submitted,
+      success:,
+      error:,
+      byte_size:,
+      issuer:,
+      form_id:,
+      form_version:,
+      submission_id:,
+      **extra,
+    )
   end
 
   # User visited sign-in URL from the "You've been successfully verified email" CTA button
