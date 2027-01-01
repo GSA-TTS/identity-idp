@@ -51,6 +51,7 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	README.md \
 	setup \
 	test \
+	update_knapsack_report \
 	update_pinpoint_supported_countries
 
 help: ## Show this help
@@ -258,6 +259,9 @@ optimize_assets: optimize_svg ## Optimizes all assets
 
 lint_optimized_assets: optimize_assets ## Checks that assets are optimized
 	(! git diff --name-only | grep "\.svg$$") || (echo "Error: Optimize assets using 'make optimize_assets'"; exit 1)
+
+update_knapsack_report: ## Updates knapsack_rspec_report.json from the latest main pipeline (needs GITLAB_TOKEN)
+	scripts/update-knapsack-report
 
 update_pinpoint_supported_countries: ## Updates list of countries supported by Pinpoint for voice and SMS
 	bundle exec ./scripts/pinpoint-supported-countries > config/pinpoint_supported_countries.yml
