@@ -30,10 +30,22 @@ RSpec.describe AppAttestation::AndroidVerifier do
     end
 
     it 'refuses a chain that does not end at a trusted root' do
-      verifier = described_class.new(apps:)
+      other_root = issue_attestation_certificate(
+        subject: 'Other Root',
+        key: OpenSSL::PKey::EC.generate('prime256v1'),
+        ca: true,
+      )
+      verifier = described_class.new(apps:, root_certificates: [other_root])
 
       expect { verifier.verify_attestation(attestation:, key_id:, client_data:) }
         .to raise_error(AppAttestation::Error, 'certificate_chain')
+    end
+
+    it 'refuses every key while no root certificates are configured' do
+      verifier = described_class.new(apps:, root_certificates: [])
+
+      expect { verifier.verify_attestation(attestation:, key_id:, client_data:) }
+        .to raise_error(AppAttestation::Error, 'root_certificates')
     end
 
     it 'refuses a key made for a different challenge' do

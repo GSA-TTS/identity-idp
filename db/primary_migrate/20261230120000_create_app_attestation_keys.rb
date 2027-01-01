@@ -9,6 +9,12 @@ class CreateAppAttestationKeys < ActiveRecord::Migration[8.1]
       t.string :key_id, null: false, comment: 'sensitive=false'
       t.text :public_key, null: false, comment: 'sensitive=false'
       t.string :app_id, null: false, comment: 'sensitive=false'
+      t.boolean :development, null: false, default: false, comment: 'sensitive=false'
+      t.string :signing_cert_digests,
+               array: true,
+               null: false,
+               default: [],
+               comment: 'sensitive=false'
       t.bigint :sign_count, null: false, default: 0, comment: 'sensitive=false'
       t.datetime :last_verified_at, comment: 'sensitive=false'
       t.timestamps comment: 'sensitive=false'
