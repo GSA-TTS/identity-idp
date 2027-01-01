@@ -66,7 +66,7 @@ module DocAuth
           JSON.parse(http_response.body, symbolize_names: true)
         end
 
-        def method
+        def http_method
           :post
         end
 

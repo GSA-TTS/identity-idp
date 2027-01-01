@@ -2,7 +2,7 @@
 
 module Proofing
   module Clear1
-    class Request
+    class Request < DocAuth::BaseRequest
       class RequestError < StandardError
         def initialize(message, error_code)
           @error_code = error_code
@@ -14,33 +14,19 @@ module Proofing
 
       VENDOR_NAME = Idp::Constants::Vendors::CLEAR1
 
-      def fetch
-        # return DocAuth::Response with DocAuth:Error if workflow invalid
-        http_response = send_http_request
-        # log
-        return handle_invalid_response(http_response) unless http_response.success?
-
-        handle_http_response(http_response)
-      rescue Faraday::ConnectionFailed, Faraday::TimeoutError, Faraday::SSLError => e
-        handle_connection_error(exception: e)
-      end
-
       private
 
-      def event_name
-        raise NotImplementedError
-      end
-
-      def metric_name
-        raise NotImplementedError
-      end
-
-      def handle_http_response(response)
-        raise NotImplementedError
-      end
-
-      def endpoint_path
-        raise NotImplementedError
+      def retry_options
+        {
+          max: 2,
+          interval: 0.05,
+          interval_randomness: 0.5,
+          backoff_factor: 2,
+          retry_statuses: [404, 500],
+          retry_block: lambda do |env:, options:, retry_count:, exception:, will_retry_in:|
+            NewRelic::Agent.notice_error(exception, custom_params: { retry: retry_count })
+          end,
+        }
       end
 
       def request_headers
@@ -50,35 +36,11 @@ module Proofing
         }
       end
 
-      def body
-        raise NotImplementedError
+      def request_error(message, error_code)
+        RequestError.new(message, error_code)
       end
 
-      def send_http_request
-        case http_method.downcase.to_sym
-        when :post
-          send_http_post_request
-        when :get
-          send_http_get_request
-        else
-          raise NotImplementedError.new("HTTP method #{http_method} not implemented")
-        end
-      end
-
-      def handle_invalid_response(http_response)
-        message = [
-          self.class.name,
-          'Unexpected HTTP response',
-          http_response.status,
-        ].join(' ')
-        exception = RequestError.new(message, http_response.status)
-
-        begin
-          http_response.body.present? ? JSON.parse(http_response.body) : {}
-        rescue JSON::JSONError
-          {}
-        end
-
+      def handle_invalid_response_hook(exception:, **_args)
         handle_connection_error(exception:)
       end
 
@@ -93,40 +55,8 @@ module Proofing
         )
       end
 
-      def send_http_get_request
-        faraday_connection.get do |req|
-          req.options.context = { service_name: metric_name }
-        end
-      end
-
-      def send_http_post_request
-        faraday_connection.post do |req|
-          req.options.context = { service_name: metric_name }
-          req.body = body
-        end
-      end
-
-      def faraday_connection
-        retry_options = {
-          max: 2,
-          interval: 0.05,
-          interval_randomness: 0.5,
-          backoff_factor: 2,
-          retry_statuses: [404, 500],
-          retry_block: lambda do |env:, options:, retry_count:, exception:, will_retry_in:|
-            NewRelic::Agent.notice_error(exception, custom_params: { retry: retry_count })
-          end,
-        }
-        Faraday.new(url: endpoint, headers: request_headers) do |conn|
-          conn.request :retry, retry_options
-          conn.request :instrumentation, name: 'request_metric.faraday'
-          conn.adapter :net_http
-          conn.options.timeout = 15
-        end
-      end
-
-      def http_method
-        :get
+      def timeout
+        15
       end
     end
   end

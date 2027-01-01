@@ -24,6 +24,8 @@ RSpec.describe DocAuth::Socure::Requests::DocvResultRequest do
     )
   end
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   describe '#fetch' do
     let(:fake_socure_endpoint) { 'https://fake-socure.test/' }
     let(:fake_socure_api_endpoint) { 'https://fake-socure.test/api/3.0/EmailAuthScore' }

@@ -55,6 +55,8 @@ RSpec.describe DocAuth::LexisNexis::Requests::TrueIdRequest do
     )
   end
 
+  it_behaves_like 'an implemented POST DocAuth::Request'
+
   shared_examples 'a successful request' do
     it 'uploads the image and returns a successful result' do
       request_stub_liveness = stub_request(:post, full_url).with do |request|
