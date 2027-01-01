@@ -129,7 +129,8 @@ module TokenExchange
           service_provider: subject_token.actor_issuer,
         ).user
 
-        ServiceProviderIdentity.find_by(user:, service_provider: target_issuer)
+        # The form already refuses a target that the person disconnected.
+        ServiceProviderIdentity.not_deleted.find_by!(user:, service_provider: target_issuer)
       end
     end
   end
