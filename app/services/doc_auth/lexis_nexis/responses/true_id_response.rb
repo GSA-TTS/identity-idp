@@ -29,13 +29,16 @@ module DocAuth
           )
         rescue StandardError => e
           NewRelic::Agent.notice_error(e)
+          readable_reference = reference_if_readable
+          # Later reads, such as `to_h` for logging, get an empty answer instead of raising again
+          @parsed_response_body = {}.with_indifferent_access
           super(
             success: false,
             errors: { network: true },
             exception: e,
             extra: {
               backtrace: e.backtrace,
-              reference: reference_if_readable,
+              reference: readable_reference,
             },
           )
         end

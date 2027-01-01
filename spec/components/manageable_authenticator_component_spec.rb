@@ -124,6 +124,7 @@ RSpec.describe ManageableAuthenticatorComponent, type: :component do
         delete_confirm: t('components.manageable_authenticator.delete_confirm'),
         deleted: t('components.manageable_authenticator.deleted'),
         manage_accessible_label: t('components.manageable_authenticator.manage_accessible_label'),
+        request_failed: t('errors.general'),
       )
     end
 
@@ -142,6 +143,7 @@ RSpec.describe ManageableAuthenticatorComponent, type: :component do
           delete_confirm: t('components.manageable_authenticator.delete_confirm'),
           deleted: t('components.manageable_authenticator.deleted'),
           manage_accessible_label: t('components.manageable_authenticator.manage_accessible_label'),
+          request_failed: t('errors.general'),
         )
       end
 

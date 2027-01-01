@@ -421,6 +421,7 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
       expect(response.success?).to eq(false)
       expect(response.errors).to eq({ network: true })
       expect(response.exception).to be_a(JSON::ParserError)
+      expect(response.to_h).to include(success: false, errors: { network: true })
     end
   end
 
@@ -452,6 +453,7 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
         expect(response.exception).to be_a(Proofing::TimeoutError)
         expect(response.exception.message)
           .to eq('LexisNexis TrueID DDP timed out')
+        expect(response.to_h).to include(success: false, errors: { network: true })
       end
     end
 
@@ -469,6 +471,7 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
         expect(response.exception).to be_a(RuntimeError)
         expect(response.exception.message)
           .to eq('LexisNexis TrueID DDP returned no tps_vendor_raw_response')
+        expect(response.to_h).to include(success: false, errors: { network: true })
       end
     end
 
