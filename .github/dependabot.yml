@@ -4,8 +4,6 @@ updates:
     directory: /
     schedule:
       interval: daily
-    cooldown:
-      default-days: 7
     allow:
       - dependency-name: '@18f/identity-design-system'
       - dependency-name: libphonenumber-js
@@ -13,7 +11,5 @@ updates:
     directory: /
     schedule:
       interval: daily
-    cooldown:
-      default-days: 7
     allow:
       - dependency-name: phonelib

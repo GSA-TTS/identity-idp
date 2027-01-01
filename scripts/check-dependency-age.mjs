@@ -21,6 +21,10 @@ const MINIMUM_AGE_DAYS = 7;
 /** @type {Array<{ ecosystem: 'npm' | 'gem', name: string, version: string, reason: string }>} */
 const EXCEPTIONS = [];
 
+// Packages that Login.gov publishes itself, which can be adopted right away. Keep this in step with
+// `min-release-age-exclude` in .npmrc.
+const OWN_NPM_PACKAGES = ['@18f/identity-design-system'];
+
 const baseRef = process.argv[2] || process.env.DEPENDENCY_AGE_BASE_REF || 'origin/main';
 
 /**
@@ -184,7 +188,8 @@ await eachWithConcurrency(added, async ({ ecosystem, pkg, publishedAt }) => {
   const excepted = EXCEPTIONS.some(
     (e) => e.ecosystem === ecosystem && e.name === name && e.version === version,
   );
-  if (excepted) {
+  const isOwnPackage = ecosystem === 'npm' && OWN_NPM_PACKAGES.includes(name);
+  if (excepted || isOwnPackage) {
     return;
   }
 
@@ -213,5 +218,5 @@ Pin an older version, or wait. For an urgent security fix, add an entry with a r
 
 // eslint-disable-next-line no-console
 console.log(
-  `Checked ${checked} new dependency versions against ${baseRef}: all are at least ${MINIMUM_AGE_DAYS} days old.`,
+  `Checked ${checked} new dependency versions against ${baseRef}: all are at least ${MINIMUM_AGE_DAYS} days old or exempt.`,
 );

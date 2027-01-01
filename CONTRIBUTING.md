@@ -85,11 +85,11 @@ we adopt them. Most compromised releases are found and pulled from the registry 
 - `make lint_dependency_age` checks every package version that a branch adds to `package-lock.json`
   or `Gemfile.lock` against its publish date, and the `check_dependency_age` CI job runs it on pull
   requests. Versions already on `main` are not rechecked.
-- Dependabot waits 7 days before proposing a version update (`cooldown` in
-  `.github/dependabot.yml`). Security updates are not delayed.
 - `.npmrc` sets `min-release-age=7`, so recent versions of npm skip versions newer than 7 days
   when resolving new dependencies. Bundler has no equivalent, so pick an older gem version by hand
   if the check fails.
+
+`@18f/identity-design-system` is our own package, so its releases can be used right away.
 
 If an urgent security fix needs a version newer than 7 days, add it with a reason to `EXCEPTIONS` in
 `scripts/check-dependency-age.mjs`, and remove the entry once the version is old enough.
