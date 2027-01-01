@@ -39,6 +39,12 @@ Rails.application.routes.draw do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
+      namespace :app do
+        get '/message_agencies' => 'message_agencies#index'
+        post '/message_devices' => 'message_devices#create'
+        delete '/message_devices/:id' => 'message_devices#destroy', as: :message_device
+      end
+
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
         delete '/piv_cac/:id' => 'piv_cac#destroy', as: nil

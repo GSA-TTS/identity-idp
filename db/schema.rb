@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -77,6 +77,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
     t.string "uuid", null: false, comment: "sensitive=false"
     t.index ["user_id", "agency_id"], name: "index_agency_identities_on_user_id_and_agency_id", unique: true
     t.index ["uuid"], name: "index_agency_identities_on_uuid", unique: true
+  end
+
+  create_table "agency_message_devices", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.jsonb "public_key", null: false, comment: "sensitive=false"
+    t.string "key_thumbprint", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["key_thumbprint"], name: "index_agency_message_devices_on_key_thumbprint", unique: true
+    t.index ["user_id", "issuer"], name: "index_agency_message_devices_on_user_id_and_issuer"
+    t.index ["uuid"], name: "index_agency_message_devices_on_uuid", unique: true
   end
 
   create_table "auth_app_configurations", force: :cascade do |t|
@@ -839,6 +852,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
     t.index ["user_id"], name: "index_webauthn_configurations_on_user_id"
   end
 
+  add_foreign_key "agency_message_devices", "users"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"

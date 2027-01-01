@@ -465,6 +465,35 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the phone's key was accepted
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] issuer The agency's system that the key is for
+  # @param [String, nil] device_id Identifies the phone to that agency
+  # A person let an agency send sealed messages to their phone
+  def agency_message_device_registered(
+    success:,
+    issuer:,
+    device_id:,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :agency_message_device_registered,
+      success:,
+      error_details:,
+      issuer:,
+      device_id:,
+      **extra,
+    )
+  end
+
+  # @param [String] issuer The agency's system that the key was for
+  # @param [String] device_id Identifies the phone to that agency
+  # A person stopped an agency from sending messages to their phone
+  def agency_message_device_removed(issuer:, device_id:, **extra)
+    track_event(:agency_message_device_removed, issuer:, device_id:, **extra)
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value
