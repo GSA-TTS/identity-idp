@@ -285,6 +285,10 @@ class RateLimiter
         max_attempts: IdentityConfig.store.otp_delivery_blocklist_maxretry + 1,
         attempt_window: IdentityConfig.store.otp_delivery_blocklist_findtime,
       },
+      representative_code: {
+        max_attempts: IdentityConfig.store.representative_code_max_attempts,
+        attempt_window: IdentityConfig.store.representative_code_attempt_window_in_minutes,
+      },
       short_term_phone_otp: {
         max_attempts: IdentityConfig.store.short_term_phone_otp_max_attempts,
         attempt_window: IdentityConfig.store

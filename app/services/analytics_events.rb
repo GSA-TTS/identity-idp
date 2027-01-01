@@ -8891,6 +8891,95 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the request was approved
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] issuer The service where the representative can act
+  # @param [String, nil] grant_id Identifies the grant in all of its events
+  # @param [Array<String>, nil] scopes What the representative can do there
+  # @param [Integer, nil] days How long the representative can act
+  # A person let a representative act for them at a service, or tried to
+  def representative_grant_approved(
+    success:,
+    issuer: nil,
+    grant_id: nil,
+    scopes: nil,
+    days: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :representative_grant_approved,
+      success:,
+      error_details:,
+      issuer:,
+      grant_id:,
+      scopes:,
+      days:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] success Whether the code was for a request the person can approve
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] issuer The service where the representative asks to act
+  # @param [String, nil] grant_id Identifies the grant in all of its events
+  # A person entered the code a representative gave them, to see what it is for
+  def representative_grant_code_entered(
+    success:,
+    issuer: nil,
+    grant_id: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :representative_grant_code_entered,
+      success:,
+      error_details:,
+      issuer:,
+      grant_id:,
+      **extra,
+    )
+  end
+
+  # @param [String] issuer The service where the representative could act
+  # @param [String] grant_id Identifies the grant in all of its events
+  # @param ["person", "representative"] ended_by Which of the two ended it
+  # Someone ended a representative's permission to act, or took back a request for it
+  def representative_grant_ended(issuer:, grant_id:, ended_by:, **extra)
+    track_event(:representative_grant_ended, issuer:, grant_id:, ended_by:, **extra)
+  end
+
+  # @param [Boolean] success Whether the request was made
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] issuer The service where the representative asks to act
+  # @param [String, nil] grant_id Identifies the grant in all of its events
+  # @param [Array<String>, nil] scopes What the representative asks to do there
+  # A representative asked for a code, to give to a person they want to act for
+  def representative_grant_requested(
+    success:,
+    issuer: nil,
+    grant_id: nil,
+    scopes: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :representative_grant_requested,
+      success:,
+      error_details:,
+      issuer:,
+      grant_id:,
+      scopes:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count The number of requests deleted
+  # Requests to act for someone were deleted, because nobody approved them in time
+  def representative_requests_deleted(count:, **extra)
+    track_event(:representative_requests_deleted, count:, **extra)
+  end
+
   # @param [Boolean] success
   # Tracks request for resending confirmation for new emails to an account
   def resend_add_email_request(success:, **extra)

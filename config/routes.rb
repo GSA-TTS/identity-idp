@@ -39,6 +39,15 @@ Rails.application.routes.draw do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
+      namespace :app do
+        get '/representative_grants' => 'representative_grants#index'
+        post '/representative_grants' => 'representative_grants#create'
+        post '/representative_grants/lookup' => 'representative_grants#lookup'
+        post '/representative_grants/approve' => 'representative_grants#approve'
+        delete '/representative_grants/:id' => 'representative_grants#destroy',
+               as: :representative_grant
+      end
+
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
         delete '/piv_cac/:id' => 'piv_cac#destroy', as: nil

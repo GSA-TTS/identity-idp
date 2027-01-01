@@ -59,6 +59,12 @@ else
         cron: cron_1h,
         args: -> { [Time.zone.now] },
       },
+      # Delete requests to act for someone that nobody approved in time
+      delete_unanswered_representative_requests: {
+        class: 'DeleteUnansweredRepresentativeRequestsJob',
+        cron: cron_24h,
+        args: -> { [Time.zone.now] },
+      },
       # Send Total Monthly Auths Report to S3
       total_monthly_auths: {
         class: 'Reports::TotalMonthlyAuthsReport',

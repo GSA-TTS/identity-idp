@@ -971,6 +971,8 @@ event_types.phone_confirmed: 电话已确认
 event_types.phone_removed: 电话号码已去掉。
 event_types.piv_cac_disabled: PIV/CAC 卡无关联
 event_types.piv_cac_enabled: PIV/CAC 卡已关联
+event_types.representative_added: 代表已添加
+event_types.representative_removed: 代表已去掉
 event_types.sign_in_after_2fa: 已使用第二个因素登录
 event_types.sign_in_before_2fa: 已使用密码登录
 event_types.sign_in_notification_timeframe_expired: 从新设备登录的通知时间窗口已过

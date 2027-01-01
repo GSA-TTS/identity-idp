@@ -971,6 +971,8 @@ event_types.phone_confirmed: Teléfono confirmado
 event_types.phone_removed: Número de teléfono eliminado
 event_types.piv_cac_disabled: Tarjeta PIV o CAC no asociada
 event_types.piv_cac_enabled: Tarjeta PIV o CAC asociada
+event_types.representative_added: Representante agregado
+event_types.representative_removed: Representante eliminado
 event_types.sign_in_after_2fa: Inicio de sesión con un segundo factor
 event_types.sign_in_before_2fa: Inicio de sesión con contraseña
 event_types.sign_in_notification_timeframe_expired: Venció el tiempo del mensaje para iniciar sesión en un dispositivo nuevo

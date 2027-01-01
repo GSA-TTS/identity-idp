@@ -960,6 +960,8 @@ event_types.phone_confirmed: Phone confirmed
 event_types.phone_removed: Phone number removed
 event_types.piv_cac_disabled: PIV/CAC card unassociated
 event_types.piv_cac_enabled: PIV/CAC card associated
+event_types.representative_added: Representative added
+event_types.representative_removed: Representative removed
 event_types.sign_in_after_2fa: Signed in with second factor
 event_types.sign_in_before_2fa: Signed in with password
 event_types.sign_in_notification_timeframe_expired: Expired notification timeframe for sign-in from new device
