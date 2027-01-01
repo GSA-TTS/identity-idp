@@ -65,8 +65,8 @@ describe('FullAddressSearch', () => {
       const aboutMessage = queryByText(
         'in_person_proofing.body.location.po_search.po_search_about',
       );
-      expect(heading).to.be.empty;
-      expect(aboutMessage).to.be.empty;
+      expect(heading).not.to.exist();
+      expect(aboutMessage).not.to.exist();
     });
   });
 
@@ -89,7 +89,7 @@ describe('FullAddressSearch', () => {
       );
 
       const searchLabel = queryByText('in_person_proofing.headings.po_search.address_search_label');
-      expect(searchLabel).to.be.empty;
+      expect(searchLabel).not.to.exist();
     });
 
     it('renders when handleLocationSelect is null', () => {
@@ -273,7 +273,7 @@ describe('FullAddressSearch', () => {
         await findByText('in_person_proofing.body.location.po_search.search_button'),
       );
 
-      expect(queryByText('idv.errors.pattern_mismatch.zipcode')).to.be.null;
+      expect(queryByText('idv.errors.pattern_mismatch.zipcode')).not.to.exist();
     });
   });
 
