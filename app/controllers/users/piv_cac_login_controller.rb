@@ -70,6 +70,16 @@ module Users
       user = piv_cac_login_form.user
       sign_in(:user, user)
 
+      # These mirror the checks made after a valid email address and password, and are made before
+      # the session is marked as authenticated.
+      if user_is_banned?
+        analytics.banned_user_redirect
+        sign_out
+        return redirect_to banned_user_url
+      elsif user_account_creation_device_profile_failed?
+        return redirect_to device_profiling_failed_url
+      end
+
       save_piv_cac_information(
         subject: piv_cac_login_form.x509_dn,
         issuer: piv_cac_login_form.x509_issuer,
@@ -85,13 +95,21 @@ module Users
     end
 
     def next_step
-      if pii_requested_but_locked?
+      if pending_account_reset_request.present?
+        account_reset_pending_url
+      elsif pii_requested_but_locked?
         capture_password_url
       elsif !current_user.accepted_rules_of_use_still_valid?
         rules_of_use_path
       else
         after_sign_in_path_for(current_user)
       end
+    end
+
+    def pending_account_reset_request
+      DestructiveAccountReset::PendingRequestForUser.new(
+        current_user,
+      ).get_account_reset_request
     end
 
     def process_invalid_submission
