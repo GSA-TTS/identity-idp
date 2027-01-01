@@ -51,6 +51,15 @@ RSpec.describe 'accounts/history/show.html.erb' do
       )
     end
 
+    it 'lets the issuer wrap, since it is one long word' do
+      render
+
+      expect(rendered).to have_css(
+        'strong.text-wrap-anywhere',
+        text: 'urn:gov:gsa:openidconnect:sp:removed',
+      )
+    end
+
     it 'names it by its issuer in the NDS layout' do
       allow(view).to receive(:nds_layout?).and_return(true)
 
