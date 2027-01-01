@@ -14,7 +14,7 @@ describe('document-capture/services/upload', () => {
       const result = toFormData({ foo: 'bar' });
 
       expect(result).to.be.instanceOf(window.FormData);
-      expect(/** @type {FormData} */ (result).get('foo')).to.equal('bar');
+      expect((result as FormData).get('foo')).to.equal('bar');
     });
 
     it('omits undefined values', () => {
@@ -39,8 +39,8 @@ describe('document-capture/services/upload', () => {
 
     sandbox.stub(global, 'fetch').callsFake((url, init) => {
       expect(url).to.equal(endpoint);
-      expect(init.body).to.be.instanceOf(window.FormData);
-      expect(init.body.get('foo')).to.equal('bar');
+      expect(init?.body).to.be.instanceOf(window.FormData);
+      expect((init?.body as FormData).get('foo')).to.equal('bar');
 
       const response = new Response(JSON.stringify({ success: true }));
       sandbox.stub(response, 'url').get(() => endpoint);
@@ -58,11 +58,11 @@ describe('document-capture/services/upload', () => {
     sandbox.stub(response, 'url').get(() => '#teapot');
     sandbox.stub(global, 'fetch').callsFake(() => Promise.resolve(response));
 
-    let assertOnHashChange;
+    let assertOnHashChange: () => void = () => {};
 
     // `Promise.race` because the `upload` promise should never resolve in case of a redirect.
     await Promise.race([
-      new Promise((resolve) => {
+      new Promise<void>((resolve) => {
         assertOnHashChange = () => {
           expect(window.location.hash).to.equal('#teapot');
           resolve();
@@ -83,8 +83,8 @@ describe('document-capture/services/upload', () => {
 
     sandbox.stub(global, 'fetch').callsFake((url, init) => {
       expect(url).to.equal(endpoint);
-      expect(init.body).to.be.instanceOf(window.FormData);
-      expect(init.body.get('foo')).to.equal('bar');
+      expect(init?.body).to.be.instanceOf(window.FormData);
+      expect((init?.body as FormData).get('foo')).to.equal('bar');
 
       const response = new Response(
         JSON.stringify({
@@ -193,11 +193,11 @@ describe('document-capture/services/upload', () => {
     sandbox.stub(response, 'url').get(() => endpoint);
     sandbox.stub(global, 'fetch').callsFake(() => Promise.resolve(response));
 
-    let assertOnHashChange;
+    let assertOnHashChange: () => void = () => {};
 
     // `Promise.race` because the `upload` promise should never resolve in case of a redirect.
     await Promise.race([
-      new Promise((resolve) => {
+      new Promise<void>((resolve) => {
         assertOnHashChange = () => {
           expect(window.location.hash).to.equal('#teapot');
           resolve();
@@ -216,15 +216,21 @@ describe('document-capture/services/upload', () => {
   it('throws unhandled response', async () => {
     const endpoint = 'https://example.com';
 
-    sandbox
-      .stub(global, 'fetch')
-      .resolves(new Response('', { status: 500, url: endpoint, statusText: 'Server error' }));
+    sandbox.stub(global, 'fetch').resolves(
+      new Response('', {
+        status: 500,
+        // `url` is not part of `ResponseInit` and is ignored by the constructor, kept as-is from
+        // the original JavaScript spec.
+        url: endpoint,
+        statusText: 'Server error',
+      } as ResponseInit),
+    );
 
     try {
       await upload({}, { endpoint });
     } catch (error) {
       expect(error).to.be.instanceof(Error);
-      expect(error.message).to.equal('Server error');
+      expect((error as Error).message).to.equal('Server error');
     }
   });
 });

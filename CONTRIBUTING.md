@@ -84,6 +84,19 @@ If multiple pull requests iterate on the same feature, it's a good idea to use t
 In the rare case that a change should not be included in release notes, add `[skip changelog]` to
 the commit.
 
+### Analytics for new user-facing behavior
+
+When a change adds or changes something a person can act on (a button, link, step, or option that can
+change where they go next), add an analytics event for it in the same pull request. Without one we
+can't measure how the change affects the user funnel, and the event has to be added afterwards.
+
+- Name the event after its method in `app/services/analytics_events.rb` and document it with YARD.
+- For a click that only happens in the browser, wrap the element in `ClickObserverComponent` and add
+  the event name to `ALLOWED_EVENTS` in `FrontendLogController`.
+- Add a spec that the event is logged, and say in the pull request which question the event answers.
+
+See [Analytics](docs/backend.md#analytics) for conventions and `make watch_events`.
+
 ### Additional notes on pull requests and code reviews
 
 Please follow our [Code Review][review] guidelines.
