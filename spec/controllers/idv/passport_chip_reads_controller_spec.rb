@@ -507,6 +507,53 @@ RSpec.describe Idv::PassportChipReadsController do
       end
     end
 
+    shared_examples 'a passport that is refused after it is read' do |error:, mrz_status:|
+      it 'refuses the read, stores a failed result and keeps no personal data' do
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(JSON.parse(response.body)).to eq('verified' => false, 'error' => error)
+
+        result = document_capture_session.reload.load_result
+        expect(result.success?).to eq(false)
+        expect(result.mrz_status).to eq(mrz_status)
+        expect(result.pii_from_doc.to_h.compact).to be_empty
+        expect(@analytics).to have_logged_event(
+          :idv_passport_chip_read_submitted, hash_including(success: false, error: error.to_sym)
+        )
+      end
+    end
+
+    context 'when the issuing source says the passport is not valid' do
+      let(:mrz_response) { DocAuth::Response.new(success: false, errors: { passport: 'no' }) }
+
+      it_behaves_like 'a passport that is refused after it is read',
+                      error: 'issuing_source', mrz_status: :failed
+    end
+
+    context 'when the chip is genuine and the document is not one that is accepted' do
+      let(:chip_data_groups) { super().merge(1 => passport_data_group_1(mrz)) }
+
+      context 'because the person is under the minimum age' do
+        let(:mrz) { passport_mrz(birth: 10.years.ago.strftime('%y%m%d')) }
+
+        it_behaves_like 'a passport that is refused after it is read',
+                        error: 'document_details', mrz_status: :not_processed
+      end
+
+      context 'because it has only a surname' do
+        let(:mrz) { passport_mrz(names: 'ERIKSSON') }
+
+        it_behaves_like 'a passport that is refused after it is read',
+                        error: 'document_details', mrz_status: :not_processed
+      end
+
+      context 'because another country issued it' do
+        let(:mrz) { passport_mrz(issuing_country: 'UTO') }
+
+        it_behaves_like 'a passport that is refused after it is read',
+                        error: 'document_details', mrz_status: :not_processed
+      end
+    end
+
     context 'with a read that fails passive authentication' do
       let(:params) do
         super().merge(

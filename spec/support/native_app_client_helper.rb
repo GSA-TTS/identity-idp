@@ -6,6 +6,13 @@ module NativeAppClientHelper
 
   attr_reader :app_attestation_result
 
+  # Gives this session the refreshed layout, in place of the one everyone else has
+  def use_nds_layout
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+      .and_return(['urn:gov:gsa:openidconnect:sp:any'])
+    cookies[:nds_layout] = 'nds'
+  end
+
   def app_page
     response.parsed_body
   end
@@ -91,20 +98,25 @@ module NativeAppClientHelper
     params << [submit['name'], submit['value']] if submit&.dig('name')
 
     body = URI.encode_www_form(params.reject { |pair| pair.first == '_method' })
-    if headers.respond_to?(:call)
-      headers = headers.call(
-        form['method'].upcase, form['action'],
-        body
-      )
-    end
+    action = submit&.dig('action') || form['action']
+    headers = headers.call(form['method'].upcase, action, body) if headers.respond_to?(:call)
     process(
       form['method'].to_sym,
-      form['action'],
+      action,
       params: body,
       headers: APP_HEADERS.merge('Content-Type' => 'application/x-www-form-urlencoded', **headers),
     )
     @app_attestation_result = response.headers['X-Login-App-Attestation-Result']
     app_follow
+  end
+
+  # Presses the button whose label has the text, on whichever form it is
+  def app_press(text, answers = {})
+    forms = app_page['forms']
+    label = forms.flat_map { |form| form['submits'] }.map { |submit| submit['label'] }
+      .find { |candidate| candidate.to_s.include?(text) }
+    expect(label).to be_present, -> { "no button for #{text}: #{forms}" }
+    app_submit(app_form(button: label), answers, button: label)
   end
 
   def app_field_value(field, matcher, answer)

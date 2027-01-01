@@ -3,16 +3,18 @@
 # describes.
 module PassportChipHelper
   SHA256_OID = '2.16.840.1.101.3.4.2.1'.freeze
-  def passport_mrz(expiry: '320415', document_code: 'P<', issuing_country: 'UTO')
+  def passport_mrz(
+    expiry: '320415', document_code: 'P<', issuing_country: 'USA', birth: '740812',
+    names: 'ERIKSSON<<ANNA<MARIA'
+  )
     digit = ->(value) { PassportChip::Mrz.check_digit(value).to_s }
     number = 'L898902C3'
-    birth = '740812'
     optional = 'ZE184226B<<<<<'
     optional_digit = digit.call(optional)
     line2 = number + digit.call(number) + issuing_country + birth + digit.call(birth) + 'F' +
             expiry + digit.call(expiry) + optional + optional_digit
     composite = line2[0, 10] + line2[13, 7] + line2[21, 22]
-    "#{document_code}#{issuing_country}ERIKSSON<<ANNA<MARIA".ljust(44, '<') +
+    "#{document_code}#{issuing_country}#{names}".ljust(44, '<') +
       line2 + digit.call(composite)
   end
 

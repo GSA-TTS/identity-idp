@@ -49,10 +49,10 @@ module Idv
 
       failure = request_failure
       result = failure ? nil : verified_read
-      failure ||= result.error
+      failure ||= result.error || document_failure(result)
       rate_limiter.increment! if result
-      store_result(result) if result
-      record_digital_id(digital_id_failure(result.mrz)) if result&.success? && digital_id_sent?
+      store_result(result, failure) if result
+      record_digital_id(digital_id_failure(result.mrz)) if failure.nil? && digital_id_sent?
 
       analytics.idv_passport_chip_read_submitted(
         success: failure.nil?,
@@ -193,18 +193,28 @@ module Idv
       EmailMasker.mask(email) if email.present?
     end
 
-    def store_result(result)
+    # The checks a photographed passport gets once it has been read: a name, the
+    # minimum age, a country whose passports are accepted, and the issuing source.
+    def document_failure(result)
+      pii = pii_from_chip(result.mrz)
+      return :document_details if !Idv::DocPiiForm.new(pii: pii.to_h).submit.success?
+
+      @mrz_response = issuing_source_response(result.mrz)
+      :issuing_source if !@mrz_response.success?
+    end
+
+    def store_result(result, failure)
       response = DocAuth::Response.new(
-        success: result.success?,
-        errors: result.success? ? {} : { passport_chip: [result.error.to_s] },
+        success: failure.nil?,
+        errors: failure ? { passport_chip: [failure.to_s] } : {},
         extra: { vendor: VENDOR, document_signer_issuer: result.issuer },
-        pii_from_doc: result.success? ? pii_from_chip(result.mrz) : nil,
+        pii_from_doc: failure ? nil : pii_from_chip(result.mrz),
       )
       document_capture_session.request_passport_book!
       document_capture_session.store_result_from_response(
         response,
         attempt: rate_limiter.attempts,
-        mrz_response: result.success? ? issuing_source_response(result.mrz) : nil,
+        mrz_response: @mrz_response,
       )
     end
 

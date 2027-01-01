@@ -20,5 +20,17 @@ module Idv
       analytics.idv_native_app_document_step_offered
       { session: document_capture_session.uuid, next: idv_link_sent_path }
     end
+
+    # Naming the capture session puts the person on the path that waits for a
+    # result from elsewhere, where the choice of ID is not shown. An app that
+    # answers the page instead, or opens it again, is back on the website's path.
+    # A person who was sent a link to their phone stays on theirs.
+    def return_native_app_to_standard_path
+      return if !IdentityConfig.store.native_app_document_step_enabled
+      return if !native_app_page_requested? || idv_session.flow_path != 'hybrid'
+      return if idv_session.phone_for_mobile_flow.present?
+
+      idv_session.flow_path = 'standard'
+    end
   end
 end

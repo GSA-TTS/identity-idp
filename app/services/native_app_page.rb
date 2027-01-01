@@ -105,14 +105,17 @@ class NativeAppPage
   NOT_OFFERED_PATH = %r{/piv_cac(\z|[/_?])|/present_piv_cac}
   NOT_OFFERED_VALUES = %w[piv_cac].freeze
 
-  BODY_SELECTOR = 'h2, h3, p, ul, ol, dl, code, .personal-key-block, [role="figure"]'
+  BODY_SELECTOR = 'h2, h3, p, ul, ol, dl, code, .personal-key-block, [role="figure"], ' \
+                  '.masked-text__text'
   BODY_EXCLUDED = 'label, legend, button, select, nav, lg-step-indicator, ' \
                   '.usa-alert, [role="alert"], .usa-hint, .usa-error-message, [hidden]'
   UNSEEN_SELECTOR = '.usa-sr-only'
   NOT_CONTENT_SELECTOR = 'noscript, script, style, template'
+  # A whole Social Security number the page holds hidden until it is asked for
+  REVEALED_SELECTOR = '.masked-text__text[data-masked="false"], .masked-text__revealed'
   CHOICE_HINT_SELECTOR = '.usa-checkbox__label-description, .usa-radio__label-description'
   SUBMIT_SELECTOR = 'button[type="submit"], button:not([type]), input[type="submit"]'
-  SECONDARY_BUTTON = /usa-button--(unstyled|outline|tertiary)/
+  SECONDARY_BUTTON = /usa-button--(unstyled|outline|secondary|tertiary|quaternary|ghost)/
   DANGER_BUTTON = /usa-button--danger|account__danger-action/
 
   FIELD_SELECTOR = 'input[name], select[name], textarea[name]'
@@ -184,7 +187,9 @@ class NativeAppPage
 
   def scope
     @scope ||= (document.at_css('main') || document).tap do |node|
-      node.css(NOT_CONTENT_SELECTOR).each(&:remove)
+      node.css("#{NOT_CONTENT_SELECTOR}, #{REVEALED_SELECTOR}").each(&:remove)
+      # Lines of an address are separate words, not one
+      node.css('br').each { |line_break| line_break.replace("\n") }
     end
   end
 
@@ -323,10 +328,8 @@ class NativeAppPage
   end
 
   def submits(form)
-    buttons = form.css(SUBMIT_SELECTOR)
-    primary = buttons.find do |button|
-      !button['class'].to_s.match?(Regexp.union(SECONDARY_BUTTON, DANGER_BUTTON))
-    end || buttons.find { |button| !button['class'].to_s.match?(DANGER_BUTTON) }
+    buttons = scope.css(SUBMIT_SELECTOR).select { |button| form_of(button) == form }
+    primary = primary_submit(form, buttons)
 
     buttons.map do |button|
       {
@@ -334,19 +337,46 @@ class NativeAppPage
         name: button['name'],
         value: button['name'] && button['value'].to_s,
         primary: button.equal?(primary),
+        # Where this button sends the form, when that isn't the form's own action
+        action: button['formaction'],
+        # The form can be sent with this button before its fields are filled in
+        skips_validation: button.key?('formnovalidate') || nil,
       }.compact
     end
   end
 
+  # A form whose only button is a quiet one is sent with that button, unless
+  # what it does is delete something
+  def primary_submit(form, buttons)
+    main = buttons.find do |button|
+      !button['class'].to_s.match?(Regexp.union(SECONDARY_BUTTON, DANGER_BUTTON))
+    end
+    return main if main || form.at_css('input[name="_method"][value="delete"]')
+
+    buttons.find { |button| !button['class'].to_s.match?(DANGER_BUTTON) }
+  end
+
+  # A button can belong to a form it isn't inside, by naming it in its `form` attribute
+  def form_of(node)
+    return node.ancestors('form').first if node['form'].blank?
+    scope.at_css(%(form[id="#{node['form']}"]))
+  end
+
+  # The progress bar is in the main content in one layout and in the page's
+  # header in the other
   def step
-    steps = scope.css('lg-step-indicator .step-indicator__step')
-    current = steps.index { |node| node['class'].to_s.include?('step-indicator__step--current') }
+    steps = document.css('lg-step-indicator .step-indicator__step, .progress__stepper > li')
+    current = steps.index do |node|
+      node.matches?('.step-indicator__step--current') || node.at_css('[aria-current="step"]')
+    end
     return if current.nil?
 
     {
       current: current + 1,
       total: steps.size,
-      label: text_of(steps[current].at_css('.step-indicator__step-title')),
+      label: text_of(
+        steps[current].at_css('.step-indicator__step-title, .progress__step-label'),
+      ),
     }
   end
 
@@ -376,6 +406,7 @@ class NativeAppPage
   def body_block(node)
     return personal_key_block(node) if node.matches?('.personal-key-block')
     return barcode_block(node) if node.matches?('[role="figure"]')
+    return masked_block(node) if node.matches?('.masked-text__text')
 
     case node.name
     when 'h2', 'h3'
@@ -390,7 +421,8 @@ class NativeAppPage
       end
       { type: 'facts', facts: } if facts.any?
     when 'code'
-      text_block('code', node)
+      # A personal key is drawn with room around its hyphens
+      text_block('code', node)&.transform_values { |value| value.gsub(' - ', '-') }
     else
       node.at_css(FIELD_SELECTOR) ? nil : text_block('text', node)
     end
@@ -406,6 +438,13 @@ class NativeAppPage
     text = text_of(node)
     value = text.to_s.gsub(/\D/, '')
     { type: 'barcode', format: 'code128', value:, text: } if value.present?
+  end
+
+  # A masked number, with the words beside it where they have no element of their own
+  def masked_block(node)
+    label = node.parent.parent.xpath('./text()').text.squish.presence
+    return text_block('text', node) if label.nil?
+    { type: 'facts', facts: [{ label:, value: text_of(node) }] }
   end
 
   def text_block(type, node)
@@ -517,7 +556,7 @@ class NativeAppPage
   end
 
   def form_index(node)
-    form = node.name == 'form' ? node : node.ancestors('form').first
+    form = node.name == 'form' ? node : form_of(node)
     scope.css('form').index(form)
   end
 
@@ -536,7 +575,7 @@ class NativeAppPage
   def data
     {
       **webauthn_verification_data,
-      totp_secret: text_of(scope.at_css('#qr-code')),
+      totp_secret: text_of(scope.at_css('#qr-code'))&.delete(' '),
       backup_codes: backup_codes.presence,
       authenticators: authenticators.presence,
       **extra_data,
