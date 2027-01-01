@@ -160,10 +160,6 @@ module Idv
       FormResponse.new(success: false)
     end
 
-    def failed_due_to_timeout_or_exception?
-      idv_result[:timed_out] || idv_result[:exception]
-    end
-
     def start_phone_confirmation_session
       idv_session.user_phone_confirmation_session = Idv::PhoneConfirmationSession.start(
         phone: PhoneFormatter.format(applicant[:phone]),

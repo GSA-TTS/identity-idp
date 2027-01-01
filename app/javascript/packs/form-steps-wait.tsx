@@ -120,14 +120,20 @@ export class FormStepsWait {
     // Clear error, if present.
     this.renderError('');
 
-    const response = await fetch(action, {
-      method,
-      body: new window.FormData(form),
-      headers: {
-        // Signal to backend that this request is coming from this JS.
-        'X-Form-Steps-Wait': '1',
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetch(action, {
+        method,
+        body: new window.FormData(form),
+        headers: {
+          // Signal to backend that this request is coming from this JS.
+          'X-Form-Steps-Wait': '1',
+        },
+      });
+    } catch {
+      this.handleFailedResponse();
+      return;
+    }
 
     this.handleResponse(response);
   }
@@ -225,12 +231,19 @@ export class FormStepsWait {
 
   async poll() {
     const { waitStepPath } = this.options;
-    const response = await fetch(waitStepPath, {
-      headers: {
-        // Signal to backend that this request is coming from this JS.
-        'X-Form-Steps-Wait': '1',
-      },
-    });
+    let response: Response;
+    try {
+      response = await fetch(waitStepPath, {
+        headers: {
+          // Signal to backend that this request is coming from this JS.
+          'X-Form-Steps-Wait': '1',
+        },
+      });
+    } catch {
+      // The work continues on the server, so try again at the next interval.
+      this.scheduleNextPollFetch();
+      return;
+    }
     this.handleResponse(response);
   }
 }
