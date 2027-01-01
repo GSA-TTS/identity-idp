@@ -74,6 +74,27 @@ RSpec.describe 'idv/shared/choose_id_type.html.erb' do
       )
     end
 
+    it 'describes verifying online and shows the progress stepper' do
+      expect(rendered).to have_content(
+        strip_tags(t('nds.choose_id_type.subtitle_html', link_html: '')).chomp('.').strip,
+      )
+      expect(rendered).to have_link(t('nds.choose_id_type.id_types_link'))
+      expect(view.content_for?(:nds_header_progress)).to eq(true)
+    end
+
+    context 'when verifying in person' do
+      let(:presenter) { Idv::InPerson::ChooseIdTypePresenter.new }
+
+      it 'tells the user to bring the ID to the Post Office and hides the stepper' do
+        expect(rendered).to have_content(t('in_person_proofing.info.choose_id_type'))
+        expect(rendered).not_to have_content(
+          strip_tags(t('nds.choose_id_type.subtitle_html', link_html: '')).chomp('.').strip,
+        )
+        expect(rendered).to have_link(t('nds.choose_id_type.id_types_link'))
+        expect(view.content_for?(:nds_header_progress)).to eq(false)
+      end
+    end
+
     it 'marks the required id type radios valid until they are validated' do
       expect(rendered).to have_css(
         'input[type=radio][required][aria-invalid="false"]',
