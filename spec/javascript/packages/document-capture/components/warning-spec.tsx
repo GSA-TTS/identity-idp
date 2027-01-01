@@ -1,9 +1,22 @@
+import type { ComponentProps, ComponentType, ContextType } from 'react';
+import type { SinonSpy } from 'sinon';
 import sinon from 'sinon';
 import userEvent from '@testing-library/user-event';
 import { AnalyticsContext } from '@18f/identity-document-capture';
-import Warning from '@18f/identity-document-capture/components/warning';
+import BaseWarning from '@18f/identity-document-capture/components/warning';
 import { TroubleshootingOptions } from '@18f/identity-components';
 import { render } from '../../../support/document-capture';
+
+// The original spec passes `troubleshootingHeading`, which `Warning` does not read.
+const Warning = BaseWarning as ComponentType<
+  ComponentProps<typeof BaseWarning> & { troubleshootingHeading?: string }
+>;
+
+// Specs only provide `trackEvent`; the remaining analytics context members are unused.
+const analyticsValue = (trackEvent: SinonSpy) =>
+  ({ trackEvent }) as Partial<ContextType<typeof AnalyticsContext>> as ContextType<
+    typeof AnalyticsContext
+  >;
 
 describe('document-capture/components/warning', () => {
   it('renders a warning', async () => {
@@ -11,7 +24,7 @@ describe('document-capture/components/warning', () => {
     const trackEvent = sinon.spy();
 
     const { getByRole, getByText } = render(
-      <AnalyticsContext.Provider value={{ trackEvent }}>
+      <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
         <Warning
           heading="Oops!"
           actionText="Try again"

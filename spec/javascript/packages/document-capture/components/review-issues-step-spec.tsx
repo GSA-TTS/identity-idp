@@ -1,18 +1,51 @@
+import type { ComponentProps, ComponentType, ContextType } from 'react';
+import type { SinonSpy } from 'sinon';
 import userEvent from '@testing-library/user-event';
 import sinon from 'sinon';
 import {
   ServiceProviderContextProvider,
   AnalyticsContext,
   InPersonContext,
-  FailedCaptureAttemptsContextProvider,
+  FailedCaptureAttemptsContextProvider as BaseFailedCaptureAttemptsContextProvider,
   SelfieCaptureContext,
 } from '@18f/identity-document-capture';
 import { I18n } from '@18f/identity-i18n';
 import { I18nContext } from '@18f/identity-react-i18n';
-import ReviewIssuesStep from '@18f/identity-document-capture/components/review-issues-step';
-import { toFormEntryError } from '@18f/identity-document-capture/services/upload';
+import BaseReviewIssuesStep from '@18f/identity-document-capture/components/review-issues-step';
+import { toFormEntryError as baseToFormEntryError } from '@18f/identity-document-capture/services/upload';
+import type { UploadFieldError } from '@18f/identity-document-capture/context/upload';
+import type { FormStepError } from '@18f/identity-form-steps';
 import { render } from '../../../support/document-capture';
 import { getFixtureFile } from '../../../support/file';
+
+// Specs exercise field names (e.g. `general`) beyond the typed server field union.
+const toFormEntryError = (error: { field?: string; message: string | boolean; type?: string }) =>
+  baseToFormEntryError(error as UploadFieldError);
+
+type UnknownFieldErrors = FormStepError<Record<string, unknown>>[];
+
+// Specs render these components with only the props relevant to each case.
+const FailedCaptureAttemptsContextProvider =
+  BaseFailedCaptureAttemptsContextProvider as ComponentType<
+    Partial<ComponentProps<typeof BaseFailedCaptureAttemptsContextProvider>>
+  >;
+const ReviewIssuesStep = BaseReviewIssuesStep as ComponentType<
+  Partial<Omit<ComponentProps<typeof BaseReviewIssuesStep>, 'unknownFieldErrors'>> & {
+    unknownFieldErrors?: UnknownFieldErrors;
+  }
+>;
+
+// Specs only provide `trackEvent`; the remaining analytics context members are unused.
+const analyticsValue = (trackEvent: SinonSpy) =>
+  ({ trackEvent }) as Partial<ContextType<typeof AnalyticsContext>> as ContextType<
+    typeof AnalyticsContext
+  >;
+
+// The original JavaScript specs seed fingerprints and omit `passport`, which the prop types require.
+type FailedFingerprints = ComponentProps<
+  typeof BaseFailedCaptureAttemptsContextProvider
+>['failedFingerprints'];
+type ReviewIssuesStepProps = ComponentProps<typeof BaseReviewIssuesStep>;
 
 describe('document-capture/components/review-issues-step', () => {
   const DEFAULT_PROPS = {
@@ -38,7 +71,7 @@ describe('document-capture/components/review-issues-step', () => {
           })
         }
       >
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <ReviewIssuesStep {...DEFAULT_PROPS} />
         </AnalyticsContext.Provider>
       </I18nContext.Provider>,
@@ -95,7 +128,7 @@ describe('document-capture/components/review-issues-step', () => {
   });
   it('renders initially with warning page and displays attempts remaining with IPP', () => {
     const { getByRole, getByText } = render(
-      <InPersonContext.Provider value={{ inPersonURL: '/' }}>
+      <InPersonContext.Provider value={{ inPersonURL: '/' } as ContextType<typeof InPersonContext>}>
         <I18nContext.Provider
           value={
             new I18n({
@@ -180,7 +213,9 @@ describe('document-capture/components/review-issues-step', () => {
 
   it('renders with front, back, and selfie inputs when isSelfieCaptureEnabled is true', async () => {
     const { getByLabelText, queryByLabelText, getByRole } = render(
-      <SelfieCaptureContext.Provider value={{ isSelfieCaptureEnabled: true }}>
+      <SelfieCaptureContext.Provider
+        value={{ isSelfieCaptureEnabled: true } as ContextType<typeof SelfieCaptureContext>}
+      >
         <ReviewIssuesStep {...DEFAULT_PROPS} />
       </SelfieCaptureContext.Provider>,
     );
@@ -217,7 +252,9 @@ describe('document-capture/components/review-issues-step', () => {
 
   it('renders alternative error messages with in person and doc type is not supported', async () => {
     const { getByRole, getByText, getByLabelText, queryByRole } = render(
-      <InPersonContext.Provider value={{ inPersonURL: 'http://example.com' }}>
+      <InPersonContext.Provider
+        value={{ inPersonURL: 'http://example.com' } as ContextType<typeof InPersonContext>}
+      >
         <I18nContext.Provider
           value={
             new I18n({
@@ -277,7 +314,9 @@ describe('document-capture/components/review-issues-step', () => {
 
   it('renders alternative error messages with not in person and doc type is not supported', async () => {
     const { getByRole, getByText, getByLabelText } = render(
-      <InPersonContext.Provider value={{ chooseIdTypePath: '', inPersonURL: '' }}>
+      <InPersonContext.Provider
+        value={{ chooseIdTypePath: '', inPersonURL: '' } as ContextType<typeof InPersonContext>}
+      >
         <I18nContext.Provider
           value={
             new I18n({
@@ -369,14 +408,19 @@ describe('document-capture/components/review-issues-step', () => {
           }
         >
           <FailedCaptureAttemptsContextProvider
-            failedFingerprints={{ front: ['12345'], back: [] }}
+            failedFingerprints={{ front: ['12345'], back: [] } as unknown as FailedFingerprints}
             maxCaptureAttemptsBeforeNativeCamera={3}
             maxSubmissionAttemptsBeforeNativeCamera={3}
           >
             <ReviewIssuesStep
               value={{ front_image_metadata: '{ "fingerprint": "12345" }' }}
               {...DEFAULT_PROPS}
-              failedImageFingerprints={{ front: ['12345'], back: [] }}
+              failedImageFingerprints={
+                {
+                  front: ['12345'],
+                  back: [],
+                } as unknown as ReviewIssuesStepProps['failedImageFingerprints']
+              }
               errors={[
                 {
                   field: 'front',

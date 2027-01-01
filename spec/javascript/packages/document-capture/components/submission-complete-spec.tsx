@@ -1,12 +1,21 @@
+import type { ComponentProps, ComponentType } from 'react';
 import { waitFor } from '@testing-library/dom';
 import useAsync from '@18f/identity-document-capture/hooks/use-async';
-import { UploadContextProvider } from '@18f/identity-document-capture';
+import { UploadContextProvider as BaseUploadContextProvider } from '@18f/identity-document-capture';
 import SubmissionComplete, {
   RetrySubmissionError,
 } from '@18f/identity-document-capture/components/submission-complete';
-import SuspenseErrorBoundary from '@18f/identity-document-capture/components/suspense-error-boundary';
+import BaseSuspenseErrorBoundary from '@18f/identity-document-capture/components/suspense-error-boundary';
 import { useSandbox } from '@18f/identity-test-helpers';
 import { render, useDocumentCaptureForm } from '../../../support/document-capture';
+
+// Specs render these components with only the props relevant to each case.
+const UploadContextProvider = BaseUploadContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseUploadContextProvider>>
+>;
+const SuspenseErrorBoundary = BaseSuspenseErrorBoundary as ComponentType<
+  Partial<ComponentProps<typeof BaseSuspenseErrorBoundary>>
+>;
 
 describe('document-capture/components/submission-complete-step', () => {
   const onSubmit = useDocumentCaptureForm();

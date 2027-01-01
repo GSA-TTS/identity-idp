@@ -3,7 +3,7 @@ import { render } from '../../../support/document-capture';
 import { getFixtureFile } from '../../../support/file';
 
 describe('document-capture/components/file-image', () => {
-  let file;
+  let file: File;
   before(async () => {
     file = await getFixtureFile('doc_auth_images/id-back.jpg');
   });
@@ -12,7 +12,7 @@ describe('document-capture/components/file-image', () => {
     const { container } = render(<FileImage file={file} alt="image" />);
 
     expect(container.childNodes).to.have.lengthOf(1);
-    const loader = container.childNodes[0];
+    const loader = container.childNodes[0] as HTMLElement;
     expect(loader.nodeName).to.equal('SPAN');
     expect(Array.from(loader.classList.values())).to.have.members([
       'document-capture-file-image',

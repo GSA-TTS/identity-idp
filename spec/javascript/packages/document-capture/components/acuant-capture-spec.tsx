@@ -1,14 +1,17 @@
-import AcuantCapture, {
+import type { ComponentProps, ComponentType, ContextType } from 'react';
+import type { SinonSpy, SinonStub } from 'sinon';
+import BaseAcuantCapture, {
   AcuantDocumentType,
   getDecodedBase64ByteSize,
   getNormalizedAcuantCaptureFailureMessage,
   isAcuantCameraAccessFailure,
 } from '@18f/identity-document-capture/components/acuant-capture';
 import {
-  AcuantContextProvider,
+  AcuantContextProvider as BaseAcuantContextProvider,
   AnalyticsContext,
-  FailedCaptureAttemptsContextProvider,
+  FailedCaptureAttemptsContextProvider as BaseFailedCaptureAttemptsContextProvider,
 } from '@18f/identity-document-capture';
+import type { AcuantCaptureFailureError } from '@18f/identity-document-capture/components/acuant-camera';
 import { createEvent, waitFor, screen } from '@testing-library/dom';
 
 import DeviceContext from '@18f/identity-document-capture/context/device';
@@ -19,6 +22,25 @@ import sinon from 'sinon';
 import userEvent from '@testing-library/user-event';
 import { getFixtureFile } from '../../../support/file';
 import { render, useAcuant } from '../../../support/document-capture';
+
+// Specs render these components with only the props relevant to each case.
+// Some cases also pass `side` and `isReady`, which `AcuantCapture` does not read.
+const AcuantCapture = BaseAcuantCapture as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantCapture>> & { side?: string; isReady?: boolean }
+>;
+const AcuantContextProvider = BaseAcuantContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantContextProvider>>
+>;
+const FailedCaptureAttemptsContextProvider =
+  BaseFailedCaptureAttemptsContextProvider as ComponentType<
+    Partial<ComponentProps<typeof BaseFailedCaptureAttemptsContextProvider>>
+  >;
+
+// Specs only provide `trackEvent`; the remaining analytics context members are unused.
+const analyticsValue = (trackEvent: SinonSpy) =>
+  ({ trackEvent }) as Partial<ContextType<typeof AnalyticsContext>> as ContextType<
+    typeof AnalyticsContext
+  >;
 
 const ACUANT_CAPTURE_SUCCESS_RESULT = {
   image: {
@@ -34,6 +56,14 @@ const ACUANT_CAPTURE_SUCCESS_RESULT = {
   sharpness: 100,
 };
 
+// The provider's prop type only admits empty arrays; these specs seed real fingerprints, and omit
+// `passport`, as the original JavaScript specs did.
+type FailedFingerprints = ComponentProps<
+  typeof BaseFailedCaptureAttemptsContextProvider
+>['failedFingerprints'];
+
+type AcuantCameraUICallbacks = Parameters<Window['AcuantCameraUI']['start']>[0];
+
 describe('getDecodedBase64ByteSize', () => {
   it('returns the decoded byte size', () => {
     const original = 'Hello World';
@@ -46,7 +76,7 @@ describe('getDecodedBase64ByteSize', () => {
 describe('document-capture/components/acuant-capture', () => {
   const { initialize } = useAcuant();
 
-  let validUpload;
+  let validUpload: File;
   before(async () => {
     validUpload = await getFixtureFile('doc_auth_images/id-back.jpg');
   });
@@ -54,11 +84,8 @@ describe('document-capture/components/acuant-capture', () => {
   /**
    * Uploads a file to the given input. Unlike `@testing-library/user-event`, this does not call any
    * click handlers associated with the input.
-   *
-   * @param {HTMLInputElement} input
-   * @param {File} value
    */
-  function uploadFile(input, value) {
+  function uploadFile(input: HTMLElement, value: File) {
     fireEvent(
       input,
       createEvent('input', input, {
@@ -77,11 +104,8 @@ describe('document-capture/components/acuant-capture', () => {
   /**
    * Mimics Drag Drop a file to the given input. Unlike `@testing-library/user-event`,
    *  this does not call any click handlers associated with the input.
-   *
-   * @param {HTMLInputElement} input
-   * @param {File} value
    */
-  function dragDropFile(input, value) {
+  function dragDropFile(input: HTMLElement, value: File) {
     fireEvent(
       input,
       createEvent('input', input, {
@@ -103,11 +127,11 @@ describe('document-capture/components/acuant-capture', () => {
         START_FAIL_CODE: 'start-fail-code',
         REPEAT_FAIL_CODE: 'repeat-fail-code',
         SEQUENCE_BREAK_CODE: 'sequence-break-code',
-      };
+      } as Partial<AcuantJavascriptWebSdkInterface> as AcuantJavascriptWebSdkInterface;
     });
 
     afterEach(() => {
-      delete window.AcuantJavascriptWebSdk;
+      delete (window as Partial<Window>).AcuantJavascriptWebSdk;
     });
 
     [
@@ -121,7 +145,10 @@ describe('document-capture/components/acuant-capture', () => {
       'sequence-break',
     ].forEach((error) => {
       it('returns a string', () => {
-        const message = getNormalizedAcuantCaptureFailureMessage(error);
+        const message = getNormalizedAcuantCaptureFailureMessage(
+          error as AcuantCaptureFailureError,
+          undefined,
+        );
 
         expect(message).to.be.a('string');
       });
@@ -226,8 +253,8 @@ describe('document-capture/components/acuant-capture', () => {
       const button = getByText('doc_auth.buttons.take_picture');
       fireEvent.click(button);
 
-      expect(window.AcuantCameraUI.start.calledOnce).to.be.true();
-      expect(window.AcuantCameraUI.end.called).to.be.false();
+      expect((window.AcuantCameraUI.start as SinonStub).calledOnce).to.be.true();
+      expect((window.AcuantCameraUI.end as SinonStub).called).to.be.false();
     });
 
     it('does not start capturing if an acuant instance is already active', async () => {
@@ -289,14 +316,14 @@ describe('document-capture/components/acuant-capture', () => {
       const button = getByLabelText('Image');
       fireEvent.click(button);
 
-      expect(window.AcuantCameraUI.start.calledOnce).to.be.true();
-      expect(window.AcuantCameraUI.end.called).to.be.false();
+      expect((window.AcuantCameraUI.start as SinonStub).calledOnce).to.be.true();
+      expect((window.AcuantCameraUI.end as SinonStub).called).to.be.false();
     });
 
     it('shows a generic error if camera starts but cropping error occurs', async () => {
       const trackEvent = sinon.spy();
       const { container, getByLabelText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
@@ -333,7 +360,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('shows error if capture fails: latest version of Acuant SDK', async () => {
       const trackEvent = sinon.spy();
       const { container, getByLabelText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
@@ -346,7 +373,7 @@ describe('document-capture/components/acuant-capture', () => {
         </AnalyticsContext.Provider>,
       );
 
-      const start = async ({ onError }) => {
+      const start = async ({ onError }: AcuantCameraUICallbacks) => {
         await onError('Camera not supported.', 'start-fail-code');
       };
 
@@ -386,7 +413,7 @@ describe('document-capture/components/acuant-capture', () => {
       const { getByLabelText, findByText, queryByText, rerender } = render(renderCapture(null));
 
       initialize({
-        start: async ({ onError }) => {
+        start: async ({ onError }: AcuantCameraUICallbacks) => {
           await onError('Camera not supported.', 'start-fail-code');
         },
       });
@@ -406,7 +433,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('shows sequence break error: latest version of SDK', async () => {
       const trackEvent = sinon.spy();
       const { container, getByLabelText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
@@ -446,16 +473,16 @@ describe('document-capture/components/acuant-capture', () => {
 
       const defaultPrevented = !fireEvent.click(button);
 
-      window.AcuantCameraUI.start.resetHistory();
+      (window.AcuantCameraUI.start as SinonStub).resetHistory();
       expect(defaultPrevented).to.be.false();
-      expect(window.AcuantCameraUI.start.called).to.be.false();
+      expect((window.AcuantCameraUI.start as SinonStub).called).to.be.false();
     });
 
     it('calls onCameraAccessDeclined if camera access is declined: latest version of SDK', async () => {
       const trackEvent = sinon.spy();
       const onCameraAccessDeclined = sinon.stub();
       const { container, getByLabelText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
@@ -469,7 +496,7 @@ describe('document-capture/components/acuant-capture', () => {
         </AnalyticsContext.Provider>,
       );
 
-      const start = async ({ onError }) => {
+      const start = async ({ onError }: AcuantCameraUICallbacks) => {
         await onError(new Error());
       };
 
@@ -514,7 +541,7 @@ describe('document-capture/components/acuant-capture', () => {
       );
       outsideInput = getByTestId('outside-input');
 
-      const start = async ({ onError }) => {
+      const start = async ({ onError }: AcuantCameraUICallbacks) => {
         await onError(new Error());
       };
 
@@ -635,7 +662,7 @@ describe('document-capture/components/acuant-capture', () => {
 
       unmount();
 
-      expect(window.AcuantCameraUI.end.calledOnce).to.be.true();
+      expect((window.AcuantCameraUI.end as SinonStub).calledOnce).to.be.true();
     });
 
     it('renders retry button when value and capture supported', async () => {
@@ -658,7 +685,7 @@ describe('document-capture/components/acuant-capture', () => {
       expect(button).to.be.ok();
 
       await userEvent.click(button);
-      expect(window.AcuantCameraUI.start.calledOnce).to.be.true();
+      expect((window.AcuantCameraUI.start as SinonStub).calledOnce).to.be.true();
     });
 
     it('renders upload button when value and capture not supported', async () => {
@@ -724,7 +751,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('renders error message and logs metadata if capture succeeds but the document type identified is unsupported', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
@@ -769,7 +796,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('renders error message if capture succeeds but photo glare exceeds threshold', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider
               sdkSrc="about:blank"
@@ -836,7 +863,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('renders error message if capture succeeds but photo is too blurry', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider
               sdkSrc="about:blank"
@@ -904,7 +931,7 @@ describe('document-capture/components/acuant-capture', () => {
       it('renders error message', async () => {
         const trackEvent = sinon.spy();
         const { getByText, findByText } = render(
-          <AnalyticsContext.Provider value={{ trackEvent }}>
+          <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
             <DeviceContext.Provider value={{ isMobile: true }}>
               <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
                 <AcuantCapture
@@ -990,7 +1017,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('removes error message once image is corrected', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider
               sdkSrc="about:blank"
@@ -1069,7 +1096,7 @@ describe('document-capture/components/acuant-capture', () => {
       const trackEvent = sinon.spy();
       const incorrectCardType = 5;
       const { findByText, getByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
@@ -1129,7 +1156,7 @@ describe('document-capture/components/acuant-capture', () => {
       const defaultPrevented = !fireEvent.click(button);
 
       expect(defaultPrevented).to.be.false();
-      expect(window.AcuantCameraUI.start.called).to.be.false();
+      expect((window.AcuantCameraUI.start as SinonStub).called).to.be.false();
     });
 
     it('optionally disallows upload', () => {
@@ -1162,7 +1189,7 @@ describe('document-capture/components/acuant-capture', () => {
 
       expect(() => getByText('Upload')).to.throw();
       expect(didClick).to.be.false();
-      expect(window.AcuantCameraUI.start.calledOnce).to.be.true();
+      expect((window.AcuantCameraUI.start as SinonStub).calledOnce).to.be.true();
       expect(() => getByText('doc_auth.tips.document_capture_hint')).to.throw();
     });
 
@@ -1199,7 +1226,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('appends manual capture message when quality check failures meet threshold', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <FailedCaptureAttemptsContextProvider
               maxCaptureAttemptsBeforeNativeCamera={10}
@@ -1255,7 +1282,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('does not append manual capture message when feature is disabled', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText, queryByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <FailedCaptureAttemptsContextProvider
               maxCaptureAttemptsBeforeNativeCamera={10}
@@ -1305,7 +1332,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('tracks per-side failures independently for manual capture trigger', async () => {
       const trackEvent = sinon.spy();
       const { getAllByText, findAllByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <FailedCaptureAttemptsContextProvider
               maxCaptureAttemptsBeforeNativeCamera={10}
@@ -1388,7 +1415,7 @@ describe('document-capture/components/acuant-capture', () => {
       // The AcuantSDK isn't possible to run in test, so the initialize({...}) call below mocks it.
       render(
         <DeviceContext.Provider value={{ isMobile: true }}>
-          <AnalyticsContext.Provider value={{ trackEvent }}>
+          <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
                 label="Image"
@@ -1595,7 +1622,9 @@ describe('document-capture/components/acuant-capture', () => {
   it('renders with custom className', () => {
     const { container } = render(<AcuantCapture label="File" className="my-custom-class" />);
 
-    expect(container.firstChild.classList.contains('my-custom-class')).to.be.true();
+    expect(
+      (container.firstChild as HTMLElement).classList.contains('my-custom-class'),
+    ).to.be.true();
   });
 
   it('clears a selected value', async () => {
@@ -1636,7 +1665,7 @@ describe('document-capture/components/acuant-capture', () => {
     const onChange = sinon.stub();
 
     const { getByLabelText } = render(
-      <AnalyticsContext.Provider value={{ trackEvent }}>
+      <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
         <FailedCaptureAttemptsContextProvider
           maxCaptureAttemptsBeforeNativeCamera={3}
           maxSubmissionAttemptsBeforeNativeCamera={3}
@@ -1654,7 +1683,6 @@ describe('document-capture/components/acuant-capture', () => {
     );
     const input = getByLabelText('Image');
     uploadFile(input, validUpload);
-    onChange.calls;
     await new Promise((resolve) => onChange.callsFake(resolve));
     expect(trackEvent).to.be.calledOnce();
     expect(trackEvent).to.have.been.calledWith(
@@ -1677,9 +1705,14 @@ describe('document-capture/components/acuant-capture', () => {
     const trackEvent = sinon.stub();
     const onChange = sinon.stub();
     const { getByLabelText } = render(
-      <AnalyticsContext.Provider value={{ trackEvent }}>
+      <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
         <FailedCaptureAttemptsContextProvider
-          failedFingerprints={{ front: ['kgLjncfQAICyEYQhdFMAAKxdFceQ80WPjwK2puuuLd8'], back: [] }}
+          failedFingerprints={
+            {
+              front: ['kgLjncfQAICyEYQhdFMAAKxdFceQ80WPjwK2puuuLd8'],
+              back: [],
+            } as unknown as FailedFingerprints
+          }
           maxCaptureAttemptsBeforeNativeCamera={3}
           maxSubmissionAttemptsBeforeNativeCamera={3}
         >
@@ -1696,7 +1729,6 @@ describe('document-capture/components/acuant-capture', () => {
     );
     const input = getByLabelText('Image');
     uploadFile(input, validUpload);
-    onChange.calls;
     await new Promise((resolve) => onChange.callsFake(resolve));
     expect(trackEvent).to.be.calledOnce();
     expect(trackEvent).to.be.eventually.calledWith(
@@ -1716,7 +1748,7 @@ describe('document-capture/components/acuant-capture', () => {
 
   it('still adds the image if its fingerprint cannot be computed', async () => {
     const onChange = sinon.stub();
-    sinon.stub(window.crypto.subtle, 'digest').rejects(new Error('digest failed'));
+    const digest = sinon.stub(window.crypto.subtle, 'digest').rejects(new Error('digest failed'));
     try {
       const { getByLabelText } = render(
         <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
@@ -1733,7 +1765,7 @@ describe('document-capture/components/acuant-capture', () => {
 
       expect(onChange.firstCall.args[1]).to.include({ fingerprint: null });
     } finally {
-      window.crypto.subtle.digest.restore();
+      digest.restore();
     }
   });
 
@@ -1750,7 +1782,7 @@ describe('document-capture/components/acuant-capture', () => {
         }
       >
         <DeviceContext.Provider value={{ isMobile: true }}>
-          <AnalyticsContext.Provider value={{ trackEvent }}>
+          <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
             <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
               <AcuantCapture
                 label="Image"
@@ -1796,7 +1828,7 @@ describe('document-capture/components/acuant-capture', () => {
   it('logs drag-and-drop as click interaction', () => {
     const trackEvent = sinon.stub();
     const { getByLabelText } = render(
-      <AnalyticsContext.Provider value={{ trackEvent }}>
+      <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
         <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
           <AcuantCapture
             label="Image"
@@ -1821,7 +1853,7 @@ describe('document-capture/components/acuant-capture', () => {
   it('logs attempts', async () => {
     const trackEvent = sinon.stub();
     const { getByLabelText } = render(
-      <AnalyticsContext.Provider value={{ trackEvent }}>
+      <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
         <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
           <AcuantCapture
             label="Image"

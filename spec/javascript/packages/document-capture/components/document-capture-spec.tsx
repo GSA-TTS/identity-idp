@@ -1,3 +1,5 @@
+import type { SinonStub } from 'sinon';
+import type { ComponentProps, ComponentType, ContextType } from 'react';
 import userEvent from '@testing-library/user-event';
 import { fireEvent } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
@@ -7,19 +9,34 @@ import httpUpload, {
 } from '@18f/identity-document-capture/services/upload';
 import {
   ServiceProviderContextProvider,
-  UploadContextProvider,
-  AcuantContextProvider,
+  UploadContextProvider as BaseUploadContextProvider,
+  AcuantContextProvider as BaseAcuantContextProvider,
   DeviceContext,
   InPersonContext,
   SelfieCaptureContext,
 } from '@18f/identity-document-capture';
 import DocumentCapture from '@18f/identity-document-capture/components/document-capture';
+import type { UploadFieldError } from '@18f/identity-document-capture/context/upload';
 import { FlowContext } from '@18f/identity-verify-flow';
 import { expect } from 'chai';
 import { useSandbox } from '@18f/identity-test-helpers';
 import { AcuantDocumentType } from '@18f/identity-document-capture/components/acuant-camera';
 import { render, useAcuant, useDocumentCaptureForm } from '../../../support/document-capture';
 import { getFixtureFile } from '../../../support/file';
+
+// The original JavaScript spec passed only an `isLivenessRequired` key, which the provider no
+// longer reads. It is kept as-is so the provider receives the same value as before.
+const LEGACY_SERVICE_PROVIDER_VALUE = { isLivenessRequired: false } as unknown as ComponentProps<
+  typeof ServiceProviderContextProvider
+>['value'];
+
+// Specs render these components with only the props relevant to each case.
+const UploadContextProvider = BaseUploadContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseUploadContextProvider>>
+>;
+const AcuantContextProvider = BaseAcuantContextProvider as ComponentType<
+  Partial<ComponentProps<typeof BaseAcuantContextProvider>>
+>;
 
 describe('document-capture/components/document-capture', () => {
   const onSubmit = useDocumentCaptureForm();
@@ -97,7 +114,7 @@ describe('document-capture/components/document-capture', () => {
     // `onError` called with an Error instance is indication of camera access declined, which is
     // expected to show both field-level and step error.
     // See: https://github.com/18F/identity-idp/blob/164231d/app/javascript/packages/document-capture/components/acuant-capture.jsx#L114
-    window.AcuantCameraUI.start.callsFake(({ _onCaptured, _onCropped, onError }) =>
+    (window.AcuantCameraUI.start as SinonStub).callsFake(({ _onCaptured, _onCropped, onError }) =>
       onError(new Error()),
     );
 
@@ -116,7 +133,7 @@ describe('document-capture/components/document-capture', () => {
     );
 
     initialize();
-    window.AcuantCameraUI.start.callsFake(async (callbacks) => {
+    (window.AcuantCameraUI.start as SinonStub).callsFake(async (callbacks) => {
       await Promise.resolve();
       callbacks.onCaptured();
       await Promise.resolve();
@@ -227,7 +244,7 @@ describe('document-capture/components/document-capture', () => {
       { field: 'front', message: 'Image has glare' },
       { field: 'back', message: 'Please fill in this field' },
       { message: 'An unknown error occurred' },
-    ].map(toFormEntryError);
+    ].map((error) => toFormEntryError(error as UploadFieldError));
     const { getByLabelText, getByText, getAllByText, findAllByText, findAllByRole } = render(
       <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
         <DocumentCapture />
@@ -291,7 +308,7 @@ describe('document-capture/components/document-capture', () => {
     const endpoint = '/upload';
     const { getByLabelText, getByText } = render(
       <UploadContextProvider upload={httpUpload} endpoint={endpoint}>
-        <ServiceProviderContextProvider value={{ isLivenessRequired: false }}>
+        <ServiceProviderContextProvider value={LEGACY_SERVICE_PROVIDER_VALUE}>
           <AcuantContextProvider sdkSrc="about:blank" cameraSrc="about:blank">
             <DocumentCapture />
           </AcuantContextProvider>
@@ -307,7 +324,9 @@ describe('document-capture/components/document-capture', () => {
     const backImage = getByLabelText('doc_auth.headings.document_capture_back');
     await userEvent.upload(frontImage, validUpload);
     await userEvent.upload(backImage, validUpload);
-    await waitFor(() => frontImage.src && backImage.src);
+    await waitFor(
+      () => (frontImage as HTMLInputElement).src && (backImage as HTMLInputElement).src,
+    );
 
     await userEvent.click(getByText('forms.buttons.submit.default'));
     await waitFor(() => window.location.hash === '#teapot');
@@ -334,12 +353,16 @@ describe('document-capture/components/document-capture', () => {
       it('does not render the step indicator', () => {
         const { queryByText, getByRole } = render(
           <InPersonContext.Provider
-            value={{
-              inPersonURL: '/in_person',
-              skipDocAuthFromHandoff: true,
-              ndsLayout: true,
-              usStatesTerritories: [],
-            }}
+            value={
+              {
+                inPersonURL: '/in_person',
+                skipDocAuthFromHandoff: true,
+                ndsLayout: true,
+                usStatesTerritories: [],
+              } as Partial<ContextType<typeof InPersonContext>> as ContextType<
+                typeof InPersonContext
+              >
+            }
           >
             <DocumentCapture />
           </InPersonContext.Provider>,
@@ -354,7 +377,11 @@ describe('document-capture/components/document-capture', () => {
       it('renders the step indicator in the default layout', () => {
         const { getByText } = render(
           <InPersonContext.Provider
-            value={{ inPersonURL: '/in_person', skipDocAuthFromHandoff: true }}
+            value={
+              { inPersonURL: '/in_person', skipDocAuthFromHandoff: true } as ContextType<
+                typeof InPersonContext
+              >
+            }
           >
             <DocumentCapture />
           </InPersonContext.Provider>,
@@ -370,17 +397,23 @@ describe('document-capture/components/document-capture', () => {
         const endpoint = '/upload';
         const { getByLabelText, getByText, queryByText, findByText } = render(
           <UploadContextProvider upload={httpUpload} endpoint={endpoint}>
-            <ServiceProviderContextProvider value={{ isLivenessRequired: false }}>
+            <ServiceProviderContextProvider value={LEGACY_SERVICE_PROVIDER_VALUE}>
               <FlowContext.Provider
-                value={{
-                  cancelURL: '/cancel',
-                  currentStep: 'document_capture',
-                }}
+                value={
+                  {
+                    cancelURL: '/cancel',
+                    currentStep: 'document_capture',
+                  } as ContextType<typeof FlowContext>
+                }
               >
                 <InPersonContext.Provider
-                  value={{
-                    inPersonURL: '/in_person',
-                  }}
+                  value={
+                    {
+                      inPersonURL: '/in_person',
+                    } as Partial<ContextType<typeof InPersonContext>> as ContextType<
+                      typeof InPersonContext
+                    >
+                  }
                 >
                   <DocumentCapture onStepChange={callback} />
                 </InPersonContext.Provider>
@@ -404,7 +437,9 @@ describe('document-capture/components/document-capture', () => {
         const backImage = getByLabelText('doc_auth.headings.document_capture_back');
         await userEvent.upload(frontImage, validUpload);
         await userEvent.upload(backImage, validUpload);
-        await waitFor(() => frontImage.src && backImage.src);
+        await waitFor(
+          () => (frontImage as HTMLInputElement).src && (backImage as HTMLInputElement).src,
+        );
 
         await userEvent.click(getByText('forms.buttons.submit.default'));
 
@@ -427,7 +462,9 @@ describe('document-capture/components/document-capture', () => {
 
   it('does not show selfie on first page when doc auth seperated pages enabled', () => {
     const { queryByText } = render(
-      <SelfieCaptureContext.Provider value={{ isSelfieCaptureEnabled: true }}>
+      <SelfieCaptureContext.Provider
+        value={{ isSelfieCaptureEnabled: true } as ContextType<typeof SelfieCaptureContext>}
+      >
         <DocumentCapture />
       </SelfieCaptureContext.Provider>,
     );

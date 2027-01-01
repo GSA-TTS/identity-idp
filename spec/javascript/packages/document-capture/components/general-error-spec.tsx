@@ -1,7 +1,23 @@
-import GeneralError from '@18f/identity-document-capture/components/general-error';
-import { toFormEntryError } from '@18f/identity-document-capture/services/upload';
+import type { ComponentProps, ComponentType } from 'react';
+import BaseGeneralError from '@18f/identity-document-capture/components/general-error';
+import { toFormEntryError as baseToFormEntryError } from '@18f/identity-document-capture/services/upload';
+import type { UploadFieldError } from '@18f/identity-document-capture/context/upload';
+import type { FormStepError } from '@18f/identity-form-steps';
 import { within } from '@testing-library/dom';
 import { render } from '../../../support/document-capture';
+
+// Specs exercise field names (e.g. `general`) beyond the typed server field union.
+const toFormEntryError = (error: { field?: string; message: string | boolean; type?: string }) =>
+  baseToFormEntryError(error as UploadFieldError);
+
+type UnknownFieldErrors = FormStepError<Record<string, unknown>>[];
+
+// Specs render these components with only the props relevant to each case.
+const GeneralError = BaseGeneralError as ComponentType<
+  Partial<Omit<ComponentProps<typeof BaseGeneralError>, 'unknownFieldErrors'>> & {
+    unknownFieldErrors?: UnknownFieldErrors;
+  }
+>;
 
 describe('GeneralError', () => {
   context('there is no doc type failure', () => {
@@ -26,9 +42,9 @@ describe('GeneralError', () => {
             hasDismissed
           />,
         );
-        const paragraph = container.querySelector('p');
+        const paragraph = container.querySelector('p')!;
         expect(within(paragraph).getByText('An unknown error occurred')).to.be.ok();
-        const link = container.querySelector('a');
+        const link = container.querySelector('a')!;
         expect(link.text).to.eql('doc_auth.info.review_examples_of_photoslinks.new_tab');
       });
     });
@@ -48,7 +64,7 @@ describe('GeneralError', () => {
           />,
         );
 
-        const paragraph = container.querySelector('p');
+        const paragraph = container.querySelector('p')!;
         expect(within(paragraph).getByText('An unknown error occurred')).to.be.ok();
         expect(
           queryByRole('link', {
@@ -72,7 +88,7 @@ describe('GeneralError', () => {
           isFailedDocType
         />,
       );
-      const paragraph = container.querySelector('p');
+      const paragraph = container.querySelector('p')!;
       expect(within(paragraph).getByText(/An unknown error occurred/)).to.be.ok();
     });
 
@@ -89,7 +105,7 @@ describe('GeneralError', () => {
           altFailedDocTypeMsg="alternative message"
         />,
       );
-      const paragraph = container.querySelector('p');
+      const paragraph = container.querySelector('p')!;
       expect(within(paragraph).getByText(/alternative message/)).to.be.ok();
     });
   });
