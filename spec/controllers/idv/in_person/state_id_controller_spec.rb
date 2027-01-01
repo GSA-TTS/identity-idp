@@ -767,6 +767,28 @@ RSpec.describe Idv::InPerson::StateIdController do
 
           expect(@analytics).to have_logged_event(:idv_ipp_aamva_verification_polling_wait)
         end
+
+        it 'renders the same wait page for a background poll' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response).to render_template('shared/wait')
+          expect(@analytics).to have_logged_event(:idv_ipp_aamva_verification_polling_wait)
+        end
+      end
+
+      context 'when the AAMVA check was already handled, such as in another tab' do
+        it 'tells a background poll to reload without logging a visit' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(
+            'IdV: in person proofing state_id visited',
+          )
+        end
       end
 
       context 'when async AAMVA check completes successfully' do
@@ -794,6 +816,16 @@ RSpec.describe Idv::InPerson::StateIdController do
           get :show
 
           expect(response).to redirect_to(idv_in_person_ssn_url)
+        end
+
+        it 'tells a background poll to reload without handling the result' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(subject.idv_session.ipp_aamva_result).to be_nil
+          expect(@analytics).not_to have_logged_event(:idv_ipp_aamva_verification_completed)
         end
 
         it 'stores AAMVA result in idv_session' do
