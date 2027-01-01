@@ -13,8 +13,10 @@
   <div class="account-header__actions">
     <details class="account-header__menu popover-menu-disclosure">
       <summary class="account-header__menu-button">
-        <span class="usa-sr-only"><%= t('nds.account_nav.account_menu') %></span>
-        <span class="account-header__menu-email"><%= email %></span>
+        <% if email %>
+          <span class="usa-sr-only"><%= t('nds.account_nav.account_menu') %></span>
+        <% end %>
+        <span class="account-header__menu-email"><%= email || t('nds.account_nav.account_menu') %></span>
         <%= render NDS::IconComponent.new(
               icon: :chevron_down,
               size: 20,

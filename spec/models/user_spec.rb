@@ -769,6 +769,23 @@ RSpec.describe User do
     end
   end
 
+  describe '#totp_provisioning_uri' do
+    let(:secret) { ROTP::Base32.random_base32 }
+
+    it 'names the account by its email address' do
+      user = create(:user, email: 'person@example.com')
+
+      expect(URI.parse(user.totp_provisioning_uri(secret)).path)
+        .to eq("/#{APP_NAME}:person%40example.com")
+    end
+
+    it 'names the account after the website when it has no email address' do
+      user = create(:user, email: nil)
+
+      expect(URI.parse(user.totp_provisioning_uri(secret)).path).to eq("/#{APP_NAME}:#{APP_NAME}")
+    end
+  end
+
   describe '#accepted_rules_of_use_still_valid?' do
     let(:rules_of_use_horizon_years) { 5 }
     let(:rules_of_use_updated_at) { 1.day.ago }

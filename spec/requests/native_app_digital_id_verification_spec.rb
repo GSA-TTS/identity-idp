@@ -50,6 +50,16 @@ RSpec.describe 'native app digital ID verification' do
     app_submit(app_form(containing: { type: 'checkbox' }), { { type: 'checkbox' } => true })
   end
 
+  def set_password(password)
+    expect(app_page['path']).to eq('/manage/password')
+    app_submit(
+      app_form(action: '/manage/password'),
+      { { name: 'update_user_password_form[password]' } => password,
+        { name: 'update_user_password_form[password_confirmation]' } => password },
+    )
+    expect(app_page['screen']).to eq('idv_enter_password')
+  end
+
   context 'with a wallet ID' do
     it 'checks the number, then asks for a passkey, then goes on to the phone step' do
       uuid = start_digital_id_session
@@ -72,13 +82,10 @@ RSpec.describe 'native app digital ID verification' do
         { { mask: 'code' } => Telephony::Test::Message.messages.last.otp },
       )
       # The account has no password yet, and the last step encrypts what was verified with one
-      expect(app_page['path']).to eq('/manage/password')
-      app_submit(
-        app_form(action: '/manage/password'),
-        { { name: 'update_user_password_form[password]' } => 'salty new password',
-          { name: 'update_user_password_form[password_confirmation]' } => 'salty new password' },
-      )
-      expect(app_page['screen']).to eq('idv_enter_password')
+      set_password('salty old password')
+      # Someone who forgets it has no email address to get a link at, so they set another one
+      app_open(app_link(t('idv.forgot_password.link_text'))['href'])
+      set_password('salty new password')
       app_submit(
         app_form(action: '/verify/enter_password'), { { type: 'password' } => 'salty new password' }
       )

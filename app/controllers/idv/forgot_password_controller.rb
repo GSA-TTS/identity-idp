@@ -7,6 +7,7 @@ module Idv
 
     before_action :confirm_two_factor_authenticated
     before_action :confirm_idv_needed
+    before_action :confirm_email_address_for_link
 
     def new
       analytics.idv_forgot_password
@@ -20,6 +21,16 @@ module Idv
     end
 
     private
+
+    # An account made from an ID in the native app can have no email address to send a link to. The
+    # person is signed in, so they set a new password on the page that changes it instead.
+    # Users::PasswordsController then sends them back to enter it.
+    def confirm_email_address_for_link
+      return if current_user.last_sign_in_email_address
+
+      user_session[:creating_password_for_idv] = true
+      redirect_to manage_password_url
+    end
 
     def reset_password(email, request_id)
       sign_out
