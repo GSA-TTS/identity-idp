@@ -17,9 +17,10 @@ class BackupCodeVerificationForm
 
   def submit(params)
     @backup_code = params[:backup_code]
-    @success = valid?
 
-    rate_limiter.increment! if !success
+    rate_limiter.increment!
+    @success = valid?
+    rate_limiter.reset! if success
 
     FormResponse.new(
       success:,
