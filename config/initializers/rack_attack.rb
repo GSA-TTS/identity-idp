@@ -18,9 +18,11 @@ module Rack
     end.freeze
 
     # Passkey sign-in has no email address, so it counts toward the per-IP sign-in limit but not
-    # the per-email-and-IP blocklist.
+    # the per-email-and-IP blocklist. The native app has a path of its own.
     PASSKEY_SIGN_IN_PATHS =
-      IdentityConfig.store.available_locales.reduce(['/login/passkey']) do |paths, locale|
+      IdentityConfig.store.available_locales.reduce(
+        ['/login/passkey', '/api/app/passkey_sign_in'],
+      ) do |paths, locale|
         paths << "/#{locale}/login/passkey"
       end.freeze
 

@@ -8311,8 +8311,9 @@ module AnalyticsEvents
   #   registered. Describes credential capability, not the transport used for this ceremony.
   # @param [Hash, nil] authenticator_data_flags WebAuthn authenticator data flags for the assertion
   # @param [String, nil] frontend_error Name of error that occurred in frontend during submission
-  # User submitted a passkey (face or touch unlock) from the sign-in page, in place of an email
-  # address and password
+  # @param [Boolean, nil] native_app Whether the passkey was submitted by the native app
+  # User submitted a passkey (face or touch unlock) from the sign-in page or the native app, in
+  # place of an email address and password
   def passkey_sign_in_submitted(
     success:,
     user_locked_out:,
@@ -8324,6 +8325,7 @@ module AnalyticsEvents
     webauthn_transports: nil,
     authenticator_data_flags: nil,
     frontend_error: nil,
+    native_app: nil,
     **extra
   )
     track_event(
@@ -8338,6 +8340,7 @@ module AnalyticsEvents
       webauthn_transports:,
       authenticator_data_flags:,
       frontend_error:,
+      native_app:,
       **extra,
     )
   end

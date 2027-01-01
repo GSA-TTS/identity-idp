@@ -29,6 +29,13 @@ Rails.application.routes.draw do
     end
     get '/attempts-certs' => 'attempts_certs#index', as: :attempts_certs
 
+    namespace :app do
+      # Without `format: false`, `/api/app/passkey_sign_in.json` would also match, and wouldn't count
+      # toward the per-IP sign-in limit in Rack::Attack.
+      get '/passkey_sign_in' => 'passkey_sign_in#show', format: false
+      post '/passkey_sign_in' => 'passkey_sign_in#create', format: false
+    end
+
     namespace :proofing_agent do
       post '/search_user' => 'proofing_agent#search_user'
       post '/proof_user' => 'proofing_agent#proof_user'

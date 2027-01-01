@@ -36,9 +36,13 @@ module Users
     def form
       @form ||= PasskeyLoginForm.new(
         protocol: request.protocol,
-        challenge: session[:passkey_sign_in_challenge],
+        challenge:,
         **passkey_params.to_h.symbolize_keys,
       )
+    end
+
+    def challenge
+      session[:passkey_sign_in_challenge]
     end
 
     # Permitting the parameters also discards any that aren't plain strings.
@@ -53,6 +57,11 @@ module Users
     end
 
     def process_valid_submission(result)
+      redirect_to sign_in_with_passkey(result)
+    end
+
+    # @return [String] Where the user goes next
+    def sign_in_with_passkey(result)
       sign_in(:user, form.user)
       @new_device = set_new_device_session(nil)
       user_session[:platform_authenticator_available] = true
@@ -63,11 +72,11 @@ module Users
       if user_is_banned?
         analytics.banned_user_redirect
         sign_out
-        return redirect_to banned_user_url
+        return banned_user_url
       elsif user_account_creation_device_profile_failed?
-        return redirect_to device_profiling_failed_url
+        return device_profiling_failed_url
       elsif pending_account_reset_request.present?
-        return redirect_to account_reset_pending_url
+        return account_reset_pending_url
       end
 
       handle_verification_for_authentication_context(
@@ -75,7 +84,7 @@ module Users
         auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN_PLATFORM,
         extra_analytics: { passkey_sign_in: true },
       )
-      redirect_to next_step
+      next_step
     end
 
     def process_invalid_submission(result)
@@ -103,12 +112,13 @@ module Users
       end
     end
 
-    def track_submission(result, user_locked_out: false)
+    def track_submission(result, user_locked_out: false, **extra)
       analytics.passkey_sign_in_submitted(
         **result,
         user_locked_out:,
         new_device: @new_device,
         sp_request_url_present: sp_session[:request_url].present?,
+        **extra,
       )
     end
 
