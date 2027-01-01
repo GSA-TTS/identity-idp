@@ -3,18 +3,16 @@ import { useI18n } from '@18f/identity-react-i18n';
 import { PageHeading } from '@18f/identity-components';
 import { getAssetPath } from '@18f/identity-assets';
 
-/**
- * @typedef SubmissionInterstitialProps
- *
- * @prop {boolean=} autoFocus Whether to focus heading immediately on mount.
- */
+interface SubmissionInterstitialProps {
+  /**
+   * Whether to focus heading immediately on mount.
+   */
+  autoFocus?: boolean;
+}
 
-/**
- * @param {SubmissionInterstitialProps} props Props object.
- */
-function SubmissionInterstitial({ autoFocus = false }) {
+function SubmissionInterstitial({ autoFocus = false }: SubmissionInterstitialProps) {
   const { t } = useI18n();
-  const headingRef = useRef(/** @type {?HTMLHeadingElement} */ (null));
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
   useEffect(() => {
     if (autoFocus) {
       headingRef.current?.focus();

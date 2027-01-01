@@ -1035,6 +1035,21 @@ describe('NDS phone group', () => {
     expect(dial.textContent).to.equal('+44');
   });
 
+  it('does not accept a number that already failed, before it is changed', () => {
+    const { input, errorRegion } = renderPhoneGroup({
+      value: '2025550199',
+      failedNumbers: ['+12025550199'],
+    });
+    expect(errorRegion.hidden).to.be.true();
+
+    expect(input.form!.checkValidity()).to.be.false();
+    expect(errorRegion.textContent).to.equal(messages.failedNumber);
+
+    input.value = '2025550198';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    expect(input.form!.checkValidity()).to.be.true();
+  });
+
   it('closes the country disclosure after a selection', () => {
     const { details, radios } = renderPhoneGroup();
     details.open = true;

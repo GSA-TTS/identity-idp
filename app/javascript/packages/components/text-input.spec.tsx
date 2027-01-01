@@ -47,6 +47,15 @@ describe('TextInput', () => {
     expect(ref.current).to.be.an.instanceOf(HTMLInputElement);
   });
 
+  it('is described by its hint when it has an id', () => {
+    const { getByRole } = render(<TextInput id="city" label="Input" hint="Something special" />);
+
+    const input = getByRole('textbox', { name: 'Input' });
+
+    expect(input.id).to.equal('city');
+    expect(computeAccessibleDescription(input)).to.equal('Something special');
+  });
+
   it('renders with a hint', () => {
     const { getByLabelText, getByText } = render(
       <TextInput label="Input" hint="Something special" />,
