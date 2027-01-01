@@ -105,12 +105,6 @@ module I18n
         { key: 'time.formats.event_timestamp', locales: %i[zh] },
         { key: 'time.formats.full_date', locales: %i[es] }, # format is the same in Spanish and English
         { key: 'time.formats.sms_date' }, # for us date format
-        { key: 'webauthn_platform_setup.info_html' },
-        { key: 'webauthn_platform_setup.instructions' },
-        { key: 'webauthn_platform_setup.ft_unlock' },
-        { key: 'webauthn_platform_setup.phishing_resistant' },
-        { key: 'webauthn_platform_setup.upsell' },
-        { key: 'webauthn_platform_setup.heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'account.index.email_short', locales: %i[es fr zh] }, # NDS: 'Email' same across locales
         { key: 'sts_consent.about_heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'sts_consent.allow_and_continue', locales: %i[es fr zh] }, # Translations pending
