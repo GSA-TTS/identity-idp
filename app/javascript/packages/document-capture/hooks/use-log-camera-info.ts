@@ -46,9 +46,11 @@ async function updateConstraintsAndGetLogInfo(
     const stream = await navigator.mediaDevices.getUserMedia(updatedConstraints);
     const videoTracks = stream.getVideoTracks();
     const cameras = videoTracks.map((videoTrack) => getCameraInfo(videoTrack));
+    // Release the camera, since this stream was only opened to read its settings.
+    stream.getTracks().forEach((track) => track.stop());
     return cameras[0];
   } catch (error) {
-    trackEvent('idv_camera_info_error', { error });
+    trackEvent('idv_camera_info_error', { error: String(error) });
   }
 }
 

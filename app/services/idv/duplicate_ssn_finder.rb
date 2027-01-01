@@ -60,9 +60,5 @@ module Idv
         end
       end
     end
-
-    def sp_eligible_for_one_account
-      IdentityConfig.store.eligible_one_account_providers
-    end
   end
 end
