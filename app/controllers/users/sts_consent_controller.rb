@@ -81,8 +81,16 @@ module Users
       sp_session[:sts_resource]
     end
 
+    # Like Redirect::ReturnToSpController, answer the actor's authorization request with
+    # `access_denied` at its redirect URI (RFC 6749 section 4.1.2.1) when the request names one.
     def sp_return_url_resolver
-      SpReturnUrlResolver.new(service_provider: current_sp)
+      sp_request_params = UriService.params(sp_session[:request_url])
+
+      SpReturnUrlResolver.new(
+        service_provider: current_sp,
+        oidc_state: sp_request_params[:state],
+        oidc_redirect_uri: sp_request_params[:redirect_uri],
+      )
     end
 
     def actor_issuer
