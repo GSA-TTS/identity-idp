@@ -46,6 +46,7 @@ RSpec.describe ManageableAuthenticatorComponent, type: :component do
       renamed: t('components.manageable_authenticator.renamed'),
       deleteConfirm: t('components.manageable_authenticator.delete_confirm'),
       deleted: t('components.manageable_authenticator.deleted'),
+      requestFailed: t('errors.general'),
     )
   end
 
