@@ -465,6 +465,13 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Integer] notice_count How many lines of activity were listed
+  # @param [Integer] unread_count How many of them are new since the list was last opened
+  # Someone opened their account activity in the native app
+  def app_notices_visited(notice_count:, unread_count:, **extra)
+    track_event(:app_notices_visited, notice_count:, unread_count:, **extra)
+  end
+
   # @param [Boolean] success Whether the phone was registered
   # @param [String, nil] platform "ios" or "android"
   # @param [String] environment Apple's push environment, "production" or "development"
