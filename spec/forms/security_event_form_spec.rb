@@ -495,6 +495,26 @@ RSpec.describe SecurityEventForm do
       end
     end
 
+    context 'when occurred_at is in the future' do
+      before do
+        jwt_payload[:events][event_type][:occurred_at] = (Time.zone.now.to_f * 1000).to_i
+      end
+
+      it 'rejects the event and holds nothing' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors.details[:event]).to include(hash_including(type: :name_update_invalid))
+        expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
+      end
+    end
+
+    context 'when occurred_at is a little ahead of our clock' do
+      before { jwt_payload[:events][event_type][:occurred_at] = 1.minute.from_now.to_i }
+
+      it 'accepts the event' do
+        expect(form.submit.success?).to eq(true)
+      end
+    end
+
     context 'when the new last name is missing' do
       let(:new_name) { { first: 'FAKEY' } }
 

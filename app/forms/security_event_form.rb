@@ -18,6 +18,9 @@ class SecurityEventForm
     SET_TYPE = 'setType'
   end
 
+  # How far ahead of our clock a name change's occurred_at may be. Changes are ordered by it.
+  NAME_UPDATE_CLOCK_SKEW = 5.minutes.freeze
+
   validate :validate_iss
   validate :validate_aud
   validate :validate_event_type
@@ -222,7 +225,8 @@ class SecurityEventForm
   def valid_name_update_payload?
     names = [%w[new_name first], %w[new_name last], %w[prior_name first], %w[prior_name last]]
     names.all? { |path| event.dig(*path).is_a?(String) && event.dig(*path).strip.present? } &&
-      occurred_at.present? && name_update_dob.present?
+      occurred_at.present? && occurred_at <= NAME_UPDATE_CLOCK_SKEW.from_now &&
+      name_update_dob.present?
   rescue TypeError
     false
   end
