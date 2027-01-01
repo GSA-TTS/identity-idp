@@ -12,7 +12,7 @@ fr:
       sms: |-
         Comme demandé, votre compte %{app_name} sera supprimé dans les %{interval}. Attendez l'arrivée du deuxième e-mail qui vous permettra de confirmer la suppression du compte.
 
-        Vous ne voulez pas supprimer votre compte? Connectez-vous à votre compte %{app_name} pour le annuler.
+        Vous ne voulez pas supprimer votre compte? Connectez-vous à votre compte %{app_name} pour annuler.
     authentication_otp:
       sms: |-
         %{app_name} : Ne partagez ce code avec personne. Votre code est %{code}. Il expire dans %{expiration} minutes.
@@ -45,7 +45,7 @@ fr:
         invalid_phone_number: Le numéro de téléphone saisi n'est pas valide.
         opt_out: Le numéro de téléphone saisi a choisi de ne pas recevoir de SMS.
         permanent_failure: Le numéro de téléphone saisi n'est pas valide.
-        rate_limited: Ce nombre connaît un volume de messages élevé. Veuillez réessayer plus tard.
+        rate_limited: Ce numéro connaît un volume de messages élevé. Veuillez réessayer plus tard.
         sms_unsupported: Le numéro de téléphone saisi ne prend pas en charge les messages texte. Veuillez essayer l'option d'appel téléphonique.
         temporary_failure: Nous rencontrons des difficultés techniques. Veuillez réessayer plus tard.
         timeout: Le serveur a mis trop de temps à répondre. Veuillez réessayer.

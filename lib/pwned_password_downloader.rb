@@ -96,8 +96,10 @@ class PwnedPasswordDownloader
 
   # @return [String]
   def download_one(prefix:, net_http: Net::HTTP::Persistent.new, keep: keep_threshold)
-    net_http
-      .request(URI.join(RANGE_API_ROOT, prefix))
+    response = net_http.request(URI.join(RANGE_API_ROOT, prefix))
+    raise "Unexpected response status #{response.code}" if response.code != '200'
+
+    response
       .body
       .each_line(chomp: true)
       .select { |line| line[OCCURRENCE_OFFSET..].to_i >= keep }

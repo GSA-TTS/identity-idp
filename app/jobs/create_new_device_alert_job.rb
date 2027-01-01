@@ -7,6 +7,8 @@ class CreateNewDeviceAlertJob < ApplicationJob
     users_notified = 0
     users_signing_in_with_new_device(now).limit(1_000).find_each(batch_size: 100) do |user|
       users_notified += 1 if expire_sign_in_notification_timeframe_and_send_alert(user)
+    rescue StandardError => err
+      NewRelic::Agent.notice_error(err)
     end
 
     analytics.create_new_device_alert_job_users_notified(count: users_notified)
