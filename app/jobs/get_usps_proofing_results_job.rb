@@ -98,10 +98,17 @@ class GetUspsProofingResultsJob < ApplicationJob
   def check_enrollments(enrollments)
     last_enrollment_index = enrollments.length - 1
     enrollments.each_with_index do |enrollment, idx|
-      check_enrollment(enrollment)
+      check_enrollment_and_continue(enrollment)
       # Sleep briefly after each call to USPS
       sleep REQUEST_DELAY_IN_SECONDS if idx < last_enrollment_index
     end
+  end
+
+  # A result that cannot be processed must not keep the rest of the batch from being checked
+  def check_enrollment_and_continue(enrollment)
+    check_enrollment(enrollment)
+  rescue StandardError => err
+    handle_standard_error(err, enrollment, reason: 'Processing exception')
   end
 
   def check_enrollment(enrollment)
@@ -263,7 +270,7 @@ class GetUspsProofingResultsJob < ApplicationJob
     end
   end
 
-  def handle_standard_error(err, enrollment)
+  def handle_standard_error(err, enrollment, reason: 'Request exception')
     NewRelic::Agent.notice_error(err)
     response_attributes = response_analytics_attributes(nil)
     analytics(user: enrollment.user).idv_in_person_usps_proofing_results_job_exception(
@@ -271,7 +278,7 @@ class GetUspsProofingResultsJob < ApplicationJob
       **response_attributes,
       exception_class: err.class.to_s,
       exception_message: err.message,
-      reason: 'Request exception',
+      reason:,
       job_name: self.class.name,
     )
     enrollment_outcomes[:enrollments_errored] += 1
