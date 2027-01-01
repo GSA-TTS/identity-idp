@@ -402,4 +402,41 @@ describe('DocumentCaptureWarning', () => {
       });
     });
   });
+
+  context('in the NDS layout', () => {
+    afterEach(() => {
+      window.onbeforeunload = null;
+    });
+
+    it('lets "Use another ID type" leave without a leave-page prompt', () => {
+      render(
+        <AnalyticsContext.Provider value={{ trackEvent }}>
+          <InPersonContext.Provider
+            value={{ ndsLayout: true, chooseIdTypePath: '/verify/choose_id_type' }}
+          >
+            <DocumentCaptureWarning
+              isResultCodeInvalid={false}
+              isFailedDocType={false}
+              isFailedResult={false}
+              isFailedSelfie={false}
+              isFailedSelfieLivenessOrQuality={false}
+              remainingSubmitAttempts={2}
+              unknownFieldErrors={[]}
+              actionOnClick={() => {}}
+              hasDismissed={false}
+            />
+          </InPersonContext.Provider>
+        </AnalyticsContext.Provider>,
+      );
+      window.onbeforeunload = () => {};
+
+      const link = screen.getByRole('link', {
+        name: 'idv.troubleshooting.options.use_another_id_type',
+      });
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.click();
+
+      expect(window.onbeforeunload).to.be.null();
+    });
+  });
 });
