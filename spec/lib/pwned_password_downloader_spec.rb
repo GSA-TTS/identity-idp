@@ -71,6 +71,21 @@ RSpec.describe PwnedPasswordDownloader do
       end
     end
 
+    context 'when the server is busy once' do
+      before do
+        stub_request(:get, URI.join(PwnedPasswordDownloader::RANGE_API_ROOT, '00001').to_s)
+          .to_return({ status: 429 }, { body: '00C271B56ABE9E5C137217BF2DE657C7B2F:5' })
+      end
+
+      it 'downloads the given range after retrying' do
+        run
+
+        expect(File.readlines(File.join(@destination, '00001'))).to eq [
+          "0000100C271B56ABE9E5C137217BF2DE657C7B2F:5\n",
+        ]
+      end
+    end
+
     context 'when the server responds with an error' do
       before do
         stub_request(:get, URI.join(PwnedPasswordDownloader::RANGE_API_ROOT, '00001').to_s)
