@@ -156,6 +156,33 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
           expect(page).to have_content(t('doc_auth.headings.passport_capture'))
           expect(page).to have_content(t('doc_auth.info.socure_passport', app_name: APP_NAME))
         end
+
+        context 'when passports use a different vendor' do
+          before do
+            allow(IdentityConfig.store).to receive_messages(
+              doc_auth_passport_vendor_lexis_nexis_percent: 100,
+              doc_auth_passport_vendor_socure_percent: 0,
+            )
+            reload_ab_tests
+          end
+
+          it 'shows passport capture after choosing a passport from the Try Again page' do
+            expect(page).to have_current_path(fake_socure_document_capture_app_url)
+            visit idv_socure_document_capture_path
+            socure_docv_upload_documents(docv_transaction_token: @docv_transaction_token)
+            visit idv_socure_document_capture_update_path
+            visit idv_socure_document_capture_update_path
+            expect(page).to have_content(I18n.t('idv.errors.try_again_later'))
+
+            visit idv_choose_id_type_path
+            choose(t('doc_auth.forms.id_type_preference.passport'))
+            click_on t('forms.buttons.continue')
+
+            expect(page).to have_current_path(idv_document_capture_path)
+            expect(page).not_to have_content(t('in_person_proofing.headings.prepare'))
+            expect(page).to have_content(t('doc_auth.headings.passport_capture'))
+          end
+        end
       end
 
       context 'rate limits calls to backend docauth vendor', allow_browser_log: true do
