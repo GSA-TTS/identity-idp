@@ -19,6 +19,7 @@
                 value: pii[:passport_surname],
                 maxlength: 255,
                 required: true,
+                autocomplete: 'family-name',
                 error_message: form.errors[:passport_surname].first,
               ) %>
           <%= render NDS::InputComponent.new(
@@ -28,6 +29,7 @@
                 value: pii[:passport_first_name],
                 maxlength: 255,
                 required: true,
+                autocomplete: 'given-name',
                 aria: { describedby: 'in_person_passport_passport_first_name_hint' },
                 error_message: form.errors[:passport_first_name].first,
               ) do %>
