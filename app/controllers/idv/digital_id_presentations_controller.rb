@@ -10,6 +10,7 @@ module Idv
   class DigitalIdPresentationsController < ApplicationController
     include RenderConditionConcern
     include Idv::DigitalIdResultConcern
+    include Idv::CaptureWithoutAccountConcern
 
     REQUEST_SESSION_KEY = :digital_id_app_request
 
@@ -74,7 +75,7 @@ module Idv
     # someone else can see that it is not theirs before presenting their ID.
     def account_hint
       return if !IdentityConfig.store.passport_chip_account_hint_enabled
-      email = document_capture_session.user.last_sign_in_email_address&.email
+      email = document_capture_session.user&.last_sign_in_email_address&.email
       EmailMasker.mask(email) if email.present?
     end
 
@@ -115,9 +116,15 @@ module Idv
         render json: { error: 'not_found' }, status: :not_found
       elsif document_capture_session.cancelled_at
         render json: { error: 'cancelled' }, status: :gone
+      elsif !capture_session_held?
+        render json: { error: 'claimed' }, status: :conflict
       elsif digital_id_rate_limiter.limited?
         render json: { error: 'rate_limited' }, status: :too_many_requests
       end
+    end
+
+    def digital_id_rate_limiter
+      capture_rate_limiter
     end
 
     def document_capture_session

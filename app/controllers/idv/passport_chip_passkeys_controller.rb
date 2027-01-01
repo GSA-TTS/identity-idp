@@ -19,6 +19,7 @@ module Idv
     prepend_before_action :confirm_app_version
     prepend_before_action :confirm_available
     check_or_render_not_found -> { IdentityConfig.store.passport_chip_passkey_enabled }
+    before_action :confirm_account
     before_action :confirm_claim
 
     def show
@@ -46,6 +47,12 @@ module Idv
     end
 
     private
+
+    # A check started in the app has no account to add a passkey to.
+    def confirm_account
+      return if document_capture_session.user
+      render json: { error: 'not_found' }, status: :not_found
+    end
 
     # The chip read comes first and claims the capture session. This step is
     # only for the client that made that claim.

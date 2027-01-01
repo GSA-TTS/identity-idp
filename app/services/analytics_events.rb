@@ -474,6 +474,13 @@ module AnalyticsEvents
     track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
   end
 
+  # @param [Boolean] success Whether the check was started
+  # @param [Symbol, nil] error Why not: attestation or rate_limited
+  # Someone with no account started a wallet or passport check in the native app
+  def app_digital_id_session_started(success:, error: nil, **extra)
+    track_event(:app_digital_id_session_started, success:, error:, **extra)
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value

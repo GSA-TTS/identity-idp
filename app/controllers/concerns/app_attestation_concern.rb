@@ -17,6 +17,11 @@ module AppAttestationConcern
 
   private
 
+  # Names the app's key on the phone that sent this request. It is not a person or an account.
+  def attested_key_id
+    @app_attestation_result&.key_id if app_attested?
+  end
+
   def app_attestation_header_expected?
     IdentityConfig.store.native_app_attestation_enabled &&
       request.headers[REQUEST_HEADER].present?

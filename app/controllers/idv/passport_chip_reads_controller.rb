@@ -9,6 +9,7 @@ module Idv
   # cannot carry the attestation header.
   class PassportChipReadsController < ApplicationController
     include PassportChipApiConcern
+    include CaptureWithoutAccountConcern
 
     PORTRAIT_DATA_GROUP = '2'
     NONCE_SESSION_KEY = :passport_chip_nonce
@@ -85,6 +86,8 @@ module Idv
         render json: { error: 'not_found' }, status: :not_found
       elsif document_capture_session.cancelled_at
         render json: { error: 'cancelled' }, status: :gone
+      elsif !capture_session_held?
+        render json: { error: 'claimed' }, status: :conflict
       elsif rate_limiter.limited?
         render json: { error: 'rate_limited' }, status: :too_many_requests
       end
@@ -98,10 +101,7 @@ module Idv
     end
 
     def rate_limiter
-      @rate_limiter ||= RateLimiter.new(
-        user: document_capture_session.user,
-        rate_limit_type: :idv_doc_auth,
-      )
+      capture_rate_limiter
     end
 
     def request_failure
@@ -177,7 +177,7 @@ module Idv
     # someone else can see that it is not theirs before reading their passport.
     def account_hint
       return if !IdentityConfig.store.passport_chip_account_hint_enabled
-      email = document_capture_session.user.last_sign_in_email_address&.email
+      email = document_capture_session.user&.last_sign_in_email_address&.email
       EmailMasker.mask(email) if email.present?
     end
 

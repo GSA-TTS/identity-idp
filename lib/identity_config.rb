@@ -460,6 +460,7 @@ module IdentityConfig
     config.add(:native_app_attestation_android_root_certificates, type: :json)
     config.add(:native_app_attestation_enabled, type: :boolean)
     config.add(:native_app_attestation_satisfies_recaptcha, type: :boolean)
+    config.add(:native_app_digital_id_sessions_enabled, type: :boolean)
     config.add(:native_app_document_step_enabled, type: :boolean)
     config.add(:native_app_ios_app_ids, type: :json)
     config.add(:native_app_page_json_enabled, type: :boolean)
