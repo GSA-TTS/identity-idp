@@ -510,10 +510,15 @@ RSpec.describe 'accounts/show.html.erb' do
         record
       end
 
-      it 'does not render the phone section' do
+      it 'renders the phone section with only the add phone button' do
         render
 
-        expect(rendered).to_not have_content(t('account.verified_information.phone_number'))
+        expect(rendered).to have_css('h2', text: t('account.verified_information.phone_number'))
+        expect(rendered).to_not have_link(t('forms.buttons.manage'), href: %r{/manage/phone/})
+        expect(rendered).to have_link(
+          t('account.navigation.add_phone_number'),
+          href: phone_setup_path,
+        )
       end
     end
 
