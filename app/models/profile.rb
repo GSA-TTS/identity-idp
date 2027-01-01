@@ -423,6 +423,16 @@ class Profile < ApplicationRecord
     encrypt_recovery_pii(pii)
   end
 
+  # For an account with no password. A passkey opens the attributes, and so does the personal key.
+  # @param [Pii::Attributes] pii
+  # @param [UnlockKeys::Vault] unlock_key_vault
+  def encrypt_pii_with_unlock_key(pii, unlock_key_vault)
+    encrypt_ssn_fingerprint(pii)
+    encrypt_compound_pii_fingerprint(pii)
+    self.encrypted_pii_unlock_key_multi_region = unlock_key_vault.encrypt_pii(pii)
+    encrypt_recovery_pii(pii)
+  end
+
   # @param [Pii::Attributes] pii
   def encrypt_recovery_pii(pii, personal_key: nil)
     personal_key ||= personal_key_generator.generate!

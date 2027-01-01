@@ -40,18 +40,27 @@ module Idv
     end
 
     def step_indicator_steps
-      if in_person_proofing?
-        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP
-      elsif gpo_address_verification?
-        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_GPO
-      elsif proofing_agent?
-        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_PROOFING_AGENT
-      else
-        Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
-      end
+      steps =
+        if in_person_proofing?
+          Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_IPP
+        elsif gpo_address_verification?
+          Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_GPO
+        elsif proofing_agent?
+          Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS_PROOFING_AGENT
+        else
+          Idv::StepIndicatorConcern::STEP_INDICATOR_STEPS
+        end
+
+      steps.map { |step| step[:name] == :re_enter_password ? { name: password_step } : step }
     end
 
     private
+
+    # Someone with no password has none to enter again.
+    def password_step
+      return :re_enter_password if current_user.nil? || current_user.password_set?
+      :secure_account
+    end
 
     def in_person_proofing?
       current_user&.has_in_person_enrollment?

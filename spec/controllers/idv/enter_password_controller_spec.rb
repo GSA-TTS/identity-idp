@@ -1,6 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Idv::EnterPasswordController do
+  include PasskeyHelper
   include UspsIppHelper
 
   let(:user) do
@@ -138,6 +139,99 @@ RSpec.describe Idv::EnterPasswordController do
       expect { put :create, params: { user: { password: '' } } }.to_not change { Profile.count }
 
       expect(response).to redirect_to manage_password_url
+    end
+
+    context 'when a passkey can open what a password opens' do
+      let(:user) { create(:user, email: nil, password: nil) }
+      let!(:passkey) { create_passkey(user:) }
+      let(:prf_output) { Base64.strict_encode64(SecureRandom.random_bytes(32)) }
+      let(:params) { passkey.assertion.merge(prf_output:) }
+
+      before do
+        allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(true)
+        allow(WebauthnVerificationForm).to receive(:domain_name)
+          .and_return(PasskeyHelper::PASSKEY_DOMAIN_NAME)
+        controller.user_session[:webauthn_challenge] = passkey_challenge
+      end
+
+      def decrypted_with_passkey(prf_output)
+        session = {}
+        UnlockKeys::Vault.new(user: User.find(user.id), user_session: session)
+          .unlock_with_passkey(passkey.webauthn_configuration, prf_output)
+        Pii::Cacher.new(user, session).fetch(Profile.last.id)
+      end
+
+      it 'asks for the passkey, and lets the person create a password instead' do
+        get :new
+
+        expect(response).to render_template(:passkey)
+        expect(assigns(:passkey_credentials)).to eq(
+          [{ id: passkey.webauthn_configuration.credential_id, transports: %w[internal hybrid] }],
+        )
+        expect(controller.user_session[:webauthn_challenge]).to_not eq(passkey_challenge)
+        expect(controller.step_indicator_step).to eq(:secure_account)
+        expect(controller.user_session[:creating_password_for_idv]).to eq(true)
+      end
+
+      it 'finishes, and only the passkey or the personal key opens what was verified' do
+        put :create, params: params
+
+        expect(response).to redirect_to idv_personal_key_url
+        profile = user.reload.active_profile
+        expect(profile.encrypted_pii_multi_region).to be_nil
+        expect(decrypted_with_passkey(prf_output).first_name).to eq(applicant[:first_name])
+        personal_key = PersonalKeyGenerator.new(user).normalize(subject.idv_session.personal_key)
+        expect(profile.recover_pii(personal_key).first_name).to eq(applicant[:first_name])
+        expect(decrypted_with_passkey(Base64.strict_encode64(SecureRandom.random_bytes(32))))
+          .to be_nil
+        expect(controller.user_session).to_not have_key(:creating_password_for_idv)
+        expect(@analytics).to have_logged_event(
+          :idv_enter_password_submitted, hash_including(success: true)
+        )
+      end
+
+      {
+        'from a passkey that cannot open anything' => -> { params.except(:prf_output) },
+        'from a phone that did not check who was holding it' => -> {
+          passkey.assertion(user_verified: false).merge(prf_output:)
+        },
+        'to another challenge' => -> {
+          passkey.assertion(challenge: [1] * 16).merge(prf_output:)
+        },
+        'that the person cancelled' => -> { { webauthn_error: 'NotAllowedError' } },
+        'with a password' => -> { { user: { password: 'salty new password' } } },
+      }.each do |description, answer|
+        it "saves nothing after an answer #{description}" do
+          expect { put :create, params: instance_exec(&answer) }.to_not change { Profile.count }
+
+          expect(response).to redirect_to idv_enter_password_url
+          expect(flash[:error]).to eq(t('passkey_unlock.protect.error'))
+          expect(controller.user_session).to_not have_key(:webauthn_challenge)
+          expect(@analytics).to have_logged_event(
+            :idv_enter_password_submitted, hash_including(success: false)
+          )
+        end
+      end
+
+      it "saves nothing after an answer from someone else's passkey" do
+        other = create_passkey(user: create(:user))
+        params = other.assertion.merge(prf_output:)
+
+        expect { put(:create, params:) }.to_not change { Profile.count }
+        expect(response).to redirect_to idv_enter_password_url
+      end
+
+      context 'when the person has a password' do
+        let(:user) { create(:user, :fully_registered, password: ControllerHelper::VALID_PASSWORD) }
+
+        it 'asks for the password, and refuses a passkey in its place' do
+          get :new
+          expect(response).to render_template(:new)
+
+          expect { put :create, params: params }.to_not change { Profile.count }
+          expect(flash[:error]).to eq(t('idv.errors.incorrect_password'))
+        end
+      end
     end
   end
 

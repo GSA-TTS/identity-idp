@@ -139,7 +139,7 @@ module Idv
       elsif in_person_proofing?
         :go_to_the_post_office
       else
-        :re_enter_password
+        password_step
       end
     end
     helper_method :step_indicator_step

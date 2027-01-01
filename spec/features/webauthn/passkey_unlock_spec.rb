@@ -8,6 +8,7 @@ RSpec.feature 'passkey unlock', :js do
   include VirtualPasskeyHelper
   include OidcAuthHelper
   include IdvHelper
+  include DocAuthHelper
   include SiteKeyHelper
   include DpopHelper
 
@@ -60,6 +61,31 @@ RSpec.feature 'passkey unlock', :js do
     sign_in_with_passkey_at_ial2_partner
 
     expect(page).to have_current_path(sign_up_completed_path, wait: 10)
+  end
+
+  context 'with an account that has no password' do
+    let(:user) { create(:user, :fully_registered) }
+
+    it 'finishes verifying with the passkey, which alone reaches a partner from then on' do
+      sign_in_and_add_virtual_passkey(user)
+      # As an account made from an ID in the native app starts out
+      user.update!(encrypted_password_digest: '', encrypted_password_digest_multi_region: nil)
+      sign_out_keeping_passkeys
+      visit_idp_from_sp_with_ial2(:oidc)
+      sign_in_with_virtual_passkey
+      expect(page).to have_current_path(idv_welcome_path, wait: 10)
+      complete_all_doc_auth_steps_before_password_step
+
+      expect(page).to have_content(t('passkey_unlock.protect.info', app_name: APP_NAME))
+      click_button t('nds.webauthn_verification.platform_button')
+      expect(page).to have_current_path(idv_personal_key_path, wait: 10)
+      expect(user.active_profile.encrypted_pii_multi_region).to be_nil
+
+      sign_in_with_passkey_at_ial2_partner
+
+      expect(page).to have_current_path(sign_up_completed_path, wait: 10)
+      expect(page).to have_content(Idp::Constants::MOCK_IDV_APPLICANT[:first_name])
+    end
   end
 
   context 'when the passkey does not support the PRF extension' do

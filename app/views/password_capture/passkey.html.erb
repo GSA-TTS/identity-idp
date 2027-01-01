@@ -1,0 +1,6 @@
+<%= render 'shared/passkey_in_place_of_password',
+           info: t('passkey_unlock.open.info'),
+           url: capture_password_path,
+           method: :post,
+           other_label: t('links.cancel'),
+           other_url: account_path %>

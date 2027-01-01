@@ -3,22 +3,29 @@
 class PasswordCaptureController < ApplicationController
   include Ial2ProfileConcern
   include SiteKeyConcern
-  include PasskeyUnlockConcern
+  include PasskeyInPlaceOfPasswordConcern
   include TwoFactorAuthenticatableMethods
   include SecureHeadersConcern
   include Idv::HistoricalAttemptsConcern
 
   before_action :confirm_two_factor_authenticated
+  before_action :confirm_anything_to_open
   before_action :apply_secure_headers_override
 
   helper_method :password_header
 
   def new
     session[:password_attempts] ||= 0
+    return if !passkey_in_place_of_password?
+
+    prepare_passkey_prompt
+    render :passkey
   end
 
   def create
-    if current_user.valid_password?(password)
+    if passkey_in_place_of_password?
+      open_with_passkey
+    elsif current_user.valid_password?(password)
       user_session.delete(:needs_new_personal_key)
       handle_valid_password
     else
@@ -38,6 +45,22 @@ class PasswordCaptureController < ApplicationController
 
   def password
     params.require(:user)[:password]
+  end
+
+  # An account with no password and nothing verified has nothing that either would open.
+  def confirm_anything_to_open
+    return if current_user.password_set? || current_user.active_or_pending_profile
+    redirect_to after_sign_in_path_for(current_user)
+  end
+
+  def open_with_passkey
+    if opened_with_passkey?
+      user_session.delete(:needs_new_personal_key)
+      redirect_to after_sign_in_path_for(current_user)
+    else
+      flash[:error] = t('passkey_unlock.open.error')
+      redirect_to capture_password_url
+    end
   end
 
   def handle_valid_password
