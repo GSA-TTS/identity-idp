@@ -1678,7 +1678,7 @@ nds.backup_codes.title: Save your backup codes
 nds.choose_id_type.id_types_link: Learn which ID types you can use
 nds.choose_id_type.option_drivers_license: U.S. driver’s license or state ID
 nds.choose_id_type.option_mdl: Mobile driver’s license
-nds.choose_id_type.option_passport: U.S. passport book
+nds.choose_id_type.option_passport: Non-expired U.S. passport book
 nds.choose_id_type.option_passport_card: U.S. passport card
 nds.choose_id_type.or: or
 nds.choose_id_type.subtitle_html: Take photos of your ID to verify your identity online. %{link_html}.

@@ -1691,7 +1691,7 @@ nds.backup_codes.title: 保存您的备用代码
 nds.choose_id_type.id_types_link: 了解你能使用哪些身份证件类型
 nds.choose_id_type.option_drivers_license: 美国驾照或州身份证
 nds.choose_id_type.option_mdl: 移动驾照
-nds.choose_id_type.option_passport: 美国护照簿
+nds.choose_id_type.option_passport: 未过期的美国护照簿
 nds.choose_id_type.option_passport_card: 美国护照卡
 nds.choose_id_type.or: 或
 nds.choose_id_type.subtitle_html: 拍摄您的身份证件照片，即可在线验证您的身份。%{link_html}。
