@@ -124,8 +124,21 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_button(t('forms.buttons.send_one_time_code'))
     end
 
-    it 'gates the send code button until the phone number is entered' do
-      expect(rendered).to have_css("form[action='#{phone_setup_path}'][data-nds-submit-gate]")
+    it 'requires the phone number with the send code button enabled' do
+      expect(rendered).to have_css("form[action='#{phone_setup_path}'] input[type=tel][required]")
+      expect(rendered).not_to have_css('button[type=submit][disabled], [aria-disabled]')
+    end
+
+    it 'renders the phone label above the phone field' do
+      expect(rendered).to have_css(
+        '.usa-phone-input-group > label.usa-input__label--visible:first-child' \
+        '[for="new_phone_form_phone"]',
+        text: t('two_factor_authentication.phone_label'),
+      )
+      expect(rendered).to have_css(
+        '.usa-phone-input-group > label.usa-input__label--visible + .usa-phone-input',
+      )
+      expect(rendered).not_to have_css('.usa-phone-input__label')
     end
 
     it 'hides the default delivery hint Figma omits, keeping it for unsupported methods' do

@@ -190,6 +190,69 @@ RSpec.describe OpenidConnectLogoutForm do
           end
         end
 
+        # An encrypted ID token is sealed to the service provider's key, which Login.gov does not
+        # hold, so Login.gov cannot read it back. OpenID Connect Core 1.0 §3.1.2.1 has the client
+        # decrypt it and send the signed token inside; a client that sends the encrypted form
+        # must name itself with client_id instead.
+        context 'with an encrypted ID token as the hint' do
+          let(:service_provider_record) do
+            create(
+              :service_provider,
+              certs: ['saml_test_sp'],
+              redirect_uris: [post_logout_redirect_uri],
+            )
+          end
+          let(:service_provider) { service_provider_record.issuer }
+          let(:encrypted_id_token_hint) do
+            allow(IdentityConfig.store).to receive(:id_token_encryption_allowed_issuers)
+              .and_return([service_provider])
+            IdTokenBuilder.new(
+              identity: identity,
+              code: code,
+              custom_expiration: 1.day.from_now.to_i,
+            ).id_token
+          end
+          let(:id_token_hint) { encrypted_id_token_hint }
+
+          it 'is a compact JWE' do
+            expect(id_token_hint.split('.').length).to eq(5)
+          end
+
+          context 'without client_id' do
+            let(:client_id) { nil }
+
+            it 'is not valid, since Login.gov cannot read the hint' do
+              expect(valid?).to eq(false)
+              expect(form.errors[:id_token_hint])
+                .to include(t('openid_connect.logout.errors.id_token_hint'))
+            end
+          end
+
+          context 'with client_id' do
+            let(:client_id) { service_provider }
+
+            it 'is valid and finds the service provider from client_id' do
+              expect(valid?).to eq(true)
+              expect(form.service_provider).to eq(service_provider_record)
+            end
+          end
+
+          context 'when the client sends the signed token it decrypted' do
+            let(:client_id) { nil }
+            let(:id_token_hint) do
+              JWE.decrypt(
+                encrypted_id_token_hint,
+                OpenSSL::PKey::RSA.new(Rails.root.join('keys', 'saml_test_sp.key').read),
+              )
+            end
+
+            it 'is valid' do
+              expect(id_token_hint.split('.').length).to eq(3)
+              expect(valid?).to eq(true)
+            end
+          end
+        end
+
         context 'with an expired, but otherwise valid id_token_hint' do
           let(:id_token_hint) do
             IdTokenBuilder.new(

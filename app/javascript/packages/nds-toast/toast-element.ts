@@ -18,6 +18,20 @@ class ToastElement extends HTMLElement {
 
   #removeTimer?: number;
 
+  /**
+   * Time left before the automatic dismissal, while it is paused or scheduled.
+   */
+  #dismissRemaining?: number;
+
+  /**
+   * When the scheduled automatic dismissal fires.
+   */
+  #dismissDeadline?: number;
+
+  #isHovered = false;
+
+  #isFocused = false;
+
   connectedCallback() {
     // Reparent to the body so the toast escapes any fixed or transformed
     // containing block from surrounding page chrome.
@@ -27,6 +41,10 @@ class ToastElement extends HTMLElement {
     }
 
     this.addEventListener('click', this.#onClick);
+    this.addEventListener('mouseenter', this.#onMouseEnter);
+    this.addEventListener('mouseleave', this.#onMouseLeave);
+    this.addEventListener('focusin', this.#onFocusIn);
+    this.addEventListener('focusout', this.#onFocusOut);
 
     // Screen readers announce what is added to a live region that already
     // exists, not a region that appears with its text already inside. So the
@@ -56,6 +74,10 @@ class ToastElement extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('click', this.#onClick);
+    this.removeEventListener('mouseenter', this.#onMouseEnter);
+    this.removeEventListener('mouseleave', this.#onMouseLeave);
+    this.removeEventListener('focusin', this.#onFocusIn);
+    this.removeEventListener('focusout', this.#onFocusOut);
     this.#clearTimers();
   }
 
@@ -97,13 +119,65 @@ class ToastElement extends HTMLElement {
     this.dismiss();
   };
 
+  #onMouseEnter = () => {
+    this.#isHovered = true;
+    this.#updateAutoDismiss();
+  };
+
+  #onMouseLeave = () => {
+    this.#isHovered = false;
+    this.#updateAutoDismiss();
+  };
+
+  #onFocusIn = () => {
+    this.#isFocused = true;
+    this.#updateAutoDismiss();
+  };
+
+  #onFocusOut = (event: FocusEvent) => {
+    // Focus moving between elements inside the toast keeps it focused.
+    if (event.relatedTarget instanceof Node && this.contains(event.relatedTarget)) {
+      return;
+    }
+
+    this.#isFocused = false;
+    this.#updateAutoDismiss();
+  };
+
+  get #isPaused() {
+    return this.#isHovered || this.#isFocused;
+  }
+
   #scheduleAutoDismiss() {
     const dismissAfter = this.#numberDataset('dismissAfter', DEFAULT_DISMISS_AFTER_MS);
     if (dismissAfter <= 0) {
       return;
     }
 
-    this.#autoDismissTimer = window.setTimeout(() => this.dismiss(), dismissAfter);
+    this.#dismissRemaining = dismissAfter;
+    this.#updateAutoDismiss();
+  }
+
+  /**
+   * Holds the automatic dismissal while the toast is hovered or focused, so people who read
+   * slowly or use magnification can keep it open, and resumes it with the time that was left
+   * once the pointer and focus leave (WCAG 2.2.1).
+   */
+  #updateAutoDismiss() {
+    if (this.#dismissRemaining === undefined || this.#dismissing) {
+      return;
+    }
+
+    if (this.#isPaused) {
+      if (this.#autoDismissTimer !== undefined) {
+        window.clearTimeout(this.#autoDismissTimer);
+        this.#autoDismissTimer = undefined;
+        this.#dismissRemaining = Math.max(this.#dismissDeadline! - Date.now(), 0);
+      }
+    } else if (this.#autoDismissTimer === undefined) {
+      this.#dismissDeadline = Date.now() + this.#dismissRemaining;
+      this.#autoDismissTimer = window.setTimeout(() => this.dismiss(), this.#dismissRemaining);
+    }
   }
 
   #numberDataset(key: 'showDelay' | 'dismissAfter', fallback: number) {

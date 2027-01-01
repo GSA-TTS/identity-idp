@@ -101,6 +101,16 @@ RSpec.describe Reporting::SpRegistrationFunnelReport do
     end
   end
 
+  describe '#funnel_metrics_table with no new users' do
+    before do
+      allow_any_instance_of(Reporting::CloudwatchClient).to receive(:fetch).and_return([])
+    end
+
+    it 'renders zero percent' do
+      expect(report.funnel_metrics_table.drop(1).map(&:last)).to eq(['0.0%', '0.0%', '0.0%'])
+    end
+  end
+
   describe '#as_emailable_reports' do
     let(:expected_reports) do
       date_range = "#{time_range.begin.to_date}_#{time_range.end.to_date}"
