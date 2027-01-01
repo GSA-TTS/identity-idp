@@ -11,6 +11,12 @@ const getOTPDeliveryMethods = () =>
   Array.from(document.querySelectorAll<HTMLInputElement>('.js-otp-delivery-preference'));
 
 /**
+ * Methods the page was rendered with as disabled (during a vendor outage), which stay disabled
+ * whatever the selected country supports.
+ */
+const unavailableMethods = new Set(getOTPDeliveryMethods().filter((method) => method.disabled));
+
+/**
  * Returns true if the delivery option is valid for the selected option, or false otherwise.
  */
 const isDeliveryOptionSupported = (delivery: string, selectedOption: HTMLOptionElement): boolean =>
@@ -82,7 +88,7 @@ function updateOTPDeliveryMethods(event: Event) {
   methods.forEach((method) => {
     const delivery = method.value;
     const isSupported = isDeliveryOptionSupported(delivery, selectedOption);
-    method.disabled = !isSupported;
+    method.disabled = !isSupported || unavailableMethods.has(method);
     if (!isSupported) {
       setHintText(getHintTextForDisabledDeliveryOption(delivery, location));
     }

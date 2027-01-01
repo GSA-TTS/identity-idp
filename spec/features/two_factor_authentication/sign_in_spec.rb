@@ -263,6 +263,31 @@ RSpec.feature 'Two Factor Authentication' do
         expect(voice_radio).to match_css(':checked')
       end
 
+      context 'with a text message vendor outage' do
+        before do
+          allow(IdentityConfig.store).to receive(:vendor_status_sms).and_return(:full_outage)
+        end
+
+        scenario 'keeps text messages unavailable after changing the country', :js do
+          sign_in_before_2fa
+          select_2fa_option(:phone)
+
+          sms_radio = page.find('.js-otp-delivery-preference[value="sms"]', visible: :all)
+          voice_radio = page.find('.js-otp-delivery-preference[value="voice"]', visible: :all)
+          expect(sms_radio).to match_css(':disabled')
+          expect(voice_radio).to match_css(':checked')
+
+          # Canada supports text messages only.
+          select_country_and_type_phone_number(country: 'ca')
+          expect(sms_radio).to match_css(':disabled')
+          expect(sms_radio).not_to match_css(':checked')
+
+          select_country_and_type_phone_number(country: 'us')
+          expect(sms_radio).to match_css(':disabled')
+          expect(voice_radio).to match_css(':checked')
+        end
+      end
+
       scenario 'allows a user to continue typing even if a number is invalid', :js do
         sign_in_before_2fa
         select_2fa_option(:phone)
