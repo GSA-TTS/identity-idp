@@ -49,6 +49,7 @@ module Idv
         idv_session.aamva_verified_attributes = stored_result.aamva_verified_attributes
         idv_session.selfie_check_performed = stored_result.selfie_check_passed?
         idv_session.digital_id_facial_match = digital_id_satisfies_facial_match?
+        idv_session.digital_evidence_type = Idv::DigitalEvidence.type_of(stored_result)
         idv_session.source_check_vendor = stored_result.source_check_vendor
       end
 

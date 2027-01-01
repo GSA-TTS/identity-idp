@@ -282,6 +282,36 @@ RSpec.describe Idv::ProfileMaker do
           expect(profile.idv_level).to eql('unsupervised_with_digital_id')
         end
       end
+
+      context 'with an mDL that the server verified itself from a wallet' do
+        let(:proofing_components) do
+          { document_check: :mock, document_type_received: Idp::Constants::DocumentTypes::MDL }
+        end
+        let(:profile) do
+          subject.save_profile(
+            fraud_pending_reason: nil,
+            gpo_verification_needed: false,
+            in_person_verification_needed: false,
+            selfie_check_performed: false,
+            proofing_components:,
+            digital_evidence: 'mdl_wallet',
+            digital_id_facial_match:,
+          )
+        end
+        let(:digital_id_facial_match) { false }
+
+        it 'is not given the digital ID level, which is a policy decision' do
+          expect(profile.idv_level).to eql('legacy_unsupervised')
+        end
+
+        context 'when the wallet ID was let stand in for the selfie' do
+          let(:digital_id_facial_match) { true }
+
+          it 'marks the profile as unsupervised_with_digital_id' do
+            expect(profile.idv_level).to eql('unsupervised_with_digital_id')
+          end
+        end
+      end
     end
 
     context 'with an initiating service provider' do

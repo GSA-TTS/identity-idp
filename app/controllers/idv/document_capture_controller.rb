@@ -88,6 +88,8 @@ module Idv
           idv_session.selfie_check_performed = nil
           idv_session.source_check_vendor = nil
           idv_session.aamva_verified_attributes = nil
+          idv_session.digital_evidence_type = nil
+          idv_session.verification_pathway = nil
         end,
       )
     end

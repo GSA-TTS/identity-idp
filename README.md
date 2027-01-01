@@ -20,6 +20,7 @@ Refer to the [_Local Development_ documentation](./docs/local-development.md) to
 - [A/B Testing](docs/ab-testing.md)
 - [Back-end Architecture](docs/backend.md)
 - [Front-end Architecture](docs/frontend.md)
+- [Identity verification with digital evidence](docs/idv-digital-evidence.md)
 - [Local Development](docs/local-development.md)
 - [Mobile local development](docs/mobile.md)
 - [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
