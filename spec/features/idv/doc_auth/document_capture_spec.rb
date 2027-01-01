@@ -293,6 +293,25 @@ RSpec.feature 'document capture step', :js do
         complete_verify_step
         expect(page).to have_current_path(idv_phone_url)
       end
+
+      it 'asks for an address again after going back to the SSN step from the address step' do
+        visit idv_choose_id_type_url
+        choose(t('doc_auth.forms.id_type_preference.passport'))
+        click_on t('forms.buttons.continue')
+        expect(page).to have_current_path(idv_document_capture_url, wait: 10)
+        attach_passport_image(passport_image)
+        submit_images
+        expect(page).to have_content(t('doc_auth.headings.capture_complete'))
+        fill_out_ssn_form_ok
+        click_idv_continue
+        expect(page).to have_current_path(idv_address_path)
+
+        page.go_back
+        expect(page).to have_current_path(idv_ssn_path)
+        click_button t('forms.buttons.submit.update')
+
+        expect(page).to have_current_path(idv_address_path)
+      end
     end
 
     context 'with an invalid passport' do
