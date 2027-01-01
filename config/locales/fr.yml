@@ -1445,7 +1445,7 @@ in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: 'Saisi
 in_person_proofing.form.passport.expiration_date: Date d’expiration
 in_person_proofing.form.passport.expiration_date_hint: 'Exemple : 4 28 2028'
 in_person_proofing.form.passport.first_name: Prénom
-in_person_proofing.form.passport.first_name_hint: N’indiquez pas votre deuxième prénom s’il figure sous « Given names » (prénoms)
+in_person_proofing.form.passport.first_name_hint: N’indiquez pas votre deuxième prénom s’il figure sous « Given names » (prénoms)
 in_person_proofing.form.passport.memorable_date.errors.expiration_date.expired: Vous ne pouvez pas utiliser une pièce d’identité expirée.
 in_person_proofing.form.passport.passport_number: Numéro de passeport
 in_person_proofing.form.passport.passport_number_hint: 'Votre numéro de passeport comporte 9 caractères. Il se trouve dans le coin supérieur droit de votre passeport.'
