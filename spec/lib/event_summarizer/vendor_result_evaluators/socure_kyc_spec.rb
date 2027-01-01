@@ -10,7 +10,7 @@ RSpec.describe EventSummarizer::VendorResultEvaluators::SocureKyc do
     let(:result) do
       {
         'success' => success,
-        'timeout' => timeout,
+        'timed_out' => timeout,
         'reason_codes' => reason_codes,
       }
     end

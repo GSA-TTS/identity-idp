@@ -57,19 +57,22 @@ class ClipboardButtonElement extends HTMLElement {
   /**
    * Handles behaviors associated with clicking the button.
    */
-  handleClick() {
-    this.writeToClipboard();
-    this.showTooltip();
+  async handleClick() {
+    if (await this.writeToClipboard()) {
+      this.showTooltip();
+    }
   }
 
   /**
    * Handles clicks for the design system copy markup: copies, swaps the button label for its
    * `[data-copy-confirmation]` label, then shows the confirmation toast from the element's
    * `template[data-copy-toast]`, replacing one that is still showing. With a toast, the label
-   * reverts when the toast dismisses, so both end together.
+   * reverts when the toast dismisses, so both end together. Nothing is confirmed if the copy fails.
    */
-  handleNDSClick() {
-    this.writeToClipboard();
+  async handleNDSClick() {
+    if (!(await this.writeToClipboard())) {
+      return;
+    }
 
     const template = this.querySelector<HTMLTemplateElement>('template[data-copy-toast]');
     const toast = template?.content.firstElementChild?.cloneNode(true);
@@ -100,10 +103,15 @@ class ClipboardButtonElement extends HTMLElement {
   }
 
   /**
-   * Writes the element's clipboard text to the clipboard.
+   * Writes the element's clipboard text to the clipboard, resolving to whether it succeeded.
    */
-  writeToClipboard() {
-    navigator.clipboard.writeText(this.clipboardText);
+  async writeToClipboard(): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(this.clipboardText);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /**
