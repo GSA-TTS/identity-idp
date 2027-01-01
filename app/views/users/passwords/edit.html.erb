@@ -34,7 +34,6 @@
             @update_user_password_form,
             url: manage_password_path,
             method: :patch,
-            html: { data: { nds_submit_gate: true } },
           ) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <%= render NDS::StackComponent.new(align: :stretch) do %>
@@ -83,7 +82,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds_password_strength_component', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds_password_strength_component', preload_links_header: false) %>
 <% else %>
 <% if @update_password_presenter.required_password_change? %>
   <%= render AlertComponent.new(

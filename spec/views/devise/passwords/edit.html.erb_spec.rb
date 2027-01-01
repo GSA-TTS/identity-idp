@@ -84,11 +84,11 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       expect(rendered).not_to have_link(t('users.edit_info.link'))
     end
 
-    it 'renders a gated form putting the new password to the reset password path' do
+    it 'renders a form putting the new password to the reset password path' do
       render
 
       form = Nokogiri::HTML(rendered).at_css(
-        ".auth__form-page-body form[action='#{user_password_path}'][data-nds-submit-gate]",
+        ".auth__form-page-body form[action='#{user_password_path}']",
       )
       expect(form[:method]).to eq('post')
       expect(form[:autocomplete]).to eq('off')
@@ -114,11 +114,12 @@ RSpec.describe 'devise/passwords/edit.html.erb' do
       expect(confirmation[:name]).to eq('reset_password_form[password_confirmation]')
       expect(confirmation.key?('required')).to eq(true)
 
-      expect(rendered).to have_css('.usa-input__floating-label', text: t('forms.password'))
+      expect(rendered).to have_css('label.usa-input__label--visible', text: t('forms.password'))
       expect(rendered).to have_css(
-        '.usa-input__floating-label',
+        'label.usa-input__label--visible',
         text: t('components.password_confirmation.confirm_label'),
       )
+      expect(rendered).not_to have_css('.usa-input__floating-label')
       expect(rendered).to_not have_css('.usa-input__error--visible')
     end
 

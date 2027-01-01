@@ -336,7 +336,7 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       allow(view).to receive(:current_sp).and_return(nil)
     end
 
-    it 'renders field errors after their floating-label groups, so the labels stay in the fields' do
+    it 'renders field errors directly below their fields' do
       user = build_stubbed(:user)
       user.errors.add(:email, :invalid, message: 'Email address is not valid')
       user.errors.add(:password, :blank, message: 'Please fill in this field.')
@@ -360,14 +360,20 @@ RSpec.describe 'devise/sessions/new.html.erb' do
       render
       expect(rendered).to have_css('.auth-entry .auth-entry__card section.auth.auth--form-page')
       expect(rendered).to have_css('.auth__form-page-body > .form')
-      expect(rendered).to have_css('form input.usa-input__control--floating[type=email]')
+      expect(rendered).to have_css('form input.usa-input__control[type=email]')
       expect(rendered).to have_css(
-        'form input.usa-input__control--floating[type=password]',
+        'form input.usa-input__control[type=password]',
       )
       expect(rendered).to have_css(
-        'form .usa-input__shell .usa-input__floating-label',
+        'form .usa-input > label.usa-input__label--visible + .usa-input__shell',
+        count: 2,
+      )
+      expect(rendered).to have_css(
+        'form label.usa-input__label--visible',
         text: t('account.index.email_short'),
       )
+      expect(rendered).not_to have_css('.usa-input__floating-label')
+      expect(rendered).to have_button(t('forms.buttons.continue'), disabled: false)
       expect(rendered).to have_css(
         '.stack > a.link',
         text: t('account.login.forgot_password'),

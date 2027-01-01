@@ -156,7 +156,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
         count: 1,
       )
       expect(rendered).to have_css(
-        '[data-nds-floating-select] .usa-combo-box[data-select-only] select',
+        '.usa-form-group > .usa-label + .usa-combo-box[data-select-only] select',
         count: 2,
       )
       expect(rendered).not_to have_css('.usa-memorable-date')
@@ -186,7 +186,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       render_template
 
       expect(rendered).to have_css(
-        'form[action="https://example.com/"]:not([data-nds-submit-gate]) ' \
+        'form[action="https://example.com/"] ' \
         'input[name="_method"][value="put"]',
         visible: :all,
       )

@@ -24,7 +24,6 @@
         @ssn_presenter.ssn_form,
         url: url_for,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.ssn.heading_html'),
@@ -70,7 +69,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-input-ssn', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds-input-ssn', preload_links_header: false) %>
 <% else %>
   <%#
   Renders a page asking the user to enter their SSN or update their SSN if they had previously entered it.

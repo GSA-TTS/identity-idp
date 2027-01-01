@@ -241,7 +241,7 @@ render(
   appRoot,
 );
 
-// NDS in-person address search: turn on the DS floating select as the app renders it.
+// NDS in-person address search: turn on the DS select-only combo box as the app renders it.
 if (ndsLayout === 'true') {
   observeNDSSelects(appRoot);
 }

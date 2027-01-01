@@ -10,7 +10,7 @@
   <%= simple_form_for(
         :idv_form,
         url: sign_up_completed_path,
-        html: { class: nil, data: { nds_submit_gate: true } },
+        html: { class: nil },
       ) do |f| %>
     <% self.title = @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading %>
     <%= render NDS::FormPageComponent.new(
@@ -89,7 +89,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <div class="text-center">
   <%= image_tag(
