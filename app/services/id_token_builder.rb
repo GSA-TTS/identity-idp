@@ -83,14 +83,6 @@ class IdTokenBuilder
     resolved_authn_context.asserted_ial_acr
   end
 
-  def determine_ial_max_acr
-    if identity.user.identity_verified?
-      Component::AcrComponentValues::IAL2
-    else
-      Component::AcrComponentValues::IAL1
-    end
-  end
-
   def resolved_authn_context
     @resolved_authn_context ||= AuthnContextResolver.new(
       user: identity.user,

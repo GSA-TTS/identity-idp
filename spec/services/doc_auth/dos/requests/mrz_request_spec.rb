@@ -79,6 +79,23 @@ RSpec.describe DocAuth::Dos::Requests::MrzRequest do
     end
   end
 
+  context 'when a successful response is not JSON' do
+    let(:response_body) { '<html>Down for maintenance</html>' }
+
+    it 'returns a network error' do
+      response = subject.fetch
+
+      expect(response.success?).to be(false)
+      expect(response.network_error?).to be(true)
+      expect(response.exception).to be_a(JSON::ParserError)
+      expect(response.extra).to include(
+        vendor_name: 'dos:passport',
+        correlation_id_sent: correlation_id,
+        correlation_id_received: correlation_id,
+      )
+    end
+  end
+
   context "when the MRZ doesn't match" do
     let(:mrz_result) { 'NO' }
 

@@ -68,6 +68,30 @@ describe('DocumentCapturePolling', () => {
     expect(trackEvent).to.have.been.calledOnceWith('IdV: Link sent capture doc polling started');
   });
 
+  it('keeps polling after a failed request', async () => {
+    sandbox
+      .stub(global, 'fetch')
+      .withArgs('/status')
+      .onFirstCall()
+      .rejects(new TypeError('Failed to fetch'))
+      .onSecondCall()
+      .resolves({
+        status: 502,
+        json: () => Promise.reject(new SyntaxError('Unexpected token')),
+      } as Response)
+      .resolves({ status: 202, json: () => Promise.resolve({}) } as Response);
+
+    for (let i = 0; i < 3; i++) {
+      sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
+      // eslint-disable-next-line no-await-in-loop
+      await flushPromises(); // Flush `fetch`
+      // eslint-disable-next-line no-await-in-loop
+      await flushPromises(); // Flush `json`
+    }
+
+    expect(global.fetch).to.have.been.calledThrice();
+  });
+
   it('submits when done', async () => {
     sandbox.stub(subject.elements.form, 'submit');
     sandbox
