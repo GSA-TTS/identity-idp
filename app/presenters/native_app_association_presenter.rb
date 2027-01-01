@@ -6,22 +6,15 @@ class NativeAppAssociationPresenter
     'delegate_permission/common.get_login_creds',
   ].freeze
 
-  APP_LINK_PATHS = [
-    '/sign_up/email/confirm',
-    '/verify/passport_chip',
-    '/openid_connect/authorize',
-  ].freeze
+  # An iPhone that has the app opens these addresses in it instead of the browser, so only list one
+  # that the app's store build can finish. It can't finish a sign-in to an agency's website
+  # (/openid_connect/authorize) or confirm a new account's email address (/sign_up/email/confirm).
+  # It would open its start page, and what the address carried would be lost.
+  APP_LINK_PATHS = ['/verify/passport_chip'].freeze
 
   def apple_app_site_association
     {
-      applinks: {
-        details: [
-          {
-            appIDs: ios_app_ids,
-            components: APP_LINK_PATHS.map { |path| { '/': path } },
-          },
-        ],
-      },
+      applinks: { details: app_links },
       webcredentials: { apps: ios_app_ids },
     }
   end
@@ -49,6 +42,13 @@ class NativeAppAssociationPresenter
   end
 
   private
+
+  # There's no entry without an address, since Apple doesn't say what an entry with none means.
+  def app_links
+    return [] if APP_LINK_PATHS.empty?
+
+    [{ appIDs: ios_app_ids, components: APP_LINK_PATHS.map { |path| { '/': path } } }]
+  end
 
   def ios_app_ids
     IdentityConfig.store.native_app_ios_app_ids
