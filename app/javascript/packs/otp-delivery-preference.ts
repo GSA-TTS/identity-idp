@@ -13,7 +13,7 @@ const getOTPDeliveryMethods = () =>
 /**
  * Returns true if the delivery option is valid for the selected option, or false otherwise.
  */
-const isDeliveryOptionSupported = (delivery: string, selectedOption: HTMLOptionElement): boolean =>
+const isDeliveryOptionSupported = (delivery: string, selectedOption: HTMLElement): boolean =>
   selectedOption.getAttribute(`data-supports-${delivery}`) !== 'false';
 
 const getHintTextForDisabledDeliveryOption = (
@@ -62,18 +62,30 @@ const getFirstEnabledInput = (inputs: HTMLInputElement[]): HTMLInputElement | un
 const toggleDeliveryPreferencesVisible = (isVisible: boolean) =>
   getOTPDeliveryMethodContainer().classList.toggle('display-none', !isVisible);
 
+/**
+ * Returns the element that describes the selected country: the selected option of the phone
+ * input's country select, or the checked country radio of the NDS phone input.
+ */
+function getSelectedCountry(event: Event): HTMLElement | undefined {
+  const { target, currentTarget } = event;
+  if (target instanceof HTMLSelectElement) {
+    const { textInput } = currentTarget as PhoneInputElement;
+    return textInput ? target.options[target.selectedIndex] : undefined;
+  }
+
+  if (target instanceof HTMLInputElement && target.hasAttribute('data-nds-phone-country')) {
+    return target;
+  }
+
+  return undefined;
+}
+
 function updateOTPDeliveryMethods(event: Event) {
-  if (!(event.target instanceof HTMLSelectElement)) {
+  const selectedOption = getSelectedCountry(event);
+  if (!selectedOption) {
     return;
   }
 
-  const { target: select, currentTarget } = event;
-  const { textInput } = currentTarget as PhoneInputElement;
-  if (!textInput) {
-    return;
-  }
-
-  const selectedOption = select.options[select.selectedIndex];
   const methods = getOTPDeliveryMethods();
   setHintText();
 
@@ -100,6 +112,6 @@ function updateOTPDeliveryMethods(event: Event) {
   toggleDeliveryPreferencesVisible(!isAllMethodsDisabled);
 }
 
-document.querySelectorAll('lg-phone-input').forEach((phoneInput) => {
+document.querySelectorAll('lg-phone-input, [data-nds-phone]').forEach((phoneInput) => {
   phoneInput.addEventListener('change', updateOTPDeliveryMethods);
 });

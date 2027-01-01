@@ -183,6 +183,38 @@ RSpec.describe 'Add a new phone number' do
     expect(page.find('#otp_delivery_preference_instruction')).to have_content('Australia')
   end
 
+  scenario 'adding a phone in a different country in the NDS layout', :js do
+    allow(IdentityConfig.store).to receive(:ui_test_bucket_params_enabled).and_return(true)
+    user = create(:user, :fully_registered)
+
+    sign_in_and_2fa_user(user)
+    visit phone_setup_path(ui_test_bucket: 'nds')
+
+    sms = page.find_field(t('nds.phone_setup.delivery.sms'), visible: :all)
+    voice = page.find_field(t('nds.phone_setup.delivery.voice'), visible: :all)
+    expect(voice).not_to be_disabled
+
+    find('summary', text: '+1').click
+    find('label', text: 'Australia').click # a country we can text but not call
+
+    expect(voice).to be_disabled
+    expect(sms).not_to be_disabled
+    expect(sms).to be_checked
+    expect(page).to have_css(
+      '#otp_delivery_preference_instruction',
+      text: t(
+        'two_factor_authentication.otp_delivery_preference.voice_unsupported',
+        location: 'Australia',
+      ),
+    )
+
+    find('summary', text: '+61').click
+    find('label', text: 'United States').click
+
+    expect(voice).not_to be_disabled
+    expect(page).not_to have_css('#otp_delivery_preference_instruction', visible: :visible)
+  end
+
   scenario 'adding a phone with a reCAPTCHA challenge', :js do
     user = create(:user, :fully_registered)
 
