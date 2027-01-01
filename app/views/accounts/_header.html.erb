@@ -2,10 +2,14 @@
   <div class="grid-col-12 tablet:grid-col-auto">
     <h1 class="margin-0">
       <div class="text-normal tablet:display-none text-center">
-        <%= t('account.welcome') %>,
-        <span class="text-bold text-wrap-anywhere">
-          <%= presenter.header_personalization %>
-        </span>
+        <% if presenter.header_personalization %>
+          <%= t('account.welcome') %>,
+          <span class="text-bold text-wrap-anywhere">
+            <%= presenter.header_personalization %>
+          </span>
+        <% else %>
+          <%= t('account.welcome') %>
+        <% end %>
       </div>
       <div class="display-none tablet:display-inline">
         <%= t('headings.account.login_info') %>

@@ -383,6 +383,19 @@ RSpec.describe AccountShowPresenter do
 
         expect(profile_index.header_personalization).to eq email_address.email
       end
+
+      it 'is nil for an account with no email address' do
+        presenter = AccountShowPresenter.new(
+          decrypted_pii: {},
+          user: User.new,
+          sp_session_request_url: nil,
+          authn_context: nil,
+          sp_name: nil,
+          locked_for_session: false,
+        )
+
+        expect(presenter.header_personalization).to be_nil
+      end
     end
   end
 

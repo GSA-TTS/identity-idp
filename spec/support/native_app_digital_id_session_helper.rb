@@ -1,3 +1,4 @@
+require 'webauthn/fake_client'
 require_relative 'passport_chip_helper'
 
 # Acts as an attested copy of the native app on one Android phone, opened with no website behind it.
@@ -155,6 +156,27 @@ module NativeAppDigitalIdSessionHelper
         sod: Base64.strict_encode64(passport_chip_security_object),
         data_groups:,
         device: { access: 'PACE', clone_checks: [{ method: 'Chip Authentication', ok: true }] },
+      },
+      challenge: nonce,
+    )
+  end
+
+  def add_passkey(uuid)
+    get '/api/verify/passport_chip/passkey', params: { 'document-capture-session' => uuid }
+    expect(response).to have_http_status(:ok), -> { response.body }
+    nonce, public_key = response.parsed_body.values_at('nonce', 'public_key')
+    credential = WebAuthn::FakeClient.new(request.base_url).create(
+      challenge: public_key['challenge'], user_verified: true,
+    )
+    post_attested(
+      '/api/verify/passport_chip/passkey',
+      {
+        document_capture_session_uuid: uuid,
+        nonce:,
+        attestation_object: credential.dig('response', 'attestationObject'),
+        client_data_json: credential.dig('response', 'clientDataJSON'),
+        transports: 'internal,hybrid',
+        device_name: 'This phone',
       },
       challenge: nonce,
     )

@@ -21,7 +21,13 @@ module Idv
     # A capture session started on the website belongs to an account, and its own checks apply.
     def capture_session_held?
       return true if document_capture_session.user
-      session.dig(HELD_CAPTURE_SESSION_KEY, 'uuid') == document_capture_session.uuid
+      capture_session_started_here?
+    end
+
+    # Whether this client started the check in the app, instead of being handed it by the website.
+    def capture_session_started_here?
+      held = session.dig(HELD_CAPTURE_SESSION_KEY, 'uuid')
+      held.present? && held == document_capture_session&.uuid
     end
 
     def capture_rate_limiter

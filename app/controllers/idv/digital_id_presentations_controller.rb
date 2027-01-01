@@ -10,7 +10,7 @@ module Idv
   class DigitalIdPresentationsController < ApplicationController
     include RenderConditionConcern
     include Idv::DigitalIdResultConcern
-    include Idv::CaptureWithoutAccountConcern
+    include Idv::AccountFromDigitalIdConcern
 
     REQUEST_SESSION_KEY = :digital_id_app_request
 
@@ -59,7 +59,7 @@ module Idv
       if failure
         render json: { verified: false, error: failure }, status: :unprocessable_content
       else
-        render json: { verified: true }
+        render json: { verified: true, account: make_account_for_verified_id }.compact
       end
     end
 
