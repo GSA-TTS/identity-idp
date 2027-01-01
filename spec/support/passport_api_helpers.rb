@@ -1,9 +1,6 @@
 module PassportApiHelpers
   module Helpers
     def stub_health_check_settings
-      allow(IdentityConfig.store).to receive(:dos_passport_healthcheck_endpoint)
-        .and_return(general_health_check_endpoint)
-
       allow(IdentityConfig.store).to receive(:dos_passport_composite_healthcheck_endpoint)
         .and_return(composite_health_check_endpoint)
     end

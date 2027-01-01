@@ -1,6 +1,6 @@
 # `@18f/identity-react-i18n`
 
-`@18f/identity-react-i18n` is a superset of the functionality provided by [`@18f/identity-i18n`](https://github.com/18F/identity-idp/tree/main/app/javascript/packages/i18n), tailored for use in a React application.
+`@18f/identity-react-i18n` is a superset of the functionality provided by [`@18f/identity-i18n`](../i18n), tailored for use in a React application.
 
 React-specific support includes:
 
