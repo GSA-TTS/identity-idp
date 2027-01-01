@@ -75,8 +75,11 @@ describe('DocumentCapturePolling', () => {
       .onFirstCall()
       .rejects(new TypeError('Failed to fetch'))
       .onSecondCall()
-      .resolves({ status: 502, json: () => Promise.reject(new SyntaxError('Unexpected token')) })
-      .resolves({ status: 202, json: () => Promise.resolve({}) });
+      .resolves({
+        status: 502,
+        json: () => Promise.reject(new SyntaxError('Unexpected token')),
+      } as Response)
+      .resolves({ status: 202, json: () => Promise.resolve({}) } as Response);
 
     for (let i = 0; i < 3; i++) {
       sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);

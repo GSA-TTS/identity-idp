@@ -382,9 +382,9 @@ describe('FormStepsWait', () => {
   });
 
   it('keeps polling after a failed request', async () => {
-    const action = new URL('/', window.location).toString();
+    const action = new URL('/', window.location.href).toString();
     const waitStepPath = '/wait';
-    const redirect = new URL('/next', window.location).toString();
+    const redirect = new URL('/next', window.location.href).toString();
     const method = 'post';
     const navigate = sandbox.stub();
     const form = createForm({
@@ -397,9 +397,9 @@ describe('FormStepsWait', () => {
     fetch.withArgs(action, sandbox.match({ method })).resolves({
       status: 200,
       redirected: true,
-      url: new URL(waitStepPath, window.location).toString(),
+      url: new URL(waitStepPath, window.location.href).toString(),
       text: () => Promise.resolve(POLL_PAGE_MARKUP),
-    });
+    } as Response);
     fetch
       .withArgs(waitStepPath)
       .onFirstCall()
@@ -410,7 +410,7 @@ describe('FormStepsWait', () => {
         redirected: true,
         url: redirect,
         text: () => Promise.resolve(NON_POLL_PAGE_MARKUP),
-      });
+      } as Response);
     sandbox.clock.restore(); // Disable fake clock since we'll poll instantly
 
     fireEvent.submit(form);

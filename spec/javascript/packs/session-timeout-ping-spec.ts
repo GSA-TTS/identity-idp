@@ -17,7 +17,7 @@ describe('session-timeout-ping', () => {
       </lg-modal>
     `;
     const show = sandbox.stub();
-    document.querySelector('lg-modal').show = show;
+    document.querySelector('lg-modal')!.show = show;
     sandbox
       .stub(global, 'fetch')
       .onFirstCall()
