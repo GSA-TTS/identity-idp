@@ -146,6 +146,34 @@ RSpec.describe Users::PasskeyLoginController do
         it 'asks for the password, which is needed to decrypt the verified attributes' do
           expect(response).to redirect_to(capture_password_url)
         end
+
+        context 'when the passkey can unlock the verified attributes' do
+          let(:user) { create(:user, :proofed) }
+          let(:prf_output) { Base64.strict_encode64(SecureRandom.random_bytes(32)) }
+          let(:params) { passkey.assertion.merge(prf_output:) }
+
+          before do
+            allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(true)
+            session = {}
+            Pii::Cacher.new(user, session).save(user.password, user.active_profile)
+            vault = UnlockKeys::Vault.new(user:, user_session: session)
+            vault.unlock_with_password(user.password)
+            vault.unlock_with_passkey(passkey.webauthn_configuration, prf_output)
+          end
+
+          it 'continues without asking for the password' do
+            expect(response).not_to redirect_to(capture_password_url)
+            expect(Pii::Cacher.new(user, controller.user_session).fetch(user.active_profile.id))
+              .to be_present
+            expect(@analytics).to have_logged_event(:passkey_unlock_attempted, outcome: 'unlocked')
+          end
+
+          it 'asks for the password while the feature is disabled' do
+            allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(false)
+
+            expect(response).to redirect_to(capture_password_url)
+          end
+        end
       end
 
       context 'when the user is locked out from too many failed authentication attempts' do

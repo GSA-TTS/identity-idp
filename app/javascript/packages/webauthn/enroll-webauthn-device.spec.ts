@@ -111,6 +111,37 @@ describe('enrollWebauthnDevice', () => {
       });
     });
 
+    it('requests the PRF extension, with user verification, when given a salt', async () => {
+      (navigator.credentials.create as sinon.SinonStub).resolves({
+        rawId: Buffer.from('123', 'utf-8'),
+        id: '123',
+        response: {
+          attestationObject: Buffer.from('attest', 'utf-8'),
+          clientDataJSON: Buffer.from('json', 'utf-8'),
+          getAuthenticatorData: () => authenticatorData,
+          getTransports: () => ['internal'],
+        },
+        getClientExtensionResults: () => ({
+          prf: { enabled: true, results: { first: new Uint8Array([7]).buffer } },
+        }),
+      });
+
+      const result = await enrollWebauthnDevice({
+        platformAuthenticator: true,
+        user,
+        challenge,
+        excludeCredentials,
+        prfSalt: btoa('salt'),
+      });
+
+      const { publicKey } = (navigator.credentials.create as sinon.SinonStub).getCall(0).args[0];
+      expect(publicKey.authenticatorSelection.userVerification).to.equal('preferred');
+      expect(new Uint8Array(publicKey.extensions.prf.eval.first)).to.deep.equal(
+        new Uint8Array([115, 97, 108, 116]),
+      );
+      expect(result.prfOutput).to.equal(btoa(String.fromCharCode(7)));
+    });
+
     it('forwards errors from the webauthn api', async () => {
       const dummyError = new Error('dummy error');
       navigator.credentials.create = () => Promise.reject(dummyError);

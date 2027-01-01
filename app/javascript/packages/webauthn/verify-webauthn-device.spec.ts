@@ -90,6 +90,56 @@ describe('verifyWebauthnDevice', () => {
     });
   });
 
+  context('with a PRF salt', () => {
+    const prfSalt = btoa('salt');
+
+    function stubCredential(clientExtensionResults: AuthenticationExtensionsClientOutputs) {
+      defineProperty(navigator, 'credentials', {
+        configurable: true,
+        value: {
+          get: sandbox.stub().resolves({
+            rawId: Buffer.from('123', 'utf-8'),
+            response: {
+              authenticatorData: Buffer.from('auth', 'utf-8'),
+              clientDataJSON: Buffer.from('json', 'utf-8'),
+              signature: Buffer.from('sig', 'utf-8'),
+            },
+            getClientExtensionResults: () => clientExtensionResults,
+          }),
+        },
+      });
+    }
+
+    it('requests the PRF extension and resolves with its result', async () => {
+      stubCredential({ prf: { results: { first: new Uint8Array([1, 2, 3]).buffer } } });
+
+      const result = await verifyWebauthnDevice({ userChallenge, credentials, prfSalt });
+
+      const options = (navigator.credentials.get as sinon.SinonStub).getCall(0).args[0];
+      expect(new Uint8Array(options.publicKey.extensions.prf.eval.first)).to.deep.equal(
+        new Uint8Array(Buffer.from('salt', 'utf-8')),
+      );
+      expect(result.prfOutput).to.equal(btoa(String.fromCharCode(1, 2, 3)));
+    });
+
+    it('resolves without a PRF result when the authenticator does not support it', async () => {
+      stubCredential({ prf: { enabled: false } });
+
+      const result = await verifyWebauthnDevice({ userChallenge, credentials, prfSalt });
+
+      expect(result).not.to.have.property('prfOutput');
+    });
+
+    it('does not request the extension without a salt', async () => {
+      stubCredential({});
+
+      await verifyWebauthnDevice({ userChallenge, credentials });
+
+      const options = (navigator.credentials.get as sinon.SinonStub).getCall(0).args[0];
+      expect(options.publicKey).not.to.have.property('extensions');
+    });
+  });
+
   context('webauthn rejects with an error', () => {
     const authError = new Error();
 

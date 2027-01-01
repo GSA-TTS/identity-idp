@@ -48,6 +48,15 @@ class WebauthnSetupForm
     !!@platform_authenticator
   end
 
+  # Whether the authenticator verified the user (biometric or device PIN) while creating the
+  # credential, from the authenticator data in the attestation object rather than the flags the
+  # page reports separately.
+  def user_verified?
+    attestation_response&.authenticator_data&.user_verified? == true
+  rescue StandardError
+    false
+  end
+
   def setup_as_platform_authenticator?
     if transports.present?
       platform_authenticator_transports?

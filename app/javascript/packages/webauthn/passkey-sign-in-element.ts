@@ -4,6 +4,8 @@ import isExpectedWebauthnError from './is-expected-error';
 
 export interface PasskeySignInDataset extends DOMStringMap {
   userChallenge: string;
+
+  prfSalt?: string;
 }
 
 /**
@@ -58,6 +60,10 @@ class PasskeySignInElement extends HTMLElement {
     return this.dataset.userChallenge;
   }
 
+  get prfSalt(): string | undefined {
+    return this.dataset.prfSalt || undefined;
+  }
+
   /**
    * Whether the browser can offer passkeys through form autofill. Uses `getClientCapabilities()`
    * where available (WebAuthn Level 3), falling back to `isConditionalMediationAvailable()` for
@@ -107,6 +113,7 @@ class PasskeySignInElement extends HTMLElement {
         userVerification: 'required',
         mediation,
         signal: abortController.signal,
+        prfSalt: this.prfSalt,
       });
       if (abortController.signal.aborted) {
         // A request which was replaced must not submit, even if it resolved in the meantime.
@@ -117,6 +124,9 @@ class PasskeySignInElement extends HTMLElement {
       this.setInputValue('authenticator_data', result.authenticatorData);
       this.setInputValue('client_data_json', result.clientDataJSON);
       this.setInputValue('signature', result.signature);
+      if (result.prfOutput) {
+        this.setInputValue('prf_output', result.prfOutput);
+      }
     } catch (error) {
       if (abortController.signal.aborted) {
         return;

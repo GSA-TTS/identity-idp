@@ -9,6 +9,7 @@ module Idv
     include StepIndicatorConcern
     include VerifyByMailConcern
     include IppHelper
+    include PasskeyUnlockConcern
 
     before_action :confirm_step_allowed
     before_action :confirm_no_profile_yet
@@ -41,6 +42,7 @@ module Idv
       clear_future_steps!
 
       init_profile
+      unlock_with_password(password)
 
       record_user_proofing_events
 

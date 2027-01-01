@@ -244,4 +244,10 @@ class FeatureManagement
   def self.passkey_sign_in_enabled?
     IdentityConfig.store.feature_passkey_sign_in_enabled
   end
+
+  # @returns [Boolean] Whether a passkey that supports the WebAuthn PRF extension can open a user's
+  #   verified profile attributes and site key, in place of their password.
+  def self.passkey_unlock_enabled?
+    IdentityConfig.store.feature_passkey_unlock_enabled
+  end
 end

@@ -146,6 +146,19 @@ RSpec.describe ResetPasswordForm, type: :model do
       end
     end
 
+    context 'when a passkey can unlock the user data' do
+      let(:user) { create(:user, reset_password_sent_at: Time.zone.now) }
+
+      before do
+        create(:unlock_key, user:)
+      end
+
+      it 'deletes the unlock key, so nothing opens the old copies' do
+        expect(result.success?).to eq(true)
+        expect(UnlockKey.where(user_id: user.id)).to be_empty
+      end
+    end
+
     context 'when the user has a pending profile' do
       context 'when the profile is pending gpo verification' do
         let!(:user) { create(:user, reset_password_sent_at: Time.zone.now) }
