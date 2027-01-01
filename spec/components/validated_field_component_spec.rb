@@ -55,6 +55,13 @@ RSpec.describe ValidatedFieldComponent, type: :component do
       expect(field.attr('aria-invalid')).to eq('true')
     end
 
+    it 'renders valid markup, without a repeated aria-invalid attribute' do
+      rendered
+
+      expect(Nokogiri::HTML5.fragment(rendered_content, max_errors: 10).errors).to be_empty
+      expect(rendered_content.scan('aria-invalid=').size).to eq(1)
+    end
+
     context 'with aria tag option' do
       let(:tag_options) { { input_html: { aria: { describedby: 'foo' } } } }
 
