@@ -385,9 +385,9 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   # Parse command-line options
-  options = Reporting::CommandLineOptions.new.parse!(ARGV)
-  # Generate the report and output CSVs
-  Reporting::ApiTransactionCountReport.new(**options).to_csvs.each do |csv|
+  options = Reporting::CommandLineOptions.new.parse!(ARGV, require_issuer: false)
+  # Generate the report and output CSVs. This report covers every issuer.
+  Reporting::ApiTransactionCountReport.new(**options.except(:issuers)).to_csvs.each do |csv|
     puts csv # rubocop:disable Rails/Output
   end
 end
