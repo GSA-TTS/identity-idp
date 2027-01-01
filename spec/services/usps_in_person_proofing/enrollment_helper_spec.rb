@@ -113,6 +113,22 @@ RSpec.describe UspsInPersonProofing::EnrollmentHelper do
               end
             end
 
+            context 'when the error body is not JSON' do
+              before do
+                allow(proofer).to receive(:request_enroll).and_raise(
+                  Faraday::BadRequestError.new('Failure', { body: '<html>Bad Request</html>' }),
+                )
+              end
+
+              it 'raises a RequestEnrollException error' do
+                expect do
+                  subject.schedule_in_person_enrollment(
+                    user:, applicant_pii:, is_enhanced_ipp:, opt_in: opted_in,
+                  )
+                end.to raise_error(UspsInPersonProofing::Exception::RequestEnrollException)
+              end
+            end
+
             context 'when the error is an "UniqueID has already been used" error' do
               before do
                 allow(proofer).to receive(:request_enroll).and_raise(

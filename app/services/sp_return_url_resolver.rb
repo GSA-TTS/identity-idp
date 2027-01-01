@@ -29,9 +29,10 @@ class SpReturnUrlResolver
   end
 
   def post_idv_follow_up_url
-    url = service_provider.post_idv_follow_up_url || homepage_url
+    url = service_provider.post_idv_follow_up_url.presence || homepage_url
     return if url.blank?
-    format(url.to_s, locale: I18n.locale.to_s)
+    # Not `format`, which raises an error for a URL with an encoded character such as "%20"
+    url.to_s.gsub('%{locale}', I18n.locale.to_s)
   end
 
   private

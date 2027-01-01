@@ -102,7 +102,8 @@ module UspsInPersonProofing
       private
 
       def handle_bad_request_error(err, enrollment)
-        message = err.response.dig(:body, 'responseMessage') || err.message
+        body = err.response_body
+        message = (body['responseMessage'] if body.is_a?(Hash)) || err.message
 
         handle_duplicate_unique_id_error(message, enrollment)
 
