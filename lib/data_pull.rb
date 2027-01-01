@@ -305,8 +305,7 @@ class DataPull
             profile.fraud_rejection_at,
           ]
         end
-      else
-        config.include_missing?
+      elsif config.include_missing?
         table << ['[NO PROFILES]', nil, nil, nil, nil, nil, nil, nil, nil, nil]
       end
 
