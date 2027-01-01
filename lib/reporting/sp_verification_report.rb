@@ -15,6 +15,8 @@ module Reporting
   class SpVerificationReport
     include Reporting::CloudwatchQueryQuoting
 
+    QUERY_FAILED = 'Query failed'
+
     attr_reader :issuers, :time_range, :agency_abbreviation
 
     module Events
@@ -103,19 +105,22 @@ module Reporting
       phone_verification_success = phone_verification_success_results
       total_verified = total_verified_results
 
+      if verification_demand && total_verified
+        verification_failures = verification_demand - total_verified
+      end
+
       [
         ['Metric', 'Count', 'Rate'],
-        ['Verification Demand', verification_demand,
-         to_percent(verification_demand, verification_demand)],
-        ['Document Authentication Success', document_auth_success,
-         to_percent(document_auth_success, verification_demand)],
-        ['Information Verification Success', info_validation_success,
-         to_percent(info_validation_success, verification_demand)],
-        ['Phone Verification Success', phone_verification_success,
-         to_percent(phone_verification_success, verification_demand)],
-        ['Verification Successes', total_verified, to_percent(total_verified, verification_demand)],
-        ['Verification Failures', verification_demand - total_verified,
-         to_percent(verification_demand - total_verified, verification_demand)],
+        *{
+          'Verification Demand' => verification_demand,
+          'Document Authentication Success' => document_auth_success,
+          'Information Verification Success' => info_validation_success,
+          'Phone Verification Success' => phone_verification_success,
+          'Verification Successes' => total_verified,
+          'Verification Failures' => verification_failures,
+        }.map do |metric, count|
+          [metric, count || QUERY_FAILED, to_percent(count, verification_demand) || QUERY_FAILED]
+        end,
       ]
     end
 
@@ -171,6 +176,7 @@ module Reporting
       QUERY
     end
 
+    # @return [Array<String>, nil] nil if the query failed, which is not the same as no users
     def fetch_event_user_ids(event_name)
       unless Events.all_events.include?(event_name)
         Rails.logger.warn("Event name '#{event_name}' is not in the list of known events.")
@@ -195,39 +201,40 @@ module Reporting
       user_ids
     rescue StandardError => e
       Rails.logger.error("Failed to fetch event #{event_name}: #{e.message}")
-      []
+      nil
     end
 
     def verification_demand_results
-      fetch_event_user_ids(Events::VERIFICATION_DEMAND).count
+      fetch_event_user_ids(Events::VERIFICATION_DEMAND)&.count
     end
 
     def document_authentication_success_results
-      fetch_event_user_ids(Events::DOCUMENT_AUTHENTICATION_SUCCESS).count
+      fetch_event_user_ids(Events::DOCUMENT_AUTHENTICATION_SUCCESS)&.count
     end
 
     def information_validation_success_results
-      fetch_event_user_ids(Events::INFORMATION_VALIDATION_SUCCESS).count
+      fetch_event_user_ids(Events::INFORMATION_VALIDATION_SUCCESS)&.count
     end
 
     def phone_verification_success_results
-      fetch_event_user_ids(Events::PHONE_VERIFICATION_SUCCESS).count
+      fetch_event_user_ids(Events::PHONE_VERIFICATION_SUCCESS)&.count
     end
 
     def total_verified_results
-      fetch_event_user_ids(Events::TOTAL_VERIFIED).count
+      fetch_event_user_ids(Events::TOTAL_VERIFIED)&.count
     end
 
     def to_percent(numerator, denominator)
-      return 0.0 if denominator.nil? || denominator.zero?
-      (numerator.to_f / denominator).round(2)
+      return if numerator.nil? || denominator.nil?
+      return 0.0 if denominator.zero?
+      (numerator.to_f / denominator).round(4)
     end
   end
 end
 
 if __FILE__ == $PROGRAM_NAME
   options = Reporting::CommandLineOptions.new.parse!(ARGV)
-  Reporting::IrsVerificationReport.new(**options).to_csvs.each do |csv|
+  Reporting::SpVerificationReport.new(agency_abbreviation: nil, **options).to_csvs.each do |csv|
     puts csv # rubocop:disable Rails/Output
   end
 end
