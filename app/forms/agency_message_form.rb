@@ -140,6 +140,14 @@ class AgencyMessageForm
       envelopes: deliverable_envelopes,
       expires_at: AgencyMessage::TIME_TO_LIVE.from_now,
     )
+    alert_phones if deliverable_envelopes.any?
+  end
+
+  # Says only that there is a message. Which agency sent it is for the person to see in the app.
+  def alert_phones
+    AppPush.notify(
+      user:, kind: 'agency_message', id: message.uuid, expires_in: AgencyMessage::TIME_TO_LIVE,
+    )
   end
 
   def extra_analytics_attributes

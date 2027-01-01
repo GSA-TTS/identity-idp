@@ -164,6 +164,33 @@ RSpec.describe 'messages from agencies' do
     expect(response.parsed_body).to eq('error' => 'quota')
   end
 
+  context 'when the person turned on alerts' do
+    before do
+      allow(IdentityConfig.store).to receive(:native_app_push_enabled).and_return(true)
+      AppPush::TestAdapter.deliveries.clear
+      create(:app_push_device, user:, previews: true)
+    end
+
+    it 'tells their phone once that there is a message, and not who sent it' do
+      body = { recipient:, template: 'letter-ready', envelopes: { phone.uuid => seal } }
+      2.times { send_message(**body) }
+
+      expect(AppPush::TestAdapter.deliveries.sole.message).to have_attributes(
+        kind: 'agency_message',
+        id: user.agency_messages.sole.uuid,
+        body: t('app_push.agency_message'),
+      )
+    end
+
+    it 'does not alert them of a message that no phone can open' do
+      phone.destroy!
+      send_message
+
+      expect(response.status).to eq(202)
+      expect(AppPush::TestAdapter.deliveries).to be_empty
+    end
+  end
+
   it 'does not tell an agency that a person turned its messages off' do
     phone.destroy!
     fetch_keys

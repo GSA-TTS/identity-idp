@@ -7,11 +7,16 @@ module AppPush
     VERSION = 1
     TITLE = 'Login'
     # The app makes these channels, so a person can silence one in Android's settings.
-    ANDROID_CHANNELS = { 'sign_in' => 'security', 'account_change' => 'account' }.freeze
+    ANDROID_CHANNELS = {
+      'sign_in' => 'security',
+      'account_change' => 'account',
+      'agency_message' => 'messages',
+    }.freeze
 
     attr_reader :kind, :id, :badge, :body, :expires_at
 
     # i18n-tasks-use t('app_push.account_change')
+    # i18n-tasks-use t('app_push.agency_message')
     # i18n-tasks-use t('app_push.sign_in')
     def self.fixed_line(kind)
       I18n.t("app_push.#{kind}")

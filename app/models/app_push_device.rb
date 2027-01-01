@@ -4,7 +4,7 @@
 # that registered it: a session ends after 15 minutes and alerts have to keep arriving.
 class AppPushDevice < ApplicationRecord
   PLATFORMS = %w[ios android].freeze
-  KINDS = %w[sign_in account_change].freeze
+  KINDS = %w[sign_in account_change agency_message].freeze
   MAX_PER_USER = 10
 
   belongs_to :user, inverse_of: :app_push_devices
