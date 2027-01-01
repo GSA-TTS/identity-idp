@@ -14,6 +14,11 @@ variables:
   PKI_IMAGE_TAG: 'main'
   DASHBOARD_IMAGE_TAG: 'main'
   APPLICATION_MANIFEST: dockerfiles/application.yaml
+  # npm otherwise sends an audit request after every `npm ci` and `npm install`. That request
+  # intermittently stalls for about 50 s, and the result goes unused in CI. Dependencies are
+  # audited by `make audit` (audit_packages_scheduled) and gemnasium, which run `npm audit`
+  # explicitly and are unaffected by this setting.
+  NPM_CONFIG_AUDIT: 'false'
 
 default:
   image: '${ECR_REGISTRY}/idp/ci@${IDP_CI_SHA}'
