@@ -123,7 +123,9 @@ Rails.application.routes.draw do
       post '/' => 'users/sessions#create', as: :user_session
       delete '/logout' => 'users/sessions#destroy'
 
-      post '/login/passkey' => 'users/passkey_login#create', as: :login_passkey
+      # Without `format: false`, `/login/passkey.json` would also match, and wouldn't count toward
+      # the per-IP sign-in limit in Rack::Attack.
+      post '/login/passkey' => 'users/passkey_login#create', as: :login_passkey, format: false
 
       get '/login/piv_cac' => 'users/piv_cac_login#new'
       get '/login/piv_cac_error' => 'users/piv_cac_login#error'
