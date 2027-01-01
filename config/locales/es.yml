@@ -2177,6 +2177,7 @@ risc.security_event.errors.jti_not_unique: jti no era único
 risc.security_event.errors.jti_required: se necesita notificación jti
 risc.security_event.errors.jwt_could_not_parse: no se pudo analizar JWT
 risc.security_event.errors.no_public_key: no se pudo cargar la clave pública del emisor
+risc.security_event.errors.occurred_at_invalid: occurred_at debe ser una marca de tiempo Unix en número entero
 risc.security_event.errors.sub_not_found: evento inválido.asunto.subnotificación
 risc.security_event.errors.sub_unsupported: no se aceptó subnotificación de nivel superior
 risc.security_event.errors.subject_type_unsupported: subject_type debe ser %{expected_subject_type}

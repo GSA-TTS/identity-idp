@@ -45,6 +45,27 @@ RSpec.describe Risc::SecurityEventsController do
       expect(response.code.to_i).to eq(202) # Accepted
     end
 
+    context 'with an occurred_at that is not a number' do
+      before { jwt_payload[:events][event_type][:occurred_at] = Time.zone.now.to_i.to_s }
+
+      it 'renders a bad request' do
+        expect { action }.not_to(change { SecurityEvent.count })
+
+        expect(response).to have_http_status(:bad_request)
+        expect(JSON.parse(response.body)['err']).to eq('setData')
+      end
+    end
+
+    context 'with events that are not an object' do
+      before { jwt_payload[:events] = [event_type] }
+
+      it 'renders a bad request' do
+        action
+
+        expect(response).to have_http_status(:bad_request)
+      end
+    end
+
     it 'tracks an successful in analytics' do
       stub_analytics
 

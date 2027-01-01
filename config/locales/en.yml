@@ -2166,6 +2166,7 @@ risc.security_event.errors.jti_not_unique: jti was not unique
 risc.security_event.errors.jti_required: jti claim is required
 risc.security_event.errors.jwt_could_not_parse: could not parse JWT
 risc.security_event.errors.no_public_key: could not load public key for issuer
+risc.security_event.errors.occurred_at_invalid: occurred_at must be an integer Unix timestamp
 risc.security_event.errors.sub_not_found: invalid event.subject.sub claim
 risc.security_event.errors.sub_unsupported: top-level sub claim is not accepted
 risc.security_event.errors.subject_type_unsupported: subject_type must be %{expected_subject_type}

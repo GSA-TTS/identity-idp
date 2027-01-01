@@ -2179,6 +2179,7 @@ risc.security_event.errors.jti_not_unique: jti 没有独特性
 risc.security_event.errors.jti_required: 要求有 jti 声索
 risc.security_event.errors.jwt_could_not_parse: 无法解析 JWT
 risc.security_event.errors.no_public_key: 无法为发放方加载公钥
+risc.security_event.errors.occurred_at_invalid: occurred_at 必须是整数 Unix 时间戳
 risc.security_event.errors.sub_not_found: event.subject.sub 声明无效
 risc.security_event.errors.sub_unsupported: 顶层主题声索不被接受
 risc.security_event.errors.subject_type_unsupported: subject_type 必须是 %{expected_subject_type}

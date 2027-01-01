@@ -25,6 +25,7 @@ class SecurityEventForm
   validate :validate_sub
   validate :validate_typ
   validate :validate_exp
+  validate :validate_occurred_at
   validate :validate_jti
   validate :validate_jwt
 
@@ -132,8 +133,17 @@ class SecurityEventForm
     end
   end
 
+  def validate_occurred_at
+    return if occurred_at_claim.nil? || occurred_at.present?
+
+    errors.add(
+      :occurred_at, t('risc.security_event.errors.occurred_at_invalid'),
+      type: :occurred_at_invalid
+    )
+  end
+
   def validate_jti
-    if jti.blank?
+    if jti.blank? || !(jti.is_a?(String) || jti.is_a?(Integer))
       errors.add(:jti, t('risc.security_event.errors.jti_required'), type: :jti_required)
       return
     end
@@ -245,23 +255,38 @@ class SecurityEventForm
     @service_provider = ServiceProvider.find_by(issuer: client_id)
   end
 
+  def events
+    jwt_payload['events'] if jwt_payload['events'].is_a?(Hash)
+  end
+
   def event
-    jwt_payload.dig('events', event_type) || {}
+    event = events&.dig(event_type)
+    event.is_a?(Hash) ? event : {}
+  end
+
+  def event_subject
+    subject = event['subject']
+    subject.is_a?(Hash) ? subject : {}
   end
 
   def event_type
-    return nil if jwt_payload['events'].blank?
+    return nil if events.blank?
 
-    matching_event_types = jwt_payload['events'].keys & SecurityEvent::EVENT_TYPES
+    matching_event_types = events.keys & SecurityEvent::EVENT_TYPES
     if matching_event_types.present?
       matching_event_types.first
     else
-      jwt_payload['events'].keys.first
+      events.keys.first
     end
   end
 
   def subject_type
-    event.dig('subject', 'subject_type')
+    event_subject['subject_type']
+  end
+
+  def subject_sub
+    sub = event_subject['sub']
+    sub if sub.is_a?(String)
   end
 
   def identity
@@ -277,14 +302,14 @@ class SecurityEventForm
 
   def identity_from_agency_identity
     AgencyIdentity.find_by(
-      uuid: event.dig('subject', 'sub'),
+      uuid: subject_sub,
       agency_id: service_provider.agency_id,
     )
   end
 
   def identity_from_identity
     ServiceProviderIdentity.find_by(
-      uuid: event.dig('subject', 'sub'),
+      uuid: subject_sub,
       service_provider: service_provider.issuer,
     )
   end
@@ -293,9 +318,16 @@ class SecurityEventForm
     identity&.user
   end
 
+  def occurred_at_claim
+    event['occurred_at']
+  end
+
+  # A Unix timestamp, in seconds, in a year the database can store.
   def occurred_at
-    occurred_at_int = event.dig('occurred_at')
-    Time.zone.at(occurred_at_int) if occurred_at_int
+    return unless occurred_at_claim.is_a?(Numeric)
+
+    time = Time.zone.at(occurred_at_claim)
+    time if time.year.between?(1970, 9999)
   end
 
   def extra_analytics_attributes

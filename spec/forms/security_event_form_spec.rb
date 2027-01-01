@@ -382,6 +382,80 @@ RSpec.describe SecurityEventForm do
           expect(form.errors[:jti]).to include('jti claim is required')
         end
       end
+
+      context 'with a jti that is an object' do
+        before { jwt_payload[:jti] = { value: jti } }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:jti]).to include('jti claim is required')
+        end
+      end
+    end
+
+    context 'occurred_at' do
+      context 'with a number' do
+        before { jwt_payload[:events].first.last[:occurred_at] = 5.days.ago.to_i }
+
+        it { expect(valid?).to eq(true) }
+      end
+
+      context 'with a string' do
+        before { jwt_payload[:events].first.last[:occurred_at] = 5.days.ago.to_i.to_s }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
+          expect(form.error_code).to eq('setData')
+          expect(form.errors[:occurred_at])
+            .to include('occurred_at must be an integer Unix timestamp')
+        end
+      end
+
+      context 'with a number of milliseconds' do
+        before { jwt_payload[:events].first.last[:occurred_at] = Time.zone.now.to_i * 1000 }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:occurred_at])
+            .to include('occurred_at must be an integer Unix timestamp')
+        end
+      end
+    end
+
+    context 'with events that are not an object' do
+      before { jwt_payload[:events] = [SecurityEvent::AUTHORIZATION_FRAUD_DETECTED] }
+
+      it 'is invalid' do
+        expect(valid?).to eq(false)
+        expect(form.errors[:event_type]).to include('missing event')
+      end
+    end
+
+    context 'with an event that is not an object' do
+      before { jwt_payload[:events] = { SecurityEvent::AUTHORIZATION_FRAUD_DETECTED => 'x' } }
+
+      it 'is invalid' do
+        expect(valid?).to eq(false)
+        expect(form.errors[:subject_type]).to include('subject_type must be iss-sub')
+      end
+    end
+
+    context 'with a subject that is not an object' do
+      before { jwt_payload[:events].first.last[:subject] = 'x' }
+
+      it 'is invalid' do
+        expect(valid?).to eq(false)
+        expect(form.errors[:sub]).to include('invalid event.subject.sub claim')
+      end
+    end
+
+    context 'with a subject sub that is an object' do
+      let(:subject_sub) { { uuid: 'x' } }
+
+      it 'is invalid' do
+        expect(valid?).to eq(false)
+        expect(form.errors[:sub]).to include('invalid event.subject.sub claim')
+      end
     end
   end
 end

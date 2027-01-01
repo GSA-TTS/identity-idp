@@ -2166,6 +2166,7 @@ risc.security_event.errors.jti_not_unique: jti n’était pas unique
 risc.security_event.errors.jti_required: La revendication jti est requise
 risc.security_event.errors.jwt_could_not_parse: impossible d’analyser JWT
 risc.security_event.errors.no_public_key: impossible de charger la clé publique de l’émetteur
+risc.security_event.errors.occurred_at_invalid: occurred_at doit être un horodatage Unix entier
 risc.security_event.errors.sub_not_found: revendication event.subject.sub non valide
 risc.security_event.errors.sub_unsupported: la sub-revendication de niveau supérieur n’est pas acceptée
 risc.security_event.errors.subject_type_unsupported: subject_type doit être %{expected_subject_type}
