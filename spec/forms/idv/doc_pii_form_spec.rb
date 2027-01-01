@@ -13,7 +13,7 @@ RSpec.describe Idv::DocPiiForm do
   let(:state) { Faker::Address.state_abbr }
   let(:valid_dob) { (Time.zone.today - (IdentityConfig.store.idv_min_age_years + 1).years).to_s }
   let(:valid_expiration) { Time.zone.today.to_s }
-  let(:invalid_expiration) { (Time.zone.today - 1.day).to_s }
+  let(:invalid_expiration) { (Time.zone.today - 3.days).to_s }
   let(:document_type_received) { 'drivers_license' }
   let(:too_young_dob) do
     (Time.zone.today - (IdentityConfig.store.idv_min_age_years - 1).years).to_s
@@ -228,6 +228,30 @@ RSpec.describe Idv::DocPiiForm do
             passport_issued_status: 'missing',
             passport_expiration_status: 'missing',
           )
+        end
+
+        context 'when it is still the expiration date in the U.S.', timezone: 'UTC' do
+          let(:pii) { good_state_id_pii.merge(state_id_expiration: '2027-01-01') }
+
+          it 'accepts the ID at 9 pm in Los Angeles, when UTC is already the next day' do
+            travel_to(ActiveSupport::TimeZone['America/Los_Angeles'].parse('2027-01-01 21:00')) do
+              result = subject.submit
+
+              expect(result.errors[:state_id_expiration]).to be_empty
+              expect(result.success?).to eq(true)
+            end
+          end
+
+          it 'refuses the ID on the next day in Los Angeles' do
+            travel_to(ActiveSupport::TimeZone['America/Los_Angeles'].parse('2027-01-02 21:00')) do
+              result = subject.submit
+
+              expect(result.success?).to eq(false)
+              expect(result.errors[:state_id_expiration]).to eq [
+                'doc_auth.errors.general.no_liveness',
+              ]
+            end
+          end
         end
 
         context 'expiration date is 2020-01-01' do # test 2020-01-01 fails outside socure test mode
@@ -467,6 +491,21 @@ RSpec.describe Idv::DocPiiForm do
             passport_issued_status: 'present',
             passport_expiration_status: 'present',
           )
+        end
+      end
+
+      context 'when it is still the passport expiration date in the U.S.', timezone: 'UTC' do
+        let(:subject) do
+          Idv::DocPiiForm.new(pii: good_passport_pii.merge(passport_expiration: '2027-01-01'))
+        end
+
+        it 'accepts the passport at 9 pm in Los Angeles, when UTC is already the next day' do
+          travel_to(ActiveSupport::TimeZone['America/Los_Angeles'].parse('2027-01-01 21:00')) do
+            result = subject.submit
+
+            expect(result.errors[:passport_expiration]).to be_empty
+            expect(result.success?).to eq(true)
+          end
         end
       end
 

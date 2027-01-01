@@ -106,6 +106,11 @@ module Idv
 
     PASSPORT_ERROR_KEY_MAP = {}.freeze
 
+    # An ID can be used through the end of its expiration date. The app runs in UTC, which is
+    # already the next day during the evening in the U.S., so expiration dates are compared with
+    # the date in American Samoa, the last U.S. time zone to reach the next day.
+    EXPIRATION_TIME_ZONE = 'Pacific/Pago_Pago'
+
     attr_reader :pii_from_doc
 
     def name_valid?
@@ -188,7 +193,7 @@ module Idv
       return if exp.blank?
       return if IdentityConfig.store.socure_docv_verification_data_test_mode &&
                 DateParser.parse_legacy(exp) == Date.parse('2020-01-01')
-      return unless DateParser.parse_legacy(exp).past?
+      return unless expired?(exp)
 
       errors.add(:state_id_expiration, GENERIC_ERROR_KEY, type: :state_id_expiration)
     end
@@ -197,9 +202,13 @@ module Idv
     def validate_passport_expiration
       exp = pii_from_doc[:passport_expiration]
       return if exp.blank?
-      return unless DateParser.parse_legacy(exp).past?
+      return unless expired?(exp)
 
       errors.add(:passport_expiration, GENERIC_ERROR_KEY, type: :passport_expiration)
+    end
+
+    def expired?(expiration)
+      DateParser.parse_legacy(expiration) < Time.zone.now.in_time_zone(EXPIRATION_TIME_ZONE).to_date
     end
 
     def merge_translated_errors(sub_form_errors, allowed_fields:, key_map:)
