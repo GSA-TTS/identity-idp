@@ -2174,7 +2174,22 @@ module Test
       @sts_consent_form = StsConsentForm.new(
         user:, target_issuer: 'urn:gov:gsa:test:nds-explorer-sts', actor_issuer: DEV_SP_ISSUER,
       )
-      @translation_key = 'state_passport'
+      consent_text = {
+        'about' => 'Use Travel.State.Gov to apply for, renew, or track a U.S. passport online.',
+        'permissions_description' => 'Apply for, renew, and track your passport. View your ' \
+                                     'uploaded documents, but not change them.',
+        'service_permission' => 'Applying for your passport',
+        'shared_info_description' => 'Full name, date of birth, Social Security number, and ' \
+                                     'mailing address.',
+      }
+      @sts_presenter = StsConsentPresenter.new(
+        resource: StsResource.new(
+          consent_image_uri: "sp-logos/#{DEV_SP_LOGO}",
+          learn_link: 'https://mytravel.state.gov/s/',
+          consent_text: I18n.available_locales.index_with { consent_text }.stringify_keys,
+        ),
+        sp: ServiceProvider.new(friendly_name: DEV_SP_AGENCY),
+      )
       {}
     end
 

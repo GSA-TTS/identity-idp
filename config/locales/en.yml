@@ -2030,18 +2030,13 @@ nds.ssn.info: We use it to verify your identity. It’s encrypted and never shar
 nds.ssn.return_to_account: Return to your account
 nds.ssn.return_to_sp: Return to %{sp_name}
 nds.sts_consent_revoke.heading_generic: Disconnect this %{america_gov_name} service?
-nds.sts_consent.about_description: Use Travel.State.Gov to apply for, renew, or track a U.S. passport online.
 nds.sts_consent.about_heading: About
 nds.sts_consent.allow: Allow
 nds.sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
 nds.sts_consent.content: '%{america_gov_name} only uses agency services you approve and doesn’t store your personal information. Your selection lasts one year and can be changed anytime in your %{app_name} account.'
 nds.sts_consent.heading: Connect to %{america_gov_name}
-nds.sts_consent.permissions_description: Apply for, renew, and track your passport. View your uploaded documents, but not change them.
 nds.sts_consent.permissions_heading: What %{america_gov_name} can do for you
-nds.sts_consent.service_description: Applying for your passport
-nds.sts_consent.service_name: Department of State
-nds.sts_consent.shared_information_description: Full name, date of birth, Social Security number, and mailing address.
-nds.sts_consent.shared_information_heading: Information MyTravelGov shares with %{america_gov_name}
+nds.sts_consent.shared_information_heading: Information %{service_name} shares with %{america_gov_name}
 nds.totp_setup.new.code_copied: Setup code copied
 nds.totp_setup.new.code_label: Code
 nds.totp_setup.new.heading: Set up an authentication app

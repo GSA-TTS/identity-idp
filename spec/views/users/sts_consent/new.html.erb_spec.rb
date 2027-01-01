@@ -111,12 +111,12 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
       )
       expect(rendered).to have_css(
         '.consent-service__title',
-        text: t('nds.sts_consent.service_name'),
+        text: target_sp.friendly_name,
         visible: :all,
       )
       expect(rendered).to have_css(
         '.consent-service__description',
-        text: t('nds.sts_consent.service_description'),
+        text: target_resource.consent_text['en']['service_permission'],
         visible: :all,
       )
       expect(rendered).to have_css(
@@ -135,6 +135,47 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
         text: t('nds.dashboard_account.learn_more'),
         visible: :all,
       )
+    end
+
+    context 'with another configured service' do
+      let(:target_sp) { create(:service_provider, friendly_name: 'Example Benefits') }
+      let(:target_resource) do
+        create(
+          :sts_resource,
+          issuer: target_issuer,
+          consent_image_uri: 'sp-logos/generic.svg',
+          learn_link: 'https://benefits.example.gov/learn',
+          consent_text: %w[en es fr zh].index_with do
+            {
+              'about' => 'Apply for benefits online',
+              'permissions_description' => 'See your benefit applications.',
+              'service_permission' => 'Check your benefit status',
+              'shared_info_description' => 'Full name and mailing address',
+            }
+          end,
+        )
+      end
+
+      it 'shows that service, not the Department of State' do
+        render
+
+        details = Nokogiri::HTML(rendered).at_css('details.consent-service')
+        text = details.text.squish
+        expect(text).to include('Example Benefits', 'Check your benefit status')
+        expect(text).to include('Apply for benefits online', 'See your benefit applications.')
+        expect(text).to include('Full name and mailing address')
+        expect(text).to include(
+          t(
+            'nds.sts_consent.shared_information_heading',
+            america_gov_name: AMERICA_GOV_NAME,
+            service_name: 'Example Benefits',
+          ),
+        )
+        expect(text).not_to include('MyTravelGov', 'Department of State', 'passport')
+        expect(details.at_css('img.agency-seal__image')['src']).to include('generic')
+        expect(details.at_css("a[href='https://benefits.example.gov/learn']")).to be_present
+        expect(details.at_css("a[href='https://mytravel.state.gov/s/']")).to be_nil
+      end
     end
 
     it 'submits consent with the allow button' do

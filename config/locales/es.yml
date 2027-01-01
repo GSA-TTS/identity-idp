@@ -2041,18 +2041,13 @@ nds.ssn.info: Lo usamos para verificar su identidad. Está cifrado y nunca se co
 nds.ssn.return_to_account: Volver a su cuenta
 nds.ssn.return_to_sp: Volver a %{sp_name}
 nds.sts_consent_revoke.heading_generic: '¿Desconectar este servicio de %{america_gov_name}?'
-nds.sts_consent.about_description: Use Travel.State.Gov para solicitar, renovar o hacer el seguimiento de un pasaporte de EE. UU. en línea.
 nds.sts_consent.about_heading: Acerca de
 nds.sts_consent.allow: Permitir
 nds.sts_consent.cancel_and_return: Cancelar y volver a %{america_gov_name}
 nds.sts_consent.content: '%{america_gov_name} solo usa los servicios de agencias que usted aprueba y no guarda su información personal. Su selección dura un año y puede cambiarla en cualquier momento en su cuenta de %{app_name}.'
 nds.sts_consent.heading: Conectarse a %{america_gov_name}
-nds.sts_consent.permissions_description: Solicitar, renovar y hacer el seguimiento de su pasaporte. Ver los documentos que subió, pero no cambiarlos.
 nds.sts_consent.permissions_heading: Lo que %{america_gov_name} puede hacer por usted
-nds.sts_consent.service_description: Solicitud de su pasaporte
-nds.sts_consent.service_name: Departamento de Estado
-nds.sts_consent.shared_information_description: Nombre completo, fecha de nacimiento, número de Seguro Social y dirección postal.
-nds.sts_consent.shared_information_heading: Información que MyTravelGov comparte con %{america_gov_name}
+nds.sts_consent.shared_information_heading: Información que %{service_name} comparte con %{america_gov_name}
 nds.totp_setup.new.code_copied: Código de configuración copiado
 nds.totp_setup.new.code_label: Código
 nds.totp_setup.new.heading: Configure una aplicación de autenticación
