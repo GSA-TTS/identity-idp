@@ -93,6 +93,9 @@ module Idv
             **result.to_h.merge(analytics_arguments),
           )
 
+          Funnel::DocAuth::RegisterStep.new(document_capture_user.id, sp_session[:issuer])
+            .call('hybrid_mobile_socure_document_capture', :update, true)
+
           if result.success? || rate_limiter.limited?
             redirect_to idv_hybrid_mobile_capture_complete_url
           else
