@@ -59,6 +59,20 @@ RSpec.describe DestructiveAccountReset::RequestController do
     end
   end
 
+  context 'when the account has no email address' do
+    let(:user) { create(:user, :with_authentication_app, email: nil) }
+
+    before { stub_sign_in_before_2fa(user) }
+
+    it 'does not take a request, since the link that finishes one is sent by email' do
+      get :show
+      expect(response).to redirect_to(login_two_factor_options_url)
+
+      expect { post :create }.not_to change { DestructiveAccountResetRequest.count }
+      expect(response).to redirect_to(login_two_factor_options_url)
+    end
+  end
+
   describe '#show' do
     it 'renders the page' do
       stub_sign_in_before_2fa(user)

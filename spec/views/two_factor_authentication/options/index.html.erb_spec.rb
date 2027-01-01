@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe 'two_factor_authentication/options/index.html.erb' do
-  let(:user) { User.new }
+  let(:user) { build(:user) }
   let(:phishing_resistant_required) { false }
   let(:piv_cac_required) { false }
   let(:reauthentication_context) { false }
