@@ -100,6 +100,19 @@ RSpec.describe 'native app digital ID email address' do
     expect(response).to redirect_to(%r{\A#{sp.return_to_sp_url}|\A#{ial1_params[:redirect_uri]}})
   end
 
+  it 'does not need one to add an authentication app' do
+    app_open('/authenticator_setup')
+    link = URI.parse(app_link(t('two_factor_authentication.login_options.auth_app'))['href'])
+    expect(link.path).to eq("/#{APP_NAME}:#{APP_NAME}")
+
+    code = generate_totp_code(Rack::Utils.parse_query(link.query)['secret'])
+    app_submit(
+      app_form(action: '/authenticator_setup'),
+      { { name: 'name' } => 'My phone', { name: 'code' } => code },
+    )
+    expect(controller.current_user.auth_app_configurations.map(&:name)).to eq(['My phone'])
+  end
+
   it 'adds one from the account page when no agency is waiting' do
     app_open('/account')
     expect(app_page['data']).not_to have_key('email')

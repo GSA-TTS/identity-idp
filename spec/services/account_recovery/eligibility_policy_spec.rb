@@ -65,6 +65,18 @@ RSpec.describe AccountRecovery::EligibilityPolicy do
       end
     end
 
+    context 'when the account has no confirmed email address' do
+      let(:user) { create(:user, :with_authentication_app, email: nil) }
+
+      it 'blocks legacy reset, which is finished from an emailed link' do
+        expect(policy.legacy_reset_allowed?).to eq(false)
+
+        create(:email_address, :unconfirmed, user:)
+        user.reload
+        expect(policy.legacy_reset_allowed?).to eq(false)
+      end
+    end
+
     it 'blocks legacy reset when an active recovery request makes the user ineligible' do
       create(:account_recovery_request, :waiting, user: user)
 

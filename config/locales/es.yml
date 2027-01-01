@@ -903,6 +903,7 @@ errors.enter_code.rate_limited_html: Ingresó un código de verificación incorr
 errors.general: Algo salió mal. Vuelva a intentarlo.
 errors.invalid_totp: El código no es válido. Vuelva a intentarlo.
 errors.manage_authenticator.internal_error: Hubo un error interno al procesar su solicitud. Vuelva a intentarlo.
+errors.manage_authenticator.remove_last_passkey_error: No tiene una contraseña, por lo que necesita esta clave de acceso para iniciar sesión. Cree una contraseña antes de eliminarla.
 errors.manage_authenticator.remove_only_method_error: No puede eliminar su único método de autenticación.
 errors.manage_authenticator.unique_name_error: Ese nombre ya está en uso. Use un nombre diferente.
 errors.max_password_attempts_reached: Ingresó demasiadas contraseñas incorrectas. Puede restablecer su contraseña usando el vínculo “¿Olvidó su contraseña?”.

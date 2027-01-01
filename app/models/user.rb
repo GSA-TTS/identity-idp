@@ -452,7 +452,9 @@ class User < ApplicationRecord
       digits: TwoFactorAuthenticatable::OTP_LENGTH,
       interval: IdentityConfig.store.totp_code_interval,
     }
-    ROTP::TOTP.new(otp_secret_key, options).provisioning_uri(last_sign_in_email_address.email)
+    # An account made from an ID in the native app can have no email address to name it by
+    account_name = last_sign_in_email_address&.email || APP_NAME
+    ROTP::TOTP.new(otp_secret_key, options).provisioning_uri(account_name)
   end
 
   def qrcode(otp_secret_key)

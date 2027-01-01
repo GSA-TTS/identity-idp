@@ -29,7 +29,11 @@ module AccountRecovery
         AccountRecoveryRequest.active.exists?(user: user)
     end
 
+    # A reset is finished from a link that is sent by email. An account made from an ID in the
+    # native app can have no address to send it to.
     def legacy_reset_allowed?
+      return false if user.present? && user.email_addresses.none?(&:confirmed?)
+
       !recovery_pending? && !eligible?
     end
 
