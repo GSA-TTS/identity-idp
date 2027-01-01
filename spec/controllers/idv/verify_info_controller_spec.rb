@@ -414,7 +414,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: nil,
           )
 
@@ -444,7 +444,7 @@ RSpec.describe Idv::VerifyInfoController do
               ssn: SsnFormatter.format(applicant_pii[:ssn]),
               city: nil,
               state: nil,
-              zip: applicant_pii[:zip],
+              zip: applicant_pii[:zipcode],
               failure_reason: nil,
             )
 
@@ -483,7 +483,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               failed_stages: [:device_risk_assesment],
               device_profiling_adjudication_reason: ['device_profiling_result'],
@@ -589,7 +589,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               failed_stages: [:device_risk_assesment],
               resolution_adjudication_reason: ['pass_resolution_and_state_id'],
@@ -646,7 +646,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               failed_stages: [:device_risk_assesment],
               device_profiling_adjudication_reason: ['device_profiling_result'],
@@ -863,7 +863,7 @@ RSpec.describe Idv::VerifyInfoController do
                 ssn: SsnFormatter.format(applicant_pii[:ssn]),
                 city: applicant_pii[:city],
                 state: applicant_pii[:state],
-                zip: applicant_pii[:zip],
+                zip: applicant_pii[:zipcode],
                 failure_reason: {
                   failed_stages: [:device_risk_assesment],
                   hybrid_mobile_device_profiling_adjudication_reason:
@@ -1155,7 +1155,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               attributes_requiring_additional_verification: ['address'],
               failed_stages: [:resolution, :phone_precheck],
@@ -1217,7 +1217,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               attributes_requiring_additional_verification: ['address', 'dob', 'ssn'],
               failed_stages: [:resolution, :phone_precheck],
@@ -1320,7 +1320,7 @@ RSpec.describe Idv::VerifyInfoController do
           ssn: SsnFormatter.format(applicant_pii[:ssn]),
           city: applicant_pii[:city],
           state: applicant_pii[:state],
-          zip: applicant_pii[:zip],
+          zip: applicant_pii[:zipcode],
           failure_reason: {
             failed_stages: [:resolution],
             resolution_adjudication_reason: ['fail_resolution_without_state_id_coverage'],

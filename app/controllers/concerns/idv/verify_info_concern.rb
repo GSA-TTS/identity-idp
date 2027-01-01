@@ -473,7 +473,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
 
@@ -492,7 +492,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
     end
