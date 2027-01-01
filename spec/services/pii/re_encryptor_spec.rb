@@ -35,6 +35,20 @@ RSpec.describe Pii::ReEncryptor do
 
         expect(recovered_pii).to eq(expected_pii)
       end
+
+      it 're-encrypts PII onto the pending profile using the same code' do
+        active_profile = create(:profile, :active, :verified, pii: active_pii, user: user)
+        pending_profile = create(:profile, :verify_by_mail_pending, pii: pending_pii, user: user)
+        pii_cacher.save_decrypted_pii(active_pii, active_profile.id)
+        pii_cacher.save_decrypted_pii(pending_pii, pending_profile.id)
+
+        re_encryptor.perform
+
+        personal_key = PersonalKeyGenerator.new(user).normalize(user.active_profile.personal_key)
+        expect(active_profile.reload.recover_pii(personal_key).ssn).to eq(active_ssn)
+        expect(pending_profile.reload.recover_pii(personal_key).ssn).to eq(pending_ssn)
+        expect(user.valid_personal_key?(personal_key)).to eq(true)
+      end
     end
 
     context 'when the user has a pending profile, but no active profile' do

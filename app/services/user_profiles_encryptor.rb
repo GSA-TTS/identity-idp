@@ -35,7 +35,8 @@ class UserProfilesEncryptor
     pii = pii_cache.fetch(profile.id)
     raise MissingPiiError unless pii
 
-    @personal_key = profile.encrypt_pii(pii, password)
+    # Generating a key replaces the user's previous one, so every profile has to share one key.
+    @personal_key = profile.encrypt_pii(pii, password, personal_key:)
     profile.save!
   end
 end
