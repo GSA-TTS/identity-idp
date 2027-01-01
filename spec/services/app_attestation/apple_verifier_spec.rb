@@ -75,6 +75,13 @@ RSpec.describe AppAttestation::AppleVerifier do
         .to raise_error(AppAttestation::Error, 'malformed')
     end
 
+    it 'refuses deeply nested CBOR' do
+      attestation = Base64.strict_encode64("\x81".b * 10_000)
+
+      expect { verifier.verify_attestation(attestation:, key_id:, client_data:) }
+        .to raise_error(AppAttestation::Error, 'malformed')
+    end
+
     context 'with a development build' do
       let(:attestation) do
         apple_attestation(
@@ -137,6 +144,16 @@ RSpec.describe AppAttestation::AppleVerifier do
           assertion:, client_data:, public_key: other_key, app_id:, stored_counter: 0,
         )
       end.to raise_error(AppAttestation::Error, 'signature')
+    end
+
+    it 'refuses deeply nested CBOR' do
+      assertion = Base64.strict_encode64("\x81".b * 10_000)
+
+      expect do
+        verifier.verify_assertion(
+          assertion:, client_data:, public_key:, app_id:, stored_counter: 0,
+        )
+      end.to raise_error(AppAttestation::Error, 'malformed')
     end
 
     it 'refuses an assertion for another app' do

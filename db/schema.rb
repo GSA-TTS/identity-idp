@@ -84,6 +84,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.string "key_id", null: false, comment: "sensitive=false"
     t.text "public_key", null: false, comment: "sensitive=false"
     t.string "app_id", null: false, comment: "sensitive=false"
+    t.boolean "development", default: false, null: false, comment: "sensitive=false"
+    t.string "signing_cert_digests", default: [], null: false, comment: "sensitive=false", array: true
     t.bigint "sign_count", default: 0, null: false, comment: "sensitive=false"
     t.datetime "last_verified_at", comment: "sensitive=false"
     t.datetime "created_at", null: false, comment: "sensitive=false"
