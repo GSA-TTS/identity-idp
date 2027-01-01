@@ -8039,6 +8039,19 @@ module AnalyticsEvents
     )
   end
 
+  # Tracks a token request from a service provider configured for encrypted ID tokens but with no
+  # usable key to encrypt to; no token was released rather than the ID token being sent in the clear
+  # @param [String] client_id Service Provider issuer
+  # @param [String] error Class of the error that prevented encryption
+  def openid_connect_id_token_encryption_failed(client_id:, error:, **extra)
+    track_event(
+      :openid_connect_id_token_encryption_failed,
+      client_id:,
+      error:,
+      **extra,
+    )
+  end
+
   # Tracks when openid authorization request is made
   # @param [Boolean] success Whether form validations were succcessful
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission

@@ -243,6 +243,7 @@ module IdentityConfig
     config.add(:hmac_fingerprinter_key, type: :string)
     config.add(:hmac_fingerprinter_key_queue, type: :json)
     config.add(:hybrid_mobile_tmx_processed_percent, type: :integer)
+    config.add(:id_token_encryption_allowed_issuers, type: :json)
     config.add(:identity_pki_disabled, type: :boolean)
     config.add(:identity_pki_local_dev, type: :boolean)
     config.add(:identity_verification_outcomes_report_emails, type: :json)
