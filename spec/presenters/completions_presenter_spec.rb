@@ -166,6 +166,30 @@ RSpec.describe CompletionsPresenter do
     end
   end
 
+  describe '#nds_heading' do
+    it 'uses the sign-in heading when identity verification was not requested' do
+      expect(presenter.nds_heading).to eq(presenter.heading)
+    end
+
+    context 'when identity verification was requested' do
+      let(:idv_requested) { true }
+
+      it 'says the identity was verified' do
+        expect(presenter.nds_heading).to eq(t('nds.completions.heading_idv'))
+      end
+
+      context 'when the request has stepped down' do
+        let(:request_has_stepped_down) { true }
+
+        it 'uses the stepped down heading' do
+          expect(presenter.nds_heading).to eq(
+            t('titles.sign_up.completion_stepped_down', sp: current_sp.friendly_name),
+          )
+        end
+      end
+    end
+  end
+
   describe '#nds_intro' do
     it 'renders the Product Flows sharing intro' do
       expect(presenter.nds_intro).to eq(
@@ -187,6 +211,18 @@ RSpec.describe CompletionsPresenter do
 
       it 'keeps the expired consent reminder' do
         expect(presenter.nds_intro).to eq(presenter.intro)
+      end
+    end
+
+    context 'when the request has stepped down' do
+      let(:idv_requested) { true }
+      let(:request_has_stepped_down) { true }
+
+      it 'keeps the explanation that the identity was not verified' do
+        expect(presenter.nds_intro).to eq(presenter.intro)
+        expect(presenter.nds_intro).not_to eq(
+          t('nds.completions.intro_html', sp_html: current_sp.friendly_name),
+        )
       end
     end
   end
