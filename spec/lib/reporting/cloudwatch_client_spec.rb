@@ -236,6 +236,41 @@ RSpec.describe Reporting::CloudwatchClient do
       end
     end
 
+    %w[Failed Cancelled Timeout].each do |status|
+      context "query ends with status #{status}" do
+        before do
+          Aws.config[:cloudwatchlogs] = {
+            stub_responses: {
+              start_query: { query_id: 'abc' },
+              get_query_results: { status:, results: [] },
+            },
+          }
+        end
+
+        it 'raises instead of returning incomplete results' do
+          expect { fetch }.to raise_error(
+            Reporting::CloudwatchClient::QueryError,
+            /query_id=abc did not complete, status=#{status}/,
+          )
+        end
+      end
+    end
+
+    context 'one query fails while another is still running' do
+      let(:wait_duration) { 0.1 }
+      let(:time_slices) { [1..2, 3..4] }
+
+      it 'raises the error instead of waiting forever' do
+        allow(client).to receive(:fetch_one) do |start_time:, **|
+          raise 'query error' if start_time == 1
+          sleep 0.05
+          Aws::CloudWatchLogs::Types::GetQueryResultsResponse.new(results: [])
+        end
+
+        expect { Timeout.timeout(5) { fetch } }.to raise_error('query error')
+      end
+    end
+
     context 'query is before Cloudwatch Insights Availability and AWS errors' do
       before do
         Aws.config[:cloudwatchlogs] = {

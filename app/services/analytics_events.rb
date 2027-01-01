@@ -498,6 +498,53 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the request carried a valid app attestation
+  # @param [String, nil] platform Platform named by the request, "ios" or "android"
+  # @param [Boolean, nil] enrolled Whether the attested key was seen for the first time
+  # @param [Symbol, nil] error Which check refused the attestation
+  # A request carried the native app attestation header and it was checked
+  def app_attestation_verified(success:, platform: nil, enrolled: nil, error: nil, **extra)
+    track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
+  end
+
+  # @param [Boolean] success Whether the phone was registered
+  # @param [String, nil] platform "ios" or "android"
+  # @param [String] environment Apple's push environment, "production" or "development"
+  # @param [Array<String>, nil] kinds The kinds of alert the phone asked for
+  # @param [Boolean] previews Whether alerts may say what happened on the lock screen
+  # @param [Boolean, nil] replaced Whether this took the place of the phone's earlier token
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # A phone asked for account alerts, or changed which ones it wants
+  def app_push_device_registered(
+    success:,
+    platform:,
+    environment:,
+    kinds:,
+    previews:,
+    replaced: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :app_push_device_registered,
+      success:,
+      platform:,
+      environment:,
+      kinds:,
+      previews:,
+      replaced:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count How many registered phones were removed
+  # @param ["app", "sign_out"] source What removed them
+  # Account alerts were turned off for a phone
+  def app_push_device_removed(count:, source:, **extra)
+    track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value

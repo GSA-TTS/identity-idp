@@ -36,8 +36,14 @@ Rails.application.routes.draw do
     end
 
     namespace :internal do
+      get '/app_attestation/challenge' => 'app_attestation#challenge'
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
+
+      namespace :app do
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
+      end
 
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac

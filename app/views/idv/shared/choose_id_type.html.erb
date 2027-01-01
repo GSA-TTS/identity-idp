@@ -21,7 +21,6 @@
         :doc_auth,
         url: form_submit_url,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.choose_id_type.title'),
@@ -102,7 +101,6 @@
                  threatmetrix_iframe_url:,
                } %>
   <% end %>
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 
 <% content_for(:pre_flash_content) do %>

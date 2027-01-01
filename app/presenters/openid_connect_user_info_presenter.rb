@@ -192,10 +192,6 @@ class OpenidConnectUserInfoPresenter
     identity.ial == Idp::Constants::IAL2
   end
 
-  def ialmax_session?
-    identity.ial == Idp::Constants::IAL_MAX
-  end
-
   def x509_data
     @x509_data ||= begin
       if x509_session?

@@ -57,6 +57,14 @@ RSpec.describe AttemptsApi::HistoricalAttemptEvent do
       )
     end
 
+    context 'when the user has no identity at the agency' do
+      let!(:aaca_identity) { nil }
+
+      it 'initializes the event with nil user_uuid in metadata' do
+        expect(subject.event_metadata['user_uuid']).to be_nil
+      end
+    end
+
     context 'when the user is not found' do
       let(:user_uuid) { 'non-existent-uuid' }
 

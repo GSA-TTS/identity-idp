@@ -72,7 +72,7 @@
               ) %>
         </div>
       <% end %>
-      <%= simple_form_for('', html: { data: { nds_submit_gate: true } }) do |f| %>
+      <%= simple_form_for('') do |f| %>
         <% if @presenter.reauthn %>
           <%= render 'two_factor_authentication/totp_verification/reauthn' %>
         <% end %>
@@ -130,7 +130,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-input-otp', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds-input-otp', preload_links_header: false) %>
 <% else %>
 <% if @landline_alert %>
   <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-2') do %>

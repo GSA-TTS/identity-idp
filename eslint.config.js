@@ -152,7 +152,7 @@ module.exports = [
       'app/javascript/packages/document-capture/components/review-issues-step.tsx',
       'app/javascript/packages/document-capture/components/submission-interstitial.jsx',
       'app/javascript/packages/document-capture/context/acuant.tsx',
-      'app/javascript/packages/document-capture/hooks/use-cookie.js',
+      'app/javascript/packages/document-capture/hooks/use-cookie.ts',
       'app/javascript/packages/form-steps/form-steps.spec.tsx',
       'app/javascript/packages/form-steps/form-steps.tsx',
       'app/javascript/packages/form-steps/use-history-param.ts',
@@ -180,8 +180,8 @@ module.exports = [
       'app/javascript/packages/document-capture/components/in-person-prepare-step.tsx',
       'app/javascript/packages/document-capture/components/submission-interstitial.jsx',
       'app/javascript/packages/document-capture/components/submission.jsx',
-      'spec/javascript/packages/document-capture/context/failed-capture-attempts-spec.jsx',
-      'spec/javascript/packages/document-capture/hooks/use-async-spec.jsx',
+      'spec/javascript/packages/document-capture/context/failed-capture-attempts-spec.tsx',
+      'spec/javascript/packages/document-capture/hooks/use-async-spec.tsx',
     ],
     rules: {
       'react/prop-types': 'off',
@@ -201,7 +201,7 @@ module.exports = [
 
   {
     name: 'identity-idp/display-name-exceptions',
-    files: ['app/javascript/packages/document-capture/higher-order/with-props.jsx'],
+    files: ['app/javascript/packages/document-capture/higher-order/with-props.tsx'],
     rules: {
       'react/display-name': 'off',
     },

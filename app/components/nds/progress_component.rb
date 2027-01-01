@@ -7,7 +7,8 @@ module NDS
   # markup: div.progress > .progress__scroll > ol.progress__stepper >
   # li > div.progress__step > span.progress__step-surface, with the DS check
   # (completed) and progress ring (current), and status and substep text in
-  # .usa-sr-only. No visible "N / M" counter is rendered.
+  # .usa-sr-only. No visible "N / M" counter is rendered beside the pills; on narrow
+  # screens a "Step N of M: <name>" summary replaces the clipped pills (see nds/_progress).
   class ProgressComponent < BaseComponent
     attr_reader :steps,
                 :current_step,
@@ -79,6 +80,16 @@ module NDS
       return unless current_substep.present? && substep_count.to_i.positive?
 
       "#{(current_substep * 100.0 / substep_count).round(1)} 100"
+    end
+
+    # Visible "Step 2 of 3: Security" text for narrow screens, where the step list would clip.
+    def summary_text
+      I18n.t(
+        'step_indicator.summary',
+        current: current_step + 1,
+        total: steps.length,
+        step: steps[current_step],
+      )
     end
 
     def substep_sr_text(index)

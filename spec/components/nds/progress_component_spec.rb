@@ -118,6 +118,22 @@ RSpec.describe NDS::ProgressComponent, type: :component do
     expect(NDS::ProgressComponent.scripts).to include('progress_component')
   end
 
+  it 'renders a narrow-screen step summary hidden from screen readers' do
+    rendered = render_progress(current_step: 1)
+    expect(rendered).to have_css(
+      '.progress > p.progress__summary[aria-hidden="true"]',
+      text: I18n.t('step_indicator.summary', current: 2, total: 3, step: 'Secure'),
+    )
+    expect(rendered.css('.progress__summary').text.squish).to eq('Step 2 of 3: Secure')
+  end
+
+  it 'keeps the full step list for screen readers alongside the summary' do
+    rendered = render_progress(current_step: 0)
+    expect(rendered).to have_css('.progress__summary', text: 'Step 1 of 3: Create account')
+    expect(rendered).to have_css('ol.progress__stepper[aria-label] > li', count: 3)
+    expect(rendered).not_to have_css('ol.progress__stepper[aria-hidden]')
+  end
+
   it 'never renders a visible counter but keeps the SR substep text' do
     rendered = render_inline(
       NDS::ProgressComponent.new(
