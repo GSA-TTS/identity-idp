@@ -577,6 +577,47 @@ module AnalyticsEvents
     track_event(:app_push_device_removed, count:, source:, **extra)
   end
 
+  # @param [Boolean] success Whether Apple or Google accepted the alert
+  # @param [String] kind The kind of alert
+  # @param [Symbol, nil] error Why not: rate_limited, expired, dead_token, temporary_failure or
+  #   permanent_failure
+  # @param [String, nil] platform "ios" or "android"
+  # @param [Integer, nil] attempt Which try this was, starting at 1
+  # @param [String, nil] delivery_status What AWS says became of the alert
+  # @param [Integer, nil] status_code What Apple or Google answered
+  # @param [String, nil] message_id The identifier AWS gave the alert
+  # @param [Integer, nil] duration_ms How long the request to AWS took
+  # @param [String, nil] exception_class The error, if the request to AWS failed
+  # An account alert was sent to a phone, or could not be
+  def app_push_sent(
+    success:,
+    kind:,
+    error: nil,
+    platform: nil,
+    attempt: nil,
+    delivery_status: nil,
+    status_code: nil,
+    message_id: nil,
+    duration_ms: nil,
+    exception_class: nil,
+    **extra
+  )
+    track_event(
+      :app_push_sent,
+      success:,
+      kind:,
+      error:,
+      platform:,
+      attempt:,
+      delivery_status:,
+      status_code:,
+      message_id:,
+      duration_ms:,
+      exception_class:,
+      **extra,
+    )
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value
