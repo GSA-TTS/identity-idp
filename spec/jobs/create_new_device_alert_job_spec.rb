@@ -68,6 +68,20 @@ RSpec.describe CreateNewDeviceAlertJob do
           expect(user.reload.sign_in_new_device_at).to eq(nil)
         end
 
+        it 'goes on to the next user when one fails' do
+          other_user = create(:user, sign_in_new_device_at:)
+          error = StandardError.new('could not send')
+          allow(UserAlerts::AlertUserAboutNewDevice).to receive(:send_alert).and_call_original
+          allow(UserAlerts::AlertUserAboutNewDevice).to receive(:send_alert)
+            .with(hash_including(user:)).and_raise(error)
+          expect(NewRelic::Agent).to receive(:notice_error).with(error)
+
+          users_notified = CreateNewDeviceAlertJob.new.perform(now)
+
+          expect(users_notified).to eq(1)
+          expect(other_user.reload.sign_in_new_device_at).to be_nil
+        end
+
         it 'logs analytics with number of emails sent' do
           analytics = FakeAnalytics.new
           alert = CreateNewDeviceAlertJob.new
