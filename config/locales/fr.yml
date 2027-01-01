@@ -1687,7 +1687,7 @@ nds.choose_id_type.verify_in_person: Vérifier en personne
 nds.clipboard_button.copied: Copié
 nds.completions.edit_email_label: Modifier l’adresse e-mail
 nds.completions.heading_idv: Identité vérifiée
-nds.completions.intro_html: En sélectionnant Continuer, vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
+nds.completions.intro_html: En sélectionnant « Suite », vous acceptez de partager les informations ci-dessous avec %{sp_html} et d’accéder à son site.
 nds.completions.nist_alt: 'Sceau du NIST : Chiffré. Protégé. Éprouvé. National Institute of Standards and Technology'
 nds.dashboard_account.change: Modifier
 nds.dashboard_account.delete_account_info: Toutes les données, tous les paramètres et toute l’activité associés seront effacés.
