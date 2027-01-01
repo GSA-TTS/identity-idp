@@ -56,7 +56,7 @@ account.index.password: Mot de passe
 account.index.phone: Numéros de téléphone
 account.index.phone_add: Ajouter un téléphone
 account.index.piv_cac_add: Ajouter un identifiant
-account.index.reactivation.instructions: Votre profil a été récemment désactivé en raison d’une réinitialisation de mot passe.
+account.index.reactivation.instructions: Votre profil a été récemment désactivé en raison d’une réinitialisation de mot de passe.
 account.index.reactivation.link: Réactiver votre profil maintenant.
 account.index.sign_in_location_and_ip: De %{ip} (adresse IP éventuellement située dans %{location})
 account.index.unknown_location: lieu inconnu
@@ -478,7 +478,7 @@ destructive_account_reset.confirm_delete_account.title: Vous avez supprimé votr
 destructive_account_reset.confirm_request.close_window: Vous pouvez fermer cette fenêtre si vous avez terminé.
 destructive_account_reset.confirm_request.info_html:
   - Nous avons envoyé un e-mail à <strong>%{email}</strong> pour lancer le processus de suppression du compte. Ce premier e-mail confirme que vous avez entamé le processus de suppression du compte. <strong>Cela ne signifie pas que votre compte a déjà été supprimé.</strong>
-  - Par mesure de sécurité, %{waiting_period} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra le lien permettant poursuivre la suppression de votre compte.
+  - Par mesure de sécurité, %{waiting_period} après le premier e-mail de confirmation, vous en recevrez un deuxième qui contiendra le lien permettant de poursuivre la suppression de votre compte.
   - Si vous changez d’avis, vous pouvez annuler la suppression de votre compte à tout moment
 destructive_account_reset.confirm_request.security_note: Par mesure de sécurité, nous avons également envoyé un SMS à votre numéro de téléphone enregistré.
 destructive_account_reset.delete_account.are_you_sure: Êtes-vous sûr de vouloir supprimer votre compte ?
@@ -581,7 +581,7 @@ doc_auth.errors.camera.blocked_detail_html: '<strong>Autorisez l’accès à vot
 doc_auth.errors.camera.failed: L’appareil photo n’a pas réussi à démarrer, veuillez réessayer.
 doc_auth.errors.choose_id_type_check: Sélectionnez le type de document dont vous disposez
 doc_auth.errors.consent_form: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
-doc_auth.errors.doc.doc_type_check: Votre pièce d’identité doit avoir été délivrée par un État ou un territoire des États-Unis. Nous n’acceptons pas les cartes d’identité militaires.
+doc_auth.errors.doc.doc_type_check: Votre pièce d’identité doit avoir été délivrée par le gouvernement des États-Unis ou par un État ou un territoire des États-Unis. Nous n’acceptons pas les cartes d’identité militaires.
 doc_auth.errors.doc.resubmit_failed_image: Vous avez déjà essayé cette image et elle a échoué. Veuillez essayer d’ajouter une image différente.
 doc_auth.errors.document_capture_canceled: Vous avez annulé le téléchargement de vos photos d’identité sur votre téléphone.
 doc_auth.errors.dpi.failed_short: Image trop petite ou floue, veuillez réessayer.
@@ -617,7 +617,7 @@ doc_auth.errors.phone_step_incomplete: Vous devez aller sur votre téléphone et
 doc_auth.errors.pii.birth_date_min_age: Votre anniversaire ne correspond pas à l’âge minimum requis.
 doc_auth.errors.rate_limited_heading: Nous n’avons pas pu vérifier votre pièce d’identité.
 doc_auth.errors.rate_limited_subheading: Essayez de prendre de nouvelles photos.
-doc_auth.errors.rate_limited_text_html: Pour éviter la fraude, nous limitons le nombre de fois où vous pouvez tenter de confirmer votre identité en ligne. <strong>Réessayez d’ici %{timeout}.</strong>
+doc_auth.errors.rate_limited_text_html: Pour éviter la fraude, nous limitons le nombre de fois où vous pouvez tenter de confirmer votre identité en ligne. <strong>Réessayez dans %{timeout}.</strong>
 doc_auth.errors.selfie_fail_heading: Nous n’avons pas pu faire correspondre votre selfie à votre pièce d’identité.
 doc_auth.errors.selfie_not_live_or_poor_quality_heading: Nous n’avons pas pu associer votre selfie à votre pièce d’identité
 doc_auth.errors.send_link_limited: Vous avez essayé trop de fois, veuillez réessayer dans %{timeout}. Vous pouvez également revenir en arrière et choisir d’utiliser votre ordinateur à la place.
@@ -659,7 +659,7 @@ doc_auth.headings.capture_scan_warning_html: Nous n’avons pas pu lire le code-
 doc_auth.headings.capture_scan_warning_link: télécharger de nouvelles photos
 doc_auth.headings.choose_id_type: Choisir le type de votre pièce d’identité
 doc_auth.headings.dob_ssn: Veuillez saisir votre numéro de sécurité sociale et votre date de naissance
-doc_auth.headings.document_capture: Ajoutez des photos de votre permis de conduire ou de votre carte d’identité nationale
+doc_auth.headings.document_capture: Ajoutez des photos de votre permis de conduire ou de votre carte d’identité délivrée par un État
 doc_auth.headings.document_capture_back: Verso de votre pièce d’identité
 doc_auth.headings.document_capture_front: Recto de votre carte d’identité
 doc_auth.headings.document_capture_passport: Votre passeport
@@ -685,7 +685,7 @@ doc_auth.headings.passport_card_back: Verso de votre carte de passeport
 doc_auth.headings.passport_card_back_short: Verso de la carte de passeport
 doc_auth.headings.passport_card_capture: Ajouter une photo de votre carte de passeport
 doc_auth.headings.passport_card_front_short: Recto de la carte de passeport
-doc_auth.headings.passport_instructions.howto: 'Comment vous prendre en photo :'
+doc_auth.headings.passport_instructions.howto: 'Comment prendre votre photo :'
 doc_auth.headings.review_issues: Vérifiez vos images et essayez à nouveau
 doc_auth.headings.review_issues_passport: Vérifiez votre photo et essayez à nouveau
 doc_auth.headings.secure_account: Sécuriser votre compte
@@ -748,7 +748,7 @@ doc_auth.info.review_passport: Nous n’avons pas trouvé dans nos données enre
 doc_auth.info.secure_account: 'Nous chiffrons votre compte lorsque vous saisissez à nouveau votre mot de passe. Le chiffrement protège les informations de votre compte: vous êtes la seule personne à pouvoir modifier vos informations.'
 doc_auth.info.selfie_capture_content: Nous vérifierons que vous êtes la personne figurant sur la pièce d’identité.
 doc_auth.info.selfie_capture_help_1: Placez votre visage à l’intérieur du cercle vert. Ne bougez pas et attendez que l’appareil se déclenche.
-doc_auth.info.selfie_capture_help_2: Une fois la photo prise automatiquement, cochez la case sous la photo pour l’accepter (la case deviendra verte).
+doc_auth.info.selfie_capture_help_2: Une fois la photo prise automatiquement, appuyez sur la coche verte pour l’accepter.
 doc_auth.info.selfie_capture_status.face_close_to_border: Trop près du cadre
 doc_auth.info.selfie_capture_status.face_not_found: Visage non trouvé
 doc_auth.info.selfie_capture_status.face_too_small: Visage trop petit
@@ -780,7 +780,7 @@ doc_auth.info.verify_with_clear1_link_text: En savoir plus sur la liaison des co
 doc_auth.info.welcome_sp_reproof_alert: Pour votre sécurité, %{sp_name} exige que vous vérifiiez à nouveau votre identité.
 doc_auth.info.you_entered: 'Vous avez saisi :'
 doc_auth.instructions.bullet1: Posséder un passeport américain (livret ou carte), un permis de conduire américain ou une carte d’identité délivrée par un État.
-doc_auth.instructions.bullet1_mdl_and_passport_card: Posséder un passeport ou une carte d’identité américaine, un permis de conduire, un permis de conduire mobile (mDL) ou une carte d’identité d’État.
+doc_auth.instructions.bullet1_mdl_and_passport_card: Posséder un passeport américain (livret ou carte), un permis de conduire, un permis de conduire mobile (mDL) ou une carte d’identité d’État.
 doc_auth.instructions.bullet2: Saisir votre numéro de sécurité sociale
 doc_auth.instructions.bullet3: Vérifier la correspondance avec votre numéro de téléphone
 doc_auth.instructions.bullet4: Saisir à nouveau votre mot de passe %{app_name}
@@ -794,13 +794,13 @@ doc_auth.instructions.text2: Vous n’aurez pas besoin de votre carte de sécuri
 doc_auth.instructions.text3: Nous comparons votre numéro de téléphone à vos informations personnelles et vous envoyons un code à usage unique sur votre téléphone.
 doc_auth.instructions.text4: Votre mot de passe s’enregistre et chiffre vos informations personnelles.
 doc_auth.rate_limit_warning_html.one: Vous avez encore <strong>un essai.</strong> Vous devrez ensuite attendre 6 heures avant de réessayer.
-doc_auth.rate_limit_warning_html.other: Vous pouvez encore essayer <strong>%{count} fois de plus.</strong> Ensuite vous devrez ensuite attendre 6 heures avant de réessayer.
+doc_auth.rate_limit_warning_html.other: Vous pouvez encore essayer <strong>%{count} fois de plus.</strong> Vous devrez ensuite attendre 6 heures avant de réessayer.
 doc_auth.tips.document_capture_hint: Doit être au format JPG ou PNG
 doc_auth.tips.document_capture_id_text1: Utilisez une surface plane et foncée
 doc_auth.tips.document_capture_id_text2: Prenez vos photos dans un endroit bien éclairé
 doc_auth.tips.document_capture_id_text3: Évitez les reflets ou les ombres
 doc_auth.tips.document_capture_id_text4: La taille du fichier doit être d’au moins 2 Mo.
-doc_auth.tips.document_capture_passport_header: Comment vous préparer pour prendre la photo de vous-même
+doc_auth.tips.document_capture_passport_header: Comment vous préparer pour prendre votre photo
 doc_auth.tips.document_capture_passport_tip1: Prenez une photo dans un endroit bien éclairé sans ombre ou reflet.
 doc_auth.tips.document_capture_passport_tip2: Posez votre pièce d’identité sur une surface plane et sombre.
 doc_auth.tips.document_capture_selfie_id_header_text: Comment prendre des photos nettes
@@ -823,11 +823,11 @@ duplicate_profiles_detected.dont_recognize_account: Je ne reconnais pas l’un d
 duplicate_profiles_detected.duplicate: En double
 duplicate_profiles_detected.get_help: Obtenir de l’aide
 duplicate_profiles_detected.heading: Nous avons trouvé d’autres comptes susceptibles de vous appartenir
-duplicate_profiles_detected.intro_html: 'Certaines services exigent que vous ne disposiez que d’un seul compte %{app_name} avec une identité vérifiée. Vous devez supprimer les %{link_html} avant de vous connecter à l’%{sp_name}. Voici la marche à suivre :'
+duplicate_profiles_detected.intro_html: 'Certains services exigent que vous ne disposiez que d’un seul compte %{app_name} avec une identité vérifiée. Vous devez supprimer les %{link_html} avant de vous connecter à %{sp_name}. Voici la marche à suivre :'
 duplicate_profiles_detected.intro.link: comptes en double
 duplicate_profiles_detected.last_sign_in_at_html: '<strong> Dernière connexion : </strong> %{timestamp_html}'
 duplicate_profiles_detected.never_logged_in: 'Jamais connecté à'
-duplicate_profiles_detected.select_an_account.details_html: 'Conservez le compte connecté au plus grand nombre de services. Rendez-vous sur la page %{link_html} pour consulter les services connectées en sélectionnant «Vos services connectés» dans le menu de gauche.'
+duplicate_profiles_detected.select_an_account.details_html: 'Conservez le compte connecté au plus grand nombre de services. Rendez-vous sur la page %{link_html} pour consulter les services connectés en sélectionnant «Vos services connectés» dans le menu de gauche.'
 duplicate_profiles_detected.select_an_account.details.link: 'Votre compte'
 duplicate_profiles_detected.select_an_account.heading: Choisir le compte que vous voulez conserver
 duplicate_profiles_detected.sign_back_in.details: Retournez sur le site web de %{app_name} et connectez-vous à l’aide du compte %{app_name} que vous avez conservé.
@@ -886,15 +886,15 @@ errors.messages.invalid_voice_number: Numéro de téléphone non valide. Vérifi
 errors.messages.issuer_missing_or_invalid: Issuer missing from SAML request
 errors.messages.missing_field: Veuillez remplir ce champ.
 errors.messages.no_auth_or_logout_request: SAML request is missing either an authnrequest or logout request. One of the two is required.
-errors.messages.no_cert_registered: Nous ne pouvons pas détecter un certificat sur votre demande.
+errors.messages.no_cert_registered: Votre fournisseur de services n’a pas de certificat enregistré.
 errors.messages.no_pending_profile: Aucun profil en attente de vérification
 errors.messages.no_response_url: SAML request is missing Assertion Consumer Service URL or Assertion Consumer Logout Service URL
-errors.messages.not_a_number: n’est pas un chiffre
+errors.messages.not_a_number: n’est pas un nombre
 errors.messages.otp_format: Saisissez l’intégralité de votre code à usage unique sans espaces ni caractères spéciaux
 errors.messages.password_incorrect: Mot de passe incorrect
 errors.messages.password_mismatch: Vos mots de passe ne correspondent pas
 errors.messages.personal_key_incorrect: Clé personnelle incorrecte
-errors.messages.phone_carrier: Désolé, nous ne ne sommes pas en mesure de prendre en charge cet opérateur téléphonique pour le moment. Veuillez sélectionner un autre numéro et réessayer.
+errors.messages.phone_carrier: Désolé, nous ne sommes pas en mesure de prendre en charge cet opérateur téléphonique pour le moment. Veuillez sélectionner un autre numéro et réessayer.
 errors.messages.phone_confirmation_limited: Vous avez essayé trop de fois, veuillez réessayer dans %{timeout}.
 errors.messages.phone_duplicate: Ce compte utilise déjà le numéro de téléphone que vous avez saisi en tant qu’authentifiant. Veuillez utiliser un numéro de téléphone différent.
 errors.messages.phone_otp_format: Entrez le code à usage unique envoyé sur votre téléphone. N’utilisez pas d’espaces ou de caractères spéciaux.
@@ -986,7 +986,7 @@ forms.backup_code.regenerate: Obtenir de nouveaux codes
 forms.backup_code.saved: J’ai placé mes codes de sauvegarde en lieu sûr.
 forms.backup_code.subinfo_html: '<strong>Si vous perdez votre appareil, vous aurez besoin de ces codes pour vous connecter à %{app_name}.</strong> Enregistrez-les ou imprimez-les et placez-les en lieu sûr.'
 forms.backup_code.title: Enregistrer ces codes de sauvegarde
-forms.backup_code.warning_html: '<strong>Ne partagez pas ce code.</strong> %{app_name} ne vous appellera, n’enverra de textos ou de courriels jamais pour vous le demander.'
+forms.backup_code.warning_html: '<strong>Ne partagez pas ces codes.</strong> %{app_name} ne vous appellera jamais et ne vous enverra jamais de SMS ou d’e-mail pour vous les demander.'
 forms.backup_code.warning_link: Apprenez comment identifier la fraude et la signaler.
 forms.buttons.back: Retour
 forms.buttons.cancel: Oui, annuler
@@ -1031,7 +1031,7 @@ forms.piv_cac_login.submit: Insérer la carte PIV/CAC
 forms.piv_cac_mfa.submit: Insérer la carte PIV/CAC
 forms.piv_cac_setup.nickname: Surnom de la carte PIV/CAC
 forms.piv_cac_setup.no_thanks: Non, merci
-forms.piv_cac_setup.piv_cac_intro_html: Nous vous demanderons de présenter votre carte PIV/CAC <strong>chaque fois que vous vous connecterez sur</strong> dans le cadre de l’authentification à deux facteurs.<br><br>Après avoir cliqué sur « Ajouter une carte PIV/CAC », votre navigateur vous demandera de saisir le PIN de votre PIV/CAC et de choisir un certificat.
+forms.piv_cac_setup.piv_cac_intro_html: Nous vous demanderons de présenter votre carte PIV/CAC <strong>chaque fois que vous vous connecterez</strong> dans le cadre de l’authentification à deux facteurs.<br><br>Après avoir cliqué sur « Ajouter une carte PIV/CAC », votre navigateur vous demandera de saisir le PIN de votre PIV/CAC et de choisir un certificat.
 forms.piv_cac_setup.submit: Insérer la carte PIV/CAC
 forms.piv_cac_setup.try_again: Réessayer
 forms.registration.labels.email: Saisissez votre adresse e-mail
@@ -1078,7 +1078,7 @@ headings.account.unphishable: Non hameçonnable
 headings.add_email: Ajouter une nouvelle adresse e-mail
 headings.add_info.phone: Ajouter un numéro de téléphone
 headings.cancellations.login_cancel_prompt: Êtes-vous sûr de vouloir annuler et quitter %{app_name}?
-headings.cancellations.prompt: Es-tu sûre de vouloir annuler?
+headings.cancellations.prompt: Êtes-vous sûr de vouloir annuler ?
 headings.create_account_new_users: Créer un compte pour les nouveaux utilisateurs
 headings.create_account_with_sp.sp_text: utilise %{app_name} pour vous permettre de vous connecter à votre compte de façon sûre et sécurisée.
 headings.edit_info.password: Changer votre mot de passe
@@ -1089,7 +1089,7 @@ headings.passwords.confirm_for_personal_key: Saisir le mot de passe et obtenir u
 headings.passwords.forgot: Mot de passe oublié ?
 headings.piv_cac_login.account_not_found: Votre carte d’employé fédéral n’est pas associée à un compte
 headings.piv_cac_login.add: Utilisez votre lecteur de carte à puce pour configurer votre carte PIV (personal identity verification, vérification d’identité personnelle) ou CAC (common access card, carte d’accès commun). Vous pouvez utiliser l’une ou l’autre carte comme méthode d’authentification à deux facteurs pour vous connecter.
-headings.piv_cac_login.new: Insérer votre carte d’employé fédéral
+headings.piv_cac_login.new: Connectez-vous avec votre carte d’employé fédéral
 headings.piv_cac_setup.already_associated: La carte PIV/CAC que vous avez présentée est associée à un autre utilisateur.
 headings.piv_cac_setup.new: Utilisez votre carte PIV/CAC pour sécuriser votre compte.
 headings.piv_cac.certificate.bad: Le certificat de la carte d’employé fédéral que vous avez sélectionné n’est pas valide.
@@ -1143,7 +1143,7 @@ i18n.locale.en: English
 i18n.locale.es: Español
 i18n.locale.fr: Français
 i18n.locale.zh: 中文（简体）
-idv.accessible_labels.masked_ssn: SMS sécurisé, commençant par %{first_number} et finissant par %{last_number}
+idv.accessible_labels.masked_ssn: Texte sécurisé, commençant par %{first_number} et finissant par %{last_number}
 idv.buttons.change_address_label: Mettre à jour votre adresse
 idv.buttons.change_label: Mettre à jour
 idv.buttons.change_ssn_label: Mettre à jour votre numéro de sécurité sociale
@@ -1201,7 +1201,7 @@ idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.title: Nou
 idv.failure.exceptions.internal_error: Une erreur interne s’est produite lors du traitement de votre demande. Veuillez réessayer.
 idv.failure.exceptions.link: veuillez nous contacter
 idv.failure.exceptions.post_office_search_error: Nous rencontrons actuellement des difficultés techniques. Réessayez de chercher un bureau de poste. Si le problème persiste, revenez plus tard.
-idv.failure.exceptions.text_html: Veuillez réessayer. Si ces erreurs persistent, %{link_html}
+idv.failure.exceptions.text_html: Veuillez réessayer. Si ces erreurs persistent, %{link_html}.
 idv.failure.exit.return_to_sp: Revenir à %{sp_name}
 idv.failure.exit.with_sp: Quitter %{app_name} et revenir à %{sp_name}
 idv.failure.exit.without_sp: Quitter la vérification de l’identité et aller à la page de votre compte
@@ -1212,7 +1212,7 @@ idv.failure.phone.rate_limited.body: Pour des raisons de sécurité, nous limito
 idv.failure.phone.rate_limited.gpo.button: Vérifier par courrier
 idv.failure.phone.rate_limited.heading: Nous n’avons pas pu confirmer votre identité par téléphone
 idv.failure.phone.rate_limited.option_try_again_later_html: Annuler et recommencer après <strong>%{time_left}</strong>
-idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html: Vous pourrez réessayer d’ici <strong>%{time_left}</strong>.
+idv.failure.phone.rate_limited.option_try_again_later_no_gpo_html: Vous pourrez réessayer dans <strong>%{time_left}</strong>.
 idv.failure.phone.rate_limited.option_verify_by_mail_html: Vérifier par courrier, ce qui prend <strong>5 à 10 jours</strong>.
 idv.failure.phone.rate_limited.options_header: 'Vous pouvez :'
 idv.failure.phone.timeout: Notre demande de vérification de vos renseignements a expiré. Veuillez réessayer.
@@ -1280,7 +1280,7 @@ idv.gpo.request_another_letter.learn_more_link: En savoir plus sur la vérificat
 idv.gpo.request_another_letter.title: Vous voulez demander une autre lettre ?
 idv.gpo.return_to_profile: Retourner à votre profil
 idv.gpo.title: Saisir votre code de vérification
-idv.gpo.will_send_to: 'Vous recevrez un courrier de %{app_name} d’ici 5 à 10 jours à l’adresse que nous avons confirmée qui est associée à votre nom :'
+idv.gpo.will_send_to: 'Vous recevrez un courrier de %{app_name} d’ici 5 à 10 jours à l’adresse que nous avons confirmée et qui est associée à votre nom :'
 idv.images.come_back_later: Lettre avec une coche
 idv.mdl.alert_html: <strong>Actuellement compatible avec Google Wallet et Samsung Wallet.</strong> D’autres portefeuilles seront pris en charge plus tard cette année.
 idv.mdl.button: Ouvrir le portefeuille numérique
@@ -1307,14 +1307,14 @@ idv.messages.gpo.verify_address_again_html: Si vous ne pouvez pas recevoir de co
 idv.messages.gpo.verify_address_again_link_text: confirmer à nouveau votre adresse
 idv.messages.otp_delivery_method_description: Si vous avez saisi une ligne fixe ci-dessus, veuillez sélectionner « Appel téléphonique » ci-dessous.
 idv.messages.phone.alert_html: '<strong>Saisissez un numéro de téléphone qui est :</strong>'
-idv.messages.phone.description: Nous vérifierons que votre numéro de téléphone correspond aux renseignements figurant sur votre pièce d’identité.
+idv.messages.phone.description: Nous consulterons des registres pour vérifier que votre numéro de téléphone correspond à vos informations vérifiées, et nous vous enverrons un code à usage unique.
 idv.messages.phone.description_skip_verification: Nous ajouterons votre numéro de téléphone à votre profil et vous enverrons un code à usage unique.
 idv.messages.phone.failed_number.alert_text: Nous n’avons pas pu vous associer à ce numéro.
 idv.messages.phone.failed_number.gpo_alert_html: Essayez un <strong>autre</strong> numéro ou %{link_html}.
 idv.messages.phone.failed_number.gpo_verify_link: vérifiez par courrier
 idv.messages.phone.failed_number.try_again_html: Essayez un <strong>autre</strong> numéro.
 idv.messages.phone.rules:
-  - Basé aux Etats-Unis
+  - Basé aux États-Unis
   - Votre numéro principal (celui que vous utilisez le plus souvent)
 idv.messages.return_to_profile: '‹ Revenir à votre profil %{app_name}'
 idv.messages.sessions.enter_password_message: Lorsque vous ressaisirez votre mot de passe, %{app_name} protégera les informations que vous nous aurez données pour que vous seul puissiez y accéder.
@@ -1361,7 +1361,7 @@ idv.warning.state_id.next_steps.items_html:
 idv.warning.state_id.next_steps.preamble: 'Vous pouvez :'
 idv.warning.state_id.try_again_button: Réessayer
 idv.welcome.no_js_header: Vous devez activer JavaScript pour vérifier votre identité.
-idv.welcome.no_js_intro: '%{sp_name} a besoin de vous pour vérifier votre identité. Vous devez activer JavaScript pour poursuivre ce processus.'
+idv.welcome.no_js_intro: '%{sp_name} vous demande de vérifier votre identité. Vous devez activer JavaScript pour poursuivre ce processus.'
 image_description.camera_mobile_phone: Flash de l’appareil photo d’un téléphone portable
 image_description.delete: Poubelle rouge
 image_description.error: Erreur X rouge
@@ -1392,7 +1392,7 @@ in_person_proofing.body.barcode.return_to_partner_link: Retourner à %{sp_name}
 in_person_proofing.body.barcode.what_to_expect: Que faire au bureau de poste
 in_person_proofing.body.cta.button: Essayer en personne
 in_person_proofing.body.cta.prompt_detail: La plupart des personnes qui ne parviennent pas à effectuer cette étape en ligne réussissent à confirmer leur identité dans un bureau de poste participant. Sans rendez-vous. Il existe des sites dans l’ensemble du pays.
-in_person_proofing.body.expect.heading: Que faire après votre visite
+in_person_proofing.body.expect.heading: À quoi vous attendre après votre visite
 in_person_proofing.body.expect.info: Vous recevrez un e-mail dans les 24 heures suivant votre visite dans un bureau de poste. Nous vous informerons si la vérification de votre identité a réussi ou échoué. Vérifiez si vous avez reçu un message de no-reply@login.gov dans votre messagerie.
 in_person_proofing.body.location.change_location_find_other_locations: Trouvez d’autres bureaux de poste participants.
 in_person_proofing.body.location.change_location_heading: Vous devez changer de bureau de poste ?
@@ -1436,7 +1436,7 @@ in_person_proofing.body.prepare.verify_step_about: 'Suivez les étapes ci-dessou
 in_person_proofing.body.prepare.verify_step_enter_phone: Saisissez votre numéro de téléphone principal ou celui que vous utilisez le plus souvent.
 in_person_proofing.body.prepare.verify_step_enter_pii: Saisissez votre nom, votre date de naissance, le numéro de votre pièce d’identité délivrée par l’État, votre adresse et votre numéro de sécurité sociale.
 in_person_proofing.body.prepare.verify_step_post_office: Trouver un bureau de poste participant près de chez vous.
-in_person_proofing.body.state_id.alert_message: Permis de conduire américain, carte d’identité delivrée par un État ou passeport américain (livret ou carte)
+in_person_proofing.body.state_id.alert_message: Permis de conduire américain, carte d’identité délivrée par un État ou passeport américain (livret ou carte)
 in_person_proofing.body.state_id.alert_text: 'Les passeports ne sont pas encore acceptés pour la vérification en personne. Si l’option de vérifier votre identité à l’aide d’un passeport ne s’affiche pas, veuillez utiliser un permis de conduire ou une carte d’identité délivrée par un État, ou réessayez de vérifier votre identité ultérieurement.'
 in_person_proofing.body.state_id.info_html: Saisissez les informations <strong>exactement comme elles figurent sur votre pièce d’identité</strong>. Nous utiliserons ces informations pour confirmer qu’elles correspondent à votre pièce d’identité en personne.
 in_person_proofing.form.address.errors.unsupported_chars: 'Notre système ne parvient pas à lire les caractères suivants : %{char_list}. Veuillez réessayer en utilisant d’autres caractères.'
@@ -1482,7 +1482,7 @@ in_person_proofing.form.state_id.memorable_date.errors.date_of_birth.missing_mon
 in_person_proofing.form.state_id.memorable_date.errors.date_of_birth.range_min_age: Vous devez avoir plus de %{min_age} ans pour utiliser %{app_name}
 in_person_proofing.form.state_id.memorable_date.errors.date_of_birth.range_overflow: Saisissez une date dans le passé
 in_person_proofing.form.state_id.memorable_date.errors.expiration_date.expired: Vous ne pouvez pas utiliser une pièce d’identité expirée.
-in_person_proofing.form.state_id.memorable_date.errors.expiration_date.expiring_soon: Vous ne pouvez pas utiliser une ID qui expire dans les 7 jours.
+in_person_proofing.form.state_id.memorable_date.errors.expiration_date.expiring_soon: Vous ne pouvez pas utiliser une pièce d’identité qui expire dans les 7 jours.
 in_person_proofing.form.state_id.state_id_jurisdiction: État d’émission
 in_person_proofing.form.state_id.state_id_jurisdiction_hint: Il s’agit de l’État qui a émis votre pièce d’identité
 in_person_proofing.form.state_id.state_id_jurisdiction_prompt: '- Sélectionnez -'
@@ -1498,7 +1498,7 @@ in_person_proofing.form.state_id.zipcode: Code postal
 in_person_proofing.form.verify_info.passport: U.S. passport book
 in_person_proofing.form.verify_info.passport_intro_text: We will check records to verify that your address and Social Security number match the information on your ID.
 in_person_proofing.headings.address: Saisissez votre adresse résidentielle actuelle
-in_person_proofing.headings.barcode: Présentez ce code-barres et votre pièce d’identité l’État à un bureau de poste pour terminer la vérification de votre identité
+in_person_proofing.headings.barcode: Présentez ce code-barres et votre pièce d’identité délivrée par l’État à un bureau de poste pour terminer la vérification de votre identité
 in_person_proofing.headings.barcode_eipp: Présenter ce code-barres et les documents complémentaires à un bureau de poste pour terminer la vérification de votre identité
 in_person_proofing.headings.barcode_passport: Show this barcode and your U.S. passport book at a Post Office to finish verifying your identity
 in_person_proofing.headings.barcode_what_to_bring: À apporter au bureau de poste
@@ -1546,7 +1546,7 @@ in_person_proofing.process.real_id_and_supporting_docs.info: 'Si l’adresse fig
 in_person_proofing.process.state_id.heading: Présentez votre permis de conduire ou votre carte d’identité de l’État
 in_person_proofing.process.state_id.heading_eipp: Présenter votre pièce d’identité et les documents complémentaires
 in_person_proofing.process.state_id.info: Ce document ne doit pas être périmé. Nous n’acceptons actuellement aucune autre pièce d’identité, comme les passeports et les cartes d’identité militaires.
-in_person_proofing.process.state_id.info_eipp: Le préposé numérisera votre pièce d’identité. Ce document ne doit pas être périmé. Selon le type de pièce d’identité que vous présentez, il pourra vous être demandé de produire des documents complémentaires. Vous trouverez les exigences à respecter dans la section « Qu’apporter au bureau de poste ».
+in_person_proofing.process.state_id.info_eipp: Le préposé numérisera votre pièce d’identité. Ce document ne doit pas être périmé. Selon le type de pièce d’identité que vous présentez, il pourra vous être demandé de produire des documents complémentaires. Vous trouverez les exigences à respecter dans la section « À apporter au bureau de poste ».
 in_person_proofing.process.what_to_do.heading: Faites la queue
 in_person_proofing.process.what_to_do.info: Dites à l’employé que vous venez pour une vérification d’identité. Si la personne ne sait pas comment procéder, demandez qu’un responsable vienne vous aider.
 instructions.account.reactivate.begin: Commençons.
@@ -1563,11 +1563,11 @@ instructions.mfa.authenticator.manual_entry: Ou saisissez ce code manuellement d
 instructions.mfa.backup_code.issues_with_backup_codes: Problèmes avec les codes de sauvegarde
 instructions.mfa.do_not_share_code_link_text: Apprenez comment identifier la fraude et la signaler.
 instructions.mfa.do_not_share_code_message_html: '<strong>Ne partagez pas ce code.</strong> Si quelqu’un vous appelle, vous envoie un SMS ou un courriel pour vous demander ce code, il s’agit probablement d’une arnaque. %{link_html}'
-instructions.mfa.phone_verification.issues_with_text_sms_phone_call: Problème liés aux SMS ou aux appels téléphoniques
+instructions.mfa.phone_verification.issues_with_text_sms_phone_call: Problèmes liés aux SMS ou aux appels téléphoniques
 instructions.mfa.piv_cac.account_not_found_html: '<p>%{sign_in} à l’aide de votre adresse e-mail et de votre mot de passe. Introduisez ensuite la carte PIV/CAC dans un lecteur de carte à puce pour l’ajouter à votre compte.</p><p>Vous n’avez pas de compte %{app_name}? %{create_account}</p>'
-instructions.mfa.piv_cac.add_from_sign_in_html: '<strong> Instructions : </strong> Insérez votre carte PIV ou CAC dans <strong>AJOUTER PIV/CAC</strong>. Vous devrez <strong>choisir un certificat</strong> (le bon a probablement le nom que vous lui avez donné) et <strong>saisir votre PIN</strong> (votre PIN a été créé lors de la configuration de votre carte PIV/CAC).'
+instructions.mfa.piv_cac.add_from_sign_in_html: '<strong> Instructions : </strong> Insérez votre carte PIV ou CAC dans <strong>AJOUTER PIV/CAC</strong>. Vous devrez <strong>choisir un certificat</strong> (le bon a probablement votre nom) et <strong>saisir votre PIN</strong> (votre PIN a été créé lors de la configuration de votre carte PIV/CAC).'
 instructions.mfa.piv_cac.already_associated_html: Veuillez choisir un certificat associé à une autre carte PIV/CAC ; contactez votre administrateur afin de vérifier que votre carte PIV/CAC est bien à jour. Si vous pensez qu’il s’agit d’une erreur, veuillez %{try_again_html}.
-instructions.mfa.piv_cac.another_method_text: méthode d’authentification.
+instructions.mfa.piv_cac.another_method_text: autre méthode d’authentification.
 instructions.mfa.piv_cac.back_to_sign_in: Retourner vous connecter
 instructions.mfa.piv_cac.bullet_1: Choisir un autre certificat, par exemple associé à votre nom.
 instructions.mfa.piv_cac.bullet_2_html: '%{link_html} avec votre adresse e-mail, votre mot de passe et une %{auth_method_link}'
@@ -1584,7 +1584,7 @@ instructions.mfa.piv_cac.please_try_again: réessayer
 instructions.mfa.piv_cac.sign_in: Assurez-vous que vous disposez d’un compte %{app_name} et que vous avez configuré votre carte PIV (personal identity verification, vérification d’identité personnelle) ou CAC (common access card, carte d’accès commun) comme méthode d’authentification à deux facteurs.
 instructions.mfa.piv_cac.signing_in.text: Vous connecter
 instructions.mfa.piv_cac.step_1: Donnez-lui un surnom
-instructions.mfa.piv_cac.step_1_info: Si vous ajoutez plus d’une carte PIV/CAC, vous saurez laquelle.
+instructions.mfa.piv_cac.step_1_info: Si vous ajoutez plus d’une carte PIV/CAC, vous pourrez les différencier.
 instructions.mfa.piv_cac.step_2: Insérez votre PIV/CAC dans votre lecteur de carte
 instructions.mfa.piv_cac.step_3: Ajoutez votre carte PIV/CAC
 instructions.mfa.piv_cac.step_3_info_html: Vous devrez <strong>choisir un certificat</strong> (le bon a probablement votre nom) et <strong>saisir votre PIN</strong> (votre PIN a été créé lors de la configuration de votre carte PIV/CAC).
@@ -1635,7 +1635,7 @@ links.privacy_policy: Confidentialité et sécurité
 links.resend: Renvoyer
 links.reverify: Veuillez reconfirmer votre identité.
 links.scams: aux arnaques
-links.setup_ft_unlock: configurez le déverrouillage faciale ou tactile
+links.setup_ft_unlock: configurez le déverrouillage facial ou tactile
 links.sign_in: Se connecter
 links.sign_out: Se déconnecter
 links.try_again: Réessayer
@@ -1643,7 +1643,7 @@ links.two_factor_authentication.send_another_code: Envoyer un autre code
 links.what_is_totp: Qu’est-ce qu’une appli d’authentification ?
 login_cancel.account_page: page de votre compte
 login_cancel.bullet1_html: Vous ne pourrez pas utiliser %{app_name} pour accéder à <strong>%{sp_name}</strong> tant que vous ne leur communiquerez pas les renseignements vous concernant.
-login_cancel.bullet2_html: Vous aurez néanmoins toujours un compte %{app_name} que vous pourrez gérer ou supprimer la %{link_html}.
+login_cancel.bullet2_html: Vous aurez néanmoins toujours un compte %{app_name} que vous pourrez gérer ou supprimer sur la %{link_html}.
 login_cancel.exit: Quitter %{app_name}
 login_cancel.header: 'Si vous quittez %{app_name} maintenant:'
 login_cancel.keep_going: Non, continuer
@@ -1876,7 +1876,7 @@ nds.idv_welcome.consent_html: En cochant cette case, vous autorisez %{app_name} 
 nds.idv_welcome.consent_link: confidentialité et de sécurité
 nds.idv_welcome.how_we_protect_heading: Comment nous protégeons vos données
 nds.idv_welcome.how_we_protect_info: Nous n’utilisons que ce que vous saisissez pour vérifier votre identité auprès de la Social Security Administration. Vos renseignements ne seront jamais partagés ni vendus en dehors du gouvernement.
-nds.idv_welcome.id_types_mdl_and_passport_card: Posséder un passeport ou une carte d’identité américaine, un permis de conduire, un permis de conduire mobile ou une carte d’identité d’État.
+nds.idv_welcome.id_types_mdl_and_passport_card: Posséder un passeport américain (livret ou carte), un permis de conduire, un permis de conduire mobile ou une carte d’identité d’État.
 nds.idv_welcome.intro: '%{sp_name} vous demande de vérifier votre identité. La plupart des gens terminent en environ 7 minutes.'
 nds.idv_welcome.title: Vérifiez votre identité
 nds.idv_welcome.what_youll_need: Ce dont vous aurez besoin
@@ -2058,6 +2058,7 @@ nds.verify_info.address: Adresse
 nds.verify_info.intro: Vérifiez que ces informations sont correctes. Nous les comparerons aux registres officiels.
 nds.verify_password.heading: Saisissez votre mot de passe
 nds.verify_personal_key.info: Une fois que vous l’avez saisie, vous recevrez une nouvelle clé.
+nds.verify_personal_key.reverify: Reconfirmer votre identité
 nds.webauthn_platform_recommended.cta: Ajouter une clé d’accès
 nds.webauthn_platform_recommended.heading: Configurez une clé d’accès pour une connexion plus sécurisée
 nds.webauthn_platform_recommended.info_html: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour vous connecter, comme pour déverrouiller votre appareil. Les clés d’accès %{phishing_resistant_html} et nous ne conservons jamais votre visage ni votre empreinte digitale.
@@ -2089,14 +2090,14 @@ notices.forgot_password.resend_email_success: Nous avons envoyé un autre e-mail
 notices.password_changed: Vous avez changé votre mot de passe.
 notices.phishing_warning_html: Les téléphones sont vulnérables %{common_scams_link_html}. Si possible, %{ft_unlock_setup_link_html} pour une meilleure sécurité de votre compte.
 notices.phone_confirmed: Un téléphone a été ajouté à votre compte.
-notices.piv_cac_configured: Ajouter votre carte d’employé fédéral.
+notices.piv_cac_configured: Une carte d’employé fédéral a été ajoutée à votre compte.
 notices.privacy.privacy_act_statement: Déclaration en vertu de la loi sur la protection de la vie privée
-notices.privacy.security_and_privacy_practices: Déclaration relatives à la loi sur les pratiques de sécurité et la confidentialité
+notices.privacy.security_and_privacy_practices: Pratiques de sécurité et déclaration en vertu de la loi sur la protection de la vie privée
 notices.resend_confirmation_email.success: Nous avons envoyé un autre e-mail de confirmation.
 notices.session_cleared: Pour votre sécurité, nous effaçons les informations que vous avez saisies si vous ne passez pas à une nouvelle page dans les %{minutes} minutes.
 notices.session_timedout: Nous vous avons déconnecté. Pour votre sécurité, %{app_name} désactive votre session si vous n’êtes pas passé à une nouvelle page après %{minutes} minutes.
 notices.sign_in.recaptcha.disclosure_statement: Ce site web est protégé par reCAPTCHA.
-notices.signed_up_and_confirmed.first_paragraph_end: avec un lien pour confirmer votre adresse e-mail. Suivez le lien pour continuer à ajouter cet adresse e-mail à votre compte.
+notices.signed_up_and_confirmed.first_paragraph_end: avec un lien pour confirmer votre adresse e-mail. Suivez le lien pour continuer à ajouter cette adresse e-mail à votre compte.
 notices.signed_up_and_confirmed.first_paragraph_start: Nous avons envoyé un e-mail à
 notices.signed_up_and_confirmed.no_email_sent_explanation_start: Vous n’avez pas reçu d’e-mail ?
 notices.signed_up_but_unconfirmed.first_paragraph_end: avec un lien pour confirmer votre adresse e-mail. Suivez le lien pour continuer à créer votre compte.
@@ -2118,13 +2119,13 @@ notices.verify_email.resend: Renvoyer l’e-mail de confirmation
 notices.verify_email.use_different_email: Utiliser une autre adresse e-mail
 notices.webauthn_configured: Une clé de sécurité a été ajoutée à votre compte.
 notices.webauthn_platform_configured: Vous avez utilisé le verrouillage de l’écran de votre appareil pour ajouter le déverrouillage facial ou tactile à votre compte.
-openid_connect.authorization.errors.bad_client_id: Mauvaise client_id. Veuillez consulter notre documentation à https://developers.login.gov/support/#bad-client-id
+openid_connect.authorization.errors.bad_client_id: client_id incorrect. Veuillez consulter notre documentation à https://developers.login.gov/support/#bad-client-id
 openid_connect.authorization.errors.invalid_verified_within_duration.one: la valeur doit être d’au moins %{count} jour ou plus
 openid_connect.authorization.errors.invalid_verified_within_duration.other: la valeur doit être d’au moins %{count} jours ou plus
 openid_connect.authorization.errors.invalid_verified_within_format: Format non reconnu pour verified_within
 openid_connect.authorization.errors.missing_ial: Manque un niveau IAL valide. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-missing-ial
 openid_connect.authorization.errors.no_auth: Les acr_values ne sont pas autorisées. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-missing-acr-values
-openid_connect.authorization.errors.no_valid_acr_values: Valeurs acr_values inacceptables trouvées. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-no-acr-values
+openid_connect.authorization.errors.no_valid_acr_values: Aucune valeur acr_values acceptable trouvée. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-no-acr-values
 openid_connect.authorization.errors.no_valid_scope: Aucune étendue de données valide trouvée. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-no-scope
 openid_connect.authorization.errors.pkce_parameter_pair: code_challenge et code_challenge_method doivent être fournis ensemble et ne doivent pas être vides.
 openid_connect.authorization.errors.prompt_invalid: prompt est non valide. Veuillez consulter notre documentation à https://developers.login.gov/support/#oidc-no-prompt
@@ -2150,8 +2151,8 @@ openid_connect.token.errors.invalid_iat: iat doit être un horodatage Unix entie
 openid_connect.token.errors.invalid_signature: Impossible de valider l’assertion contre les clés publiques enregistrées. Veuillez consulter notre documentation à https://developers.login.gov/support/#invalid-token-signature
 openid_connect.user_info.errors.encryption_unavailable: 'Ce fournisseur de services est configuré pour recevoir des réponses userinfo chiffrées, mais aucune clé de chiffrement utilisable n’est enregistrée pour lui : la réponse n’a pas été envoyée.'
 openid_connect.user_info.errors.malformed_authorization: Forme de l’en-tête d’autorisation non valide. Veuillez consulter notre documentation à https://developers.login.gov/support/#malformed-auth-header
-openid_connect.user_info.errors.no_authorization: Aucune en-tête d’autorisation fournie. Veuillez consulter notre documentation à https://developers.login.gov/support/#no-auth-header
-openid_connect.user_info.errors.not_found: L’autorisation pour le contenu du access_token fourni introuvable ou il peut être expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#auth-header-contents-not-found
+openid_connect.user_info.errors.no_authorization: Aucun en-tête d’autorisation fourni. Veuillez consulter notre documentation à https://developers.login.gov/support/#no-auth-header
+openid_connect.user_info.errors.not_found: L’autorisation pour le contenu de l’access_token fourni est introuvable ou a peut-être expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: Nous vous recommandons de patienter quelques minutes, puis de réessayer. (503)
 pages.page_took_too_long.header: Le serveur a mis trop de temps à traiter votre demande.
 profiling_failed.details_html: 'Appelez notre centre de contact au <strong>(844) 875-6446</strong> en fournissant le code d’erreur <strong>LG22</strong>.'
@@ -2368,7 +2369,7 @@ two_factor_authentication.login_options.auth_app_info: Utilisez votre applicatio
 two_factor_authentication.login_options.backup_code: Codes de sauvegarde
 two_factor_authentication.login_options.backup_code_info: Utilisez un code de sauvegarde de votre liste de codes de sauvegarde pour vous connecter.
 two_factor_authentication.login_options.personal_key: Clé personnelle
-two_factor_authentication.login_options.personal_key_info: Utilisez la clé personnelle de 16 caractères que vous avez utilisée lors de la création du compte.
+two_factor_authentication.login_options.personal_key_info: Utilisez la clé personnelle de 16 caractères que vous avez reçue lors de la création du compte.
 two_factor_authentication.login_options.piv_cac: Carte d’employé fédéral
 two_factor_authentication.login_options.piv_cac_info: Utilisez votre carte PIV/CAC au lieu d’un code de sécurité.
 two_factor_authentication.login_options.sms: SMS
@@ -2426,7 +2427,7 @@ two_factor_authentication.piv_cac_mismatch.title: Cette carte d’employé féd�
 two_factor_authentication.piv_cac_upsell.add_piv: Ajouter une carte PIV/CAC
 two_factor_authentication.piv_cac_upsell.choose_other_method: Choisir plutôt d’autres méthodes
 two_factor_authentication.piv_cac_upsell.explain: Ceci permettra de renforcer la sécurité de votre compte et de sauter l’étape de saisie de votre e-mail et mot de passe quand vous vous connecterez.
-two_factor_authentication.piv_cac_upsell.recommendation: Si votre employeur vous a délivré une carte PIV/CAC, vous vous recommandons de l’ajouter parmi vos méthodes d’authentification.
+two_factor_authentication.piv_cac_upsell.recommendation: Si votre employeur vous a délivré une carte PIV/CAC, nous vous recommandons de l’ajouter parmi vos méthodes d’authentification.
 two_factor_authentication.piv_cac_upsell.skip: Ignorer
 two_factor_authentication.piv_cac.change_nickname: Changer de pseudo
 two_factor_authentication.piv_cac.delete: Supprimer cette méthode
@@ -2459,7 +2460,7 @@ two_factor_authentication.two_factor_choice_options.webauthn_info: Connectez vot
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Déverrouillage facial ou tactile
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Utilisez votre visage ou votre empreinte digitale pour accéder à votre compte sans code à usage unique.
 two_factor_authentication.two_factor_hspd12_choice: Authentification supplémentaire requise
-two_factor_authentication.two_factor_hspd12_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’une carte d’employé fédéral (carte PIC/CAC) pour accéder à vos informations.
+two_factor_authentication.two_factor_hspd12_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’une carte d’employé fédéral (carte PIV/CAC) pour accéder à vos informations.
 two_factor_authentication.webauthn_authenticating: Authentification de vos certificats en cours…
 two_factor_authentication.webauthn_error.additional_methods_link: choisir une autre méthode d’authentification
 two_factor_authentication.webauthn_error.connect_html: Nous n’avons pas pu connecter la clé de sécurité. Veuillez réessayer ou %{link_html}.
@@ -2573,7 +2574,7 @@ user_mailer.agent_proofing_succeeded.change_password_link: modifier votre mot de
 user_mailer.agent_proofing_succeeded.contact_link: nous contacter
 user_mailer.agent_proofing_succeeded.cta: Confirmer le compte
 user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html} en vous connectant à votre compte.'
-user_mailer.agent_proofing_succeeded.header: Vous avez completé la vérification de votre identité avec succès.
+user_mailer.agent_proofing_succeeded.header: Vous avez complété la vérification de votre identité avec succès.
 user_mailer.agent_proofing_succeeded.reminder_subject: 'Action requise : Plus que 24 heures pour confirmer votre compte vérifié'
 user_mailer.agent_proofing_succeeded.subject: 'Action requise : Confirmez votre compte vérifié'
 user_mailer.contact_link_text: nous contacter
@@ -2666,7 +2667,7 @@ user_mailer.multi_factor_authentication.auth_app_deleted: Une application d’au
 user_mailer.multi_factor_authentication.authentication_methods_link: méthodes d’authentification
 user_mailer.multi_factor_authentication.backup_codes_added: Des codes de sauvegarde ont été ajoutés en tant que méthode d’authentification
 user_mailer.multi_factor_authentication.backup_codes_deleted: Des codes de sauvegarde ont été supprimés de vos méthodes d’authentification
-user_mailer.multi_factor_authentication.change_password_link: réinitialiser votre mot de passe
+user_mailer.multi_factor_authentication.change_password_link: réinitialisez votre mot de passe
 user_mailer.multi_factor_authentication.instructions_html: Si ce n’est pas vous, %{change_password_link_html} et modifiez immédiatement vos %{authentication_methods_link_html}.
 user_mailer.multi_factor_authentication.new_auth_added: Une nouvelle méthode d’authentification a été ajoutée à votre compte %{app_name}
 user_mailer.multi_factor_authentication.phone_added: Un numéro de téléphone a été ajouté comme méthode d’authentification
@@ -2675,8 +2676,8 @@ user_mailer.multi_factor_authentication.piv_card_added: Une carte d’employé f
 user_mailer.multi_factor_authentication.piv_card_deleted: Une carte d’employé fédéral a été supprimée de vos méthodes d’authentification
 user_mailer.multi_factor_authentication.webauthn_added: Une clé de sécurité a été ajoutée comme méthode d’authentification
 user_mailer.multi_factor_authentication.webauthn_deleted: Une clé de sécurité a été supprimée de vos méthodes d’authentification
-user_mailer.multi_factor_authentication.webauthn_platform_added: Le déverrouillage faciale ou tactile a été ajouté en tant que méthode d’authentification
-user_mailer.multi_factor_authentication.webauthn_platform_deleted: Le déverrouillage faciale ou tactile a été supprimé de vos méthodes d’authentification
+user_mailer.multi_factor_authentication.webauthn_platform_added: Le déverrouillage facial ou tactile a été ajouté en tant que méthode d’authentification
+user_mailer.multi_factor_authentication.webauthn_platform_deleted: Le déverrouillage facial ou tactile a été supprimé de vos méthodes d’authentification
 user_mailer.new_device_sign_in_after_2fa.authentication_methods: méthodes d’authentification
 user_mailer.new_device_sign_in_after_2fa.info_p1: Votre e-mail et mot de passe %{app_name} ont été utilisés pour se connecter et s’authentifier sur un nouvel appareil.
 user_mailer.new_device_sign_in_after_2fa.info_p2: Si vous reconnaissez cette activité, vous n’avez rien à faire.
@@ -2689,11 +2690,11 @@ user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Connecté ave
 user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Échec de l’authentification
 user_mailer.new_device_sign_in_attempts.new_sign_in_from: Nouvelle connexion potentiellement localisée à %{location}
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué %{count} reprises</strong>.
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué à %{count} reprises</strong>.
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: Votre e-mail et mot de passe %{app_name} ont été utilisés pour vous connecter à partir d’un nouvel appareil, mais <strong>l’authentification a échoué</strong>.
 user_mailer.new_device_sign_in_before_2fa.info_p2: Si vous reconnaissez cette activité, vous n’avez rien à faire.
 user_mailer.new_device_sign_in_before_2fa.info_p3_html: L’authentification à deux facteurs protège votre compte des accès non autorisés. Si vous n’êtes pas à l’origine de cette action, %{reset_password_link_html}.
-user_mailer.new_device_sign_in_before_2fa.reset_password: veuillez réinitialiser immédiatement votre mot de passe.
+user_mailer.new_device_sign_in_before_2fa.reset_password: veuillez réinitialiser immédiatement votre mot de passe
 user_mailer.new_device_sign_in_before_2fa.subject: Nouvelle connexion avec votre compte %{app_name}
 user_mailer.password_changed.disavowal_link: réinitialisez votre mot de passe
 user_mailer.password_changed.help_html: Si vous n’avez pas effectué ce changement, %{disavowal_link_html}. Pour plus d’aide, veuillez visiter le %{help_link_html} de %{app_name_html} ou %{contact_link_html}.
@@ -2739,7 +2740,7 @@ user_mailer.suspension_confirmed.subject: Votre compte est verrouillé
 user_mailer.verify_by_mail_letter_requested.cta.sign_in: Connexion
 user_mailer.verify_by_mail_letter_requested.instructions.contact_sp: Contactez %{friendly_name} si vous avez besoin d’accéder à ses services avant l’arrivée de votre lettre.
 user_mailer.verify_by_mail_letter_requested.instructions.sign_in: Une fois ce courrier reçu, reconnectez-vous pour saisir le code de vérification qui y figure.
-user_mailer.verify_by_mail_letter_requested.intro_html: 'Vous recevrez un courrier de %{app_name} d’ici <strong>5 à 10</strong> jours à l’adresse que nous avons confirmée qui est associée à votre nom :'
+user_mailer.verify_by_mail_letter_requested.intro_html: 'Vous recevrez un courrier de %{app_name} d’ici <strong>5 à 10</strong> jours à l’adresse que nous avons confirmée et qui est associée à votre nom :'
 user_mailer.verify_by_mail_letter_requested.subject: Votre lettre est en route
 users.delete.actions.cancel: Retour au profil
 users.delete.actions.delete: Supprimer le compte
@@ -2751,7 +2752,7 @@ users.delete.bullet_4: Nous informerons les organismes auxquels vous accédez av
 users.delete.heading: Êtes-vous sûr de vouloir supprimer votre compte ?
 users.delete.instructions: Saisissez votre mot de passe pour confirmer que vous souhaitez supprimer votre compte.
 users.delete.subheading: 'Si vous supprimez votre compte :'
-users.duplicate_profiles_please_call.error_details_html: <p>Si vous ne reconnaissez pas un compte ou ne pouvez pas accéder à l’un des comptes que vous avez identifiés sur la page détaillant vos différents comptes, veuillez appeler notre centre de contact au <strong>%{contact_number}</strong> en fournissant le code d’erreur <strong>LG33</strong>.</p><p>Vous avez des questions sur les comptes en double ou la marche à suivre ? En savoir plus sur <a href="%{help_url}">la manière de résoudre les problèmes de comptes en double</a>.</p>
+users.duplicate_profiles_please_call.error_details_html: <p>Si vous ne reconnaissez pas un compte ou ne pouvez pas supprimer l’un des comptes en double que vous avez vus sur la page détaillant vos différents comptes, veuillez appeler notre centre de contact au <strong>%{contact_number}</strong> en fournissant le code d’erreur <strong>LG33</strong>.</p><p>Vous avez des questions sur les comptes en double ou la marche à suivre ? En savoir plus sur <a href="%{help_url}">la manière de résoudre les problèmes de comptes en double</a>.</p>
 users.duplicate_profiles_please_call.heading: Nous appeler
 users.edit_info.link: Apprenez à identifier la fraude et à la signaler.
 users.edit_info.warning: Si quelqu’un vous a demandé de réinitialiser votre mot de passe, il s’agit peut-être d’une arnaque.
@@ -2785,7 +2786,7 @@ vendor_outage.alerts.pinpoint.idv.header: Nous travaillons à la résolution d�
 vendor_outage.alerts.pinpoint.idv.message_html: '%{sp_name_html} doit s’assurer qu’il s’agit bien de vous, et non de quelqu’un qui se fait passer pour vous.'
 vendor_outage.alerts.pinpoint.idv.options_html:
   - Continuer maintenant et effectuer la vérification par courrier, qui nécessite <strong>5 à 10 jours</strong>.
-  - Quitter %{app_name}.
+  - Quitter %{app_name} et réessayer plus tard.
 vendor_outage.alerts.pinpoint.idv.options_prompt: 'Vous pouvez :'
 vendor_outage.alerts.pinpoint.idv.status_page_html: Malheureusement, nous rencontrons actuellement des difficultés techniques. %{link_html} pour savoir quand l’erreur est résolue.
 vendor_outage.alerts.pinpoint.idv.status_page_link: Obtenir les dernières informations sur notre page d’état des systèmes.
@@ -2799,16 +2800,16 @@ vendor_outage.get_updates: Obtenir les dernières informations
 vendor_outage.get_updates_on_status_page: Obtenir les dernières informations sur notre page d’état des systèmes.
 vendor_outage.working: Nous travaillons à la résolution d’une erreur
 webauthn_platform_recommended.cta: Configurer le déverrouillage facial ou tactile
-webauthn_platform_recommended.description_security: Save time by using your face, fingerprint, password, or another method to access your account. This method is faster than receiving a one-time code through text or voice message.
-webauthn_platform_recommended.heading: Configurar el desbloqueo facial o táctil
+webauthn_platform_recommended.description_security: Sécurisez votre connexion grâce au déverrouillage facial ou tactile. Utilisez votre visage, votre empreinte digitale, un mot de passe ou une autre méthode pour mieux protéger votre compte.
+webauthn_platform_recommended.heading: Configurer le déverrouillage facial ou tactile pour une connexion plus sécurisée
 webauthn_platform_recommended.skip: Ignorer
 webauthn_platform_recommended.upsell: La confidentialité de vos informations est assurée car le déverrouillage par reconnaissance faciale ou tactile résiste à l’hameçonnage et nous ne conservons aucun enregistrement de votre visage ou de vos empreintes digitales.
-webauthn_platform_setup.ft_unlock: Face or touch unlock
-webauthn_platform_setup.heading: Use Face or Touch unlock for a faster, more secure sign in
-webauthn_platform_setup.info_html: '%{ft_unlock_html} is %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.'
-webauthn_platform_setup.instructions: Use your face, fingerprint, or screen lock to verify it’s really you. No passwords, apps, or codes needed.
-webauthn_platform_setup.phishing_resistant: phishing-resistant
-webauthn_platform_setup.upsell: Use face or touch unlock for a faster, more secure sign in
+webauthn_platform_setup.ft_unlock: Le déverrouillage facial ou tactile
+webauthn_platform_setup.heading: Utilisez le déverrouillage facial ou tactile pour vous connecter plus rapidement et en toute sécurité
+webauthn_platform_setup.info_html: '%{ft_unlock_html} %{phishing_resistant_html} et nous ne conservons aucun enregistrement de votre visage ou de vos empreintes digitales. Vos informations restent donc confidentielles.'
+webauthn_platform_setup.instructions: Utilisez votre visage, votre empreinte digitale ou le verrouillage de l’écran pour confirmer qu’il s’agit bien de vous. Aucun mot de passe, aucune application ni aucun code n’est nécessaire.
+webauthn_platform_setup.phishing_resistant: résiste à l’hameçonnage
+webauthn_platform_setup.upsell: Utilisez le déverrouillage facial ou tactile pour vous connecter plus rapidement et en toute sécurité
 webauthn_setup_mismatch.description_undo: Cliquez sur « Annuler » pour supprimer cette option.
 webauthn_setup_mismatch.description.webauthn: Nous avons remarqué que vous utilisiez une clé de sécurité au lieu du déverrouillage facial ou tactile. Cliquez sur « Suite » pour utiliser votre clé de sécurité afin de vous connecter à partir de maintenant.
 webauthn_setup_mismatch.description.webauthn_platform: Nous avons remarqué que vous utilisiez le déverrouillage facial ou tactile au lieu d’une clé de sécurité. Cliquez sur « Suite » pour utiliser le déverrouillage facial ou tactile afin de vous connecter à partir de maintenant.
@@ -2842,5 +2843,5 @@ zxcvbn.feedback.this_is_a_top_10_common_password: Ce mot de passe figure parmi l
 zxcvbn.feedback.this_is_a_top_100_common_password: Ce mot de passe figure parmi les 100 mots de passe les plus courants.
 zxcvbn.feedback.this_is_a_very_common_password: Ce mot de passe est très courant.
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: Ce mot de passe est similaire à un mot de passe utilisé couramment.
-zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Utilisez peu de mots, évitez les expressions courantes.
+zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Utilisez quelques mots, évitez les expressions courantes.
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Utilisez une séquence de clavier plus longue, avec plus de tours

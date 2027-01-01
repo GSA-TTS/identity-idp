@@ -1,0 +1,14 @@
+# Allstar binary artifacts policy for this repository.
+# The Acuant web SDK ships these WebAssembly modules, and the browser loads them for
+# document capture. They come from Acuant's published releases
+# (scripts/download_acuant_sdk.sh), so they can't be built from source here.
+ignorePaths:
+  - public/acuant/11.9.3/AcuantImageService.wasm
+  - public/acuant/11.9.3/AcuantInitializerService.wasm
+  - public/acuant/11.9.3/AcuantMetricsService.wasm
+  - public/acuant/11.9.3.508/AcuantImageService.wasm
+  - public/acuant/11.9.3.508/AcuantInitializerService.wasm
+  - public/acuant/11.9.3.508/AcuantMetricsService.wasm
+  - public/acuant/11.9.3.508.1/AcuantImageService.wasm
+  - public/acuant/11.9.3.508.1/AcuantInitializerService.wasm
+  - public/acuant/11.9.3.508.1/AcuantMetricsService.wasm

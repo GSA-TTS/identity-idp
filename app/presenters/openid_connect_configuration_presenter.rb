@@ -6,8 +6,16 @@ class OpenidConnectConfigurationPresenter
   def configuration
     {
       acr_values_supported: Saml::Idp::Constants::VALID_AUTHN_CONTEXTS,
+      claims_parameter_supported: false,
       claims_supported: claims_supported,
+      # RFC 8414: a server that leaves this out is taken not to support PKCE
+      code_challenge_methods_supported: %w[S256],
       grant_types_supported: %w[authorization_code],
+      request_parameter_supported: false,
+      # OpenID Connect Discovery 1.0 §3: a server that leaves this out is taken to support
+      # request_uri, and one that leaves out response_modes_supported to support fragment.
+      request_uri_parameter_supported: false,
+      response_modes_supported: %w[query],
       response_types_supported: %w[code],
       scopes_supported: OpenidConnectAttributeScoper::VALID_SCOPES,
       subject_types_supported: %w[pairwise],
