@@ -33,6 +33,7 @@ class ModalElement extends HTMLElement {
     this.ownerDocument.body.classList.remove('modal--active');
 
     const dialog = this.#dialog;
+    this.#collapseTriggers();
     if (dialog.classList.contains('is-open')) {
       // Play the nds close animation, then finalize on animationend. A
       // timeout fallback guarantees the dialog closes even when no animation
@@ -72,6 +73,19 @@ class ModalElement extends HTMLElement {
 
   get #dialog(): HTMLDialogElement {
     return this.querySelector('dialog')!;
+  }
+
+  /**
+   * Marks the buttons that open this dialog as collapsed, since opening marked them as expanded.
+   */
+  #collapseTriggers() {
+    this.ownerDocument
+      .querySelectorAll('[data-nds-modal-open][aria-expanded="true"]')
+      .forEach((trigger) => {
+        if (trigger.getAttribute('aria-controls') === this.#dialog.id) {
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
   }
 
   // `Element`, not `HTMLElement`: a click on an icon-only close button lands on
