@@ -103,7 +103,7 @@ account.links.regenerate_personal_key: Restablecer
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> requiere que vuelva a ingresar su correo electrónico y contraseña.'
 account.login.forgot_password: ¿Olvidó su contraseña?
 account.login.passkey: Inicie sesión con una clave de acceso
-account.login.passkey_hint: Usa el desbloqueo facial o táctil, o el bloqueo de pantalla de su dispositivo.
+account.login.passkey_hint: Use el desbloqueo facial o táctil para iniciar sesión sin contraseña ni PIN.
 account.login.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 account.login.tab_navigation: Pestañas para creación de cuentas
 account.navigation.add_authentication_apps: Agregar aplicaciones de autenticación
@@ -1969,6 +1969,7 @@ nds.mfa_setup.options.webauthn: Llave de seguridad
 nds.mfa_setup.options.webauthn_info: Inserte una pequeña llave física en su dispositivo para comprobar que realmente es usted.
 nds.mfa_setup.options.webauthn_platform: Clave de acceso
 nds.mfa_setup.options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión. Nada que recordar, nada que los piratas informáticos puedan robar.
+nds.mfa_setup.options.webauthn_platform_only_info: Use su rostro o huella digital para iniciar sesión sin contraseña ni PIN. Nada que recordar, nada que los piratas informáticos puedan robar.
 nds.mfa.auth_app_limit: Agregó el número máximo de aplicaciones de autenticación.
 nds.mfa.choose_another_method: Elija otro método
 nds.mfa.piv_cac_limit: Agregó el número máximo de ID de empleado público.
@@ -2482,6 +2483,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clave de seguridad
 two_factor_authentication.two_factor_choice_options.webauthn_info: Conecte su clave de seguridad física a su dispositivo. No necesita introducir un código.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Desbloqueo facial o táctil
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Use su rostro o huella dactilar para acceder a su cuenta sin un código de un solo uso.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Use su rostro o huella dactilar para iniciar sesión sin contraseña ni PIN.
 two_factor_authentication.two_factor_hspd12_choice: Se requiere autenticación adicional
 two_factor_authentication.two_factor_hspd12_choice_intro: Esta aplicación requiere un nivel más alto de seguridad. Debe verificar su identidad con una identificación de empleado de gobierno (tarjeta PIV o CAC), para acceder a su información.
 two_factor_authentication.webauthn_authenticating: Autenticando sus credenciales…
