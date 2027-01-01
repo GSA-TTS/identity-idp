@@ -68,6 +68,35 @@ RSpec.describe Users::SessionsController, devise: true do
       )
       expect(controller.current_user).to be nil
     end
+
+    it 'ends alerts on the phone that signs out, and on no other' do
+      stub_analytics
+      user = sign_in_as_user
+      phone = create(:app_push_device, user:)
+      other_phone = create(:app_push_device, user:)
+      cookies[:device] = phone.device.cookie_uuid
+
+      delete :destroy
+
+      expect(AppPushDevice.exists?(phone.id)).to eq(false)
+      expect(AppPushDevice.exists?(other_phone.id)).to eq(true)
+      expect(@analytics).to have_logged_event(
+        :app_push_device_removed,
+        count: 1,
+        source: 'sign_out',
+      )
+    end
+
+    it 'leaves registered phones alone when a browser signs out' do
+      stub_analytics
+      user = sign_in_as_user
+      phone = create(:app_push_device, user:)
+
+      delete :destroy
+
+      expect(AppPushDevice.exists?(phone.id)).to eq(true)
+      expect(@analytics).to_not have_logged_event(:app_push_device_removed)
+    end
   end
 
   describe 'POST /create' do
@@ -1115,7 +1144,7 @@ RSpec.describe Users::SessionsController, devise: true do
 
     it 'redirects a temporary recovery session to replacement MFA setup' do
       user = create(:user, :fully_registered)
-      create(:account_recovery_request, :password_verified, user: user)
+      create(:account_recovery_request, :replacement_mfa_pending, user: user)
 
       post :create, params: { user: { email: user.email, password: user.password } }
 
@@ -1248,9 +1277,9 @@ RSpec.describe Users::SessionsController, devise: true do
         expect(response).to redirect_to user_two_factor_authentication_url
       end
 
-      it 'resumes a password-verified recovery session at the same continuation as sign-in' do
+      it 'resumes a recovery awaiting replacement MFA at the same continuation as sign-in' do
         user = create(:user, :fully_registered)
-        create(:account_recovery_request, :password_verified, user: user)
+        create(:account_recovery_request, :replacement_mfa_pending, user: user)
         stub_sign_in_before_2fa(user)
 
         get :new
