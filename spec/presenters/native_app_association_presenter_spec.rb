@@ -19,14 +19,32 @@ RSpec.describe NativeAppAssociationPresenter do
 
   describe '#apple_app_site_association' do
     it 'lists the configured apps for passkeys and for links' do
-      result = presenter.apple_app_site_association
+      stub_const("#{described_class}::APP_LINK_PATHS", ['/for/the/app'])
 
-      expect(result[:webcredentials]).to eq(apps: ios_app_ids)
-      expect(result[:applinks][:details].first[:appIDs]).to eq(ios_app_ids)
-      expect(result[:applinks][:details].first[:components]).to include(
-        { '/': '/add/email/confirm' },
-        { '/': '/sign_up/email/confirm' },
+      expect(presenter.apple_app_site_association).to eq(
+        applinks: { details: [{ appIDs: ios_app_ids, components: [{ '/': '/for/the/app' }] }] },
+        webcredentials: { apps: ios_app_ids },
       )
+    end
+
+    it 'leaves links that the app cannot finish to the browser' do
+      links = presenter.apple_app_site_association[:applinks][:details]
+        .flat_map { |details| details[:components].map { |component| component[:/] } }
+      opens_app = ->(path) { links.any? { |link| File.fnmatch?(link, path) } }
+
+      # An agency's sign-in, and the link that confirms the email address of a new account
+      expect(opens_app.call('/openid_connect/authorize')).to eq(false)
+      expect(opens_app.call('/api/saml/auth2027')).to eq(false)
+      expect(opens_app.call('/sign_up/email/confirm')).to eq(false)
+
+      # The link that adds an email address to an account the app made
+      expect(opens_app.call('/add/email/confirm')).to eq(true)
+    end
+
+    it 'gives the app no links while none are listed' do
+      stub_const("#{described_class}::APP_LINK_PATHS", [])
+
+      expect(presenter.apple_app_site_association[:applinks]).to eq(details: [])
     end
   end
 
