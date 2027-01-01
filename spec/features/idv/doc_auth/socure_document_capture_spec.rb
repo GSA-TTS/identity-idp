@@ -259,6 +259,42 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
         end
       end
 
+      context 'when the user retries after a failed attempt' do
+        before do
+          stub_docv_verification_data_fail_with(
+            docv_transaction_token: @docv_transaction_token,
+            reason_codes: ['XXXX'],
+            user:,
+          )
+        end
+
+        it 'waits for the new result instead of showing the previous one' do
+          socure_docv_upload_documents(docv_transaction_token: @docv_transaction_token)
+          visit idv_socure_document_capture_update_path
+          expect(page).to have_content(
+            strip_tags(t('doc_auth.rate_limit_warning_html', count: max_attempts - 1)),
+          )
+
+          visit idv_socure_document_capture_path
+          stub_docv_verification_data_pass(docv_transaction_token: @docv_transaction_token, user:)
+          socure_docv_upload_documents(
+            docv_transaction_token: @docv_transaction_token,
+            webhooks: %w[DOCUMENTS_UPLOADED],
+          )
+
+          # Socure sends the person back before the new result has been fetched
+          visit idv_socure_document_capture_update_path
+          expect(page).to have_current_path(idv_socure_document_capture_update_path)
+          expect(fake_analytics).to have_logged_event(
+            :idv_doc_auth_document_capture_polling_wait_visited,
+          )
+
+          socure_docv_send_webhook(docv_transaction_token: @docv_transaction_token)
+          visit idv_socure_document_capture_update_path
+          expect(page).to have_current_path(idv_ssn_path)
+        end
+      end
+
       context 'reuses valid capture app urls when appropriate', allow_browser_log: true do
         context 'successfully erases capture app url when flow is complete' do
           before do

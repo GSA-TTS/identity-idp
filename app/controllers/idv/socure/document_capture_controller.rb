@@ -74,6 +74,8 @@ module Idv
           :data,
           :url,
         )
+        # Forget the result of an earlier capture, so that the update action waits for this one
+        document_capture_session.result_id = nil
         document_capture_session.save
       end
 

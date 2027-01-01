@@ -1182,6 +1182,57 @@ RSpec.describe 'Hybrid Flow' do
       end
     end
 
+    context 'user retries on mobile after a failed attempt' do
+      before do
+        remove_request_stub(@docv_stub)
+        @docv_stub = stub_docv_verification_data_fail_with(
+          docv_transaction_token: @docv_transaction_token,
+          reason_codes: ['R827'],
+          user:,
+        )
+      end
+
+      it 'waits for the new result instead of showing the previous one', js: true do
+        perform_in_browser(:desktop) do
+          sign_in_and_2fa_user(user)
+          complete_doc_auth_steps_before_hybrid_handoff_step
+          clear_and_fill_in(:doc_auth_phone, phone_number)
+          click_send_link
+
+          expect(page).to have_content(t('doc_auth.headings.text_message'))
+        end
+
+        perform_in_browser(:mobile) do
+          visit @sms_link
+          complete_choose_id_type_step
+          click_idv_continue
+          socure_docv_upload_documents(docv_transaction_token: @docv_transaction_token)
+          visit idv_hybrid_mobile_socure_document_capture_update_url
+          expect(page).to have_current_path(
+            idv_hybrid_mobile_socure_document_capture_errors_url(
+              transaction_token: @docv_transaction_token,
+            ),
+          )
+
+          visit idv_hybrid_mobile_socure_document_capture_url
+          remove_request_stub(@docv_stub)
+          stub_docv_verification_data_pass(docv_transaction_token: @docv_transaction_token, user:)
+          socure_docv_upload_documents(
+            docv_transaction_token: @docv_transaction_token,
+            webhooks: %w[DOCUMENTS_UPLOADED],
+          )
+
+          # Socure sends the person back before the new result has been fetched
+          visit idv_hybrid_mobile_socure_document_capture_update_url
+          expect(page).to have_current_path(idv_hybrid_mobile_socure_document_capture_update_url)
+
+          socure_docv_send_webhook(docv_transaction_token: @docv_transaction_token)
+          visit idv_hybrid_mobile_socure_document_capture_update_url
+          expect(page).to have_current_path(idv_hybrid_mobile_capture_complete_url)
+        end
+      end
+    end
+
     context 'user reaches rate limit and succeeds on last request' do
       let(:max_attempts) { IdentityConfig.store.doc_auth_max_attempts }
       let(:socure_docv_webhook_repeat_endpoints) do # repeat webhooks
