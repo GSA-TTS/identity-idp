@@ -122,11 +122,12 @@ class Analytics
     }
   end
 
-  # The UI that the person saw. Requests that skip the session come from servers, not from people,
-  # and rate-limited requests have no cookies to read.
+  # The UI that the person saw. Requests that skip the session and don't send its cookie come from
+  # servers, not from people. Rate-limited requests have no cookies to read.
   def ui_refresh_bucket
     return unless request.respond_to?(:cookie_jar)
-    return if request.session_options[:skip]
+    return if request.session_options[:skip] &&
+              request.cookie_jar[APPLICATION_SESSION_COOKIE_KEY].blank?
 
     NDSLayout.new(request:, issuer: sp).bucket
   end

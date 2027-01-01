@@ -147,6 +147,17 @@ RSpec.describe Analytics do
         analytics.track_event('Trackable Event')
       end
 
+      it 'indicates the ui refresh bucket for a browser request that skips saving the session' do
+        allow(request).to receive(:session_options).and_return({ skip: true })
+        allow(request).to receive(:cookie_jar)
+          .and_return({ nds_layout: 'opt_out', APPLICATION_SESSION_COOKIE_KEY => 'abc' })
+
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'opt_out'))
+
+        analytics.track_event('Trackable Event')
+      end
+
       it 'does not indicate a ui refresh bucket for a request from a server' do
         allow(request).to receive(:session_options).and_return({ skip: true })
 
