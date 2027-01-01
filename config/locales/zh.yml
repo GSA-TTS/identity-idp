@@ -2068,6 +2068,7 @@ nds.verify_info.address: 地址
 nds.verify_info.intro: 请确认以下信息正确无误。我们会将其与官方记录进行核对。
 nds.verify_password.heading: 输入您的密码
 nds.verify_personal_key.info: 输入后，您将获得一个新的密钥。
+nds.verify_personal_key.reverify: 重新验证你的身份
 nds.webauthn_platform_recommended.cta: 添加通行密钥
 nds.webauthn_platform_recommended.heading: 设置通行密钥以更安全地登录
 nds.webauthn_platform_recommended.info_html: 使用您的面容、指纹或屏幕锁登录，就像解锁设备一样。通行密钥%{phishing_resistant_html}，而且我们绝不会存储您的面容或指纹。
@@ -2813,12 +2814,12 @@ webauthn_platform_recommended.description_security: 使用人脸或触摸解锁�
 webauthn_platform_recommended.heading: 设置人脸或触摸解锁以更安全地登录
 webauthn_platform_recommended.skip: 跳过
 webauthn_platform_recommended.upsell: 人脸或触摸解锁具有防网络钓鱼功能，而且我们不会存储任何人脸或指纹记录，使得你的信息能保持私密。
-webauthn_platform_setup.ft_unlock: Face or touch unlock
-webauthn_platform_setup.heading: Use Face or Touch unlock for a faster, more secure sign in
-webauthn_platform_setup.info_html: '%{ft_unlock_html} is %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.'
-webauthn_platform_setup.instructions: Use your face, fingerprint, or screen lock to verify it’s really you. No passwords, apps, or codes needed.
-webauthn_platform_setup.phishing_resistant: phishing-resistant
-webauthn_platform_setup.upsell: Use face or touch unlock for a faster, more secure sign in
+webauthn_platform_setup.ft_unlock: 人脸或触摸解锁
+webauthn_platform_setup.heading: 使用人脸或触摸解锁来更快、更安全地登录
+webauthn_platform_setup.info_html: '%{ft_unlock_html}%{phishing_resistant_html}，而且我们不会存储任何人脸或指纹记录，使得你的信息能保持私密。'
+webauthn_platform_setup.instructions: 使用你的面孔、指纹或屏幕锁定来验证确实是你本人。不需要密码、应用程序或代码。
+webauthn_platform_setup.phishing_resistant: 可防范网络钓鱼
+webauthn_platform_setup.upsell: 使用人脸或触摸解锁来更快、更安全地登录
 webauthn_setup_mismatch.description_undo: 点击“撤消”可删除此选项。
 webauthn_setup_mismatch.description.webauthn: 我们注意到您正在使用安全密钥而不是人脸或触摸解锁。点击“继续”即可从现在开始使用您的安全密钥登录。
 webauthn_setup_mismatch.description.webauthn_platform: 我们注意到您正在使用人脸或触摸解锁，而不是安全密钥。点击“继续”即可从现在开始使用人脸或触摸解锁登录。

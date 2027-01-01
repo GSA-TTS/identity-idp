@@ -2055,6 +2055,7 @@ nds.verify_info.address: Address
 nds.verify_info.intro: Make sure this is correct. We’ll check it against official records.
 nds.verify_password.heading: Enter your password
 nds.verify_personal_key.info: After you enter it, you’ll be provided a new key.
+nds.verify_personal_key.reverify: Verify your identity again
 nds.webauthn_platform_recommended.cta: Add passkey
 nds.webauthn_platform_recommended.heading: Set up a passkey for a more secure sign in
 nds.webauthn_platform_recommended.info_html: Use your face, fingerprint, or screen lock to sign in, just like unlocking your device. Passkeys are %{phishing_resistant_html}, and we never store your face or fingerprint.

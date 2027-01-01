@@ -7,7 +7,7 @@ module EventSummarizer
       # @return [Hash] A Hash with a type and description keys.
       def self.evaluate_result(result)
         alerts = []
-        result['failed'].each do |alert|
+        result['failed']&.each do |alert|
           if alert['result'] == 'Failed'
             alerts << {
               type: :"trueid_#{alert['name'].parameterize(separator: '_')}",
