@@ -427,6 +427,7 @@ module IdentityConfig
     config.add(:native_app_android_apps, type: :json)
     config.add(:native_app_association_enabled, type: :boolean)
     config.add(:native_app_ios_app_ids, type: :json)
+    config.add(:native_app_ios_app_store_id, type: :string)
     config.add(:native_app_push_adapter, type: :symbol, enum: [:pinpoint, :test])
     config.add(:native_app_push_enabled, type: :boolean)
     config.add(:native_app_push_pinpoint_config, type: :json)
