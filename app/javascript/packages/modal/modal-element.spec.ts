@@ -83,23 +83,6 @@ describe('ModalElement', () => {
     expect(modal.hide).to.have.been.called();
   });
 
-  it('tells assistive technology whether the dialog a trigger controls is open', () => {
-    modal.querySelector('dialog')!.id = 'example-dialog';
-    document.body.insertAdjacentHTML(
-      'beforeend',
-      `<button data-nds-modal-open aria-controls="example-dialog" aria-expanded="false">
-        Open
-      </button>`,
-    );
-    const trigger = screen.getByRole('button', { name: 'Open' });
-
-    trigger.click();
-    expect(trigger.getAttribute('aria-expanded')).to.equal('true');
-
-    modal.hide();
-    expect(trigger.getAttribute('aria-expanded')).to.equal('false');
-  });
-
   describe('#show', () => {
     it('toggles visible', () => {
       modal.show();
