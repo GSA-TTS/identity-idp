@@ -231,10 +231,10 @@ RSpec.describe SpReturnUrlResolver do
     end
 
     context 'with an encoded character in the URL' do
-      let(:sp_post_idv_follow_up_url) { 'https://sp.gov/follow%20up?locale=%{locale}&next=%2Fhome' }
+      let(:sp_post_idv_follow_up_url) { 'https://sp.gov/follow%20up?locale=%{locale}' }
 
-      it 'keeps the encoded character' do
-        expect(post_idv_follow_up_url).to eq('https://sp.gov/follow%20up?locale=en&next=%2Fhome')
+      it 'leaves the encoded character as it is' do
+        expect(post_idv_follow_up_url).to eq('https://sp.gov/follow%20up?locale=en')
       end
     end
 

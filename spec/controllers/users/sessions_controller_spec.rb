@@ -68,6 +68,35 @@ RSpec.describe Users::SessionsController, devise: true do
       )
       expect(controller.current_user).to be nil
     end
+
+    it 'ends alerts on the phone that signs out, and on no other' do
+      stub_analytics
+      user = sign_in_as_user
+      phone = create(:app_push_device, user:)
+      other_phone = create(:app_push_device, user:)
+      cookies[:device] = phone.device.cookie_uuid
+
+      delete :destroy
+
+      expect(AppPushDevice.exists?(phone.id)).to eq(false)
+      expect(AppPushDevice.exists?(other_phone.id)).to eq(true)
+      expect(@analytics).to have_logged_event(
+        :app_push_device_removed,
+        count: 1,
+        source: 'sign_out',
+      )
+    end
+
+    it 'leaves registered phones alone when a browser signs out' do
+      stub_analytics
+      user = sign_in_as_user
+      phone = create(:app_push_device, user:)
+
+      delete :destroy
+
+      expect(AppPushDevice.exists?(phone.id)).to eq(true)
+      expect(@analytics).to_not have_logged_event(:app_push_device_removed)
+    end
   end
 
   describe 'POST /create' do

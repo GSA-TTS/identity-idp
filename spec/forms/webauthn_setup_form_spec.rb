@@ -483,6 +483,30 @@ RSpec.describe WebauthnSetupForm do
             .to eq("#{device_name} (2)")
         end
       end
+
+      context 'when an earlier platform authenticator was removed' do
+        let!(:user) do
+          create(
+            :user,
+            webauthn_configurations: [device_name, "#{device_name} (2)"].map do |name|
+              build(
+                :webauthn_configuration,
+                name:,
+                platform_authenticator: true,
+                transports: ['internal', 'hybrid'],
+              )
+            end,
+          )
+        end
+
+        it 'skips the number that is still in use' do
+          result = form.submit(params)
+
+          expect(result.success?).to eq(true)
+          expect(user.webauthn_configurations.platform_authenticators.pluck(:name))
+            .to match_array([device_name, "#{device_name} (2)", "#{device_name} (3)"])
+        end
+      end
     end
   end
 end

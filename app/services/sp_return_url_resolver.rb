@@ -31,7 +31,7 @@ class SpReturnUrlResolver
   def post_idv_follow_up_url
     url = service_provider.post_idv_follow_up_url.presence || homepage_url
     return if url.blank?
-    # Not `format`, which raises an error for a URL with an encoded character such as "%20"
+    # Other percent signs in the URL, such as %20, are not placeholders
     url.to_s.gsub('%{locale}', I18n.locale.to_s)
   end
 

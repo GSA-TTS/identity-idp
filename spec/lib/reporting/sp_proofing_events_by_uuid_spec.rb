@@ -171,6 +171,23 @@ RSpec.describe Reporting::SpProofingEventsByUuid do
     end
   end
 
+  describe '#query' do
+    it 'limits results after filtering and sorting, so that later pages can be fetched' do
+      query = report.query(after_row: { 'first_event' => '1.123456E12' })
+
+      expect(query).to match(
+        /\| filter first_event > 1\.123456E12\n\| sort first_event asc\n\| limit 10000\n\z/,
+      )
+    end
+
+    it 'includes every event that is used in the results' do
+      filter, calculations = report.query(after_row: nil).split('| fields', 2)
+      used_events = calculations.scan(/name = "([^"]+)"/).flatten.uniq
+
+      expect(used_events.reject { |event| filter.include?(event.inspect) }).to eq([])
+    end
+  end
+
   describe '#data' do
     it 'fetches CloudWatch logs using the exact half-open time range bounds' do
       cloudwatch_client = instance_double(Reporting::CloudwatchClient)

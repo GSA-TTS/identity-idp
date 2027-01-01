@@ -32,13 +32,14 @@ module Reporting
     end
 
     def query(after_row:)
-      base_query = <<~QUERY
+      <<~QUERY
         filter properties.service_provider in #{issuers.inspect} or
           properties.event_properties.issuer in #{issuers.inspect} or
           (name = "IdV: enter verify by mail code submitted" and properties.event_properties.initiating_service_provider in #{issuers.inspect})
         | filter name in [
             "IdV: doc auth welcome visited",
             "IdV: doc auth document_capture visited",
+            "IdV: doc auth image upload vendor submitted",
             "idv_doc_auth_socure_webhook_received",
             "idv_socure_verification_data_requested",
             "IdV: doc auth ssn submitted",
@@ -108,12 +109,10 @@ module Reporting
             toMillis(min(@timestamp)) as first_event
             by properties.user_id as login_uuid
         | filter workflow_started > 0 or ipp_updated > 0 or verified_by_mail > 0 or verified_fraud_review > 0 or agency_handoff > 0
-        | limit 10000
+        #{after_row && "| filter first_event > #{after_row['first_event']}"}
         | sort first_event asc
+        | limit 10000
       QUERY
-      return base_query if after_row.nil?
-
-      base_query + " | filter first_event > #{after_row['first_event']}"
     end
 
     def as_csv
