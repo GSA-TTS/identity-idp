@@ -16,6 +16,15 @@ RSpec.describe NDS::InputComponent, type: :component do
     )
   end
 
+  it 'does not load the phone script for a field that is not a phone number' do
+    allow_any_instance_of(ApplicationController).to receive(:view_context).and_return(view_context)
+    allow(view_context).to receive(:javascript_packs_tag_once).and_call_original
+    expect(view_context).not_to receive(:javascript_packs_tag_once)
+      .with('nds-phone-input', anything)
+
+    rendered
+  end
+
   it 'associates the visible label with the input via for/id' do
     input_id = rendered.css('input').first['id']
 
@@ -169,6 +178,18 @@ RSpec.describe NDS::InputComponent, type: :component do
         label: 'Phone number',
         country_selector: true,
       }
+    end
+
+    it 'loads the phone script' do
+      allow_any_instance_of(ApplicationController).to receive(:view_context)
+        .and_return(view_context)
+      allow(view_context).to receive(:javascript_packs_tag_once).and_call_original
+      expect(view_context).to receive(:javascript_packs_tag_once).with(
+        'nds-phone-input',
+        preload_links_header: false,
+      )
+
+      rendered
     end
 
     it 'associates accessible labels with the phone and country fields' do

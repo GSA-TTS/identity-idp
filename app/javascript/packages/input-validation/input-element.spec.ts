@@ -1,13 +1,12 @@
 import { computeAccessibleDescription } from 'dom-accessibility-api';
 import {
   enhanceInputValidation,
-  enhanceNdsPhoneGroups,
   enhanceOverflowScrollFade,
   enhancePasswordToggles,
-  enhancePhoneInputs,
   normalizeInputErrors,
   syncOverflowScrollFade,
 } from './input-element';
+import { enhanceNdsPhoneGroups, enhancePhoneInputs } from './phone-element';
 
 describe('NDS input phone formatting', () => {
   const renderPhoneInput = ({

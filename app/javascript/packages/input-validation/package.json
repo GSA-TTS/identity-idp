@@ -6,6 +6,7 @@
     "libphonenumber-js": "^1.13.18"
   },
   "sideEffects": [
-    "./input-element.ts"
+    "./input-element.ts",
+    "./phone-element.ts"
   ]
 }
