@@ -50,6 +50,17 @@ export function formatDateSegments(segments: string[], { complete = false } = {}
 }
 
 /**
+ * Whether an input event comes from typing or deleting, rather than autofill or a paste.
+ */
+function isEditing({ inputType = '' }: InputEvent): boolean {
+  return (
+    inputType === 'insertText' ||
+    inputType === 'insertCompositionText' ||
+    inputType.startsWith('delete')
+  );
+}
+
+/**
  * Progressive enhancement for an NDS memorable date: shows one floating "MM / DD / YYYY" text
  * field in place of the three month, day and year fields, and keeps those fields (still in the
  * form, so the same params submit) in sync with it. The `<lg-memorable-date>` element keeps
@@ -114,8 +125,14 @@ export class SingleFieldDateElement extends HTMLElement {
     customElements.whenDefined('lg-memorable-date').then(() => this.updateValidity());
 
     singleInput.addEventListener('input', (event) => this.handleInput(event as InputEvent));
+    singleInput.addEventListener('blur', () => this.handleBlur());
   }
 
+  /**
+   * Copies what the user entered to the three fields. While the user types or deletes, the text in
+   * the single field is left alone: rewriting it can make a screen reader repeat characters or
+   * move the cursor. Text that arrives at once (autofill, paste) is formatted right away.
+   */
   handleInput(event: InputEvent) {
     const { singleInput, partInputs } = this;
     if (!singleInput) {
@@ -123,23 +140,33 @@ export class SingleFieldDateElement extends HTMLElement {
     }
 
     const segments = parseDateSegments(singleInput.value);
-    const isDeleting = event.inputType?.startsWith('delete');
-    // A full date, such as an autofilled one, displays with a padded month and day.
-    const isComplete = !isDeleting && segments.length === 3 && segments[2].length === 4;
-    let formatted = formatDateSegments(segments, { complete: isComplete });
-    const typedSeparator = /\D$/.test(singleInput.value) && !isDeleting;
-    if (typedSeparator && segments.length > 0 && segments.length < 3) {
-      // A separator typed after a one-digit month or day completes that segment.
-      formatted = `${formatDateSegments(segments, { complete: true })}${SEPARATOR}`;
-    }
-    if (formatted !== singleInput.value) {
-      singleInput.value = formatted;
-    }
-
     partInputs.forEach((input, index) => {
       input.value = segments[index] ?? '';
     });
+
+    if (!isEditing(event)) {
+      this.formatSingleInput();
+    }
     this.updateValidity();
+  }
+
+  /**
+   * Formats the date once the user leaves the field, e.g. "04281986" becomes "04 / 28 / 1986".
+   */
+  handleBlur() {
+    this.formatSingleInput();
+  }
+
+  formatSingleInput() {
+    const { singleInput } = this;
+    if (!singleInput) {
+      return;
+    }
+
+    const formatted = formatDateSegments(parseDateSegments(singleInput.value), { complete: true });
+    if (formatted !== singleInput.value) {
+      singleInput.value = formatted;
+    }
   }
 
   /**
