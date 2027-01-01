@@ -126,14 +126,6 @@ module SamlIdpAuthConcern
     end
   end
 
-  def default_ial_context
-    if saml_request_service_provider&.ial
-      Saml::Idp::Constants::AUTHN_CONTEXT_IAL_TO_CLASSREF[saml_request_service_provider.ial]
-    else
-      Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF
-    end
-  end
-
   def response_authn_context
     FederatedProtocols::Saml.new(saml_request).aal || default_aal_context
   end

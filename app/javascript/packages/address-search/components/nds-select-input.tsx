@@ -25,11 +25,10 @@ interface NDSSelectInputProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 /**
- * NDS select in the design system's documented floating-select markup: a `usa-form-group` with the
- * `usa-label` and a `usa-combo-box[data-select-only]` wrapper around the native select. On its own
- * it renders the native select with its label above. The idp `nds-select` pack (wired from the
- * document capture pack) turns on the DS select-only combo box for it, which floats the label
- * inside a read-only field over the select.
+ * NDS select in the design system's documented select markup: a `usa-form-group` with the visible
+ * `usa-label` above a `usa-combo-box[data-select-only]` wrapper around the native select. The idp
+ * `nds-select` pack (wired from the document capture pack) turns on the DS select-only combo box
+ * for it, a read-only field over the select. The label stays above the field.
  *
  * Like NDSTextInput, constraint validation errors render inline in the NDS `[data-nds-error]`
  * region (instead of ValidatedField's default markup or the browser's bubble), and changing the
@@ -76,12 +75,12 @@ function NDSSelectInput(
 
   return (
     <div>
-      {/* The floating label is positioned against the form group, so the error sits after it. */}
-      <div className="usa-form-group margin-0" data-nds-floating-select="">
+      {/* The error sits after the form group, where the select-only behavior places its own. */}
+      <div className="usa-form-group margin-0">
         <label className="usa-label" htmlFor={selectId}>
           {label}
         </label>
-        <div className="usa-combo-box" data-select-only="" data-placeholder=" ">
+        <div className="usa-combo-box" data-select-only="">
           <select
             {...selectProps}
             ref={setRefs}
@@ -100,8 +99,7 @@ function NDSSelectInput(
             }}
             onChange={(event) => {
               // A custom error (such as the search's "required" check) only describes the value it was
-              // set for, so a new selection clears it. Without this the field stays invalid and the
-              // NDS Search gate never reopens.
+              // set for, so a new selection clears it. Without this the field stays invalid.
               event.currentTarget.setCustomValidity('');
               setError('');
               onChange?.(event);

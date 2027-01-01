@@ -184,7 +184,7 @@ module Reporting
                 name = "GetUspsProofingResultsJob: Enrollment status updated" or
                 name = "Fraud: Profile review passed"
 
-        | filter (name = "IdV: final resolution" and @timestamp < #{inline_event_end_date_ms} or name != "IdV: final resolution"
+        | filter (name = "IdV: final resolution" and @timestamp < #{inline_event_end_date_ms}) or name != "IdV: final resolution"
 
         | fields name = "IdV: final resolution" and (
                   !properties.event_properties.gpo_verification_pending and

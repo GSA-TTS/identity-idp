@@ -5,17 +5,21 @@ import {
   parsePhoneNumberFromString,
 } from 'libphonenumber-js';
 import type { CountryCode } from 'libphonenumber-js';
-import {
-  bindFormSubmitters,
-  consumeIgnoreBlurValidation,
-} from '@18f/identity-input-validation/form-submitters';
 
 const DEFAULT_COUNTRY: CountryCode = 'US';
 const NDS_VALIDATION_READY = 'ndsValidationReady';
 const NDS_FORM_VALIDATION_READY = 'ndsFormValidationReady';
+const IGNORE_BLUR_VALIDATION = 'ndsIgnoreBlurValidation';
 const NDS_OVERFLOW_SCROLL_FADE_READY = 'ndsOverflowScrollFadeReady';
 const OVERFLOW_FADE_THRESHOLD = 1;
-const VALIDATION_CONTROL_SELECTOR = '.usa-input__control, .validated-field__input';
+/** A checkbox whose own input is off screen, so the browser's message would have nowhere to show. */
+const CHECKBOX_FIELD_SELECTOR = '[data-nds-checkbox-field]';
+/** Controls that show an NDS error in place of the browser's validation message. */
+const NDS_CONTROL_SELECTOR = `.usa-input__control, ${CHECKBOX_FIELD_SELECTOR} input[type='checkbox']`;
+const VALIDATION_CONTROL_SELECTOR = `${NDS_CONTROL_SELECTOR}, .validated-field__input`;
+/** Wrapper holding an NDS control with its label, `data-nds-validation-messages` and error region. */
+const FIELD_CONTAINER_SELECTOR = `.usa-input, .input-otp, ${CHECKBOX_FIELD_SELECTOR}`;
+const FIELD_SHELL_SELECTOR = '.usa-input__phone-shell, .usa-input__shell, .input-otp__shell';
 
 type ValidationControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -50,10 +54,63 @@ const ensureErrorIcon = (error: HTMLElement) => {
 
 const editedControls = new WeakSet<ValidationControl>();
 
+/** True once, when blur was caused by pressing one of the form's submit buttons. */
+const consumeIgnoreBlurValidation = (form: HTMLFormElement | null | undefined) => {
+  if (!form || form.dataset[IGNORE_BLUR_VALIDATION] !== 'true') {
+    return false;
+  }
+
+  delete form.dataset[IGNORE_BLUR_VALIDATION];
+  return true;
+};
+
+const isValidationControl = (element: Element): element is ValidationControl =>
+  element instanceof HTMLInputElement ||
+  element instanceof HTMLSelectElement ||
+  element instanceof HTMLTextAreaElement;
+
+const firstInvalidControl = (form: HTMLFormElement) =>
+  Array.from(form.elements).find(
+    (element): element is ValidationControl =>
+      isValidationControl(element) && element.willValidate && !element.validity.valid,
+  );
+
+/** The select-only combo box moves its native select off screen behind a visible field. */
+const focusTarget = (control: ValidationControl | undefined): HTMLElement | null | undefined =>
+  (control instanceof HTMLSelectElement &&
+    control
+      .closest('.usa-combo-box[data-select-only]')
+      ?.querySelector<HTMLInputElement>('.usa-combo-box__input')) ||
+  control;
+
+const pendingFocusForms = new WeakSet<HTMLFormElement>();
+
+/**
+ * Moves focus to the form's first invalid field once the browser has fired `invalid` on every
+ * invalid field of a submit attempt. The browser itself focuses the first field whose `invalid`
+ * event wasn't canceled (a native checkbox, say), which may come after an NDS field.
+ */
+const focusFirstInvalidControl = (form: HTMLFormElement) => {
+  if (pendingFocusForms.has(form)) {
+    return;
+  }
+
+  pendingFocusForms.add(form);
+  setTimeout(() => {
+    pendingFocusForms.delete(form);
+    const target = focusTarget(firstInvalidControl(form));
+    if (target && document.activeElement !== target) {
+      target.focus();
+    }
+  });
+  focusTarget(firstInvalidControl(form))?.focus();
+};
+
 /**
  * Leaving an empty required field the user hasn't edited yet (e.g. one that was autofocused) is not
  * a mistake to flag. Showing the error on that blur would also shift the page during the mousedown
- * of a click elsewhere, so the click would miss its target.
+ * of a click elsewhere, so the click would miss its target. The same goes for a blur caused by
+ * pressing a submit button: submitting validates every field anyway.
  */
 const skipsBlurValidation = (control: ValidationControl) =>
   consumeIgnoreBlurValidation(control.form) ||
@@ -263,7 +320,11 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
   field.addEventListener('invalid', (event) => {
     event.preventDefault();
     validate();
-    field.focus();
+    if (field.form) {
+      focusFirstInvalidControl(field.form);
+    } else {
+      field.focus();
+    }
   });
 
   radios.forEach((radio) => {
@@ -302,9 +363,14 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
 };
 
 export const enhanceNdsPhoneGroups = (root: ParentNode = document) => {
-  root
-    .querySelectorAll<HTMLElement>('.usa-phone-input-group[data-nds-phone]')
-    .forEach(bindNdsPhoneGroup);
+  root.querySelectorAll<HTMLElement>('.usa-phone-input-group[data-nds-phone]').forEach((group) => {
+    bindNdsPhoneGroup(group);
+    const form = group.querySelector<HTMLInputElement>('.usa-phone-input__input')?.form;
+    if (form) {
+      // eslint-disable-next-line @typescript-eslint/no-use-before-define
+      bindFormValidation(form);
+    }
+  });
 };
 
 const syncPasswordToggle = (input: HTMLInputElement, button: HTMLButtonElement) => {
@@ -451,8 +517,10 @@ const VISIBLE_ERROR_CLASS = 'usa-input__error--visible';
 const descriptorIdRefs = (input: ValidationControl) =>
   input.getAttribute('aria-describedby')?.split(' ').filter(Boolean) || [];
 
+const fieldContainer = (input: ValidationControl) => input.closest(FIELD_CONTAINER_SELECTOR);
+
 const existingErrorForInput = (input: ValidationControl) =>
-  input.closest('.usa-input')?.querySelector<HTMLElement>('.usa-input__error') || null;
+  fieldContainer(input)?.querySelector<HTMLElement>('.usa-input__error') || null;
 
 const errorIdForInput = (input: ValidationControl, errorMessage?: HTMLElement | null) => {
   if (errorMessage?.id) {
@@ -490,12 +558,14 @@ const ensureErrorInner = (error: HTMLElement) => {
 };
 
 const insertErrorMessage = (input: ValidationControl, errorMessage: HTMLElement) => {
-  const container = input.closest('.usa-input');
+  const container = fieldContainer(input);
   if (!container) {
     return;
   }
 
-  const inputShell = container.querySelector('.usa-input__phone-shell, .usa-input__shell');
+  // The error sits directly below the field, as in every NDS control (and the select-only combo
+  // box the design system renders), under the label and hint above it.
+  const inputShell = container.querySelector(FIELD_SHELL_SELECTOR);
   if (inputShell) {
     inputShell.insertAdjacentElement('afterend', errorMessage);
   } else {
@@ -545,7 +615,7 @@ const setNdsInputValidationMessage = (input: ValidationControl, message = '') =>
 };
 
 const validationMessagesForInput = (input: ValidationControl): Record<string, string> => {
-  const raw = input.closest('.usa-input')?.getAttribute('data-nds-validation-messages');
+  const raw = fieldContainer(input)?.getAttribute('data-nds-validation-messages');
   if (!raw) {
     return {};
   }
@@ -583,24 +653,6 @@ const validationMessageForInput = (input: ValidationControl) => {
   }
 
   return input.validationMessage;
-};
-
-const invalidControls = (form: HTMLFormElement) =>
-  Array.from(form.querySelectorAll<ValidationControl>(VALIDATION_CONTROL_SELECTOR)).filter(
-    (control) => !control.validity.valid,
-  );
-
-const focusFirstInvalidControl = (form: HTMLFormElement) => {
-  invalidControls(form)[0]?.focus();
-};
-
-const submitterSkipsValidation = (event: SubmitEvent) => {
-  const { submitter } = event;
-
-  return (
-    (submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement) &&
-    submitter.formNoValidate
-  );
 };
 
 const validateNdsInput = (input: ValidationControl, { focus = false } = {}) => {
@@ -648,7 +700,7 @@ const namedPasswordControl = (form: HTMLFormElement, name: 'password' | 'passwor
 
 /**
  * Mirror of lg-password-confirmation: only sets constraint validity.
- * Messaging/submit disabling come from generic usa-input + form-submitters.
+ * Messaging comes from the generic usa-input validation.
  */
 const bindPasswordMatchValidation = (form: HTMLFormElement) => {
   if (form.dataset[NDS_PASSWORD_MATCH_READY] === 'true') {
@@ -679,8 +731,17 @@ const bindPasswordMatchValidation = (form: HTMLFormElement) => {
   sync();
 };
 
+const isSubmitter = (element: Element | null): boolean =>
+  (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
+  element.type === 'submit';
+
+/**
+ * Submit buttons always stay enabled. The form keeps native constraint validation (no
+ * `novalidate`), so pressing submit or Enter with an invalid field fires `invalid` on each invalid
+ * control before any `submit` listener runs (reCAPTCHA, spinner buttons). Each NDS control cancels
+ * the browser bubble, shows its own error message and moves focus to the first invalid field.
+ */
 const bindFormValidation = (form: HTMLFormElement) => {
-  bindFormSubmitters(form);
   bindPasswordMatchValidation(form);
 
   if (form.dataset[NDS_FORM_VALIDATION_READY] === 'true') {
@@ -688,19 +749,25 @@ const bindFormValidation = (form: HTMLFormElement) => {
   }
 
   form.dataset[NDS_FORM_VALIDATION_READY] = 'true';
-  form.noValidate = true;
-  form.addEventListener('submit', (event) => {
-    if (submitterSkipsValidation(event)) {
-      return;
-    }
-
-    if (form.checkValidity()) {
-      return;
-    }
-
-    event.preventDefault();
-    focusFirstInvalidControl(form);
-  });
+  // Pressing a submit button blurs the field first. Its error would appear during the mousedown
+  // and push the button out from under the pointer, so the click would miss. Submitting validates
+  // every field, so skip the validation of that blur.
+  form.addEventListener(
+    'mousedown',
+    ({ target }) => {
+      const submitter = target instanceof Element ? target.closest('button, input') : null;
+      if (isSubmitter(submitter)) {
+        form.dataset[IGNORE_BLUR_VALIDATION] = 'true';
+        // Blur runs synchronously during mousedown; clear leftovers after that turn.
+        requestAnimationFrame(() => {
+          delete form.dataset[IGNORE_BLUR_VALIDATION];
+        });
+      } else {
+        delete form.dataset[IGNORE_BLUR_VALIDATION];
+      }
+    },
+    true,
+  );
 };
 
 export const enhanceInputValidation = (root: ParentNode = document) => {
@@ -708,8 +775,9 @@ export const enhanceInputValidation = (root: ParentNode = document) => {
     root.querySelectorAll<ValidationControl>(VALIDATION_CONTROL_SELECTOR),
   );
 
+  // Only controls with an NDS error region take over the browser's validation message.
   controls
-    .filter((control) => control.classList.contains('usa-input__control'))
+    .filter((control) => control.matches(NDS_CONTROL_SELECTOR) && !!fieldContainer(control))
     .forEach(bindInputValidation);
 
   const forms = new Set<HTMLFormElement>();

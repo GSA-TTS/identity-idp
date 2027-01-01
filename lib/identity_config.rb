@@ -430,6 +430,9 @@ module IdentityConfig
     config.add(:mx_timeout, type: :integer)
     config.add(:native_app_android_apps, type: :json)
     config.add(:native_app_association_enabled, type: :boolean)
+    config.add(:native_app_attestation_allow_development, type: :boolean)
+    config.add(:native_app_attestation_android_root_certificates, type: :json)
+    config.add(:native_app_attestation_enabled, type: :boolean)
     config.add(:native_app_ios_app_ids, type: :json)
     config.add(:native_app_ios_app_store_id, type: :string)
     config.add(:native_app_push_enabled, type: :boolean)
@@ -679,6 +682,7 @@ module IdentityConfig
     config.add(:version_headers_enabled, type: :boolean)
     config.add(:voice_otp_pause_time)
     config.add(:voice_otp_speech_rate)
+    config.add(:webauthn_native_app_origins_enabled, type: :boolean)
     config.add(:weekly_auth_funnel_report_config, type: :json)
   end.freeze
   # rubocop:enable Layout/LineLength

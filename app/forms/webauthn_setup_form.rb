@@ -113,11 +113,11 @@ class WebauthnSetupForm
   def name_is_unique
     return unless WebauthnConfiguration.exists?(user_id: @user.id, name: @name)
     if @platform_authenticator
-      num_existing_devices = WebauthnConfiguration
-        .where(user_id: @user.id)
-        .where('name LIKE ?', "#{@name}%")
-        .count
-      @name = "#{@name} (#{num_existing_devices})"
+      existing_names = WebauthnConfiguration.where(user_id: @user.id).pluck(:name)
+      number = existing_names.count { |existing_name| existing_name.start_with?(@name) }
+      # Names can have gaps after a device is removed, so skip any number still in use
+      number += 1 while existing_names.include?("#{@name} (#{number})")
+      @name = "#{@name} (#{number})"
     else
       name_error = if platform_authenticator?
                      I18n.t('errors.webauthn_platform_setup.unique_name')
@@ -142,14 +142,18 @@ class WebauthnSetupForm
   end
 
   def valid_attestation_response?(protocol)
-    original_origin = "#{protocol}#{self.class.domain_name}"
+    expected_origins = WebauthnExpectedOrigins.new("#{protocol}#{self.class.domain_name}")
     @attestation_response = ::WebAuthn::AuthenticatorAttestationResponse.new(
       attestation_object: Base64.decode64(@attestation_object),
       client_data_json: Base64.decode64(@client_data_json),
     )
 
     begin
-      attestation_response.valid?(@challenge.pack('c*'), [original_origin])
+      attestation_response.valid?(
+        @challenge.pack('c*'),
+        expected_origins.origins,
+        **expected_origins.verification_options,
+      )
     rescue StandardError
       false
     end

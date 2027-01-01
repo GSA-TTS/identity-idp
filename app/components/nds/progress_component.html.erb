@@ -31,4 +31,7 @@
       <% end %>
     <% end %>
   </div>
+  <%# Shown in place of the step list on narrow screens, where the pills can't all fit. The list
+      stays in the accessibility tree, so screen readers hear it rather than this summary. %>
+  <p class="progress__summary" aria-hidden="true"><%= summary_text %></p>
 <% end %>

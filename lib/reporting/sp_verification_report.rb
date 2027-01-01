@@ -227,7 +227,7 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   options = Reporting::CommandLineOptions.new.parse!(ARGV)
-  Reporting::IrsVerificationReport.new(**options).to_csvs.each do |csv|
+  Reporting::SpVerificationReport.new(**options, agency_abbreviation: nil).to_csvs.each do |csv|
     puts csv # rubocop:disable Rails/Output
   end
 end

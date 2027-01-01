@@ -18,16 +18,16 @@ RSpec.describe NDS::SelectComponent, type: :component do
     )
   end
 
-  it 'renders the DS floating select markup around the native select' do
+  it 'renders the DS select markup with the label above the native select' do
     expect(rendered).to have_css(
-      '.usa-form-group[data-nds-floating-select] > label.usa-label[for="preview_state"]',
+      '.usa-form-group > label.usa-label:first-child[for="preview_state"]',
       text: 'State',
     )
     expect(rendered).to have_css(
-      '[data-nds-floating-select] > .usa-combo-box[data-select-only][data-placeholder=" "] > ' \
+      '.usa-form-group > label.usa-label + .usa-combo-box[data-select-only] > ' \
       'select.usa-select#preview_state[name="preview[state]"]',
     )
-    # The pack floats the label; without JavaScript the label stays above the native select.
+    expect(rendered).not_to have_css('[data-nds-floating-select], [data-placeholder]')
     expect(rendered).not_to have_css('.usa-input-group--floating')
     expect(rendered).to have_css('option[value=""]', text: '- Select -')
     expect(rendered).not_to have_css('.usa-form-group--error')
