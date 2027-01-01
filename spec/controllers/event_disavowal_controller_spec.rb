@@ -107,6 +107,13 @@ RSpec.describe EventDisavowalController do
 
         expect(ended.reload.ended_at).to be_present
         expect(kept.reload.ended_at).to be_nil
+        expect(@analytics).to have_logged_event(
+          :representative_grant_ended,
+          issuer: ended.issuer,
+          grant_id: ended.uuid,
+          ended_by: 'person',
+        )
+        expect(event.user.events.representative_removed.count).to eq(1)
       end
     end
 
