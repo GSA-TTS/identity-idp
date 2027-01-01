@@ -201,6 +201,36 @@ RSpec.describe Reporting::IdentityVerificationOutcomesReport do
     end
   end
 
+  it 'runs each query once, over the whole time range' do
+    queries = []
+    allow(report.cloudwatch_client).to receive(:fetch_one).and_wrap_original do |method, **args|
+      queries << args
+      method.call(**args)
+    end
+
+    report.successful_ipp_table
+
+    expect(queries).to match(
+      [hash_including(start_time: time_range.begin.to_i, end_time: time_range.end.to_i)],
+    )
+  end
+
+  describe '#verification_code_not_received_query' do
+    it 'looks for the event logged when the password page is visited' do
+      expect(report.verification_code_not_received_query).to include(
+        '(name = "idv_enter_password_visited") as @code_successfully_submitted',
+      )
+    end
+  end
+
+  describe '#ipp_barcode_query' do
+    it 'looks for the event logged when the barcode page is visited' do
+      expect(report.ipp_barcode_query).to include(
+        '(name = "IdV: in person ready to verify visited") as @ipp_barcode',
+      )
+    end
+  end
+
   describe '#cloudwatch_client' do
     let(:opts) { {} }
     let(:subject) do
@@ -210,7 +240,7 @@ RSpec.describe Reporting::IdentityVerificationOutcomesReport do
       {
         num_threads: 5,
         ensure_complete_logs: true,
-        slice_interval: 6.hours,
+        slice_interval: false,
         progress: false,
         logger: nil,
       }
