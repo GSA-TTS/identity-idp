@@ -160,7 +160,6 @@ components.captcha_submit_button.mock_score_disclaimer: Internal Only
 components.captcha_submit_button.mock_score_label: 'reCAPTCHA score: (0.0 - 1.0)'
 components.clipboard_button.label: Copy
 components.clipboard_button.tooltip: Copied!
-components.countdown_alert.time_remaining_html: '%{countdown_html} remaining'
 components.download_button.label: Download
 components.input.errors.date: Enter a date
 components.input.errors.date_invalid: Enter a valid date
@@ -2150,6 +2149,7 @@ openid_connect.logout.errors.no_client_id_or_id_token_hint: This application is 
 openid_connect.logout.heading: Do you want to sign out of %{app_name}?
 openid_connect.logout.heading_with_sp: Do you want to sign out of %{app_name} and return to %{service_provider_name}?
 openid_connect.token.errors.expired_code: is expired. Please see our documentation at https://developers.login.gov/support/#token-expired
+openid_connect.token.errors.id_token_encryption_unavailable: 'This service provider is configured to receive an encrypted ID token, but no usable encryption key is registered for it: no token was issued.'
 openid_connect.token.errors.invalid_aud: Invalid audience claim, expected %{url}. Please see our documentation at https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: Client must authenticate via PKCE or private_key_jwt, missing either code_challenge or client_assertion. Please see our documentation at https://developers.login.gov/support/#pkce-or-private-key
 openid_connect.token.errors.invalid_code: is invalid because doesn’t match any user. Please see our documentation at https://developers.login.gov/support/#invalid-code
@@ -2162,7 +2162,7 @@ openid_connect.user_info.errors.no_authorization: No Authorization header provid
 openid_connect.user_info.errors.not_found: Could not find authorization for the contents of the provided access_token or it may have expired. Please see our documentation at https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: You might want to wait a few minutes and try again. (503)
 pages.page_took_too_long.header: The server took too long to process your request.
-profiling_failed.details_html: 'Call our contact center at <strong>(844) 875-6446</strong> and provide them with the error code <strong>LG22</strong>.'
+profiling_failed.details_html: 'Call our contact center at <strong>%{contact_number}</strong> and provide them with the error code <strong>LG22</strong>.'
 profiling_failed.title: We couldn’t sign you into your account
 report_mailer.deleted_accounts_report.issuers: Issuers
 report_mailer.deleted_accounts_report.name: Name
@@ -2244,6 +2244,7 @@ step_indicator.status.complete: Completed
 step_indicator.status.current: Current step
 step_indicator.status.not_complete: Not completed
 step_indicator.substep: Substep %{current} of %{total}
+step_indicator.summary: 'Step %{current} of %{total}: %{step}'
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
