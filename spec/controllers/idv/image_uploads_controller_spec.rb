@@ -1490,7 +1490,7 @@ RSpec.describe Idv::ImageUploadsController do
         end
 
         context 'but doc_pii validation fails due to invalid state_id_expiration' do
-          let(:state_id_expiration) { Time.zone.today - 1.day }
+          let(:state_id_expiration) { Time.zone.today - 3.days }
 
           it 'tracks dob validation errors in analytics' do
             stub_analytics
