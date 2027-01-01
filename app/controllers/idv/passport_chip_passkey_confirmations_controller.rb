@@ -8,12 +8,14 @@ module Idv
     include RenderConditionConcern
     include Idv::AvailabilityConcern
     include IdvStepConcern
-    include MfaSetupConcern
+    include ReauthenticationRequiredConcern
 
     check_or_render_not_found -> do
       FeatureManagement.passport_chip_in_app_enabled? &&
         IdentityConfig.store.passport_chip_passkey_enabled
     end
+
+    before_action :confirm_signed_in_recently, only: :update
 
     def update
       configuration = pending && current_user.webauthn_configurations.create(
@@ -43,6 +45,13 @@ module Idv
     end
 
     private
+
+    # Adding a way to sign in asks for a recent second factor, as it does on the
+    # account pages. The passkey keeps waiting, so it can be confirmed after one.
+    def confirm_signed_in_recently
+      return if recently_authenticated_2fa?
+      render json: { added: false, error: 'reauthentication_required' }, status: :unauthorized
+    end
 
     def uuid
       idv_session.document_capture_session_uuid
