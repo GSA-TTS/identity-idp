@@ -94,7 +94,7 @@ RSpec.describe RepresentativeGrant do
   end
 
   describe '#person_identity' do
-    let(:person) { create(:user) }
+    let(:person) { create(:user, :proofed) }
     let(:grant) { create(:representative_grant, :approved, person:, issuer:) }
     let!(:identity) do
       create(
@@ -120,6 +120,20 @@ RSpec.describe RepresentativeGrant do
       person.update!(suspended_at: Time.zone.now)
 
       expect(grant.person_identity).to be_nil
+    end
+
+    %i[person representative].each do |role|
+      it "is nil after the #{role} reset their password" do
+        grant.public_send(role).active_profile.deactivate(:password_reset)
+
+        expect(described_class.find(grant.id).person_identity).to be_nil
+      end
+
+      it "is nil after the #{role} was rejected for fraud" do
+        grant.public_send(role).active_profile.reject_for_fraud(notify_user: false)
+
+        expect(described_class.find(grant.id).person_identity).to be_nil
+      end
     end
 
     it 'is nil when the person is banned from the service' do

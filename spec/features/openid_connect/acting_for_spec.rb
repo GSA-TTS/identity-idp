@@ -10,8 +10,8 @@ RSpec.feature 'Signing in to a service to act for someone' do
       friendly_name: 'Benefits', redirect_uris: [redirect_uri], pkce: true,
     )
   end
-  let(:representative) { create(:user, :fully_registered) }
-  let(:person) { create(:user, :fully_registered) }
+  let(:representative) { create(:user, :proofed) }
+  let(:person) { create(:user, :proofed) }
   let!(:grant) do
     create(
       :representative_grant,

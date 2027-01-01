@@ -89,8 +89,10 @@ class RepresentativeGrant < ApplicationRecord
   end
 
   # @return [ServiceProviderIdentity, nil] what the service knows the person by. It is nil if they
-  #   can't sign in there themselves, so that nobody can do it for them either.
+  #   can't sign in there themselves, so that nobody can do it for them either. It is also nil while
+  #   either of the two has no verified identity, such as after a password reset.
   def person_identity
+    return if !person.identity_verified? || !representative.identity_verified?
     return if person.suspended? || BannedUserResolver.new(person).banned_for_sp?(issuer:)
 
     person.identities.not_deleted.find_by(service_provider: issuer)

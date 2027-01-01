@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Users::ActingForController do
-  let(:user) { create(:user, :fully_registered) }
+  let(:user) { create(:user, :proofed) }
   let(:service) { register_representative_service(friendly_name: 'Benefits') }
-  let(:person) { create(:user) }
+  let(:person) { create(:user, :proofed) }
   let(:request_url) { 'http://test.host/openid_connect/authorize?state=abc' }
 
   before do

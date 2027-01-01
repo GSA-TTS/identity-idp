@@ -1881,7 +1881,8 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
     describe '#index with the acting_for scope' do
       let(:user) { create(:user, :fully_registered) }
-      let(:person) { create(:user) }
+      let(:user) { create(:user, :proofed) }
+      let(:person) { create(:user, :proofed) }
       let(:service_provider) { ServiceProvider.find_by(issuer: client_id) }
       let(:acr_values) { Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF }
       let(:scope) { 'openid acting_for' }

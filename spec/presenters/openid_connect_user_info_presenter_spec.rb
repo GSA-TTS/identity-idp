@@ -801,8 +801,8 @@ end
 RSpec.describe OpenidConnectUserInfoPresenter, 'when the user acts for someone' do
   let(:service_provider) { register_representative_service }
   let(:agency) { service_provider.agency }
-  let(:user) { create(:user) }
-  let(:person) { create(:user) }
+  let(:user) { create(:user, :proofed) }
+  let(:person) { create(:user, :proofed) }
   let(:grant) do
     create(
       :representative_grant,
@@ -856,6 +856,13 @@ RSpec.describe OpenidConnectUserInfoPresenter, 'when the user acts for someone' 
   it 'no longer says so once the person can not sign in there themselves' do
     identity
     person.update!(suspended_at: Time.zone.now)
+
+    expect(user_info).not_to have_key(:acting_for)
+  end
+
+  it 'no longer says so once the user is not verified' do
+    identity
+    user.active_profile.deactivate(:password_reset)
 
     expect(user_info).not_to have_key(:acting_for)
   end
