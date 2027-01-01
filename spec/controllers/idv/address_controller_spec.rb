@@ -19,6 +19,18 @@ RSpec.describe Idv::AddressController do
     it 'returns a valid StepInfo object' do
       expect(Idv::AddressController.step_info).to be_valid
     end
+
+    describe '#undo_step' do
+      it 'clears the edited address and address_edited' do
+        subject.idv_session.updated_user_address = pii_from_doc.to_pii_address
+        subject.idv_session.address_edited = true
+
+        described_class.step_info.undo_step.call(idv_session: subject.idv_session, user:)
+
+        expect(subject.idv_session.updated_user_address).to be_nil
+        expect(subject.idv_session.address_edited).to be_nil
+      end
+    end
   end
 
   describe '#new' do

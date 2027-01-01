@@ -38,7 +38,7 @@ RSpec.describe Idv::VerifyInfoController do
           current_user: user,
           service_provider: nil,
         ).tap do |idv_session|
-          idv_session.address_edited = false
+          idv_session.address_edited = true
           idv_session.applicant = { first_name: 'Joe' }
           idv_session.residential_resolution_vendor = 'ResidentialResolutionVendor'
           idv_session.resolution_successful = true
@@ -52,7 +52,6 @@ RSpec.describe Idv::VerifyInfoController do
       it 'resets relevant fields on idv_session to nil' do
         described_class.step_info.undo_step.call(idv_session:, user:)
         aggregate_failures do
-          expect(idv_session.address_edited).to be(nil)
           expect(idv_session.applicant).to be(nil)
           expect(idv_session.residential_resolution_vendor).to be(nil)
           expect(idv_session.resolution_successful).to be(nil)
@@ -60,6 +59,12 @@ RSpec.describe Idv::VerifyInfoController do
           expect(idv_session.threatmetrix_review_status).to be(nil)
           expect(idv_session.verify_info_step_document_capture_session_uuid).to be(nil)
         end
+      end
+
+      it 'keeps address_edited, which belongs to the address step' do
+        described_class.step_info.undo_step.call(idv_session:, user:)
+
+        expect(idv_session.address_edited).to eq(true)
       end
     end
   end
