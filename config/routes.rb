@@ -36,10 +36,13 @@ Rails.application.routes.draw do
     end
 
     namespace :internal do
+      get '/app_attestation/challenge' => 'app_attestation#challenge'
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
       namespace :app do
+        get '/notices' => 'notices#index'
+        post '/notices/seen' => 'notices#seen'
         put '/push_device' => 'push_devices#update'
         delete '/push_device' => 'push_devices#destroy'
       end

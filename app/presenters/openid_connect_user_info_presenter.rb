@@ -27,6 +27,7 @@ class OpenidConnectUserInfoPresenter
       info.merge!(test_account_attributes(scoper))
     elsif identity_proofing_requested_for_verified_or_stepped_down_user?
       info.merge!(ial2_attributes)
+      withhold_itin(info) if scoper.scopes.include?('social_security_number')
     end
 
     if scoper.document_images_requested? && proofing_data.document_images_shareable? &&
@@ -118,6 +119,18 @@ class OpenidConnectUserInfoPresenter
   def test_identity_releasable?
     test_account.permitted_for?(identity.service_provider_record) &&
       (resolved_authn_context_result.identity_proofing? || resolved_authn_context_result.ialmax?)
+  end
+
+  # An ITIN is stored in the SSN attribute but is not a Social Security number, so it is
+  # never released in the social_security_number claim.
+  def withhold_itin(info)
+    return unless active_profile&.itin?
+
+    info.delete(:social_security_number)
+    analytics.sp_itin_withheld(
+      issuer: identity.service_provider,
+      protocol: :oidc,
+    )
   end
 
   def stepdown_attr

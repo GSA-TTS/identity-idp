@@ -65,6 +65,43 @@ export function render(
   });
 }
 
+interface InitializeAcuantOptions {
+  /**
+   * Whether SDK initialization should succeed.
+   */
+  isSuccess?: boolean;
+
+  /**
+   * Whether the SDK should report camera support.
+   */
+  isCameraSupported?: boolean;
+
+  /**
+   * Called when `AcuantCameraUI.start` is called, after the camera canvas is created.
+   */
+  start?: (...args: Parameters<Window['AcuantCameraUI']['start']>) => unknown;
+
+  /**
+   * Implementation of `AcuantCameraUI.end`.
+   */
+  end?: Window['AcuantCameraUI']['end'];
+
+  /**
+   * Implementation of `AcuantPassiveLiveness.start`.
+   */
+  selfieStart?: Window['AcuantPassiveLiveness']['start'];
+
+  /**
+   * Implementation of `AcuantPassiveLiveness.end`.
+   */
+  selfieEnd?: Window['AcuantPassiveLiveness']['end'];
+
+  /**
+   * Implementation of `AcuantCamera.triggerCapture`.
+   */
+  triggerCapture?: AcuantCameraInterface['triggerCapture'];
+}
+
 export function useAcuant() {
   afterEach(() => {
     // While React Testing Library will perform this automatically, it must to occur prior to
@@ -88,7 +125,7 @@ export function useAcuant() {
       selfieStart = sinon.stub(),
       selfieEnd = sinon.stub(),
       triggerCapture = sinon.stub(),
-    } = {}) {
+    }: InitializeAcuantOptions = {}) {
       window.AcuantJavascriptWebSdk = {
         initialize: (_credentials, _endpoint, callbackOptions) =>
           isSuccess
@@ -104,7 +141,7 @@ export function useAcuant() {
         Window['AcuantCamera']
       > as Window['AcuantCamera'];
       window.AcuantCameraUI = {
-        start: sinon.stub().callsFake((...args) => {
+        start: sinon.stub().callsFake((...args: Parameters<Window['AcuantCameraUI']['start']>) => {
           const camera = document.getElementById('acuant-camera')!;
           const canvas = document.createElement('canvas');
           canvas.id = 'acuant-ui-canvas';

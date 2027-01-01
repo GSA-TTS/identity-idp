@@ -455,6 +455,13 @@ class Profile < ApplicationRecord
     FACIAL_MATCH_IDV_LEVELS.include?(idv_level)
   end
 
+  # The ITIN is stored in the `ssn` PII attribute. The number type is kept in the proofing
+  # components so that an ITIN is never released to a partner as a Social Security number.
+  def itin?
+    proofing_components.to_h.stringify_keys['national_id_type'] ==
+      Idp::Constants::NationalIdType::ITIN
+  end
+
   def create_user_proofing_event(password:, personal_key:, attempt_events:, sent_to_sp: false)
     build_user_proofing_event(service_provider_ids_sent: service_provider_ids_sent(sent_to_sp:))
     result = user_proofing_event.write_events(
