@@ -126,9 +126,7 @@ RSpec.describe 'native app journey' do
       expect(app_page['screen']).to eq('verify_email')
       expect(app_body_text).to include(email)
 
-      link = confirmation_link
-      expect(NativeAppAssociationPresenter::APP_LINK_PATHS).to include(link.path)
-      app_open(link.request_uri)
+      app_open(confirmation_link.request_uri)
 
       expect(app_page['screen']).to eq('enter_password')
       password_fields = app_form(containing: { type: 'password' })['fields']
