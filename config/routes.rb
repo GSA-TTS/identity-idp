@@ -45,6 +45,8 @@ Rails.application.routes.draw do
         post '/sign_in_approval/:id/approve' => 'sign_in_approvals#approve',
              as: :approve_sign_in_approval
         post '/sign_in_approval/:id/deny' => 'sign_in_approvals#deny', as: :deny_sign_in_approval
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
       end
 
       namespace :two_factor_authentication do
