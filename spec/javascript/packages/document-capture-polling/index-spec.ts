@@ -11,7 +11,7 @@ describe('DocumentCapturePolling', () => {
   const sandbox = useSandbox({ useFakeTimers: true });
   const trackEvent = sandbox.spy();
 
-  let subject;
+  let subject: DocumentCapturePolling;
 
   /**
    * Returns a promise which resolves once promises have been flushed. By spec, a promise will not
@@ -19,11 +19,11 @@ describe('DocumentCapturePolling', () => {
    *
    * @see https://github.com/sinonjs/fake-timers/issues/114
    * @see https://tc39.es/ecma262/#await
-   *
-   * @return {Promise<void>}
    */
-  // eslint-disable-next-line no-underscore-dangle, no-void
-  const flushPromises = () => Promise.resolve(void process._tickCallback());
+  const flushPromises = (): Promise<void> =>
+    // @ts-expect-error `process._tickCallback` is an undocumented Node.js internal.
+    // eslint-disable-next-line no-underscore-dangle, no-void
+    Promise.resolve(void process._tickCallback());
 
   beforeEach(() => {
     document.body.innerHTML = `
@@ -34,10 +34,8 @@ describe('DocumentCapturePolling', () => {
     subject = new DocumentCapturePolling({
       statusEndpoint: '/status',
       elements: {
-        backLink: /** @type {HTMLAnchorElement} */ (document.querySelector('.link-sent-back-link')),
-        form: /** @type {HTMLFormElement} */ (
-          document.querySelector('.link-sent-continue-button-form')
-        ),
+        backLink: document.querySelector('.link-sent-back-link') as HTMLAnchorElement,
+        form: document.querySelector('.link-sent-continue-button-form') as HTMLFormElement,
       },
       trackEvent,
     });
@@ -56,7 +54,7 @@ describe('DocumentCapturePolling', () => {
     sandbox
       .stub(global, 'fetch')
       .withArgs('/status')
-      .resolves({ status: 202, json: () => Promise.resolve({}) });
+      .resolves({ status: 202, json: () => Promise.resolve({}) } as Response);
 
     sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
     expect(global.fetch).to.have.been.calledOnce();
@@ -75,7 +73,7 @@ describe('DocumentCapturePolling', () => {
     sandbox
       .stub(global, 'fetch')
       .withArgs('/status')
-      .resolves({ status: 200, json: () => Promise.resolve({}) });
+      .resolves({ status: 200, json: () => Promise.resolve({}) } as Response);
     subject.bind();
 
     sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
@@ -98,7 +96,10 @@ describe('DocumentCapturePolling', () => {
     sandbox
       .stub(global, 'fetch')
       .withArgs('/status')
-      .resolves({ status: 200, json: () => Promise.resolve({ redirect: '#redirect' }) });
+      .resolves({
+        status: 200,
+        json: () => Promise.resolve({ redirect: '#redirect' }),
+      } as Response);
 
     sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
     await flushPromises(); // Flush `fetch`
@@ -113,7 +114,7 @@ describe('DocumentCapturePolling', () => {
     sandbox
       .stub(global, 'fetch')
       .withArgs('/status')
-      .resolves({ status: 410, json: () => Promise.resolve({}) });
+      .resolves({ status: 410, json: () => Promise.resolve({}) } as Response);
 
     sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
     await flushPromises(); // Flush `fetch`
@@ -134,7 +135,10 @@ describe('DocumentCapturePolling', () => {
     sandbox
       .stub(global, 'fetch')
       .withArgs('/status')
-      .resolves({ status: 429, json: () => Promise.resolve({ redirect: '#rate_limited' }) });
+      .resolves({
+        status: 429,
+        json: () => Promise.resolve({ redirect: '#rate_limited' }),
+      } as Response);
 
     sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
     await flushPromises(); // Flush `fetch`
@@ -155,7 +159,7 @@ describe('DocumentCapturePolling', () => {
     sandbox
       .stub(global, 'fetch')
       .withArgs('/status')
-      .resolves({ status: 202, json: () => Promise.resolve({}) });
+      .resolves({ status: 202, json: () => Promise.resolve({}) } as Response);
 
     for (let i = MAX_DOC_CAPTURE_POLL_ATTEMPTS; i; i--) {
       sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
@@ -173,9 +177,7 @@ describe('DocumentCapturePolling', () => {
     document.body.innerHTML = `
       <form class="link-sent-continue-button-form"><button>Submit</button></form>
     `;
-    const form = /** @type {HTMLFormElement} */ (
-      document.querySelector('.link-sent-continue-button-form')
-    );
+    const form = document.querySelector('.link-sent-continue-button-form') as HTMLFormElement;
     subject = new DocumentCapturePolling({
       statusEndpoint: '/status',
       elements: { backLink: null, form },
@@ -210,7 +212,7 @@ describe('DocumentCapturePolling', () => {
       sandbox
         .stub(global, 'fetch')
         .withArgs('/status')
-        .resolves({ status: 200, json: () => Promise.resolve({}) });
+        .resolves({ status: 200, json: () => Promise.resolve({}) } as Response);
       subject.bind();
       sandbox.clock.tick(DOC_CAPTURE_POLL_INTERVAL);
       await flushPromises(); // Flush `fetch`

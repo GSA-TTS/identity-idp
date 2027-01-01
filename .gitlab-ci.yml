@@ -14,6 +14,11 @@ variables:
   PKI_IMAGE_TAG: 'main'
   DASHBOARD_IMAGE_TAG: 'main'
   APPLICATION_MANIFEST: dockerfiles/application.yaml
+  # npm otherwise sends an audit request after every `npm ci` and `npm install`. That request
+  # intermittently stalls for about 50 s, and the result goes unused in CI. Dependencies are
+  # audited by `make audit` (audit_packages_scheduled) and gemnasium, which run `npm audit`
+  # explicitly and are unaffected by this setting.
+  NPM_CONFIG_AUDIT: 'false'
 
 default:
   image: '${ECR_REGISTRY}/idp/ci@${IDP_CI_SHA}'
@@ -27,6 +32,11 @@ default:
 .npm_install: &npm_install
   - npm ci --cache=.npm-cache
 
+# Skips `npm ci` when node_modules was restored from the cache that `install` pushes. Use with
+# *node_modules_cache.
+.npm_install_unless_cached: &npm_install_unless_cached
+  - '[ -d node_modules/.bin ] || npm ci --cache=.npm-cache'
+
 .npm_production_install: &npm_production_install
   - npm ci --omit=dev --cache=.npm-cache
 
@@ -39,8 +49,12 @@ default:
       - vendor/ruby
     policy: pull
 
+  # Each key has an explicit prefix. Without one, GitLab prefixes a `key: files` key with the
+  # entry's position in the job's `cache` list (e.g. `1_package-lock-<sha>`), so the same cache
+  # listed at a different position in another job resolves to a key that was never pushed.
   - &npm_cache
     key:
+      prefix: npm-cache
       files:
         - package-lock.json
     paths:
@@ -49,10 +63,27 @@ default:
 
   - &npm_production_cache
     key:
+      prefix: npm-cache
       files:
         - package-lock.json
     paths:
       - .npm-cache/
+    policy: pull
+
+  # The installed dev dependencies, including the output of the postinstall scripts, so that
+  # test jobs can skip `npm ci`. Keyed on the lockfile and the patch-package patches. On a miss
+  # (a pipeline that changes either), jobs run `npm ci` as before. Production builds (js_build)
+  # still run their own `npm ci --omit=dev`.
+  - &node_modules_cache
+    key:
+      prefix: node-modules
+      files:
+        - package-lock.json
+        - patches/*
+    paths:
+      - node_modules/
+      - app/javascript/packages/*/node_modules/
+      - app/javascript/packages/analytics/digital-analytics-program.js
     policy: pull
 
   - &assets_cache
@@ -82,6 +113,9 @@ install:
   stage: build
   variables:
     RAILS_ENV: test
+    # assets:precompile otherwise runs `npm install` once for jsbundling and once for
+    # cssbundling, after `npm ci` has already installed everything.
+    SKIP_YARN_INSTALL: 'true'
   cache:
     - <<: *ruby_cache
       policy: pull-push
@@ -276,6 +310,7 @@ specs:
   parallel: 22
   cache:
     - <<: *ruby_cache
+    - <<: *node_modules_cache
     - <<: *npm_cache
     - <<: *assets_cache
   variables:
@@ -309,7 +344,7 @@ specs:
       junit: rspec.xml
   script:
     - *bundle_install
-    - *npm_install
+    - *npm_install_unless_cached
     - cp config/application.yml.default config/application.yml
     - cp config/service_providers.localdev.yml config/service_providers.yml
     - cp config/agencies.localdev.yml config/agencies.yml
@@ -337,11 +372,12 @@ lint:
     - job: install
   cache:
     - <<: *ruby_cache
+    - <<: *node_modules_cache
     - <<: *npm_cache
     - <<: *assets_cache
   script:
     - *bundle_install
-    - *npm_install
+    - *npm_install_unless_cached
     - make lint
   artifacts:
     expire_in: 31d
@@ -362,6 +398,7 @@ js_build:
     - <<: *npm_production_cache
   variables:
     NODE_ENV: 'production'
+    SKIP_YARN_INSTALL: 'true'
   script:
     - *bundle_install
     - *npm_production_install
@@ -375,9 +412,13 @@ js_tests:
   needs:
     - job: install
   cache:
+    # js_tests pushes the node_modules cache because it is off the critical path. Uploading it
+    # from install would delay every spec shard.
+    - <<: *node_modules_cache
+      policy: pull-push
     - <<: *npm_cache
   script:
-    - *npm_install
+    - *npm_install_unless_cached
     - npm run test
 
 prepare_deploy:

@@ -10,6 +10,14 @@ All contributors, internal or external, must read this project’s CONTRIBUTING 
 
 If you have any questions, please feel free to open an issue on this project.
 
+## Before you change something
+
+- **Keep personal information out of logs.** That includes analytics events and anything in a `FormResponse`.
+- **Put text in all four languages.** Strings live in `config/locales`, not in code. Run `make normalize_yaml` after editing them.
+- **Add a changelog line.** One commit in each pull request needs one. [Changelog Messages](#changelog-messages) has the format.
+
+If you change these rules, change them in [`AGENTS.md`](AGENTS.md) too.
+
 ## Pull request guidelines
 
 Below are rules we strive to follow to achieve maintainable and consistent code.
@@ -122,7 +130,3 @@ dedication. By submitting a pull request, you are agreeing to comply
 with this waiver of copyright interest.
 
 [CC0]: https://creativecommons.org/publicdomain/zero/1.0/
-[FormResponse]: https://github.com/18F/identity-idp/blob/master/app/services/form_response.rb
-[EmailConfirmationTokenValidator]: https://github.com/18F/identity-idp/blob/master/app/services/email_confirmation_token_validator.rb
-[PasswordForm]: https://github.com/18F/identity-idp/blob/master/app/forms/password_form.rb
-[cache poisoning attacks]: https://github.com/rails/rails/issues/29893
