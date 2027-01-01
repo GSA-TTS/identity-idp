@@ -9557,6 +9557,11 @@ module AnalyticsEvents
     )
   end
 
+  # Tracks when the the user has clicked the "More Options" view on the MFA selection
+  def user_registration_2fa_setup_more_options_clicked(**extra)
+    track_event(:user_registration_2fa_setup_more_options_clicked, **extra)
+  end
+
   # Tracks when user visits MFA selection page
   # @param [Integer] enabled_mfa_methods_count Number of enabled MFA methods on the account
   # @param [Boolean] gov_or_mil_email Whether registered user has government email

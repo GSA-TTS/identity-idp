@@ -55,6 +55,20 @@ RSpec.describe FrontendLogController do
           expect(json[:success]).to eq(true)
         end
 
+        context 'for the MFA more options button' do
+          let(:event) { 'user_registration_2fa_setup_more_options_clicked' }
+
+          it 'succeeds' do
+            action
+
+            expect(@analytics).to have_logged_event(
+              :user_registration_2fa_setup_more_options_clicked,
+            )
+            expect(response).to have_http_status(:ok)
+            expect(json[:success]).to eq(true)
+          end
+        end
+
         context 'with payload' do
           let(:selected_location) { 'Bethesda' }
           let(:flow_path) { 'standard' }

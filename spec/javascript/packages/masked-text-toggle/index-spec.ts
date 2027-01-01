@@ -32,7 +32,7 @@ describe('MaskedTextToggle', () => {
     `;
   });
 
-  const getToggle = () => screen.getByRole('checkbox');
+  const getToggle = () => screen.getByRole<HTMLInputElement>('checkbox');
   const initialize = () => new MaskedTextToggle(getToggle()).bind();
 
   it('sets initial visibility', async () => {
