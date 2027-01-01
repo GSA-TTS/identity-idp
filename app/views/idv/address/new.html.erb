@@ -22,6 +22,7 @@
                 required: true,
                 maxlength: 255,
                 autocomplete: 'address-line1',
+                error_message: @address_form.errors[:address1].first,
               ) %>
           <%= render NDS::InputComponent.new(
                 form: f,
@@ -29,6 +30,7 @@
                 label: t('idv.form.address2'),
                 maxlength: 255,
                 autocomplete: 'address-line2',
+                error_message: @address_form.errors[:address2].first,
               ) %>
           <%= render NDS::InputComponent.new(
                 form: f,
@@ -37,28 +39,31 @@
                 required: true,
                 maxlength: 255,
                 autocomplete: 'address-level2',
+                error_message: @address_form.errors[:city].first,
               ) %>
-          <div class="usa-form-group">
-            <%= f.label :state, t('idv.form.state'), class: 'usa-sr-only' %>
-            <%= f.select(
-                  :state,
-                  us_states_territories,
-                  { include_blank: t('idv.form.state') },
-                  class: 'usa-select',
-                  required: true,
-                  autocomplete: 'address-level1',
-                ) %>
-          </div>
+          <%= render NDS::SelectComponent.new(
+                form: f,
+                attribute: :state,
+                label: t('idv.form.state'),
+                choices: us_states_territories,
+                prompt: t('in_person_proofing.form.address.state_prompt'),
+                selected: @address_form.state,
+                error_message: @address_form.errors[:state].first,
+                required: true,
+                autocomplete: 'address-level1',
+              ) %>
+          <%# numeric inputmode for the mobile numeric keypad %>
           <%= render NDS::InputComponent.new(
                 form: f,
                 attribute: :zipcode,
-                type: :tel,
                 label: t('idv.form.zipcode'),
                 required: true,
                 pattern: '(\d{5}([\-]\d{4})?)',
                 class: 'zipcode',
+                inputmode: 'numeric',
                 autocomplete: 'postal-code',
                 error_messages: { patternMismatch: t('idv.errors.pattern_mismatch.zipcode') },
+                error_message: @address_form.errors[:zipcode].first,
               ) %>
         <% end %>
       <% end %>

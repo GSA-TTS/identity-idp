@@ -59,4 +59,54 @@ RSpec.feature 'NDS form validation', :js do
 
     expect(page).not_to have_current_path(new_user_session_path, ignore_query: true)
   end
+
+  context 'on the identity verification welcome page' do
+    before { visit test_nds_page_path(page: 'idv-welcome', ui_test_bucket: 'nds') }
+
+    scenario 'submitting without consent shows an error and focuses the checkbox' do
+      click_button t('doc_auth.buttons.continue')
+
+      checkbox = find('#doc_auth_idv_consent_given', visible: :all)
+      error = find('.usa-input__error--visible', text: t('forms.validation.required_checkbox'))
+      expect(checkbox['aria-invalid']).to eq('true')
+      expect(checkbox['aria-describedby'].split).to include(error['id'])
+      expect(page.evaluate_script('document.activeElement.id')).to eq(checkbox['id'])
+
+      find('label[for="doc_auth_idv_consent_given"]').click(x: 5, y: 5)
+
+      expect(page).not_to have_css('.usa-input__error--visible')
+    end
+  end
+
+  context 'on the identity verification address page' do
+    before { visit test_nds_page_path(page: 'idv-address', ui_test_bucket: 'nds') }
+
+    let(:state_field) { find_field(t('idv.form.state')) }
+    let(:zipcode_field) { find_field(t('idv.form.zipcode')) }
+
+    scenario 'an empty form shows an error on each required field' do
+      click_button t('forms.buttons.continue')
+
+      expect(page).to have_css('.usa-error-message', count: 4)
+      expect(page).not_to have_content(t('components.input.errors.tel'))
+      expect(state_field['aria-invalid']).to eq('true')
+      expect(zipcode_field['aria-invalid']).to eq('true')
+    end
+
+    scenario 'a missing state moves focus to its visible field' do
+      fill_in t('idv.form.address1'), with: '123 Main St'
+      fill_in t('idv.form.city'), with: 'Arlington'
+      click_button t('forms.buttons.continue')
+
+      expect(page).to have_css('.usa-error-message', count: 2)
+      expect(page.evaluate_script('document.activeElement.id')).to eq(state_field['id'])
+    end
+
+    scenario 'the ZIP code is masked and accepts 9 digits' do
+      zipcode_field.send_keys('12345a6789')
+
+      expect(zipcode_field.value).to eq('12345-6789')
+      expect(page.evaluate_script('arguments[0].validity.valid', zipcode_field)).to eq(true)
+    end
+  end
 end

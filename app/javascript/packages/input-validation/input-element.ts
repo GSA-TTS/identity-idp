@@ -12,9 +12,13 @@ const NDS_FORM_VALIDATION_READY = 'ndsFormValidationReady';
 const IGNORE_BLUR_VALIDATION = 'ndsIgnoreBlurValidation';
 const NDS_OVERFLOW_SCROLL_FADE_READY = 'ndsOverflowScrollFadeReady';
 const OVERFLOW_FADE_THRESHOLD = 1;
-const VALIDATION_CONTROL_SELECTOR = '.usa-input__control, .validated-field__input';
+/** A checkbox whose own input is off screen, so the browser's message would have nowhere to show. */
+const CHECKBOX_FIELD_SELECTOR = '[data-nds-checkbox-field]';
+/** Controls that show an NDS error in place of the browser's validation message. */
+const NDS_CONTROL_SELECTOR = `.usa-input__control, ${CHECKBOX_FIELD_SELECTOR} input[type='checkbox']`;
+const VALIDATION_CONTROL_SELECTOR = `${NDS_CONTROL_SELECTOR}, .validated-field__input`;
 /** Wrapper holding an NDS control with its label, `data-nds-validation-messages` and error region. */
-const FIELD_CONTAINER_SELECTOR = '.usa-input, .input-otp';
+const FIELD_CONTAINER_SELECTOR = `.usa-input, .input-otp, ${CHECKBOX_FIELD_SELECTOR}`;
 const FIELD_SHELL_SELECTOR = '.usa-input__phone-shell, .usa-input__shell, .input-otp__shell';
 
 type ValidationControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -71,6 +75,14 @@ const firstInvalidControl = (form: HTMLFormElement) =>
       isValidationControl(element) && element.willValidate && !element.validity.valid,
   );
 
+/** The select-only combo box moves its native select off screen behind a visible field. */
+const focusTarget = (control: ValidationControl | undefined): HTMLElement | null | undefined =>
+  (control instanceof HTMLSelectElement &&
+    control
+      .closest('.usa-combo-box[data-select-only]')
+      ?.querySelector<HTMLInputElement>('.usa-combo-box__input')) ||
+  control;
+
 const pendingFocusForms = new WeakSet<HTMLFormElement>();
 
 /**
@@ -86,12 +98,12 @@ const focusFirstInvalidControl = (form: HTMLFormElement) => {
   pendingFocusForms.add(form);
   setTimeout(() => {
     pendingFocusForms.delete(form);
-    const control = firstInvalidControl(form);
-    if (control && document.activeElement !== control) {
-      control.focus();
+    const target = focusTarget(firstInvalidControl(form));
+    if (target && document.activeElement !== target) {
+      target.focus();
     }
   });
-  firstInvalidControl(form)?.focus();
+  focusTarget(firstInvalidControl(form))?.focus();
 };
 
 /**
@@ -765,9 +777,7 @@ export const enhanceInputValidation = (root: ParentNode = document) => {
 
   // Only controls with an NDS error region take over the browser's validation message.
   controls
-    .filter(
-      (control) => control.classList.contains('usa-input__control') && !!fieldContainer(control),
-    )
+    .filter((control) => control.matches(NDS_CONTROL_SELECTOR) && !!fieldContainer(control))
     .forEach(bindInputValidation);
 
   const forms = new Set<HTMLFormElement>();

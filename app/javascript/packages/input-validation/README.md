@@ -28,6 +28,18 @@ inputs and controls by data attribute hooks:
 </div>
 ```
 
+A required checkbox can use the same inline error. Wrap the checkbox and its error
+region in an element with `data-nds-checkbox-field`:
+
+```html
+<div data-nds-checkbox-field data-nds-validation-messages="{…}">
+  <div class="usa-checkbox">…</div>
+  <p class="usa-input__error" data-nds-error aria-live="polite">
+    <span class="usa-input__error-inner"></span>
+  </p>
+</div>
+```
+
 ## Behavior
 
 - **Phone formatting:** inputs marked `data-nds-phone-input` are formatted with

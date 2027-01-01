@@ -681,6 +681,95 @@ describe('InputComponent validation', () => {
     });
   });
 
+  context('with a required checkbox whose input is off screen', () => {
+    const renderForm = () => {
+      document.body.innerHTML = `
+        <form>
+          <div
+            data-nds-checkbox-field
+            data-nds-validation-messages='${JSON.stringify({ valueMissing: 'Check this box' })}'
+          >
+            <div class="usa-checkbox">
+              <input
+                id="consent"
+                type="checkbox"
+                required
+                class="usa-checkbox__input"
+                aria-describedby="consent-info"
+                aria-invalid="false"
+              >
+              <label class="usa-checkbox__label" for="consent">
+                <span id="consent-info">I agree</span>
+              </label>
+            </div>
+            <p class="usa-input__error" data-nds-error id="consent_error" aria-live="polite">
+              <span class="usa-input__error-inner"></span>
+            </p>
+          </div>
+          <button>Continue</button>
+        </form>
+      `;
+      const submitted = sinon.stub().callsFake((event: Event) => event.preventDefault());
+      document.querySelector('form')!.addEventListener('submit', submitted);
+      normalizeInputErrors();
+      enhanceInputValidation();
+      return {
+        checkbox: document.querySelector<HTMLInputElement>('#consent')!,
+        error: document.querySelector<HTMLElement>('#consent_error')!,
+        submit: document.querySelector('button')!,
+        submitted,
+      };
+    };
+
+    it('shows an inline error tied to the checkbox and focuses it', async () => {
+      const { checkbox, error, submit, submitted } = renderForm();
+
+      await userEvent.click(submit);
+
+      expect(submitted).not.to.have.been.called();
+      expect(error.classList.contains('usa-input__error--visible')).to.be.true();
+      expect(checkbox.getAttribute('aria-invalid')).to.equal('true');
+      expect(computeAccessibleDescription(checkbox)).to.equal('I agree Check this box');
+      expect(document.activeElement).to.equal(checkbox);
+    });
+
+    it('clears the error once the box is checked, and submits', async () => {
+      const { checkbox, error, submit, submitted } = renderForm();
+
+      await userEvent.click(submit);
+      await userEvent.click(checkbox);
+
+      expect(error.classList.contains('usa-input__error--visible')).to.be.false();
+      expect(checkbox.getAttribute('aria-invalid')).to.equal('false');
+      expect(checkbox.getAttribute('aria-describedby')).to.equal('consent-info');
+
+      await userEvent.click(submit);
+      expect(submitted).to.have.been.calledOnce();
+    });
+  });
+
+  it('focuses the visible field of a select-only combo box, not its off-screen select', async () => {
+    document.body.innerHTML = `
+      <form>
+        <div class="usa-combo-box" data-select-only>
+          <select required aria-hidden="true" tabindex="-1"><option value=""></option></select>
+          <input id="state" class="usa-combo-box__input" readonly>
+        </div>
+        <div class="usa-input">
+          <div class="usa-input__shell">
+            <input id="zipcode" required class="usa-input__control">
+          </div>
+        </div>
+        <button>Continue</button>
+      </form>
+    `;
+    enhanceInputValidation();
+
+    await userEvent.click(document.querySelector('button')!);
+
+    expect(document.activeElement!.id).to.equal('state');
+  });
+
   it('validates NDS selects on blur', () => {
     document.body.innerHTML = `
       <form>
