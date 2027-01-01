@@ -55,6 +55,7 @@ RSpec.feature 'passport chip hand-off step' do
       expect(page).to have_current_path(idv_choose_id_type_path)
       expect(page).to have_content(t('doc_auth.headings.choose_id_type'))
       expect(app_endpoint_status(withdrawn.uuid)).to eq(410)
+      expect(app_endpoint_status(withdrawn.uuid, 'passkey')).to eq(410)
 
       visit idv_choose_id_type_path
       expect(page).to have_current_path(idv_choose_id_type_path)
@@ -131,6 +132,7 @@ RSpec.feature 'passport chip hand-off step' do
       expect(DocumentCaptureSession.last.document_type_requested)
         .to eq(Idp::Constants::DocumentTypes::STATE_ID_CARD)
       expect(app_endpoint_status(withdrawn.uuid)).to eq(410)
+      expect(app_endpoint_status(withdrawn.uuid, 'passkey')).to eq(410)
 
       visit idv_choose_id_type_path
       expect(page).to have_current_path(idv_choose_id_type_path)

@@ -47,6 +47,20 @@ RSpec.describe Idv::PassportChipPasskeyConfirmationsController do
       expect_delivered_email_count(1)
     end
 
+    it 'adds nothing when the second factor was too long ago, and keeps the passkey waiting' do
+      PassportChip::PendingPasskey.keep(pending)
+      expire_reauthn_window
+
+      put :update
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(JSON.parse(response.body)).to eq(
+        'added' => false, 'error' => 'reauthentication_required',
+      )
+      expect(user.reload.webauthn_configurations).to be_empty
+      expect(PassportChip::PendingPasskey.for(uuid)).to be_present
+    end
+
     it 'adds nothing when no passkey is waiting' do
       put :update
 
