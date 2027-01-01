@@ -1286,7 +1286,7 @@ describe('document-capture/components/acuant-capture', () => {
     it('does not report manual capture when the photo that reaches the limit is good', async () => {
       const trackEvent = sinon.spy();
       const { getByText, findByText } = render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <DeviceContext.Provider value={{ isMobile: true }}>
             <FailedCaptureAttemptsContextProvider
               maxCaptureAttemptsBeforeNativeCamera={10}
