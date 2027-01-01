@@ -182,6 +182,12 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
       stub_analytics
       stub_attempts_tracker
     end
+
+    it 'raises ParameterMissing (400) when reset_password_form is not a hash' do
+      [{ reset_password_form: 'x' }, { reset_password_form: ['x'] }].each do |params|
+        expect { put :update, params: }.to raise_error(ActionController::ParameterMissing)
+      end
+    end
     context 'user submits new password after token expires' do
       it 'redirects to page where user enters email for password reset token' do
         raw_reset_token, db_confirmation_token =
@@ -634,6 +640,12 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
       stub_analytics
       stub_attempts_tracker
     end
+
+    it 'raises ParameterMissing (400) when password_reset_email_form is not a hash' do
+      [{ password_reset_email_form: 'x' }, { password_reset_email_form: ['x'] }].each do |params|
+        expect { put :create, params: }.to raise_error(ActionController::ParameterMissing)
+      end
+    end
     context 'no user matches email' do
       let(:email) { 'nonexistent@example.com' }
 
@@ -770,12 +782,12 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
       expect(response).to render_template :new
     end
 
-    it 'renders new if email is a Hash' do
+    it 'raises ParameterMissing (400) if email is a Hash' do
       expect(@attempts_api_tracker).not_to receive(:forgot_password_email_sent)
 
-      post :create, params: { password_reset_email_form: { email: { foo: 'bar' } } }
-
-      expect(response).to render_template(:new)
+      expect do
+        post :create, params: { password_reset_email_form: { email: { foo: 'bar' } } }
+      end.to raise_error(ActionController::ParameterMissing)
     end
 
     context 'with reCAPTCHA validation enabled' do

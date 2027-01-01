@@ -76,6 +76,12 @@ RSpec.describe Users::SessionsController, devise: true do
       stub_attempts_tracker
     end
 
+    it 'raises ParameterMissing (400) when user is not a hash' do
+      [{ user: 'x' }, { user: ['x'] }].each do |params|
+        expect { post :create, params: }.to raise_error(ActionController::ParameterMissing)
+      end
+    end
+
     context 'successful authentication' do
       let(:user) { create(:user, :fully_registered) }
 

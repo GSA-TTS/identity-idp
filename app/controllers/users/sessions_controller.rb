@@ -179,7 +179,7 @@ module Users
     end
 
     def auth_params
-      params.require(:user).permit(:email, :password)
+      params.expect(user: [:email, :password])
     end
 
     def set_analytics_user_from_params
