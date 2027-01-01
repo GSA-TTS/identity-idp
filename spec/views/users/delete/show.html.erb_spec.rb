@@ -49,6 +49,23 @@ RSpec.describe 'users/delete/show.html.erb' do
     expect(rendered).to have_button(t('users.delete.actions.delete'))
   end
 
+  [false, true].each do |nds|
+    context "with an account that has no password and nds_layout? #{nds}" do
+      let(:user) { build_stubbed(:user, :with_webauthn_platform, password: nil) }
+
+      it 'does not ask for one' do
+        allow(view).to receive(:nds_layout?).and_return(nds)
+        render
+
+        expect(rendered).to have_css("form[action='#{account_delete_path}']")
+        expect(rendered).to have_button(t('users.delete.actions.delete'))
+        expect(rendered).to have_content(t('users.delete.subheading'))
+        expect(rendered).to_not have_css('input[type=password]')
+        expect(rendered).to_not have_content(t('users.delete.instructions'))
+      end
+    end
+  end
+
   it 'contains link to cancel delete account link' do
     render
 

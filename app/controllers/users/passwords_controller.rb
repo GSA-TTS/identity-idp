@@ -113,6 +113,8 @@ module Users
       if @update_user_password_form.personal_key.present?
         user_session[:personal_key] = @update_user_password_form.personal_key
         manage_personal_key_url
+      elsif user_session.delete(:creating_password_for_idv)
+        idv_enter_password_url
       else
         account_path
       end

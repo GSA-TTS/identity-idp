@@ -71,8 +71,21 @@ RSpec.describe 'native app digital ID verification' do
         app_form(containing: { mask: 'code' }),
         { { mask: 'code' } => Telephony::Test::Message.messages.last.otp },
       )
-      # Where it stops for now: the account has no password to protect the profile with
+      # The account has no password yet, and the last step encrypts what was verified with one
+      expect(app_page['path']).to eq('/manage/password')
+      app_submit(
+        app_form(action: '/manage/password'),
+        { { name: 'update_user_password_form[password]' } => 'salty new password',
+          { name: 'update_user_password_form[password_confirmation]' } => 'salty new password' },
+      )
       expect(app_page['screen']).to eq('idv_enter_password')
+      app_submit(
+        app_form(action: '/verify/enter_password'), { { type: 'password' } => 'salty new password' }
+      )
+      expect(app_page['screen']).to eq('idv_personal_key')
+      verified = controller.current_user.active_profile.decrypt_pii('salty new password')
+      expect(verified.first_name).to eq('FAKEY')
+      expect(SsnFormatter.normalize(verified.ssn)).to eq(ssn.delete('-'))
     end
 
     context 'when the app added a passkey first' do
