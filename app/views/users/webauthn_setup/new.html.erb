@@ -30,7 +30,7 @@
         method: :patch,
         html: {
           id: 'webauthn-form',
-          data: { auto_trigger: @auto_trigger || nil, nds_submit_gate: true },
+          data: { auto_trigger: @auto_trigger || nil, nds_submit_gate: true, prf_salt: (UnlockKeys::Vault.prf_salt if @platform_authenticator) },
         },
       ) do |f| %>
     <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
@@ -42,6 +42,9 @@
     <%= hidden_field_tag :client_data_json, '', id: 'client_data_json' %>
     <%= hidden_field_tag :authenticator_data_value, '', id: 'authenticator_data_value' %>
     <%= hidden_field_tag :transports, '', id: 'transports' %>
+    <% if @platform_authenticator && UnlockKeys::Vault.enabled? %>
+      <%= hidden_field_tag :prf_output, '', id: 'prf_output', autocomplete: 'off' %>
+    <% end %>
     <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
 
     <%= render NDS::FormPageComponent.new(
@@ -166,7 +169,7 @@
       html: {
         class: 'margin-top-4 margin-bottom-1',
         id: 'webauthn-form',
-        data: { auto_trigger: @auto_trigger || nil },
+        data: { auto_trigger: @auto_trigger || nil, prf_salt: (UnlockKeys::Vault.prf_salt if @platform_authenticator) },
       },
     ) do |f| %>
   <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
@@ -178,6 +181,9 @@
   <%= hidden_field_tag :client_data_json, '', id: 'client_data_json' %>
   <%= hidden_field_tag :authenticator_data_value, '', id: 'authenticator_data_value' %>
   <%= hidden_field_tag :transports, '', id: 'transports' %>
+  <% if @platform_authenticator && UnlockKeys::Vault.enabled? %>
+    <%= hidden_field_tag :prf_output, '', id: 'prf_output', autocomplete: 'off' %>
+  <% end %>
 
   <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
   <% if !@platform_authenticator %>

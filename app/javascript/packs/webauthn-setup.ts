@@ -56,6 +56,7 @@ function webauthn() {
           .split(',')
           .filter(Boolean),
       ),
+      prfSalt: form.dataset.prfSalt || undefined,
     })
       .then((result) => {
         (document.getElementById('webauthn_id') as HTMLInputElement).value = result.webauthnId;
@@ -70,6 +71,10 @@ function webauthn() {
         if (result.transports) {
           (document.getElementById('transports') as HTMLInputElement).value =
             result.transports.join();
+        }
+        const prfOutputInput = document.getElementById('prf_output') as HTMLInputElement | null;
+        if (result.prfOutput && prfOutputInput) {
+          prfOutputInput.value = result.prfOutput;
         }
         (document.getElementById('webauthn-form') as HTMLFormElement).submit();
       })

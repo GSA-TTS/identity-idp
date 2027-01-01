@@ -3,6 +3,7 @@
 class PasswordCaptureController < ApplicationController
   include Ial2ProfileConcern
   include SiteKeyConcern
+  include PasskeyUnlockConcern
   include TwoFactorAuthenticatableMethods
   include SecureHeadersConcern
   include Idv::HistoricalAttemptsConcern
@@ -42,6 +43,7 @@ class PasswordCaptureController < ApplicationController
   def handle_valid_password
     cache_profiles(password)
     unlock_site_key(password)
+    unlock_with_password(password)
     track_site_key_unlock_attempt
     cache_user_proofing_events(password:)
     session[:password_attempts] = 0

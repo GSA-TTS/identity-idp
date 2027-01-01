@@ -8,6 +8,7 @@ module Users
   class PasskeyLoginController < ApplicationController
     include TwoFactorAuthenticatableMethods
     include NewDeviceConcern
+    include PasskeyUnlockConcern
 
     before_action :confirm_passkey_sign_in_enabled
     before_action :redirect_signed_in_user
@@ -84,6 +85,8 @@ module Users
         auth_method: TwoFactorAuthenticatable::AuthMethod::WEBAUTHN_PLATFORM,
         extra_analytics: { passkey_sign_in: true },
       )
+      # The form only accepts assertions in which the authenticator verified the user.
+      unlock_with_passkey(webauthn_configuration: form.webauthn_configuration, user_verified: true)
       next_step
     end
 

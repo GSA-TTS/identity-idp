@@ -4,5 +4,6 @@ export { default as verifyWebauthnDevice } from './verify-webauthn-device';
 export { default as isExpectedWebauthnError } from './is-expected-error';
 export { default as isWebauthnPlatformAuthenticatorAvailable } from './is-webauthn-platform-authenticator-available';
 export * from './converters';
+export * from './prf';
 
 export type { VerifyCredentialDescriptor } from './verify-webauthn-device';

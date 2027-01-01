@@ -251,6 +251,42 @@ RSpec.describe TwoFactorAuthentication::WebauthnVerificationController do
           )
         end
 
+        context 'with a PRF result from the passkey' do
+          let(:prf_output) { Base64.strict_encode64(SecureRandom.random_bytes(32)) }
+          let(:vault) { instance_double(UnlockKeys::Vault, unlock_with_passkey: :unlocked) }
+
+          before do
+            allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(true)
+            allow(UnlockKeys::Vault).to receive(:new).and_return(vault)
+          end
+
+          it 'does not unlock anything when the authenticator did not verify the user' do
+            patch :confirm, params: params.merge(prf_output:)
+
+            expect(vault).not_to have_received(:unlock_with_passkey)
+          end
+
+          it 'unlocks with the passkey when the authenticator verified the user' do
+            allow_any_instance_of(WebauthnVerificationForm).to receive(:user_verified?)
+              .and_return(true)
+
+            patch :confirm, params: params.merge(prf_output:)
+
+            expect(vault).to have_received(:unlock_with_passkey)
+              .with(webauthn_configuration, prf_output)
+          end
+
+          it 'does not unlock anything while the feature is disabled' do
+            allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(false)
+            allow_any_instance_of(WebauthnVerificationForm).to receive(:user_verified?)
+              .and_return(true)
+
+            patch :confirm, params: params.merge(prf_output:)
+
+            expect(vault).not_to have_received(:unlock_with_passkey)
+          end
+        end
+
         context 'with existing device' do
           before do
             allow(controller).to receive(:new_device?).and_return(false)

@@ -1,4 +1,5 @@
 import { arrayBufferToBase64 } from './converters';
+import { prfExtensionInputs, extractPrfOutput } from './prf';
 
 /**
  * Response object with properties as possibly undefined where browser support varies.
@@ -25,6 +26,12 @@ interface EnrollOptions {
   challenge: BufferSource;
 
   excludeCredentials: PublicKeyCredentialDescriptor[];
+
+  /**
+   * Base64-encoded salt at which to evaluate the new passkey's PRF, so that it can unlock the
+   * user's encrypted data. The extension isn't requested when omitted.
+   */
+  prfSalt?: string;
 }
 
 interface EnrollResult {
@@ -37,6 +44,12 @@ interface EnrollResult {
   authenticatorDataFlagsValue?: number;
 
   transports?: string[];
+
+  /**
+   * Base64-encoded PRF result, for authenticators which can evaluate the PRF while creating the
+   * credential.
+   */
+  prfOutput?: string;
 }
 
 interface PublicKeyCredentialCreationOptionsWithHints extends PublicKeyCredentialCreationOptions {
@@ -82,6 +95,7 @@ async function enrollWebauthnDevice({
   user,
   challenge,
   excludeCredentials,
+  prfSalt,
 }: EnrollOptions): Promise<EnrollResult> {
   const credential = (await navigator.credentials.create({
     publicKey: {
@@ -99,11 +113,14 @@ async function enrollWebauthnDevice({
         // single-factor authenticator in combination with a memorized secret (password), proving
         // possession is sufficient, and a PIN ("something you know") is unnecessary friction that
         // contributes to abandonment or loss of access.
-        userVerification: 'discouraged',
+        // A passkey which may unlock the user's data is asked to verify the user, since its PRF
+        // result depends on whether it did.
+        userVerification: prfSalt ? 'preferred' : 'discouraged',
         authenticatorAttachment: platformAuthenticator ? 'platform' : 'cross-platform',
         residentKey: platformAuthenticator ? 'preferred' : undefined,
       },
       excludeCredentials,
+      ...(prfSalt ? { extensions: prfExtensionInputs(prfSalt) } : {}),
     } as PublicKeyCredentialCreationOptionsWithHints,
   })) as PublicKeyCredential;
 
@@ -113,13 +130,20 @@ async function enrollWebauthnDevice({
     ? new Uint8Array(authenticatorData)[32]
     : undefined;
 
-  return {
+  const result: EnrollResult = {
     webauthnId: arrayBufferToBase64(credential.rawId),
     attestationObject: arrayBufferToBase64(response.attestationObject),
     clientDataJSON: arrayBufferToBase64(response.clientDataJSON),
     authenticatorDataFlagsValue,
     transports: response.getTransports?.(),
   };
+
+  const prfOutput = prfSalt ? extractPrfOutput(credential) : undefined;
+  if (prfOutput) {
+    result.prfOutput = prfOutput;
+  }
+
+  return result;
 }
 
 export default enrollWebauthnDevice;

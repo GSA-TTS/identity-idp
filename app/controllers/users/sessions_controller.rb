@@ -7,6 +7,7 @@ module Users
     include RememberDeviceConcern
     include Ial2ProfileConcern
     include SiteKeyConcern
+    include PasskeyUnlockConcern
     include Api::CsrfTokenConcern
     include ForcedReauthenticationConcern
     include NewDeviceConcern
@@ -218,6 +219,7 @@ module Users
          (site_key_wanted? || current_user.site_key.present?)
         unlock_site_key(auth_params[:password], repair: false)
       end
+      unlock_with_password(auth_params[:password])
       cache_user_proofing_events(password: auth_params[:password])
       set_new_device_session(nil)
       event, = create_user_event(:sign_in_before_2fa)
