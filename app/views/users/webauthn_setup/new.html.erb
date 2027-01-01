@@ -30,7 +30,7 @@
         method: :patch,
         html: {
           id: 'webauthn-form',
-          data: { auto_trigger: @auto_trigger || nil, nds_submit_gate: true },
+          data: { auto_trigger: @auto_trigger || nil },
         },
       ) do |f| %>
     <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
@@ -133,7 +133,6 @@
         ) %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
   <%= javascript_packs_tag_once 'webauthn-setup' %>
 <% else %>
 <% self.title = @presenter.page_title %>
