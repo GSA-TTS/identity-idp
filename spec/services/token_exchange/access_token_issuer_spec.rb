@@ -75,6 +75,19 @@ RSpec.describe TokenExchange::AccessTokenIssuer do
       )
     end
 
+    it 'names the issuer the way discovery and ID tokens do' do
+      jwt = JWE.decrypt(subject.token, target_private_key)
+      payload = JWT.decode(
+        jwt,
+        Rails.application.config.oidc_public_key,
+        true,
+        algorithm: IdTokenBuilder::JWT_SIGNING_ALGORITHM,
+      ).first
+
+      expect(payload['iss']).to eq(OpenidConnectConfigurationPresenter.new.configuration[:issuer])
+      expect(payload['iss']).to eq(Rails.application.routes.url_helpers.root_url)
+    end
+
     it 'encrypts to the target through the shared encryptor, naming the key in the header' do
       header = JSON.parse(Base64.urlsafe_decode64(subject.token.split('.').first))
 
