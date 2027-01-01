@@ -368,6 +368,36 @@ RSpec.describe TwoFactorAuthentication::OtpVerificationController do
           end
         end
 
+        context 'when the user already has face or touch unlock' do
+          it 'does not recommend the webauthn platform upsell' do
+            create(:webauthn_configuration, :platform_authenticator, user: subject.current_user)
+            allow(subject).to receive(:mobile?).and_return(true)
+            subject.current_user.update(webauthn_platform_recommended_dismissed_at: nil)
+            controller.user_session[:platform_authenticator_available] = true
+            post :create, params: {
+              code: subject.current_user.reload.direct_otp,
+              otp_delivery_preference: 'sms',
+            }
+
+            expect(response).to redirect_to account_path
+          end
+        end
+
+        context 'when the user has only a security key' do
+          it 'redirects to the webauthn platform recommendation' do
+            create(:webauthn_configuration, user: subject.current_user)
+            allow(subject).to receive(:mobile?).and_return(true)
+            subject.current_user.update(webauthn_platform_recommended_dismissed_at: nil)
+            controller.user_session[:platform_authenticator_available] = true
+            post :create, params: {
+              code: subject.current_user.reload.direct_otp,
+              otp_delivery_preference: 'sms',
+            }
+
+            expect(response).to redirect_to webauthn_platform_recommended_path
+          end
+        end
+
         context 'when the user was already shown the auto passkey prompt' do
           it 'does not recommend the webauthn platform upsell' do
             allow(subject).to receive(:mobile?).and_return(true)
