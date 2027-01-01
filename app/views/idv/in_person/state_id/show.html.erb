@@ -57,6 +57,7 @@
                   value: pii[:first_name],
                   maxlength: 255,
                   required: true,
+                  autocomplete: 'given-name',
                   error_message: form.errors[:first_name].first,
                 ) %>
             <%= render NDS::InputComponent.new(
@@ -66,6 +67,7 @@
                   value: pii[:last_name],
                   maxlength: 255,
                   required: true,
+                  autocomplete: 'family-name',
                   error_message: form.errors[:last_name].first,
                 ) %>
             <div>
@@ -200,6 +202,7 @@
                     value: pii[:identity_doc_address1],
                     maxlength: 255,
                     required: true,
+                    autocomplete: 'address-line1',
                     error_message: form.errors[:identity_doc_address1].first,
                   ) %>
               <%= render NDS::InputComponent.new(
@@ -208,6 +211,7 @@
                     label: t('in_person_proofing.form.state_id.address2'),
                     value: pii[:identity_doc_address2],
                     maxlength: 255,
+                    autocomplete: 'address-line2',
                     error_message: form.errors[:identity_doc_address2].first,
                   ) %>
               <%= render NDS::InputComponent.new(
@@ -217,6 +221,7 @@
                     value: pii[:identity_doc_city],
                     maxlength: 255,
                     required: true,
+                    autocomplete: 'address-level2',
                     error_message: form.errors[:identity_doc_city].first,
                   ) %>
               <%= render NDS::SelectComponent.new(
@@ -229,6 +234,7 @@
                     error_message: form.errors[:identity_doc_address_state].first,
                     class: 'address-state-selector',
                     required: true,
+                    autocomplete: 'address-level1',
                   ) %>
               <%# numeric inputmode for the mobile numeric keypad %>
               <%= render NDS::InputComponent.new(
@@ -237,6 +243,7 @@
                     label: t('in_person_proofing.form.state_id.zipcode'),
                     value: pii[:identity_doc_zipcode],
                     required: true,
+                    autocomplete: 'postal-code',
                     pattern: '\d{5}([\-]\d{4})?',
                     class: 'zipcode',
                     inputmode: 'numeric',
