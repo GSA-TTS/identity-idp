@@ -39,6 +39,14 @@ Rails.application.routes.draw do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
+      namespace :app do
+        get '/sign_in_approval' => 'sign_in_approvals#show'
+        put '/sign_in_approval' => 'sign_in_approvals#update'
+        post '/sign_in_approval/:id/approve' => 'sign_in_approvals#approve',
+             as: :approve_sign_in_approval
+        post '/sign_in_approval/:id/deny' => 'sign_in_approvals#deny', as: :deny_sign_in_approval
+      end
+
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
         delete '/piv_cac/:id' => 'piv_cac#destroy', as: nil

@@ -961,6 +961,8 @@ event_types.phone_removed: Numéro de téléphone supprimé
 event_types.piv_cac_disabled: Carte PIV/CAC désassociée
 event_types.piv_cac_enabled: Carte PIV/CAC associée
 event_types.sign_in_after_2fa: Connecté avec deuxième facteur
+event_types.sign_in_approval_disabled: Approbation des connexions sur votre téléphone désactivée
+event_types.sign_in_approval_enabled: Approbation des connexions sur votre téléphone activée
 event_types.sign_in_before_2fa: Connecté avec mot de passe
 event_types.sign_in_notification_timeframe_expired: Expiration du délai de notification autorisé pour se connecter à partir d’un nouvel appareil
 event_types.sign_in_unsuccessful_2fa: Échec de l’authentification

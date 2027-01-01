@@ -9166,6 +9166,46 @@ module AnalyticsEvents
     track_event('User Maximum Session Length Exceeded')
   end
 
+  # Someone approved or denied a computer's sign-in on their phone, or tried to.
+  # @param [String] answer 'approve' or 'deny'
+  # @param [Boolean] success Whether the request took the answer
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] issuer The service the computer is signing in to
+  # @param [Integer, nil] wrong_number_count How many wrong numbers were typed for this request
+  # @param [Integer, nil] webauthn_configuration_id Database ID of the passkey that signed
+  # @param [String, nil] webauthn_aaguid Model of the passkey provider
+  # @param [Array<String>, nil] webauthn_transports How the passkey connects
+  # @param [Hash<Symbol,Boolean>, nil] authenticator_data_flags What the passkey checked
+  # @param [String, nil] frontend_error Never set: the app doesn't report passkey errors
+  def sign_in_approval_answered(
+    answer:,
+    success:,
+    issuer:,
+    error_details: nil,
+    wrong_number_count: nil,
+    webauthn_configuration_id: nil,
+    webauthn_aaguid: nil,
+    webauthn_transports: nil,
+    authenticator_data_flags: nil,
+    frontend_error: nil,
+    **extra
+  )
+    track_event(
+      :sign_in_approval_answered,
+      answer:,
+      success:,
+      error_details:,
+      issuer:,
+      wrong_number_count:,
+      webauthn_configuration_id:,
+      webauthn_aaguid:,
+      webauthn_transports:,
+      authenticator_data_flags:,
+      frontend_error:,
+      **extra,
+    )
+  end
+
   # Someone who entered their password asked to approve the sign-in on their phone.
   # @param [Hash] recaptcha_annotation Details of reCAPTCHA annotation, if submitted
   def sign_in_approval_requested(recaptcha_annotation: nil, **extra)
@@ -9176,6 +9216,12 @@ module AnalyticsEvents
   # @param [Integer] deleted_count number of requests deleted
   def sign_in_approval_requests_deleted(deleted_count:, **extra)
     track_event(:sign_in_approval_requests_deleted, deleted_count:, **extra)
+  end
+
+  # Someone turned approving sign-ins on their phone on or off.
+  # @param [Boolean] enabled Whether it is now on
+  def sign_in_approval_setting_changed(enabled:, **extra)
+    track_event(:sign_in_approval_setting_changed, enabled:, **extra)
   end
 
   # User events missing sign_in_notification_timeframe_expired

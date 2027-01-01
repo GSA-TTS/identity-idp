@@ -35,6 +35,8 @@ class Event < ApplicationRecord
     max_attempts_reached: 28, # deprecated
     sp_user_consent_revoked: 29,
     sp_user_consent_granted: 30,
+    sign_in_approval_enabled: 31,
+    sign_in_approval_disabled: 32,
   }
 
   validates :event_type, presence: true

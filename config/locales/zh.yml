@@ -972,6 +972,8 @@ event_types.phone_removed: 电话号码已去掉。
 event_types.piv_cac_disabled: PIV/CAC 卡无关联
 event_types.piv_cac_enabled: PIV/CAC 卡已关联
 event_types.sign_in_after_2fa: 已使用第二个因素登录
+event_types.sign_in_approval_disabled: 已关闭用您的手机批准登录的功能
+event_types.sign_in_approval_enabled: 已开启用您的手机批准登录的功能
 event_types.sign_in_before_2fa: 已使用密码登录
 event_types.sign_in_notification_timeframe_expired: 从新设备登录的通知时间窗口已过
 event_types.sign_in_unsuccessful_2fa: 身份证实失败

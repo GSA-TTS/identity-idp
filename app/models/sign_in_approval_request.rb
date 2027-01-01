@@ -65,6 +65,11 @@ class SignInApprovalRequest < ApplicationRecord
     expires_at < Time.zone.now
   end
 
+  # @return [Integer] how many more times the person can type a number
+  def tries_left
+    [IdentityConfig.store.sign_in_approval_max_wrong_numbers - wrong_number_count, 0].max
+  end
+
   # @param number [String] what the person typed on the phone
   # @return [Symbol] :approved, :wrong_number, or :not_pending if the request had already ended
   def approve!(number:)
