@@ -93,6 +93,8 @@ account.links.delete_account: Eliminar
 account.links.regenerate_personal_key: Restablecer
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> requiere que vuelva a ingresar su correo electrónico y contraseña.'
 account.login.forgot_password: ¿Olvidó su contraseña?
+account.login.passkey: Inicie sesión con una clave de acceso
+account.login.passkey_hint: Usa el desbloqueo facial o táctil, o el bloqueo de pantalla de su dispositivo.
 account.login.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 account.login.piv_cac_on_website: '¿PIV o CAC? Inicie sesión en el sitio web.'
 account.login.tab_navigation: Pestañas para creación de cuentas
@@ -949,6 +951,8 @@ errors.messages.wrong_length.one: tiene la longitud incorrecta (debe ser de 1 c
 errors.messages.wrong_length.other: tiene la longitud incorrecta (debe ser de %{count} caracteres)
 errors.piv_cac_setup.unique_name: Ese nombre ya fue seleccionado. Elija un nombre diferente.
 errors.registration.terms: Antes de continuar, debe darnos permiso. Marque la casilla a continuación y luego haga clic en continuar.
+errors.sign_in.passkey.general: No pudimos iniciar su sesión con su clave de acceso. Vuelva a intentarlo o inicie sesión con su dirección de correo electrónico y contraseña.
+errors.sign_in.passkey.not_found: No pudimos encontrar una cuenta para esa clave de acceso. Inicie sesión con su dirección de correo electrónico y contraseña.
 errors.sign_in.sign_in_failure_limit: Superó el número máximo de intentos de inicio de sesión. Debe esperar %{time_left} antes de volver a intentarlo.
 errors.two_factor_auth_setup.must_select_additional_option: Seleccione un método de autenticación adicional.
 errors.two_factor_auth_setup.must_select_option: Seleccione un método de autenticación.

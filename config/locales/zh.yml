@@ -93,6 +93,8 @@ account.links.delete_account: 删除
 account.links.regenerate_personal_key: 重设
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> 需要你再次输入你的电邮和密码。'
 account.login.forgot_password: 忘记密码？
+account.login.passkey: 使用通行密钥登录
+account.login.passkey_hint: 使用人脸或触摸解锁，或你设备的屏幕锁。
 account.login.piv_cac: 使用你的政府雇员身份证件登录
 account.login.piv_cac_on_website: PIV 或 CAC？请在网站上登录。
 account.login.tab_navigation: 账户创建标签页
@@ -949,6 +951,8 @@ errors.messages.wrong_length.one: 长度不对（应当是 1 个字符）
 errors.messages.wrong_length.other: 长度不对（应当是 %{count} 个字符）
 errors.piv_cac_setup.unique_name: 这个名字已被使用。请选择一个不同的名字。
 errors.registration.terms: 在你能继续之前，你必须授予我们你的同意。请在下面的框打勾然后点击继续。
+errors.sign_in.passkey.general: 我们无法使用你的通行密钥让你登录。请再试一次，或使用你的电邮地址和密码登录。
+errors.sign_in.passkey.not_found: 我们找不到与该通行密钥关联的账户。请使用你的电邮地址和密码登录。
 errors.sign_in.sign_in_failure_limit: 你已超出登录尝试允许最多次数。你必须等待 %{time_left} 才能重试。
 errors.two_factor_auth_setup.must_select_additional_option: 请选择一个额外的身份证实方法。
 errors.two_factor_auth_setup.must_select_option: 选择一个身份证实方法。
