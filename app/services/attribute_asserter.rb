@@ -96,6 +96,7 @@ class AttributeAsserter
   def add_bundle(attrs)
     bundle.each do |attr|
       next unless VALID_ATTRIBUTES.include? attr
+      next if attr == :ssn && withhold_itin?
       getter = ascii? ? attribute_getter_function_ascii(attr) : attribute_getter_function(attr)
       if attr == :phone
         add_phone_verified(attrs)
@@ -108,6 +109,15 @@ class AttributeAsserter
       attrs[attr] = { getter: getter }
     end
     add_verified_at(attrs)
+  end
+
+  # An ITIN is stored in the SSN attribute but is not a Social Security number, so it is
+  # never released in the ssn attribute.
+  def withhold_itin?
+    return false unless user.active_profile&.itin?
+
+    analytics.sp_itin_withheld(issuer: service_provider.issuer, protocol: :saml)
+    true
   end
 
   def wrap_with_phone_formatter(getter)
@@ -208,7 +218,7 @@ class AttributeAsserter
   end
 
   def attribute_getter_function_ascii(attr)
-    ->(_principal) { decrypted_pii[attr].to_ascii }
+    ->(_principal) { decrypted_pii[attr]&.to_ascii }
   end
 
   def add_email(attrs)

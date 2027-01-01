@@ -11,7 +11,8 @@
 # The errors for this component are configurable via +error_messages+, and you may
 # include custom min/max validations via +range_errors+.
 class MemorableDateComponent < BaseComponent
-  attr_reader :name, :month, :day, :year, :required, :hint, :label, :form, :tag_options
+  attr_reader :name, :month, :day, :year, :required, :hint, :label, :form, :autocomplete,
+              :tag_options
 
   alias_method :f, :form
 
@@ -40,6 +41,8 @@ class MemorableDateComponent < BaseComponent
 
   # @param [Boolean] allow_placeholder_values Permit literal 99/00 month and day
   #   values (for documents that print placeholder expiration dates)
+  # @param [String] autocomplete Autocomplete token for the single NDS date field, such as
+  #   'bday' for a date of birth (default 'off', for dates such as expiration dates)
   def initialize(
     name:, label:, form:,
     hint: nil,
@@ -54,6 +57,7 @@ class MemorableDateComponent < BaseComponent
     allow_placeholder_values: false,
     nds: false,
     single_field: false,
+    autocomplete: 'off',
     **tag_options
   )
     @name = name
@@ -72,12 +76,13 @@ class MemorableDateComponent < BaseComponent
     @allow_placeholder_values = allow_placeholder_values
     @nds = nds
     @single_field = single_field
+    @autocomplete = autocomplete
   end
 
-  # NDS only: progressively enhance the three fields into one floating "MM / DD / YYYY" field.
+  # NDS only: progressively enhance the three fields into one "MM / DD / YYYY" field.
   # The `lg-nds-date-field` element shows the single field and keeps the (hidden) month, day and
   # year inputs in sync with it, so the same three params submit and validate. The single field
-  # uses the NDS input markup (floating label, `usa-input__error` region), so the NDS input
+  # uses the NDS input markup (visible label above it, `usa-input__error` region), so the NDS input
   # validation reports its errors like any other NDS field. Without JavaScript the three date
   # fields render as usual.
   def single_field?

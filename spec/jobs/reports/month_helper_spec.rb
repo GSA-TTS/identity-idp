@@ -29,5 +29,15 @@ RSpec.describe Reports::MonthHelper do
         ],
       )
     end
+
+    it 'includes the last day when the range ends on the first of a month' do
+      expect(months(Date.new(2021, 3, 15)..Date.new(2021, 5, 1))).to eq(
+        [
+          Date.new(2021, 3, 15)..Date.new(2021, 3, 31),
+          Date.new(2021, 4, 1)..Date.new(2021, 4, 30),
+          Date.new(2021, 5, 1)..Date.new(2021, 5, 1),
+        ],
+      )
+    end
   end
 end

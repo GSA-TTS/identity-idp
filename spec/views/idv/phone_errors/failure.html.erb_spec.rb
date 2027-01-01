@@ -70,8 +70,33 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
     )
   end
 
+  it 'links back to the service provider' do
+    expect(rendered).to have_link(
+      t('idv.failure.exit.with_sp', app_name: APP_NAME, sp_name: sp_name),
+      href: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+    )
+  end
+
+  context 'without a service provider' do
+    let(:sp_name) { nil }
+
+    it 'links to the account page through the same exit' do
+      expect(rendered).to have_link(
+        t('idv.failure.exit.without_sp'),
+        href: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+      )
+    end
+  end
+
   context 'GPO is not available' do
     let(:gpo_letter_available) { false }
+
+    it 'still links back to the service provider' do
+      expect(rendered).to have_link(
+        t('idv.failure.exit.with_sp', app_name: APP_NAME, sp_name: sp_name),
+        href: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+      )
+    end
 
     it 'does not describe GPO as an alternative' do
       raw_gpo_alternative = t('idv.failure.phone.rate_limited.option_verify_by_mail_html')
@@ -112,6 +137,34 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: :phone_error))
     end
 
+    it 'offers return to the service provider as a secondary action after verify by mail' do
+      expect(rendered).to have_css(
+        ".auth__actions a.usa-button--secondary" \
+        "[href='#{return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure')}']",
+        text: t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+      )
+      actions = Nokogiri::HTML(rendered).css('.auth__actions a').map { |link| link.text.squish }
+      expect(actions).to eq(
+        [
+          t('nds.phone_errors.gpo_button'),
+          t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+          t('links.cancel'),
+        ],
+      )
+    end
+
+    context 'without a service provider' do
+      let(:sp_name) { nil }
+
+      it 'offers Exit Login.gov as a secondary action' do
+        expect(rendered).to have_css(
+          ".auth__actions a.usa-button--secondary" \
+          "[href='#{return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure')}']",
+          text: t('links.exit_login', app_name: APP_NAME),
+        )
+      end
+    end
+
     it 'does not render the legacy options list' do
       expect(rendered).not_to have_text(t('idv.failure.phone.rate_limited.options_header'))
       expect(rendered).not_to have_css('.auth__form-page-body ul')
@@ -120,12 +173,27 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
     context 'without gpo letter available' do
       let(:gpo_letter_available) { false }
 
-      it 'offers Exit Login.gov and Cancel instead of verify by mail' do
+      it 'offers return to the service provider and Cancel instead of verify by mail' do
         expect(rendered).not_to have_link(t('idv.failure.phone.rate_limited.gpo.button'))
-        expect(rendered).to have_link(t('links.exit_login', app_name: APP_NAME))
+        expect(rendered).to have_link(
+          t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+          href: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
+        )
         expect(rendered).to have_css(
           ".auth__actions a.usa-button--tertiary[href='#{idv_cancel_path(step: :phone_error)}']",
           text: t('links.cancel'),
+        )
+      end
+    end
+
+    context 'without gpo letter available or a service provider' do
+      let(:gpo_letter_available) { false }
+      let(:sp_name) { nil }
+
+      it 'offers Exit Login.gov' do
+        expect(rendered).to have_link(
+          t('links.exit_login', app_name: APP_NAME),
+          href: return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure'),
         )
       end
     end

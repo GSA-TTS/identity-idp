@@ -17,6 +17,13 @@ RSpec.describe 'device_profiling_failed/show.html.erb' do
     expect(rendered).to have_link(t('links.exit_login', app_name: APP_NAME), href: root_url)
   end
 
+  it 'shows the configured contact number' do
+    allow(IdentityConfig.store).to receive(:idv_contact_phone_number).and_return('(202) 555-0100')
+
+    expect(rendered).to have_css('strong', text: '(202) 555-0100')
+    expect(rendered).to have_css('strong', text: 'LG22')
+  end
+
   it 'does not render the NDS form-page card in the default layout' do
     expect(rendered).to_not have_selector('.auth--form-page')
   end
@@ -42,6 +49,16 @@ RSpec.describe 'device_profiling_failed/show.html.erb' do
 
     it 'renders the details body copy' do
       expect(rendered).to have_selector('.auth__intro-description p')
+    end
+
+    it 'links the configured contact number as a non-wrapping tel: link' do
+      allow(IdentityConfig.store).to receive(:idv_contact_phone_number)
+        .and_return('(202) 555-0100')
+
+      expect(rendered).to have_css(
+        ".auth__intro-description a.text-no-wrap[href='tel:2025550100']",
+        text: '(202) 555-0100',
+      )
     end
 
     it 'does not render an exit action' do

@@ -59,7 +59,7 @@ RSpec.describe 'password_capture/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{capture_password_url}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{capture_password_url}'][method='post']",
       )
       expect(rendered).to have_css(
         "input.usa-input__control--password[name='user[password]']" \

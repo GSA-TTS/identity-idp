@@ -122,6 +122,7 @@ class UserEventCreator
     )
 
     cookies.permanent[:device] = device.cookie_uuid if device
+    AppNotices.new(user).alert(event)
 
     [event, disavowal_token]
   end

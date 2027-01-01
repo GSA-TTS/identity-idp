@@ -106,4 +106,49 @@ RSpec.describe Reporting::ApiTransactionCountReport do
       expect(reports.first.table).to eq(report.api_transaction_count)
     end
   end
+
+  context 'with a Cloudwatch client' do
+    let(:unstubbed_report) { Reporting::ApiTransactionCountReport.new(time_range:) }
+    let(:cloudwatch_client) { instance_double(Reporting::CloudwatchClient) }
+    let(:queries) { [] }
+
+    before do
+      allow(unstubbed_report).to receive(:cloudwatch_client).and_return(cloudwatch_client)
+      allow(cloudwatch_client).to receive(:fetch) do |query:, **|
+        queries << query
+        raise 'MalformedQueryException' if query.include?('gpo_confirmation_upload')
+        mock_results
+      end
+    end
+
+    it 'sends queries without curly quotes or a comma before the next command' do
+      unstubbed_report.api_transaction_count
+
+      expect(queries.length).to eq(13)
+      expect(queries).to all(be_ascii_only)
+      queries.each { |query| expect(query).to_not match(/,\s*\|/) }
+    end
+
+    it 'shows that a query failed instead of a count of zero' do
+      header_row, data_row = unstubbed_report.api_transaction_count
+
+      expect(header_row.zip(data_row).to_h).to include(
+        'GPO' => 'Query failed',
+        'AAMVA' => 3,
+        'Threat Metrix (Auth Only)' => 3,
+      )
+    end
+  end
+
+  describe 'queries' do
+    it 'quotes event names with straight quotes' do
+      expect(report.send(:aamva_query)).to include(
+        "['IdV: doc auth verify proofing results', 'idv_state_id_validation']",
+      )
+    end
+
+    it 'does not end the list of fields with a comma' do
+      expect(report.send(:threat_metrix_auth_only_query)).to_not match(/,\s*\|/)
+    end
+  end
 end
