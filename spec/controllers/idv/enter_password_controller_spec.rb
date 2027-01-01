@@ -123,6 +123,24 @@ RSpec.describe Idv::EnterPasswordController do
     end
   end
 
+  context 'with an account that has no password' do
+    let(:user) { create(:user, :with_webauthn_platform, email: nil, password: nil) }
+
+    it 'has the person create one first, and come back' do
+      get :new
+
+      expect(response).to redirect_to manage_password_url
+      expect(controller.user_session[:creating_password_for_idv]).to eq(true)
+      expect(@analytics).to_not have_logged_event(:idv_enter_password_visited)
+    end
+
+    it 'saves nothing without one' do
+      expect { put :create, params: { user: { password: '' } } }.to_not change { Profile.count }
+
+      expect(response).to redirect_to manage_password_url
+    end
+  end
+
   describe '#new' do
     context 'user has completed all steps' do
       it 'shows completed session' do
