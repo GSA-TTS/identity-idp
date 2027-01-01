@@ -100,12 +100,14 @@ module Api
       end
 
       # Answers are only good for what the person was told when they started. If that has changed
-      # since, they start again, and their device still has what they filled in.
+      # since, they start again, and their device still has what they filled in. Starting is also
+      # where someone who may no longer use this finds out why.
       def reason_to_start_again(submission)
         version = submission.hosted_form_version
         agency = ::HostedForms::Agency.find(submission.issuer)
 
-        if submission.expires_at.past? then 'start_expired'
+        if submission.expires_at.past? || current_user.suspended? || banned?(submission.issuer)
+          'start_expired'
         elsif version.hosted_form.retired? || !agency&.publishes? then 'retired'
         elsif submission.agency_keys != agency.keys then 'keys_changed'
         elsif version.verified_identity_required? && !same_verification?(submission)
@@ -127,7 +129,7 @@ module Api
       def refusal_to_start
         if current_user.suspended?
           refusal('account_suspended', url: user_please_call_url)
-        elsif agency.nil? || banned?
+        elsif agency.nil? || banned?(form.issuer)
           refusal('not_found', :not_found)
         elsif version.nil?
           refusal('retired', :gone)
@@ -227,8 +229,8 @@ module Api
         (version.prefill & ::HostedForms::SharedAttributes::VERIFIED).any?
       end
 
-      def banned?
-        BannedUserResolver.new(current_user).banned_for_sp?(issuer: form.issuer)
+      def banned?(issuer)
+        BannedUserResolver.new(current_user).banned_for_sp?(issuer:)
       end
 
       def form

@@ -260,6 +260,7 @@ Deleting a Login.gov account doesn't take back what was already sent.
   messages.
 - Per form and per agency: starts a minute, in a fixed window.
 - Per agency: calls a minute to its endpoints.
+- Per submission: one email a day about messages the person hasn't opened.
 - Per envelope: `hosted_forms_max_envelope_bytes`.
 
 ## Turning it on for an agency
@@ -298,4 +299,6 @@ Not decided:
 - Whether someone can take a form back before the agency picks it up.
 - How long the key that signed a statement stays published. An agency should check statements when it
   collects.
+- Where sealed answers are held. They are in the main database, once for each of the agency's keys,
+  which suits answers in words. Documents belong in object storage.
 - An outside review of the cryptography.

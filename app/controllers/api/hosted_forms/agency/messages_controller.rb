@@ -33,7 +33,7 @@ module Api
               copies: params.permit(copies: {})[:copies].to_h,
             ),
           )
-          ::HostedForms::MessageNotifier.new(@submission).call if message
+          ::HostedForms::MessageNotifier.new(message).call if message
         end
 
         def destroy

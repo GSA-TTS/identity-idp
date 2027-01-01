@@ -770,6 +770,18 @@ RSpec.describe 'hosted forms API' do
       expect_refusal(started, 'start_expired', :conflict)
     end
 
+    it 'does not take them from someone who could not start now' do
+      started = started_submission
+      restriction = user.sign_in_restrictions.create!(service_provider: issuer)
+      send_answers(started)
+      expect_refusal(started, 'start_expired', :conflict)
+
+      restriction.destroy!
+      user.update!(suspended_at: Time.zone.now)
+      send_answers(started)
+      expect_refusal(started, 'start_expired', :conflict)
+    end
+
     it 'still takes answers to the version the person started, once there is a newer one' do
       started = started_submission
       publish(number: 2)
@@ -927,6 +939,32 @@ RSpec.describe 'hosted forms API' do
       machine(:put, path, { signed_by: kid(agency_key), envelopes: other })
       expect(response).to have_http_status(:conflict)
       expect(json).to eq(error: 'id_taken')
+    end
+
+    it 'emails once a day at most about messages the person has not opened' do
+      emails = -> { ActionMailer::Base.deliveries.count { |mail| mail.subject.include?('form') } }
+      write = lambda do |id = SecureRandom.uuid|
+        sealed = { device => seal_message(started, id, { a: 1 }, to: :person) }
+        machine(
+          :put, path.sub(message_id, id), { signed_by: kid(agency_key), envelopes: sealed }
+        )
+        expect(response).to have_http_status(:created)
+        id
+      end
+
+      written = Array.new(2) { write.call }
+      expect(emails.call).to eq(1)
+
+      written.each do |id|
+        person(:delete, "/api/form_submissions/#{started[:id]}/messages/#{id}")
+      end
+      write.call
+      expect(emails.call).to eq(2)
+
+      # An agency's system has no session, and the person's would have timed out by then.
+      reset!
+      travel(25.hours) { write.call }
+      expect(emails.call).to eq(3)
     end
 
     it 'only takes one the phone will be able to trust' do
