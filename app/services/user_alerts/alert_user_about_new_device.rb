@@ -3,7 +3,7 @@
 module UserAlerts
   class AlertUserAboutNewDevice
     def self.schedule_alert(event:)
-      return if event.user.sign_in_new_device_at.present?
+      return if alert_pending?(user: event.user)
       event.user.update(sign_in_new_device_at: event.created_at)
     end
 
@@ -30,10 +30,19 @@ module UserAlerts
     end
 
     def self.sign_in_events_start_time(user:)
-      [
-        user.sign_in_new_device_at,
-        IdentityConfig.store.new_device_alert_window_start_in_minutes.minutes.ago,
-      ].max
+      [user.sign_in_new_device_at, window_start].compact.max
+    end
+
+    # CreateNewDeviceAlertJob does not look at times from before the window. One that it missed
+    # stays on the user, and must not stop a later sign-in from being scheduled.
+    def self.alert_pending?(user:)
+      return false if user.sign_in_new_device_at.blank?
+      window_start.nil? || user.sign_in_new_device_at >= window_start
+    end
+
+    # @return [ActiveSupport::TimeWithZone, nil] nil when there is no limit
+    def self.window_start
+      IdentityConfig.store.new_device_alert_window_start_in_minutes&.minutes&.ago
     end
 
     def self.send_email(user, events, disavowal_event, disavowal_token)

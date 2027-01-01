@@ -18,11 +18,14 @@
                 ),
               ) %>
         </p>
+        <p><%= t('instructions.account.reactivate.modal.copy') %></p>
       </div>
     <% end %>
 
     <% page.with_actions do %>
       <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(url: reactivate_account_path, method: :put, full_width: true)
+              .with_content(t('nds.verify_personal_key.reverify')) %>
         <%= render ButtonComponent.new(url: account_path, variant: :secondary, full_width: true)
               .with_content(t('links.go_back')) %>
       <% end %>
@@ -42,4 +45,14 @@
       ) %>
   <%= link_to(t('links.go_back'), account_path) %>.
 </p>
+
+<div>
+  <%= t('forms.personal_key.alternative') %>
+  <%= render ButtonComponent.new(
+        url: reactivate_account_path,
+        method: :put,
+        variant: :secondary,
+        unstyled: true,
+      ).with_content(t('links.reverify')) %>
+</div>
 <% end %>

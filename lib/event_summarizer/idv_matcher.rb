@@ -110,6 +110,8 @@ module EventSummarizer
       },
     }.freeze
 
+    UNKNOWN_DOCUMENT_TYPE = 'document'
+
     UNKNOWN_VENDOR = {
       id: :unknown,
       name: 'Unknown vendor',
@@ -446,7 +448,7 @@ module EventSummarizer
         description: 'User visited the post office and completed IPP enrollment',
       )
 
-      verified = tmx_status != 'review' && tmx_status != 'reject'
+      verified = !%w[threatmetrix_review threatmetrix_reject].include?(tmx_status)
 
       if verified
         current_idv_attempt.significant_events << SignificantIdvEvent.new(
@@ -460,8 +462,8 @@ module EventSummarizer
     def handle_profile_encryption_error(event:)
       caveats = [
         # TODO these need to check if GPO/IPP were still pending at time of the event
-        current_idv_attempt.gpo? ? 'User will not be able to enter a GPO code' : nil,
-        current_idv_attempt.ipp? ? 'User will not be able to verify in-person' : nil,
+        current_idv_attempt.gpo? ? 'enter a GPO code' : nil,
+        current_idv_attempt.ipp? ? 'verify in-person' : nil,
       ].compact
 
       add_significant_event(
@@ -540,7 +542,7 @@ module EventSummarizer
     def handle_image_upload_vendor_submitted(event:)
       timestamp = event['@timestamp']
       success = event.dig(*EVENT_PROPERTIES, 'success')
-      doc_type = event.dig(*EVENT_PROPERTIES, 'DocClassName')
+      doc_type = event.dig(*EVENT_PROPERTIES, 'DocClassName') || UNKNOWN_DOCUMENT_TYPE
 
       if success
         add_significant_event(
@@ -553,7 +555,7 @@ module EventSummarizer
 
       prev_count = current_idv_attempt.significant_events.count
 
-      alerts = event.dig(*EVENT_PROPERTIES, 'processed_alerts')
+      alerts = event.dig(*EVENT_PROPERTIES, 'processed_alerts') || {}
       alerts['success'] = false
       alerts['vendor_name'] = event.dig(*EVENT_PROPERTIES, 'vendor')
       alerts['document_type'] = doc_type.downcase
@@ -579,7 +581,8 @@ module EventSummarizer
       timestamp = event['@timestamp']
       success = event.dig(*EVENT_PROPERTIES, 'success')
       doc_type = event.dig(*EVENT_PROPERTIES, 'document_metadata', 'type') ||
-                 event.dig(*EVENT_PROPERTIES, 'document_type', 'type')
+                 event.dig(*EVENT_PROPERTIES, 'document_type', 'type') ||
+                 UNKNOWN_DOCUMENT_TYPE
 
       @submission_awaiting_outcome = true
 

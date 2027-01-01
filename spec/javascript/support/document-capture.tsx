@@ -1,17 +1,26 @@
 import { render as baseRender, cleanup } from '@testing-library/react';
+import type { RenderOptions as BaseRenderOptions, RenderResult } from '@testing-library/react';
+import type { ReactElement, ReactNode } from 'react';
 import sinon from 'sinon';
-// @ts-ignore
+import type { SinonStub } from 'sinon';
 import { UploadContextProvider } from '@18f/identity-document-capture';
 
-/** @typedef {import('@testing-library/react').RenderOptions} BaseRenderOptions */
+interface RenderOptions {
+  /**
+   * Whether to simulate upload failure.
+   */
+  uploadError?: Error;
 
-/**
- * @typedef RenderOptions
- *
- * @prop {Error=} uploadError Whether to simulate upload failure.
- * @prop {boolean=} isMockClient Whether to treat upload as a mock implementation.
- * @prop {number=} expectedUploads Number of times upload is expected to be called. Defaults to `1`.
- */
+  /**
+   * Whether to treat upload as a mock implementation.
+   */
+  isMockClient?: boolean;
+
+  /**
+   * Number of times upload is expected to be called. Defaults to `1`.
+   */
+  expectedUploads?: number;
+}
 
 /**
  * Pass-through to React Testing Library, which applies default context values
@@ -19,12 +28,13 @@ import { UploadContextProvider } from '@18f/identity-document-capture';
  *
  * @see https://testing-library.com/docs/react-testing-library/setup#custom-render
  *
- * @param {import('react').ReactElement} element Element to render.
- * @param {RenderOptions&BaseRenderOptions=} options Optional options.
- *
- * @return {import('@testing-library/react').RenderResult}
+ * @param element Element to render.
+ * @param options Optional options.
  */
-export function render(element, options = {}) {
+export function render(
+  element: ReactElement,
+  options: RenderOptions & BaseRenderOptions = {},
+): RenderResult {
   const { uploadError, expectedUploads = 1, isMockClient = true, ...baseRenderOptions } = options;
 
   const upload = sinon
@@ -39,18 +49,17 @@ export function render(element, options = {}) {
       ),
     );
 
-  const defaultBaseWrapper = ({ children }) => children;
-  const { wrapper: baseWrapper = defaultBaseWrapper } = baseRenderOptions;
+  type Wrapper = (props: { children: ReactNode }) => ReactNode;
+  const defaultBaseWrapper: Wrapper = ({ children }) => children;
+  const { wrapper: baseWrapper = defaultBaseWrapper } = baseRenderOptions as { wrapper?: Wrapper };
 
   return baseRender(element, {
     ...baseRenderOptions,
     wrapper: ({ children }) => (
-      // @ts-ignore
+      // @ts-expect-error The wrapper intentionally omits required props (endpoint, flowPath, idType)
+      // which are irrelevant to the stubbed upload implementation.
       <UploadContextProvider upload={upload} isMockClient={isMockClient}>
-        {
-          // @ts-ignore
-          baseWrapper({ children })
-        }
+        {baseWrapper({ children })}
       </UploadContextProvider>
     ),
   });
@@ -62,16 +71,12 @@ export function useAcuant() {
     // resetting the global variables, since otherwise the component's effect unsubscribe will
     // attempt to reference globals that no longer exist.
     cleanup();
-    // @ts-ignore
-    delete window.AcuantJavascriptWebSdk;
-    // @ts-ignore
-    delete window.AcuantCamera;
-    // @ts-ignore
-    delete window.AcuantCameraUI;
-    // @ts-ignore
-    delete window.AcuantPassiveLiveness;
-    // @ts-ignore
-    delete window.loadAcuantSdk;
+    const acuantWindow: Partial<Window> = window;
+    delete acuantWindow.AcuantJavascriptWebSdk;
+    delete acuantWindow.AcuantCamera;
+    delete acuantWindow.AcuantCameraUI;
+    delete acuantWindow.AcuantPassiveLiveness;
+    delete acuantWindow.loadAcuantSdk;
   });
 
   return {
@@ -85,25 +90,25 @@ export function useAcuant() {
       triggerCapture = sinon.stub(),
     } = {}) {
       window.AcuantJavascriptWebSdk = {
-        // @ts-ignore
-        initialize: (_credentials, _endpoint, { onSuccess, onFail }) =>
-          isSuccess ? onSuccess() : onFail(401, 'Server returned a 401 (missing credentials).'),
+        initialize: (_credentials, _endpoint, callbackOptions) =>
+          isSuccess
+            ? callbackOptions!.onSuccess()
+            : callbackOptions!.onFail(401, 'Server returned a 401 (missing credentials).'),
         start: sinon.stub().callsArg(0),
         START_FAIL_CODE: 'start-fail-code',
         REPEAT_FAIL_CODE: 'repeat-fail-code',
         SEQUENCE_BREAK_CODE: 'sequence-break-code',
         setUnexpectedErrorCallback: sinon.stub(),
       };
-      // @ts-ignore
-      window.AcuantCamera = { isCameraSupported, triggerCapture };
+      window.AcuantCamera = { isCameraSupported, triggerCapture } as Partial<
+        Window['AcuantCamera']
+      > as Window['AcuantCamera'];
       window.AcuantCameraUI = {
         start: sinon.stub().callsFake((...args) => {
-          const camera = document.getElementById('acuant-camera');
+          const camera = document.getElementById('acuant-camera')!;
           const canvas = document.createElement('canvas');
           canvas.id = 'acuant-ui-canvas';
-          // @ts-ignore
           camera.appendChild(canvas);
-          // @ts-ignore
           camera.dispatchEvent(new window.CustomEvent('acuantcameracreated'));
           start(...args);
         }),
@@ -111,10 +116,8 @@ export function useAcuant() {
       };
       window.AcuantPassiveLiveness = { start: selfieStart, end: selfieEnd };
       window.loadAcuantSdk = () => {};
-      const sdkScript = document.querySelector('[data-acuant-sdk]');
-      // @ts-ignore
-      sdkScript.onload();
-      // @ts-ignore
+      const sdkScript = document.querySelector<HTMLScriptElement>('[data-acuant-sdk]')!;
+      (sdkScript.onload as () => void)();
       sdkScript.onload = null;
     },
   };
@@ -123,12 +126,10 @@ export function useAcuant() {
 /**
  * Prepares test environment to behave as document capture form page, returning `onSubmit` Sinon
  * mock instance of page form.
- *
- * @return {import('sinon').SinonMockStatic}
  */
 export function useDocumentCaptureForm() {
   const onSubmit = sinon.mock();
-  let form;
+  let form: HTMLFormElement;
 
   beforeEach(() => {
     onSubmit.reset();
@@ -147,7 +148,7 @@ export function useDocumentCaptureForm() {
     if ([...document.body.childNodes].includes(form)) {
       document.body.removeChild(form);
     }
-    form.submit.restore();
+    (form.submit as SinonStub).restore();
   });
 
   return onSubmit;
