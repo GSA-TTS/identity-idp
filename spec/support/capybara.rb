@@ -3,6 +3,7 @@ require 'rack_session_access/capybara'
 require 'selenium/webdriver'
 require 'extensions/capybara/node/base'
 require 'extensions/capybara/node/simple'
+require 'extensions/capybara/selenium/chrome_driver'
 
 # Resolve the chromedriver binary. When one is provided explicitly via
 # CHROMEDRIVER_PATH or is on PATH (e.g. from devenv/Nix or CI), point Selenium

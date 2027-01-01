@@ -35,7 +35,7 @@ es:
         Alerta de %{app_name}: Su información personal fue verificada en otra cuenta. Hemos restringido el acceso a estas cuentas. Le enviamos un correo electrónico con detalles sobre qué hacer a continuación.
     dupe_profile_sign_in_attempted_notice:
       sms: |-
-        Alerta de %{app_name}: Otra cuenta que usa su información personal ha iniciado sesión. Hemos restringido el acceso a estas cuentas. Se enviamos un correo electrónico con información sobre qué hacer a continuación.
+        Alerta de %{app_name}: Otra cuenta que usa su información personal ha iniciado sesión. Hemos restringido el acceso a estas cuentas. Le enviamos un correo electrónico con información sobre qué hacer a continuación.
     error:
       friendly_message:
         daily_voice_limit_reached: No se pudo enviar su código de un solo uso porque superó el número máximo de llamadas en 24 horas a este número de teléfono. Puede solicitar un código por mensaje de texto o usar un número diferente para recibir una llamada telefónica.
@@ -60,7 +60,7 @@ es:
     personal_key_regeneration_notice:
       sms: Se emitió una nueva clave personal para su cuenta de %{app_name}. Si no fue usted, restablezca su contraseña.
     personal_key_sign_in_notice:
-      sms: Su clave personal acaba de se usada para iniciar sesión en su cuenta de %{app_name}. Si no fue usted, restablezca su contraseña.
+      sms: Su clave personal acaba de ser usada para iniciar sesión en su cuenta de %{app_name}. Si no fue usted, restablezca su contraseña.
     proofing_completion_confirmation:
       sms: |-
         %{app_name}: Identidad verificada el %{proof_date} para %{sp_or_app_name}.

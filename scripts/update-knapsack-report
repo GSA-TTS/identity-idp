@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Replaces knapsack_rspec_report.json with the per-file spec timings that the `coverage` job
+# produced for the latest pipeline on main, so that knapsack can balance the spec shards.
+#
+# Requires a GitLab personal access token with `read_api` scope:
+#
+#   GITLAB_TOKEN=... make update_knapsack_report
+
+require 'json'
+require 'net/http'
+
+GITLAB_API = ENV.fetch('GITLAB_API', 'https://gitlab.login.gov/api/v4').freeze
+PROJECT = ENV.fetch('GITLAB_PROJECT', 'lg/identity-idp').freeze
+REPORT_PATH = 'knapsack_rspec_report.json'
+
+token = ENV['GITLAB_TOKEN']
+abort 'Error: Set GITLAB_TOKEN to a GitLab token with read_api scope' if token.to_s.empty?
+
+uri = URI(
+  "#{GITLAB_API}/projects/#{URI.encode_www_form_component(PROJECT)}" \
+  "/jobs/artifacts/main/raw/#{REPORT_PATH}?job=coverage",
+)
+response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https') do |http|
+  http.get(uri.request_uri, 'PRIVATE-TOKEN' => token)
+end
+abort "Error: GitLab returned #{response.code} for #{uri}" unless response.is_a?(Net::HTTPSuccess)
+
+report = JSON.parse(response.body)
+spec_files = Dir['spec/**/*_spec.rb']
+missing = spec_files - report.keys
+stale = report.keys - spec_files
+
+File.write(REPORT_PATH, JSON.pretty_generate(report.sort.to_h) + "\n")
+
+puts "Wrote #{report.size} entries to #{REPORT_PATH} (#{report.values.sum.round} s total)"
+puts "#{spec_files.size} spec files: #{missing.size} without timings, #{stale.size} stale entries"
