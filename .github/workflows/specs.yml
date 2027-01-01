@@ -1,4 +1,5 @@
-# Runs the same checks as the `install`, `migrate`, `specs` and `coverage` jobs in .gitlab-ci.yml.
+# Runs the same checks as the `install`, `migrate`, `specs` and `coverage` jobs in .gitlab-ci.yml, and
+# the `zeitwerk:check` from `prepare_deploy`.
 name: Ruby specs
 
 on:
@@ -184,14 +185,39 @@ jobs:
             knapsack_rspec_report.json
           retention-days: 31
 
+  # Loads every class the way a deploy does: in production mode, without the test gems.
+  production-load:
+    name: production load
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BUNDLE_WITHOUT: deploy:development:doc:test
+      NODE_ENV: production
+      RAILS_ENV: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          bundler-cache: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The app reads the design system's icon list when it loads.
+      - run: npm ci --omit=dev
+      - run: cp config/application.yml.default.ci config/application.yml
+      - run: bundle exec rails zeitwerk:check
+
   # One result for the whole workflow, so that branch protection doesn't have to list every job.
   ruby:
     name: all Ruby specs
-    needs: [migrate, specs, coverage]
+    needs: [migrate, specs, coverage, production-load]
     if: ${{ always() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - run: '[ "$RESULTS" = "success success success" ]'
+      - run: '[ "$RESULTS" = "success success success success" ]'
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
