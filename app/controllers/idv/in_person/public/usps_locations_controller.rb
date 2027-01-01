@@ -56,6 +56,8 @@ module Idv
 
         def handle_error(err)
           remapped_error = case err
+                           when ActionController::ParameterMissing
+                             :bad_request
                            when ActionController::InvalidAuthenticityToken,
                                 Faraday::Error,
                                 UspsLocationsError,
@@ -77,12 +79,7 @@ module Idv
         end
 
         def search_params
-          params.require(:address).permit(
-            :street_address,
-            :city,
-            :state,
-            :zip_code,
-          )
+          params.expect(address: %i[street_address city state zip_code])
         end
       end
     end
