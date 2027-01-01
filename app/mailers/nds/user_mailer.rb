@@ -10,6 +10,10 @@ module NDS
 
     layout -> { nds_version? ? 'nds/mailer' : 'mailer' }
 
+    # Queued emails name UserMailer, with `nds: true` in their params, so that a server without this
+    # class (an older release during a deploy or after a rollback) can still run the job.
+    def self.queued_as = ::UserMailer
+
     def email_confirmation_instructions(token, request_id:)
       with_user_locale(user) do
         presenter = ConfirmationEmailPresenter.new(user, view_context)

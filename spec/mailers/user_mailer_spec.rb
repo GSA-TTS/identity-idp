@@ -45,6 +45,18 @@ RSpec.describe UserMailer, type: :mailer do
       expect(deliver_by_job.subject).to eq(nds_subject)
     end
 
+    it 'queues the NDS version under UserMailer, which every release has' do
+      Current.nds_layout_check = -> { true }
+      allow(IdentityConfig.store).to receive(:deliver_mail_async).and_return(true)
+      ActiveJob::Base.queue_adapter = :test
+
+      mail.deliver_now_or_later
+
+      job = ActiveJob::Base.queue_adapter.enqueued_jobs.last
+      expect(job['arguments'].first).to eq('UserMailer')
+      expect(job['arguments'].last['params']).to include('nds' => true)
+    end
+
     it 'chooses the current version for someone in the legacy UI' do
       Current.nds_layout_check = -> { false }
 
