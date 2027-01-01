@@ -63,10 +63,21 @@ module TwoFactorAuthentication
         uuid: approval_request.uuid,
         number: approval_request.number,
       }
+      alert_phones
       analytics.sign_in_approval_requested(
         recaptcha_annotation: annotate_recaptcha(
           RecaptchaAnnotator::AnnotationReasons::INITIATED_TWO_FACTOR,
         ),
+      )
+    end
+
+    # Says only that a sign-in waits. The app shows which one, after the phone is unlocked.
+    def alert_phones
+      AppPush.notify(
+        user: current_user,
+        kind: 'sign_in_approval',
+        id: approval_request.uuid,
+        expires_in: IdentityConfig.store.sign_in_approval_expiration_minutes.minutes,
       )
     end
 

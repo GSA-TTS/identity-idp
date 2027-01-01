@@ -57,6 +57,20 @@ RSpec.describe TwoFactorAuthentication::SignInApprovalController do
       expect(@analytics).to have_logged_event(:sign_in_approval_requested)
     end
 
+    it 'alerts the phone once, without saying what the sign-in is for' do
+      allow(IdentityConfig.store).to receive(:native_app_push_enabled).and_return(true)
+      AppPush::TestAdapter.deliveries.clear
+      create(:app_push_device, user:, previews: true)
+      2.times { get :show }
+
+      expect(AppPush::TestAdapter.deliveries.sole.message).to have_attributes(
+        kind: 'sign_in_approval',
+        id: approval_request.uuid,
+        body: t('app_push.sign_in_approval'),
+        expires_at: be_within(5.seconds).of(approval_request.expires_at),
+      )
+    end
+
     it 'shows the same number while the request waits' do
       get :show
       number = assigns(:number)
