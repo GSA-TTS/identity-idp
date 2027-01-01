@@ -87,9 +87,17 @@ RSpec.describe 'native app digital ID session' do
     end
   end
 
+  it 'does not look at an ID until the person agrees' do
+    expect { post_attested('/api/app/digital_id_sessions', { consent_given: false }) }
+      .not_to change(DocumentCaptureSession, :count)
+
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.parsed_body).to eq('error' => 'consent_required')
+  end
+
   it 'refuses a request that the app on a real phone did not sign' do
     expect do
-      post '/api/app/digital_id_sessions', params: {}, as: :json
+      post '/api/app/digital_id_sessions', params: { consent_given: true }, as: :json
     end.not_to change(DocumentCaptureSession, :count)
 
     expect(response).to have_http_status(:forbidden)
@@ -107,7 +115,7 @@ RSpec.describe 'native app digital ID session' do
 
       get '/api/verify/digital_id', params: { 'document-capture-session' => second }
       expect(response).to have_http_status(:too_many_requests)
-      post_attested('/api/app/digital_id_sessions', {})
+      post_attested('/api/app/digital_id_sessions', { consent_given: true })
       expect(response).to have_http_status(:too_many_requests)
       expect(response.parsed_body).to eq('error' => 'rate_limited')
 

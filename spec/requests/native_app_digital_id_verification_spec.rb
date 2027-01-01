@@ -90,6 +90,17 @@ RSpec.describe 'native app digital ID verification' do
       end
     end
 
+    it 'tells the vendor when the person agreed, which is before they showed the ID' do
+      agreed_at = Time.zone.now
+      uuid = travel_to(agreed_at) { start_digital_id_session }
+      travel_to(agreed_at + 5.minutes) { present_wallet_mdl(uuid) }
+      expect(Idv::Agent).to receive(:new)
+        .with(hash_including(consent_given_at: agreed_at.iso8601)).and_call_original
+
+      travel_to(agreed_at + 6.minutes) { send_ssn(uuid, ssn:) }
+      expect(response.parsed_body['result']).to eq('needs_phone')
+    end
+
     it 'says so when the number is not a Social Security number' do
       uuid = start_digital_id_session
       present_wallet_mdl(uuid)

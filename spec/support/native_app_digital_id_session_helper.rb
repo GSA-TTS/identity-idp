@@ -113,7 +113,7 @@ module NativeAppDigitalIdSessionHelper
 
   # @return [String] the capture session's reference
   def start_digital_id_session
-    post_attested('/api/app/digital_id_sessions', {})
+    post_attested('/api/app/digital_id_sessions', { consent_given: true })
     expect(response).to have_http_status(:created), -> { response.body }
     response.parsed_body['document_capture_session_uuid']
   end

@@ -19,13 +19,16 @@ module Api
       before_action :confirm_available
       before_action :confirm_app_version
       before_action :confirm_attested
+      before_action :confirm_consent_given
       before_action :confirm_not_rate_limited
 
       respond_to :json
 
       def create
         capture_session = DocumentCaptureSession.create!(requested_at: Time.zone.now)
-        hold_capture_session(capture_session, app_key_id: attested_key_id)
+        hold_capture_session(
+          capture_session, app_key_id: attested_key_id, consent_given_at: Time.zone.now
+        )
         analytics.app_digital_id_session_started(success: true)
 
         render json: {
@@ -44,6 +47,13 @@ module Api
       def confirm_attested
         return if app_attested?
         refuse(:attestation, :forbidden)
+      end
+
+      # The website asks with a checkbox before it looks at an ID. The app asks before it starts a
+      # check. Only a JSON true is a yes.
+      def confirm_consent_given
+        return if params[:consent_given] == true
+        refuse(:consent_required, :unprocessable_content)
       end
 
       def confirm_not_rate_limited
