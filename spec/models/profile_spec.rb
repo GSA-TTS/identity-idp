@@ -46,6 +46,30 @@ RSpec.describe Profile do
     end
   end
 
+  describe '#itin?' do
+    it 'is true when the person verified with an ITIN' do
+      profile = build(
+        :profile,
+        proofing_components: { national_id_type: Idp::Constants::NationalIdType::ITIN },
+      )
+
+      expect(profile.itin?).to eq(true)
+    end
+
+    it 'is false when the person verified with an SSN' do
+      profile = build(
+        :profile,
+        proofing_components: { national_id_type: Idp::Constants::NationalIdType::SSN },
+      )
+
+      expect(profile.itin?).to eq(false)
+    end
+
+    it 'is false without proofing components' do
+      expect(build(:profile, proofing_components: nil).itin?).to eq(false)
+    end
+  end
+
   describe '#enhanced?' do
     it 'returns true if profile is enhanced' do
       profile = create(
