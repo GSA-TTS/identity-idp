@@ -1,4 +1,8 @@
 <% self.title = t('titles.add_email') %>
+<% if @needed_for_sp
+     sp_name = decorated_sp_session.sp_name
+     needed_for_sp = t('email_addresses.add.before_sp', sp_name:)
+   end %>
 
 <% if nds_layout? %>
   <% content_for(:nds_account_header, 'true') %>
@@ -12,6 +16,7 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('headings.add_email'),
+          subtitle: needed_for_sp,
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::InputComponent.new(
@@ -31,7 +36,13 @@
                 type: :submit,
                 full_width: true,
               ).with_content(t('forms.buttons.continue')) %>
-          <% if @pending_completions_consent %>
+          <% if @needed_for_sp %>
+            <%= render ButtonComponent.new(
+                  url: return_to_sp_cancel_path(step: :add_email),
+                  variant: :tertiary,
+                  full_width: true,
+                ).with_content(t('links.back_to_sp', sp: sp_name)) %>
+          <% elsif @pending_completions_consent %>
             <%= render ButtonComponent.new(
                   url: sign_up_completed_url,
                   variant: :tertiary,
@@ -53,6 +64,10 @@
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('headings.add_email')) %>
 
+<% if needed_for_sp %>
+  <p><%= needed_for_sp %></p>
+<% end %>
+
 <div class="margin-bottom-6">
   <%= simple_form_for(@add_user_email_form, url: add_email_path) do |f| %>
     <%= render ValidatedFieldComponent.new(
@@ -65,7 +80,11 @@
   <% end %>
 </div>
 
-<% if @pending_completions_consent %>
+<% if @needed_for_sp %>
+  <%= render PageFooterComponent.new do %>
+    <%= link_to t('links.back_to_sp', sp: sp_name), return_to_sp_cancel_path(step: :add_email) %>
+  <% end %>
+<% elsif @pending_completions_consent %>
   <%= render PageFooterComponent.new do %>
     <%= link_to t('forms.buttons.back'), sign_up_completed_url %>
   <% end %>

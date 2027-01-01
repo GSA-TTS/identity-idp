@@ -23,6 +23,7 @@ module NativeAppPageConcern
     page = NativeAppPage.new(
       html: response.body,
       controller_path:,
+      action_name:,
       path: request.path,
       csrf_token: form_authenticity_token,
       host: request.host,

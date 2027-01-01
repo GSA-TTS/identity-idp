@@ -475,6 +475,18 @@ RSpec.describe NativeAppPage do
     end
   end
 
+  context 'with a controller that has more than one page' do
+    it 'is described by its action' do
+      screens = %w[show add verify confirm_delete].map do |action_name|
+        described_class.new(
+          html:, controller_path: 'users/emails', action_name:, path:, csrf_token: 'token',
+        ).screen
+      end
+
+      expect(screens).to eq(%w[add_email add_email add_email_sent other])
+    end
+  end
+
   context 'with a page that is not mapped' do
     let(:controller_path) { 'pages' }
     let(:html) { '<h1>Something else</h1>' }

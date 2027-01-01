@@ -7,6 +7,7 @@ class NativeAppAssociationPresenter
   ].freeze
 
   APP_LINK_PATHS = [
+    '/add/email/confirm',
     '/sign_up/email/confirm',
     '/verify/digital_id',
     '/verify/passport_chip',
