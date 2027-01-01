@@ -45,6 +45,23 @@ RSpec.describe IdentityConfig do
     end
   end
 
+  describe 'LIVE_SETTINGS' do
+    it 'only lists settings that exist' do
+      expect(IdentityConfig::LIVE_SETTINGS - Identity::Hostdata.config_builder.key_types.keys)
+        .to be_empty
+    end
+
+    it 'does not list settings that are only read at startup' do
+      startup_files = Rails.root.glob('config/{*.rb,database.yml,environments/*,initializers/*}')
+      read_at_startup = startup_files.flat_map do |file|
+        file.read.scan(/(?:IdentityConfig\.store|Identity::Hostdata\.config)\.(\w+)/).flatten
+      end
+
+      expect(read_at_startup).to include('enable_test_routes')
+      expect(IdentityConfig::LIVE_SETTINGS & read_at_startup.map(&:to_sym)).to be_empty
+    end
+  end
+
   describe 'idv_contact_phone_number' do
     it 'has config value for contact phone number' do
       contact_number = Identity::Hostdata.config.idv_contact_phone_number

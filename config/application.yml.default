@@ -7,7 +7,8 @@
 # app secrets S3 bucket. Deployed EC2 servers always set RAILS_ENV=production,
 # so they will use values from top-level and from the production block.
 
-# Be sure to restart your server when you modify this file.
+# Be sure to restart your server when you modify this file. The exceptions are the settings in
+# IdentityConfig::LIVE_SETTINGS, which running servers pick up by themselves.
 
 # Make sure the secrets in this file are kept private
 # if you're sharing your code publicly.
@@ -393,6 +394,7 @@ lexisnexis_trueid_timeout: 60.0
 lexisnexis_trueid_username: test_username
 lexisnexis_username: test_username
 ###################################################################
+live_settings_refresh_interval_in_seconds: 30
 lockout_period_in_minutes: 10
 log_to_stdout: false
 login_otp_confirmation_max_attempts: 10
@@ -772,6 +774,7 @@ test:
   key_metrics_original_internal_emails: '["mock_key_metrics_org_int@example.com"]'
   lexisnexis_threatmetrix_ssn_hash_hmac_secret_key: test-threatmetrix-ssn-hmac-secret-key
   lexisnexis_trueid_account_id: 'test_account'
+  live_settings_refresh_interval_in_seconds: 0
   lockout_period_in_minutes: 5
   logins_per_email_and_ip_limit: 2
   logins_per_ip_limit: 3

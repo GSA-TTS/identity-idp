@@ -1,15 +1,22 @@
 # frozen_string_literal: true
 
+require_relative 'live_settings'
+
 module IdentityConfig
   GIT_SHA = `git rev-parse --short=8 HEAD`.chomp.freeze
   GIT_BRANCH = `git rev-parse --abbrev-ref HEAD`.chomp.freeze
 
   VENDOR_STATUS_OPTIONS = %i[operational partial_outage full_outage].freeze
 
+  # Settings that can change without a recycle (see LiveSettings). Don't add settings that are only
+  # read at startup, such as the ones in config/routes.rb, because changing them would do nothing.
+  LIVE_SETTINGS = [].freeze
+
   # Shorthand to allow using old syntax to access configs, minimizes merge conflicts
   # while migrating to newer syntax
   def self.store
-    Identity::Hostdata.config
+    LiveSettings.start
+    LiveSettings.config || Identity::Hostdata.config
   end
 
   # identity-hostdata transforms these configs to the described type
@@ -384,7 +391,7 @@ module IdentityConfig
     config.add(:lexisnexis_request_mode, type: :string)
     config.add(:lexisnexis_threatmetrix_api_key, type: :string, allow_nil: true)
     config.add(:lexisnexis_threatmetrix_base_url, type: :string, allow_nil: true)
-    config.add(:lexisnexis_threatmetrix_hybrid_handoff_policy, :string, allow_nil: true)
+    config.add(:lexisnexis_threatmetrix_hybrid_handoff_policy, type: :string, allow_nil: true)
     config.add(:lexisnexis_threatmetrix_js_public_cert, type: :string)
     config.add(:lexisnexis_threatmetrix_mock_enabled, type: :boolean)
     config.add(:lexisnexis_threatmetrix_org_id, type: :string, allow_nil: true)
@@ -405,6 +412,7 @@ module IdentityConfig
     config.add(:lexisnexis_trueid_timeout, type: :float)
     config.add(:lexisnexis_trueid_username, type: :string)
     config.add(:lexisnexis_username, type: :string)
+    config.add(:live_settings_refresh_interval_in_seconds, type: :integer)
     config.add(:lockout_period_in_minutes, type: :integer)
     config.add(:log_to_stdout, type: :boolean)
     config.add(:login_otp_confirmation_max_attempts, type: :integer)
