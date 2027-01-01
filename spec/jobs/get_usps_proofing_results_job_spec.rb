@@ -3171,6 +3171,55 @@ RSpec.describe GetUspsProofingResultsJob, freeze_time: true do
             )
           end
         end
+
+        context 'when the result of one enrollment cannot be processed' do
+          let(:enrollments) { create_list(:in_person_enrollment, 2, :pending) }
+          let(:error) { StandardError.new('could not process') }
+
+          before do
+            allow(UspsInPersonProofing::EnrollmentHelper).to receive(:usps_proofer).and_return(
+              instance_double(UspsInPersonProofing::Proofer, request_proofing_results: {}),
+            )
+            allow(InPersonEnrollment).to receive(:needs_usps_status_check).and_return(
+              InPersonEnrollment.where(id: enrollments.map(&:id)),
+            )
+            allow(analytics).to receive(:idv_in_person_usps_proofing_results_job_exception)
+            allow(subject).to receive(:sleep).and_return(true)
+            processed = 0
+            allow(subject).to receive(:process_enrollment_response) do
+              processed += 1
+              raise error if processed == 1
+            end
+            subject.perform(current_time)
+          end
+
+          it 'goes on to the next enrollment' do
+            expect(subject).to have_received(:process_enrollment_response).twice
+          end
+
+          it 'reports the error' do
+            expect(NewRelic::Agent).to have_received(:notice_error).with(error)
+            expect(analytics).to have_received(
+              :idv_in_person_usps_proofing_results_job_exception,
+            ).once.with(
+              hash_including(
+                exception_message: 'could not process',
+                reason: 'Processing exception',
+              ),
+            )
+          end
+
+          it 'logs the job completed analytic' do
+            expect(analytics).to have_received(
+              :idv_in_person_usps_proofing_results_job_completed,
+            ).with(
+              **default_job_completion_analytics,
+              enrollments_checked: 2,
+              enrollments_errored: 1,
+              percent_enrollments_errored: 50.0,
+            )
+          end
+        end
       end
 
       context 'when no pending InPersonEnrollments exist' do

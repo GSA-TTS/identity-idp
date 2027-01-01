@@ -5614,6 +5614,8 @@ module AnalyticsEvents
   # @param [String] customer_user_id user uuid sent to socure
   # @param [Hash] reason_codes socure internal reason codes for accept reject decision
   # @param [Hash] alternate_result Details for proofing attempt with primary vendor
+  # @option vendor [String,nil] result.account_lex_id Account-level LexID from DDP
+  # @option alternate_result [String,nil] result.account_lex_id Account-level LexID from DDP
   # @param [Boolean, nil] manual_review Phone was manually reviewed
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
   #   correlation id, and transaction id
@@ -9610,6 +9612,11 @@ module AnalyticsEvents
       selection:,
       **extra,
     )
+  end
+
+  # Tracks when the the user has clicked the "More Options" view on the MFA selection
+  def user_registration_2fa_setup_more_options_clicked(**extra)
+    track_event(:user_registration_2fa_setup_more_options_clicked, **extra)
   end
 
   # Tracks when user visits MFA selection page

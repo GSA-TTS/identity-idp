@@ -299,6 +299,49 @@ describe('PasskeySignInElement', () => {
       expect(form.submit).not.to.have.been.called();
     });
 
+    it('does not cancel a dialog opened while checking for autofill support', async () => {
+      let resolveCapabilities: (value: { conditionalGet: boolean }) => void;
+      stubPublicKeyCredential({
+        getClientCapabilities: () =>
+          new Promise((resolve) => {
+            resolveCapabilities = resolve;
+          }),
+      });
+      verifyWebauthnDevice.returns(new Promise(() => {}));
+      createElement();
+
+      await userEvent.click(await screen.findByRole('button'));
+      expect(verifyWebauthnDevice).to.have.been.calledOnce();
+      resolveCapabilities!({ conditionalGet: true });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(verifyWebauthnDevice).to.have.been.calledOnce();
+      expect(verifyWebauthnDevice.firstCall.args[0].mediation).to.be.undefined();
+      expect(verifyWebauthnDevice.firstCall.args[0].signal.aborted).to.be.false();
+    });
+
+    it('does not cancel a dialog reopened while checking for autofill support', async () => {
+      const resolveCapabilities: Array<(value: { conditionalGet: boolean }) => void> = [];
+      stubPublicKeyCredential({
+        getClientCapabilities: () =>
+          new Promise((resolve) => {
+            resolveCapabilities.push(resolve);
+          }),
+      });
+      verifyWebauthnDevice.onFirstCall().rejects(new DOMException('', 'NotAllowedError'));
+      verifyWebauthnDevice.onSecondCall().returns(new Promise(() => {}));
+      createElement();
+
+      await userEvent.click(await screen.findByRole('button'));
+      await waitFor(() => expect(resolveCapabilities).to.have.lengthOf(2));
+      await userEvent.click(screen.getByRole('button'));
+      resolveCapabilities.forEach((resolve) => resolve({ conditionalGet: true }));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(verifyWebauthnDevice).to.have.been.calledTwice();
+      expect(verifyWebauthnDevice.secondCall.args[0].signal.aborted).to.be.false();
+    });
+
     it('cancels the pending request when removed from the page', async () => {
       verifyWebauthnDevice.returns(new Promise(() => {}));
       const { element } = createElement();

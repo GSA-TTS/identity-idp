@@ -177,7 +177,6 @@ dos_passport_client_id: ''
 dos_passport_client_secret: ''
 dos_passport_composite_healthcheck_endpoint: ''
 dos_passport_healthcheck_cache_expiration_seconds: 60
-dos_passport_healthcheck_endpoint: ''
 dos_passport_healthcheck_maxretry: 1
 dos_passport_healthcheck_timeout_seconds: 5
 dos_passport_mrz_endpoint: ''
@@ -209,7 +208,6 @@ feature_show_sp_reproof_banner_enabled: false
 feature_webauthn_verification_auto_prompt_enabled: false
 fraud_ops_event_ttl_seconds: 604800
 fraud_ops_public_key: ''
-fraud_ops_s3_bucket: ''
 fraud_ops_tracker_enabled: false
 geo_data_file_path: 'geo_data/GeoLite2-City.mmdb'
 get_usps_proofing_results_job_cron: '0/30 * * * *'
@@ -308,13 +306,11 @@ idv_socure_reason_codes_docv_selfie_fail: '[]'
 idv_socure_reason_codes_docv_selfie_not_processed: '[]'
 idv_socure_reason_codes_docv_selfie_pass: '[]'
 idv_sp_required: false
-idv_stepdown_allowed_issuer: '[]'
 idv_stepdown_max_attempts: 2
 idv_superior_evidence_skip_phone_verification_enabled_percent: 0
 in_person_completion_survey_delivery_enabled: false
 in_person_completion_survey_url: 'https://login.gov'
 in_person_eipp_enrollment_validity_in_days: 7
-in_person_email_reminder_early_benchmark_in_days: 11
 in_person_email_reminder_final_benchmark_in_days: 1
 in_person_email_reminder_late_benchmark_in_days: 4
 in_person_enrollment_validity_in_days: 7
@@ -429,7 +425,6 @@ openid_connect_private_key_jwt_pkce_excluded_issuers: '[]'
 openid_connect_redirect: client_side_js
 otp_delivery_blocklist_findtime: 5
 otp_delivery_blocklist_maxretry: 10
-otp_expiration_warning_seconds: 150
 otp_min_attempts_remaining_warning_count: 3
 otp_valid_for: 10
 otps_per_ip_limit: 25
@@ -597,7 +592,6 @@ telephony_adapter: test
 test_ssn_allowed_list: ''
 token_exchange_access_token_expires_in: 600
 token_exchange_allowed_actor_issuers: '[]'
-token_exchange_allowed_targets: '[]'
 token_exchange_enabled: false
 token_exchange_subject_token_expires_in: 600
 totp_code_interval: 30

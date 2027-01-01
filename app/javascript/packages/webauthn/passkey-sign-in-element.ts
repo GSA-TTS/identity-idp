@@ -36,9 +36,7 @@ class PasskeySignInElement extends HTMLElement {
     }
     this.button.addEventListener('click', this.#handleClick);
 
-    if (await this.isConditionalMediationAvailable()) {
-      this.request('conditional');
-    }
+    await this.requestAutofill();
   }
 
   disconnectedCallback() {
@@ -84,6 +82,18 @@ class PasskeySignInElement extends HTMLElement {
       return !!(await isConditionalMediationAvailable?.call(window.PublicKeyCredential));
     } catch {
       return false;
+    }
+  }
+
+  /**
+   * Starts an autofill request if the browser supports it, unless the user opened the passkey
+   * dialog while support was being checked. Starting one then would cancel their dialog.
+   */
+  async requestAutofill() {
+    const previousAbortController = this.#abortController;
+    const isAvailable = await this.isConditionalMediationAvailable();
+    if (isAvailable && this.#abortController === previousAbortController) {
+      this.request('conditional');
     }
   }
 
@@ -135,9 +145,7 @@ class PasskeySignInElement extends HTMLElement {
 
       if (isExpectedError) {
         // The user dismissed the dialog. Leave the page as it was, with autofill available again.
-        if (await this.isConditionalMediationAvailable()) {
-          this.request('conditional');
-        }
+        await this.requestAutofill();
         return;
       }
 
