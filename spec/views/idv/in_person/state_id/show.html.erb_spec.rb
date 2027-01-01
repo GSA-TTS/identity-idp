@@ -43,6 +43,22 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       expect(rendered).to_not have_selector('.auth--form-page')
     end
 
+    it 'identifies the purpose of the name and ID address fields (WCAG 1.3.5)' do
+      render_template
+
+      {
+        'identity_doc[first_name]' => 'given-name',
+        'identity_doc[last_name]' => 'family-name',
+        'identity_doc[identity_doc_address1]' => 'address-line1',
+        'identity_doc[identity_doc_address2]' => 'address-line2',
+        'identity_doc[identity_doc_city]' => 'address-level2',
+        'identity_doc[identity_doc_address_state]' => 'address-level1',
+        'identity_doc[identity_doc_zipcode]' => 'postal-code',
+      }.each do |name, token|
+        expect(rendered).to have_css("[name='#{name}'][autocomplete='#{token}']")
+      end
+    end
+
     it 'renders state ID hint text with correct screenreader tags', aggregate_failures: true do
       render_template
 
