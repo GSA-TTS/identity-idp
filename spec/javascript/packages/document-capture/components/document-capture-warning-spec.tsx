@@ -444,9 +444,13 @@ describe('DocumentCaptureWarning', () => {
 
     it('lets "Use another ID type" leave without a leave-page prompt', () => {
       render(
-        <AnalyticsContext.Provider value={{ trackEvent }}>
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
           <InPersonContext.Provider
-            value={{ ndsLayout: true, chooseIdTypePath: '/verify/choose_id_type' }}
+            value={
+              { ndsLayout: true, chooseIdTypePath: '/verify/choose_id_type' } as ContextType<
+                typeof InPersonContext
+              >
+            }
           >
             <DocumentCaptureWarning
               isResultCodeInvalid={false}
