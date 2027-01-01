@@ -253,14 +253,6 @@ class RateLimiter
         max_attempts: IdentityConfig.store.reset_password_email_max_attempts,
         attempt_window: IdentityConfig.store.reset_password_email_window_in_minutes,
       },
-      hosted_form_message: {
-        max_attempts: IdentityConfig.store.hosted_form_message_max_attempts,
-        attempt_window: IdentityConfig.store.hosted_form_message_window_in_minutes,
-      },
-      hosted_form_submission: {
-        max_attempts: IdentityConfig.store.hosted_form_submission_max_attempts,
-        attempt_window: IdentityConfig.store.hosted_form_submission_window_in_minutes,
-      },
       idv_resolution: {
         max_attempts: IdentityConfig.store.idv_max_attempts,
         attempt_window: IdentityConfig.store.idv_attempt_window_in_hours * 60,
