@@ -151,6 +151,8 @@ anonymous_mailer.password_reset_missing_user.info_no_account: 你试图重设 %{
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
+app_push.account_change: 你的账户已更改。
+app_push.sign_in: 你的账户有新的登录。
 auth_entry.body: 使用同一个账户访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
 auth_entry.headline: 一个账户，畅享所有政府服务
 auth_entry.whats_new_intro: '%{app_name}已全新改版'

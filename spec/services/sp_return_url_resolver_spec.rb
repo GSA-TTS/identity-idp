@@ -237,5 +237,12 @@ RSpec.describe SpReturnUrlResolver do
         expect(post_idv_follow_up_url).to eq('https://sp.gov/follow%20up?locale=en')
       end
     end
+
+    context 'with a blank follow_up url' do
+      let(:return_to_sp_url) { 'https://sp.gov/return_to_sp' }
+      let(:sp_post_idv_follow_up_url) { '' }
+
+      it { expect(post_idv_follow_up_url).to eq(return_to_sp_url) }
+    end
   end
 end

@@ -30,7 +30,7 @@ function TextInput(
 ) {
   const instanceId = useInstanceId();
   const inputId = id ?? `text-input-${instanceId}`;
-  const hintId = id ?? `text-input-hint-${instanceId}`;
+  const hintId = `${inputId}-hint`;
   const classes = ['usa-input', className].filter(Boolean).join(' ');
 
   return (
