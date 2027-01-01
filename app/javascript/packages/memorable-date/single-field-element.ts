@@ -50,6 +50,17 @@ export function formatDateSegments(segments: string[], { complete = false } = {}
 }
 
 /**
+ * Whether an input event comes from typing or deleting, rather than autofill or a paste.
+ */
+function isEditing({ inputType = '' }: InputEvent): boolean {
+  return (
+    inputType === 'insertText' ||
+    inputType === 'insertCompositionText' ||
+    inputType.startsWith('delete')
+  );
+}
+
+/**
  * Progressive enhancement for an NDS memorable date: shows one floating "MM / DD / YYYY" text
  * field in place of the three month, day and year fields, and keeps those fields (still in the
  * form, so the same params submit) in sync with it. The `<lg-memorable-date>` element keeps
@@ -124,8 +135,9 @@ export class SingleFieldDateElement extends HTMLElement {
 
     const segments = parseDateSegments(singleInput.value);
     const isDeleting = event.inputType?.startsWith('delete');
-    // A full date, such as an autofilled one, displays with a padded month and day.
-    const isComplete = !isDeleting && segments.length === 3 && segments[2].length === 4;
+    // A full date that arrives at once, such as an autofilled one, displays with a padded month and
+    // day. While someone types, padding would finish a month or day they are still correcting.
+    const isComplete = !isEditing(event) && segments.length === 3 && segments[2].length === 4;
     let formatted = formatDateSegments(segments, { complete: isComplete });
     const typedSeparator = /\D$/.test(singleInput.value) && !isDeleting;
     if (typedSeparator && segments.length > 0 && segments.length < 3) {

@@ -181,6 +181,19 @@ describe('SingleFieldDateElement', () => {
     expect(month.value).to.equal('4');
   });
 
+  it('submits the corrected month or day of a finished date', async () => {
+    const { single, month, day, year } = render();
+    await userEvent.type(single, '04281986');
+
+    await userEvent.type(single, '12', { initialSelectionStart: 0, initialSelectionEnd: 2 });
+    expect(single.value).to.equal('12 / 28 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['12', '28', '1986']);
+
+    await userEvent.type(single, '15', { initialSelectionStart: 5, initialSelectionEnd: 7 });
+    expect(single.value).to.equal('12 / 15 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['12', '15', '1986']);
+  });
+
   it('gives the single field the date validation message', async () => {
     const { single, form } = render();
 
