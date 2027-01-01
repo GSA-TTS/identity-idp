@@ -39,7 +39,6 @@
       <%= simple_form_for(
             @new_phone_form,
             url: phone_setup_path,
-            html: { data: { nds_submit_gate: true } },
           ) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
           <%= render 'users/shared/nds_phone_input', form: f %>
@@ -108,7 +107,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice])) %>
 

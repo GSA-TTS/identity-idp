@@ -10,7 +10,7 @@ module EventSummarizer
         # @return [Hash{Symbol => String}] A Hash with a type and description keys.
         def evaluate_result(result)
           return successful_response if result['success'] == true
-          return timeout_response if result['timeout'] == true
+          return timeout_response if timed_out?(result)
 
           return failure_response(result)
         end
@@ -18,6 +18,10 @@ module EventSummarizer
         private
 
         BULLET = "#{' ' * 17}- ".freeze
+
+        def timed_out?(result)
+          result['timed_out'] == true || result.dig('vendor', 'timed_out') == true
+        end
 
         def successful_response
           response(

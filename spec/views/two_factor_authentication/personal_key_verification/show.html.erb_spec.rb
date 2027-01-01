@@ -99,11 +99,11 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
       expect(rendered).to_not have_content('provided a new key')
     end
 
-    it 'renders a gated form posting the personal key' do
+    it 'renders a form posting the personal key' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{login_two_factor_personal_key_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{login_two_factor_personal_key_path}'][method='post']",
       )
     end
 
@@ -123,7 +123,7 @@ RSpec.describe 'two_factor_authentication/personal_key_verification/show.html.er
         .to eq(((RandomPhrase::WORD_LENGTH * word_count) + (word_count - 1)).to_s)
       expect(input.key?('required')).to eq(true)
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input .usa-input__floating-label',
+        '.auth__form-page-body .usa-input > label.usa-input__label--visible',
         text: t('forms.two_factor.personal_key'),
       )
     end

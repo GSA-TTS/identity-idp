@@ -99,11 +99,11 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
       )
     end
 
-    it 'renders a gated form posting to the backup code path' do
+    it 'renders a form posting to the backup code path' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{login_two_factor_backup_code_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{login_two_factor_backup_code_path}'][method='post']",
       )
     end
 
@@ -122,7 +122,7 @@ RSpec.describe 'two_factor_authentication/backup_code_verification/show.html.erb
       expect(code_input[:class]).to include('backup-code', 'text-uppercase')
       expect(code_input.key?('required')).to eq(true)
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input__floating-label',
+        '.auth__form-page-body .usa-input > label.usa-input__label--visible',
         text: t('forms.two_factor.backup_code'),
       )
     end

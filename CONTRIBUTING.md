@@ -10,6 +10,14 @@ All contributors, internal or external, must read this project’s CONTRIBUTING 
 
 If you have any questions, please feel free to open an issue on this project.
 
+## Before you change something
+
+- **Keep personal information out of logs.** That includes analytics events and anything in a `FormResponse`.
+- **Put text in all four languages.** Strings live in `config/locales`, not in code. Run `make normalize_yaml` after editing them.
+- **Add a changelog line.** One commit in each pull request needs one. [Changelog Messages](#changelog-messages) has the format.
+
+If you change these rules, change them in [`AGENTS.md`](AGENTS.md) too.
+
 ## Pull request guidelines
 
 Below are rules we strive to follow to achieve maintainable and consistent code.
@@ -76,6 +84,19 @@ If multiple pull requests iterate on the same feature, it's a good idea to use t
 In the rare case that a change should not be included in release notes, add `[skip changelog]` to
 the commit.
 
+### Analytics for new user-facing behavior
+
+When a change adds or changes something a person can act on (a button, link, step, or option that can
+change where they go next), add an analytics event for it in the same pull request. Without one we
+can't measure how the change affects the user funnel, and the event has to be added afterwards.
+
+- Name the event after its method in `app/services/analytics_events.rb` and document it with YARD.
+- For a click that only happens in the browser, wrap the element in `ClickObserverComponent` and add
+  the event name to `ALLOWED_EVENTS` in `FrontendLogController`.
+- Add a spec that the event is logged, and say in the pull request which question the event answers.
+
+See [Analytics](docs/backend.md#analytics) for conventions and `make watch_events`.
+
 ### Additional notes on pull requests and code reviews
 
 Please follow our [Code Review][review] guidelines.
@@ -104,7 +125,3 @@ dedication. By submitting a pull request, you are agreeing to comply
 with this waiver of copyright interest.
 
 [CC0]: https://creativecommons.org/publicdomain/zero/1.0/
-[FormResponse]: https://github.com/18F/identity-idp/blob/master/app/services/form_response.rb
-[EmailConfirmationTokenValidator]: https://github.com/18F/identity-idp/blob/master/app/services/email_confirmation_token_validator.rb
-[PasswordForm]: https://github.com/18F/identity-idp/blob/master/app/forms/password_form.rb
-[cache poisoning attacks]: https://github.com/rails/rails/issues/29893

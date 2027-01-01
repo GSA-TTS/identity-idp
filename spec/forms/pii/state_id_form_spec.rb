@@ -75,23 +75,19 @@ RSpec.describe Pii::StateIdForm do
     expect(f.errors[:address1]).to include('cannot be blank')
   end
 
-  context 'with address fields that exceed the USPS length limit' do
+  context 'with address fields longer than the USPS length limit' do
     let(:state_id) { valid_state_id.merge(address1: 'a' * 256, city: 'c' * 256) }
 
-    it 'reports length errors' do
-      form.valid?
-      expect(form.errors[:address1]).to be_present
-      expect(form.errors[:city]).to be_present
+    it 'accepts them, because the length limit belongs to the pathways that send it to USPS' do
+      expect(form.valid?).to eq(true)
     end
   end
 
-  context 'with address fields that contain non-transliterable characters' do
-    let(:state_id) { valid_state_id.merge(address1: '1 Main St!', city: 'Bad$City') }
+  context 'with punctuation that USPS rejects in the address' do
+    let(:state_id) { valid_state_id.merge(address1: '1 MAIN ST, APT 2 & (REAR)', city: 'Bad$City') }
 
-    it 'reports transliterable errors' do
-      form.valid?
-      expect(form.errors[:address1].join).to match(/has invalid characters/)
-      expect(form.errors[:city].join).to match(/has invalid characters/)
+    it 'accepts it, because the USPS rules belong to the pathways that send it to USPS' do
+      expect(form.valid?).to eq(true)
     end
   end
 end

@@ -226,7 +226,7 @@ function DocumentCapture({ onStepChange = () => {} }: DocumentCaptureProps) {
               onStepChange={setStepName}
               onStepSubmit={trackSubmitEvent}
               autoFocus={hasReviewError}
-              titleFormat={`%{step} - ${appName}`}
+              titleFormat={`%{step} | ${appName}`}
               initialStep={isInPersonStepEnabled ? steps[0].name : undefined}
             />
           </SubmissionPendingContext.Provider>
@@ -253,7 +253,7 @@ function DocumentCapture({ onStepChange = () => {} }: DocumentCaptureProps) {
             onStepChange={setStepName}
             onStepSubmit={trackSubmitEvent}
             autoFocus={!!submissionError}
-            titleFormat={`%{step} - ${appName}`}
+            titleFormat={`%{step} | ${appName}`}
             initialStep={isInPersonStepEnabled ? steps[0].name : undefined}
           />
         </>

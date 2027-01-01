@@ -6,7 +6,7 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
 
   before do
     allow(IdentityConfig.store).to receive(:account_recovery_v2_enabled).and_return(true)
-    allow(IdentityConfig.store).to receive(:account_recovery_wait_period_days).and_return(1)
+    allow(IdentityConfig.store).to receive(:account_recovery_wait_period_hours).and_return(24)
   end
 
   def request_account_recovery
@@ -39,18 +39,48 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
       expect(page).not_to have_css('input[name="token"]', visible: false)
 
       fill_in t('account.index.password'), with: user.password
-      click_button t('account_recovery.verify.continue')
+      click_button t('forms.buttons.submit.default')
 
       # Password confirmation gives the user a temporary pre-2FA session that
       # continues to replacement MFA setup.
       expect(page).to have_current_path(account_recovery_new_mfa_setup_path)
-      expect(page).to have_content t('account_recovery.new_mfa_setup.header')
-      expect(page).to have_content t('account_recovery.new_mfa_setup.intro')
+      expect(page).to have_content t('two_factor_authentication.two_factor_choice')
+      expect(page).to have_content t('account_recovery.new_mfa_setup.banner')
     end
 
     recovery_request = AccountRecoveryRequest.active_for_user(user)
-    expect(recovery_request.state).to eq(AccountRecoveryRequest::PASSWORD_VERIFIED)
+    expect(recovery_request.state).to eq(AccountRecoveryRequest::REPLACEMENT_MFA_PENDING)
     expect(recovery_request.password_verified_at).to be_present
+  end
+
+  it 'resends the request email from the confirmation page' do
+    request_account_recovery
+    reset_email
+
+    click_button t('account_recovery.confirm_request.resend_email')
+
+    expect(page).to have_current_path(account_recovery_confirm_request_path)
+    expect(page).to have_content(t('account_recovery.confirm_request.resend_success'), count: 1)
+    expect(page).to have_button(t('account_recovery.confirm_request.resend_email'))
+    expect(ActionMailer::Base.deliveries.map(&:subject)).to eq(
+      [t('user_mailer.account_recovery_request.subject', app_name: APP_NAME)],
+    )
+    expect(last_email.to).to eq([user_email])
+    expect(AccountRecoveryRequest.active_for_user(user).state)
+      .to eq(AccountRecoveryRequest::WAITING)
+  end
+
+  it 'shows an error and sends nothing when the resend is rate limited' do
+    allow(IdentityConfig.store).to receive(:account_recovery_request_max_attempts).and_return(1)
+    request_account_recovery
+    reset_email
+
+    click_button t('account_recovery.confirm_request.resend_email')
+
+    expect(page).to have_current_path(account_recovery_confirm_request_path)
+    expect(page).to have_content(t('account_recovery.confirm_request.resend_error'), count: 1)
+    expect(page).not_to have_content(t('account_recovery.confirm_request.resend_success'))
+    expect(ActionMailer::Base.deliveries).to be_empty
   end
 
   it 'does not grant a fully authenticated session' do
@@ -64,7 +94,7 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
       click_email_link_matching(%r{account_recovery/verify\?.*token})
 
       fill_in t('account.index.password'), with: user.password
-      click_button t('account_recovery.verify.continue')
+      click_button t('forms.buttons.submit.default')
 
       visit account_path
 
@@ -83,7 +113,7 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
       click_email_link_matching(%r{account_recovery/verify\?.*token})
 
       fill_in t('account.index.password'), with: 'not the right password'
-      click_button t('account_recovery.verify.continue')
+      click_button t('forms.buttons.submit.default')
 
       expect(page).to have_content t('errors.confirm_password_incorrect')
       expect(page).to have_content t('account_recovery.verify.header')
@@ -101,7 +131,6 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
 
     signin(user_email, user.password)
 
-    expect(page).to have_content t('account_recovery.pending.mfa_banner')
     expect(page).not_to have_link(href: account_recovery_start_path)
 
     visit account_recovery_start_path
@@ -122,7 +151,7 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
       click_email_link_matching(%r{account_recovery/verify\?.*token})
 
       fill_in t('account.index.password'), with: user.password
-      click_button t('account_recovery.verify.continue')
+      click_button t('forms.buttons.submit.default')
 
       visit root_path
 
@@ -176,16 +205,16 @@ RSpec.describe 'Account Recovery: redeem the recovery link', email: true do
       expect(page).not_to have_css('input[name="token"]', visible: false)
 
       fill_in t('account.index.password'), with: 'wrong password'
-      click_button t('account_recovery.verify.continue')
+      click_button t('forms.buttons.submit.default')
 
       expect(page).to have_content(t('errors.confirm_password_incorrect'))
       expect(page).to have_current_path(account_recovery_verify_path)
 
       fill_in t('account.index.password'), with: user.password
-      click_button t('account_recovery.verify.continue')
+      click_button t('forms.buttons.submit.default')
 
-      expect(page).to have_content(t('account_recovery.new_mfa_setup.header'))
-      expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::PASSWORD_VERIFIED)
+      expect(page).to have_content(t('two_factor_authentication.two_factor_choice'))
+      expect(recovery_request.reload.state).to eq(AccountRecoveryRequest::REPLACEMENT_MFA_PENDING)
 
       visit account_path
 

@@ -629,18 +629,20 @@ describe('FullAddressSearch', () => {
       ).not.to.exist();
     });
 
-    it('renders floating-label inputs and the visible state select', () => {
+    it('renders inputs with visible labels above them and the visible state select', () => {
       const { getByLabelText } = renderNDS();
 
-      ['address_label', 'city_label'].forEach((key) => {
-        const input = getByLabelText(`in_person_proofing.body.location.po_search.${key}`);
-        expect(input.classList.contains('usa-input__control--floating')).to.be.true();
+      [
+        getByLabelText('in_person_proofing.body.location.po_search.address_label'),
+        getByLabelText('in_person_proofing.body.location.po_search.city_label'),
+        getByLabelText('nds.post_office.search.zipcode_label'),
+      ].forEach((input) => {
+        expect(input.classList.contains('usa-input__control')).to.be.true();
+        expect(input.classList.contains('usa-input__control--floating')).to.be.false();
+        const label = input.closest('.usa-input')!.querySelector('label')!;
+        expect(label.classList.contains('usa-input__label--visible')).to.be.true();
+        expect(label.nextElementSibling!.contains(input)).to.be.true();
       });
-      expect(
-        getByLabelText('nds.post_office.search.zipcode_label').classList.contains(
-          'usa-input__control--floating',
-        ),
-      ).to.be.true();
       expect(
         getByLabelText('in_person_proofing.body.location.po_search.state_label').classList.contains(
           'usa-select',
@@ -654,18 +656,16 @@ describe('FullAddressSearch', () => {
       }) as HTMLButtonElement;
     }
 
-    it('keeps Search aria-disabled, but focusable, until every field is valid', async () => {
+    it('never disables Search, even before the fields are valid', async () => {
       const utils = renderNDS();
       const search = getSearchButton(utils);
 
       expect(search.disabled).to.be.false();
-      expect(search.getAttribute('aria-disabled')).to.equal('true');
+      expect(search.hasAttribute('aria-disabled')).to.be.false();
       expect(search.classList.contains('usa-button--lg')).to.be.true();
 
       await fillAddress(utils, '852');
-      expect(search.getAttribute('aria-disabled')).to.equal('true');
-
-      await userEvent.type(utils.getByLabelText('nds.post_office.search.zipcode_label'), '84');
+      expect(search.disabled).to.be.false();
       expect(search.hasAttribute('aria-disabled')).to.be.false();
     });
 
@@ -690,7 +690,7 @@ describe('FullAddressSearch', () => {
       expect(searchRequest).not.to.have.been.called();
     });
 
-    it('reopens Search after a whitespace-only address is corrected', async () => {
+    it('clears the error after a whitespace-only address is corrected', async () => {
       const utils = renderNDS();
       const address = utils.getByLabelText(
         'in_person_proofing.body.location.po_search.address_label',
@@ -722,7 +722,7 @@ describe('FullAddressSearch', () => {
       expect(utils.queryByText('simple_form.required.text')).not.to.exist();
     });
 
-    it('reopens Search after an empty search once every field is filled', async () => {
+    it('clears the errors after an empty search once every field is filled', async () => {
       const utils = renderNDS();
       const search = getSearchButton(utils);
       const state = utils.getByLabelText(
@@ -731,7 +731,7 @@ describe('FullAddressSearch', () => {
 
       await userEvent.click(search);
       expect(state.validity.customError).to.be.true();
-      expect(search.getAttribute('aria-disabled')).to.equal('true');
+      expect(search.hasAttribute('aria-disabled')).to.be.false();
 
       await fillAddress(utils);
 

@@ -30,6 +30,13 @@ RSpec.describe ReportMailer, type: :mailer do
       expect(mail.html_part.body).to have_content('issuer1')
       expect(mail.html_part.body).to have_content('issuer2')
     end
+
+    it 'links to the partner portal once, over https' do
+      html = mail.html_part.body.to_s
+
+      expect(html).to have_link('partner portal', href: 'https://portal.login.gov', count: 1)
+      expect(Nokogiri::HTML(html).text).to_not include('portal.login.gov')
+    end
   end
 
   describe '#warn_error' do

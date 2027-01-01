@@ -18,14 +18,18 @@ RSpec.describe NDS::CopyFieldComponent, type: :component do
     )
   end
 
-  it 'renders a read-only floating-label textarea labelled by the label' do
-    field = rendered.at_css('.usa-input-group--floating textarea#personal-key.usa-input')
+  it 'renders a read-only textarea under its visible label' do
+    field = rendered.at_css('.nds-copy-field .usa-input__shell textarea#personal-key.usa-input')
 
     expect(field['readonly']).to eq('readonly')
     expect(field['rows']).to eq('2')
-    expect(field['placeholder']).to eq(' ')
+    expect(field['placeholder']).to be_nil
     expect(field.text).to eq('ABCD1234EFGH5678')
-    expect(rendered).to have_css('label.usa-label[for="personal-key"]', text: 'Personal key')
+    expect(rendered).to have_css(
+      '.nds-copy-field > label.usa-input__label--visible:first-child[for="personal-key"]',
+      text: 'Personal key',
+    )
+    expect(rendered).not_to have_css('.usa-input-group--floating')
   end
 
   it 'renders an icon-only copy button with an accessible name that controls the field' do
