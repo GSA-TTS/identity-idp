@@ -11,6 +11,9 @@ class AgencyMessage < ApplicationRecord
 
   belongs_to :user
 
+  # What a phone can still fetch and open
+  scope :waiting, -> { where(expires_at: Time.zone.now..).where.not(envelopes: {}) }
+
   # What an agency is told. It isn't told why a message was not delivered, so it can't tell a person
   # who has no phone from one who turned its messages off.
   def state
@@ -21,5 +24,14 @@ class AgencyMessage < ApplicationRecord
     else
       'sent'
     end
+  end
+
+  def deliver!
+    update!(delivered_at: delivered_at || Time.zone.now)
+  end
+
+  # Deletes what was sealed, for all of the person's phones. That it was opened isn't recorded.
+  def open!
+    update!(delivered_at: delivered_at || Time.zone.now, envelopes: {})
   end
 end

@@ -44,6 +44,13 @@ class AgencyMessageSender
     registration['templates'].dig(template, 'category')
   end
 
+  # @return [String, nil] what the app's list says about a message before it is opened, in the
+  #   current language or in English
+  def title(template)
+    titles = registration['templates'].dig(template, 'title').to_h
+    titles[I18n.locale.to_s] || titles['en']
+  end
+
   # @param recipient [String] the identifier this agency received for a person at sign-in
   # @return [User, nil]
   def user_for(recipient)

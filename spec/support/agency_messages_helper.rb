@@ -9,7 +9,12 @@ module AgencyMessagesHelper
       IdentityConfig.store.agency_messages_senders.merge(
         sender.issuer => {
           'key' => public_jwk_for(signing_key).stringify_keys,
-          'templates' => { 'letter-ready' => { 'category' => 'status' } },
+          'templates' => {
+            'letter-ready' => {
+              'category' => 'status',
+              'title' => { 'en' => 'A letter is ready', 'es' => 'Una carta está lista' },
+            },
+          },
         },
       ),
     )

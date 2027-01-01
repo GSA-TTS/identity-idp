@@ -44,6 +44,8 @@ Rails.application.routes.draw do
       put '/sessions' => 'sessions#update'
 
       namespace :app do
+        get '/messages' => 'messages#index'
+        post '/messages/:id/ack' => 'messages#ack', as: :message_ack
         get '/message_agencies' => 'message_agencies#index'
         post '/message_devices' => 'message_devices#create'
         delete '/message_devices/:id' => 'message_devices#destroy', as: :message_device
