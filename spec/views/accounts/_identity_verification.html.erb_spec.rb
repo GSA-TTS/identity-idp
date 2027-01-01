@@ -560,7 +560,7 @@ RSpec.describe 'accounts/_identity_verification.html.erb' do
         )
         expect(rendered).to have_css(
           '.usa-accordion__content .card:not(.card--elevated) dl.nds-summary ' \
-            '.nds-summary__cell > .nds-summary__label',
+            '.nds-summary__row > .nds-summary__label',
           count: 5,
         )
         expect(rendered).to have_css(
