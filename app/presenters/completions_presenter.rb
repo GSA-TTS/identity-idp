@@ -78,6 +78,8 @@ class CompletionsPresenter
       I18n.t('titles.sign_up.completion_consent_expired_auth_only')
     elsif completion_context == :new_attributes
       I18n.t('titles.sign_up.completion_new_attributes', sp: sp_name)
+    elsif reverified_after_consent?
+      I18n.t('titles.sign_up.completion_first_sign_in', sp: sp_name)
     else
       I18n.t('titles.sign_up.completion_new_sp')
     end
