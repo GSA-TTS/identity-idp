@@ -2,24 +2,13 @@
   <% self.title = t('nds.reset_password.heading') %>
   <%= render NDS::FormPageComponent.new(
         title: t('nds.reset_password.heading'),
-        subtitle: safe_join(
-          [
-            t('nds.passwords.new.info'),
-            t('users.edit_info.warning'),
-            new_tab_link_to(
-              t('users.edit_info.link'),
-              help_center_redirect_path(category: 'fraud-concerns', article: 'overview'),
-            ),
-          ],
-          ' ',
-        ),
+        subtitle: tag.p(safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' ')),
       ) do |page| %>
     <% page.with_body do %>
       <%= simple_form_for(
             @reset_password_form,
             url: user_password_path,
             method: :put,
-            html: { data: { nds_submit_gate: true } },
           ) do |f| %>
         <%= f.input :reset_password_token, as: :hidden %>
         <%= f.full_error :reset_password_token %>
@@ -58,7 +47,7 @@
             <%= render ButtonComponent.new(type: :submit, full_width: true)
                   .with_content(t('forms.buttons.continue')) %>
           <% end %>
-          <%= render AlertComponent.new(type: :info, id: 'password-description') do %>
+          <%= render AlertComponent.new(type: :info, id: 'password-description', class: 'usa-alert--slim') do %>
             <%= t('nds.reset_password.personal_key_info') %>
           <% end %>
         <% end %>
@@ -66,7 +55,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds_password_strength_component', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds_password_strength_component', preload_links_header: false) %>
 <% else %>
 <% self.title = t('titles.passwords.change') %>
 

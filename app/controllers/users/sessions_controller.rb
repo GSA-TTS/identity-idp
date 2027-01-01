@@ -6,6 +6,7 @@ module Users
     include SecureHeadersConcern
     include RememberDeviceConcern
     include Ial2ProfileConcern
+    include SiteKeyConcern
     include Api::CsrfTokenConcern
     include ForcedReauthenticationConcern
     include NewDeviceConcern
@@ -56,6 +57,7 @@ module Users
     def destroy
       analytics.logout_initiated(sp_initiated: false, oidc: false)
       attempts_api_tracker.logout_initiated(success: true)
+      stop_app_alerts
       super
     end
 
@@ -64,6 +66,14 @@ module Users
     end
 
     private
+
+    # Signing out on a phone ends its alerts, even if the app's own request to end them was lost.
+    def stop_app_alerts
+      return if !current_user
+      removed = current_user.app_push_devices.holding_cookie(cookies[:device]).destroy_all
+      return if removed.empty?
+      analytics.app_push_device_removed(count: removed.count, source: 'sign_out')
+    end
 
     def clear_session_sign_in_failure_count_if_window_expired
       locked_at = session[:max_sign_in_failures_at]
@@ -110,6 +120,10 @@ module Users
       @recaptcha_response ||= recaptcha_form.submit(
         recaptcha_token: params.require(:user)[:recaptcha_token],
       )
+    rescue Google::Cloud::Error
+      # Let the ensure block log the failed attempt without resubmitting the token.
+      @recaptcha_response = FormResponse.new(success: false)
+      raise
     end
 
     def recaptcha_assessment_id
@@ -203,6 +217,10 @@ module Users
       rate_limiter&.reset!
       sign_in(resource_name, resource)
       cache_profiles(auth_params[:password])
+      if IdentityConfig.store.site_key_allowed_issuers.present? &&
+         (site_key_wanted? || current_user.site_key.present?)
+        unlock_site_key(auth_params[:password], repair: false)
+      end
       cache_user_proofing_events(password: auth_params[:password])
       set_new_device_session(nil)
       event, = create_user_event(:sign_in_before_2fa)
@@ -294,22 +312,13 @@ module Users
       ).get_account_reset_request
     end
 
-    # A password-verified recovery resumes at the recovery continuation. An
-    # unredeemed request takes the normal first-MFA route, where the
-    # pending-recovery banner is shown and successful MFA cancels the request.
     def account_recovery_url
       return @account_recovery_url if defined?(@account_recovery_url)
 
-      recovery_request = AccountRecoveryRequest.active_for_user(current_user)
-      recovery_state = recovery_request&.state
-      expired = AccountRecovery::ReconcileRequest.new(
-        account_recovery_request: recovery_request,
-      ).call
-
-      analytics.account_recovery_expired(recovery_state:) if expired
+      reconcile_lapsed_request
 
       @account_recovery_url =
-        if !expired && recovery_request&.state == AccountRecoveryRequest::PASSWORD_VERIFIED
+        if replacement_mfa_pending?
           account_recovery_new_mfa_setup_url
         end
     end

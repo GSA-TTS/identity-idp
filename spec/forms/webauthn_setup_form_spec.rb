@@ -44,6 +44,19 @@ RSpec.describe WebauthnSetupForm do
   describe '#submit' do
     subject(:result) { form.submit(params) }
 
+    context 'when the credential is already configured for the user' do
+      before do
+        form.submit(params)
+      end
+
+      it 'rejects the exact same credential' do
+        duplicate_form = described_class.new(user:, user_session:, device_name:)
+
+        expect(duplicate_form.submit(params.merge(name: 'different name'))).to_not be_success
+        expect(user.reload.webauthn_configurations.count).to eq(1)
+      end
+    end
+
     context 'when the input is valid' do
       context 'security key' do
         it 'returns FormResponse with success: true and creates a webauthn configuration' do
@@ -468,6 +481,30 @@ RSpec.describe WebauthnSetupForm do
           expect(user.webauthn_configurations.platform_authenticators.count).to eq(3)
           expect(user.webauthn_configurations.platform_authenticators.last.name)
             .to eq("#{device_name} (2)")
+        end
+      end
+
+      context 'when an earlier platform authenticator was removed' do
+        let!(:user) do
+          create(
+            :user,
+            webauthn_configurations: [device_name, "#{device_name} (2)"].map do |name|
+              build(
+                :webauthn_configuration,
+                name:,
+                platform_authenticator: true,
+                transports: ['internal', 'hybrid'],
+              )
+            end,
+          )
+        end
+
+        it 'skips the number that is still in use' do
+          result = form.submit(params)
+
+          expect(result.success?).to eq(true)
+          expect(user.webauthn_configurations.platform_authenticators.pluck(:name))
+            .to match_array([device_name, "#{device_name} (2)", "#{device_name} (3)"])
         end
       end
     end

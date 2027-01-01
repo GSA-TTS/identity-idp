@@ -560,16 +560,47 @@ RSpec.describe EventSummarizer::IdvMatcher do
       end
 
       context 'when the vendor accepted the images' do
-        it 'says the images were accepted, not that the user was verified' do
-          expect(significant_events).to include(
-            have_attributes(
-              type: :document_images_accepted,
-              description: "Socure DocV accepted the user's drivers license images",
-            ),
-          )
-          expect(significant_events).not_to include(
-            have_attributes(description: a_string_including('successfully verified')),
-          )
+        context 'with the current document metadata field' do
+          it 'says the images were accepted, not that the user was verified' do
+            expect(significant_events).to include(
+              have_attributes(
+                type: :document_images_accepted,
+                description: "Socure DocV accepted the user's drivers license images",
+              ),
+            )
+            expect(significant_events).not_to include(
+              have_attributes(description: a_string_including('successfully verified')),
+            )
+          end
+        end
+
+        context 'with the historical document type field' do
+          let(:timestamp) { Time.zone.parse('2025-06-11 16:07:22.632') }
+          let(:event) do
+            {
+              '@timestamp' => timestamp,
+              'name' => 'idv_socure_verification_data_requested',
+              '@message' => {
+                'properties' => {
+                  'event_properties' => {
+                    'success' => success,
+                    'vendor' => 'Socure',
+                    'document_type' => { 'type' => 'Drivers License' },
+                    'reason_codes' => [],
+                  },
+                },
+              },
+            }
+          end
+
+          it 'reads the document type from the historical field' do
+            expect(significant_events).to include(
+              have_attributes(
+                type: :document_images_accepted,
+                description: "Socure DocV accepted the user's drivers license images",
+              ),
+            )
+          end
         end
       end
 
@@ -763,6 +794,72 @@ RSpec.describe EventSummarizer::IdvMatcher do
 
         it 'does not report a profile deactivation' do
           expect(results).to be_empty
+        end
+      end
+    end
+
+    describe 'a document submission with no document details' do
+      subject(:significant_events) { matcher.current_idv_attempt.significant_events }
+
+      let(:event_properties) { { 'success' => false } }
+
+      before do
+        allow(matcher).to receive(:current_idv_attempt).and_return(
+          EventSummarizer::IdvMatcher::IdvAttempt.new(started_at: Time.zone.now),
+        )
+      end
+
+      [
+        'idv_socure_verification_data_requested',
+        'IdV: doc auth image upload vendor submitted',
+      ].each do |event_name|
+        it "summarizes a failed '#{event_name}' event" do
+          matcher.handle_cloudwatch_event(
+            {
+              '@timestamp' => Time.zone.now,
+              'name' => event_name,
+              '@message' => { 'properties' => { 'event_properties' => event_properties } },
+            },
+          )
+
+          expect(significant_events).to_not be_empty
+        end
+      end
+    end
+
+    describe 'an in-person visit that passed' do
+      subject(:significant_events) { matcher.current_idv_attempt.significant_events }
+
+      let(:tmx_status) { nil }
+
+      before do
+        allow(matcher).to receive(:current_idv_attempt).and_return(
+          EventSummarizer::IdvMatcher::IdvAttempt.new(started_at: Time.zone.now),
+        )
+        matcher.handle_cloudwatch_event(
+          {
+            '@timestamp' => Time.zone.now,
+            'name' => 'GetUspsProofingResultsJob: Enrollment status updated',
+            '@message' => {
+              'properties' => {
+                'event_properties' => { 'passed' => true, 'tmx_status' => tmx_status },
+              },
+            },
+          },
+        )
+      end
+
+      it 'says the user is verified' do
+        expect(significant_events.map(&:type)).to eq([:ipp_enrollment_complete, :verified])
+      end
+
+      %w[threatmetrix_review threatmetrix_reject].each do |status|
+        context "when the user is under fraud review with status #{status}" do
+          let(:tmx_status) { status }
+
+          it 'does not say the user is verified' do
+            expect(significant_events.map(&:type)).to eq([:ipp_enrollment_complete])
+          end
         end
       end
     end

@@ -11,6 +11,7 @@ class ApplicationController < ActionController::Base
   include AbTestingConcern
   include OneAccountConcern
   include NameOfRecordUpdateConcern
+  include AppAttestationConcern
 
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
@@ -332,6 +333,8 @@ class ApplicationController < ActionController::Base
   end
 
   def after_sign_in_path_for(_user)
+    return account_recovery_new_mfa_setup_url if replacement_mfa_pending?
+
     return rules_of_use_path if !current_user.accepted_rules_of_use_still_valid?
     return user_please_call_url if current_user.suspended?
     return duplicate_profiles_detected_url(source: :sign_in) if user_duplicate_profiles_detected?
@@ -418,6 +421,7 @@ class ApplicationController < ActionController::Base
 
   def user_fully_authenticated?
     user_signed_in? &&
+      !replacement_mfa_pending? &&
       session['warden.user.user.session'] &&
       !session['warden.user.user.session'][TwoFactorAuthenticatable::NEED_AUTHENTICATION] &&
       two_factor_enabled?
@@ -425,6 +429,7 @@ class ApplicationController < ActionController::Base
 
   def confirm_two_factor_authenticated
     authenticate_user!(force: true)
+    return if redirect_to_replacement_mfa_setup_if_pending
 
     if personal_key_mfa_verification_required?
       return redirect_to login_two_factor_personal_key_url
@@ -658,12 +663,8 @@ class ApplicationController < ActionController::Base
     redirect_to banned_user_url
   end
 
-  def handle_suspended_user
-    return unless user_signed_in?
-    return unless current_user&.suspended?
-    return if request.path == user_please_call_path
-
-    redirect_to user_please_call_url
+  def confirm_user_is_not_suspended
+    redirect_to user_please_call_url if current_user&.suspended?
   end
 
   def confirm_password_change_not_required

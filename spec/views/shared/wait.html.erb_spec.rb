@@ -13,10 +13,15 @@ RSpec.describe 'shared/wait.html.erb' do
     render
   end
 
-  it 'refreshes the page every 15 seconds' do
+  it 'polls every 15 seconds with JavaScript and refreshes only without it' do
     render
 
-    expect(view.content_for(:meta_refresh)).to eq('15')
+    expect(view.content_for(:meta_refresh)).to be_nil
+    expect(view.content_for(:noscript_meta_refresh)).to eq('15')
+    expect(rendered).to have_css(
+      '[data-wait-page-poll][data-poll-interval-ms="15000"]',
+      visible: :hidden,
+    )
   end
 
   it 'does not render the NDS form-page card in the default layout' do
@@ -47,22 +52,21 @@ RSpec.describe 'shared/wait.html.erb' do
         '.auth__intro-description',
         text: t('doc_auth.info.interstitial_eta'),
       )
-      expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: t('doc_auth.info.interstitial_thanks'),
-      )
+      expect(rendered).not_to have_text(t('doc_auth.info.interstitial_thanks'))
     end
 
-    it 'keeps the meta refresh and renders no actions, like the legacy page' do
-      expect(view.content_for(:meta_refresh)).to eq('15')
+    it 'polls like the legacy page and renders no actions' do
+      expect(view.content_for(:meta_refresh)).to be_nil
+      expect(view.content_for(:noscript_meta_refresh)).to eq('15')
+      expect(rendered).to have_css('[data-wait-page-poll]', visible: :hidden)
       expect(rendered).to_not have_selector('.auth__actions')
       expect(rendered).to_not have_selector('form')
     end
 
     it 'sets the verification header progress to the verify info substep' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        '.progress__step[aria-current="step"] .progress__step-counter',
-        text: '7 / 12',
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 7, total: 12),
       )
     end
 
@@ -71,8 +75,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
       it 'sets the verification header progress to the phone substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '8 / 12',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 8, total: 12),
         )
       end
     end
@@ -82,8 +86,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
       it 'sets the verification header progress to the verify info substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '7 / 12',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 7, total: 12),
         )
       end
     end
@@ -93,8 +97,8 @@ RSpec.describe 'shared/wait.html.erb' do
 
       it 'uses the passed substep' do
         expect(view.content_for(:nds_header_progress)).to have_css(
-          '.progress__step[aria-current="step"] .progress__step-counter',
-          text: '8 / 12',
+          '.progress__step[aria-current="step"] .usa-sr-only',
+          text: t('step_indicator.substep', current: 8, total: 12),
         )
       end
     end

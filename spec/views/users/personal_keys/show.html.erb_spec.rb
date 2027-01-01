@@ -38,6 +38,12 @@ RSpec.describe 'users/personal_keys/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'shows the signed-in account header' do
+      render
+
+      expect(view.content_for(:nds_account_header)).to eq('true')
+    end
+
     it 'has a title matching the personal key heading' do
       expect(view).to receive(:title=).with(t('forms.personal_key_partial.header'))
 
@@ -65,7 +71,10 @@ RSpec.describe 'users/personal_keys/show.html.erb' do
           date: I18n.l(personal_key_generated_at, format: I18n.t('time.formats.event_date')),
         ),
       )
-      expect(rendered).to have_css('.card p', text: '0193 - 0039 - 4739 - 9920')
+      expect(rendered).to have_css(
+        '.personal-key[data-personal-key] .personal-key-display__code code',
+        text: '0193 - 0039 - 4739 - 9920',
+      )
       expect(rendered).to have_css(
         "lg-clipboard-button[clipboard-text='#{code}'] button",
         text: t('components.clipboard_button.label'),
@@ -81,11 +90,11 @@ RSpec.describe 'users/personal_keys/show.html.erb' do
       )
     end
 
-    it 'posts the acknowledgment to manage personal key, gated on the checkbox' do
+    it 'posts the acknowledgment to manage personal key, requiring the checkbox' do
       render
 
       form = Nokogiri::HTML(rendered).at_css(
-        "form[action='#{manage_personal_key_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{manage_personal_key_path}'][method='post']",
       )
       expect(form).to be_present
       expect(form.at_css('input.checkbox__input[name="acknowledgment"][required]')).to be_present

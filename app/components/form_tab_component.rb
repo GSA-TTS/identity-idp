@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class FormTabComponent < BaseComponent
-  renders_many :tabs, ->(label:, &content_block) do
-    TabItem.new(label:, content_block:)
+  renders_many :tabs, ->(label:, active: false, &content_block) do
+    TabItem.new(label:, content_block:, active:)
   end
 
   def initialize(form:)
@@ -11,17 +11,17 @@ class FormTabComponent < BaseComponent
 
   def before_render
     super
-    tabs.first.active = true
+    tabs.first.active = true unless tabs.any?(&:active)
   end
 
   class TabItem < BaseComponent
     attr_reader :label, :id
     attr_accessor :active
 
-    def initialize(label:, content_block:)
+    def initialize(label:, content_block:, active: false)
       @label = label
       @content_block = content_block
-      @active = false
+      @active = active
       @id = SecureRandom.hex(8)
     end
 

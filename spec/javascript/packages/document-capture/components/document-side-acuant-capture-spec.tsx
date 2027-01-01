@@ -262,4 +262,32 @@ describe('DocumentSideAcuantCapture', () => {
       });
     });
   });
+
+  context('when there are errors for a passport', () => {
+    const message = 'Use a different photo';
+
+    it('shows an error raised for the passport field', () => {
+      const { getByText } = render(
+        <DocumentSideAcuantCapture
+          {...DEFAULT_PROPS}
+          side="passport"
+          errors={[{ field: 'passport', error: new Error(message) }]}
+        />,
+      );
+
+      expect(getByText(message)).to.exist();
+    });
+
+    it('shows an error the server raised for the front field', () => {
+      const { getByText } = render(
+        <DocumentSideAcuantCapture
+          {...DEFAULT_PROPS}
+          side="passport"
+          errors={[{ field: 'front', error: new Error(message) }]}
+        />,
+      );
+
+      expect(getByText(message)).to.exist();
+    });
+  });
 });

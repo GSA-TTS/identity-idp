@@ -13,7 +13,7 @@ module Idv
       before_action :initialize_pii_from_user, only: [:show]
 
       def show
-        if idv_session.ipp_aamva_document_capture_session_uuid.present?
+        if idv_session.ipp_aamva_document_capture_session_uuid.present? || wait_page_poll_request?
           process_aamva_async_state
           return
         end
@@ -68,7 +68,21 @@ module Idv
           expiration_option:,
           expiration_edge_cases_enabled: expiration_edge_cases_enabled?,
           updating_state_id: updating_state_id?,
+          back_path:,
         }
+      end
+
+      # Back returns to Verify your information when updating, otherwise to the step before this
+      # one: choosing an ID type when passports are offered, or the Post Office search.
+      def back_path
+        return idv_in_person_verify_info_path if updating_state_id?
+        return idv_in_person_choose_id_type_path if in_person_passports_allowed?
+        # In the hybrid flow the Post Office search happened on the phone. The last step the user
+        # took on the computer was hybrid handoff. The link sent page between them polls the
+        # phone and would send the user straight back here.
+        return idv_hybrid_handoff_path if idv_session.flow_path == 'hybrid'
+
+        idv_document_capture_path(step: in_person_entry_step)
       end
 
       def self.step_info
@@ -90,6 +104,19 @@ module Idv
       end
 
       private
+
+      # Document capture admits a user who skipped hybrid handoff (on a phone) without a step.
+      # Anyone else gets back in the way they first arrived, with the step they opted in to
+      # in-person proofing from (see DocumentCaptureController#allow_direct_ipp?).
+      def in_person_entry_step
+        if idv_session.skip_doc_auth_from_handoff
+          :hybrid_handoff
+        elsif idv_session.skip_doc_auth_from_how_to_verify
+          :how_to_verify
+        elsif !idv_session.skip_hybrid_handoff?
+          :idv_doc_auth
+        end
+      end
 
       def build_pending_pii
         pending = pii_from_user.dup
@@ -124,6 +151,7 @@ module Idv
       # get stored as a sentinel string. With neither, nothing is stored.
       def assign_state_id_expiration(pending)
         pending.delete(:id_expiration_option)
+        pending.delete(:state_id_expiration)
 
         entered_date = flow_params&.[](:id_expiration)
         formatted_exp = entered_date.present? &&
@@ -222,11 +250,13 @@ module Idv
       end
 
       def pii
-        data = idv_session.ipp_aamva_pending_state_id_pii || pii_from_user
+        # Copied because the key changes below are for the view and must not reach the session.
+        data = (idv_session.ipp_aamva_pending_state_id_pii || pii_from_user).dup
+        data[:id_expiration] = data.delete(:state_id_expiration) if data.key?(:state_id_expiration)
+        # Merged last so that what was just submitted replaces what was saved.
         if params.has_key?(:identity_doc) || params.has_key?(:state_id)
           data = data.merge(flow_params)
         end
-        data[:id_expiration] = data.delete(:state_id_expiration) if data.key?(:state_id_expiration)
         data.deep_symbolize_keys
       end
 

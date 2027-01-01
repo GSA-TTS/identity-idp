@@ -409,9 +409,9 @@ class Profile < ApplicationRecord
   end
 
   # @param [Pii::Attributes] pii
-  def encrypt_pii(pii, password)
+  def encrypt_pii(pii, password, personal_key: nil)
     encrypt_password_pii(pii, password)
-    encrypt_recovery_pii(pii)
+    encrypt_recovery_pii(pii, personal_key:)
   end
 
   # Re-encrypts only the password copy, leaving the personal key and its recovery copy as they are.

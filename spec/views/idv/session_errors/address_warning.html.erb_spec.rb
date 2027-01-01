@@ -68,27 +68,31 @@ RSpec.describe 'idv/session_errors/address_warning.html.erb' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_selector(
         '.auth--form-page h1',
-        text: t('idv.warning.address.heading'),
+        text: t('nds.idv_status.address_warning.heading'),
       )
     end
 
     it 'sets the verification header progress to the address substep' do
       progress = view.content_for(:nds_header_progress)
       expect(progress).to have_css(
-        'nds-progress .progress__step[aria-current="step"] .progress__step-counter',
-        text: '6 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 6, total: 12),
       )
     end
 
     it 'renders the warning status-icon badge and divider' do
       expect(rendered).to have_selector('.auth__header--with-media .nds-status-icon--warning')
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_selector('.auth__form-page-body hr.divider')
     end
 
-    it 'shows remaining attempts in the body' do
+    it 'shows the intro with remaining attempts' do
       expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: strip_tags(t('idv.failure.attempts_html', count: remaining_submit_attempts)),
+        '.auth__intro-description',
+        text: t('nds.idv_status.address_warning.intro'),
+      )
+      expect(rendered).to have_selector(
+        '.auth__intro-description',
+        text: strip_tags(t('nds.idv_status.attempts_html', count: remaining_submit_attempts)),
       )
     end
 

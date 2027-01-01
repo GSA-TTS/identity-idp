@@ -12,7 +12,7 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
   end
 
   it 'sets a title' do
-    expect(view).to receive(:title=).with(t('idv.titles.unavailable'))
+    expect(view).to receive(:title=).once.with(t('idv.titles.unavailable'))
     render
   end
   it 'has an h1' do
@@ -34,7 +34,7 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
     end
     it 'links to the right place' do
       expect(rendered).to have_link(
-        t('idv.unavailable.exit_button', app_name: APP_NAME),
+        t('links.exit_login', app_name: APP_NAME),
         href: return_to_sp_failure_to_proof_path(step: 'unavailable', location: 'unavailable'),
       )
     end
@@ -49,6 +49,13 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
     it 'renders the explanation with the sp name' do
       expect(rendered).to include(sp_name)
     end
+
+    it 'names the sp on the exit button' do
+      expect(rendered).to have_link(
+        t('idv.failure.exit.with_sp', app_name: APP_NAME, sp_name: sp_name),
+        href: return_to_sp_failure_to_proof_path(step: 'unavailable', location: 'unavailable'),
+      )
+    end
   end
 
   it 'does not render the NDS form-page card in the default layout' do
@@ -62,11 +69,19 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'sets the unavailable heading as the only title' do
+      expect(view).to receive(:title=).once.with(t('nds.idv_status.unavailable.heading'))
+      render
+    end
+
     it 'renders the form-page card with the unavailable heading' do
       render
 
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_selector('.auth--form-page h1', text: t('idv.titles.unavailable'))
+      expect(rendered).to have_selector(
+        '.auth--form-page h1',
+        text: t('nds.idv_status.unavailable.heading'),
+      )
     end
 
     it 'renders the error status-icon badge above the heading' do
@@ -76,22 +91,22 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
       expect(rendered).to have_selector('.nds-status-icon--error .usa-icon')
     end
 
-    it 'renders a divider under the heading' do
+    it 'renders no divider under the heading' do
       render
 
-      expect(rendered).to have_selector('.auth__form-page-body hr.divider')
+      expect(rendered).not_to have_selector('.auth__form-page-body hr.divider')
     end
 
-    it 'renders the technical-difficulties and next-steps body copy' do
+    it 'renders the intro and a tertiary status page option' do
       render
 
       expect(rendered).to have_selector(
-        '.auth__form-page-body',
-        text: t('idv.unavailable.technical_difficulties'),
+        '.auth__intro-description',
+        text: t('nds.idv_status.unavailable.intro'),
       )
       expect(rendered).to have_selector(
-        '.auth__form-page-body a[target=_blank]',
-        text: t('idv.unavailable.status_page_link'),
+        '.troubleshooting-options a.usa-button--tertiary[target=_blank]',
+        text: t('nds.idv_status.status_page'),
       )
     end
 
@@ -105,12 +120,6 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
       )
     end
 
-    it 'renders the without-sp explanation by default' do
-      render
-
-      expect(rendered).to have_content(t('idv.unavailable.idv_explanation.without_sp'))
-    end
-
     it 'does not render any l13n markers' do
       render
 
@@ -120,10 +129,15 @@ RSpec.describe 'idv/unavailable/show.html.erb' do
     context 'with sp' do
       let(:sp_name) { 'Department of Ice Cream' }
 
-      it 'renders the explanation with the sp name' do
-        render
-
-        expect(rendered).to include(sp_name)
+      it 'names the sp on the exit action button' do
+        expect(rendered).to have_css(
+          '.auth__actions a.usa-button',
+          text: t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+        )
+        expect(rendered).to have_link(
+          t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+          href: return_to_sp_failure_to_proof_path(step: 'unavailable', location: 'unavailable'),
+        )
       end
     end
   end

@@ -27,6 +27,12 @@ class ServiceProvider < ApplicationRecord
           class_name: 'Agreements::Integration',
           dependent: nil
 
+  has_many :sts_resources,
+           inverse_of: :service_provider,
+           foreign_key: 'issuer',
+           primary_key: 'issuer',
+           dependent: :destroy
+
   include IssuerMethods
   # Do not define validations in this model
   # See https://github.com/18F/identity_validations
@@ -79,6 +85,12 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.allowed_ialmax_providers.include?(issuer)
   end
 
+  # Whether this service provider's page may request the person's site key: listed for it, and
+  # listed for key binding, because the key is released sealed to the page's DPoP key.
+  def site_key_allowed?
+    IdentityConfig.store.site_key_allowed_issuers.include?(issuer) && dpop_required?
+  end
+
   def attempts_api_enabled?
     IdentityConfig.store.attempts_api_enabled && attempts_config.present?
   end
@@ -95,12 +107,6 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.token_exchange_allowed_actor_issuers.include?(issuer)
   end
 
-  def token_exchange_target?
-    IdentityConfig.store.token_exchange_allowed_targets.any? do |target|
-      target.fetch(:issuer) == issuer
-    end
-  end
-
   def dpop_required?
     pkce == true && IdentityConfig.store.dpop_required_issuers.include?(issuer)
   end
@@ -109,11 +115,15 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.userinfo_encryption_allowed_issuers.include?(issuer)
   end
 
+  def id_token_encrypted_response?
+    IdentityConfig.store.id_token_encryption_allowed_issuers.include?(issuer)
+  end
+
   def create_prompt_allowed?
     IdentityConfig.store.allowed_create_prompt_providers.include?(issuer)
   end
 
-  def idv_resolution_stepdown_allowed?
+  def idv_stepdown_allowed?
     IdentityConfig.store.idv_resolution_stepdown_allowed_issuer.include?(issuer)
   end
 

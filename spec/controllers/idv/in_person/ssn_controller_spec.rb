@@ -102,6 +102,7 @@ RSpec.describe Idv::InPerson::SsnController do
         flow_path: 'standard',
         step: 'ssn',
         opted_in_to_in_person_proofing: true,
+        proofing_components: a_kind_of(Hash),
       }
     end
 
@@ -184,6 +185,7 @@ RSpec.describe Idv::InPerson::SsnController do
           step: 'ssn',
           success: true,
           opted_in_to_in_person_proofing: true,
+          proofing_components: a_kind_of(Hash),
         }
       end
 
@@ -202,6 +204,14 @@ RSpec.describe Idv::InPerson::SsnController do
         put :update, params: params
 
         expect(subject.idv_session.ssn).to eq(ssn)
+      end
+
+      it 'resets a stale ITIN national_id_type to SSN' do
+        subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+
+        put :update, params: params
+
+        expect(subject.idv_session.national_id_type).to eq(Idp::Constants::NationalIdType::SSN)
       end
 
       context 'when the submitted ssn includes dashes' do
@@ -236,6 +246,7 @@ RSpec.describe Idv::InPerson::SsnController do
             success: true,
             previous_ssn_edit_distance: 6,
             opted_in_to_in_person_proofing: true,
+            proofing_components: a_kind_of(Hash),
           }
         end
 
@@ -261,6 +272,7 @@ RSpec.describe Idv::InPerson::SsnController do
           success: false,
           error_details: { ssn: { invalid: true } },
           opted_in_to_in_person_proofing: true,
+          proofing_components: a_kind_of(Hash),
         }
       end
 

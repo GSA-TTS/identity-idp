@@ -12,11 +12,11 @@ RSpec.describe Idv::PhoneController do
   let(:bad_phone) { '+1 (703) 555-5555' }
   let(:international_phone) { '+81 54 354 3643' }
   let(:timeout_phone) { '7035555888' }
-  let(:idv_resolution_stepdown_sp) { create(:service_provider, :idv) }
-  let(:idv_resolution_stepdown_request_url) do
+  let(:idv_stepdown_sp) { create(:service_provider, :idv) }
+  let(:idv_stepdown_request_url) do
     'http://test.host/openid_connect/authorize?' + {
-      client_id: idv_resolution_stepdown_sp.issuer,
-      redirect_uri: idv_resolution_stepdown_sp.redirect_uris.first,
+      client_id: idv_stepdown_sp.issuer,
+      redirect_uri: idv_stepdown_sp.redirect_uris.first,
       response_type: 'code',
       scope: 'openid profile social_security_number',
       acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
@@ -24,18 +24,18 @@ RSpec.describe Idv::PhoneController do
       nonce: SecureRandom.hex,
     }.to_query
   end
-  let(:idv_resolution_stepdown_sp_session) do
+  let(:idv_stepdown_sp_session) do
     {
-      issuer: idv_resolution_stepdown_sp.issuer,
+      issuer: idv_stepdown_sp.issuer,
       acr_values: Saml::Idp::Constants::IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR,
-      request_url: idv_resolution_stepdown_request_url,
+      request_url: idv_stepdown_request_url,
     }
   end
 
-  def stub_idv_resolution_stepdown_request
-    allow(controller).to receive(:sp_session).and_return(idv_resolution_stepdown_sp_session)
+  def stub_idv_stepdown_request
+    allow(controller).to receive(:sp_session).and_return(idv_stepdown_sp_session)
     allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
-      .and_return([idv_resolution_stepdown_sp.issuer])
+      .and_return([idv_stepdown_sp.issuer])
   end
 
   describe '#step_info' do
@@ -86,6 +86,89 @@ RSpec.describe Idv::PhoneController do
       expect { get :new }.to(
         change { doc_auth_log.reload.verify_phone_view_count }.from(0).to(1),
       )
+    end
+
+    context 'when the address check is in progress' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        document_capture_session.create_proofing_session
+        subject.idv_session.idv_phone_step_document_capture_session_uuid =
+          document_capture_session.uuid
+      end
+
+      it 'renders the wait page' do
+        get :new
+
+        expect(response).to render_template 'shared/wait'
+      end
+
+      it 'renders the same wait page for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :new
+
+        expect(response).to render_template 'shared/wait'
+      end
+
+      context 'when the check finishes' do
+        before do
+          document_capture_session.store_proofing_result({ success: true })
+        end
+
+        it 'tells a background poll to reload without handling the result' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :new
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(:idv_phone_confirmation_vendor_submitted)
+          expect(subject.idv_session.idv_phone_step_document_capture_session_uuid)
+            .to eq(document_capture_session.uuid)
+        end
+      end
+
+      context 'when the result is missing' do
+        before do
+          allow(DocumentCaptureSession).to receive(:find_by).and_return(nil)
+        end
+
+        it 'tells a background poll to reload and leaves the session for that reload' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :new
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(subject.idv_session.idv_phone_step_document_capture_session_uuid)
+            .to eq(document_capture_session.uuid)
+        end
+      end
+    end
+
+    context 'when the job finishes right after a background poll reads its state' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        controller.idv_session.previous_phone_step_params = { phone: good_phone }
+        document_capture_session.create_proofing_session
+        controller.idv_session.idv_phone_step_document_capture_session_uuid =
+          document_capture_session.uuid
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_proofing_result)
+          .and_wrap_original do |original|
+            original.call.tap { document_capture_session.store_proofing_result({ success: true }) }
+          end
+      end
+
+      it 'keeps waiting and leaves the result for the reload' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :new
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).not_to have_logged_event(:idv_phone_confirmation_vendor_submitted)
+        expect(controller.idv_session.idv_phone_step_document_capture_session_uuid)
+          .to eq(document_capture_session.uuid)
+      end
     end
 
     context 'when the phone number has been confirmed as user 2FA phone' do
@@ -185,6 +268,9 @@ RSpec.describe Idv::PhoneController do
 
     context 'when the document capture session has a doc auth result' do
       let(:phone) { '2025555555' }
+      let(:proofing_result) do
+        Proofing::Mock::AddressMockClient.new.proof(phone: phone)
+      end
 
       before do
         subject.idv_session.previous_phone_step_params = {
@@ -197,7 +283,6 @@ RSpec.describe Idv::PhoneController do
         document_capture_session.create_proofing_session
         subject.idv_session.idv_phone_step_document_capture_session_uuid =
           document_capture_session.uuid
-        proofing_result = Proofing::Mock::AddressMockClient.new.proof(phone: phone)
         document_capture_session.store_proofing_result(proofing_result)
       end
 
@@ -220,6 +305,51 @@ RSpec.describe Idv::PhoneController do
           )
 
           get :new
+        end
+
+        context 'when primary and alternate results contain account LexIDs' do
+          let(:proofing_result) do
+            {
+              success: true,
+              errors: {},
+              vendor_name: 'lexisnexis:phone_finder_ddp',
+              phone_verified: true,
+              result: {
+                account_lex_id: 'primary-account-lex-id',
+              },
+              alternate_result: {
+                success: false,
+                errors: {},
+                vendor_name: 'lexisnexis:phone_finder_ddp',
+                phone_verified: false,
+                result: {
+                  account_lex_id: 'alternate-account-lex-id',
+                },
+              },
+            }
+          end
+
+          it 'tracks both account LexIDs in the vendor event' do
+            get :new
+
+            expect(@analytics).to have_logged_event(
+              'IdV: phone confirmation vendor',
+              hash_including(
+                vendor: hash_including(
+                  result: {
+                    account_lex_id: 'primary-account-lex-id',
+                  },
+                ),
+                alternate_result: hash_including(
+                  vendor: hash_including(
+                    result: {
+                      account_lex_id: 'alternate-account-lex-id',
+                    },
+                  ),
+                ),
+              ),
+            )
+          end
         end
 
         context 'the user submited their last attempt' do
@@ -377,6 +507,7 @@ RSpec.describe Idv::PhoneController do
           phone_type: :mobile,
           otp_delivery_preference: '🎷',
           types: [],
+          proofing_components: a_kind_of(Hash),
         )
 
         expect(subject.idv_session.vendor_phone_confirmation).to be_falsy
@@ -421,6 +552,7 @@ RSpec.describe Idv::PhoneController do
           phone_type: :mobile,
           otp_delivery_preference: 'sms',
           types: [:fixed_or_mobile],
+          proofing_components: a_kind_of(Hash),
         )
       end
 
@@ -543,7 +675,7 @@ RSpec.describe Idv::PhoneController do
           phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
           country_code: proofing_phone.country,
           area_code: proofing_phone.area_code,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
           vendor: {
             vendor_name: 'AddressMock',
             exception: nil,
@@ -621,7 +753,7 @@ RSpec.describe Idv::PhoneController do
               phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
               country_code: proofing_phone.country,
               area_code: proofing_phone.area_code,
-              idv_resolution_stepdown: false,
+              idv_stepdown: false,
               vendor: {
                 exception: nil,
                 reference: 'some-reference-id',
@@ -676,7 +808,7 @@ RSpec.describe Idv::PhoneController do
                 phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
                 country_code: proofing_phone.country,
                 area_code: proofing_phone.area_code,
-                idv_resolution_stepdown: false,
+                idv_stepdown: false,
                 vendor: {
                   exception: nil,
                   reference: 'some-reference-id',
@@ -738,7 +870,7 @@ RSpec.describe Idv::PhoneController do
               country_code: proofing_phone.country,
               area_code: proofing_phone.area_code,
               manual_review: false,
-              idv_resolution_stepdown: false,
+              idv_stepdown: false,
               vendor: {
                 exception: nil,
                 reference: 'some-reference-id',
@@ -869,7 +1001,7 @@ RSpec.describe Idv::PhoneController do
 
       context 'with an identity resolution stepdown request' do
         before do
-          stub_idv_resolution_stepdown_request
+          stub_idv_stepdown_request
           put :create, params: { idv_phone_form: { phone: bad_phone } }
         end
 
@@ -878,7 +1010,7 @@ RSpec.describe Idv::PhoneController do
             get :new
 
             expect(response).to redirect_to(idv_phone_errors_warning_path)
-            expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+            expect(controller.user_session[:idv_stepdown]).to be_nil
           end
 
           it 'tracks the phone vendor event as not stepped down' do
@@ -886,7 +1018,7 @@ RSpec.describe Idv::PhoneController do
 
             expect(@analytics).to have_logged_event(
               'IdV: phone confirmation vendor',
-              hash_including(idv_resolution_stepdown: false),
+              hash_including(idv_stepdown: false),
             )
           end
         end
@@ -897,7 +1029,7 @@ RSpec.describe Idv::PhoneController do
           context 'with a request that is not stepdown eligible' do
             before do
               allow(controller).to receive(:sp_session).and_return(
-                idv_resolution_stepdown_sp_session,
+                idv_stepdown_sp_session,
               )
 
               allow(IdentityConfig.store).to receive(:idv_resolution_stepdown_allowed_issuer)
@@ -908,7 +1040,7 @@ RSpec.describe Idv::PhoneController do
               get :new
 
               expect(response).to redirect_to(idv_phone_errors_warning_path)
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              expect(controller.user_session[:idv_stepdown]).to be_nil
             end
 
             it 'tracks the phone vendor event as not stepped down' do
@@ -916,21 +1048,21 @@ RSpec.describe Idv::PhoneController do
 
               expect(@analytics).to have_logged_event(
                 'IdV: phone confirmation vendor',
-                hash_including(idv_resolution_stepdown: false),
+                hash_including(idv_stepdown: false),
               )
             end
           end
           it 'stores encrypted stepdown PII after retries are exhausted' do
             get :new
 
-            stepdown = controller.user_session[:idv_resolution_stepdown]
+            stepdown = controller.user_session[:idv_stepdown]
             decrypted_pii = JSON.parse(
               SessionEncryptor.new.kms_decrypt(stepdown[:encrypted_pii]),
               symbolize_names: true,
             )
 
             aggregate_failures do
-              expect(stepdown).to include(issuer: idv_resolution_stepdown_sp.issuer)
+              expect(stepdown).to include(issuer: idv_stepdown_sp.issuer)
               expect(stepdown).to have_key(:encrypted_pii)
               expect(stepdown).not_to have_key(:pii)
               expect(decrypted_pii).to include(
@@ -946,14 +1078,14 @@ RSpec.describe Idv::PhoneController do
 
             expect(@analytics).to have_logged_event(
               'IdV: phone confirmation vendor',
-              hash_including(idv_resolution_stepdown: true),
+              hash_including(idv_stepdown: true),
             )
           end
 
           it 'redirects back to authorize after retries are exhausted' do
             get :new
 
-            expect(response).to redirect_to(idv_resolution_stepdown_request_url)
+            expect(response).to redirect_to(idv_stepdown_request_url)
           end
 
           it 'clears the in-progress IdV session after retries are exhausted' do
@@ -972,7 +1104,7 @@ RSpec.describe Idv::PhoneController do
               phone_fingerprint: Pii::Fingerprinter.fingerprint(Phonelib.parse(bad_phone).e164),
               country_code: 'US',
               area_code: '703',
-              idv_resolution_stepdown: true,
+              idv_stepdown: true,
               errors: {
                 phone: ['The phone number could not be verified.'],
               },
@@ -1006,7 +1138,7 @@ RSpec.describe Idv::PhoneController do
 
               expect(response).to redirect_to idv_otp_verification_path
 
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              expect(controller.user_session[:idv_stepdown]).to be_nil
             end
 
             it 'tracks the phone vendor event as not stepped down' do
@@ -1015,7 +1147,7 @@ RSpec.describe Idv::PhoneController do
               expect(@analytics).to have_logged_event(
                 'IdV: phone confirmation vendor',
                 hash_including(
-                  idv_resolution_stepdown: false,
+                  idv_stepdown: false,
                   success: false,
                 ),
               )
@@ -1040,7 +1172,7 @@ RSpec.describe Idv::PhoneController do
 
               expect(response).to redirect_to idv_otp_verification_path
 
-              expect(controller.user_session[:idv_resolution_stepdown]).to be_nil
+              expect(controller.user_session[:idv_stepdown]).to be_nil
             end
 
             it 'tracks the phone vendor event as not stepped down' do
@@ -1049,7 +1181,7 @@ RSpec.describe Idv::PhoneController do
               expect(@analytics).to have_logged_event(
                 'IdV: phone confirmation vendor',
                 hash_including(
-                  idv_resolution_stepdown: false,
+                  idv_stepdown: false,
                   success: false,
                   manual_review: false,
                 ),
@@ -1096,7 +1228,7 @@ RSpec.describe Idv::PhoneController do
           phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
           country_code: proofing_phone.country,
           area_code: proofing_phone.area_code,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
           errors: {
             phone: ['The phone number could not be verified.'],
           },
@@ -1295,7 +1427,7 @@ RSpec.describe Idv::PhoneController do
             phone_fingerprint: Pii::Fingerprinter.fingerprint(proofing_phone.e164),
             country_code: proofing_phone.country,
             area_code: proofing_phone.area_code,
-            idv_resolution_stepdown: false,
+            idv_stepdown: false,
             vendor: {
               exception: nil,
               reference: 'some-reference-id',
