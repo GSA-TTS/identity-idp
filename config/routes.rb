@@ -36,8 +36,14 @@ Rails.application.routes.draw do
     end
 
     namespace :internal do
+      get '/app_attestation/challenge' => 'app_attestation#challenge'
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
+
+      namespace :app do
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
+      end
 
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
@@ -52,6 +58,13 @@ Rails.application.routes.draw do
 
   # Attempts API
   get '/.well-known/ssf-configuration' => 'api/attempts/configuration#index'
+
+  # Native app association. Until it is turned on, these paths fall through to the catch-all 404.
+  constraints(->(_request) { IdentityConfig.store.native_app_association_enabled }) do
+    get '/.well-known/apple-app-site-association' => 'native_app_association#apple',
+        format: false
+    get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
+  end
 
   # SAML secret rotation paths
   constraints(path_year: SamlEndpoint.suffixes) do
@@ -144,12 +157,13 @@ Rails.application.routes.draw do
       get '/account_reset/pending' => 'destructive_account_reset/pending#show'
       post '/account_reset/pending/cancel' => 'destructive_account_reset/pending#cancel'
       # Account-preserving MFA recovery.
-      # `new_mfa_setup#create` is committed but inert until replacement MFA is added.
       scope 'account_recovery' do
         get '/start' => 'account_recovery/start#show', as: :account_recovery_start
         post '/start' => 'account_recovery/start#create'
         get '/confirm_request' => 'account_recovery/confirm_request#show',
             as: :account_recovery_confirm_request
+        post '/resend_request' => 'account_recovery/resend_request#create',
+             as: :account_recovery_resend_request
         get '/verify' => 'account_recovery/verify#show', as: :account_recovery_verify
         post '/verify' => 'account_recovery/verify#create'
         get '/new_mfa_setup' => 'account_recovery/new_mfa_setup#show',

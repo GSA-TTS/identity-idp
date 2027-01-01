@@ -26,6 +26,7 @@ account_creation_device_profiling: disabled
 account_creation_passkey_auto_prompt_percent: 0
 account_creation_recaptcha_score_threshold: 0.0
 account_creation_tmx_processed_percent: 0
+account_recovery_replacement_mfa_window_hours: 24
 account_recovery_request_attempt_window_in_minutes: 2
 account_recovery_request_max_attempts: 2
 account_recovery_token_valid_for_hours: 24
@@ -34,7 +35,7 @@ account_recovery_verify_password_attempt_window_in_minutes: 10
 account_recovery_verify_password_max_attempts: 5
 account_recovery_verify_token_attempt_window_in_minutes: 10
 account_recovery_verify_token_max_attempts: 10
-account_recovery_wait_period_days: 1
+account_recovery_wait_period_hours: 24
 account_reset_attempt_window_in_minutes: 1_440
 account_reset_fraud_user_wait_period_days:
 account_reset_max_attempts: 10
@@ -90,6 +91,7 @@ client_assertion_max_lifetime_seconds: 300
 component_previews_embed_frame_ancestors: '[]'
 component_previews_enabled: false
 country_phone_number_overrides: '{}'
+dark_mode_enabled: false
 dashboard_api_token: ''
 dashboard_url: https://dashboard.demo.login.gov
 data_warehouse_enabled: false
@@ -177,7 +179,6 @@ dos_passport_client_id: ''
 dos_passport_client_secret: ''
 dos_passport_composite_healthcheck_endpoint: ''
 dos_passport_healthcheck_cache_expiration_seconds: 60
-dos_passport_healthcheck_endpoint: ''
 dos_passport_healthcheck_maxretry: 1
 dos_passport_healthcheck_timeout_seconds: 5
 dos_passport_mrz_endpoint: ''
@@ -207,7 +208,6 @@ feature_show_sp_reproof_banner_enabled: false
 feature_webauthn_verification_auto_prompt_enabled: false
 fraud_ops_event_ttl_seconds: 604800
 fraud_ops_public_key: ''
-fraud_ops_s3_bucket: ''
 fraud_ops_tracker_enabled: false
 geo_data_file_path: 'geo_data/GeoLite2-City.mmdb'
 get_usps_proofing_results_job_cron: '0/30 * * * *'
@@ -227,6 +227,7 @@ historical_attempts_s3_storage_enabled: false
 hmac_fingerprinter_key:
 hmac_fingerprinter_key_queue: '[]'
 hybrid_mobile_tmx_processed_percent: 0
+id_token_encryption_allowed_issuers: '[]'
 identity_pki_disabled: false
 identity_pki_local_dev: false
 identity_verification_outcomes_report_emails: '[]'
@@ -306,13 +307,11 @@ idv_socure_reason_codes_docv_selfie_fail: '[]'
 idv_socure_reason_codes_docv_selfie_not_processed: '[]'
 idv_socure_reason_codes_docv_selfie_pass: '[]'
 idv_sp_required: false
-idv_stepdown_allowed_issuer: '[]'
 idv_stepdown_max_attempts: 2
 idv_superior_evidence_skip_phone_verification_enabled_percent: 0
 in_person_completion_survey_delivery_enabled: false
 in_person_completion_survey_url: 'https://login.gov'
 in_person_eipp_enrollment_validity_in_days: 7
-in_person_email_reminder_early_benchmark_in_days: 11
 in_person_email_reminder_final_benchmark_in_days: 1
 in_person_email_reminder_late_benchmark_in_days: 4
 in_person_enrollment_validity_in_days: 7
@@ -416,10 +415,19 @@ mfa_report_config: '[]'
 min_password_score: 3
 minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
+native_app_android_apps: '[]'
+native_app_association_enabled: false
+native_app_attestation_allow_development: false
+native_app_attestation_android_root_certificates: '[]'
+native_app_attestation_enabled: false
+native_app_ios_app_ids: '[]'
+native_app_ios_app_store_id: ''
+native_app_push_enabled: false
 nds_look_and_feel_allowed_sp_issuers: '[]'
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
 newrelic_license_key: ''
+official_banner_enabled: true
 openid_connect_authorization_code_expiration_seconds: 300
 openid_connect_content_security_form_action_enabled: false
 openid_connect_private_key_jwt_pkce_enabled: false
@@ -427,7 +435,6 @@ openid_connect_private_key_jwt_pkce_excluded_issuers: '[]'
 openid_connect_redirect: client_side_js
 otp_delivery_blocklist_findtime: 5
 otp_delivery_blocklist_maxretry: 10
-otp_expiration_warning_seconds: 150
 otp_min_attempts_remaining_warning_count: 3
 otp_valid_for: 10
 otps_per_ip_limit: 25
@@ -595,7 +602,6 @@ telephony_adapter: test
 test_ssn_allowed_list: ''
 token_exchange_access_token_expires_in: 600
 token_exchange_allowed_actor_issuers: '[]'
-token_exchange_allowed_targets: '[]'
 token_exchange_enabled: false
 token_exchange_subject_token_expires_in: 600
 totp_code_interval: 30
@@ -643,6 +649,7 @@ verify_personal_key_max_attempts: 5
 version_headers_enabled: false
 voice_otp_pause_time: '0.5s'
 voice_otp_speech_rate: 'slow'
+webauthn_native_app_origins_enabled: false
 weekly_auth_funnel_report_config: '[]'
 
 development:

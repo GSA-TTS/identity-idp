@@ -373,30 +373,39 @@ RSpec.describe MemorableDateComponent, type: :component do
       end
     end
 
-    it 'renders the single field as an NDS floating input described by the hint' do
+    it 'renders the single field as an NDS input with a visible label, described by the hint' do
       single = rendered.css('[data-nds-date-single] input').first
       hint_id = rendered.css('.usa-hint').first['id']
 
       expect(single['name']).to be_nil
-      expect(single['class']).to eq('usa-input__control usa-input__control--floating')
-      expect(single['placeholder']).to eq(' ')
+      expect(single['class']).to eq('usa-input__control')
+      expect(single['placeholder']).to be_nil
       expect(single['inputmode']).to eq('numeric')
       expect(single['aria-describedby']).to eq(hint_id)
       expect(single['aria-invalid']).to eq('false')
+      expect(single['autocomplete']).to eq('off')
       expect(rendered).to have_css(
-        "[data-nds-date-single] label.usa-input__label[for='#{single['id']}']",
+        "[data-nds-date-single] label.usa-input__label.usa-input__label--visible" \
+        "[for='#{single['id']}']",
         text: label,
         visible: :all,
       )
-      expect(rendered).to have_css(
-        '[data-nds-date-single] .usa-input__floating-label[aria-hidden=true]',
-        text: label,
-        visible: :all,
-      )
+      expect(rendered).not_to have_css('.usa-input__floating-label', visible: :all)
       expect(rendered).to have_css(
         "[data-nds-date-single] p.usa-input__error[data-nds-error][id='#{single['id']}_nds_error']",
         visible: :all,
       )
+    end
+
+    context 'with an autocomplete token' do
+      let(:tag_options) { { nds: true, single_field: true, autocomplete: 'bday' } }
+
+      it 'sets the token on the single field' do
+        single = rendered.css('[data-nds-date-single] input').first
+
+        expect(single['autocomplete']).to eq('bday')
+        expect(rendered).not_to have_css('lg-memorable-date[autocomplete]')
+      end
     end
 
     context 'without a hint' do
