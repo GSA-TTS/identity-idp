@@ -137,7 +137,7 @@ Running the full test suite takes a very long time, so usually you'll want to ru
 bundle exec rspec spec/i18n_spec.rb
 ```
 
-Check out our Makefile commands and learn more about how you can customize this command to run specific tests using rspec: <https://github.com/18F/identity-idp/blob/main/Makefile#L41>
+Check out our Makefile commands and learn more about how you can customize this command to run specific tests using rspec: [`Makefile`](../Makefile)
 
 To test a specific spec file with rspec, you may need to add the following configuration to `/config/application.yml` so the tests do not crash:
 

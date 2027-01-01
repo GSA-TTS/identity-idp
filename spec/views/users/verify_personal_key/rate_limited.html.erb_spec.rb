@@ -31,6 +31,15 @@ RSpec.describe 'users/verify_personal_key/rate_limited.html.erb', :freeze_time d
       expect(rendered).to have_link(t('links.go_back'), href: account_path)
     end
 
+    it 'offers to verify identity again without the personal key' do
+      expect(rendered).to have_content(t('forms.personal_key.alternative'))
+      expect(rendered).to have_css(
+        "form[action='#{reactivate_account_path}'] input[name='_method'][value='put']",
+        visible: :all,
+      )
+      expect(rendered).to have_button(t('links.reverify'))
+    end
+
     it 'does not render the NDS form-page card' do
       expect(rendered).to_not have_selector('.auth--form-page')
     end
@@ -56,6 +65,21 @@ RSpec.describe 'users/verify_personal_key/rate_limited.html.erb', :freeze_time d
     it 'renders no divider above the wait time' do
       expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
       expect(rendered).to have_css('.auth__form-page-body p', text: rate_limited_message)
+    end
+
+    it 'explains and offers verifying identity again as the primary action' do
+      expect(rendered).to have_css(
+        '.auth__form-page-body p',
+        text: t('instructions.account.reactivate.modal.copy'),
+      )
+      expect(rendered).to have_css(
+        ".auth__actions form[action='#{reactivate_account_path}'] input[value='put']",
+        visible: :all,
+      )
+      expect(rendered).to have_css(
+        '.auth__actions .usa-button:not(.usa-button--secondary)',
+        text: t('nds.verify_personal_key.reverify'),
+      )
     end
 
     it 'renders go back as a button to the account page' do
