@@ -38,7 +38,6 @@ allOf:
           - drivers_license
           - identification_card
           - passport
-          - passport_card
           - state_id_card
       document_state_jurisdiction:
         type: string

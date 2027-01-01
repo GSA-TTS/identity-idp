@@ -1607,12 +1607,14 @@ components:
                           type: string
                         document_type:
                           type: string
-                          description: The type of the identity document
+                          description: |
+                            The type of the identity document, from the `id_type` the agent sent. An accepted request
+                            has one of these values. If success is false, this and the other fields carry what the
+                            agent sent, as is, so they can hold other values (for example an unsupported `id_type`).
                           enum:
                             - drivers_license
                             - identification_card
                             - passport
-                            - passport_card
                             - state_id_card
                         document_state_jurisdiction:
                           type: string
@@ -1732,7 +1734,6 @@ components:
                                 enum:
                                   - cannot be blank
                                   - is not a valid state code
-                                  - is too long (maximum is 64 characters)
                             state_id_type:
                               type: array
                               items:
@@ -1751,7 +1752,6 @@ components:
                                 type: string
                                 enum:
                                   - unsupported id_type
-                                  - is too long (maximum is 64 characters)
                             document_number:
                               type: array
                               items:
@@ -1820,6 +1820,18 @@ components:
                                 enum:
                                   - cannot be blank
                                   - is invalid
+                            state_id.document_number:
+                              type: array
+                              items:
+                                type: string
+                                enum:
+                                  - is too long (maximum is 64 characters)
+                            state_id.jurisdiction:
+                              type: array
+                              items:
+                                type: string
+                                enum:
+                                  - is too long (maximum is 64 characters)
                             state_id.expiration_date:
                               type: array
                               items:
@@ -1827,7 +1839,7 @@ components:
                                 enum:
                                   - must be in YYYY-MM-DD format
                                   - is too long (maximum is 10 characters)
-                            state_id.issued_date:
+                            state_id.issue_date:
                               type: array
                               items:
                                 type: string
@@ -1893,7 +1905,6 @@ components:
                             - drivers_license
                             - identification_card
                             - passport
-                            - passport_card
                             - state_id_card
                         document_state_jurisdiction:
                           type: string
@@ -2170,11 +2181,14 @@ components:
                           properties:
                             otp:
                               type: array
-                              description: An OPTIONAL key if the code does not match
+                              description: An OPTIONAL key if the code is blank, does not match or has expired
                               items:
                                 type: string
                                 enum:
+                                  - blank
                                   - confirmation_code_incorrect
+                                  - gpo_otp_expired
+                                  - gpo_otp_expired_and_cannot_request_another
                         success:
                           type: boolean
                           description: |
