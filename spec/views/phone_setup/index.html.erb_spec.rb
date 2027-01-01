@@ -46,6 +46,30 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
 
       expect(rendered).to have_content(t('notices.sign_in.recaptcha.disclosure_statement'))
     end
+
+    it 'links to the mobile terms of service' do
+      render
+
+      expect(rendered).to have_link(
+        t('two_factor_authentication.mobile_terms_of_service'),
+        href: MarketingSite.messaging_practices_url,
+      )
+    end
+  end
+
+  context 'recaptcha disabled' do
+    before do
+      allow(FeatureManagement).to receive(:phone_recaptcha_enabled?).and_return(false)
+    end
+
+    it 'links to the mobile terms of service' do
+      render
+
+      expect(rendered).to have_link(
+        t('two_factor_authentication.mobile_terms_of_service'),
+        href: MarketingSite.messaging_practices_url,
+      )
+    end
   end
 
   context 'phone vendor outage' do
