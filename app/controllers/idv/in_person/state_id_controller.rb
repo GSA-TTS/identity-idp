@@ -249,7 +249,8 @@ module Idv
       end
 
       def pii
-        data = idv_session.ipp_aamva_pending_state_id_pii || pii_from_user
+        # Copied because the key changes below are for the view and must not reach the session.
+        data = (idv_session.ipp_aamva_pending_state_id_pii || pii_from_user).dup
         if params.has_key?(:identity_doc) || params.has_key?(:state_id)
           data = data.merge(flow_params)
         end

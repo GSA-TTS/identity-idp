@@ -118,6 +118,17 @@ RSpec.describe Idv::InPerson::StateIdController do
       expect(@analytics).to have_logged_event(analytics_name, analytics_args)
     end
 
+    it 'keeps the expiration date in the session when the page is viewed' do
+      subject.user_session['idv/in_person'][:pii_from_user] = { state_id_expiration: '2030-12-31' }
+
+      get :show
+
+      expect(subject.extra_view_variables[:pii]).to include(id_expiration: '2030-12-31')
+      expect(subject.user_session['idv/in_person'][:pii_from_user]).to include(
+        state_id_expiration: '2030-12-31',
+      )
+    end
+
     it 'has correct extra_view_variables' do
       expect(subject.extra_view_variables).to include(
         form: Idv::StateIdForm,
