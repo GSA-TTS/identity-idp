@@ -214,4 +214,38 @@ RSpec.describe IdvStepdownConcern do
       expect(controller).to have_received(:redirect_to).with(redirect_url, allow_other_host: true)
     end
   end
+
+  describe '#pii_to_be_stored' do
+    subject(:pii_to_be_stored) { controller.pii_to_be_stored }
+
+    let(:itin) { false }
+    let(:idv_session) do
+      instance_double(
+        Idv::Session,
+        pii_from_doc: { first_name: 'Jane' },
+        ssn: '900701234',
+        itin?: itin,
+        updated_user_address: nil,
+      )
+    end
+
+    before do
+      allow(controller).to receive(:idv_session).and_return(idv_session)
+    end
+
+    it 'stores the SSN' do
+      expect(pii_to_be_stored[:ssn]).to eq('900701234')
+    end
+
+    context 'when the person entered an ITIN' do
+      let(:itin) { true }
+
+      it 'does not store the ITIN' do
+        aggregate_failures do
+          expect(pii_to_be_stored).to_not have_key(:ssn)
+          expect(pii_to_be_stored[:first_name]).to eq('Jane')
+        end
+      end
+    end
+  end
 end
