@@ -163,7 +163,6 @@ components.captcha_submit_button.mock_score_disclaimer: 只针对内部
 components.captcha_submit_button.mock_score_label: reCAPTCHA 分数：（0.0 - 1.0）
 components.clipboard_button.label: 复制
 components.clipboard_button.tooltip: 复制了！
-components.countdown_alert.time_remaining_html: 余下 %{countdown_html}
 components.download_button.label: 下载
 components.input.errors.date: 请输入日期
 components.input.errors.date_invalid: 请输入有效的日期
@@ -2646,6 +2645,11 @@ user_mailer.email_deleted.header: 一个电邮地址被从你的 %{app_name} 用
 user_mailer.email_deleted.help_html: 如果你没有想删除这一电邮地址，请访问 %{app_name_html} %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.email_deleted.subject: 电邮地址已删除
 user_mailer.help_link_text: 帮助中心
+user_mailer.hosted_form_message.body.instructions: 要阅读该消息，请在你提交表格时使用的手机上打开应用程序。该消息只能在那部手机上打开，因此 %{app_name} 无法阅读，也无法告诉你消息内容。
+user_mailer.hosted_form_message.body.intro: 某个机构就你通过 %{app_name} 提交的表格给你发了一条消息。
+user_mailer.hosted_form_message.body.lost_phone: 如果你已经没有那部手机，请联系该机构。
+user_mailer.hosted_form_message.help_html: 如果你没有提交过表格或怀疑有错，请访问 %{app_name_html} %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.hosted_form_message.subject: 你有一条关于你所提交表格的消息
 user_mailer.idv_please_call.body.contact_message_html: 打电话给 <strong>%{contact_number}</strong> 并向他们提供错误 代码 <strong>%{support_code}</strong>。
 user_mailer.idv_please_call.body.intro_html: 请在 <strong>%{date}</strong> 之前给我们的联系中心打电话，以继续验证你的身份。
 user_mailer.idv_please_call.header: 请给我们打个电话

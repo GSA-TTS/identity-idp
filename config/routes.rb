@@ -38,6 +38,28 @@ Rails.application.routes.draw do
     get '/agency/recipients/:recipient/keys' => 'agency_messages#keys', as: :agency_message_keys
     post '/agency/notifications' => 'agency_messages#create', as: :agency_messages
     get '/agency/notifications/:id' => 'agency_messages#show', as: :agency_message
+    scope module: :hosted_forms do
+      get '/forms/:id' => 'forms#show', as: :form
+      post '/forms/:form_id/submissions' => 'submissions#create', as: :form_submissions
+      get '/form_submissions' => 'submissions#index', as: :sent_forms
+      put '/form_submissions/:id' => 'submissions#update', as: :sent_form
+      get '/form_submissions/:submission_id/messages' => 'messages#index', as: :form_messages
+      put '/form_submissions/:submission_id/messages/:id' => 'messages#update', as: :form_message
+      delete '/form_submissions/:submission_id/messages/:id' => 'messages#destroy', as: nil
+
+      namespace :agency do
+        put '/forms/:id' => 'forms#update', as: :form
+        put '/form_keys' => 'keys#update', as: :form_keys
+        get '/form_submissions' => 'submissions#index', as: :form_submissions
+        get '/form_submissions/:id' => 'submissions#show', as: :form_submission
+        put '/form_submissions/:id/acknowledgement' => 'submissions#acknowledge',
+            as: :form_acknowledgement
+        get '/form_submissions/:submission_id/messages' => 'messages#index', as: :form_messages
+        put '/form_submissions/:submission_id/messages/:id' => 'messages#update',
+            as: :form_message
+        delete '/form_submissions/:submission_id/messages/:id' => 'messages#destroy', as: nil
+      end
+    end
 
     namespace :internal do
       get '/sessions' => 'sessions#show'

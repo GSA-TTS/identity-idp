@@ -163,7 +163,6 @@ components.captcha_submit_button.mock_score_disclaimer: Uso interno
 components.captcha_submit_button.mock_score_label: 'Puntuación reCAPTCHA: (0.0 - 1.0)'
 components.clipboard_button.label: Copiar
 components.clipboard_button.tooltip: Copiado
-components.countdown_alert.time_remaining_html: Quedan %{countdown_html}
 components.download_button.label: Descargar
 components.input.errors.date: Ingrese una fecha
 components.input.errors.date_invalid: Ingrese una fecha válida
@@ -2644,6 +2643,11 @@ user_mailer.email_deleted.header: Se eliminó una dirección de correo electrón
 user_mailer.email_deleted.help_html: Si no deseaba eliminar esta dirección de correo electrónico, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
 user_mailer.email_deleted.subject: Dirección de correo electrónico eliminada
 user_mailer.help_link_text: Centro de ayuda
+user_mailer.hosted_form_message.body.instructions: Para leerlo, abra la aplicación en el teléfono desde el que envió el formulario. El mensaje solo se puede abrir en ese teléfono, por lo que %{app_name} no puede leerlo ni decirle qué dice.
+user_mailer.hosted_form_message.body.intro: Una agencia le escribió sobre un formulario que usted envió a través de %{app_name}.
+user_mailer.hosted_form_message.body.lost_phone: Si ya no tiene ese teléfono, comuníquese con la agencia.
+user_mailer.hosted_form_message.help_html: Si usted no envió ningún formulario o sospecha que hubo un error, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
+user_mailer.hosted_form_message.subject: Tiene un mensaje sobre un formulario que envió
 user_mailer.idv_please_call.body.contact_message_html: Llame al <strong>%{contact_number}</strong> y proporcione el código de error <strong>%{support_code}</strong>.
 user_mailer.idv_please_call.body.intro_html: Llame a nuestro centro de contacto antes del <strong>%{date}</strong> para seguir verificando su identidad.
 user_mailer.idv_please_call.header: Llámenos

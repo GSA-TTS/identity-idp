@@ -151,6 +151,7 @@ module Idv
       # get stored as a sentinel string. With neither, nothing is stored.
       def assign_state_id_expiration(pending)
         pending.delete(:id_expiration_option)
+        pending.delete(:state_id_expiration)
 
         entered_date = flow_params&.[](:id_expiration)
         formatted_exp = entered_date.present? &&
@@ -249,11 +250,13 @@ module Idv
       end
 
       def pii
-        data = idv_session.ipp_aamva_pending_state_id_pii || pii_from_user
+        # Copied because the key changes below are for the view and must not reach the session.
+        data = (idv_session.ipp_aamva_pending_state_id_pii || pii_from_user).dup
+        data[:id_expiration] = data.delete(:state_id_expiration) if data.key?(:state_id_expiration)
+        # Merged last so that what was just submitted replaces what was saved.
         if params.has_key?(:identity_doc) || params.has_key?(:state_id)
           data = data.merge(flow_params)
         end
-        data[:id_expiration] = data.delete(:state_id_expiration) if data.key?(:state_id_expiration)
         data.deep_symbolize_keys
       end
 

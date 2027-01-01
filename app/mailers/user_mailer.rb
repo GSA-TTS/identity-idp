@@ -307,6 +307,13 @@ class UserMailer < ActionMailer::Base
     end
   end
 
+  # Says that an agency wrote about a form and no more. It doesn't name the agency or the form.
+  def hosted_form_message
+    with_user_locale(user) do
+      mail(to: email_address.email, subject: t('user_mailer.hosted_form_message.subject'))
+    end
+  end
+
   def idv_please_call(**)
     attachments.inline['phone_icon.png'] =
       Rails.root.join('app/assets/images/email/phone_icon.png').read
