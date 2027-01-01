@@ -32,9 +32,15 @@ class SecurityEvent < ApplicationRecord
     return if user.active_profile.blank? || user.pending_profile.present?
 
     expires = IdentityConfig.store.name_update_pending_expiration_days.days.ago
-    pending_name_updates
+    name_update = pending_name_updates
       .where(user:, created_at: expires.., issuer: IdentityConfig.store.name_update_allowed_issuers)
       .order(occurred_at: :desc).first
+    name_update&.name_payload
+    name_update
+  rescue Encryption::EncryptionError => err
+    # Sign-in goes on without the change. It stays held until it expires.
+    NewRelic::Agent.notice_error(err)
+    nil
   end
 
   def name_payload=(payload)

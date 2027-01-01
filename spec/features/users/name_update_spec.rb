@@ -147,6 +147,18 @@ RSpec.feature 'confirming a name of record change from an agency' do
     end
   end
 
+  context 'when the pending change can no longer be decrypted' do
+    scenario 'sign-in continues and the profile is untouched' do
+      SecurityEvent.pending_name_updates.find_by(user:)
+        .update!(encrypted_payload: Base64.strict_encode64('not a ciphertext'))
+
+      sign_in_live_with_2fa(user)
+
+      expect(page).to have_current_path(account_path)
+      expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('MCFAKERSON')
+    end
+  end
+
   context 'when the feature is disabled' do
     let(:enabled) { false }
 

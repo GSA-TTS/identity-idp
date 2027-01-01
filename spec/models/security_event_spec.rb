@@ -50,6 +50,13 @@ RSpec.describe SecurityEvent do
       expect(described_class.pending_name_update_for(user)).to be_nil
     end
 
+    it 'reports and skips a change that can no longer be decrypted' do
+      name_update.update!(encrypted_payload: Base64.strict_encode64('not a ciphertext'))
+      expect(NewRelic::Agent).to receive(:notice_error).with(Encryption::EncryptionError)
+
+      expect(described_class.pending_name_update_for(user)).to be_nil
+    end
+
     it 'ignores changes past the expiration window' do
       name_update.update!(created_at: 91.days.ago)
       expect(described_class.pending_name_update_for(user)).to be_nil
