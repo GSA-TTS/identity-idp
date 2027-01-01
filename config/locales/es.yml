@@ -103,7 +103,7 @@ account.links.regenerate_personal_key: Restablecer
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> requiere que vuelva a ingresar su correo electrónico y contraseña.'
 account.login.forgot_password: ¿Olvidó su contraseña?
 account.login.passkey: Inicie sesión con una clave de acceso
-account.login.passkey_hint: Use el desbloqueo facial o táctil para iniciar sesión sin contraseña ni PIN.
+account.login.passkey_hint: Use el desbloqueo facial o táctil para iniciar sesión sin contraseña.
 account.login.piv_cac: Inicie sesión con su identificación de empleado gubernamental
 account.login.tab_navigation: Pestañas para creación de cuentas
 account.navigation.add_authentication_apps: Agregar aplicaciones de autenticación
@@ -1969,7 +1969,7 @@ nds.mfa_setup.options.webauthn: Llave de seguridad
 nds.mfa_setup.options.webauthn_info: Inserte una pequeña llave física en su dispositivo para comprobar que realmente es usted.
 nds.mfa_setup.options.webauthn_platform: Clave de acceso
 nds.mfa_setup.options.webauthn_platform_info: Use su rostro, huella digital o un PIN para iniciar sesión. Nada que recordar, nada que los piratas informáticos puedan robar.
-nds.mfa_setup.options.webauthn_platform_only_info: Use su rostro o huella digital para iniciar sesión sin contraseña ni PIN. Nada que recordar, nada que los piratas informáticos puedan robar.
+nds.mfa_setup.options.webauthn_platform_only_info: Use su rostro o huella digital para iniciar sesión sin contraseña. Nada que recordar, nada que los piratas informáticos puedan robar.
 nds.mfa.auth_app_limit: Agregó el número máximo de aplicaciones de autenticación.
 nds.mfa.choose_another_method: Elija otro método
 nds.mfa.piv_cac_limit: Agregó el número máximo de ID de empleado público.
@@ -2166,6 +2166,7 @@ openid_connect.logout.errors.no_client_id_or_id_token_hint: Esta aplicación est
 openid_connect.logout.heading: ¿Desea cerrar sesión en %{app_name}?
 openid_connect.logout.heading_with_sp: ¿Desea cerrar sesión en %{app_name} y volver a %{service_provider_name}?
 openid_connect.token.errors.expired_code: venció. Consulte nuestra documentación en https://developers.login.gov/support/#token-expired
+openid_connect.token.errors.id_token_encryption_unavailable: 'Este proveedor de servicios está configurado para recibir un token de identificación cifrado, pero no tiene registrada ninguna clave de cifrado utilizable: no se emitió ningún token.'
 openid_connect.token.errors.invalid_aud: Notificación de audiencia no válida, %{url} prevista. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: El cliente debe autenticarse a través de PKCE o private_key_jwt, pero falta code_challenge o client_assertion. Consulte nuestra documentación en https://developers.login.gov/support/#pkce-or-private-key
 openid_connect.token.errors.invalid_code: no es válido porque no coincide con ningún usuario. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-code
@@ -2178,7 +2179,7 @@ openid_connect.user_info.errors.no_authorization: No se proporcionó ningún enc
 openid_connect.user_info.errors.not_found: No se pudo encontrar la autorización para el contenido del access_token proporcionado o puede ser que este haya vencido. Consulte nuestra documentación en https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: Es conveniente que espere unos minutos y vuelva a intentarlo. (503)
 pages.page_took_too_long.header: El servidor tardó demasiado en procesar su solicitud.
-profiling_failed.details_html: 'Llame a nuestro centro de contacto al <strong>(844) 875-6446</strong> y mencione el código de error <strong>LG22</strong>.'
+profiling_failed.details_html: 'Llame a nuestro centro de contacto al <strong>%{contact_number}</strong> y mencione el código de error <strong>LG22</strong>.'
 profiling_failed.title: No pudimos iniciar sesión en su cuenta
 report_mailer.deleted_accounts_report.issuers: Emisores
 report_mailer.deleted_accounts_report.name: Nombre
@@ -2483,7 +2484,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clave de seguridad
 two_factor_authentication.two_factor_choice_options.webauthn_info: Conecte su clave de seguridad física a su dispositivo. No necesita introducir un código.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Desbloqueo facial o táctil
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Use su rostro o huella dactilar para acceder a su cuenta sin un código de un solo uso.
-two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Use su rostro o huella dactilar para iniciar sesión sin contraseña ni PIN.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Use su rostro o huella dactilar para iniciar sesión sin contraseña.
 two_factor_authentication.two_factor_hspd12_choice: Se requiere autenticación adicional
 two_factor_authentication.two_factor_hspd12_choice_intro: Esta aplicación requiere un nivel más alto de seguridad. Debe verificar su identidad con una identificación de empleado de gobierno (tarjeta PIV o CAC), para acceder a su información.
 two_factor_authentication.webauthn_authenticating: Autenticando sus credenciales…

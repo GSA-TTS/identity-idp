@@ -498,6 +498,44 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the phone was registered
+  # @param [String, nil] platform "ios" or "android"
+  # @param [String] environment Apple's push environment, "production" or "development"
+  # @param [Array<String>, nil] kinds The kinds of alert the phone asked for
+  # @param [Boolean] previews Whether alerts may say what happened on the lock screen
+  # @param [Boolean, nil] replaced Whether this took the place of the phone's earlier token
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # A phone asked for account alerts, or changed which ones it wants
+  def app_push_device_registered(
+    success:,
+    platform:,
+    environment:,
+    kinds:,
+    previews:,
+    replaced: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :app_push_device_registered,
+      success:,
+      platform:,
+      environment:,
+      kinds:,
+      previews:,
+      replaced:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count How many registered phones were removed
+  # @param ["app", "sign_out"] source What removed them
+  # Account alerts were turned off for a phone
+  def app_push_device_removed(count:, source:, **extra)
+    track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value
@@ -8039,6 +8077,19 @@ module AnalyticsEvents
       oauth_error_code:,
       dpop_bound:,
       user_id:,
+      **extra,
+    )
+  end
+
+  # Tracks a token request from a service provider configured for encrypted ID tokens but with no
+  # usable key to encrypt to; no token was released rather than the ID token being sent in the clear
+  # @param [String] client_id Service Provider issuer
+  # @param [String] error Class of the error that prevented encryption
+  def openid_connect_id_token_encryption_failed(client_id:, error:, **extra)
+    track_event(
+      :openid_connect_id_token_encryption_failed,
+      client_id:,
+      error:,
       **extra,
     )
   end

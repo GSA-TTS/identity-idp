@@ -103,7 +103,7 @@ account.links.regenerate_personal_key: 重设
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> 需要你再次输入你的电邮和密码。'
 account.login.forgot_password: 忘记密码？
 account.login.passkey: 使用通行密钥登录
-account.login.passkey_hint: 使用人脸或触摸解锁登录，无需密码或 PIN 码。
+account.login.passkey_hint: 使用人脸或触摸解锁登录，无需密码。
 account.login.piv_cac: 使用你的政府雇员身份证件登录
 account.login.tab_navigation: 账户创建标签页
 account.navigation.add_authentication_apps: 添加身份证实应用程序
@@ -1971,7 +1971,7 @@ nds.mfa_setup.options.webauthn: 安全密钥
 nds.mfa_setup.options.webauthn_info: 将一个小型实体密钥插入您的设备，以证明确实是您本人。
 nds.mfa_setup.options.webauthn_platform: 通行密钥
 nds.mfa_setup.options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。无需记忆，也没有可供黑客窃取的东西。
-nds.mfa_setup.options.webauthn_platform_only_info: 使用您的面容或指纹登录，无需密码或 PIN 码。无需记忆，也没有可供黑客窃取的东西。
+nds.mfa_setup.options.webauthn_platform_only_info: 使用您的面容或指纹登录，无需密码。无需记忆，也没有可供黑客窃取的东西。
 nds.mfa.auth_app_limit: 你添加的身份证实应用程序已达数量上限。
 nds.mfa.choose_another_method: 选择另一种方法
 nds.mfa.piv_cac_limit: 你添加的政府雇员身份证件已达数量上限。
@@ -2168,6 +2168,7 @@ openid_connect.logout.errors.no_client_id_or_id_token_hint: 本应用程序配�
 openid_connect.logout.heading: 你想登出 %{app_name} 吗？
 openid_connect.logout.heading_with_sp: 你想登出 %{app_name} 并回到 %{service_provider_name} 吗？
 openid_connect.token.errors.expired_code: 过期了。请参阅我们的文档：https://developers.login.gov/support/#token-expired
+openid_connect.token.errors.id_token_encryption_unavailable: '此服务提供商已配置为接收加密的 ID 令牌，但没有为其登记可用的加密密钥：未签发令牌。'
 openid_connect.token.errors.invalid_aud: 受众声明有误，预期 %{url}。请参阅我们的文档：https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: 客户必须通过 PKCE 或 private_key_jwt 来验证，缺失 code_challenge 或者 client_assertion。请参阅我们的文档：https://developers.login.gov/support/#pkce-or-private-key
 openid_connect.token.errors.invalid_code: 无效，因为与任何用户都匹配不上。请参阅我们的文档： https://developers.login.gov/support/#invalid-code
@@ -2180,7 +2181,7 @@ openid_connect.user_info.errors.no_authorization: 未提供授权标头。请参
 openid_connect.user_info.errors.not_found: 就提供的 access_token 内容找不到授权或者授权已过期。请参阅我们的文档：https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: 你也许想等几分钟后再试。（503）
 pages.page_took_too_long.header: 服务器处理你请求的时间过长。
-profiling_failed.details_html: '请拨打<strong>（844）875-6446</strong> 致电我们的联系中心并提供出错代码 <strong>LG22</strong>。'
+profiling_failed.details_html: '请拨打<strong>%{contact_number}</strong> 致电我们的联系中心并提供出错代码 <strong>LG22</strong>。'
 profiling_failed.title: 我们无法把你登入你的帐户。
 report_mailer.deleted_accounts_report.issuers: 发放方
 report_mailer.deleted_accounts_report.name: 姓名
@@ -2485,7 +2486,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: 安全密钥
 two_factor_authentication.two_factor_choice_options.webauthn_info: 将您的实体安全密钥连接到您的设备。您无需输入代码。
 two_factor_authentication.two_factor_choice_options.webauthn_platform: 人脸或触摸解锁
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: 不用一次性代码，而是用你的面孔或指纹来访问你的账户。
-two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: 使用你的面孔或指纹登录，无需密码或 PIN 码。
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: 使用你的面孔或指纹登录，无需密码。
 two_factor_authentication.two_factor_hspd12_choice: 要求额外的身份证实
 two_factor_authentication.two_factor_hspd12_choice_intro: 该应用程序要求更高的安全级别。要访问你的信息，你需要使用政府雇员身份证件（PIV/CAC）来验证身份。
 two_factor_authentication.webauthn_authenticating: 正在证实你的凭据…

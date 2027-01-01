@@ -229,6 +229,7 @@ historical_attempts_s3_storage_enabled: false
 hmac_fingerprinter_key:
 hmac_fingerprinter_key_queue: '[]'
 hybrid_mobile_tmx_processed_percent: 0
+id_token_encryption_allowed_issuers: '[]'
 identity_pki_disabled: false
 identity_pki_local_dev: false
 identity_verification_outcomes_report_emails: '[]'
@@ -420,6 +421,7 @@ native_app_android_apps: '[]'
 native_app_association_enabled: false
 native_app_ios_app_ids: '[]'
 native_app_ios_app_store_id: ''
+native_app_push_enabled: false
 nds_look_and_feel_allowed_sp_issuers: '[]'
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
