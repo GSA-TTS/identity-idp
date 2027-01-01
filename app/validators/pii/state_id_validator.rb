@@ -4,7 +4,7 @@ module Pii
   module StateIdValidator
     extend ActiveSupport::Concern
     # Presence and format only. Pathways that send the address to USPS (the proofing agent) add
-    # Pii::UspsStrictAddressValidator themselves; doc capture must accept any printed address.
+    # Pii::UspsStrictAddressRulesForm themselves; doc capture must accept any printed address.
     include Pii::AddressValidator
 
     REQUIRED_STATE_ID_ATTRS = %i[document_number jurisdiction].freeze
