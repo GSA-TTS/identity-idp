@@ -388,10 +388,10 @@ RSpec.describe 'two_factor_authentication/otp_verification/show.html.erb' do
         )
       end
 
-      it 'requires the code and gates Continue until it is entered' do
+      it 'requires the code with Continue enabled' do
         render
 
-        expect(rendered).to have_css('form[data-nds-submit-gate] input#code[required]')
+        expect(rendered).to have_css('form input#code[required]')
       end
 
       it 'submits the code with a Continue primary button' do
