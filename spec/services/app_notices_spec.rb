@@ -9,7 +9,8 @@ RSpec.describe AppNotices do
   end
 
   it 'lists only events the account can have, under kinds a phone can ask for' do
-    expect(described_class::EVENT_TYPES.keys).to eq(AppPushDevice::KINDS)
+    # An agency's message is not an account event, so it is the one kind with none
+    expect(described_class::EVENT_TYPES.keys).to eq(AppPushDevice::KINDS - ['agency_message'])
     expect(Event.event_types.keys).to include(*described_class::EVENT_TYPES.values.flatten)
   end
 
