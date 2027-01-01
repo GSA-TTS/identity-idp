@@ -1,6 +1,6 @@
 <% self.title = t('titles.sign_in') %>
-<% content_for(:head) { smart_app_banner_tag } %>
 <% passkey_sign_in = @passkey_sign_in_challenge.present? %>
+<% content_for(:head) { smart_app_banner_tag } %>
 
 <% if nds_layout? %>
   <% page_title = if decorated_sp_session.sp_name
