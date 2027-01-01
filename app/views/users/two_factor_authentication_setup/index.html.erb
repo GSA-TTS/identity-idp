@@ -63,11 +63,13 @@
         <% end %>
       </div>
       <% if collapse_options %>
-        <%= render ButtonComponent.new(
-              type: :button,
-              variant: :secondary,
-              class: 'mfa-options__more',
-            ).with_content(t('mfa.more_options')) %>
+        <%= render ClickObserverComponent.new(event_name: 'user_registration_2fa_setup_more_options_clicked') do %>
+          <%= render ButtonComponent.new(
+                type: :button,
+                variant: :secondary,
+                class: 'mfa-options__more',
+              ).with_content(t('mfa.more_options')) %>
+        <% end %>
       <% end %>
 
       <%= hidden_field_tag :platform_authenticator_available, nil, id: 'platform_authenticator_available' %>

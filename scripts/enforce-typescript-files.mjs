@@ -8,7 +8,6 @@ import { dirname, relative, join } from 'node:path';
 // only ever shrink over time. Scripts which are loaded directly by Node.js should exist within
 // packages with a defined entrypoint.
 const LEGACY_FILE_EXCEPTIONS = [
-  'app/javascript/packages/device/index.js',
   'app/javascript/packages/document-capture/index.js',
   'app/javascript/packages/document-capture/components/acuant-capture-canvas.jsx',
   'app/javascript/packages/document-capture/components/acuant-selfie-capture-canvas.jsx',
@@ -22,17 +21,6 @@ const LEGACY_FILE_EXCEPTIONS = [
   'app/javascript/packages/document-capture/hooks/use-cookie.js',
   'app/javascript/packages/document-capture/hooks/use-counter.js',
   'app/javascript/packages/document-capture/hooks/use-previous.js',
-  'app/javascript/packages/masked-text-toggle/index.js',
-  'spec/javascript/packs/form-steps-wait-spec.js',
-  'spec/javascript/packs/state-guidance-spec.js',
-  'spec/javascript/packs/webauthn-setup-spec.js',
-  'spec/javascript/support/document-capture.jsx',
-  'spec/javascript/support/dom.js',
-  'spec/javascript/support/file.js',
-  'spec/javascript/support/mocha.js',
-  'spec/javascript/packages/device/index-spec.js',
-  'spec/javascript/packages/document-capture-polling/index-spec.js',
-  'spec/javascript/packages/masked-text-toggle/index-spec.js',
   'spec/javascript/packages/document-capture/components/acuant-camera-spec.jsx',
   'spec/javascript/packages/document-capture/components/acuant-capture-canvas-spec.jsx',
   'spec/javascript/packages/document-capture/components/acuant-capture-spec.jsx',
