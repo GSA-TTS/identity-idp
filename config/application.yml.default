@@ -416,6 +416,7 @@ mx_timeout: 3
 native_app_android_apps: '[]'
 native_app_association_enabled: false
 native_app_ios_app_ids: '[]'
+native_app_ios_app_store_id: ''
 native_app_push_enabled: false
 nds_look_and_feel_allowed_sp_issuers: '[]'
 new_device_alert_delay_in_minutes: 5
