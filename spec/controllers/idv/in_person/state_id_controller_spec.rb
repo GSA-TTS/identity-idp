@@ -396,6 +396,37 @@ RSpec.describe Idv::InPerson::StateIdController do
         end
       end
 
+      context 'when a saved date is cleared' do
+        let(:id_expiration) { { month: '', day: '', year: '' } }
+
+        it 'does not keep the saved date' do
+          subject.user_session['idv/in_person'][:pii_from_user] = {
+            state_id_expiration: '2030-12-31',
+          }
+
+          put :update, params: params
+
+          expect(response).to be_redirect
+          expect(pii_from_user[:state_id_expiration]).to be_blank
+        end
+      end
+
+      context 'when a saved date is changed and validation errors force a re-render' do
+        let(:formatted_expiration) { '2031-06-15' }
+        let(:params) { super().deep_merge(identity_doc: { first_name: 'S@ndy!' }) }
+
+        it 'shows the date that was submitted' do
+          subject.user_session['idv/in_person'][:pii_from_user] = {
+            state_id_expiration: '2030-12-31',
+          }
+
+          put :update, params: params
+
+          expect(response).to render_template :show
+          expect(subject.extra_view_variables[:parsed_expiration]).to eq(Date.new(2031, 6, 15))
+        end
+      end
+
       context 'when a date is entered alongside a non-date option' do
         let(:params) { super().deep_merge(identity_doc: { id_expiration_option: 'military' }) }
 
