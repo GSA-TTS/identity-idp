@@ -75,9 +75,20 @@ RSpec.describe DestroyableRecords do
     it 'prints affected iaa orders' do
       subject.print_data
 
-      expect(stdout.string).to include 'These are the IAA orders that will be affected: \n'
+      expect(stdout.string).to include "These are the IAA orders that will be affected: \n"
       msg = "#{iaa_order.iaa_gtc.gtc_number} Order #{iaa_order.order_number}"
       expect(stdout.string).to include msg
+    end
+  end
+
+  describe '#destroy_records output' do
+    it 'confirms that the service provider was destroyed' do
+      subject.destroy_records
+
+      expect(stdout.string).to end_with(
+        "ServiceProvider with issuer #{service_provider.issuer} and associated records has been " \
+        "destroyed.\n",
+      )
     end
   end
 

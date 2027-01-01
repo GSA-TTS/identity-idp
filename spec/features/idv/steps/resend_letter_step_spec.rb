@@ -112,6 +112,27 @@ RSpec.feature 'idv resend letter step' do
 
       expect(page).to_not have_content(t('account.index.verification.reactivate_button'))
     end
+
+    it 'asks for the password before a letter is recorded, then returns to the request' do
+      create(:profile, :with_pii, user: user, gpo_verification_pending_at: 2.days.ago)
+      create(:gpo_confirmation_code, profile: user.pending_profile, created_at: 2.days.ago)
+      create(:piv_cac_configuration, user: user, x509_dn_uuid: 'helloworld', name: 'My PIV Card')
+
+      signin_with_piv(user)
+      visit idv_resend_letter_path
+      expect { click_on t('idv.gpo.request_another_letter.button') }
+        .not_to(change { user.events.gpo_mail_sent.count })
+
+      expect(page).to have_current_path(capture_password_path)
+      fill_in t('account.index.password'), with: user.password
+      click_button t('forms.buttons.submit.default')
+
+      expect(page).to have_current_path(idv_resend_letter_path)
+      expect { click_on t('idv.gpo.request_another_letter.button') }
+        .to change { user.events.gpo_mail_sent.count }.by(1)
+        .and change { GpoConfirmation.count }.by(1)
+      expect(page).to have_current_path(idv_letter_enqueued_path)
+    end
   end
 
   def complete_idv_by_mail_and_sign_out
