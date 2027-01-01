@@ -18,7 +18,9 @@ module Api
       ERRORS = { not_found: 'passkey_unknown', user_not_verified: 'passkey_unverified' }.freeze
 
       prepend_before_action :take_request, except: :show
-      skip_before_action :verify_authenticity_token, except: :show
+      # rubocop:disable Rails/LexicallyScopedActionFilter
+      skip_before_action :verify_authenticity_token, only: :create
+      # rubocop:enable Rails/LexicallyScopedActionFilter
       skip_before_action :confirm_passkey_sign_in_enabled
       skip_before_action :redirect_signed_in_user
 
