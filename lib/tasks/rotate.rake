@@ -41,10 +41,11 @@ namespace :rotate do
         phone_number_opt_outs.each do |phone_number_opt_out|
           rotator = KeyRotator::AttributeEncryption.new(phone_number_opt_out)
           rotator.rotate
+          progress_phone_number_opt_outs&.increment
+        rescue StandardError => err # Don't use the phone number in output...
+          Kernel.puts "Error with phone number opt out id:#{phone_number_opt_out.id} " \
+                      "#{err.message} #{err.backtrace}"
         end
-        progress_phone_number_opt_outs&.increment
-      rescue StandardError => err # Don't use user.email in output...
-        Kernel.puts "Error with user id:#{user.id} #{err.message} #{err.backtrace}"
       end
     end
   end

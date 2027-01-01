@@ -1,12 +1,14 @@
 class MaskedTextToggle {
-  /**
-   * @param {HTMLInputElement} toggle
-   */
-  constructor(toggle) {
+  elements: {
+    toggle: HTMLInputElement;
+    texts: NodeListOf<HTMLElement>;
+  };
+
+  constructor(toggle: HTMLInputElement) {
     this.elements = {
       toggle,
-      texts: /** @type {NodeListOf<HTMLElement>} */ (
-        document.querySelectorAll(`#${toggle.getAttribute('aria-controls')} .masked-text__text`)
+      texts: document.querySelectorAll<HTMLElement>(
+        `#${toggle.getAttribute('aria-controls')} .masked-text__text`,
       ),
     };
   }

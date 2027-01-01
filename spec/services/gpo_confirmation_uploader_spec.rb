@@ -84,6 +84,19 @@ RSpec.describe GpoConfirmationUploader do
         subject
       end
 
+      it 'sends the whole export again when the first try fails partway through' do
+        uploaded = []
+        allow(Net::SFTP).to receive(:start).with(*sftp_options).and_yield(sftp_connection)
+        allow(sftp_connection).to receive(:upload!) do |io, _folder|
+          uploaded << io.read
+          raise Net::SSH::Disconnect if uploaded.one?
+        end
+
+        subject
+
+        expect(uploaded).to eq([export, export])
+      end
+
       it 'raises after 5 unsuccessful retries' do
         expect(Net::SFTP).to receive(:start)
           .exactly(5).times

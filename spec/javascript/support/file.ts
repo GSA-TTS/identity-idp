@@ -7,45 +7,37 @@ import { promises as fs } from 'fs';
  * package like `mime-types`.
  *
  * @see https://www.npmjs.com/package/mime-types
- *
- * @type {Record<string,string>}
  */
-const MIME_TYPES_BY_EXTENSION = {
+const MIME_TYPES_BY_EXTENSION: Record<string, string> = {
   '.jpg': 'image/jpeg',
 };
 
-/**
- * @typedef {File & {rawBuffer: Buffer}} LoginGovTestFile
- */
+export type LoginGovTestFile = File & { rawBuffer: Buffer };
 
-/**
- * @param {string} fixturePath
- * @param {BufferEncoding=} encoding
- *
- * @return {Promise<Buffer|string>}
- */
-export function getFixture(fixturePath, encoding) {
+export function getFixture(fixturePath: string): Promise<Buffer>;
+export function getFixture(fixturePath: string, encoding: BufferEncoding): Promise<string>;
+export function getFixture(
+  fixturePath: string,
+  encoding?: BufferEncoding,
+): Promise<Buffer | string>;
+export function getFixture(fixturePath: string, encoding?: BufferEncoding) {
   const path = join(__dirname, '../../fixtures', fixturePath);
   return fs.readFile(path, encoding);
 }
 
 /**
- * @param {string} fixturePath Path relative fixtures directory.
- *
- * @return {Promise<LoginGovTestFile>}
+ * @param fixturePath Path relative fixtures directory.
  */
-export async function getFixtureFile(fixturePath) {
-  const rawBuffer = /** @type {Buffer} */ (await getFixture(fixturePath));
+export async function getFixtureFile(fixturePath: string): Promise<LoginGovTestFile> {
+  const rawBuffer = await getFixture(fixturePath);
   const type = MIME_TYPES_BY_EXTENSION[extname(fixturePath)];
   const file = new window.File([rawBuffer], basename(fixturePath), { type });
   return Object.assign(file, { rawBuffer });
 }
 
 /**
- * @param {LoginGovTestFile} file
- *
- * @return {string} Data URL
+ * @return Data URL
  */
-export function createObjectURLAsDataURL(file) {
+export function createObjectURLAsDataURL(file: LoginGovTestFile): string {
   return `data:${file.type};base64,${file.rawBuffer.toString('base64')}`;
 }
