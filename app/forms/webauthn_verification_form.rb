@@ -65,6 +65,11 @@ class WebauthnVerificationForm
       .find_by(credential_id: credential_id)
   end
 
+  # Whether the authenticator verified the user (biometric or device PIN) for this assertion.
+  def user_verified?
+    authenticator_data_flags&.dig(:uv) == true
+  end
+
   # this gives us a hook to override the domain embedded in the attestation test object
   def self.domain_name
     IdentityConfig.store.domain_name

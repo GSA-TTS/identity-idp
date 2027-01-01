@@ -235,6 +235,7 @@ RSpec.describe NativeAppPage do
         user: { id: 'AgEAAAAAAAA', name: 'person@example.com' },
         exclude: %w[YWJj_w ZGVm],
         platform: true,
+        user_verification: 'required',
         form: 0,
         encoding: 'base64',
       )
@@ -243,6 +244,30 @@ RSpec.describe NativeAppPage do
         attestation_object: 'attestation_object',
         client_data_json: 'client_data_json',
       )
+    end
+
+    context 'when it is for a security key' do
+      let(:html) do
+        super().sub('name="platform_authenticator" value="true"', 'name="platform_authenticator"')
+      end
+
+      it 'asks for no more than a touch' do
+        expect(page[:webauthn]).to include(platform: false, user_verification: 'discouraged')
+      end
+    end
+
+    it 'asks for a PRF result only when the page does' do
+      expect(page[:webauthn]).to_not have_key(:prf_salt)
+      expect(page[:webauthn][:fields]).to_not have_key(:prf_output)
+    end
+
+    context 'when the page asks for a PRF result' do
+      let(:html) { super().sub('<form ', '<form data-prf-salt="+/8=" ') }
+
+      it 'gives the salt as a native passkey API takes it, and the field for the result' do
+        expect(page[:webauthn]).to include(prf_salt: '-_8')
+        expect(page[:webauthn][:fields]).to include(prf_output: 'prf_output')
+      end
     end
   end
 
@@ -304,6 +329,21 @@ RSpec.describe NativeAppPage do
         user_challenge: [1, 2, 3],
         credentials: [{ 'id' => 'YWJj', 'transports' => ['internal'] }],
       )
+    end
+
+    it 'does not have the phone check who is holding it' do
+      expect(page[:webauthn]).to include(kind: 'get', user_verification: 'discouraged')
+      expect(page[:webauthn]).to_not have_key(:prf_salt)
+      expect(page[:webauthn][:fields]).to_not have_key(:prf_output)
+    end
+
+    context 'when the page asks for a PRF result' do
+      let(:html) { super().sub('data-user', 'data-prf-salt="+/8=" data-user') }
+
+      it 'gives the salt, and has the phone check who is holding it' do
+        expect(page[:webauthn]).to include(prf_salt: '-_8', user_verification: 'required')
+        expect(page[:webauthn][:fields]).to include(prf_output: 'prf_output')
+      end
     end
   end
 

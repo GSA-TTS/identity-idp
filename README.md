@@ -82,6 +82,7 @@ make test     # run everything
 
 - [Develop locally](docs/local-development.md)
 - [Test on a phone](docs/mobile.md)
+- [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
 - [Upgrade the Acuant SDK](docs/sdk-upgrade.md)
 - [Fix a local setup problem](docs/troubleshooting.md)
 

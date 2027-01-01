@@ -9,6 +9,7 @@ export interface WebauthnVerifyButtonDataset extends DOMStringMap {
   credentials: string;
   userChallenge: string;
   autoPrompt?: string;
+  prfSalt?: string;
 }
 
 class WebauthnVerifyButtonElement extends HTMLElement {
@@ -46,6 +47,10 @@ class WebauthnVerifyButtonElement extends HTMLElement {
     return this.dataset.userChallenge;
   }
 
+  get prfSalt(): string | undefined {
+    return this.dataset.prfSalt || undefined;
+  }
+
   get autoPrompt(): boolean {
     return this.dataset.autoPrompt === 'true';
   }
@@ -53,14 +58,23 @@ class WebauthnVerifyButtonElement extends HTMLElement {
   async verify() {
     this.spinner.hidden = false;
 
-    const { userChallenge, credentials } = this;
+    const { userChallenge, credentials, prfSalt } = this;
 
     try {
-      const result = await verifyWebauthnDevice({ userChallenge, credentials });
+      const result = await verifyWebauthnDevice({
+        userChallenge,
+        credentials,
+        // A passkey's PRF result depends on whether it verified the user, so a passkey which may
+        // unlock the user's data is asked to verify them, as it is when signing in with it alone.
+        ...(prfSalt ? { userVerification: 'preferred', prfSalt } : {}),
+      });
       this.setInputValue('credential_id', result.credentialId);
       this.setInputValue('authenticator_data', result.authenticatorData);
       this.setInputValue('client_data_json', result.clientDataJSON);
       this.setInputValue('signature', result.signature);
+      if (result.prfOutput) {
+        this.setInputValue('prf_output', result.prfOutput);
+      }
     } catch (error) {
       if (!isExpectedWebauthnError(error, { isVerifying: true })) {
         trackError(error, { errorId: 'webauthnVerify' });

@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe PasswordCaptureController do
+  include PasskeyHelper
+
   describe '#update' do
     let(:user) { create(:user, :fully_registered, password: 'a really long sekrit') }
 
@@ -79,6 +81,79 @@ RSpec.describe PasswordCaptureController do
 
         expect(controller.session[:password_attempts]).to eq 1
         expect(response).to redirect_to capture_password_path
+      end
+    end
+  end
+
+  context 'with an account that has no password' do
+    let(:user) { create(:user, email: nil, password: nil) }
+    let!(:passkey) { create_passkey(user:) }
+    let(:prf_output) { Base64.strict_encode64(SecureRandom.random_bytes(32)) }
+    let(:params) { passkey.assertion.merge(prf_output:) }
+
+    before do
+      allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(true)
+      allow(WebauthnVerificationForm).to receive(:domain_name)
+        .and_return(PasskeyHelper::PASSKEY_DOMAIN_NAME)
+      user.update!(accepted_terms_at: Time.zone.now)
+      stub_sign_in(user)
+    end
+
+    it 'asks for nothing when nothing was verified' do
+      get :new
+
+      expect(response).to redirect_to account_path
+    end
+
+    context 'when what was verified is encrypted with a passkey' do
+      let!(:profile) do
+        vault = UnlockKeys::Vault.new(user:, user_session: {})
+        vault.unlock_with_passkey(passkey.webauthn_configuration, prf_output, create: true)
+        create(:profile, :active, :verified, user:).tap do |profile|
+          profile.encrypt_pii_with_unlock_key(
+            Pii::Attributes.new_from_hash(Idp::Constants::MOCK_IDV_APPLICANT), vault
+          )
+          profile.save!
+        end
+      end
+
+      before { controller.user_session[:webauthn_challenge] = passkey_challenge }
+
+      def opened
+        Pii::Cacher.new(user, controller.user_session).fetch(profile.id)
+      end
+
+      it 'asks for the passkey that opens it, and not for one that does not' do
+        create(:webauthn_configuration, :platform_authenticator, user:)
+        get :new
+
+        expect(response).to render_template(:passkey)
+        expect(assigns(:passkey_credentials).pluck(:id))
+          .to eq([passkey.webauthn_configuration.credential_id])
+        expect(controller.user_session[:webauthn_challenge]).to_not eq(passkey_challenge)
+      end
+
+      it 'opens it, and goes on to where the person was going' do
+        controller.user_session[:stored_location] = manage_password_url
+        post :create, params: params
+
+        expect(response).to redirect_to manage_password_url
+        expect(opened.first_name).to eq(Idp::Constants::MOCK_IDV_APPLICANT[:first_name])
+      end
+
+      it 'opens nothing without what the passkey gives, and asks again' do
+        post :create, params: params.except(:prf_output)
+
+        expect(response).to redirect_to capture_password_url
+        expect(flash[:error]).to eq(t('passkey_unlock.open.error'))
+        expect(opened).to be_nil
+      end
+
+      it 'opens nothing when the phone did not check who was holding it' do
+        post :create, params: passkey.assertion(user_verified: false).merge(prf_output:)
+
+        expect(response).to redirect_to capture_password_url
+        expect(opened).to be_nil
       end
     end
   end

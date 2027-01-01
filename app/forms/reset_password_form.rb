@@ -69,6 +69,7 @@ class ResetPasswordForm
     ActiveRecord::Base.transaction do
       user.update!(attributes)
       user.site_key&.forget_password!
+      UnlockKey.forget_for!(user)
     end
   end
 

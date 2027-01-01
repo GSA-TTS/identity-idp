@@ -113,6 +113,12 @@ module SiteKeys
       :needs_password
     end
 
+    # Keeps a key opened some other way, such as with a passkey, as a password unlock would.
+    def cache_unlocked(private_key)
+      cache(private_key)
+      clear_unavailable
+    end
+
     # @return [String, nil] the 32-byte key, while it is unlocked in this session
     def private_key
       cached_private_key

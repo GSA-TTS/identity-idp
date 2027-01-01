@@ -913,6 +913,14 @@ module Test
       )
     end
 
+    # What PasskeyInPlaceOfPasswordConcern gives the pages that take its prompt
+    def stub_passkey_in_place_of_password
+      @nds_current_user = User.new
+      @passkey_credentials = [{ id: 'dev-credential', transports: %w[internal hybrid] }]
+      user_session[:webauthn_challenge] = [1, 2, 3]
+      {}
+    end
+
     def setup_piv_cac
       @presenter = PivCacAuthenticationLoginPresenter.new(nil, url_options)
       stub_sp_session_if_requested
@@ -979,6 +987,10 @@ module Test
                          end
       flash.now[:error] = t('errors.confirm_password_incorrect') if params[:error].present?
       {}
+    end
+
+    def setup_capture_password_passkey
+      stub_passkey_in_place_of_password
     end
 
     def setup_piv_cac_setup_from_sign_in
@@ -2034,6 +2046,10 @@ module Test
           t('idv.messages.enter_password.phone_verified')
       end
       {}
+    end
+
+    def setup_idv_enter_password_passkey
+      stub_passkey_in_place_of_password
     end
 
     def setup_idv_forgot_password

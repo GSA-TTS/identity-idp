@@ -102,6 +102,8 @@ account.links.delete_account: Supprimer
 account.links.regenerate_personal_key: Réinitialiser
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> nécessite que vous saisissiez à nouveau votre adresse e-mail et votre mot de passe.'
 account.login.forgot_password: Mot de passe oublié ?
+account.login.passkey: Connectez-vous avec une clé d’accès
+account.login.passkey_hint: Utilisez le déverrouillage facial ou tactile pour vous connecter sans mot de passe ni PIN.
 account.login.piv_cac: Connectez-vous avec votre identifiant d’employé.
 account.login.piv_cac_on_website: PIV ou CAC ? Connectez-vous sur le site Web.
 account.login.tab_navigation: Onglets de création de compte
@@ -961,6 +963,8 @@ errors.messages.wrong_length.one: n’est pas de la bonne longueur (devrait êtr
 errors.messages.wrong_length.other: n’est pas de la bonne longueur (devrait être de %{count} caractères)
 errors.piv_cac_setup.unique_name: Ce nom est déjà pris. Veuillez choisir un autre nom.
 errors.registration.terms: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
+errors.sign_in.passkey.general: Nous n’avons pas pu vous connecter avec votre clé d’accès. Veuillez réessayer ou vous connecter avec votre adresse e-mail et votre mot de passe.
+errors.sign_in.passkey.not_found: Nous n’avons pas trouvé de compte associé à cette clé d’accès. Veuillez vous connecter avec votre adresse e-mail et votre mot de passe.
 errors.sign_in.sign_in_failure_limit: Vous avez dépassé le nombre maximal de tentatives de connexion. Vous devez attendre %{time_left} avant de réessayer.
 errors.two_factor_auth_setup.must_select_additional_option: Sélectionnez une méthode d’authentification supplémentaire.
 errors.two_factor_auth_setup.must_select_option: Sélectionnez une méthode d’authentification.
@@ -1990,6 +1994,7 @@ nds.mfa_setup.options.webauthn: Clé de sécurité
 nds.mfa_setup.options.webauthn_info: Insérez une petite clé physique dans votre appareil pour prouver que c’est bien vous.
 nds.mfa_setup.options.webauthn_platform: Clé d’accès
 nds.mfa_setup.options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter. Rien à retenir, rien à voler pour les pirates.
+nds.mfa_setup.options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe ni PIN. Rien à retenir, rien à voler pour les pirates.
 nds.mfa.auth_app_limit: Vous avez ajouté le nombre maximum d’applications d’authentification.
 nds.mfa.choose_another_method: Choisir une autre méthode
 nds.mfa.piv_cac_limit: Vous avez ajouté le nombre maximum d’ID d’employé fédéral.
@@ -2199,6 +2204,11 @@ openid_connect.user_info.errors.no_authorization: Aucun en-tête d’autorisatio
 openid_connect.user_info.errors.not_found: L’autorisation pour le contenu de l’access_token fourni est introuvable ou a peut-être expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: Nous vous recommandons de patienter quelques minutes, puis de réessayer. (503)
 pages.page_took_too_long.header: Le serveur a mis trop de temps à traiter votre demande.
+passkey_unlock.create_password: Créer un mot de passe à la place
+passkey_unlock.open.error: Nous n’avons pas pu ouvrir vos informations avec cette clé d’accès. Réessayez ou utilisez la clé d’accès qui vous a servi à vérifier votre identité.
+passkey_unlock.open.info: Vos informations sont chiffrées avec votre clé d’accès. Utilisez votre clé d’accès pour continuer.
+passkey_unlock.protect.error: Nous n’avons pas pu protéger vos informations avec cette clé d’accès. Réessayez ou créez un mot de passe à la place.
+passkey_unlock.protect.info: '%{app_name} chiffre vos informations avec votre clé d’accès. Cela signifie que vos informations sont sécurisées et que vous seul pourrez y accéder ou les modifier.'
 profiling_failed.details_html: 'Appelez notre centre de contact au <strong>%{contact_number}</strong> en fournissant le code d’erreur <strong>LG22</strong>.'
 profiling_failed.title: Nous n’avons pas pu vous connecter à votre compte
 report_mailer.deleted_accounts_report.issuers: Émetteurs
@@ -2504,6 +2514,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clé de sécurité
 two_factor_authentication.two_factor_choice_options.webauthn_info: Connectez votre clé de sécurité physique à votre appareil. Vous n’aurez pas besoin de saisir un code.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Déverrouillage facial ou tactile
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Utilisez votre visage ou votre empreinte digitale pour accéder à votre compte sans code à usage unique.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe ni PIN.
 two_factor_authentication.two_factor_hspd12_choice: Authentification supplémentaire requise
 two_factor_authentication.two_factor_hspd12_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’une carte d’employé fédéral (carte PIV/CAC) pour accéder à vos informations.
 two_factor_authentication.webauthn_authenticating: Authentification de vos certificats en cours…

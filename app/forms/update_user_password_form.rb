@@ -29,13 +29,16 @@ class UpdateUserPasswordForm
     vault = SiteKeys::Vault.new(user:, user_session: user_session || {}, analytics:)
     expected_fingerprint = vault.stored_fingerprint
     rewrapped_site_key = rewrap_site_key(vault)
+    rewrapped_unlock_key = rewrap_unlock_key
     return false if errors.any?
 
     ActiveRecord::Base.transaction do
       user.update!(password: password)
       vault.store_rewrapped!(rewrapped_site_key, expected_fingerprint:)
+      unlock_key_vault.store_password_wrap!(rewrapped_unlock_key)
     end
     encrypt_user_profiles
+    unlock_key_vault.sync!
     true
   rescue SiteKeys::ConcurrentChangeError
     # The password change rolled back, so the password and the key still match.
@@ -58,6 +61,18 @@ class UpdateUserPasswordForm
   rescue Encryption::EncryptionError
     errors.add(:password, I18n.t('errors.general'), type: :site_key_rewrap_failed)
     nil
+  end
+
+  # Passkey wraps of the unlock key don't change with the password, so passkeys keep working.
+  def rewrap_unlock_key
+    unlock_key_vault.wrap_for_password(password)
+  rescue Encryption::EncryptionError
+    errors.add(:password, I18n.t('errors.general'), type: :unlock_key_rewrap_failed)
+    nil
+  end
+
+  def unlock_key_vault
+    @unlock_key_vault ||= UnlockKeys::Vault.new(user:, user_session: user_session || {}, analytics:)
   end
 
   def encrypt_user_profiles

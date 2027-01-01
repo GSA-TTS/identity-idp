@@ -29,6 +29,13 @@ Rails.application.routes.draw do
     end
     get '/attempts-certs' => 'attempts_certs#index', as: :attempts_certs
 
+    namespace :app do
+      # Without `format: false`, `/api/app/passkey_sign_in.json` would also match, and wouldn't count
+      # toward the per-IP sign-in limit in Rack::Attack.
+      get '/passkey_sign_in' => 'passkey_sign_in#show', format: false
+      post '/passkey_sign_in' => 'passkey_sign_in#create', format: false
+    end
+
     namespace :proofing_agent do
       post '/search_user' => 'proofing_agent#search_user'
       post '/proof_user' => 'proofing_agent#proof_user'
@@ -163,6 +170,10 @@ Rails.application.routes.draw do
       get '/bounced' => 'users/sp_handoff_bounced#bounced'
       post '/' => 'users/sessions#create', as: :user_session
       delete '/logout' => 'users/sessions#destroy'
+
+      # Without `format: false`, `/login/passkey.json` would also match, and wouldn't count toward
+      # the per-IP sign-in limit in Rack::Attack.
+      post '/login/passkey' => 'users/passkey_login#create', as: :login_passkey, format: false
 
       get '/login/piv_cac' => 'users/piv_cac_login#new'
       get '/login/piv_cac_error' => 'users/piv_cac_login#error'

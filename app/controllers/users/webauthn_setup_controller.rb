@@ -3,6 +3,7 @@
 module Users
   class WebauthnSetupController < ApplicationController
     include TwoFactorAuthenticatableMethods
+    include PasskeyUnlockConcern
     include MfaSetupConcern
     include SecureHeadersConcern
     include ReauthenticationRequiredConcern
@@ -173,6 +174,10 @@ module Users
     end
 
     def process_valid_webauthn(form)
+      unlock_with_passkey(
+        webauthn_configuration: form.webauthn_configuration,
+        user_verified: form.user_verified?,
+      )
       send_mfa_added_email(event_type: form.event_type)
       analytics.webauthn_setup_submitted(
         platform_authenticator: form.platform_authenticator?,

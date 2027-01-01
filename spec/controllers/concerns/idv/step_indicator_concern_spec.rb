@@ -47,6 +47,16 @@ RSpec.describe Idv::StepIndicatorConcern, type: :controller do
         end
       end
 
+      context 'with an account that has no password' do
+        before do
+          user.update!(encrypted_password_digest: '', encrypted_password_digest_multi_region: nil)
+        end
+
+        it 'has no password to enter again' do
+          expect(steps).to eq [*doc_auth_step_indicator_steps[0..-2], { name: :secure_account }]
+        end
+      end
+
       context 'with a pending profile' do
         let(:profile) { create(:profile, gpo_verification_pending_at: 1.day.ago) }
 

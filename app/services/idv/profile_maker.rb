@@ -8,12 +8,14 @@ module Idv
       applicant:,
       user:,
       user_password:,
-      initiating_service_provider: nil
+      initiating_service_provider: nil,
+      unlock_key_vault: nil
     )
       self.pii_attributes = Pii::Attributes.new_from_hash(applicant)
       self.user = user
       self.user_password = user_password
       self.initiating_service_provider = initiating_service_provider
+      self.unlock_key_vault = unlock_key_vault
     end
 
     def save_profile(
@@ -30,7 +32,11 @@ module Idv
       profile = Profile.new(user:, active: false, deactivation_reason:)
       profile.initiating_service_provider = initiating_service_provider
       profile.deactivate_for_in_person_verification if in_person_verification_needed
-      profile.encrypt_pii(pii_attributes, user_password)
+      if unlock_key_vault
+        profile.encrypt_pii_with_unlock_key(pii_attributes, unlock_key_vault)
+      else
+        profile.encrypt_pii(pii_attributes, user_password)
+      end
       profile.proofing_components = proofing_components
       profile.fraud_pending_reason = fraud_pending_reason
 
@@ -96,6 +102,7 @@ module Idv
       :user_password,
       :phone_confirmed,
       :initiating_service_provider,
+      :unlock_key_vault,
     )
     attr_writer :pii_attributes
   end

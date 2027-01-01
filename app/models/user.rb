@@ -50,6 +50,7 @@ class User < ApplicationRecord
   has_many :app_push_devices, dependent: :destroy, inverse_of: :user
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy
+  has_one :unlock_key, dependent: :destroy
   has_many :service_providers,
            through: :identities,
            source: :service_provider_record

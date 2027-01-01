@@ -212,6 +212,21 @@ RSpec.describe SiteKeys::Vault do
     end
   end
 
+  describe '#cache_unlocked' do
+    it 'keeps a key opened another way, such as with a passkey' do
+      private_key = vault.unlock(password, create: true)
+      other_session = {}
+      other_vault = described_class.new(user: User.find(user.id), user_session: other_session)
+      other_vault.mark_unavailable
+
+      other_vault.cache_unlocked(private_key)
+
+      expect(other_vault.status).to eq(:ready)
+      expect(other_vault.private_key).to eq(private_key)
+      expect(other_session.values.join).not_to include(Base64.strict_encode64(private_key))
+    end
+  end
+
   describe '#private_key' do
     let!(:created) { create_site_key(user) }
 

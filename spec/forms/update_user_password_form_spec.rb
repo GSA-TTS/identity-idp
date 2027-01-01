@@ -157,6 +157,47 @@ RSpec.describe UpdateUserPasswordForm, type: :model do
       end
     end
 
+    context 'when a passkey can unlock the profile' do
+      let(:user) { create(:user, :proofed, password: 'old strong password') }
+      let(:passkey) { create(:webauthn_configuration, :platform_authenticator, user:) }
+      let(:prf_output) { Base64.strict_encode64(SecureRandom.random_bytes(32)) }
+
+      before do
+        allow(FeatureManagement).to receive(:passkey_unlock_enabled?).and_return(true)
+        Pii::Cacher.new(user, user_session).save('old strong password', user.active_profile)
+        vault = UnlockKeys::Vault.new(user:, user_session:)
+        vault.unlock_with_password('old strong password')
+        vault.unlock_with_passkey(passkey, prf_output)
+      end
+
+      it 'keeps the passkey working and rewraps the unlock key under the new password' do
+        expect(subject.submit(params).success?).to eq(true)
+
+        passkey_session = {}
+        expect(
+          UnlockKeys::Vault.new(user: User.find(user.id), user_session: passkey_session)
+            .unlock_with_passkey(passkey, prf_output),
+        ).to eq(:unlocked)
+        expect(Pii::Cacher.new(user, passkey_session).fetch(user.active_profile.id)).to be_present
+
+        password_session = {}
+        UnlockKeys::Vault.new(user: User.find(user.id), user_session: password_session)
+          .unlock_with_password(password)
+        expect(UnlockKeys::Vault.new(user:, user_session: password_session).unlocked?).to eq(true)
+      end
+
+      it 'keeps the old password when the unlock key cannot be wrapped under the new one' do
+        allow_any_instance_of(UnlockKeys::Vault).to receive(:wrap_for_password)
+          .and_raise(Encryption::EncryptionError)
+
+        result = subject.submit(params)
+
+        expect(result.success?).to eq(false)
+        expect(result.to_h[:error_details]).to eq(password: { unlock_key_rewrap_failed: true })
+        expect(User.find(user.id).valid_password?('old strong password')).to eq(true)
+      end
+    end
+
     context 'when the user has an active profile' do
       let(:profile) { create(:profile, :active, :verified, pii: { ssn: '1234' }) }
       let(:user) { profile.user }

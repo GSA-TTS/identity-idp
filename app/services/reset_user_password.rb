@@ -21,6 +21,7 @@ class ResetUserPassword
     ActiveRecord::Base.transaction do
       user.update!(password: SecureRandom.hex(8))
       user.site_key&.forget_password!
+      UnlockKey.forget_for!(user)
     end
   end
 
