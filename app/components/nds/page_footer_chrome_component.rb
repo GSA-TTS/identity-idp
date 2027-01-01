@@ -5,7 +5,6 @@ module NDS
   # notice and the footer bar. Every NDS layout renders it; there is no other copy.
   class PageFooterChromeComponent < BaseComponent
     GSA_URL = 'https://www.gsa.gov'
-    NEW_USER_INTERFACE_URL = 'https://login.gov/new-user-interface/'
 
     attr_reader :gsa_url, :help_url
 
@@ -67,7 +66,7 @@ module NDS
     def experience_notice_link
       link_to(
         t('nds.footer.experience_notice_link'),
-        NEW_USER_INTERFACE_URL,
+        MarketingSite.new_user_interface_url,
         class: 'link link--nowrap',
       )
     end

@@ -40,7 +40,7 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     )
     expect(rendered).to have_link(
       t('nds.footer.experience_notice_link'),
-      href: NDS::PageFooterChromeComponent::NEW_USER_INTERFACE_URL,
+      href: 'https://www.login.gov/new-user-interface/',
       class: 'link link--nowrap',
     )
     expect(rendered).to have_button(
@@ -49,6 +49,17 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered).to have_css(
       "form[action='/nds/opt_out'][method='post']",
     )
+  end
+
+  context 'in another language' do
+    before { I18n.locale = :es }
+
+    it 'links the experience notice to the page in that language' do
+      expect(rendered).to have_link(
+        t('nds.footer.experience_notice_link'),
+        href: 'https://www.login.gov/es/new-user-interface/',
+      )
+    end
   end
 
   it 'renders language + overflow menus as native details popover-menus' do
