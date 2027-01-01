@@ -1,4 +1,5 @@
 import { fireEvent, findByRole } from '@testing-library/dom';
+import type { SinonStub } from 'sinon';
 import { useSandbox } from '@18f/identity-test-helpers';
 import {
   FormStepsWait,
@@ -75,7 +76,19 @@ describe('getPageErrorMessage', () => {
 describe('FormStepsWait', () => {
   const sandbox = useSandbox({ useFakeTimers: true });
 
-  function createForm({ action, method, options, navigate = sandbox.stub() }) {
+  interface CreateFormOptions {
+    action: string;
+    method: string;
+    options?: Record<string, string | number>;
+    navigate?: SinonStub;
+  }
+
+  function createForm({
+    action,
+    method,
+    options,
+    navigate = sandbox.stub(),
+  }: CreateFormOptions): HTMLFormElement {
     document.body.innerHTML = `
       <form
         action="${action}"
@@ -89,14 +102,14 @@ describe('FormStepsWait', () => {
       </form>
     `;
 
-    const form = document.body.firstElementChild;
+    const form = document.body.firstElementChild as HTMLFormElement;
     Object.assign(form.dataset, options);
     new FormStepsWait(form, { navigate }).bind();
     return form;
   }
 
   it('submits form via fetch', () => {
-    const action = new URL('/', window.location).toString();
+    const action = new URL('/', window.location.href).toString();
     const method = 'post';
     const form = createForm({ action, method });
     const mock = sandbox
@@ -107,10 +120,10 @@ describe('FormStepsWait', () => {
         action,
         sandbox.match({
           method,
-          body: sandbox.match((formData) => /** @type {FormData} */ (formData).has('foo')),
+          body: sandbox.match((formData) => (formData as FormData).has('foo')),
         }),
-      )
-      .resolves({ status: 200 });
+      );
+    mock.resolves({ status: 200 } as Response);
 
     const didNativeSubmit = fireEvent.submit(form);
 
@@ -119,7 +132,7 @@ describe('FormStepsWait', () => {
   });
 
   describe('failure', () => {
-    const action = new URL('/', window.location).toString();
+    const action = new URL('/', window.location.href).toString();
     const method = 'post';
 
     context('server error', () => {
@@ -127,7 +140,7 @@ describe('FormStepsWait', () => {
         sandbox
           .stub(global, 'fetch')
           .withArgs(action, sandbox.match({ method }))
-          .resolves({ ok: false, status: 500, url: 'http://example.com' });
+          .resolves({ ok: false, status: 500, url: 'http://example.com' } as Response);
       });
 
       it('stops spinner', (done) => {
@@ -139,8 +152,7 @@ describe('FormStepsWait', () => {
       context('error message configured', () => {
         const errorMessage = 'An error occurred!';
 
-        /** @type {HTMLFormElement} */
-        let form;
+        let form: HTMLFormElement;
         beforeEach(() => {
           form = createForm({ action, method, options: { errorMessage } });
         });
@@ -165,7 +177,7 @@ describe('FormStepsWait', () => {
               url: redirect,
               redirected: true,
               text: () => Promise.resolve(NON_POLL_PAGE_MARKUP),
-            });
+            } as Response);
         });
 
         it('redirects', async () => {
@@ -182,20 +194,21 @@ describe('FormStepsWait', () => {
         const errorMessage = 'An error occurred!';
 
         context('synchronous resolution', () => {
-          const createResponse = (suffix = '') => ({
-            status: 200,
-            url: window.location.href,
-            redirected: true,
-            text: () =>
-              Promise.resolve(
-                `${NON_POLL_PAGE_MARKUP}
+          const createResponse = (suffix = '') =>
+            ({
+              status: 200,
+              url: window.location.href,
+              redirected: true,
+              text: () =>
+                Promise.resolve(
+                  `${NON_POLL_PAGE_MARKUP}
                 <div class="usa-alert usa-alert--error">
                   <div class="usa-alert__body">
                     <p class="usa-alert__text">${errorMessage}${suffix}</p>
                   </div>
                 </div>`,
-              ),
-          });
+                ),
+            }) as Response;
 
           beforeEach(() => {
             sandbox
@@ -241,9 +254,9 @@ describe('FormStepsWait', () => {
               .resolves({
                 status: 200,
                 redirected: true,
-                url: new URL(waitStepPath, window.location).toString(),
+                url: new URL(waitStepPath, window.location.href).toString(),
                 text: () => Promise.resolve(POLL_PAGE_MARKUP),
-              })
+              } as Response)
               .withArgs(waitStepPath)
               .resolves({
                 status: 200,
@@ -258,7 +271,7 @@ describe('FormStepsWait', () => {
                       </div>
                     </div>`,
                   ),
-              });
+              } as Response);
           });
 
           it('shows message', async () => {
@@ -280,8 +293,8 @@ describe('FormStepsWait', () => {
   });
 
   it('navigates on redirected response', async () => {
-    const action = new URL('/', window.location).toString();
-    const redirect = new URL('/next', window.location).toString();
+    const action = new URL('/', window.location.href).toString();
+    const redirect = new URL('/next', window.location.href).toString();
     const method = 'post';
     const navigate = sandbox.stub();
     const form = createForm({ action, method, navigate });
@@ -301,17 +314,17 @@ describe('FormStepsWait', () => {
               </div>
             </div>`,
           ),
-      });
+      } as Response);
 
     fireEvent.submit(form);
     await expect(navigate).to.eventually.be.calledWith(redirect);
   });
 
   it('polls for completion', async () => {
-    const action = new URL('/', window.location).toString();
+    const action = new URL('/', window.location.href).toString();
     const pollIntervalMs = 1000;
     const waitStepPath = '/wait';
-    const redirect = new URL('/next', window.location).toString();
+    const redirect = new URL('/next', window.location.href).toString();
     const method = 'post';
     const navigate = sandbox.stub();
     const form = createForm({
@@ -326,22 +339,22 @@ describe('FormStepsWait', () => {
       .resolves({
         status: 200,
         redirected: true,
-        url: new URL(waitStepPath, window.location).toString(),
+        url: new URL(waitStepPath, window.location.href).toString(),
         text: () => Promise.resolve(POLL_PAGE_MARKUP),
-      })
+      } as Response)
       .withArgs(waitStepPath)
       .resolves({
         status: 200,
         redirected: true,
         url: redirect,
         text: () => Promise.resolve(NON_POLL_PAGE_MARKUP),
-      });
+      } as Response);
 
     fireEvent.submit(form);
-    sandbox.stub(global, 'setTimeout').callsFake((callback, timeout) => {
+    sandbox.stub(global, 'setTimeout').callsFake(((callback: () => void, timeout?: number) => {
       expect(timeout).to.equal(pollIntervalMs);
       callback();
-    });
+    }) as typeof setTimeout);
     await expect(navigate).to.eventually.be.calledWith(redirect);
   });
 });

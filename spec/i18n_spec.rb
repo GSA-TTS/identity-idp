@@ -60,6 +60,8 @@ module I18n
       ALLOWED_UNTRANSLATED_KEYS = [
         { key: /^account_recovery\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^user_mailer\.account_recovery_cancelled\./, locales: %i[es fr zh] }, # Recovery translations pending
+        { key: /^user_mailer\.account_recovery_completed\./, locales: %i[es fr zh] }, # Recovery translations pending
+        { key: /^user_mailer\.account_recovery_expired\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^user_mailer\.account_recovery_granted\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^user_mailer\.account_recovery_request\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^two_factor_authentication\.account_recovery\./, locales: %i[es fr zh] }, # Recovery translations pending
@@ -124,12 +126,6 @@ module I18n
         { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb1' }, # for failed proofing emails
         { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb2' }, # for failed proofing emails
         { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb3_html' }, # for failed proofing emails
-        { key: 'webauthn_platform_setup.info_html' },
-        { key: 'webauthn_platform_setup.instructions' },
-        { key: 'webauthn_platform_setup.ft_unlock' },
-        { key: 'webauthn_platform_setup.phishing_resistant' },
-        { key: 'webauthn_platform_setup.upsell' },
-        { key: 'webauthn_platform_setup.heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'account.index.email_short', locales: %i[es fr zh] }, # NDS: 'Email' same across locales
         { key: 'sts_consent.about_heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'sts_consent.allow_and_continue', locales: %i[es fr zh] }, # Translations pending
