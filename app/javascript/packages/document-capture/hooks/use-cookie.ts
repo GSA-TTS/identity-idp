@@ -1,22 +1,18 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 
-/** @typedef {import('react').Dispatch<A>} Dispatch @template A */
-/** @typedef {import('react').SetStateAction<S>} SetStateAction @template S */
+type Subscribers = Dispatch<SetStateAction<string | null>>[];
 
-/**
- * @typedef {Dispatch<SetStateAction<string|null>>[]} Subscribers
- */
-
-const CookieSubscriberContext = createContext(/** @type {Map<string, Subscribers>} */ (new Map()));
+const CookieSubscriberContext = createContext<Map<string, Subscribers>>(new Map());
 
 /**
  * React hook to access and manage a cookie value by name.
  *
- * @param {string} name Cookie name.
- *
- * @return {[value: string|null, setValue: (nextValue: string?) => void, refreshValue: () => void]}
+ * @param name Cookie name.
  */
-function useCookie(name) {
+function useCookie(
+  name: string,
+): [value: string | null, setValue: (nextValue: string | null) => void, refreshValue: () => void] {
   const getValue = () =>
     document.cookie
       .split(';')
@@ -31,7 +27,7 @@ function useCookie(name) {
       subscriptions.set(name, []);
     }
 
-    const subscribers = /** @type {Subscribers} */ (subscriptions.get(name));
+    const subscribers = subscriptions.get(name) as Subscribers;
     subscribers.push(setStateValue);
 
     return () => {
@@ -47,14 +43,14 @@ function useCookie(name) {
    */
   function refreshValue() {
     const nextValue = getValue();
-    const subscribers = /** @type {Subscribers} */ (subscriptions.get(name));
+    const subscribers = subscriptions.get(name) as Subscribers;
     subscribers.forEach((setSubscriberValue) => setSubscriberValue(nextValue));
   }
 
   /**
-   * @param {string?} nextValue Value to set, or null to delete the value.
+   * @param nextValue Value to set, or null to delete the value.
    */
-  function setValue(nextValue) {
+  function setValue(nextValue: string | null) {
     const cookieValue = nextValue === null ? '; Max-Age=0' : nextValue;
     document.cookie = `${name}=${cookieValue}`;
     refreshValue();

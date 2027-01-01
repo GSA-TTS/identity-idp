@@ -1,13 +1,13 @@
 import { useState } from 'react';
 
-/**
- * @typedef SuspenseResource
- *
- * @prop {()=>any} read Resource reader, called from a descendent of a Suspense
- *                      element. The reader will either throw an error, throw
- *                      the pending promise, or return the value of the resolved
- *                      promise upon completion.
- */
+export interface SuspenseResource<T> {
+  /**
+   * Resource reader, called from a descendent of a Suspense element. The reader will either throw
+   * an error, throw the pending promise, or return the value of the resolved promise upon
+   * completion.
+   */
+  read: () => T;
+}
 
 /**
  * Given a function which returns a promise, returns a Suspense resource object.
@@ -18,18 +18,20 @@ import { useState } from 'react';
  *
  * @see https://reactjs.org/docs/concurrent-mode-suspense.html
  *
- * @param {(...args:any)=>Promise} createPromise Promise creator.
- * @param {...any}                 args          Additional arguments to pass to
- *                                               promise creator.
+ * @param createPromise Promise creator.
+ * @param args Additional arguments to pass to promise creator.
  *
- * @return {SuspenseResource} Suspense resource object.
+ * @return Suspense resource object.
  */
-function useAsync(createPromise, ...args) {
+function useAsync<T, A extends unknown[]>(
+  createPromise: (...args: A) => Promise<T>,
+  ...args: A
+): SuspenseResource<T> {
   const [read] = useState(() => {
     let hasData = false;
-    let data;
+    let data: T;
     let hasError = false;
-    let error;
+    let error: unknown;
 
     const promise = createPromise(...args)
       .then((nextData) => {

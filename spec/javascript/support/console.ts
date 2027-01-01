@@ -7,7 +7,7 @@ import type Chai from 'chai';
 declare global {
   namespace Chai {
     interface Assertion {
-      loggedError: (message: string | RegExp) => Chai.Assertion;
+      loggedError: (message?: string | RegExp) => Chai.Assertion;
     }
   }
 }
@@ -28,7 +28,7 @@ export const chaiConsoleSpy: Chai.ChaiPlugin = (chai, utils) => {
   utils.addChainableMethod(
     chai.Assertion.prototype,
     'loggedError',
-    (message: string | RegExp) => {
+    (message?: string | RegExp) => {
       if (message) {
         const index = unverifiedCalls.findIndex((calledMessage) =>
           message instanceof RegExp ? message.test(calledMessage) : message === calledMessage,

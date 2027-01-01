@@ -27,6 +27,16 @@ describe('parseDateSegments', () => {
     expect(parseDateSegments('04 / 28 / 19')).to.deep.equal(['04', '28', '19']);
   });
 
+  it('reads a year-first date, as browsers autofill a date of birth', () => {
+    expect(parseDateSegments('1986-04-28')).to.deep.equal(['04', '28', '1986']);
+    expect(parseDateSegments('1986-4-8')).to.deep.equal(['4', '8', '1986']);
+    expect(parseDateSegments('1986/04/28')).to.deep.equal(['04', '28', '1986']);
+  });
+
+  it('does not read a partial year-first date as one', () => {
+    expect(parseDateSegments('1986-04')).to.deep.equal(['19', '86', '04']);
+  });
+
   it('ignores digits past the year', () => {
     expect(parseDateSegments('0428198612')).to.deep.equal(['04', '28', '1986']);
   });
@@ -137,6 +147,31 @@ describe('SingleFieldDateElement', () => {
     expect(single.validity.valid).to.be.true();
   });
 
+  it('formats an autofilled year-first date of birth', () => {
+    const { single, month, day, year } = render();
+
+    single.value = '1986-04-28';
+    single.dispatchEvent(
+      new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }),
+    );
+
+    expect(single.value).to.equal('04 / 28 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['04', '28', '1986']);
+    expect(single.validity.valid).to.be.true();
+  });
+
+  it('formats an autofilled month-first date of birth', () => {
+    const { single, month, day, year } = render();
+
+    single.value = '4/28/1986';
+    single.dispatchEvent(
+      new InputEvent('input', { bubbles: true, inputType: 'insertReplacementText' }),
+    );
+
+    expect(single.value).to.equal('04 / 28 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['4', '28', '1986']);
+  });
+
   it('completes a one-digit month or day at a typed separator', async () => {
     const { single, month } = render();
 
@@ -144,6 +179,19 @@ describe('SingleFieldDateElement', () => {
 
     expect(single.value).to.equal('04 / ');
     expect(month.value).to.equal('4');
+  });
+
+  it('submits the corrected month or day of a finished date', async () => {
+    const { single, month, day, year } = render();
+    await userEvent.type(single, '04281986');
+
+    await userEvent.type(single, '12', { initialSelectionStart: 0, initialSelectionEnd: 2 });
+    expect(single.value).to.equal('12 / 28 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['12', '28', '1986']);
+
+    await userEvent.type(single, '15', { initialSelectionStart: 5, initialSelectionEnd: 7 });
+    expect(single.value).to.equal('12 / 15 / 1986');
+    expect([month.value, day.value, year.value]).to.deep.equal(['12', '15', '1986']);
   });
 
   it('gives the single field the date validation message', async () => {
