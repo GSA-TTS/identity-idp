@@ -103,7 +103,7 @@ class WebauthnVerificationForm
       public_key: Base64.decode64(public_key),
       sign_count: 0,
     )
-  rescue OpenSSL::PKey::PKeyError, IOError
+  rescue OpenSSL::PKey::PKeyError, IOError, JSON::ParserError
     false
   end
 

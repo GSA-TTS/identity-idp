@@ -27,6 +27,11 @@ RSpec.describe Utf8Sanitizer do
       get '/test', params: { hi: { hi: { hi: "hi \xFFFFFFFFFFFF" } } }
       expect(last_response).to be_bad_request
     end
+
+    it '400s with bad params in a list' do
+      get '/test', params: { hi: ['ok', { hi: "hi \xFFFFFFFFFFFF" }] }
+      expect(last_response).to be_bad_request
+    end
   end
 
   context 'null bytes' do

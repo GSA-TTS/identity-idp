@@ -104,11 +104,11 @@ class WebauthnSetupForm
   def name_is_unique
     return unless WebauthnConfiguration.exists?(user_id: @user.id, name: @name)
     if @platform_authenticator
-      num_existing_devices = WebauthnConfiguration
-        .where(user_id: @user.id)
-        .where('name LIKE ?', "#{@name}%")
-        .count
-      @name = "#{@name} (#{num_existing_devices})"
+      existing_names = WebauthnConfiguration.where(user_id: @user.id).pluck(:name)
+      number = existing_names.count { |existing_name| existing_name.start_with?(@name) }
+      # Names can have gaps after a device is removed, so skip any number still in use
+      number += 1 while existing_names.include?("#{@name} (#{number})")
+      @name = "#{@name} (#{number})"
     else
       name_error = if platform_authenticator?
                      I18n.t('errors.webauthn_platform_setup.unique_name')
