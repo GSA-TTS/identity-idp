@@ -184,7 +184,7 @@ components.manageable_authenticator.toast_updated: 已成功更新
 components.memorable_date.day: 日
 components.memorable_date.errors.invalid_date: 输入的不是一个合理日期。
 components.memorable_date.errors.invalid_day: 日请输入 1 到 31
-components.memorable_date.errors.invalid_month: 月请输入 1 到 21
+components.memorable_date.errors.invalid_month: 月请输入 1 到 12
 components.memorable_date.errors.invalid_year: 年请输入 4 位数
 components.memorable_date.errors.missing_day: 输入日
 components.memorable_date.errors.missing_day_year: 输入日和年
@@ -889,7 +889,7 @@ errors.messages.inclusion: 没有在清单中
 errors.messages.invalid_calling_area: 不支持给那个号码打的电话。如果你有一个可接受短信（SMS）的电话，请尝试用短信。
 errors.messages.invalid_phone_number.international: 输入一个位数正确的电话号码。
 errors.messages.invalid_phone_number.us: 输入 10 位的电话号码。
-errors.messages.invalid_recaptcha_token: 你必须完成预防滥发邮件测验。
+errors.messages.invalid_recaptcha_token: 很抱歉，你的电脑或网络可能在发送自动查询。为了保护我们的用户，我们目前无法处理你的请求。
 errors.messages.invalid_signature: SAML request signature is invalid or does not match any registered public certificates。请参阅我们的文档：https://developers.login.gov/support/#saml-signature
 errors.messages.invalid_sms_number: 输入的电话号码不支持短信。尝试接听电话选项。
 errors.messages.invalid_voice_number: 电话号码有误。检查一下你是否输入了正确的国家代码或区域代码。
