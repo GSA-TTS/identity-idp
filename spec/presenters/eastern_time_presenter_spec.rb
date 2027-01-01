@@ -10,5 +10,12 @@ RSpec.describe EasternTimePresenter do
         'April 12, 2017 at 2:19 PM (Eastern)',
       )
     end
+
+    it 'can use another format' do
+      timestamp = Time.zone.parse('2017-04-12 18:19:18 UTC')
+
+      expect(EasternTimePresenter.new(timestamp, format: '%-m/%-d/%Y').to_s)
+        .to eq('4/12/2017 (Eastern)')
+    end
   end
 end

@@ -1924,6 +1924,7 @@ nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此页面打开。
 nds.links.cancel_account_creation: 取消设立账户
+nds.mailer.event_timestamp: '%Y年%B%-d日 %p%-l:%M'
 nds.mailer.gsa_name: 美国联邦总务管理局
 nds.mailer.help_link: 帮助中心
 nds.mailer.official_communication: '这是%{agency}发出的正式通知。'
@@ -2082,13 +2083,75 @@ nds.totp_setup.new.step_1: 输入一个昵称
 nds.totp_setup.new.step_2: 打开您首选的身份验证应用程序
 nds.totp_setup.new.step_3: 扫描二维码或在身份验证应用程序中手动输入设置代码
 nds.totp_verification.invalid_code_body: 该代码无效。请输入身份验证应用程序中的当前代码。
+nds.user_mailer.account_connected_to_sp.intro_html: 要断开您的帐户与 %{sp_name}、%{sign_in_link_html} 的连接，请转到侧边栏中的“您的已连接服务”，然后单击服务下方的“断开连接”。
+nds.user_mailer.account_connected_to_sp.sign_in_link: 请登录您的帐户
+nds.user_mailer.account_connected_to_sp.subject: 您已将您的帐户关联到 %{sp_name}。
+nds.user_mailer.account_disconnected_from_sp.intro: 如果您想重新关联您的账户，请访问%{sp_name}。
+nds.user_mailer.account_disconnected_from_sp.subject: 您已将%{sp_name}从您的帐户中移除。
+nds.user_mailer.add_email_associated_with_another_account.heading: 这个电邮地址已与另一个 %{app_name} 账户关联
+nds.user_mailer.add_email_associated_with_another_account.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
+nds.user_mailer.add_email_associated_with_another_account.intro_html: 这个电邮地址已与另一个 %{app_name_html} 账户关联。要去掉这一关联，请用这个电邮地址登录另一个账户，然后删除该账户或去掉这个电邮地址。
+nds.user_mailer.add_email_associated_with_another_account.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
+nds.user_mailer.add_email.footer: '如果你没有提出此请求，请忽略这封邮件。'
+nds.user_mailer.add_email.header: 请确认此电邮地址，以便将其添加到你的 %{app_name} 账户。
+nds.user_mailer.add_email.subject: 确认你的电邮
+nds.user_mailer.email_added.header: '如果不是你添加的，请登录 %{app_name} 检查你的邮箱地址并更改密码。'
+nds.user_mailer.email_added.help: '如果是你添加的，则无需采取任何操作。'
+nds.user_mailer.email_added.review_account: 查看你的账户
+nds.user_mailer.email_added.subject: 新电邮地址已添加
 nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: 试图更改你电邮地址？
 nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 感谢提交你的电邮地址。
+nds.user_mailer.email_confirmation_instructions.footer: 这一链接会在 %{confirmation_period}后作废。
 nds.user_mailer.email_confirmation_instructions.header: '%{intro}请确认你的电邮地址，以保护账户并接收重要通知。'
 nds.user_mailer.email_confirmation_instructions.link_text: 确认电邮地址
 nds.user_mailer.email_confirmation_instructions.subject: 确认你的电邮
 nds.user_mailer.email_confirmation_instructions.time_limit: 请在 %{confirmation_period}内确认。
+nds.user_mailer.email_deleted.header: '一个电邮地址已从你的 %{app_name} 账户中删除'
+nds.user_mailer.email_deleted.help_html: 如果你没有想删除这一电邮地址，请访问 %{help_link_html} 或者 %{contact_link_html}。
+nds.user_mailer.email_deleted.subject: '一个电邮地址已从你的 %{app_name} 账户中删除'
 nds.user_mailer.help_link_text: '%{app_name} 帮助中心'
+nds.user_mailer.multi_factor_authentication.added_subject: '已添加 %{app_name} 身份验证方式'
+nds.user_mailer.multi_factor_authentication.auth_app_added: 已添加身份验证应用程序作为身份验证方法
+nds.user_mailer.multi_factor_authentication.auth_app_deleted: 您的身份验证方法中已删除了一个身份验证应用
+nds.user_mailer.multi_factor_authentication.backup_codes_added: 备用码已作为一种身份验证方式添加。
+nds.user_mailer.multi_factor_authentication.backup_codes_deleted: 备用码已从您的身份验证方式中移除
+nds.user_mailer.multi_factor_authentication.instructions_html: 如果不是您本人，%{change_password_link_html} 并立即改变您的%{authentication_methods_link_html}。
+nds.user_mailer.multi_factor_authentication.phone_added: 已添加电话号码作为身份验证方式
+nds.user_mailer.multi_factor_authentication.phone_deleted: 您的身份验证方式中已删除一个电话号码
+nds.user_mailer.multi_factor_authentication.piv_card_added: 政府雇员 ID 已添加为一种身份验证方式
+nds.user_mailer.multi_factor_authentication.piv_card_deleted: 您的身份验证方法中已删除了一个政府雇员 ID
+nds.user_mailer.multi_factor_authentication.removed_subject: '已移除 %{app_name} 身份验证方式'
+nds.user_mailer.multi_factor_authentication.webauthn_added: 已添加安全密钥作为身份验证方法
+nds.user_mailer.multi_factor_authentication.webauthn_deleted: 您的身份验证方法中已删除了一把安全密钥
+nds.user_mailer.multi_factor_authentication.webauthn_platform_added: 面部或触控解锁已作为一种身份验证方式添加
+nds.user_mailer.multi_factor_authentication.webauthn_platform_deleted: 面部或触控解锁已从您的身份验证方式中移除
+nds.user_mailer.new_device_sign_in_after_2fa.authentication_methods: 身份验证方式
+nds.user_mailer.new_device_sign_in_after_2fa.header: '已在新设备上登录'
+nds.user_mailer.new_device_sign_in_after_2fa.info_p1_html: 你的 %{app_name_html} 电子邮箱地址和密码已用于在新设备上登录并完成身份验证。
+nds.user_mailer.new_device_sign_in_after_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
+nds.user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你本人登录，请立即%{reset_password_link_html}并更改你的%{authentication_methods_link_html}。
+nds.user_mailer.new_device_sign_in_after_2fa.subject: '已在新设备上成功登录 %{app_name}'
+nds.user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: 账户已锁定
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: 已完成登录
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: 密码正确
+nds.user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 第二步验证失败
+nds.user_mailer.new_device_sign_in_attempts.new_sign_in_from: '大致位置：%{location}'
+nds.user_mailer.new_device_sign_in_before_2fa.header: 新设备上的登录尝试
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.one: 在新设备上输入的 %{app_name} 电子邮箱地址和密码正确。第二步验证失败了 1 次。
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.other: 在新设备上输入的 %{app_name} 电子邮箱地址和密码正确。第二步验证失败了 %{count} 次。
+nds.user_mailer.new_device_sign_in_before_2fa.info_p1.zero: 在新设备上输入的 %{app_name} 电子邮箱地址和密码正确。第二步验证未完成。
+nds.user_mailer.new_device_sign_in_before_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
+nds.user_mailer.new_device_sign_in_before_2fa.info_p3_html: 如果不是你本人操作，请立即%{reset_password_link_html}。
+nds.user_mailer.new_device_sign_in_before_2fa.reset_password: 重设密码
+nds.user_mailer.new_device_sign_in_before_2fa.subject: '新设备上的 %{app_name} 登录尝试'
+nds.user_mailer.password_changed.help_html: 如果你没做此更改， %{disavowal_link_html}。要得到更多帮助，请访问 %{help_link_html} 或者 %{contact_link_html}。
+nds.user_mailer.password_changed.subject: 你的密码已更改。
+nds.user_mailer.personal_key_regenerated.help_html: <p>你的 %{app_name} 账户刚得到了一个新的 16 字符的个人密钥。你收到这一电邮是为了确保就是你。 如果你刚刚登入并重设了个人密钥，没问题！你无需做任何事情。</p><p>如果你刚才没有重设个人密钥，或者你不确定，请立即采取以下步骤来保护你账户安全：</p><ol><li><a href="%{reset_password_url}">更改你的密码</a>。选择一个你在该账户没用过的密码。</li><li><a href="%{account_url}">登录你的 %{app_name} 账户</a>并确保你账户页面上的信息你都能认出，包括你进行双因素身份证实的方法，比如电话号码、身份证实 app 或安全密钥。</li><li>在你的<a href="%{account_url}">%{app_name} 账户页面</a>，请求新个人密钥。请记住，除非你在用该密钥登录一个使用 %{app_name} 的受到信任的网站，绝对不要将其与人分享。</li></ol>
+nds.user_mailer.personal_key_regenerated.intro: 新个人密钥已发放
+nds.user_mailer.personal_key_regenerated.subject: '新个人密钥已发放'
+nds.user_mailer.personal_key_sign_in.help_html: '<p>如果你刚刚使用由 16 个字符组成的个人密钥登录了 %{app_name}，则无需采取任何操作。</p><p>如果不是你本人登录，或者你不确定，请立即采取以下步骤保护你的账户：</p><ol><li><a href="%{reset_password_url}">更改密码</a>。请选择一个未在此账户上使用过的密码。</li><li><a href="%{account_url}">登录你的账户</a>。请核对所有账户信息，包括你的双因素身份验证方式。</li><li><a href="%{account_url}">申请新的个人密钥</a>。切勿与他人分享密钥。仅在登录使用 %{app_name} 的可信网站时使用密钥。</li></ol>'
+nds.user_mailer.personal_key_sign_in.intro: 你的个人密钥已用于登录
+nds.user_mailer.personal_key_sign_in.subject: 账户提醒：你的个人密钥已用于登录
 nds.user_mailer.please_reset_password.call_to_action: 为了谨慎起见，我们已禁用你的密码以保护你信息的安全。请按照以下步骤重设你的密码和保护你账户安全：
 nds.user_mailer.please_reset_password.header: '我们已停用你的密码'
 nds.user_mailer.please_reset_password.intro: 我们发现你的 %{app_name} 账户有异常活动。
@@ -2109,6 +2172,7 @@ nds.user_mailer.signup_with_your_email.heading: '你已有 %{app_name} 账户'
 nds.user_mailer.signup_with_your_email.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
 nds.user_mailer.signup_with_your_email.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能用它设立新账户。要使用你现有账户登录，请点击以下链接。 如果你未试图用此电邮地址登录，可以忽略这一信息。
 nds.user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
+nds.user_mailer.sp_connection.instructions_html: 如果这不是您本人操作，请%{reset_password_html}并更改您的%{auth_method_html}方式。
 nds.user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
 nds.user_mailer.suspended_create_account.subject: 我们无法创建你的账户。
 nds.user_mailer.suspended_reset_password.message: 重设你的密码出了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。

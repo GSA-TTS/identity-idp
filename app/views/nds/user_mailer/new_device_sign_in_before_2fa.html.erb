@@ -1,0 +1,17 @@
+<% content_for :email_heading, t('nds.user_mailer.new_device_sign_in_before_2fa.header') %>
+<p>
+  <%= t('nds.user_mailer.new_device_sign_in_before_2fa.info_p1', count: @failed_times, app_name: APP_NAME) %>
+</p>
+
+<p>
+  <%= t(
+        'nds.user_mailer.new_device_sign_in_before_2fa.info_p3_html',
+        reset_password_link_html: link_to(
+          t('nds.user_mailer.new_device_sign_in_before_2fa.reset_password'),
+          event_disavowal_url(disavowal_token: @disavowal_token),
+        ),
+      ) %>
+</p>
+
+<p><%= t('nds.user_mailer.new_device_sign_in_before_2fa.info_p2') %></p>
+<%= render 'nds/user_mailer/shared/new_device_sign_in_attempts' %>

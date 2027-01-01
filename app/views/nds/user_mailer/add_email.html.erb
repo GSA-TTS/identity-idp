@@ -1,0 +1,9 @@
+<p class="lead">
+  <%= t('nds.user_mailer.add_email.header', app_name: APP_NAME) %>
+  <%= t('nds.user_mailer.email_confirmation_instructions.footer', confirmation_period: @confirmation_period) %>
+  <%= t('nds.user_mailer.add_email.footer') %>
+</p>
+
+<%= render 'nds/shared/email_action',
+           label: t('nds.user_mailer.email_confirmation_instructions.link_text'),
+           url: @add_email_url %>

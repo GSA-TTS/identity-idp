@@ -11,5 +11,25 @@ module NDS
         Current.set(nds_layout_check: -> { true }) { super }
       end
     end
+
+    def mfa_added
+      UserMailer.with(user: user, email_address: email_address_record).mfa_added(
+        subject: I18n.t(
+          'nds.user_mailer.multi_factor_authentication.webauthn_platform_added',
+          locale: params[:locale],
+        ),
+        disavowal_token: SecureRandom.hex,
+      )
+    end
+
+    def mfa_deleted
+      UserMailer.with(user: user, email_address: email_address_record).mfa_deleted(
+        subject: I18n.t(
+          'nds.user_mailer.multi_factor_authentication.webauthn_platform_deleted',
+          locale: params[:locale],
+        ),
+        disavowal_token: SecureRandom.hex,
+      )
+    end
   end
 end

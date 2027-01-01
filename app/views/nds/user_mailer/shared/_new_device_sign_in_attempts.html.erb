@@ -1,0 +1,27 @@
+<% @events.group_by { |event| IpGeocoder.new(event.device.last_ip).location }.each do |location, events| %>
+  <div class="email-activity">
+    <%= render layout: 'nds/shared/email_table' do %>
+      <thead>
+        <tr>
+          <th scope="col">
+            <%= t('nds.user_mailer.new_device_sign_in_attempts.new_sign_in_from', location:) %>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <% events.each do |event| %>
+          <tr>
+            <td>
+              <%# i18n-tasks-use t('nds.user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa') %>
+              <%# i18n-tasks-use t('nds.user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa') %>
+              <%# i18n-tasks-use t('nds.user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa') %>
+              <%# i18n-tasks-use t('nds.user_mailer.new_device_sign_in_attempts.events.max_attempts_reached') %>
+              <%= t(event.event_type, scope: [:nds, :user_mailer, :new_device_sign_in_attempts, :events]) %><br />
+              <%= EasternTimePresenter.new(event.created_at, format: t('nds.mailer.event_timestamp')) %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    <% end %>
+  </div>
+<% end %>
