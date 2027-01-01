@@ -261,7 +261,8 @@ Deleting a Login.gov account doesn't take back what was already sent.
 - Per form and per agency: starts a minute, in a fixed window.
 - Per agency: calls a minute to its endpoints.
 - Per submission: one email a day about messages the person hasn't opened.
-- Per envelope: `hosted_forms_max_envelope_bytes`.
+- Per envelope: `hosted_forms_max_envelope_bytes` for answers, and `hosted_forms_max_message_bytes` for
+  a message.
 
 ## Turning it on for an agency
 

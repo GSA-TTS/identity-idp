@@ -70,6 +70,7 @@ class HostedFormAnswersForm
       recipients: submission.key_ids,
       sender: device,
       context: HostedForms::Contexts.answers(submission, device: @thumbprint),
+      max_bytes: IdentityConfig.store.hosted_forms_max_envelope_bytes,
     )
   end
 

@@ -239,6 +239,7 @@ hosted_forms_agency_requests_per_minute: 600
 hosted_forms_allowed_issuers: '[]'
 hosted_forms_enabled: false
 hosted_forms_max_envelope_bytes: 2_000_000
+hosted_forms_max_message_bytes: 100_000
 hosted_forms_max_retention_days: 90
 hosted_forms_record_days: 365
 hosted_forms_started_hours: 24

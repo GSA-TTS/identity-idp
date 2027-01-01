@@ -269,12 +269,20 @@ module Api
         )
       end
 
+      # Someone's forms mostly go to the same few agencies.
+      def agency_name(issuer)
+        @agency_names ||= Hash.new do |names, key|
+          names[key] = ::HostedForms::Agency.find(key)&.name
+        end
+        @agency_names[issuer]
+      end
+
       def submission_body(submission)
         version = submission.hosted_form_version
         {
           id: submission.uuid,
           form: version.reference.merge(name: version.name),
-          agency: ::HostedForms::Agency.find(submission.issuer)&.name,
+          agency: agency_name(submission.issuer),
           status: submission.status,
           submitted_at: submission.submitted_at.iso8601,
           expires_at: submission.expires_at.iso8601,

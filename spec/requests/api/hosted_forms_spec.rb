@@ -983,6 +983,27 @@ RSpec.describe 'hosted forms API' do
       expect(HostedFormMessage.count).to eq(0)
     end
 
+    it 'has less room for a message than for answers, whoever writes it' do
+      long = { text: 'a' * IdentityConfig.store.hosted_forms_max_message_bytes }
+      sealed = { device => seal_message(started, message_id, long, to: :person) }
+      machine(:put, path, { signed_by: kid(agency_key), envelopes: sealed })
+      expect(response).to have_http_status(:content_too_large)
+      expect(json).to eq(error: 'too_large')
+
+      copies = seal_copies(started, message_id, long)
+      machine(:put, path, { signed_by: kid(agency_key), envelopes:, copies: })
+      expect(json).to eq(error: 'too_large')
+
+      sealed = [agency_key, spare_key].to_h do |key|
+        [kid(key), seal_message(started, message_id, long, to: :agency)]
+      end
+      person(
+        :put, "/api/form_submissions/#{started[:id]}/messages/#{message_id}", { envelopes: sealed }
+      )
+      expect(json).to eq(error: 'too_large')
+      expect(HostedFormMessage.count).to eq(0)
+    end
+
     it 'keeps the agency’s own copies until it has saved them' do
       copies = seal_copies(started, message_id, { a: 1 })
       machine(

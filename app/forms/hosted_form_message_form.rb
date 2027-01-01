@@ -117,11 +117,8 @@ class HostedFormMessageForm
 
     validate_sealed(
       :copies,
-      HostedForms::EnvelopeCheck.new(
-        copies,
-        recipients: HostedFormKey.published_for(submission.issuer).pluck('kid'),
-        sender: signer,
-        context:,
+      envelope_check(
+        copies, recipients: HostedFormKey.published_for(submission.issuer).pluck('kid')
       ),
     )
   end
@@ -142,7 +139,18 @@ class HostedFormMessageForm
   end
 
   def check
-    @check ||= HostedForms::EnvelopeCheck.new(envelopes, recipients:, sender: signer, context:)
+    @check ||= envelope_check(envelopes, recipients:)
+  end
+
+  # A message is a few lines, so it gets far less room than answers do.
+  def envelope_check(sealed, recipients:)
+    HostedForms::EnvelopeCheck.new(
+      sealed,
+      recipients:,
+      sender: signer,
+      context:,
+      max_bytes: IdentityConfig.store.hosted_forms_max_message_bytes,
+    )
   end
 
   def reject(attribute, type)

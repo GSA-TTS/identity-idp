@@ -11,11 +11,13 @@ module HostedForms
     # @param [Array<String>] recipients the keys there should be one for
     # @param [Hash] sender public JWK
     # @param [String] context
-    def initialize(envelopes, recipients:, sender:, context:)
+    # @param [Integer] max_bytes how big each envelope may be
+    def initialize(envelopes, recipients:, sender:, context:, max_bytes:)
       @envelopes = envelopes
       @recipients = recipients
       @sender = sender
       @context = context
+      @max_bytes = max_bytes
     end
 
     # @return [Symbol, nil]
@@ -30,20 +32,16 @@ module HostedForms
     def too_large?
       return false if !envelopes.is_a?(Hash)
 
-      envelopes.values.any? { |envelope| envelope.to_json.bytesize > self.class.max_bytes }
+      envelopes.values.any? { |envelope| envelope.to_json.bytesize > max_bytes }
     end
 
     def byte_size
       envelopes.to_json.bytesize
     end
 
-    def self.max_bytes
-      IdentityConfig.store.hosted_forms_max_envelope_bytes
-    end
-
     private
 
-    attr_reader :recipients, :sender, :context
+    attr_reader :recipients, :sender, :context, :max_bytes
 
     def whole?
       envelopes.is_a?(Hash) && envelopes.present? &&

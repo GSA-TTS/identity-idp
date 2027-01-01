@@ -26,7 +26,7 @@ module Api
           prefill: version.prefill,
           sign_in_again: version.sign_in_again,
           retention_days: version.retention_days,
-          max_bytes: ::HostedForms::EnvelopeCheck.max_bytes,
+          max_bytes: IdentityConfig.store.hosted_forms_max_envelope_bytes,
         }
       end
     end

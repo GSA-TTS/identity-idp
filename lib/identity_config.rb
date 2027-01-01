@@ -255,6 +255,7 @@ module IdentityConfig
     config.add(:hosted_forms_allowed_issuers, type: :json)
     config.add(:hosted_forms_enabled, type: :boolean)
     config.add(:hosted_forms_max_envelope_bytes, type: :integer)
+    config.add(:hosted_forms_max_message_bytes, type: :integer)
     config.add(:hosted_forms_max_retention_days, type: :integer)
     config.add(:hosted_forms_record_days, type: :integer)
     config.add(:hosted_forms_started_hours, type: :integer)
