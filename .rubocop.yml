@@ -33,7 +33,7 @@ AllCops:
     - 'tmp/**/*'
     - 'vendor/**/*'
     - 'public/**/*'
-  TargetRubyVersion: 3.4
+  TargetRubyVersion: 4.0
   TargetRailsVersion: 8.0
   ParserEngine: parser_prism
   UseCache: true

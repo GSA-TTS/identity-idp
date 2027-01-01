@@ -6,7 +6,7 @@
 # avoid having build-essential and the large-files token be in the
 # main image.
 #########################################################################
-FROM public.ecr.aws/docker/library/ruby:3.4.13-slim as builder
+FROM public.ecr.aws/docker/library/ruby:4.0.10-slim as builder
 
 # Set environment variables
 ENV RAILS_ROOT /app
@@ -16,7 +16,7 @@ ENV RAILS_LOG_TO_STDOUT true
 ENV RAILS_LOG_LEVEL debug
 ENV BUNDLE_PATH /app/vendor/bundle
 ENV NODE_VERSION 22.18.0
-ENV BUNDLER_VERSION 2.6.9
+ENV BUNDLER_VERSION 4.0.20
 
 # Install dependencies
 RUN apt-get update -qq && \
@@ -134,7 +134,7 @@ RUN openssl req -x509 -sha256 -nodes -newkey rsa:2048 -days 1825 \
 #########################################################################
 # This is the main image.
 #########################################################################
-FROM public.ecr.aws/docker/library/ruby:3.4.13-slim as main
+FROM public.ecr.aws/docker/library/ruby:4.0.10-slim as main
 
 # Set environment variables
 ENV RAILS_ROOT /app
@@ -144,7 +144,7 @@ ENV RAILS_SERVE_STATIC_FILES true
 ENV RAILS_LOG_TO_STDOUT true
 ENV RAILS_LOG_LEVEL debug
 ENV BUNDLE_PATH /app/vendor/bundle
-ENV BUNDLER_VERSION 2.6.3
+ENV BUNDLER_VERSION 4.0.20
 ENV POSTGRES_SSLMODE prefer
 ENV POSTGRES_NAME idp
 ENV POSTGRES_HOST postgres
