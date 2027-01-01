@@ -7,16 +7,20 @@ class SocureDocvResultsJob < ApplicationJob
 
   # @param [String] document_capture_session_uuid
   # @param [String, nil] riskos_eval_id evaluation to get the result from, for RiskOS captures
+  # @param [Proofing::Socure::Riskos::Evaluation, nil] riskos_evaluation that evaluation, if the
+  #   caller already has it. Only with perform_now, since it cannot be serialized.
   def perform(
     document_capture_session_uuid:,
     async: true,
     docv_transaction_token_override: nil,
-    riskos_eval_id: nil
+    riskos_eval_id: nil,
+    riskos_evaluation: nil
   )
     @document_capture_session_uuid = document_capture_session_uuid
     @async = async
     @docv_transaction_token_override = docv_transaction_token_override
     @riskos_eval_id = riskos_eval_id || document_capture_session&.socure_riskos_eval_id
+    @riskos_evaluation = riskos_evaluation
 
     raise "DocumentCaptureSession not found: #{document_capture_session_uuid}" unless
       document_capture_session
@@ -125,7 +129,7 @@ class SocureDocvResultsJob < ApplicationJob
 
   private
 
-  attr_reader :riskos_eval_id
+  attr_reader :riskos_eval_id, :riskos_evaluation
 
   def socure_api
     riskos_eval_id.present? ?
@@ -317,6 +321,7 @@ class SocureDocvResultsJob < ApplicationJob
       return DocAuth::Socure::Riskos::DocvResultRequest.new(
         document_capture_session:,
         eval_id: riskos_eval_id,
+        evaluation: riskos_evaluation,
         max_retries: async ? Proofing::Socure::Riskos::Client::MAX_RETRIES : 0,
       ).fetch
     end

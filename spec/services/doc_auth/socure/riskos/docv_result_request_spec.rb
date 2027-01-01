@@ -56,6 +56,21 @@ RSpec.describe DocAuth::Socure::Riskos::DocvResultRequest do
       )
       expect(result.to_h.to_json).to_not match(/123123123|123456789|Jane|Mertz/)
     end
+
+    context 'when the caller already got the evaluation' do
+      subject(:result) do
+        described_class.new(
+          document_capture_session:,
+          eval_id: 'eval-id',
+          evaluation: Proofing::Socure::Riskos::Evaluation.new(evaluation),
+        ).fetch
+      end
+
+      it 'uses it without asking RiskOS again' do
+        expect(result.success?).to eq(true)
+        expect(WebMock).to_not have_requested(:get, evaluation_url)
+      end
+    end
   end
 
   context 'when Socure rejected the document but RiskOS decided ACCEPT' do
