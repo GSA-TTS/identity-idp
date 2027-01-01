@@ -98,7 +98,7 @@ RSpec.describe SealedEnvelope do
     end
 
     it 'is false for a sender that is not a P-256 key' do
-      [nil, {}, 'key', { kty: 'RSA' }, sender.merge(crv: 'P-384')].each do |bad|
+      [nil, {}, 'key', [1], [1, 'key'], { kty: 'RSA' }, sender.merge(crv: 'P-384')].each do |bad|
         expect(described_class.authentic?(envelope, sender: bad, context:)).to eq(false)
       end
     end
