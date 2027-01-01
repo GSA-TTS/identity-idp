@@ -66,6 +66,12 @@ else
         cron: cron_1h,
         args: -> { [Time.zone.now] },
       },
+      # Delete what agencies sealed in messages that no phone opened in time
+      expire_agency_messages: {
+        class: 'ExpireAgencyMessagesJob',
+        cron: cron_1h,
+        args: -> { [Time.zone.now] },
+      },
       # Send Total Monthly Auths Report to S3
       total_monthly_auths: {
         class: 'Reports::TotalMonthlyAuthsReport',

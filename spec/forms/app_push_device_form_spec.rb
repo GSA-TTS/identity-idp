@@ -86,6 +86,22 @@ RSpec.describe AppPushDeviceForm do
       expect(user.app_push_devices.sole).to have_attributes(token:, device:)
     end
 
+    it 'starts with nothing unread, even on a phone another account used before' do
+      create(:app_push_device, token:, created_at: 2.days.ago)
+      create(:event, user:, event_type: :password_changed, created_at: 1.day.ago)
+      form.submit(**params)
+
+      expect(AppNotices.new(user.reload).unread_count).to eq(0)
+    end
+
+    it 'keeps what is unread when a phone changes its switches' do
+      create(:app_push_device, user:, token:, created_at: 2.days.ago)
+      create(:event, user:, event_type: :password_changed, created_at: 1.day.ago)
+      form.submit(**params)
+
+      expect(AppNotices.new(user.reload).unread_count).to eq(1)
+    end
+
     it 'keeps only the most recently registered phones' do
       stub_const('AppPushDevice::MAX_PER_USER', 2)
       oldest = create(:app_push_device, user:, updated_at: 2.days.ago)

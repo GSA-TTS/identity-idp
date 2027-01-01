@@ -498,6 +498,87 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the phone's key was accepted
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] issuer The agency's system that the key is for
+  # @param [String, nil] device_id Identifies the phone to that agency
+  # A person let an agency send sealed messages to their phone
+  def agency_message_device_registered(
+    success:,
+    issuer:,
+    device_id:,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :agency_message_device_registered,
+      success:,
+      error_details:,
+      issuer:,
+      device_id:,
+      **extra,
+    )
+  end
+
+  # @param [String] issuer The agency's system that the key was for
+  # @param [String] device_id Identifies the phone to that agency
+  # A person stopped an agency from sending messages to their phone
+  def agency_message_device_removed(issuer:, device_id:, **extra)
+    track_event(:agency_message_device_removed, issuer:, device_id:, **extra)
+  end
+
+  # @param [String] issuer The agency's system that asked
+  # @param [Integer] phones_count How many phones it can seal a message to
+  # An agency asked for the keys of a person's phones, to seal a message to them
+  def agency_message_keys_viewed(issuer:, phones_count:, **extra)
+    track_event(:agency_message_keys_viewed, issuer:, phones_count:, **extra)
+  end
+
+  # @param [Boolean] success Whether the message was accepted
+  # @param [String] issuer The agency's system that sent it
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] template The registered template it uses
+  # @param [String, nil] message_id Identifies the message to the agency and to the app
+  # @param [Integer, nil] phones_count How many phones it is sealed to
+  # @param [Boolean, nil] replayed Whether this was a retry of an earlier request
+  # An agency sent a person a sealed message
+  def agency_message_sent(
+    success:,
+    issuer:,
+    error_details: nil,
+    template: nil,
+    message_id: nil,
+    phones_count: nil,
+    replayed: nil,
+    **extra
+  )
+    track_event(
+      :agency_message_sent,
+      success:,
+      error_details:,
+      issuer:,
+      template:,
+      message_id:,
+      phones_count:,
+      replayed:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] expired_count How many messages had what was sealed in them deleted
+  # @param [Integer] deleted_count How many records of old messages were deleted
+  # Sealed messages that no phone opened in time were deleted
+  def agency_messages_expired(expired_count:, deleted_count:, **extra)
+    track_event(:agency_messages_expired, expired_count:, deleted_count:, **extra)
+  end
+
+  # @param [Integer] notice_count How many lines of activity were listed
+  # @param [Integer] unread_count How many of them are new since the list was last opened
+  # Someone opened their account activity in the native app
+  def app_notices_visited(notice_count:, unread_count:, **extra)
+    track_event(:app_notices_visited, notice_count:, unread_count:, **extra)
+  end
+
   # @param [Boolean] success Whether the phone was registered
   # @param [String, nil] platform "ios" or "android"
   # @param [String] environment Apple's push environment, "production" or "development"
@@ -534,6 +615,47 @@ module AnalyticsEvents
   # Account alerts were turned off for a phone
   def app_push_device_removed(count:, source:, **extra)
     track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
+  # @param [Boolean] success Whether Apple or Google accepted the alert
+  # @param [String] kind The kind of alert
+  # @param [Symbol, nil] error Why not: rate_limited, expired, dead_token, temporary_failure or
+  #   permanent_failure
+  # @param [String, nil] platform "ios" or "android"
+  # @param [Integer, nil] attempt Which try this was, starting at 1
+  # @param [String, nil] delivery_status What AWS says became of the alert
+  # @param [Integer, nil] status_code What Apple or Google answered
+  # @param [String, nil] message_id The identifier AWS gave the alert
+  # @param [Integer, nil] duration_ms How long the request to AWS took
+  # @param [String, nil] exception_class The error, if the request to AWS failed
+  # An account alert was sent to a phone, or could not be
+  def app_push_sent(
+    success:,
+    kind:,
+    error: nil,
+    platform: nil,
+    attempt: nil,
+    delivery_status: nil,
+    status_code: nil,
+    message_id: nil,
+    duration_ms: nil,
+    exception_class: nil,
+    **extra
+  )
+    track_event(
+      :app_push_sent,
+      success:,
+      kind:,
+      error:,
+      platform:,
+      attempt:,
+      delivery_status:,
+      status_code:,
+      message_id:,
+      duration_ms:,
+      exception_class:,
+      **extra,
+    )
   end
 
   # Temporary event:

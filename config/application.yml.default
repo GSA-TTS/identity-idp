@@ -49,6 +49,9 @@ acuant_sdk_initialization_creds: 'a2V5bGVzc0dTQV9wcm9kQGxleGlzbmV4aXNyaXNrLmNvbT
 acuant_sdk_initialization_endpoint: 'https://us.acas.acuant.net'
 add_email_link_valid_for_hours: 24
 address_identity_proofing_supported_country_codes: '["AS", "GU", "MP", "PR", "US", "VI"]'
+agency_messages_enabled: false
+agency_messages_max_per_day: 6
+agency_messages_senders: '{}'
 agent_proofed_user_time_validity_hours: 1
 all_redirect_uris_cache_duration_minutes: 2
 allowed_attempts_providers: '[]'
@@ -424,7 +427,11 @@ native_app_android_apps: '[]'
 native_app_association_enabled: false
 native_app_ios_app_ids: '[]'
 native_app_ios_app_store_id: ''
+native_app_push_adapter: test
 native_app_push_enabled: false
+native_app_push_pinpoint_config: '{}'
+native_app_push_rate_limit_interval: 3_600
+native_app_push_rate_limit_max_requests: 20
 nds_look_and_feel_allowed_sp_issuers: '[]'
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
@@ -729,6 +736,7 @@ production:
   lexisnexis_threatmetrix_mock_enabled: false
   logins_per_ip_period: 20
   logins_per_ip_track_only_mode: true
+  native_app_push_adapter: pinpoint
   new_device_alert_window_start_in_minutes: null
   openid_connect_content_security_form_action_enabled: true
   openid_connect_redirect: server_side

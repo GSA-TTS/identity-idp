@@ -105,6 +105,34 @@ RSpec.describe UserEventCreator do
     end
   end
 
+  describe 'account alerts' do
+    before do
+      allow(IdentityConfig.store).to receive(:native_app_push_enabled).and_return(true)
+      allow(AppPush).to receive(:notify)
+    end
+
+    it 'alerts the account’s phones to a change' do
+      subject.create_user_event(:password_changed)
+
+      expect(AppPush).to have_received(:notify).once
+        .with(hash_including(user:, kind: 'account_change', except_device: nil))
+    end
+
+    it 'alerts them to a sign-in, except on the device it came from' do
+      subject.create_user_event_with_disavowal(:sign_in_after_2fa)
+
+      expect(AppPush).to have_received(:notify).once
+        .with(hash_including(user:, kind: 'sign_in', except_device: user.devices.sole))
+    end
+
+    it 'alerts them to a change nobody was signed in for' do
+      subject.create_out_of_band_user_event(:account_verified)
+
+      expect(AppPush).to have_received(:notify).once
+        .with(hash_including(user:, kind: 'account_change'))
+    end
+  end
+
   describe '#create_out_of_band_user_event' do
     let(:request) { nil }
     let(:event_type) { :password_invalidated }

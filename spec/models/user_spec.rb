@@ -5,6 +5,8 @@ RSpec.describe User do
   describe 'Associations' do
     it { is_expected.to have_many(:identities) }
     it { is_expected.to have_many(:agency_identities) }
+    it { is_expected.to have_many(:agency_message_devices).dependent(:destroy) }
+    it { is_expected.to have_many(:agency_messages).dependent(:destroy) }
     it { is_expected.to have_many(:profiles) }
     it { is_expected.to have_many(:events) }
     it { is_expected.to have_many(:app_push_devices).dependent(:destroy) }

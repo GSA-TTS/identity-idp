@@ -35,11 +35,22 @@ Rails.application.routes.draw do
       post '/result' => 'proofing_agent#result'
     end
 
+    get '/agency/recipients/:recipient/keys' => 'agency_messages#keys', as: :agency_message_keys
+    post '/agency/notifications' => 'agency_messages#create', as: :agency_messages
+    get '/agency/notifications/:id' => 'agency_messages#show', as: :agency_message
+
     namespace :internal do
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
 
       namespace :app do
+        get '/messages' => 'messages#index'
+        post '/messages/:id/ack' => 'messages#ack', as: :message_ack
+        get '/message_agencies' => 'message_agencies#index'
+        post '/message_devices' => 'message_devices#create'
+        delete '/message_devices/:id' => 'message_devices#destroy', as: :message_device
+        get '/notices' => 'notices#index'
+        post '/notices/seen' => 'notices#seen'
         put '/push_device' => 'push_devices#update'
         delete '/push_device' => 'push_devices#destroy'
       end

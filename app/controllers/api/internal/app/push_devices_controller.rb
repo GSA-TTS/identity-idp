@@ -3,18 +3,7 @@
 module Api
   module Internal
     module App
-      class PushDevicesController < ApplicationController
-        include CsrfTokenConcern
-        include RenderConditionConcern
-
-        check_or_render_not_found -> { IdentityConfig.store.native_app_push_enabled }
-
-        before_action :render_unauthorized, unless: :signed_in_fully?
-
-        after_action :add_csrf_token_header_to_response
-
-        respond_to :json
-
+      class PushDevicesController < BaseController
         def update
           form = AppPushDeviceForm.new(
             user: current_user,
@@ -51,14 +40,6 @@ module Api
             previews: permitted[:previews],
             previous: permitted[:previous],
           }
-        end
-
-        def signed_in_fully?
-          user_fully_authenticated? && !session_total_duration_expired?
-        end
-
-        def render_unauthorized
-          render json: { error: 'Unauthorized' }, status: :unauthorized
         end
       end
     end
