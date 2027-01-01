@@ -584,7 +584,7 @@ module Idv
       end
 
       def hybrid_threatmetrix_stage
-        stages.dig(:hybrid_threatmetrix) || {}
+        stages.dig(:hybrid_mobile_threatmetrix) || {}
       end
 
       def resolution_stage
@@ -609,7 +609,8 @@ module Idv
       end
 
       def failed_stages
-        stages.keys.select { |k| !stages[k][:success] }.map do |stage|
+        # A stage that did not run is stored as an empty hash. It did not fail.
+        stages.keys.select { |k| stages[k].present? && !stages[k][:success] }.map do |stage|
           threatmetrix_stage?(stage) ? :device_risk_assesment : stage
         end
       end
@@ -626,7 +627,8 @@ module Idv
         reason = {}
         if threatmetrix_stage[:review_status] != 'pass'
           reason = device_adjudication(:device_profiling_adjudication_reason)
-        elsif hybrid_threatmetrix_stage[:review_stage] != 'pass'
+        elsif hybrid_threatmetrix_stage.present? &&
+              hybrid_threatmetrix_stage[:review_status] != 'pass'
           reason.merge!(device_adjudication(:hybrid_mobile_device_profiling_adjudication_reason))
         end
 
