@@ -161,6 +161,19 @@ RSpec.describe 'idv/in_person/ready_to_verify/show.html.erb' do
             t('in_person_proofing.body.barcode.retail_hours'),
           )
         end
+
+        it 'says that the Find a Post Office link opens in a new tab' do
+          render
+
+          expect(rendered).to have_link(
+            "#{t('in_person_proofing.body.location.location_skipped_notice_button_text')} " \
+              "#{t('links.new_tab')}",
+            href: help_center_redirect_url(
+              category: 'verify-your-identity',
+              article: 'verify-your-identity-in-person/find-a-participating-post-office',
+            ),
+          )
+        end
       end
     end
 
