@@ -7,7 +7,8 @@ import { t } from '@18f/identity-i18n';
 interface UseValidatedUspsLocationsOptions {
   /**
    * Send a new request on every valid search, even when the query is unchanged (for example, to
-   * retry after a transient error). By default an unchanged query reuses the cached response.
+   * retry after a transient error). By default an unchanged query reuses the cached response,
+   * unless the last request failed.
    */
   alwaysRequest?: boolean;
 }
@@ -18,6 +19,7 @@ export default function useValidatedUspsLocations(
 ) {
   const [locationQuery, setLocationQuery] = useState<LocationQuery | null>(null);
   const [searchCount, setSearchCount] = useState(0);
+  const hasErrorRef = useRef(false);
   const validatedAddressFieldRef = useRef<HTMLInputElement>(null);
   const validatedCityFieldRef = useRef<HTMLInputElement>(null);
   const validatedStateFieldRef = useRef<HTMLInputElement>(null);
@@ -90,7 +92,7 @@ export default function useValidatedUspsLocations(
         state: stateValue,
         zipCode,
       });
-      if (alwaysRequest) {
+      if (alwaysRequest || hasErrorRef.current) {
         setSearchCount((count) => count + 1);
       }
     },
@@ -101,9 +103,10 @@ export default function useValidatedUspsLocations(
     data: locationResults,
     isLoading: isLoadingLocations,
     error: uspsError,
-  } = useSWR(alwaysRequest ? [locationQuery, searchCount] : [locationQuery], ([address]) =>
+  } = useSWR([locationQuery, searchCount], ([address]) =>
     address ? requestUspsLocations({ address, locationsURL }) : null,
   );
+  hasErrorRef.current = !!uspsError;
 
   return {
     locationQuery,
