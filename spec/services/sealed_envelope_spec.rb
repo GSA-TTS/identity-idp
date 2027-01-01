@@ -111,6 +111,9 @@ RSpec.describe SealedEnvelope do
       [
         nil,
         'text',
+        [1],
+        [[1, 2]],
+        envelope.to_a,
         {},
         envelope.except(:sig),
         envelope.merge(note: 'plain text'),

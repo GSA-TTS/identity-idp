@@ -103,9 +103,9 @@ class SealedEnvelope
   # Whether it has every part, at the right size, and nothing else.
   # @return [Boolean]
   def self.well_formed?(envelope)
-    return false unless envelope.respond_to?(:to_h)
+    return false unless envelope.is_a?(Hash)
 
-    parts = envelope.to_h.stringify_keys
+    parts = envelope.stringify_keys
     return false unless parts.keys.sort == MEMBERS.sort && parts['v'] == VERSION
 
     epk, salt, iv, ct, sig = parts.values_at('epk', 'salt', 'iv', 'ct', 'sig').map { decode(_1) }
