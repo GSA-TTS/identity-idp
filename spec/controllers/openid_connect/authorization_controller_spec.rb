@@ -1880,7 +1880,6 @@ RSpec.describe OpenidConnect::AuthorizationController do
     end
 
     describe '#index with the acting_for scope' do
-      let(:user) { create(:user, :fully_registered) }
       let(:user) { create(:user, :proofed) }
       let(:person) { create(:user, :proofed) }
       let(:service_provider) { ServiceProvider.find_by(issuer: client_id) }
