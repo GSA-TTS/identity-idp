@@ -155,7 +155,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   def street_address
-    [ial2_data.address1, ial2_data.address2].compact.join("\n")
+    [ial2_data.address1, ial2_data.address2].compact_blank.join("\n")
   end
 
   def stringify_attr(attribute)
@@ -190,10 +190,6 @@ class OpenidConnectUserInfoPresenter
 
   def ial2_session?
     identity.ial == Idp::Constants::IAL2
-  end
-
-  def ialmax_session?
-    identity.ial == Idp::Constants::IAL_MAX
   end
 
   def x509_data

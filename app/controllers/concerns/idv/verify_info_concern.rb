@@ -6,6 +6,7 @@ module Idv
     extend ActiveSupport::Concern
 
     include IdvStepdownConcern
+    include WaitPagePollConcern
 
     STEP_NAME = 'verify_info'
 
@@ -162,10 +163,6 @@ module Idv
         step_name: STEP_NAME,
         remaining_submit_attempts: resolution_rate_limiter.remaining_count,
       )
-    end
-
-    def rate_limited_url
-      idv_session_errors_failure_url
     end
 
     def exception_url
@@ -473,7 +470,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
 
@@ -492,7 +489,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
     end
@@ -584,7 +581,7 @@ module Idv
       end
 
       def hybrid_threatmetrix_stage
-        stages.dig(:hybrid_threatmetrix) || {}
+        stages.dig(:hybrid_mobile_threatmetrix) || {}
       end
 
       def resolution_stage
@@ -609,7 +606,8 @@ module Idv
       end
 
       def failed_stages
-        stages.keys.select { |k| !stages[k][:success] }.map do |stage|
+        # A stage that did not run is stored as an empty hash. It did not fail.
+        stages.keys.select { |k| stages[k].present? && !stages[k][:success] }.map do |stage|
           threatmetrix_stage?(stage) ? :device_risk_assesment : stage
         end
       end
@@ -626,7 +624,8 @@ module Idv
         reason = {}
         if threatmetrix_stage[:review_status] != 'pass'
           reason = device_adjudication(:device_profiling_adjudication_reason)
-        elsif hybrid_threatmetrix_stage[:review_stage] != 'pass'
+        elsif hybrid_threatmetrix_stage.present? &&
+              hybrid_threatmetrix_stage[:review_status] != 'pass'
           reason.merge!(device_adjudication(:hybrid_mobile_device_profiling_adjudication_reason))
         end
 
