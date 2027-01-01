@@ -13,6 +13,8 @@ class GrantAccountRecoveryRequestsAndSendEmailsJob < ApplicationJob
 
     requests_past_waiting_period(now).each do |account_recovery_request|
       notifications_sent += 1 if grant_request_and_send_email(account_recovery_request)
+    rescue StandardError => err
+      NewRelic::Agent.notice_error(err)
     end
 
     analytics.account_recovery_notifications(count: notifications_sent)
@@ -23,9 +25,11 @@ class GrantAccountRecoveryRequestsAndSendEmailsJob < ApplicationJob
   private
 
   def requests_past_waiting_period(now)
+    waiting_period_elapsed_at = now - IdentityConfig.store.account_recovery_wait_period_hours.hours
+
     AccountRecoveryRequest
       .where(state: AccountRecoveryRequest::WAITING)
-      .where(requested_at: ...(now - IdentityConfig.store.account_recovery_wait_period_days.days))
+      .where(requested_at: ...waiting_period_elapsed_at)
       .order(requested_at: :asc)
   end
 

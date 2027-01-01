@@ -2,7 +2,7 @@
 
 JavaScript implementation of a Rails-like localization utility.
 
-When paired with [`@18f/identity-rails-i18n-webpack-plugin`](https://github.com/18F/identity-idp/tree/main/app/javascript/packages/rails-i18n-webpack-plugin), it provides a seamless localization experience to retrieve locale data from [Rails locale data](https://github.com/18F/identity-idp/tree/main/config/locales).
+When paired with [`@18f/identity-rails-i18n-webpack-plugin`](../rails-i18n-webpack-plugin), it provides a seamless localization experience to retrieve locale data from [Rails locale data](../../../../config/locales).
 
 ## Usage
 

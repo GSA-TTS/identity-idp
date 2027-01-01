@@ -48,14 +48,15 @@ class GpoConfirmationUploader
 
   def upload_export(export)
     return unless FeatureManagement.gpo_upload_enabled?
-    io = StringIO.new(export)
 
     with_retries(
       max_tries: 5,
       rescue: [Net::SFTP::Exception, Net::SSH::Exception],
     ) do
       Net::SFTP.start(*sftp_config) do |sftp|
-        sftp.upload!(io, remote_path)
+        # Each try needs its own IO. An upload that fails partway leaves the IO part-read, and a
+        # retry would then replace the remote file with only what was left, or with nothing.
+        sftp.upload!(StringIO.new(export), remote_path)
       end
     end
   end
