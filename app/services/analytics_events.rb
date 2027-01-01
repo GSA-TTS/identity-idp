@@ -1221,6 +1221,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param [String] flow_path whether the user is in the hybrid or standard flow
   # @param [Integer] glare
@@ -1237,6 +1239,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Back image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -1266,6 +1270,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -1295,6 +1301,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -3070,6 +3078,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [Integer] glare
@@ -3086,6 +3096,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Front image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -3115,6 +3127,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -3144,6 +3158,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -4987,6 +5003,31 @@ module AnalyticsEvents
       failed_submission_attempts: failed_submission_attempts,
       field: field,
       flow_path: flow_path,
+      **extra,
+    )
+  end
+
+  # @param ["front","back"] document_side Side of the ID being captured
+  # @param [Integer] failure_count Number of failed quality checks for this side of the ID,
+  #   counting the image that triggered manual capture
+  # @param ["success","glare","blurry","unsupported"] failure_type Result of the quality check of
+  #   the image that triggered manual capture
+  # @param ["hybrid","standard"] flow_path Document capture user flow
+  # The number of failed quality checks for a side of the ID reached the limit, and document
+  # capture switched to manual capture, where the user takes the photo themselves.
+  def idv_native_camera_forced_after_failed_quality_checks(
+    document_side:,
+    failure_count:,
+    failure_type:,
+    flow_path:,
+    **extra
+  )
+    track_event(
+      :idv_native_camera_forced_after_failed_quality_checks,
+      document_side:,
+      failure_count:,
+      failure_type:,
+      flow_path:,
       **extra,
     )
   end
