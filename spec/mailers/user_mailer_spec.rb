@@ -906,24 +906,6 @@ RSpec.describe UserMailer, type: :mailer do
     end
   end
 
-  describe '#hosted_form_message' do
-    let(:mail) do
-      UserMailer.with(user: user, email_address: email_address).hosted_form_message
-    end
-
-    it_behaves_like 'a system email'
-    it_behaves_like 'an email that respects user email locale preference'
-
-    it 'says that there is a message and where it can be read' do
-      expect(mail.to).to eq [email_address.email]
-      expect(mail.subject).to eq t('user_mailer.hosted_form_message.subject')
-      expect_email_body_to_have_help_and_contact_links
-      expect(mail.html_part.body).to have_content(
-        strip_tags(t('user_mailer.hosted_form_message.body.instructions', app_name: APP_NAME)),
-      )
-    end
-  end
-
   describe '#idv_please_call' do
     let(:mail) do
       UserMailer.with(user: user, email_address: email_address).idv_please_call
