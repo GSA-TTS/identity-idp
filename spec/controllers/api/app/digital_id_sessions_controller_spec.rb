@@ -3,6 +3,7 @@ require 'rails_helper'
 RSpec.describe Api::App::DigitalIdSessionsController do
   let(:attested) { true }
   let(:settings) { {} }
+  let(:params) { { consent_given: true } }
 
   before do
     allow(IdentityConfig.store).to receive_messages(
@@ -18,7 +19,7 @@ RSpec.describe Api::App::DigitalIdSessionsController do
     stub_analytics
   end
 
-  subject(:action) { post :create, as: :json }
+  subject(:action) { post :create, params:, as: :json }
 
   it 'starts a check that belongs to no account' do
     expect { action }.to change { DocumentCaptureSession.where(user: nil).count }.by(1)
@@ -79,6 +80,26 @@ RSpec.describe Api::App::DigitalIdSessionsController do
       expect(@analytics).to have_logged_event(
         :app_digital_id_session_started, success: false, error: :attestation
       )
+    end
+  end
+
+  [{}, { consent_given: false }, { consent_given: 'true' }, { consent_given: 1 }].each do |given|
+    context "without consent, when the app sends #{given.to_json}" do
+      let(:params) { given }
+
+      it_behaves_like 'a refusal', :unprocessable_content, 'error' => 'consent_required'
+
+      it 'logs why, and counts no try against the phone' do
+        action
+
+        expect(@analytics).to have_logged_event(
+          :app_digital_id_session_started, success: false, error: :consent_required
+        )
+        rate_limiter = RateLimiter.new(
+          target: 'app-attestation-phone-1', rate_limit_type: :idv_doc_auth,
+        )
+        expect(rate_limiter.attempts).to eq(0)
+      end
     end
   end
 

@@ -2,9 +2,9 @@ require 'rails_helper'
 
 RSpec.describe 'users/passwords/edit.html.erb' do
   let(:required_password_change) { false }
+  let(:user) { build_stubbed(:user) }
 
   before do
-    user = User.new
     allow(view).to receive(:current_user).and_return(user)
     allow(view).to receive(:nds_layout?).and_return(false)
     @update_user_password_form = UpdateUserPasswordForm.new(user: user)
@@ -49,6 +49,25 @@ RSpec.describe 'users/passwords/edit.html.erb' do
     render
 
     expect(rendered).to have_selector('[aria-describedby="password-description"]')
+  end
+
+  [false, true].each do |nds|
+    context "with an account that has no password and nds_layout? #{nds}" do
+      let(:user) { build_stubbed(:user, password: nil) }
+
+      it 'asks for a first password, and says what it is for' do
+        allow(view).to receive(:nds_layout?).and_return(nds)
+        render
+
+        heading = nds ? t('nds.passwords.new.heading') : t('forms.confirmation.show_hdr')
+        expect(rendered).to have_css('h1', text: heading)
+        expect(rendered).to have_content(
+          t('idv.messages.enter_password.message', app_name: APP_NAME),
+        )
+        expect(rendered).to have_button(t('forms.buttons.continue'))
+        expect(rendered).to_not have_content(t('users.edit_info.warning'))
+      end
+    end
   end
 
   context 'required password change' do

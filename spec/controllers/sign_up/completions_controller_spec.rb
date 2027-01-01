@@ -22,6 +22,35 @@ RSpec.describe SignUp::CompletionsController do
         expect(response).to redirect_to account_url
       end
 
+      context 'with an account that has no email address' do
+        let(:user) do
+          create(:user, :with_webauthn_platform, email: nil, accepted_terms_at: Time.zone.now)
+        end
+
+        before { stub_sign_in(user) }
+
+        it 'asks for one before it shares anything with the service provider' do
+          subject.session[:sp] = {
+            issuer: current_sp.issuer,
+            acr_values: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
+            requested_attributes: [],
+            request_url: 'http://localhost:3000',
+          }
+
+          get :show
+          expect(response).to redirect_to(add_email_url)
+          patch :update
+          expect(response).to redirect_to(add_email_url)
+          expect(user.identities).to be_empty
+        end
+
+        it 'does not ask when no service provider is waiting' do
+          get :show
+
+          expect(response).to redirect_to(account_url)
+        end
+      end
+
       context 'auth only' do
         let(:user) { create(:user, :fully_registered, email: temporary_email) }
 

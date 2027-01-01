@@ -10,12 +10,13 @@ module Users
     before_action :retain_confirmed_emails, only: %i[delete]
     before_action :confirm_recently_authenticated_2fa
     before_action :validate_session_email, only: [:verify]
+    before_action :continue_with_first_email_address, only: [:verify]
+    before_action :assign_way_back, only: %i[show add]
 
     def show
       session[:in_select_email_flow] = in_select_email_flow_param
       analytics.add_email_visit(in_select_email_flow: in_select_email_flow?)
       @add_user_email_form = AddUserEmailForm.new
-      @pending_completions_consent = pending_completions_consent?
     end
 
     def add
@@ -82,6 +83,20 @@ module Users
     def validate_session_email
       return if session_email.present?
       redirect_to add_email_url
+    end
+
+    # The emailed link may have been opened in another browser, which doesn't know where the person
+    # was going. Here, they go on once the only address they have is confirmed.
+    def continue_with_first_email_address
+      return if current_user.confirmed_email_addresses.map(&:email) != [session_email]
+      redirect_to after_sign_in_path_for(current_user)
+    end
+
+    # The page for sharing information with an agency sends an account with no email address back
+    # here (EmailAddressRequiredConcern), so it can't be the way back.
+    def assign_way_back
+      @pending_completions_consent = pending_completions_consent?
+      @needed_for_sp = @pending_completions_consent && !current_user.confirmed?
     end
 
     def in_select_email_flow_param

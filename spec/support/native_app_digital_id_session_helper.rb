@@ -113,12 +113,13 @@ module NativeAppDigitalIdSessionHelper
 
   # @return [String] the capture session's reference
   def start_digital_id_session
-    post_attested('/api/app/digital_id_sessions', {})
+    post_attested('/api/app/digital_id_sessions', { consent_given: true })
     expect(response).to have_http_status(:created), -> { response.body }
     response.parsed_body['document_capture_session_uuid']
   end
 
-  def present_wallet_mdl(uuid, elements: MDL_ELEMENTS)
+  def present_wallet_mdl(uuid, **changes)
+    elements = MDL_ELEMENTS.transform_values { |values| values.merge(changes.stringify_keys) }
     get '/api/verify/digital_id', params: { 'document-capture-session' => uuid }
     expect(response).to have_http_status(:ok), -> { response.body }
     nonce = response.parsed_body['nonce']

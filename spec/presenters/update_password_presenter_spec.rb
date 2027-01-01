@@ -19,6 +19,21 @@ RSpec.describe UpdatePasswordPresenter do
         expect(presenter.submit_text).to eq t('forms.buttons.submit.update')
       end
     end
+
+    context 'with an account that has no password' do
+      let(:user) { create(:user, password: nil) }
+
+      it 'goes on rather than updating' do
+        expect(presenter.submit_text).to eq t('forms.buttons.continue')
+      end
+    end
+  end
+
+  describe '#first_password?' do
+    it 'is true only for an account that has no password' do
+      expect(presenter.first_password?).to eq(false)
+      expect(described_class.new(user: create(:user, password: nil)).first_password?).to eq(true)
+    end
   end
 
   describe '#forbidden_passwords' do

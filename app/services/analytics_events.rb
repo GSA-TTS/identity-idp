@@ -481,8 +481,9 @@ module AnalyticsEvents
   end
 
   # @param [Boolean] success Whether the check was started
-  # @param [Symbol, nil] error Why not: attestation or rate_limited
-  # Someone with no account started a wallet or passport check in the native app
+  # @param [Symbol, nil] error Why not: attestation, consent_required or rate_limited
+  # Someone with no account agreed to an identity check and started one in the native app, with a
+  # wallet ID or passport
   def app_digital_id_session_started(success:, error: nil, **extra)
     track_event(:app_digital_id_session_started, success:, error:, **extra)
   end

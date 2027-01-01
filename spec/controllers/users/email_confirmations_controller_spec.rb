@@ -42,6 +42,25 @@ RSpec.describe Users::EmailConfirmationsController do
         expect(flash[:error]).to eq t('errors.messages.confirmation_invalid_token')
       end
 
+      it 'rejects a token for an email address that no account has' do
+        create(:email_address, :unconfirmed, user: nil, confirmation_token: 'token')
+
+        get :create, params: { confirmation_token: 'token' }
+
+        expect(flash[:error]).to eq t('errors.messages.confirmation_invalid_token')
+      end
+
+      it 'takes the first email address of an account that has a second factor' do
+        user = create(:user, :with_webauthn_platform, email: nil)
+        email_record = create(:email_address, :unconfirmed, user:, confirmation_token: 'token')
+
+        get :create, params: { confirmation_token: 'token', request_id: 'request-id' }
+
+        expect(email_record.reload).to be_confirmed
+        expect(flash[:success]).to eq t('devise.confirmations.confirmed_but_sign_in')
+        expect(response).to redirect_to(root_url(request_id: 'request-id'))
+      end
+
       it 'rejects expired tokens' do
         user = create(:user)
         new_email = Faker::Internet.email
@@ -89,6 +108,32 @@ RSpec.describe Users::EmailConfirmationsController do
           get :create, params: { confirmation_token: email_record.reload.confirmation_token }
 
           expect(response).to redirect_to(account_url)
+        end
+      end
+
+      context 'adding the first email address of an account' do
+        let(:user) do
+          create(:user, :with_webauthn_platform, email: nil, accepted_terms_at: Time.zone.now)
+        end
+
+        before do
+          stub_sign_in(user)
+          create(:email_address, :unconfirmed, user:, confirmation_token: 'token')
+        end
+
+        it 'redirects to the account page' do
+          get :create, params: { confirmation_token: 'token' }
+
+          expect(response).to redirect_to(account_url)
+        end
+
+        it 'goes on with the request from a service provider, with nothing to choose first' do
+          request_url = openid_connect_authorize_url(client_id: 'example')
+          controller.session[:sp] = { issuer: 'example', request_url: }
+
+          get :create, params: { confirmation_token: 'token', request_id: 'request-id' }
+
+          expect(response).to redirect_to(request_url)
         end
       end
 

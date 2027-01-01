@@ -21,11 +21,18 @@ module Users
       email_address = EmailAddress.find_with_confirmation_token(
         confirmation_params[:confirmation_token],
       )
-      if email_address&.user&.confirmed?
+      if email_address&.user && finished_signing_up?(email_address.user)
         @email_address = email_address
       else
         @email_address = nil
       end
+    end
+
+    # Someone still signing up confirms their address at SignUp::EmailConfirmationsController. They
+    # have no second factor yet. An account made from an ID in the native app can have one before it
+    # has an email address.
+    def finished_signing_up?(user)
+      user.confirmed? || MfaPolicy.new(user).two_factor_enabled?
     end
 
     def email_confirmation_token_validator
@@ -38,10 +45,13 @@ module Users
     end
 
     def process_successful_confirmation(email_address)
+      first_email_address = !email_address.user.confirmed?
       confirm_and_notify(email_address)
       if current_user
         flash[:success] = t('devise.confirmations.confirmed')
-        if params[:request_id]
+        if first_email_address
+          redirect_to after_sign_in_path_for(current_user)
+        elsif params[:request_id]
           redirect_to sign_up_select_email_url
         else
           redirect_to account_url

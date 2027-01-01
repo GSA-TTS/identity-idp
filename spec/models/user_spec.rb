@@ -534,6 +534,22 @@ RSpec.describe User do
     end
   end
 
+  describe '#password_set?' do
+    it 'is true for a password stored in either way' do
+      user = build(:user, password: 'test password')
+      digest = user.encrypted_password_digest_multi_region
+
+      expect(user.password_set?).to eq(true)
+      user.encrypted_password_digest = digest
+      user.encrypted_password_digest_multi_region = nil
+      expect(user.password_set?).to eq(true)
+    end
+
+    it 'is false for an account with none' do
+      expect(create(:user, password: nil).reload.password_set?).to eq(false)
+    end
+  end
+
   describe '#valid_password?' do
     it 'validates the password for a user with a multi-region digest' do
       user = build(:user, password: 'test password')

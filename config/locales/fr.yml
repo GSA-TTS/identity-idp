@@ -868,6 +868,7 @@ duplicate_profiles_detected.sign_back_in.heading: Reconnectez-vous à %{app_name
 duplicate_profiles_detected.sign_out: Se déconnecter
 duplicate_profiles_detected.signed_in: Connecté
 email_address.not_found: Email non trouvé
+email_addresses.add.before_sp: Avant de continuer vers %{sp_name}, ajoutez une adresse e-mail. Nous vous enverrons un lien pour la confirmer.
 email_addresses.add.duplicate: Cette adresse e-mail est déjà enregistrée sur votre compte.
 email_addresses.add.limit: Vous avez ajouté le nombre maximum d’adresses e-mail.
 email_addresses.delete.bullet1: Vous ne pourrez pas vous connecter à %{app_name} (ni à aucune des applications de l’administration associées à votre compte) à l’aide de cette adresse e-mail

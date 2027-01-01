@@ -38,7 +38,8 @@ module Idv
       user_pii[:national_id_type] = idv_session.national_id_type
       idv_session.precheck_phone = user_pii[:best_effort_phone_number_for_socure]
 
-      Idv::Agent.new(user_pii).proof_resolution(
+      proof_resolution(
+        Idv::Agent.new(user_pii),
         document_capture_session,
         trace_id: amzn_trace_id,
         threatmetrix_session_id: idv_session.threatmetrix_session_id,
@@ -75,6 +76,11 @@ module Idv
     end
 
     private
+
+    # Overridden where the answer is needed before the request ends
+    def proof_resolution(agent, document_capture_session, **arguments)
+      agent.proof_resolution(document_capture_session, **arguments)
+    end
 
     def doc_auth_document_capture_session
       @doc_auth_document_capture_session ||=
