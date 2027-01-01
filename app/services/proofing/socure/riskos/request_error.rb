@@ -5,7 +5,8 @@ module Proofing
     module Riskos
       # RiskOS did not answer a request with an evaluation. Timeouts are a Proofing::TimeoutError.
       class RequestError < Error
-        RETRYABLE_STATUSES = [429, 502, 503, 504].freeze
+        # The statuses that Socure lists as safe to retry
+        RETRYABLE_STATUSES = [408, 409, 423, 429, 502, 503, 504].freeze
 
         attr_reader :status, :retry_after
 

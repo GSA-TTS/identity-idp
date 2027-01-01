@@ -232,6 +232,14 @@ RSpec.describe SocureRiskosEvaluationJob do
       expect(waits_until_done.size).to eq(3)
     end
 
+    [408, 409, 423].each do |status|
+      it "runs again when RiskOS answers with #{status}" do
+        stub_request(:get, evaluation_url).to_return(status:)
+
+        expect(waits_until_done.size).to eq(3)
+      end
+    end
+
     it 'does not run again when RiskOS rejects the request' do
       stub_request(:get, evaluation_url).to_return(status: 400)
 
