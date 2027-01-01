@@ -1,9 +1,11 @@
 <% delivery_methods = local_assigns[:delivery_methods]
-   # Optional locals mirror PhoneInputComponent: pass delivery_methods to list only
-   # countries that support at least one of them (omitted: every country).
+   # Optional locals mirror PhoneInputComponent: pass allowed_countries (ISO codes) and/or
+   # delivery_methods to list only those countries, or only countries that support at least
+   # one of the methods (omitted: every country).
    component = PhoneInputComponent.new(
      form: form,
      confirmed_phone: local_assigns.fetch(:confirmed_phone, false),
+     allowed_countries: local_assigns[:allowed_countries],
      required: true,
    )
    phone_codes = component.international_phone_codes

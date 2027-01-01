@@ -57,6 +57,7 @@
           <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
             <%= render 'users/shared/nds_phone_input',
                        form: f,
+                       allowed_countries: @idv_form.allowed_countries,
                        failed_phone_numbers: @idv_form.failed_phone_numbers %>
 
             <fieldset class="usa-fieldset">
