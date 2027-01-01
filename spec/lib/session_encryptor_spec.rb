@@ -111,6 +111,18 @@ RSpec.describe SessionEncryptor do
       )
     end
 
+    it 'raises if an ITIN key appears outside of expected areas when alerting is disabled' do
+      session = { 'warden.user.user.session' => {
+        'idv_new' => { 'nested' => { 'itin' => '900-70-1234' } },
+      } }
+
+      expect do
+        subject.dump(session)
+      end.to raise_error(
+        SessionEncryptor::SensitiveKeyError, 'itin unexpectedly appeared in session'
+      )
+    end
+
     it 'sends alert if PII key appears outside of expected areas if alerting is enabled' do
       allow(IdentityConfig.store).to receive(:session_encryptor_alert_enabled).and_return(true)
       session = { 'warden.user.user.session' => {

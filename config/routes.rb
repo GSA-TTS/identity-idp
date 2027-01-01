@@ -54,10 +54,12 @@ Rails.application.routes.draw do
   # Attempts API
   get '/.well-known/ssf-configuration' => 'api/attempts/configuration#index'
 
-  # Native app association
-  get '/.well-known/apple-app-site-association' => 'native_app_association#apple',
-      format: false
-  get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
+  # Native app association. Until it is turned on, these paths fall through to the catch-all 404.
+  constraints(->(_request) { IdentityConfig.store.native_app_association_enabled }) do
+    get '/.well-known/apple-app-site-association' => 'native_app_association#apple',
+        format: false
+    get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
+  end
 
   # SAML secret rotation paths
   constraints(path_year: SamlEndpoint.suffixes) do

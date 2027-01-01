@@ -36,7 +36,7 @@ account.email_language.name.es: Español
 account.email_language.name.fr: Français
 account.email_language.name.zh: 中文（简体）
 account.email_language.updated: Se actualizó su preferencia de idioma del correo electrónico.
-account.emails.confirmed_html: Has confirmado tu dirección de correo electrónico. Ve a <a href="%{url}">tus servicios conectados</a> para actualizar el correo electrónico que compartes con las servicios conectadas.
+account.emails.confirmed_html: Has confirmado tu dirección de correo electrónico. Ve a <a href="%{url}">tus servicios conectados</a> para actualizar el correo electrónico que compartes con los servicios conectados.
 account.forget_all_browsers.longer_description: Una vez que elija “Olvidar todos los navegadores”, necesitaremos más información para saber que realmente es usted quien está iniciando sesión en su cuenta. Le pediremos un método de autenticación multifactor (como código de texto o de SMS, o una clave de seguridad) cada vez que desee acceder a su cuenta.
 account.index.auth_app_add: Agregar aplicación
 account.index.backup_code_confirm_delete: Sí, eliminar códigos
@@ -137,7 +137,7 @@ account.verified_information.ssn: Número de Seguro Social
 account.welcome: Bienvenido
 anonymous_mailer.password_reset_missing_user.create_new_account: crea una cuenta nueva
 anonymous_mailer.password_reset_missing_user.info_no_account: Intentó restablecer su contraseña de %{app_name} pero no tenemos una cuenta vinculada a esta dirección de correo electrónico.
-anonymous_mailer.password_reset_missing_user.subject: El correo electrónico no encontrado
+anonymous_mailer.password_reset_missing_user.subject: Correo electrónico no encontrado
 anonymous_mailer.password_reset_missing_user.try_different_email: Pruebe con una dirección de correo electrónico diferente
 anonymous_mailer.password_reset_missing_user.use_this_email_html: O use este correo electrónico y %{create_account_link_html}.
 auth_entry.body: Use la misma cuenta para acceder a beneficios, registros y solicitudes en las agencias participantes. Sin contraseñas distintas para cada sitio del gobierno.
@@ -480,8 +480,8 @@ datetime.dotiw.years.one: 1 año
 datetime.dotiw.years.other: '%{count} años'
 destructive_account_reset.cancel_request.are_you_sure: '¿Está seguro de que desea cancelar su solicitud de eliminación de cuenta?'
 destructive_account_reset.cancel_request.cancel: Salir
-destructive_account_reset.cancel_request.cancel_button: Cancelar la cuenta eliminada
-destructive_account_reset.cancel_request.title: Cancelar la cuenta eliminada
+destructive_account_reset.cancel_request.cancel_button: Cancelar la eliminación de la cuenta
+destructive_account_reset.cancel_request.title: Cancelar la eliminación de la cuenta
 destructive_account_reset.confirm_delete_account.cta_html: Puede %{link_html} o cerrar esta ventana si ya terminó.
 destructive_account_reset.confirm_delete_account.info_html: La cuenta de <strong>%{email}</strong> fue eliminada. Enviamos una confirmación por correo electrónico de la eliminación de la cuenta.
 destructive_account_reset.confirm_delete_account.link_text: crear una cuenta nueva
@@ -489,14 +489,14 @@ destructive_account_reset.confirm_delete_account.title: Eliminó su cuenta
 destructive_account_reset.confirm_request.close_window: Puede cerrar esta ventana si ya terminó.
 destructive_account_reset.confirm_request.info_html:
   - Enviamos un correo electrónico a <strong>%{email}</strong> para comenzar el proceso de eliminación de cuenta. El primer correo electrónico confirma que usted comenzó el proceso de eliminación de cuenta. <strong>El mensaje no significa que su cuenta fue eliminada.</strong>
-  - Como medida de seguridad, 24 horas después del mensaje inicial de confirmación, recibirá un segundo correo electrónico con el vínculo para seguir eliminando su cuenta.
+  - Como medida de seguridad, %{waiting_period} después del mensaje inicial de confirmación, recibirá un segundo correo electrónico con el vínculo para seguir eliminando su cuenta.
   - Si cambia de opinión, puede cancelar la eliminación de la cuenta en cualquier momento.
 destructive_account_reset.confirm_request.security_note: Como medida de seguridad, también enviamos un mensaje de texto a su número de teléfono registrado.
 destructive_account_reset.delete_account.are_you_sure: '¿Está seguro de que desea eliminar su cuenta?'
 destructive_account_reset.delete_account.info: Eliminar su cuenta debe ser su último recurso si el acceso a su cuenta está bloqueado. No podrá recuperar ninguna información vinculada a su cuenta. Notificaremos a las agencias a las que accede con %{app_name} que usted ya no tiene una cuenta. Cuando elimine su cuenta, puede crear una nueva usando la misma dirección de correo electrónico.
 destructive_account_reset.delete_account.title: Eliminar su cuenta debe ser su último recurso.
 destructive_account_reset.pending.cancel_request: Cancelar solicitud
-destructive_account_reset.pending.cancel_request_prompt_html: Si cambió de opinión y desea cancelar la eliminación de la cuenta, haga clic en el siguiente botón “Cancelar la solicitud de eliminación de cuenta”.
+destructive_account_reset.pending.cancel_request_prompt_html: Si cambió de opinión y desea cancelar la eliminación de la cuenta, haga clic en el siguiente botón “Cancelar solicitud”.
 destructive_account_reset.pending.canceled: Hemos cancelado su solicitud para eliminar su cuenta.
 destructive_account_reset.pending.canceled_info: Su solicitud para eliminar su cuenta de %{app_name} fue cancelada. Puede seguir usando su cuenta de %{app_name}, o crear una nueva solicitud de eliminación de cuenta.
 destructive_account_reset.pending.header: Solicitó la eliminación de su cuenta
@@ -606,7 +606,7 @@ doc_auth.errors.general.multiple_front_id_failures: No pudimos verificar el fren
 doc_auth.errors.general.network_error: Estamos teniendo problemas técnicos para verificar su identidad. Vuelva a intentarlo o regrese más tarde si sigue recibiendo este error.
 doc_auth.errors.general.network_error_passport: Estamos teniendo problemas técnicos para verificar su pasaporte. Vuelva a intentarlo o
 doc_auth.errors.general.network_error_passport_ending: si la tiene.
-doc_auth.errors.general.network_error_passport_link_text: use otro tipo de identificación.
+doc_auth.errors.general.network_error_passport_link_text: use otro tipo de identificación
 doc_auth.errors.general.new_network_error: Vuelva a intentarlo más tarde.
 doc_auth.errors.general.no_liveness: Intente tomar nuevas fotos.
 doc_auth.errors.general.selfie_failure: Revise que se vea su cara completa y no se mueva mientras la cámara toma la fotografía. Evite las luces brillantes o cualquier prenda que pueda cubrirle la cara, como un sombrero.
@@ -756,7 +756,7 @@ doc_auth.info.passport_capture_help_2: Manténgalo fijo y espere a que la cámar
 doc_auth.info.passport_card_capture: Tome una fotografía de la página de datos de su tarjeta de pasaporte. Esta página tiene su fotografía y su información personal.
 doc_auth.info.review_examples_of_photos: Vea ejemplos de cómo tomar fotos nítidas de su identificación.
 doc_auth.info.review_passport: No encontramos registros que coincidan con la información de su pasaporte. Agregue una nueva fotografía de su identificación en caso de que la información de su pasaporte se haya leído incorrectamente.
-doc_auth.info.secure_account: 'Ciframos su cuenta cuando vuelva ha ingresar su contraseña. El cifrado protege la información de su cuenta: usted es la única persona que puede cambiar su información.'
+doc_auth.info.secure_account: 'Cifraremos su cuenta cuando vuelva a ingresar su contraseña. El cifrado protege la información de su cuenta: usted es la única persona que puede cambiar su información.'
 doc_auth.info.selfie_capture_content: Revisaremos que usted sea la persona que figura en su identificación.
 doc_auth.info.selfie_capture_help_1: Alinee su cara con el círculo verde. No se mueva y espere a que la cámara capture una foto.
 doc_auth.info.selfie_capture_help_2: Después de la captura automática de su foto, toque la marca de verificación verde para aceptar la fotografía.
@@ -782,7 +782,7 @@ doc_auth.info.verify_at_post_office_instruction: Ingrese su información en lín
 doc_auth.info.verify_at_post_office_link_text: Obtenga más información sobre la verificación en persona
 doc_auth.info.verify_identity: Le pediremos su identificación, número de teléfono y otros datos personales para verificar su identidad comparándola con los registros públicos.
 doc_auth.info.verify_online_description: Puede utilizar una libreta o tarjeta de pasaporte, licencia de conducir o una identificación estatal de los EE. UU.
-doc_auth.info.verify_online_description_mdl_and_passport_card: Puede usar una libreta or tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
+doc_auth.info.verify_online_description_mdl_and_passport_card: Puede usar una libreta o tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
 doc_auth.info.verify_online_instruction: Deberá tomar fotos de su documento de identidad para verificar su identidad en línea.
 doc_auth.info.verify_online_instruction_selfie: Tómese una selfi y fotos de su identificación.
 doc_auth.info.verify_online_link_text: Obtenga más información sobre la verificación en línea
@@ -790,8 +790,8 @@ doc_auth.info.verify_with_clear1: '¿Ha usado CLEAR® antes? Verifique su identi
 doc_auth.info.verify_with_clear1_link_text: Más información sobre cómo vincular cuentas
 doc_auth.info.welcome_sp_reproof_alert: Por su seguridad, %{sp_name} requiere que verifique su identidad nuevamente.
 doc_auth.info.you_entered: 'Usted ingresó:'
-doc_auth.instructions.bullet1: Tener un libreta o tarjeta de pasaporte, licencia de conducir o una tarjeta de identificación estatal de los EE. UU.
-doc_auth.instructions.bullet1_mdl_and_passport_card: Debe tener una libreta or tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
+doc_auth.instructions.bullet1: Tener una libreta o tarjeta de pasaporte, licencia de conducir o una tarjeta de identificación estatal de los EE. UU.
+doc_auth.instructions.bullet1_mdl_and_passport_card: Debe tener una libreta o tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil (mDL) o una tarjeta de identificación estatal.
 doc_auth.instructions.bullet2: Ingresar su número de Seguro Social
 doc_auth.instructions.bullet3: Hacer coincidir su número de teléfono
 doc_auth.instructions.bullet4: Volver a ingresar su contraseña de %{app_name}
@@ -843,7 +843,7 @@ doc_auth.tips.document_capture_selfie_text4: Revise que se vea su rostro complet
 doc_auth.tips.photo_tips_and_requirements: Consejos y requisitos para las fotos
 duplicate_profiles_detected.accounts_list.heading: Cuentas con la misma información verificada
 duplicate_profiles_detected.cant_access: 'No puedo acceder a una cuenta'
-duplicate_profiles_detected.connected_acct_html: '<strong> Servicios conectadas: </strong> %{count}'
+duplicate_profiles_detected.connected_acct_html: '<strong> Servicios conectados: </strong> %{count}'
 duplicate_profiles_detected.created_at_html: '<strong> Creado: </strong> %{timestamp_html}'
 duplicate_profiles_detected.delete_duplicates.details_html: Inicia sesión en la cuenta que va a eliminar en <a href="https://secure.login.gov">https://secure.login.gov</a>. Así es %{link_html}
 duplicate_profiles_detected.delete_duplicates.details2_html: Si lo desea, %{link_html} a la cuenta que conservará después de eliminar la cuenta duplicada.
@@ -854,11 +854,11 @@ duplicate_profiles_detected.dont_recognize_account: No reconozco una de estas cu
 duplicate_profiles_detected.duplicate: Duplicada
 duplicate_profiles_detected.get_help: Obtener ayuda
 duplicate_profiles_detected.heading: Encontramos otras cuentas que pueden ser suyas
-duplicate_profiles_detected.intro_html: 'Algunas servicios requieren que usted tenga únicamente una cuenta de %{app_name} con una identidad verificada. Debe eliminar %{link_html} antes de iniciar sesión en %{sp_name}. Esto es lo que debe hacer:'
-duplicate_profiles_detected.intro.link: las cuentas duplicativas
+duplicate_profiles_detected.intro_html: 'Algunos servicios requieren que usted tenga únicamente una cuenta de %{app_name} con una identidad verificada. Debe eliminar %{link_html} antes de iniciar sesión en %{sp_name}. Esto es lo que debe hacer:'
+duplicate_profiles_detected.intro.link: las cuentas duplicadas
 duplicate_profiles_detected.last_sign_in_at_html: '<strong> Último inicio de sesión: </strong> %{timestamp_html}'
 duplicate_profiles_detected.never_logged_in: Nunca he iniciado sesión en
-duplicate_profiles_detected.select_an_account.details_html: 'Conserva la cuenta que esté conectada a la mayor cantidad de servicios. Ve a la página %{link_html} para ver las servicios conectadas seleccionando “Tus servicios conectados” en el menú de la izquierda.'
+duplicate_profiles_detected.select_an_account.details_html: 'Conserva la cuenta que esté conectada a la mayor cantidad de servicios. Ve a la página %{link_html} para ver los servicios conectados seleccionando “Tus servicios conectados” en el menú de la izquierda.'
 duplicate_profiles_detected.select_an_account.details.link: Su cuenta
 duplicate_profiles_detected.select_an_account.heading: Elija la cuenta que desea conservar.
 duplicate_profiles_detected.sign_back_in.details: Vuelva al sitio web de %{app_name} e inicie sesión usando la cuenta de %{app_name} que conservó.
@@ -910,14 +910,14 @@ errors.messages.inclusion: no figura en la lista
 errors.messages.invalid_calling_area: No se admiten llamadas a ese número de teléfono. Intente enviar un SMS si tiene un teléfono compatible con SMS.
 errors.messages.invalid_phone_number.international: Ingrese un número de teléfono con el número correcto de dígitos.
 errors.messages.invalid_phone_number.us: Ingrese un número de teléfono de 10 dígitos.
-errors.messages.invalid_recaptcha_token: Lo sentimos, pero es posible que tu computadora o red te estén enviando consultas automáticas. Para proteger a nuestros usuarios, no podemos procesar tu solicitud en este momento.
+errors.messages.invalid_recaptcha_token: Lo sentimos, pero es posible que su computadora o red esté enviando consultas automáticas. Para proteger a nuestros usuarios, no podemos procesar su solicitud en este momento.
 errors.messages.invalid_signature: SAML request signature is invalid or does not match any registered public certificates. Please see our documentation at https://developers.login.gov/support/#saml-signature
 errors.messages.invalid_sms_number: El número de teléfono ingresado no admite mensajes de texto. Intente la opción de llamada telefónica.
 errors.messages.invalid_voice_number: Número de teléfono no válido. Verifique haber ingresado el código de país o de área correcto.
 errors.messages.issuer_missing_or_invalid: Issuer missing from SAML request
 errors.messages.missing_field: Llene este campo.
 errors.messages.no_auth_or_logout_request: SAML request is missing either an authnrequest or logout request. One of the two is required.
-errors.messages.no_cert_registered: No podemos detectar un certificado en su solicitud.
+errors.messages.no_cert_registered: Su proveedor de servicios no tiene un certificado registrado.
 errors.messages.no_pending_profile: No hay ningún perfil en espera de verificación
 errors.messages.no_response_url: SAML request is missing Assertion Consumer Service URL or Assertion Consumer Logout Service URL
 errors.messages.not_a_number: no es un número
@@ -932,7 +932,7 @@ errors.messages.phone_otp_format: Introduzca el código de un solo uso enviado a
 errors.messages.phone_required: Se requiere un número de teléfono.
 errors.messages.phone_unsupported_html: No podemos enviarle un código único en este momento. Inténtalo de nuevo haciendo clic en “Enviar otro código” a continuación o %{link_html}.
 errors.messages.premium_rate_phone: Parece que se trata de un número de teléfono de tarifa especial. Seleccione un número diferente e inténtelo de nuevo.
-errors.messages.pwned_password: La contraseña que ingresó no es segura. Está en una lista de contraseñas conocidas expuestas a filtraciones de datos.
+errors.messages.pwned_password: La contraseña que ingresó no es segura. Está en una lista de contraseñas conocidas expuestas en filtraciones de datos.
 errors.messages.stronger_password: Introduzca una contraseña más segura
 errors.messages.too_long.one: es demasiado larga (el máximo es 1 carácter)
 errors.messages.too_long.other: es demasiado larga (el máximo es %{count} caracteres)
@@ -990,7 +990,7 @@ event_types.phone_added: Número de teléfono añadido
 event_types.phone_changed: Número de teléfono modificado
 event_types.phone_confirmed: Teléfono confirmado
 event_types.phone_removed: Número de teléfono eliminado
-event_types.piv_cac_disabled: Tarjeta PIV o CAC no asociada
+event_types.piv_cac_disabled: Tarjeta PIV o CAC desasociada
 event_types.piv_cac_enabled: Tarjeta PIV o CAC asociada
 event_types.sign_in_after_2fa: Inicio de sesión con un segundo factor
 event_types.sign_in_before_2fa: Inicio de sesión con contraseña
@@ -1017,7 +1017,7 @@ forms.backup_code.regenerate: Obtener nuevos códigos
 forms.backup_code.saved: Guardé mis códigos de recuperación en un lugar seguro.
 forms.backup_code.subinfo_html: '<strong>Si pierde su dispositivo, necesitará estos códigos para iniciar sesión en %{app_name}.</strong> Guárdelos o imprímalos, y consérvelos en un lugar seguro.'
 forms.backup_code.title: Guarde estos códigos de recuperación
-forms.backup_code.warning_html: '<strong>No comparta este código.</strong> %{app_name} nunca le llamará, enviará mensajes de texto o correos electrónicos pidiéndolo.'
+forms.backup_code.warning_html: '<strong>No comparta estos códigos.</strong> %{app_name} nunca le llamará ni le enviará mensajes de texto o correos electrónicos para pedírselos.'
 forms.backup_code.warning_link: Aprenda cómo identificar el fraude y reportarlo.
 forms.buttons.back: Atrás
 forms.buttons.cancel: Sí, cancelar
@@ -1055,7 +1055,7 @@ forms.personal_key.alternative: '¿No tiene su clave personal?'
 forms.personal_key.confirmation_label: Clave personal
 forms.personal_key.download: Descargar (archivo de texto)
 forms.personal_key.instructions: Confirme que tiene una copia de su clave personal ingresándola a continuación.
-forms.personal_key.required_checkbox: He guardado mi clave personal conjunto a la fecha en la cual fue generada.
+forms.personal_key.required_checkbox: He guardado mi clave personal junto con la fecha en la que fue generada.
 forms.personal_key.title: Ingrese su clave personal
 forms.phone.buttons.delete: Eliminar teléfono
 forms.piv_cac_login.submit: Inserte su tarjeta PIV o CAC
@@ -1109,7 +1109,7 @@ headings.account.unphishable: No vulnerable al phishing
 headings.add_email: Agregar una nueva dirección de correo electrónico
 headings.add_info.phone: Agregar un número de teléfono
 headings.cancellations.login_cancel_prompt: '¿Está seguro de que desea cancelar y salir de %{app_name}?'
-headings.cancellations.prompt: '¿Estas seguro que quieres cancelar?'
+headings.cancellations.prompt: '¿Está seguro de que desea cancelar?'
 headings.create_account_new_users: Crear una cuenta para usuarios nuevos
 headings.create_account_with_sp.sp_text: está usando %{app_name} para permitirle iniciar sesión en su cuenta de forma segura.
 headings.edit_info.password: Cambie su contraseña
@@ -1313,7 +1313,7 @@ idv.gpo.return_to_profile: Vuelva a su perfil
 idv.gpo.title: Introduzca su código de verificación
 idv.gpo.will_send_to: 'En un plazo de 5 a 10 días, recibirá por correo una carta de %{app_name} en la dirección que verificamos y asociamos con usted:'
 idv.images.come_back_later: Carta con una marca de verificación
-idv.mdl.alert_html: <strong>Actualmente disponible con Google Wallet y Samsung Wallet.</strong> Se añadirán otras billeteras a finales de este año.
+idv.mdl.alert_html: <strong>Actualmente disponible con Google Wallet y Samsung Wallet.</strong> Se añadirán otras billeteras más adelante este año.
 idv.mdl.button: Abrir cartera digital
 idv.mdl.steps_heading: 'Necesitará:'
 idv.mdl.steps.device.title: Un dispositivo con una cartera digital
@@ -1466,7 +1466,7 @@ in_person_proofing.body.prepare.privacy_disclaimer_questions: '¿Tiene alguna pr
 in_person_proofing.body.prepare.verify_step_about: 'Siga los siguientes pasos para generar el código de barras que llevará a la oficina de correos:'
 in_person_proofing.body.prepare.verify_step_enter_phone: Ingrese su número de teléfono principal o el que use con más frecuencia.
 in_person_proofing.body.prepare.verify_step_enter_pii: Ingrese su nombre, fecha de nacimiento, número de identificación emitida por el estado, dirección y número de Seguro Social.
-in_person_proofing.body.prepare.verify_step_post_office: Busque una oficina de correos participantes cercana.
+in_person_proofing.body.prepare.verify_step_post_office: Busque una oficina de correos participante cercana.
 in_person_proofing.body.state_id.alert_message: Licencia de conducir, identificación estatal o pasaporte (libreta o tarjeta) de EE. UU.
 in_person_proofing.body.state_id.alert_text: 'Los pasaportes aún no se aceptan para la verificación en persona. Si no ve la opción para verificar su identidad con un pasaporte, utilice una licencia de conducir o una identificación estatal, o intente verificar su identidad nuevamente más tarde.'
 in_person_proofing.body.state_id.info_html: Ingrese la información <strong>exactamente como aparece en su identificación emitida por el estado.</strong> Usaremos esta información para confirmar que coincida con su identificación en persona.
@@ -1529,7 +1529,7 @@ in_person_proofing.form.state_id.zipcode: Código postal
 in_person_proofing.form.verify_info.passport: U.S. passport book
 in_person_proofing.form.verify_info.passport_intro_text: We will check records to verify that your address and Social Security number match the information on your ID.
 in_person_proofing.headings.address: Ingrese su domicilio actual
-in_person_proofing.headings.barcode: Muestre este código de barras y su identificación el estado en una oficina de correos para terminar de verificar su identidad.
+in_person_proofing.headings.barcode: Muestre este código de barras y su identificación emitida por el estado en una oficina de correos para terminar de verificar su identidad.
 in_person_proofing.headings.barcode_eipp: Lleve este código de barras y los documentos comprobatorios a una oficina de correos para terminar de verificar su identidad
 in_person_proofing.headings.barcode_passport: Show this barcode and your U.S. passport book at a Post Office to finish verifying your identity
 in_person_proofing.headings.barcode_what_to_bring: Lo que debe llevar a la oficina de correos
@@ -1660,7 +1660,7 @@ links.go_back: Volver
 links.help: Ayuda
 links.i_already_have_an_account: Ya tengo una cuenta
 links.more: Más
-links.new_tab: '(abrir nueva pestaña)'
+links.new_tab: '(abre una nueva pestaña)'
 links.passwords.forgot: '¿Olvidó su contraseña?'
 links.privacy_policy: Privacidad y seguridad
 links.resend: Volver a enviar
@@ -1798,7 +1798,7 @@ nds.destructive_account_reset.request.email2_heading: Segundo correo electrónic
 nds.destructive_account_reset.request.emails_heading: Si continúa, le enviaremos 2 correos electrónicos
 nds.destructive_account_reset.request.intro: Si no puede iniciar sesión usando los métodos de autenticación que configuró, puede recuperar el acceso eliminando su cuenta y creando una nueva. Si elimina su cuenta, no perderá la información que tenga almacenada en otras agencias gubernamentales.
 nds.document_capture.heading: Agregue fotos de su identificación
-nds.document_capture.mdl_alert_body: Se añadirán otras billeteras digitales a finales de este año.
+nds.document_capture.mdl_alert_body: Se añadirán otras billeteras digitales más adelante este año.
 nds.document_capture.mdl_alert_title: Actualmente disponible con Google Wallet y Samsung Wallet.
 nds.document_capture.mdl_heading: Añada la información de su licencia de conducir móvil
 nds.document_capture.mdl_subtitle: 'Verificaremos su licencia de conducir móvil mediante un proveedor de servicios de confianza: Socure.'
@@ -1907,7 +1907,7 @@ nds.idv_welcome.consent_html: Al marcar esta casilla, usted permite que %{app_na
 nds.idv_welcome.consent_link: privacidad y seguridad
 nds.idv_welcome.how_we_protect_heading: Cómo protegemos sus datos
 nds.idv_welcome.how_we_protect_info: Solo usamos lo que usted ingresa para verificar su identidad con la Administración del Seguro Social. Su información nunca se compartirá ni se venderá fuera del Gobierno.
-nds.idv_welcome.id_types_mdl_and_passport_card: Debe tener una libreta or tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil o una tarjeta de identificación estatal.
+nds.idv_welcome.id_types_mdl_and_passport_card: Debe tener una libreta o tarjeta de pasaporte estadounidense, una licencia de conducir, una licencia de conducir móvil o una tarjeta de identificación estatal.
 nds.idv_welcome.intro: '%{sp_name} necesita que verifique su identidad. La mayoría de las personas terminan en unos 7 minutos.'
 nds.idv_welcome.title: Verifique su identidad
 nds.idv_welcome.what_youll_need: Lo que necesitará
@@ -1944,7 +1944,7 @@ nds.mfa_added.phone: Su número de teléfono se agregó correctamente a su cuent
 nds.mfa_added.piv_cac: Su identificación de empleado del gobierno se agregó correctamente a su cuenta.
 nds.mfa_added.title: Método de autenticación agregado
 nds.mfa_added.webauthn: Su clave de seguridad se agregó correctamente a su cuenta.
-nds.mfa_added.webauthn_platform: Su llave de acceso se agregó correctamente a su cuenta.
+nds.mfa_added.webauthn_platform: Su clave de acceso se agregó correctamente a su cuenta.
 nds.mfa_confirmation.add_method: Agregar método de autenticación
 nds.mfa_confirmation.heading: Agregue un método de autenticación de respaldo
 nds.mfa_confirmation.passkey_heading: Clave de acceso agregada
@@ -2089,6 +2089,7 @@ nds.verify_info.address: Dirección
 nds.verify_info.intro: Asegúrese de que esta información sea correcta. La compararemos con registros oficiales.
 nds.verify_password.heading: Ingrese su contraseña
 nds.verify_personal_key.info: Después de ingresarla, recibirá una nueva clave.
+nds.verify_personal_key.reverify: Verificar su identidad de nuevo
 nds.webauthn_platform_recommended.cta: Agregar clave de acceso
 nds.webauthn_platform_recommended.heading: Configure una clave de acceso para un inicio de sesión más seguro
 nds.webauthn_platform_recommended.info_html: Use su rostro, su huella dactilar o el bloqueo de pantalla para iniciar sesión, tal como desbloquea su dispositivo. Las claves de acceso están %{phishing_resistant_html} y nunca almacenamos su rostro ni su huella dactilar.
@@ -2120,7 +2121,7 @@ notices.forgot_password.resend_email_success: Enviamos otro correo electrónico 
 notices.password_changed: Cambió su contraseña.
 notices.phishing_warning_html: Los teléfonos son vulnerables a %{common_scams_link_html}. Si es posible, %{ft_unlock_setup_link_html} para mayor seguridad de la cuenta.
 notices.phone_confirmed: Se agregó un teléfono a su cuenta.
-notices.piv_cac_configured: Agregue su identificación de empleado gubernamental.
+notices.piv_cac_configured: Se agregó una identificación de empleado gubernamental a su cuenta.
 notices.privacy.privacy_act_statement: Declaración de Privacidad y seguridad
 notices.privacy.security_and_privacy_practices: Prácticas de seguridad y declaración de privacidad
 notices.resend_confirmation_email.success: Enviamos otro correo electrónico de confirmación.
@@ -2155,7 +2156,7 @@ openid_connect.authorization.errors.invalid_verified_within_duration.other: el v
 openid_connect.authorization.errors.invalid_verified_within_format: Formato no reconocido de verified_within
 openid_connect.authorization.errors.missing_ial: Falta un nivel válido de IAL. Consulte nuestra documentación en https://developers.login.gov/support/#oidc-missing-ial
 openid_connect.authorization.errors.no_auth: Los acr_values no están autorizados. Consulte nuestra documentación en https://developers.login.gov/support/#oidc-missing-acr-values
-openid_connect.authorization.errors.no_valid_acr_values: No se encontraron ial_values aceptables. Consulte nuestra documentación en https://developers.login.gov/support/#oidc-no-acr-values
+openid_connect.authorization.errors.no_valid_acr_values: No se encontraron acr_values aceptables. Consulte nuestra documentación en https://developers.login.gov/support/#oidc-no-acr-values
 openid_connect.authorization.errors.no_valid_scope: No se encontraron valores de ámbito válidos. Consulte nuestra documentación en https://developers.login.gov/support/#oidc-no-scope
 openid_connect.authorization.errors.pkce_parameter_pair: code_challenge y code_challenge_method deben proporcionarse juntos y no deben estar vacíos.
 openid_connect.authorization.errors.prompt_invalid: No se encontraron valores de consulta válidos. Consulte nuestra documentación en https://developers.login.gov/support/#oidc-no-prompt
@@ -2174,7 +2175,7 @@ openid_connect.logout.heading: ¿Desea cerrar sesión en %{app_name}?
 openid_connect.logout.heading_with_sp: ¿Desea cerrar sesión en %{app_name} y volver a %{service_provider_name}?
 openid_connect.token.errors.expired_code: venció. Consulte nuestra documentación en https://developers.login.gov/support/#token-expired
 openid_connect.token.errors.invalid_aud: Notificación de audiencia no válida, %{url} prevista. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-aud-claim
-openid_connect.token.errors.invalid_authentication: El cliente debe autenticarse a través de PKCE o private_key_jwt, omitiendo code_challenge o client_assertion. Consulte nuestra documentación en https://developers.login.gov/support/#pkce-or-private-key
+openid_connect.token.errors.invalid_authentication: El cliente debe autenticarse a través de PKCE o private_key_jwt, pero falta code_challenge o client_assertion. Consulte nuestra documentación en https://developers.login.gov/support/#pkce-or-private-key
 openid_connect.token.errors.invalid_code: no es válido porque no coincide con ningún usuario. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-code
 openid_connect.token.errors.invalid_code_verifier: code_verifier no coincide con code_challenge. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-code-verifier
 openid_connect.token.errors.invalid_iat: iat debe ser una marca de tiempo Unix de punto flotante o un entero que represente un momento en el pasado. Consulte nuestra documentación en https://developers.login.gov/support/#invalid-iat
@@ -2199,7 +2200,7 @@ risc.security_event.errors.jti_not_unique: jti no era único
 risc.security_event.errors.jti_required: se necesita notificación jti
 risc.security_event.errors.jwt_could_not_parse: no se pudo analizar JWT
 risc.security_event.errors.no_public_key: no se pudo cargar la clave pública del emisor
-risc.security_event.errors.sub_not_found: evento inválido.asunto.subnotificación
+risc.security_event.errors.sub_not_found: notificación event.subject.sub no válida
 risc.security_event.errors.sub_unsupported: no se aceptó subnotificación de nivel superior
 risc.security_event.errors.subject_type_unsupported: subject_type debe ser %{expected_subject_type}
 risc.security_event.errors.typ_error: encabezado de tipo debe ser %{expected_typ}
@@ -2359,7 +2360,7 @@ two_factor_authentication.aal2_request.piv_cac_only_html: '<strong>%{sp_name}</s
 two_factor_authentication.account_recovery.recover_link: recover your account
 two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of your authentication methods above to access your account, you can %{link_html} to reset your authentication methods.
 two_factor_authentication.account_reset.cancel_link: Cancelar su solicitud
-two_factor_authentication.account_reset.link: elimine su cuenta
+two_factor_authentication.account_reset.link: eliminar su cuenta
 two_factor_authentication.account_reset.pending: Actualmente tiene una solicitud pendiente para eliminar su cuenta. Se necesitan %{interval} desde el momento en que realizó la solicitud para completar el proceso. Por favor, vuelva más tarde.
 two_factor_authentication.account_reset.successful_cancel: Gracias. Su solicitud para eliminar su cuenta de %{app_name} ha sido cancelada.
 two_factor_authentication.account_reset.text_html: Si no puede usar ninguno de los métodos de autenticación anteriores, puede %{link_html} y crear una nueva. Si elimina su cuenta, no perderá la información que tenga almacenada en las agencias gubernamentales.
@@ -2417,7 +2418,7 @@ two_factor_authentication.max_otp_requests_reached: Para su seguridad, su cuenta
 two_factor_authentication.max_personal_key_login_attempts_reached: Para su seguridad, su cuenta está bloqueada temporalmente porque ingresó mal la clave personal demasiadas veces.
 two_factor_authentication.max_piv_cac_login_attempts_reached: Para su seguridad, su cuenta está bloqueada temporalmente porque presentó mal su tarjeta PIV o CAC demasiadas veces.
 two_factor_authentication.mobile_terms_of_service: Condiciones del servicio móvil
-two_factor_authentication.opt_in.error_retry: Lo sentimos, estamos teniendo problema para admitirlo; inténtelo de nuevo.
+two_factor_authentication.opt_in.error_retry: Lo sentimos, estamos teniendo problemas para admitirlo; inténtelo de nuevo.
 two_factor_authentication.opt_in.opted_out_html: Optó por no recibir mensajes de texto en el %{phone_number_html}. Puede optar por recibir un código de seguridad de nuevo en ese número de teléfono.
 two_factor_authentication.opt_in.opted_out_last_30d_html: Optó por no recibir mensajes de texto en el %{phone_number_html} en los últimos 30 días. Solo podemos admitir un número telefónico una vez cada 30 días.
 two_factor_authentication.opt_in.title: No pudimos enviar un código de seguridad a su número de teléfono
@@ -2520,7 +2521,7 @@ user_authorization_confirmation.continue: Continuar
 user_authorization_confirmation.currently_logged_in: 'Ya inició sesión con el siguiente correo electrónico:'
 user_authorization_confirmation.or: O
 user_authorization_confirmation.sign_in: Cambiar de correo electrónico
-user_mailer.account_connected_to_sp.intro_html: Para desconectar su cuenta de %{sp_name}, %{sign_in_link_html}, ve a “Sus servicios conectados” en la barra lateral y haz clic en “Desconectar” debajo del servicio.
+user_mailer.account_connected_to_sp.intro_html: Para desconectar su cuenta de %{sp_name}, %{sign_in_link_html}, vaya a “Sus servicios conectados” en la barra lateral y haga clic en “Desconectar” debajo del servicio.
 user_mailer.account_connected_to_sp.sign_in_link: inicie sesión en su cuenta
 user_mailer.account_connected_to_sp.subject: Usted conectó su cuenta a %{sp_name}
 user_mailer.account_disconnected_from_sp.intro: Visite %{sp_name} si desea volver a conectar su cuenta.
@@ -2566,7 +2567,7 @@ user_mailer.account_reset_request.cancel: '¿No desea eliminar su cuenta? Inicie
 user_mailer.account_reset_request.intro: 'Para su seguridad, %{app_name} ofrece un proceso de dos pasos para eliminar su cuenta:'
 user_mailer.account_reset_request.step_one.body: Este plazo le permite cancelar si encuentra su método de autenticación o si no realizó la solicitud.
 user_mailer.account_reset_request.step_one.title: Espere %{waiting_period}
-user_mailer.account_reset_request.step_two.body_html: 'Después de %{waiting_period}, recibirá un segundo correo electrónico. <strong>Tendrá 24 horas para completar la eliminación de su cuenta desde este segundo correo electrónico;</strong> de lo contrario, no se eliminará'
+user_mailer.account_reset_request.step_two.body_html: 'Después de %{waiting_period}, recibirá un segundo correo electrónico. <strong>Tendrá 24 horas para completar la eliminación de su cuenta desde este segundo correo electrónico;</strong> de lo contrario, no se eliminará.'
 user_mailer.account_reset_request.step_two.title: Eliminar su cuenta
 user_mailer.account_reset_request.subject: Cómo eliminar su cuenta de %{app_name}
 user_mailer.account_verified.change_password_link: restablecer su contraseña
@@ -2579,7 +2580,7 @@ user_mailer.account_verified.next_sign_in.without_sp: Luego, haga clic en el bot
 user_mailer.account_verified.sign_in: Iniciar sesión
 user_mailer.account_verified.subject: Logró verificar su identidad con %{app_name}
 user_mailer.account_verified.warning_contact_us_html: Si usted no intentó verificar su identidad, inicie sesión para %{change_password_link_html}. Para informar de esto, %{contact_link_html}.
-user_mailer.add_email_associated_with_another_account.help_html: Si no solicitó un nuevo correo electrónico o sospecha que hubo un error, visite %{help_link_html} de %{app_name_html} o %{contact_link_html}.
+user_mailer.add_email_associated_with_another_account.help_html: Si no solicitó un nuevo correo electrónico o sospecha que hubo un error, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
 user_mailer.add_email_associated_with_another_account.intro_html: Esta dirección de correo electrónico ya está asociada con una cuenta de %{app_name_html}, por lo que no podemos agregarla a otra cuenta. Primero, debe eliminarla o quitarla de la cuenta con la que está asociada. Para hacerlo, siga este vínculo e inicie sesión con esta dirección de correo electrónico. Si no está intentando agregar esta dirección de correo electrónico a una cuenta, puede ignorar este mensaje.
 user_mailer.add_email_associated_with_another_account.link_text: Ir a %{app_name}
 user_mailer.add_email_associated_with_another_account.reset_password_html: Si no recuerda su contraseña, vaya a %{app_name_html} para restablecerla.
@@ -2595,7 +2596,7 @@ user_mailer.agent_proofing_failure.help_center_html: Por favor, visite nuestro %
 user_mailer.agent_proofing_failure.help_center_link: 'centro de ayuda de %{app_name}'
 user_mailer.agent_proofing_failure.subject: Completemos su verificación de identidad
 user_mailer.agent_proofing_succeeded.alert_lead: No lo retrase
-user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html}: confirme su cuenta antes del final del día %{deadline} para comenzar ha acceder a sus servicios gubernamentales.'
+user_mailer.agent_proofing_succeeded.banner_html: '%{alert_lead_html}: confirme su cuenta antes del final del día %{deadline} para comenzar a acceder a sus servicios gubernamentales.'
 user_mailer.agent_proofing_succeeded.body: 'Verificamos su identidad el %{verified_at}. Confirmar su cuenta le permite:'
 user_mailer.agent_proofing_succeeded.bullet1: Acceder a su cuenta de My Social Security y a otros servicios gubernamentales con una sola cuenta segura.
 user_mailer.agent_proofing_succeeded.bullet2: Proteger su información personal
@@ -2636,7 +2637,7 @@ user_mailer.email_confirmation_instructions.header: '%{intro} Haga clic en el v�
 user_mailer.email_confirmation_instructions.link_text: Confirmar la dirección de correo electrónico
 user_mailer.email_confirmation_instructions.subject: Confirme su correo electrónico
 user_mailer.email_deleted.header: Se eliminó una dirección de correo electrónico de su perfil de %{app_name}.
-user_mailer.email_deleted.help_html: Si no deseaba eliminar esta dirección de correo electrónico, visite %{help_link_html} de %{app_name_html} o %{contact_link_html}.
+user_mailer.email_deleted.help_html: Si no deseaba eliminar esta dirección de correo electrónico, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
 user_mailer.email_deleted.subject: Dirección de correo electrónico eliminada
 user_mailer.help_link_text: Centro de ayuda
 user_mailer.idv_please_call.body.contact_message_html: Llame al <strong>%{contact_number}</strong> y proporcione el código de error <strong>%{support_code}</strong>.
@@ -2686,7 +2687,7 @@ user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: Inicie sesión 
 user_mailer.in_person_verified.next_sign_in.without_sp: Inicie sesión en %{app_name}.
 user_mailer.in_person_verified.sign_in: Iniciar sesión
 user_mailer.in_person_verified.subject: Logró verificar su identidad con %{app_name}
-user_mailer.in_person_verified.warning_contact_us_html: Si usted no intentó verificar su identidad en persona, inicie sesión en <a href="%{reset_password_url}"> para restablecer su contraseña</a>. Para informar de esto, <a href="%{contact_us_url}">contacte con el servicio de asistencia de %{app_name}</a>.
+user_mailer.in_person_verified.warning_contact_us_html: Si usted no intentó verificar su identidad en persona, inicie sesión para <a href="%{reset_password_url}">restablecer su contraseña</a>. Para informar de esto, <a href="%{contact_us_url}">contacte con el servicio de asistencia de %{app_name}</a>.
 user_mailer.letter_reminder_14_days.body_html: '<p>Usted solicitó una carta con un código de verificación el <strong>%{date_letter_was_sent}</strong>.</p><p>Inicie sesión de nuevo en %{app_name} e ingrese el código de verificación para terminar de verificar su identidad. %{help_link}.</p>'
 user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: Si no recibió esta carta, %{another_letter_link_html}.
 user_mailer.letter_reminder_14_days.finish: Termine de verificar su identidad
@@ -2697,7 +2698,7 @@ user_mailer.multi_factor_authentication.auth_app_deleted: Se eliminó una aplica
 user_mailer.multi_factor_authentication.authentication_methods_link: métodos de autenticación
 user_mailer.multi_factor_authentication.backup_codes_added: Se añadieron códigos de recuperación como método de autenticación
 user_mailer.multi_factor_authentication.backup_codes_deleted: Los códigos de recuperación se eliminaron de sus métodos de autenticación
-user_mailer.multi_factor_authentication.change_password_link: restablecer su contraseña
+user_mailer.multi_factor_authentication.change_password_link: restablezca su contraseña
 user_mailer.multi_factor_authentication.instructions_html: Si no fue usted, %{change_password_link_html} y cambie sus %{authentication_methods_link_html} inmediatamente.
 user_mailer.multi_factor_authentication.new_auth_added: Se ha añadido un nuevo método de autenticación a su cuenta de %{app_name}
 user_mailer.multi_factor_authentication.phone_added: Se añadió un número de teléfono como método de autenticación.
@@ -2716,23 +2717,23 @@ user_mailer.new_device_sign_in_after_2fa.reset_password: restablezca la contrase
 user_mailer.new_device_sign_in_after_2fa.subject: Nuevo inicio de sesión y autenticación con su cuenta de %{app_name}
 user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: Cuenta bloqueada
 user_mailer.new_device_sign_in_attempts.events.sign_in_after_2fa: Autenticado
-user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Inicia sesión con contraseña
+user_mailer.new_device_sign_in_attempts.events.sign_in_before_2fa: Inició sesión con contraseña
 user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: Error al autenticar
 user_mailer.new_device_sign_in_attempts.new_sign_in_from: El nuevo inicio de sesión se encuentra potencialmente en %{location}
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: Su correo electrónico y su contraseña de %{app_name} se usaron para ingresar desde un nuevo dispositivo, pero <strong>no se logró la autenticación</strong>.
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Su correo electrónico y su contraseña de %{app_name} se usaron para ingresar desde un nuevo dispositivo, pero <strong>error al autenticar %{count} veces</strong>.
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: Su correo electrónico y su contraseña de %{app_name} se usaron para ingresar desde un nuevo dispositivo, pero <strong>la autenticación falló %{count} veces</strong>.
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: Su correo electrónico y su contraseña de %{app_name} se usaron para ingresar desde un nuevo dispositivo, pero <strong>no se logró la autenticación</strong>.
 user_mailer.new_device_sign_in_before_2fa.info_p2: Si reconoce esta actividad, no tiene que hacer nada.
 user_mailer.new_device_sign_in_before_2fa.info_p3_html: La autenticación de dos factores protege su cuenta contra un acceso no autorizado. Si no fue usted, %{reset_password_link_html}.
-user_mailer.new_device_sign_in_before_2fa.reset_password: restablezca de inmediato su contraseña.
+user_mailer.new_device_sign_in_before_2fa.reset_password: restablezca de inmediato su contraseña
 user_mailer.new_device_sign_in_before_2fa.subject: Nuevo inicio de sesión con su cuenta de %{app_name}
 user_mailer.password_changed.disavowal_link: restablezca su contraseña
-user_mailer.password_changed.help_html: Si usted no hizo este cambio, %{disavowal_link_html}. Para obtener más ayuda, visite %{app_name_html} %{help_link_html} o %{contact_link_html}.
+user_mailer.password_changed.help_html: Si usted no hizo este cambio, %{disavowal_link_html}. Para obtener más ayuda, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
 user_mailer.password_changed.intro_html: Tiene una contraseña nueva para su cuenta de %{app_name_html}.
-user_mailer.personal_key_regenerated.help_html: <p>Se acaba de emitir una nueva clave personal de 16 caracteres para su cuenta de %{app_name}. Está recibiendo este correo electrónico comprobar que se trata de usted. </p><p>Si acaba de iniciar sesión y restablecer su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no acaba de restablecer su clave personal o no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta. </li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal</strong>. Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
+user_mailer.personal_key_regenerated.help_html: <p>Se acaba de emitir una nueva clave personal de 16 caracteres para su cuenta de %{app_name}. Está recibiendo este correo electrónico para comprobar que se trata de usted. </p><p>Si acaba de iniciar sesión y restablecer su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no acaba de restablecer su clave personal o no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta. </li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal</strong>. Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
 user_mailer.personal_key_regenerated.intro: Nueva clave personal emitida
 user_mailer.personal_key_regenerated.subject: Alerta de seguridad de la cuenta
-user_mailer.personal_key_sign_in.help_html: <p>Su cuenta de %{app_name}, acaba de ser usada para iniciar sesión con su clave personal de 16 caracteres. Está recibiendo este correo electrónico para comprobar que se trata de usted.</p><p>Si acaba de iniciar sesión con su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no inició sesión con una clave personal, o si no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta.</li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal.</strong> Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
+user_mailer.personal_key_sign_in.help_html: <p>Su cuenta de %{app_name} acaba de ser usada para iniciar sesión con su clave personal de 16 caracteres. Está recibiendo este correo electrónico para comprobar que se trata de usted.</p><p>Si acaba de iniciar sesión con su clave personal, todo está bien. No tiene que hacer nada.</p><p>Si no inició sesión con una clave personal, o si no está seguro, siga de inmediato estos pasos para proteger su cuenta:<ol><li><strong><a href="%{reset_password_url}">Cambie su contraseña</a>.</strong> Elija una contraseña que no haya usado aún con esta cuenta.</li><li><strong><a href="%{account_url}">Inicie sesión en su cuenta de %{app_name}</a></strong> y compruebe que reconoce toda la información de la página de su cuenta, incluidos los métodos que usa para la autenticación de dos factores, como número de teléfono, aplicación de autenticación o clave de seguridad.</li><li><strong>En la <a href="%{account_url}">página de su cuenta de %{app_name}</a>, solicite una nueva clave personal.</strong> Recuerde, no la comparta nunca a menos que la esté usando para iniciar sesión en un sitio web de confianza que utilice %{app_name}.</li></ol></p><br>Gracias,<br>El equipo de %{app_name}
 user_mailer.personal_key_sign_in.intro: Clave personal utilizada para iniciar sesión
 user_mailer.personal_key_sign_in.subject: Alerta de seguridad de la cuenta
 user_mailer.please_reset_password.call_to_action: 'Como medida de precaución, desactivamos su contraseña para mantener su información segura. Siga los pasos a continuación para restablecer su contraseña y proteger su cuenta:'
@@ -2746,10 +2747,10 @@ user_mailer.please_reset_password.subject: 'Actividad inusual: restablezca su co
 user_mailer.reset_password_instructions.footer: Este vínculo vence en %{expires} minutos.
 user_mailer.reset_password_instructions.gpo_letter_description: Si restablece su contraseña, el código de verificación que recibió en su carta ya no funcionará y tendrá que volver a verificar su identidad.
 user_mailer.reset_password_instructions.gpo_letter_header: Su carta está en camino
-user_mailer.reset_password_instructions.header_html: 'Si usted hizo esta solicitud, haga clic en “Restablecer su contraseña” para continuar.<br/><br/>Si no hizo esta solicitud, no cambie su contraseña. Reporte cualquier actividad sospechosa a nuestro centro de ayuda.<br/><br/>Nunca le pediremos que comparta su contraseña, códigos de seguridad u otra información sensible por correo electrónico, teléfono o mensaje de texto.'
+user_mailer.reset_password_instructions.header_html: 'Si usted hizo esta solicitud, haga clic en “Restablezca su contraseña” para continuar.<br/><br/>Si no hizo esta solicitud, no cambie su contraseña. Reporte cualquier actividad sospechosa a nuestro centro de ayuda.<br/><br/>Nunca le pediremos que comparta su contraseña, códigos de seguridad u otra información sensible por correo electrónico, teléfono o mensaje de texto.'
 user_mailer.reset_password_instructions.link_text: Restablezca su contraseña
 user_mailer.reset_password_instructions.subject: Se solicitó restablecer la contraseña de su cuenta de %{app_name}
-user_mailer.signup_with_your_email.help_html: Si usted no solicitó una cuenta nueva o sospecha que hubo un error, visite la %{help_link_html} de %{app_name_html} o %{contact_link_html}.
+user_mailer.signup_with_your_email.help_html: Si usted no solicitó una cuenta nueva o sospecha que hubo un error, visite el %{help_link_html} de %{app_name_html} o %{contact_link_html}.
 user_mailer.signup_with_your_email.intro_html: Este email ya está asociado a una cuenta %{app_name_html}, por lo tanto no podemos usarlo para crear una cuenta nueva. Para iniciar una sesión con su cuenta existente, siga el siguiente enlace. Si no intenta iniciar una sesión con este email, puede ignorar este mensaje.
 user_mailer.signup_with_your_email.link_text: Ir a %{app_name}
 user_mailer.signup_with_your_email.reset_password_html: Si no recuerda su contraseña, vaya a %{app_name_html} para restablecerla.
@@ -2801,7 +2802,7 @@ users.rules_of_use.details_html: |-
   <li>Cómo usamos su información y sus derechos sobre esa información, y</li>
   <li>Las condiciones que acepta cuando efectúa ciertas acciones en el servicio de %{app_name}.</li>
   </ul>
-users.rules_of_use.overview_html: Actualizamos nuestro %{link_html}. Revise y marque esta casilla para continuar.
+users.rules_of_use.overview_html: Actualizamos nuestras %{link_html}. Revíselas y marque la casilla siguiente para continuar.
 users.second_mfa_reminder.add_method: Agregar un método de autenticación
 users.second_mfa_reminder.continue: Continuar con %{sp_name}
 users.second_mfa_reminder.description: Su cuenta tiene un solo método de autenticación. Para evitar que su cuenta quede bloqueada, agregue otro método de autenticación.
@@ -2834,12 +2835,12 @@ webauthn_platform_recommended.description_security: Proteja su inicio de sesión
 webauthn_platform_recommended.heading: Configuración del desbloqueo facial o táctil para un inicio de sesión más seguro
 webauthn_platform_recommended.skip: Omitir
 webauthn_platform_recommended.upsell: El desbloqueo facial o táctil está protegido contra el phishing y no almacenamos ninguna grabación de su rostro ni de su huella dactilar, con el fin de resguardar la privacidad de su información.
-webauthn_platform_setup.ft_unlock: Face or touch unlock
-webauthn_platform_setup.heading: Use Face or Touch unlock for a faster, more secure sign in
-webauthn_platform_setup.info_html: '%{ft_unlock_html} is %{phishing_resistant_html} and we don’t store any recordings of your face or fingerprint, so your information stays private.'
-webauthn_platform_setup.instructions: Use your face, fingerprint, or screen lock to verify it’s really you. No passwords, apps, or codes needed.
-webauthn_platform_setup.phishing_resistant: phishing-resistant
-webauthn_platform_setup.upsell: Use face or touch unlock for a faster, more secure sign in
+webauthn_platform_setup.ft_unlock: El desbloqueo facial o táctil
+webauthn_platform_setup.heading: Use el desbloqueo facial o táctil para iniciar sesión de forma más rápida y segura
+webauthn_platform_setup.info_html: '%{ft_unlock_html} está %{phishing_resistant_html} y no almacenamos ninguna grabación de su rostro ni de su huella dactilar, por lo que su información se mantiene privada.'
+webauthn_platform_setup.instructions: Use su rostro, su huella dactilar o el bloqueo de pantalla para verificar que realmente es usted. No necesita contraseñas, aplicaciones ni códigos.
+webauthn_platform_setup.phishing_resistant: protegido contra el phishing
+webauthn_platform_setup.upsell: Use el desbloqueo facial o táctil para iniciar sesión de forma más rápida y segura
 webauthn_setup_mismatch.description_undo: Haga clic en “Deshacer” para quitar esta opción.
 webauthn_setup_mismatch.description.webauthn: Sabemos que está usando una clave de seguridad en lugar de desbloqueo facial o táctil. Haga clic en “Continuar” para iniciar sesión con su clave de seguridad de aquí en adelante.
 webauthn_setup_mismatch.description.webauthn_platform: Sabemos que está usando desbloqueo facial o táctil en lugar de una clave de seguridad. Haga clic en “Continuar” para iniciar sesión con desbloqueo facial o táctil de aquí en adelante.
@@ -2857,8 +2858,8 @@ zxcvbn.feedback.avoid_years_that_are_associated_with_you: Evite años que están
 zxcvbn.feedback.capitalization_doesnt_help_very_much: El uso de mayúsculas no ayuda mucho.
 zxcvbn.feedback.common_names_and_surnames_are_easy_to_guess: Los nombres y apellidos comunes son fáciles de adivinar.
 zxcvbn.feedback.dates_are_often_easy_to_guess: Las fechas suelen ser fáciles de adivinar.
-zxcvbn.feedback.for_a_stronger_password_use_a_few_words_separated_by_spaces_but_avoid_common_phrases: Para una contraseña más segura, use pocas palabras separadas por espacios, pero evite frases comunes.
-zxcvbn.feedback.names_and_surnames_by_themselves_are_easy_to_guess: Los nombres y apellidos por si solos son fáciles de adivinar.
+zxcvbn.feedback.for_a_stronger_password_use_a_few_words_separated_by_spaces_but_avoid_common_phrases: Para una contraseña más segura, use algunas palabras separadas por espacios, pero evite frases comunes.
+zxcvbn.feedback.names_and_surnames_by_themselves_are_easy_to_guess: Los nombres y apellidos por sí solos son fáciles de adivinar.
 zxcvbn.feedback.no_need_for_symbols_digits_or_uppercase_letters: No necesita usar símbolos, números ni mayúsculas.
 zxcvbn.feedback.predictable_substitutions_like__instead_of_a_dont_help_very_much: El uso de sustituciones previsibles como ‘@’ en lugar de ‘a’ no ayuda mucho.
 zxcvbn.feedback.recent_years_are_easy_to_guess: Los años recientes son fáciles de adivinar.
@@ -2873,5 +2874,5 @@ zxcvbn.feedback.this_is_a_top_10_common_password: Esta es una de las 10 contras
 zxcvbn.feedback.this_is_a_top_100_common_password: Esta es una de las 100 contraseñas más comunes.
 zxcvbn.feedback.this_is_a_very_common_password: Esta es una contraseña muy común.
 zxcvbn.feedback.this_is_similar_to_a_commonly_used_password: Esto es similar a una contraseña comúnmente utilizada.
-zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Use pocas palabras y evite las frases comunes.
+zxcvbn.feedback.use_a_few_words_avoid_common_phrases: Use algunas palabras y evite las frases comunes.
 zxcvbn.feedback.use_a_longer_keyboard_pattern_with_more_turns: Use una combinación larga de teclas con más variaciones.

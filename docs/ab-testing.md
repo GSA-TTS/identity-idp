@@ -4,8 +4,8 @@ Testing new features or feature variations on a subset of users allows us to mak
 decisions. Support for A/B testing is available through the [`AbTest` class][ab-test-class].
 Ongoing experiments are configured in the [A/B test initializer configuration][ab-test-configs].
 
-[ab-test-class]: https://github.com/18F/identity-idp/blob/main/lib/ab_test.rb
-[ab-test-configs]: https://github.com/18F/identity-idp/blob/main/config/initializers/ab_tests.rb
+[ab-test-class]: ../lib/ab_test.rb
+[ab-test-configs]: ../config/initializers/ab_tests.rb
 
 ## Example
 
