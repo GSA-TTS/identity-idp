@@ -899,6 +899,28 @@ RSpec.describe Idv::VerifyInfoController do
               expect(@attempts_api_tracker).to receive(:idv_device_risk_assessment).once
               get :show
             end
+
+            it 'does not report the check that did not run as a failure' do
+              expect(@attempts_api_tracker).to receive(:idv_verification_submitted).with(
+                hash_including(success: true, failure_reason: nil),
+              )
+
+              get :show
+            end
+          end
+
+          context 'when the hybrid mobile device check raises an exception' do
+            let(:hybrid_mobile_review_status) { nil }
+            let(:hybrid_mobile_success) { false }
+            let(:exception) { 'Unexpected ThreatMetrix response' }
+            let(:hybrid_mobile_threatmetrix) { super().merge(exception:) }
+            let(:idv_result) { super().merge(success: false, exception:) }
+
+            it 'redirects to the warning page, like the check on the first device' do
+              get :show
+
+              expect(response).to redirect_to idv_session_errors_warning_url
+            end
           end
         end
 
