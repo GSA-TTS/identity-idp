@@ -1883,7 +1883,7 @@ nds.idv_welcome.consent_link: privacy and security
 nds.idv_welcome.how_we_protect_heading: How we protect your data
 nds.idv_welcome.how_we_protect_info: We only use what you enter to verify your identity with the Social Security Administration. Your information will never be shared or sold outside the government.
 nds.idv_welcome.id_types_mdl_and_passport_card: Have a U.S. passport book or card, driver’s license, mobile driver’s license or state ID card
-nds.idv_welcome.intro: '%{sp_name} needs you to verify your identity. Most people finish in about 7 minutes.'
+nds.idv_welcome.intro: '%{sp_name} needs you to verify your identity. Most people finish within 15 minutes.'
 nds.idv_welcome.title: Verify your identity
 nds.idv_welcome.what_youll_need: What you’ll need
 nds.in_person_barcode.cancel: Cancel barcode

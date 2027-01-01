@@ -1896,7 +1896,7 @@ nds.idv_welcome.consent_link: 隐私和安全
 nds.idv_welcome.how_we_protect_heading: 我们如何保护您的数据
 nds.idv_welcome.how_we_protect_info: 我们仅使用您输入的信息向社会保障局验证您的身份。您的信息绝不会在政府之外被共享或出售。
 nds.idv_welcome.id_types_mdl_and_passport_card: 持有美国护照本或护照卡、驾驶执照、移动驾驶执照或州身份证
-nds.idv_welcome.intro: '%{sp_name} 需要您验证身份。大多数人大约在 7 分钟内完成。'
+nds.idv_welcome.intro: '%{sp_name} 需要您验证身份。大多数人在 15 分钟内完成。'
 nds.idv_welcome.title: 验证您的身份
 nds.idv_welcome.what_youll_need: 您需要准备的内容
 nds.in_person_barcode.cancel: 取消条形码
