@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'ssn/itin step', :js do
+RSpec.feature 'ssn/itin step', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include DocAuthHelper
 

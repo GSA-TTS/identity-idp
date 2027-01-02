@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'forgot password step', :js do
+RSpec.feature 'forgot password step', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
 
   it 'goes to the forgot password page from the enter password page' do
