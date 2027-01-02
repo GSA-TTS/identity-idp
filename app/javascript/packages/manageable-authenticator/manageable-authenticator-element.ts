@@ -354,8 +354,8 @@ class ManageableAuthenticatorElement extends HTMLElement {
    * `reauthenticate-at` can miss (for example, when the device clock is behind). Sends the user to
    * reauthenticate, as that check would, and returns whether it did.
    */
-  #reauthenticateIfUnauthorized(response: Response): boolean {
-    if (response.status !== 401) {
+  #reauthenticateIfUnauthorized(response?: Response): boolean {
+    if (response?.status !== 401) {
       return false;
     }
 
