@@ -30,6 +30,8 @@
    national_phone = form.object.phone.present? ? Phonelib.parse(form.object.phone, selected[:iso]).national : nil
    phone_id = "#{form.object_name}_phone"
    error_id = "#{phone_id}-error"
+   # Optional: a server-side error for the number (e.g. from the form's errors[:phone]).
+   error_message = local_assigns[:error_message]
    failed_phone_numbers = local_assigns.fetch(:failed_phone_numbers, [])
    messages = {
      valueMissing: t('errors.messages.phone_required'),
@@ -97,12 +99,12 @@
             class: 'usa-phone-input__input',
             required: true,
             autocomplete: 'tel',
-            aria: { describedby: error_id, invalid: false },
+            aria: { describedby: error_id, invalid: error_message.present? },
           ) %>
     </span>
   </div>
-  <div id="<%= error_id %>" data-nds-phone-error aria-live="polite" hidden>
-    <p class="usa-error-message"></p>
-  </div>
+  <%= tag.div(id: error_id, data: { nds_phone_error: '' }, aria: { live: 'polite' }, hidden: error_message.blank?) do %>
+    <p class="usa-error-message"><% if error_message.present? %><%= render NDS::IconComponent.new(icon: :error) %><%= error_message %><% end %></p>
+  <% end %>
 <% end %>
 <%= javascript_packs_tag_once('input_component') %>
