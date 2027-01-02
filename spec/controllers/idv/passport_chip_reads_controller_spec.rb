@@ -56,17 +56,12 @@ RSpec.describe Idv::PassportChipReadsController do
   end
 
   describe '#show' do
-    it 'says what the server asks for and can check, from configuration' do
+    it 'asks for the chip photo when configured to' do
       allow(IdentityConfig.store).to receive(:passport_chip_portrait_requested).and_return(true)
-      allow(IdentityConfig.store).to receive(:passport_chip_digital_id_enabled).and_return(true)
-      allow(IdentityConfig.store).to receive(:passport_chip_digital_id_trusted_issuers)
-        .and_return('apple_identity_document' => ['-----BEGIN CERTIFICATE-----'])
 
       body = JSON.parse(get(:show, params: { 'document-capture-session' => uuid }).body)
 
-      expect(body).to include(
-        'portrait' => true, 'digital_id' => { 'apple_identity_document' => true },
-      )
+      expect(body).to include('portrait' => true)
     end
 
     subject(:response) { get :show, params: { 'document-capture-session' => uuid } }
@@ -381,38 +376,28 @@ RSpec.describe Idv::PassportChipReadsController do
           'verified' => false, 'error' => 'portrait_missing',
         )
       end
-    end
 
-    context 'with a digital ID on its own' do
-      let(:params) do
-        {
-          document_capture_session_uuid: uuid,
-          nonce:,
-          digital_id: {
-            format: 'apple_identity_document',
-            response: Base64.strict_encode64('encrypted'),
-          },
-        }
-      end
+      context 'and it was read' do
+        let(:photo) { "biometric header\xFF\xD8\xFFthis passport".b }
+        let(:chip_data_groups) { super().merge(2 => photo) }
 
-      before do
-        allow(IdentityConfig.store).to receive(:passport_chip_digital_id_enabled)
-          .and_return(true)
-      end
+        it 'keeps the photo for the selfie' do
+          expect(JSON.parse(response.body)).to include('verified' => true, 'next' => 'selfie')
+          expect(PassportChip::StoredPortrait.image_for(document_capture_session.uuid))
+            .to end_with('this passport'.b)
+        end
 
-      it 'is refused, because no issuer is trusted and no verifier is built' do
-        expect(JSON.parse(response.body)).to eq(
-          'verified' => false, 'error' => 'digital_id_no_trusted_issuer',
-        )
-      end
+        context 'but has no picture in it' do
+          let(:photo) { 'no picture here'.b }
 
-      it 'is refused when disabled' do
-        allow(IdentityConfig.store).to receive(:passport_chip_digital_id_enabled)
-          .and_return(false)
-
-        expect(JSON.parse(response.body)).to eq(
-          'verified' => false, 'error' => 'digital_id_unsupported',
-        )
+          it 'refuses the read, and keeps no photo from an earlier one' do
+            expect(JSON.parse(response.body)).to eq(
+              'verified' => false, 'error' => 'portrait_unreadable',
+            )
+            expect(document_capture_session.reload.load_result.success?).to eq(false)
+            expect(PassportChip::StoredPortrait.image_for(document_capture_session.uuid)).to be_nil
+          end
+        end
       end
     end
 

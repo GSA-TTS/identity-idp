@@ -132,6 +132,14 @@ RSpec.describe Users::EmailsController do
       end
     end
 
+    context 'when the only email address of the account is confirmed by now' do
+      before { stub_sign_in(create(:user, :fully_registered, email:)) }
+
+      it 'goes on to where the person was going' do
+        expect(response).to redirect_to(account_url)
+      end
+    end
+
     context 'without session email' do
       let(:email) { nil }
 

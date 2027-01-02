@@ -48,6 +48,9 @@ module Idv
   # @attr residential_resolution_vendor [String, nil]
   # @attr resolution_successful [Boolean, nil]
   # @attr resolution_vendor [String,nil]
+  # @attr digital_id_facial_match [Boolean, nil]
+  # @attr digital_evidence_type [String, nil]
+  # @attr verification_pathway [String, nil]
   # @attr selfie_check_performed [Boolean, nil]
   # @attr selfie_check_required [Boolean, nil]
   # @attr skip_doc_auth_from_handoff [Boolean, nil]
@@ -119,6 +122,9 @@ module Idv
       residential_resolution_vendor
       resolution_successful
       resolution_vendor
+      digital_id_facial_match
+      digital_evidence_type
+      verification_pathway
       selfie_check_performed
       selfie_check_required
       skip_doc_auth_from_handoff
@@ -160,8 +166,11 @@ module Idv
     end
 
     # @return [Profile]
+    # @param [String, nil] user_password
+    # @param [UnlockKeys::Vault, nil] unlock_key_vault Opened with a passkey, for an account with no
+    #   password
     def create_profile_from_applicant_with_password(
-      user_password, is_enhanced_ipp:, proofing_components:
+      user_password, is_enhanced_ipp:, proofing_components:, unlock_key_vault: nil
     )
       if current_user.has_establishing_in_person_enrollment?
         UspsInPersonProofing::EnrollmentHelper.schedule_in_person_enrollment(
@@ -182,13 +191,15 @@ module Idv
         )
       end
 
-      profile_maker = build_profile_maker(user_password)
+      profile_maker = build_profile_maker(user_password, unlock_key_vault)
       profile = ActiveRecord::Base.transaction do
         profile = profile_maker.save_profile(
           fraud_pending_reason: threatmetrix_fraud_pending_reason,
           gpo_verification_needed: gpo_verification_needed?,
           in_person_verification_needed: user_has_pending_enrollment,
           selfie_check_performed: session[:selfie_check_performed],
+          digital_id_facial_match: session[:digital_id_facial_match],
+          digital_evidence: session[:digital_evidence_type],
           proofing_components:,
           proofing_agent_requested: agent_proofed,
         )
@@ -537,12 +548,13 @@ module Idv
       user_session[:idv] || {}
     end
 
-    def build_profile_maker(user_password)
+    def build_profile_maker(user_password, unlock_key_vault)
       Idv::ProfileMaker.new(
         applicant: applicant,
         user: current_user,
         user_password: user_password,
         initiating_service_provider: service_provider,
+        unlock_key_vault:,
       )
     end
 

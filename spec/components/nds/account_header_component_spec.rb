@@ -65,6 +65,18 @@ RSpec.describe NDS::AccountHeaderComponent, type: :component do
     )
   end
 
+  context 'when the account has no email address' do
+    let(:user) { create(:user, email: nil) }
+
+    it 'shows what the menu is in its place' do
+      summary = rendered.at_css('.account-header__menu > summary')
+
+      expect(summary.at_css('.account-header__menu-email').text)
+        .to eq(t('nds.account_nav.account_menu'))
+      expect(summary.text.strip).to eq(t('nds.account_nav.account_menu'))
+    end
+  end
+
   context 'with a current navigation item' do
     let(:current) { 'security' }
 

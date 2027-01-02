@@ -36,6 +36,9 @@ RSpec.describe NativeAppAssociationPresenter do
       expect(opens_app.call('/openid_connect/authorize')).to eq(false)
       expect(opens_app.call('/api/saml/auth2027')).to eq(false)
       expect(opens_app.call('/sign_up/email/confirm')).to eq(false)
+
+      # The link that adds an email address to an account the app made
+      expect(opens_app.call('/add/email/confirm')).to eq(true)
     end
 
     it 'gives the app no links while none are listed' do

@@ -29,11 +29,36 @@ Rails.application.routes.draw do
     end
     get '/attempts-certs' => 'attempts_certs#index', as: :attempts_certs
 
+    namespace :app do
+      # Without `format: false`, `/api/app/passkey_sign_in.json` would also match, and wouldn't count
+      # toward the per-IP sign-in limit in Rack::Attack.
+      get '/passkey_sign_in' => 'passkey_sign_in#show', format: false
+      post '/passkey_sign_in' => 'passkey_sign_in#create', format: false
+    end
+
     namespace :proofing_agent do
       post '/search_user' => 'proofing_agent#search_user'
       post '/proof_user' => 'proofing_agent#proof_user'
       post '/result' => 'proofing_agent#result'
     end
+
+    namespace :verifier_agents, path: 'verifier_agent' do
+      get '/' => 'agents#show', as: :status
+      post '/verifications' => 'verifications#create', as: :verifications
+      get '/verifications/:id' => 'verifications#show', as: :verification
+      delete '/verifications/:id' => 'verifications#destroy'
+      get '/verifications/:id/evidence' => 'verifications#evidence_request', as: :evidence
+      post '/verifications/:id/evidence' => 'verifications#evidence'
+      post '/verifications/:id/attestation/challenge' => 'verifications#attestation_challenge',
+           as: :attestation_challenge
+      post '/verifications/:id/attestation' => 'verifications#attestation', as: :attestation
+      post '/verifications/:id/flag' => 'verifications#flag', as: :flag
+      get '/consent' => 'subjects#consent_request', as: :consent
+      post '/consent' => 'subjects#consent'
+      get '/subject' => 'subjects#show', as: :subject
+      post '/subject' => 'subjects#create'
+    end
+    put '/verifier_agents/roster' => 'verifier_agents/rosters#update', as: :verifier_agents_roster
 
     namespace :internal do
       get '/app_attestation/challenge' => 'app_attestation#challenge'
@@ -99,12 +124,18 @@ Rails.application.routes.draw do
 
   get '/api/service_provider' => 'service_provider#show', as: :service_provider_live_settings
   post '/api/service_provider' => 'service_provider#update'
+  post '/api/app/digital_id_sessions' => 'api/app/digital_id_sessions#create'
+  post '/api/app/digital_id_sessions/ssn' => 'api/app/digital_id_ssn#create'
   get '/api/service_provider/recent_errors' => 'service_provider#recent_errors'
   post '/api/verify/images' => 'idv/image_uploads#create'
+  get '/api/verify/digital_id' => 'idv/digital_id_presentations#show'
+  post '/api/verify/digital_id' => 'idv/digital_id_presentations#create'
   get '/api/verify/passport_chip' => 'idv/passport_chip_reads#show'
   post '/api/verify/passport_chip' => 'idv/passport_chip_reads#create'
   get '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#show'
   post '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#create'
+  get '/api/verify/passport_chip/selfie' => 'idv/passport_chip_selfies#show'
+  post '/api/verify/passport_chip/selfie' => 'idv/passport_chip_selfies#create'
   post '/api/logger' => 'frontend_log#create'
 
   get '/robots.txt' => 'robots#index'
@@ -149,6 +180,10 @@ Rails.application.routes.draw do
       get '/bounced' => 'users/sp_handoff_bounced#bounced'
       post '/' => 'users/sessions#create', as: :user_session
       delete '/logout' => 'users/sessions#destroy'
+
+      # Without `format: false`, `/login/passkey.json` would also match, and wouldn't count toward
+      # the per-IP sign-in limit in Rack::Attack.
+      post '/login/passkey' => 'users/passkey_login#create', as: :login_passkey, format: false
 
       get '/login/piv_cac' => 'users/piv_cac_login#new'
       get '/login/piv_cac_error' => 'users/piv_cac_login#error'
@@ -519,12 +554,24 @@ Rails.application.routes.draw do
       put '/hybrid_handoff' => 'hybrid_handoff#update'
       get '/choose_id_type' => 'choose_id_type#show'
       put '/choose_id_type' => 'choose_id_type#update'
+      get '/digital_id' => 'digital_id_app#show',
+          constraints: ->(request) { request.params['document-capture-session'].present? }
+      get '/digital_id' => 'digital_id#show'
+      post '/digital_id/request' => 'digital_id#new'
+      post '/digital_id' => 'digital_id#create'
+      delete '/digital_id' => 'digital_id#destroy'
       get '/passport_chip' => 'passport_chip_app#show',
           constraints: ->(request) { request.params['document-capture-session'].present? }
       get '/passport_chip' => 'passport_chip#show'
       delete '/passport_chip' => 'passport_chip#destroy'
       put '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#update'
       delete '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#destroy'
+      get '/digital_evidence' => 'digital_evidence#show'
+      get '/digital_evidence/selfie' => 'digital_evidence#selfie_capture'
+      post '/digital_evidence/selfie' => 'digital_evidence#selfie'
+      post '/digital_evidence/ssn' => 'digital_evidence#ssn'
+      post '/digital_evidence/address' => 'digital_evidence#address'
+      post '/digital_evidence/verify' => 'digital_evidence#verify'
       get '/link_sent' => 'link_sent#show'
       put '/link_sent' => 'link_sent#update'
       get '/link_sent/poll' => 'link_sent_poll#show'

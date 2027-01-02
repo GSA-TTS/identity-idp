@@ -54,6 +54,28 @@ RSpec.describe Users::DeleteController do
       end
     end
 
+    context 'with an account that has no password' do
+      let(:user) { create(:user, :with_webauthn_platform, email: nil, password: nil) }
+      subject(:delete) { post :delete }
+
+      before { stub_sign_in(user) }
+
+      it 'deletes it on the strength of a recent second factor' do
+        stub_analytics
+
+        expect { delete }.to change { User.exists?(user.id) }.from(true).to(false)
+        expect(response).to redirect_to(root_url)
+        expect(@analytics).to have_logged_event('Account Delete submitted', success: true)
+      end
+
+      it 'asks for the second factor again after a while, and deletes nothing' do
+        expire_reauthn_window
+
+        expect { delete }.not_to change { User.exists?(user.id) }.from(true)
+        expect(response).to redirect_to(login_two_factor_options_path)
+      end
+    end
+
     it 'redirects to the root path' do
       stub_signed_in_user
       delete

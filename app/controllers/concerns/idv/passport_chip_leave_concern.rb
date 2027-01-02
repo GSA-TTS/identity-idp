@@ -33,9 +33,10 @@ module Idv
       back_to_capture
     end
 
-    # The passkey held for the capture session whose link is being withdrawn
-    # goes with it
+    # The face picture and the passkey held for the capture session whose link
+    # is being withdrawn go with it
     def discard_passport_chip_hand_off(capture_session)
+      PassportChip::StoredPortrait.discard(capture_session.uuid)
       PassportChip::PendingPasskey.discard(capture_session.uuid)
     end
 

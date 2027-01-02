@@ -50,6 +50,7 @@ class User < ApplicationRecord
   has_many :app_push_devices, dependent: :destroy, inverse_of: :user
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy
+  has_one :unlock_key, dependent: :destroy
   has_many :service_providers,
            through: :identities,
            source: :service_provider_record
@@ -453,7 +454,9 @@ class User < ApplicationRecord
       digits: TwoFactorAuthenticatable::OTP_LENGTH,
       interval: IdentityConfig.store.totp_code_interval,
     }
-    ROTP::TOTP.new(otp_secret_key, options).provisioning_uri(last_sign_in_email_address.email)
+    # An account made from an ID in the native app can have no email address to name it by
+    account_name = last_sign_in_email_address&.email || APP_NAME
+    ROTP::TOTP.new(otp_secret_key, options).provisioning_uri(account_name)
   end
 
   def qrcode(otp_secret_key)

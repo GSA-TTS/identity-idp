@@ -7,6 +7,7 @@ module Idv
   # the app attestation over the request.
   module NativeAppCaptureConcern
     extend ActiveSupport::Concern
+    include CaptureWithoutAccountConcern
 
     included do
       prepend_before_action :skip_session_expiration
@@ -30,6 +31,8 @@ module Idv
         render json: { error: 'not_found' }, status: :not_found
       elsif document_capture_session.cancelled_at
         render json: { error: 'cancelled' }, status: :gone
+      elsif !capture_session_held?
+        render json: { error: 'claimed' }, status: :conflict
       elsif rate_limiter.limited?
         render json: { error: 'rate_limited' }, status: :too_many_requests
       end
@@ -43,10 +46,7 @@ module Idv
     end
 
     def rate_limiter
-      @rate_limiter ||= RateLimiter.new(
-        user: document_capture_session.user,
-        rate_limit_type: :idv_doc_auth,
-      )
+      capture_rate_limiter
     end
 
     def issue_nonce(key, extra = {})

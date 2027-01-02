@@ -507,6 +507,20 @@ module AnalyticsEvents
     track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
   end
 
+  # @param [String] user_id The new account
+  # A wallet ID or passport checked in the native app made an account with no email and no password
+  def app_digital_id_account_created(user_id:, **extra)
+    track_event(:app_digital_id_account_created, user_id:, **extra)
+  end
+
+  # @param [Boolean] success Whether the check was started
+  # @param [Symbol, nil] error Why not: attestation, consent_required or rate_limited
+  # Someone with no account agreed to an identity check and started one in the native app, with a
+  # wallet ID or passport
+  def app_digital_id_session_started(success:, error: nil, **extra)
+    track_event(:app_digital_id_session_started, success:, error:, **extra)
+  end
+
   # @param [Integer] notice_count How many lines of activity were listed
   # @param [Integer] unread_count How many of them are new since the list was last opened
   # Someone opened their account activity in the native app
@@ -1665,6 +1679,92 @@ module AnalyticsEvents
       checked: checked,
       **extra,
     )
+  end
+
+  # @param ["mdl_wallet","platform_wallet_id","passport_chip"] evidence Which signed
+  #   credential the server verified
+  # @param ["digital_evidence","biometric"] pathway The NIST SP 800-63A-4 IAL2 verification
+  #   pathway (section 4.2.6) the person was verified to the evidence by
+  # A native app's document step was satisfied by an ID the server verified itself, from a
+  # phone's wallet or a passport chip, without document photos
+  def idv_digital_evidence_accepted(evidence:, pathway: nil, **extra)
+    track_event(:idv_digital_evidence_accepted, evidence:, pathway:, **extra)
+  end
+
+  # @param [String] error Why the evidence was not taken: document_step_not_reached,
+  #   evidence_missing, evidence_not_accepted, facial_match_required, selfie_required,
+  #   verification_to_evidence_required, issuer_not_accepted, expiry_missing or
+  #   pathway_unavailable
+  # @param ["mdl_wallet","platform_wallet_id","passport_chip",nil] evidence Which signed
+  #   credential was on the capture session, if any
+  # A native app asked to go on from the document step with digital evidence, and was refused
+  def idv_digital_evidence_refused(error:, evidence: nil, **extra)
+    track_event(:idv_digital_evidence_refused, error:, evidence:, **extra)
+  end
+
+  # @param [String] action The JSON step the app called: show, ssn, address or verify
+  # @param [String, nil] step The step the app was told comes next
+  # @param [String, nil] resolution For the identity resolution check: pending or ready
+  # @param [String, nil] error The failure code the app was given
+  # A native app on the digital evidence path was told its next step
+  def idv_digital_evidence_step_answered(action:, step: nil, resolution: nil, error: nil, **extra)
+    track_event(:idv_digital_evidence_step_answered, action:, step:, resolution:, error:, **extra)
+  end
+
+  # @param [String, nil] via Whether they used the page's button or navigated away
+  # The person left the page that offers a wallet ID, to choose another kind of ID
+  def idv_digital_id_left(via: nil, **extra)
+    track_event(:idv_digital_id_left, via:, **extra)
+  end
+
+  # @param ["web","app"] source Whether a browser or the native app will ask the wallet
+  # @param [Array<String>] formats The presentation formats offered
+  # A request for a digital ID from a phone's wallet was issued
+  def idv_digital_id_requested(source:, formats:, **extra)
+    track_event(:idv_digital_id_requested, source:, formats:, **extra)
+  end
+
+  # @param [Boolean] success Whether the presentation was verified and stored
+  # @param [Symbol, nil] error Which check refused it
+  # @param ["web","app"] source Whether a browser or the native app asked the wallet
+  # @param [String, nil] format The presentation format
+  # @param [String, nil] doc_type The document type presented
+  # @param [String, nil] issuer The subject of the trusted issuer certificate
+  # @param [Boolean, nil] attested Whether the request carried a verified app attestation
+  # @param [Boolean] satisfies_facial_match Whether it was let stand in for the selfie
+  # @param [Integer, nil] submit_attempts Attempts counted against the document rate limit
+  # A digital ID from a phone's wallet was submitted
+  def idv_digital_id_submitted(
+    success:,
+    source:,
+    error: nil,
+    format: nil,
+    doc_type: nil,
+    issuer: nil,
+    attested: nil,
+    satisfies_facial_match: false,
+    submit_attempts: nil,
+    **extra
+  )
+    track_event(
+      :idv_digital_id_submitted,
+      success:,
+      source:,
+      error:,
+      format:,
+      doc_type:,
+      issuer:,
+      attested:,
+      satisfies_facial_match:,
+      submit_attempts:,
+      **extra,
+    )
+  end
+
+  # @param [Boolean] app_link Whether the page was reached from the link the app claims
+  # The page that offers to verify with a digital ID was visited
+  def idv_digital_id_visited(app_link:, **extra)
+    track_event(:idv_digital_id_visited, app_link:, **extra)
   end
 
   # @param [String] step_name
@@ -5171,14 +5271,6 @@ module AnalyticsEvents
     track_event('IdV: Not verified visited', **extra)
   end
 
-  # @param [Boolean] success Whether the presentation verified and named the passport's holder
-  # @param [Symbol, nil] error Which check refused it
-  # @param [String, nil] format The presentation format the app named
-  # A native app submitted a digital ID to tie a person to a passport chip read
-  def idv_passport_chip_digital_id_submitted(success:, error: nil, format: nil, **extra)
-    track_event(:idv_passport_chip_digital_id_submitted, success:, error:, format:, **extra)
-  end
-
   # @param [String, nil] placement Where the person had taken the offer
   # @param [String, nil] flow_path Whether they were in the standard or the hybrid flow
   # @param [String, nil] via Whether they used the page's button or navigated away
@@ -5259,6 +5351,67 @@ module AnalyticsEvents
       signature_scheme:,
       trust_bundle_age_days:,
       app_version:,
+      **extra,
+    )
+  end
+
+  # @param [String, nil] capture The kind of capture the comparison service asks the app to run
+  # A native app asked to compare a selfie with the photo from a passport chip
+  def idv_passport_chip_selfie_requested(capture: nil, **extra)
+    track_event(:idv_passport_chip_selfie_requested, capture:, **extra)
+  end
+
+  # @param [Boolean] success Whether the faces matched and the capture was accepted as live
+  # @param [Symbol, nil] error Why it was refused
+  # @param [Boolean] attested Whether the request carried a verified app attestation
+  # @param [Boolean] liveness_required Whether a judgment that the capture is live is required
+  # @param [Boolean, nil] match Whether the comparison service found the faces to match
+  # @param [Boolean, nil] live Whether the service judged the capture live, nil when it does not
+  # @param [Float, nil] score The service's similarity score
+  # @param [Float, nil] threshold The threshold the score was held to
+  # @param [String, nil] vendor The comparison service
+  # @param [String, nil] model The model the service used
+  # @param [String, nil] version The version of that model
+  # @param [Boolean, nil] usable False when the capture was too poor to compare
+  # @param [Float, nil] liveness_score The service's confidence that the capture was live
+  # @param [String, nil] liveness_provider What the app says prompted the live capture
+  # @param [Hash, nil] liveness_transcript What the app says it asked for and saw, never decisive
+  # A native app sent a selfie to compare with the photo from a passport chip
+  def idv_passport_chip_selfie_submitted(
+    success:,
+    error: nil,
+    attested: false,
+    liveness_required: true,
+    match: nil,
+    live: nil,
+    score: nil,
+    threshold: nil,
+    vendor: nil,
+    model: nil,
+    version: nil,
+    usable: nil,
+    liveness_score: nil,
+    liveness_provider: nil,
+    liveness_transcript: nil,
+    **extra
+  )
+    track_event(
+      :idv_passport_chip_selfie_submitted,
+      success:,
+      error:,
+      attested:,
+      liveness_required:,
+      match:,
+      live:,
+      score:,
+      threshold:,
+      vendor:,
+      model:,
+      version:,
+      usable:,
+      liveness_score:,
+      liveness_provider:,
+      liveness_transcript:,
       **extra,
     )
   end
@@ -7519,6 +7672,8 @@ module AnalyticsEvents
   # @param [String[], nil] webauthn_transports WebAuthn transports recorded when the credential was
   #   registered. Describes credential capability, not the transport used for this ceremony.
   # @param [Hash, nil] authenticator_data_flags WebAuthn authenticator data flags for creds
+  # @param [Boolean, nil] passkey_sign_in Whether the user signed in with a passkey from the
+  #   sign-in page, without an email address and password
   # Multi-Factor Authentication
   def multi_factor_auth(
     success:,
@@ -7549,6 +7704,7 @@ module AnalyticsEvents
     webauthn_verification_auto_prompted: nil,
     webauthn_transports: nil,
     authenticator_data_flags: nil,
+    passkey_sign_in: nil,
     **extra
   )
     track_event(
@@ -7581,6 +7737,7 @@ module AnalyticsEvents
       webauthn_verification_auto_prompted:,
       webauthn_transports:,
       authenticator_data_flags:,
+      passkey_sign_in:,
       **extra,
     )
   end
@@ -8483,6 +8640,62 @@ module AnalyticsEvents
   # Tracks when passkey authentication is initiated
   def passkey_authentication_initiated
     track_event(:passkey_authentication_initiated)
+  end
+
+  # @param [Boolean] success Whether the passkey assertion was valid
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [Boolean] user_locked_out Whether the account is locked from too many failed attempts
+  # @param [Boolean, nil] new_device Whether the user is authenticating from a new device
+  # @param [Boolean] sp_request_url_present Whether the user is signing in to a partner application
+  # @param [Integer, nil] webauthn_configuration_id Database ID of WebAuthn configuration
+  # @param [String, nil] webauthn_aaguid AAGUID value of WebAuthn configuration
+  # @param [String[], nil] webauthn_transports WebAuthn transports recorded when the credential was
+  #   registered. Describes credential capability, not the transport used for this ceremony.
+  # @param [Hash, nil] authenticator_data_flags WebAuthn authenticator data flags for the assertion
+  # @param [String, nil] frontend_error Name of error that occurred in frontend during submission
+  # @param [Boolean, nil] native_app Whether the passkey was submitted by the native app
+  # User submitted a passkey (face or touch unlock) from the sign-in page or the native app, in
+  # place of an email address and password
+  def passkey_sign_in_submitted(
+    success:,
+    user_locked_out:,
+    new_device:,
+    sp_request_url_present:,
+    error_details: nil,
+    webauthn_configuration_id: nil,
+    webauthn_aaguid: nil,
+    webauthn_transports: nil,
+    authenticator_data_flags: nil,
+    frontend_error: nil,
+    native_app: nil,
+    **extra
+  )
+    track_event(
+      :passkey_sign_in_submitted,
+      success:,
+      error_details:,
+      user_locked_out:,
+      new_device:,
+      sp_request_url_present:,
+      webauthn_configuration_id:,
+      webauthn_aaguid:,
+      webauthn_transports:,
+      authenticator_data_flags:,
+      frontend_error:,
+      native_app:,
+      **extra,
+    )
+  end
+
+  # @param [String] outcome What the passkey did: "unlocked" when it opened the user's encrypted
+  #   profile attributes and site key, "wrapped" when it can open them from now on, "pending" when
+  #   it will be able to once the password is entered, "unsupported" when the browser or passkey
+  #   returned no PRF result, or "failed"
+  # @param [String, nil] error Class of the error that occurred, when the outcome is "failed"
+  # A passkey that supports the WebAuthn PRF extension was used to open, or to be able to open,
+  # the user's encrypted profile attributes and site key in place of their password
+  def passkey_unlock_attempted(outcome:, error: nil, **extra)
+    track_event(:passkey_unlock_attempted, outcome:, error:, **extra)
   end
 
   # Tracks the health of the DoS Passports API
@@ -10189,6 +10402,341 @@ module AnalyticsEvents
       'Vendor Outage',
       redirect_from: redirect_from,
       vendor_status: vendor_status,
+      **extra,
+    )
+  end
+
+  # An agent attested, with a fresh passkey, that the document's photo is the person present
+  # @param [Boolean] success Whether the attestation was accepted
+  # @param [String, nil] error Why it was refused
+  # @param [String, nil] statement Which attestation text the agent agreed to
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_attestation_submitted(
+    success:,
+    error:,
+    statement:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_attestation_submitted,
+      success:,
+      error:,
+      statement:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # A person consented, on their own phone, to be verified by an agent
+  # @param [Boolean] success Whether the consent was accepted
+  # @param [String, nil] error Why it was refused
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_consent_submitted(
+    success:,
+    error:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_consent_submitted,
+      success:,
+      error:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent's phone sent the document it read from the person in front of them
+  # @param [Boolean] success Whether the document was verified
+  # @param [String, nil] error Why it was refused
+  # @param [String, nil] evidence_kind passport_chip, mdl_proximity or mock_document
+  # @param [String, nil] document_type The kind of document
+  # @param [String, nil] document_issuer The issuing country or state
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_evidence_submitted(
+    success:,
+    error:,
+    evidence_kind:,
+    document_type:,
+    document_issuer:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_evidence_submitted,
+      success:,
+      error:,
+      evidence_kind:,
+      document_type:,
+      document_issuer:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent flagged a verification as possible fraud, which ended it
+  # @param [String] reason Why: face_mismatch, document_tampered, coercion_suspected,
+  #   impersonation_suspected or other
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_fraud_flagged(
+    reason:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_fraud_flagged,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # A request to the agent API came from an account that is not an active agent
+  # @param [String] reason Why the request was refused
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_request_refused(
+    reason:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_request_refused,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # The Partner Portal pushed a team's roster of verifier agents
+  # @param [Boolean] success Whether the roster was accepted
+  # @param [String] team_uuid The Partner Portal team
+  # @param [Integer] agent_count How many entries were accepted
+  # @param [Integer] linked_count How many entries matched a Login.gov account
+  # @param [Hash, nil] errors Why the roster was refused
+  def verifier_agent_roster_updated(
+    success:,
+    team_uuid:,
+    agent_count:,
+    linked_count:,
+    errors: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_roster_updated,
+      success:,
+      team_uuid:,
+      agent_count:,
+      linked_count:,
+      errors:,
+      **extra,
+    )
+  end
+
+  # The app asked whether the signed-in account is an active agent
+  # @param [Boolean] active Whether it is
+  # @param [String, nil] reason Why someone on a roster is not: training_expired, device_not_managed
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_status_requested(
+    active:,
+    verifier_agent:,
+    reason: nil,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_status_requested,
+      active:,
+      reason:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # A person being verified added their Social Security number, phone and address on their own phone
+  # @param [Boolean] success Whether proofing started
+  # @param [String, nil] error Why it did not
+  # @param [Array<String>, nil] risk_signals Signs of collusion found (VerifierAgents::RiskSignals)
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_subject_submitted(
+    success:,
+    error:,
+    verifier_agent:,
+    risk_signals: nil,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_subject_submitted,
+      success:,
+      error:,
+      risk_signals:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent cancelled a verification
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_verification_cancelled(
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_verification_cancelled,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
+      **extra,
+    )
+  end
+
+  # An agent started a verification
+  # @param [Boolean] success Whether it started
+  # @param [String, nil] error Why it did not
+  # @param [Hash] verifier_agent The agent's roster entry ID, team UUID, agency ID and location ID
+  # @param [String, nil] verification_id The verification's UUID
+  # @param [String, nil] subject_user_id The UUID of the account being verified, once it consented
+  # @param [String, nil] verification_pathway The SP 800-63A-4 section 4.2.6 pathway: non_biometric
+  # @param [String, nil] comparison_method How the face was compared: visual_comparison_by_agent
+  # @param [String, nil] attendance Where the agent was: on_site
+  def verifier_agent_verification_started(
+    success:,
+    error:,
+    verifier_agent:,
+    verification_id: nil,
+    subject_user_id: nil,
+    verification_pathway: nil,
+    comparison_method: nil,
+    attendance: nil,
+    **extra
+  )
+    track_event(
+      :verifier_agent_verification_started,
+      success:,
+      error:,
+      verifier_agent:,
+      verification_id:,
+      subject_user_id:,
+      verification_pathway:,
+      comparison_method:,
+      attendance:,
       **extra,
     )
   end

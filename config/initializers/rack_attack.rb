@@ -17,6 +17,17 @@ module Rack
       paths << "/#{locale}"
     end.freeze
 
+    # Passkey sign-in has no email address, so it counts toward the per-IP sign-in limit but not
+    # the per-email-and-IP blocklist. The native app has a path of its own.
+    PASSKEY_SIGN_IN_PATHS =
+      IdentityConfig.store.available_locales.reduce(
+        ['/login/passkey', '/api/app/passkey_sign_in'],
+      ) do |paths, locale|
+        paths << "/#{locale}/login/passkey"
+      end.freeze
+
+    LOGINS_PER_IP_PATHS = (SIGN_IN_PATHS + PASSKEY_SIGN_IN_PATHS).freeze
+
     # If the app is behind a load balancer, `ip` will return the IP of the
     # load balancer instead of the actual IP the request came from, and since
     # all requests will seem to come from the same IP, throttling will be
@@ -121,7 +132,7 @@ module Rack
         limit: IdentityConfig.store.logins_per_ip_limit,
         period: IdentityConfig.store.logins_per_ip_period,
       ) do |req|
-        req.remote_ip if SIGN_IN_PATHS.include?(req.path) && req.post?
+        req.remote_ip if LOGINS_PER_IP_PATHS.include?(req.path) && req.post?
       end
     else
       throttle(
@@ -129,7 +140,7 @@ module Rack
         limit: IdentityConfig.store.logins_per_ip_limit,
         period: IdentityConfig.store.logins_per_ip_period,
       ) do |req|
-        req.remote_ip if SIGN_IN_PATHS.include?(req.path) && req.post?
+        req.remote_ip if LOGINS_PER_IP_PATHS.include?(req.path) && req.post?
       end
     end
 

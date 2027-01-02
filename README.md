@@ -75,12 +75,15 @@ make test     # run everything
 - [A/B testing](docs/ab-testing.md)
 - [Differences from OpenID Connect](docs/openid-connect-differences.md)
 - [Attempts API definition](docs/attempts-api/openapi.yml)
+- [Identity verification with digital evidence](docs/idv-digital-evidence.md)
 - [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
+- [Verifier agents](docs/verifier-agents.md)
 
 **How to**
 
 - [Develop locally](docs/local-development.md)
 - [Test on a phone](docs/mobile.md)
+- [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
 - [Upgrade the Acuant SDK](docs/sdk-upgrade.md)
 - [Fix a local setup problem](docs/troubleshooting.md)
 

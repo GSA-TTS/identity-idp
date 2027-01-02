@@ -107,6 +107,23 @@ RSpec.describe Users::PasswordsController do
         expect(controller.user_session[:personal_key]).to be_nil
       end
 
+      it 'goes back to an ID check that was waiting for a first password, once' do
+        user = create(:user, :with_webauthn_platform, email: nil, password: nil)
+        stub_sign_in(user)
+        controller.user_session[:creating_password_for_idv] = true
+        params = {
+          password: 'salty new password',
+          password_confirmation: 'salty new password',
+        }
+
+        patch :update, params: { update_user_password_form: params }
+        expect(response).to redirect_to idv_enter_password_url
+        expect(user.reload.valid_password?('salty new password')).to eq(true)
+
+        patch :update, params: { update_user_password_form: params }
+        expect(response).to redirect_to account_url
+      end
+
       it 'updates the user password and regenerates personal key' do
         user = create(:user, :proofed)
         stub_sign_in(user)

@@ -7,7 +7,7 @@ RSpec.describe TwoFactorLoginOptionsPresenter do
   include ActionView::Helpers::DateHelper
   include Rails.application.routes.url_helpers
 
-  let(:user) { User.new }
+  let(:user) { build(:user) }
   let(:view) { ActionController::Base.new.view_context }
   let(:phishing_resistant_required) { false }
   let(:piv_cac_required) { false }

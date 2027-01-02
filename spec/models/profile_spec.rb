@@ -186,6 +186,22 @@ RSpec.describe Profile do
     end
   end
 
+  describe '#encrypt_pii_with_unlock_key' do
+    let(:vault) { instance_double(UnlockKeys::Vault, encrypt_pii: 'opened by a passkey') }
+
+    it 'stores what a passkey and the personal key open, and nothing for a password' do
+      profile.encrypt_pii_with_unlock_key(pii, vault)
+
+      expect(vault).to have_received(:encrypt_pii).with(pii)
+      expect(profile.encrypted_pii_unlock_key_multi_region).to eq('opened by a passkey')
+      expect(profile.encrypted_pii_multi_region).to be_nil
+      personal_key = PersonalKeyGenerator.new(user).normalize(profile.personal_key)
+      expect(profile.recover_pii(personal_key)).to eq(pii)
+      expect(profile.ssn_signature).to be_present
+      expect(profile.name_zip_birth_year_signature).to be_present
+    end
+  end
+
   describe '#encrypt_pii' do
     subject(:encrypt_pii) { profile.encrypt_pii(pii, user.password) }
 
@@ -208,6 +224,14 @@ RSpec.describe Profile do
       expect(profile.encrypted_pii_recovery_multi_region).to be_present
       expect(profile.encrypted_pii_recovery_multi_region).to_not match 'Jane'
       expect(profile.encrypted_pii_recovery_multi_region).to_not match(ssn)
+    end
+
+    it 'drops the passkey-openable copy, which the new ciphertext may no longer match' do
+      profile.encrypted_pii_unlock_key_multi_region = 'stale copy'
+
+      encrypt_pii
+
+      expect(profile.encrypted_pii_unlock_key_multi_region).to be_nil
     end
 
     it 'generates new personal key' do

@@ -235,6 +235,7 @@ RSpec.describe NativeAppPage do
         user: { id: 'AgEAAAAAAAA', name: 'person@example.com' },
         exclude: %w[YWJj_w ZGVm],
         platform: true,
+        user_verification: 'required',
         form: 0,
         encoding: 'base64',
       )
@@ -243,6 +244,30 @@ RSpec.describe NativeAppPage do
         attestation_object: 'attestation_object',
         client_data_json: 'client_data_json',
       )
+    end
+
+    context 'when it is for a security key' do
+      let(:html) do
+        super().sub('name="platform_authenticator" value="true"', 'name="platform_authenticator"')
+      end
+
+      it 'asks for no more than a touch' do
+        expect(page[:webauthn]).to include(platform: false, user_verification: 'discouraged')
+      end
+    end
+
+    it 'asks for a PRF result only when the page does' do
+      expect(page[:webauthn]).to_not have_key(:prf_salt)
+      expect(page[:webauthn][:fields]).to_not have_key(:prf_output)
+    end
+
+    context 'when the page asks for a PRF result' do
+      let(:html) { super().sub('<form ', '<form data-prf-salt="+/8=" ') }
+
+      it 'gives the salt as a native passkey API takes it, and the field for the result' do
+        expect(page[:webauthn]).to include(prf_salt: '-_8')
+        expect(page[:webauthn][:fields]).to include(prf_output: 'prf_output')
+      end
     end
   end
 
@@ -304,6 +329,21 @@ RSpec.describe NativeAppPage do
         user_challenge: [1, 2, 3],
         credentials: [{ 'id' => 'YWJj', 'transports' => ['internal'] }],
       )
+    end
+
+    it 'does not have the phone check who is holding it' do
+      expect(page[:webauthn]).to include(kind: 'get', user_verification: 'discouraged')
+      expect(page[:webauthn]).to_not have_key(:prf_salt)
+      expect(page[:webauthn][:fields]).to_not have_key(:prf_output)
+    end
+
+    context 'when the page asks for a PRF result' do
+      let(:html) { super().sub('data-user', 'data-prf-salt="+/8=" data-user') }
+
+      it 'gives the salt, and has the phone check who is holding it' do
+        expect(page[:webauthn]).to include(prf_salt: '-_8', user_verification: 'required')
+        expect(page[:webauthn][:fields]).to include(prf_output: 'prf_output')
+      end
     end
   end
 
@@ -609,6 +649,18 @@ RSpec.describe NativeAppPage do
       expect(page[:forms].last).to eq(id: 'sign_out', action: '/logout', method: 'delete')
       expect(page[:forms].first[:fields].map { |field| field[:mask] })
         .to eq(%w[month day year date])
+    end
+  end
+
+  context 'with a controller that has more than one page' do
+    it 'is described by its action' do
+      screens = %w[show add verify confirm_delete].map do |action_name|
+        described_class.new(
+          html:, controller_path: 'users/emails', action_name:, path:, csrf_token: 'token',
+        ).screen
+      end
+
+      expect(screens).to eq(%w[add_email add_email add_email_sent other])
     end
   end
 

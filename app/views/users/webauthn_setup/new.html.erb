@@ -30,11 +30,11 @@
         method: :patch,
         html: {
           id: 'webauthn-form',
-          data: { auto_trigger: @auto_trigger || nil },
+          data: { auto_trigger: @auto_trigger || nil, prf_salt: (UnlockKeys::Vault.prf_salt if @platform_authenticator) },
         },
       ) do |f| %>
     <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
-    <%= hidden_field_tag :user_email, current_user.last_sign_in_email_address.email, id: 'user_email' %>
+    <%= hidden_field_tag :user_email, current_user.last_sign_in_email_address&.email || APP_NAME, id: 'user_email' %>
     <%= hidden_field_tag :user_challenge, user_session[:webauthn_challenge].to_json, id: 'user_challenge' %>
     <%= hidden_field_tag :exclude_credentials, @exclude_credentials&.join(','), id: 'exclude_credentials' %>
     <%= hidden_field_tag :webauthn_id, '', id: 'webauthn_id' %>
@@ -42,6 +42,9 @@
     <%= hidden_field_tag :client_data_json, '', id: 'client_data_json' %>
     <%= hidden_field_tag :authenticator_data_value, '', id: 'authenticator_data_value' %>
     <%= hidden_field_tag :transports, '', id: 'transports' %>
+    <% if @platform_authenticator && UnlockKeys::Vault.enabled? %>
+      <%= hidden_field_tag :prf_output, '', id: 'prf_output', autocomplete: 'off' %>
+    <% end %>
     <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
 
     <%= render NDS::FormPageComponent.new(
@@ -165,11 +168,11 @@
       html: {
         class: 'margin-top-4 margin-bottom-1',
         id: 'webauthn-form',
-        data: { auto_trigger: @auto_trigger || nil },
+        data: { auto_trigger: @auto_trigger || nil, prf_salt: (UnlockKeys::Vault.prf_salt if @platform_authenticator) },
       },
     ) do |f| %>
   <%= hidden_field_tag :user_id, current_user.id, id: 'user_id' %>
-  <%= hidden_field_tag :user_email, current_user.last_sign_in_email_address.email, id: 'user_email' %>
+  <%= hidden_field_tag :user_email, current_user.last_sign_in_email_address&.email || APP_NAME, id: 'user_email' %>
   <%= hidden_field_tag :user_challenge, user_session[:webauthn_challenge].to_json, id: 'user_challenge' %>
   <%= hidden_field_tag :exclude_credentials, @exclude_credentials&.join(','), id: 'exclude_credentials' %>
   <%= hidden_field_tag :webauthn_id, '', id: 'webauthn_id' %>
@@ -177,6 +180,9 @@
   <%= hidden_field_tag :client_data_json, '', id: 'client_data_json' %>
   <%= hidden_field_tag :authenticator_data_value, '', id: 'authenticator_data_value' %>
   <%= hidden_field_tag :transports, '', id: 'transports' %>
+  <% if @platform_authenticator && UnlockKeys::Vault.enabled? %>
+    <%= hidden_field_tag :prf_output, '', id: 'prf_output', autocomplete: 'off' %>
+  <% end %>
 
   <%= hidden_field_tag :platform_authenticator, @platform_authenticator, id: 'platform_authenticator' %>
   <% if !@platform_authenticator %>

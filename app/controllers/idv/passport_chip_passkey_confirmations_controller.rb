@@ -18,16 +18,9 @@ module Idv
     before_action :confirm_signed_in_recently, only: :update
 
     def update
-      configuration = pending && current_user.webauthn_configurations.create(
-        credential_public_key: pending.credential_public_key,
-        credential_id: pending.credential_id,
-        name: unique_name(pending.name.presence || DeviceName.from_user_agent(request.user_agent)),
-        platform_authenticator: true,
-        transports: pending.transports,
-        authenticator_data_flags: pending.authenticator_data_flags,
-        aaguid: pending.aaguid,
+      success = pending.present? && pending.add_to(
+        current_user, default_name: DeviceName.from_user_agent(request.user_agent)
       )
-      success = configuration&.persisted? == true
       if success
         PassportChip::PendingPasskey.discard(uuid)
         send_mfa_added_email(event_type: :webauthn_platform_added)
@@ -60,11 +53,6 @@ module Idv
     def pending
       return @pending if defined?(@pending)
       @pending = uuid.present? ? PassportChip::PendingPasskey.for(uuid) : nil
-    end
-
-    def unique_name(name)
-      taken = current_user.webauthn_configurations.where('name LIKE ?', "#{name}%").count
-      taken.zero? ? name : "#{name} (#{taken})"
     end
   end
 end

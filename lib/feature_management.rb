@@ -109,6 +109,13 @@ class FeatureManagement
       IdentityConfig.store.native_app_attestation_enabled
   end
 
+  # A wallet ID from the native app is accepted only with a verified app
+  # attestation, so that path is on only when attestation is too.
+  def self.digital_id_in_app_enabled?
+    IdentityConfig.store.digital_id_in_app_enabled &&
+      IdentityConfig.store.native_app_attestation_enabled
+  end
+
   def self.doc_capture_polling_enabled?
     IdentityConfig.store.doc_capture_polling_enabled
   end
@@ -229,6 +236,18 @@ class FeatureManagement
     IdentityConfig.store.idv_proofing_agent_enabled
   end
 
+  # Agency verifier agents run on the proofing agent pipeline, so both must be on.
+  def self.verifier_agents_enabled?
+    IdentityConfig.store.verifier_agents_enabled &&
+      IdentityConfig.store.idv_proofing_agent_enabled
+  end
+
+  # Documents typed in by hand, for trying the flow outside production only.
+  def self.verifier_agents_mock_evidence_enabled?
+    IdentityConfig.store.verifier_agents_mock_evidence_enabled &&
+      !(Identity::Hostdata.in_datacenter? && Identity::Hostdata.env == 'prod')
+  end
+
   def self.idv_proofing_agent_passport_enabled?
     IdentityConfig.store.idv_proofing_agent_passport_enabled
   end
@@ -244,5 +263,17 @@ class FeatureManagement
 
   def self.webauthn_verification_auto_prompt?
     IdentityConfig.store.feature_webauthn_verification_auto_prompt_enabled
+  end
+
+  # @returns [Boolean] Whether a user can sign in with a passkey (face or touch unlock) directly
+  #   from the sign-in page, without first entering an email address and password.
+  def self.passkey_sign_in_enabled?
+    IdentityConfig.store.feature_passkey_sign_in_enabled
+  end
+
+  # @returns [Boolean] Whether a passkey that supports the WebAuthn PRF extension can open a user's
+  #   verified profile attributes and site key, in place of their password.
+  def self.passkey_unlock_enabled?
+    IdentityConfig.store.feature_passkey_unlock_enabled
   end
 end

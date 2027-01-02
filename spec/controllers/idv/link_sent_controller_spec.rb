@@ -23,6 +23,14 @@ RSpec.describe Idv::LinkSentController do
 
       expect(subject.idv_session.source_check_vendor).to be_nil
     end
+
+    it 'clears the facial match from a wallet ID when undone' do
+      subject.idv_session.digital_id_facial_match = true
+
+      described_class.step_info.undo_step.call(idv_session: subject.idv_session, user:)
+
+      expect(subject.idv_session.digital_id_facial_match).to be_nil
+    end
   end
 
   describe 'before_actions' do
@@ -177,6 +185,7 @@ RSpec.describe Idv::LinkSentController do
 
         allow(load_result).to receive(:success?).and_return(load_result_success)
         allow(load_result).to receive(:selfie_check_passed?).and_return(false)
+        allow(load_result).to receive(:digital_id).and_return(nil)
         allow(load_result).to receive(:errors).and_return({ message: 'an error message' })
         allow(load_result).to receive(:aamva_verified_attributes)
           .and_return(aamva_verified_attributes)

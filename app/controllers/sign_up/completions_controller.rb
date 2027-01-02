@@ -5,8 +5,10 @@ module SignUp
     include SecureHeadersConcern
     include Idv::HistoricalAttemptsConcern
     include IdvStepdownConcern
+    include EmailAddressRequiredConcern
 
     before_action :confirm_two_factor_authenticated
+    before_action :confirm_email_address_added, if: :needs_completion_screen_reason
     before_action :confirm_identity_verified, if: :identity_proofing_required?
     before_action :apply_secure_headers_override, only: [:show, :update]
     before_action :verify_needs_completions_screen

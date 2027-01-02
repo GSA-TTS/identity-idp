@@ -8,7 +8,15 @@
   <% self.title = t('users.delete.heading') %>
   <%= render NDS::FormPageComponent.new(
         title: t('users.delete.heading'),
-        subtitle: tag.p(safe_join([t('users.delete.instructions'), t('users.delete.subheading')], ' ')),
+        subtitle: tag.p(
+          safe_join(
+            [
+              (t('users.delete.instructions') if current_user.password_set?),
+              t('users.delete.subheading'),
+            ].compact,
+            ' ',
+          ),
+        ),
       ) do |page| %>
     <% page.with_body do %>
       <%# The form sits in the body; Delete account submits it through form=. %>
@@ -24,14 +32,16 @@
               <li><%= t('users.delete.bullet_4', app_name: APP_NAME) %></li>
             </ul>
           </div>
-          <%= render NDS::InputComponent.new(
-                form: f,
-                attribute: :password,
-                type: :password,
-                label: t('idv.form.password'),
-                required: true,
-                autocomplete: 'current-password',
-              ) %>
+          <% if current_user.password_set? %>
+            <%= render NDS::InputComponent.new(
+                  form: f,
+                  attribute: :password,
+                  type: :password,
+                  label: t('idv.form.password'),
+                  required: true,
+                  autocomplete: 'current-password',
+                ) %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
@@ -67,21 +77,23 @@
 </ul>
 
 <%= simple_form_for(current_user, url: account_delete_path, method: :post) do |f| %>
-  <p class="margin-bottom-4">
-    <%= t('users.delete.instructions') %>
-  </p>
+  <% if current_user.password_set? %>
+    <p class="margin-bottom-4">
+      <%= t('users.delete.instructions') %>
+    </p>
 
-  <%= render PasswordToggleComponent.new(
-        form: f,
-        field_options: {
-          name: :password,
-          label: t('idv.form.password'),
-          required: true,
-          input_html: {
-            autocomplete: 'current-password',
+    <%= render PasswordToggleComponent.new(
+          form: f,
+          field_options: {
+            name: :password,
+            label: t('idv.form.password'),
+            required: true,
+            input_html: {
+              autocomplete: 'current-password',
+            },
           },
-        },
-      ) %>
+        ) %>
+  <% end %>
 
   <%= f.submit t('users.delete.actions.delete'), danger: true, class: 'margin-top-5 margin-bottom-2' %>
 <% end %>

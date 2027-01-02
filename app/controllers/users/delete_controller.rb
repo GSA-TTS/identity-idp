@@ -35,8 +35,10 @@ module Users
       end
     end
 
+    # An account with no password is left to confirm_recently_authenticated_2fa. On any account, a
+    # recent second factor is enough to set a new password.
     def confirm_current_password
-      return if valid_password?
+      return if !current_user.password_set? || valid_password?
 
       flash.now[:error] = t('idv.errors.incorrect_password')
       analytics.account_delete_submitted(success: false)

@@ -102,6 +102,8 @@ account.links.delete_account: Supprimer
 account.links.regenerate_personal_key: Réinitialiser
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> nécessite que vous saisissiez à nouveau votre adresse e-mail et votre mot de passe.'
 account.login.forgot_password: Mot de passe oublié ?
+account.login.passkey: Connectez-vous avec une clé d’accès
+account.login.passkey_hint: Utilisez le déverrouillage facial ou tactile pour vous connecter sans mot de passe.
 account.login.piv_cac: Connectez-vous avec votre identifiant d’employé.
 account.login.piv_cac_on_website: PIV ou CAC ? Connectez-vous sur le site Web.
 account.login.tab_navigation: Onglets de création de compte
@@ -566,6 +568,17 @@ doc_auth.buttons.take_or_upload_picture_html: '<lg-take-photo>Prendre une photo<
 doc_auth.buttons.take_picture: Prendre une photo
 doc_auth.buttons.take_picture_retry: Reprendre la photo
 doc_auth.buttons.upload_picture: Télécharger une photo
+doc_auth.digital_id.app_heading: Ou utilisez l’application %{app_name} sur votre téléphone
+doc_auth.digital_id.button: Utiliser une pièce d’identité de votre portefeuille numérique
+doc_auth.digital_id.choose_link: Utiliser une pièce d’identité du portefeuille numérique de votre téléphone
+doc_auth.digital_id.failed: Nous n’avons pas pu vérifier une pièce d’identité de votre portefeuille. Réessayez ou utilisez une autre façon de vérifier votre identité.
+doc_auth.digital_id.get_app_heading: Obtenez l’application %{app_name} pour utiliser une pièce d’identité de votre portefeuille numérique
+doc_auth.digital_id.get_app_info: L’application demande votre pièce d’identité au portefeuille de votre téléphone et renvoie le résultat au navigateur où vous avez commencé. Installez l’application, puis ouvrez à nouveau ce lien.
+doc_auth.digital_id.heading: Vérifier avec une pièce d’identité de votre portefeuille numérique
+doc_auth.digital_id.info: Si vous avez ajouté une pièce d’identité au portefeuille de votre téléphone, vous pouvez la partager au lieu de prendre des photos de votre pièce d’identité. Votre téléphone vous demande votre autorisation et indique ce qui sera partagé.
+doc_auth.digital_id.unavailable: Cette option n’est pas disponible pour le moment.
+doc_auth.digital_id.waiting_no_polling: Quand l’application aura terminé, cliquez sur « Suite » ici pour terminer la vérification de votre identité.
+doc_auth.digital_id.waiting_polling: L’étape suivante se chargera automatiquement une fois que vous aurez partagé votre pièce d’identité dans l’application.
 doc_auth.errors.alerts.address_check: Nous n’avons pas pu lire l’adresse sur votre pièce d’identité. Essayez de prendre de nouvelles photos.
 doc_auth.errors.alerts.barcode_content_check: Nous n’avons pas pu lire le code-barres au verso de votre pièce d’identité. Cela pourrait être dû à un problème avec le code-barres, ou le code-barres est d’un type nouveau que nous ne reconnaissons pas encore. Utilisez une autre pièce d’identité si vous en avez une.
 doc_auth.errors.alerts.barcode_read_check: Nous n’avons pas pu lire le code-barres au verso de votre pièce d’identité. Essayez de prendre une nouvelle photo.
@@ -820,6 +833,8 @@ doc_auth.passport_chip.scan: Scannez ce code avec l’appareil photo de votre t�
 doc_auth.passport_chip.suggestion.button: Scannez sa puce dans l’application
 doc_auth.passport_chip.suggestion.heading: Vous avez un passeport américain ?
 doc_auth.passport_chip.suggestion.info: L’application %{app_name} permet de scanner la puce du passeport, et d’autres options arrivent bientôt.
+doc_auth.passport_chip.suggestion.info_with_android_wallet: L’application %{app_name} permet de scanner la puce du passeport et d’utiliser une pièce d’identité du portefeuille de votre téléphone, et d’autres options arrivent bientôt.
+doc_auth.passport_chip.suggestion.info_with_wallet: L’application %{app_name} permet de scanner la puce du passeport et d’utiliser l’identité numérique d’Apple Wallet, et d’autres options arrivent bientôt.
 doc_auth.passport_chip.waiting_hybrid: Lorsque l’application a lu votre passeport, revenez sur cette page et appuyez sur Continuer. Retournez ensuite sur votre ordinateur pour terminer la vérification de votre identité.
 doc_auth.passport_chip.waiting_no_polling: Quand l’application aura terminé, cliquez sur « Suite » ici pour terminer la vérification de votre identité.
 doc_auth.passport_chip.waiting_polling: L’étape suivante se chargera automatiquement une fois que l’application aura lu votre passeport.
@@ -865,6 +880,7 @@ duplicate_profiles_detected.sign_back_in.heading: Reconnectez-vous à %{app_name
 duplicate_profiles_detected.sign_out: Se déconnecter
 duplicate_profiles_detected.signed_in: Connecté
 email_address.not_found: Email non trouvé
+email_addresses.add.before_sp: Avant de continuer vers %{sp_name}, ajoutez une adresse e-mail. Nous vous enverrons un lien pour la confirmer.
 email_addresses.add.duplicate: Cette adresse e-mail est déjà enregistrée sur votre compte.
 email_addresses.add.limit: Vous avez ajouté le nombre maximum d’adresses e-mail.
 email_addresses.delete.bullet1: Vous ne pourrez pas vous connecter à %{app_name} (ni à aucune des applications de l’administration associées à votre compte) à l’aide de cette adresse e-mail
@@ -888,6 +904,8 @@ errors.enter_code.rate_limited_html: Vous avez saisi un code de vérification in
 errors.general: Oups, une erreur s’est produite. Veuillez réessayer.
 errors.invalid_totp: Code non valide. Veuillez réessayer.
 errors.manage_authenticator.internal_error: Une erreur interne s’est produite lors du traitement de votre demande. Veuillez réessayer.
+errors.manage_authenticator.remove_last_passkey_error: Vous n’avez pas de mot de passe et avez donc besoin de cette clé d’accès pour vous connecter. Créez un mot de passe avant de la supprimer.
+errors.manage_authenticator.remove_last_unlock_passkey_error: Vous n’avez pas de mot de passe et avez donc besoin de cette clé d’accès pour ouvrir vos informations vérifiées. Créez un mot de passe avant de la supprimer.
 errors.manage_authenticator.remove_only_method_error: Vous ne pouvez pas supprimer votre seule méthode d’authentification.
 errors.manage_authenticator.unique_name_error: Ce nom est déjà pris. Veuillez utiliser un nom différent.
 errors.max_password_attempts_reached: Vous avez saisi des mots de passe inexacts à trop de reprises. Vous pouvez réinitialiser votre mot de passe en utilisant le lien « Mot de passe oublié ? »
@@ -948,6 +966,8 @@ errors.messages.wrong_length.one: n’est pas de la bonne longueur (devrait êtr
 errors.messages.wrong_length.other: n’est pas de la bonne longueur (devrait être de %{count} caractères)
 errors.piv_cac_setup.unique_name: Ce nom est déjà pris. Veuillez choisir un autre nom.
 errors.registration.terms: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
+errors.sign_in.passkey.general: Nous n’avons pas pu vous connecter avec votre clé d’accès. Veuillez réessayer ou vous connecter avec votre adresse e-mail et votre mot de passe.
+errors.sign_in.passkey.not_found: Nous n’avons pas trouvé de compte associé à cette clé d’accès. Veuillez vous connecter avec votre adresse e-mail et votre mot de passe.
 errors.sign_in.sign_in_failure_limit: Vous avez dépassé le nombre maximal de tentatives de connexion. Vous devez attendre %{time_left} avant de réessayer.
 errors.sign_up_email_code.expired: Ce code à usage unique a expiré. Renvoyez l’e-mail pour obtenir un nouveau code ou utilisez le lien contenu dans l’e-mail.
 errors.sign_up_email_code.rate_limited: Vous avez saisi un code incorrect à de trop nombreuses reprises. Utilisez le lien contenu dans l’e-mail pour confirmer votre adresse e-mail.
@@ -1980,6 +2000,7 @@ nds.mfa_setup.options.webauthn: Clé de sécurité
 nds.mfa_setup.options.webauthn_info: Insérez une petite clé physique dans votre appareil pour prouver que c’est bien vous.
 nds.mfa_setup.options.webauthn_platform: Clé d’accès
 nds.mfa_setup.options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter. Rien à retenir, rien à voler pour les pirates.
+nds.mfa_setup.options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe. Rien à retenir, rien à voler pour les pirates.
 nds.mfa.auth_app_limit: Vous avez ajouté le nombre maximum d’applications d’authentification.
 nds.mfa.choose_another_method: Choisir une autre méthode
 nds.mfa.piv_cac_limit: Vous avez ajouté le nombre maximum d’ID d’employé fédéral.
@@ -2190,6 +2211,11 @@ openid_connect.user_info.errors.no_authorization: Aucun en-tête d’autorisatio
 openid_connect.user_info.errors.not_found: L’autorisation pour le contenu de l’access_token fourni est introuvable ou a peut-être expiré. Veuillez consulter notre documentation à https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: Nous vous recommandons de patienter quelques minutes, puis de réessayer. (503)
 pages.page_took_too_long.header: Le serveur a mis trop de temps à traiter votre demande.
+passkey_unlock.create_password: Créer un mot de passe à la place
+passkey_unlock.open.error: Nous n’avons pas pu ouvrir vos informations avec cette clé d’accès. Réessayez ou utilisez la clé d’accès qui vous a servi à vérifier votre identité.
+passkey_unlock.open.info: Vos informations sont chiffrées avec votre clé d’accès. Utilisez votre clé d’accès pour continuer.
+passkey_unlock.protect.error: Nous n’avons pas pu protéger vos informations avec cette clé d’accès. Réessayez ou créez un mot de passe à la place.
+passkey_unlock.protect.info: '%{app_name} chiffre vos informations avec votre clé d’accès. Cela signifie que vos informations sont sécurisées et que vous seul pourrez y accéder ou les modifier.'
 profiling_failed.details_html: 'Appelez notre centre de contact au <strong>%{contact_number}</strong> en fournissant le code d’erreur <strong>LG22</strong>.'
 profiling_failed.title: Nous n’avons pas pu vous connecter à votre compte
 report_mailer.deleted_accounts_report.issuers: Émetteurs
@@ -2496,6 +2522,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clé de sécurité
 two_factor_authentication.two_factor_choice_options.webauthn_info: Connectez votre clé de sécurité physique à votre appareil. Vous n’aurez pas besoin de saisir un code.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Déverrouillage facial ou tactile
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Utilisez votre visage ou votre empreinte digitale pour accéder à votre compte sans code à usage unique.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe.
 two_factor_authentication.two_factor_hspd12_choice: Authentification supplémentaire requise
 two_factor_authentication.two_factor_hspd12_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’une carte d’employé fédéral (carte PIV/CAC) pour accéder à vos informations.
 two_factor_authentication.webauthn_authenticating: Authentification de vos certificats en cours…

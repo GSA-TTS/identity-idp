@@ -1,0 +1,23 @@
+<% if !nds_layout? %>
+  <% content_for(:pre_flash_content) do %>
+    <%= render StepIndicatorComponent.new(
+          steps: step_indicator_steps,
+          current_step: step_indicator_step,
+          locale_scope: 'idv',
+          class: 'margin-x-neg-2 margin-top-neg-4 tablet:margin-x-neg-6 tablet:margin-top-neg-4',
+        ) %>
+  <% end %>
+<% elsif !nds_in_person_proofing_steps? %>
+  <% content_for(:nds_header_progress) do %>
+    <%= nds_account_creation_progress(step: :verification, substep: :enter_password) %>
+  <% end %>
+<% end %>
+
+<%= render 'shared/passkey_in_place_of_password',
+           info: t('passkey_unlock.protect.info', app_name: APP_NAME),
+           url: idv_enter_password_path,
+           method: :put,
+           other_label: t('passkey_unlock.create_password'),
+           other_url: manage_password_path %>
+
+<%= render 'idv/doc_auth/cancel', step: 'review' unless nds_layout? %>

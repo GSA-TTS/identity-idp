@@ -1,15 +1,23 @@
-<% self.title = t('titles.edit_info.password') unless nds_layout? %>
+<% first_password = @update_password_presenter.first_password? %>
+<% self.title = first_password ? t('titles.confirmations.show') : t('titles.edit_info.password') unless nds_layout? %>
 
 <% if nds_layout? %>
   <% content_for(:nds_account_header, 'true') %>
   <%# Product Flows mobile frames pad the content 32px top and bottom: the DS mobile-compact density. %>
   <% content_for(:nds_page_density, 'mobile-compact') %>
 
-  <% self.title = t('nds.reset_password.heading') %>
+  <% nds_heading = first_password ? t('nds.passwords.new.heading') : t('nds.reset_password.heading') %>
+  <% self.title = nds_heading %>
   <%= render NDS::FormPageComponent.new(
-        title: t('nds.reset_password.heading'),
+        title: nds_heading,
         subtitle: tag.p(
-          safe_join([t('nds.passwords.new.info'), t('users.edit_info.warning')], ' '),
+          safe_join(
+            [
+              t('nds.passwords.new.info'),
+              first_password ? t('idv.messages.enter_password.message', app_name: APP_NAME) : t('users.edit_info.warning'),
+            ],
+            ' ',
+          ),
           id: 'password-description',
         ),
       ) do |page| %>
@@ -86,15 +94,24 @@
   %>
 <% end %>
 
-<%= render PageHeadingComponent.new.with_content(t('headings.edit_info.password')) %>
+<%= render PageHeadingComponent.new.with_content(
+      first_password ? t('forms.confirmation.show_hdr') : t('headings.edit_info.password'),
+    ) %>
 
+<% if first_password %>
+  <p>
+    <%= t('idv.messages.enter_password.message', app_name: APP_NAME) %>
+  </p>
+<% end %>
 <p id="password-description">
   <%= t('instructions.password.info.lead_html', min_length: Devise.password_length.first) %>
 </p>
-<p id="phishing-warning">
-  <%= t('users.edit_info.warning') %>
-  <%= new_tab_link_to t('users.edit_info.link'), help_center_redirect_path(category: 'fraud-concerns', article: 'overview') %>
-</p>
+<% unless first_password %>
+  <p id="phishing-warning">
+    <%= t('users.edit_info.warning') %>
+    <%= new_tab_link_to t('users.edit_info.link'), help_center_redirect_path(category: 'fraud-concerns', article: 'overview') %>
+  </p>
+<% end %>
 
 <%= simple_form_for(@update_user_password_form, url: manage_password_path, method: :patch) do |f| %>
   <%= f.error_notification %>

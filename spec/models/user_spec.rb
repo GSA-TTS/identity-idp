@@ -535,6 +535,22 @@ RSpec.describe User do
     end
   end
 
+  describe '#password_set?' do
+    it 'is true for a password stored in either way' do
+      user = build(:user, password: 'test password')
+      digest = user.encrypted_password_digest_multi_region
+
+      expect(user.password_set?).to eq(true)
+      user.encrypted_password_digest = digest
+      user.encrypted_password_digest_multi_region = nil
+      expect(user.password_set?).to eq(true)
+    end
+
+    it 'is false for an account with none' do
+      expect(create(:user, password: nil).reload.password_set?).to eq(false)
+    end
+  end
+
   describe '#valid_password?' do
     it 'validates the password for a user with a multi-region digest' do
       user = build(:user, password: 'test password')
@@ -751,6 +767,23 @@ RSpec.describe User do
       user = build(:user)
       secret = user.generate_totp_secret
       expect(secret.length).to eq 32
+    end
+  end
+
+  describe '#totp_provisioning_uri' do
+    let(:secret) { ROTP::Base32.random_base32 }
+
+    it 'names the account by its email address' do
+      user = create(:user, email: 'person@example.com')
+
+      expect(URI.parse(user.totp_provisioning_uri(secret)).path)
+        .to eq("/#{APP_NAME}:person%40example.com")
+    end
+
+    it 'names the account after the website when it has no email address' do
+      user = create(:user, email: nil)
+
+      expect(URI.parse(user.totp_provisioning_uri(secret)).path).to eq("/#{APP_NAME}:#{APP_NAME}")
     end
   end
 

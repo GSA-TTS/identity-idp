@@ -249,6 +249,14 @@ class RateLimiter
         max_attempts: IdentityConfig.store.reg_confirmed_email_max_attempts,
         attempt_window: IdentityConfig.store.reg_confirmed_email_window_in_minutes,
       },
+      verifier_agent_consent: {
+        max_attempts: IdentityConfig.store.verifier_agents_consent_max_attempts,
+        attempt_window: IdentityConfig.store.verifier_agents_consent_window_in_minutes,
+      },
+      verifier_agent_verification: {
+        max_attempts: IdentityConfig.store.verifier_agents_per_agent_max_attempts,
+        attempt_window: IdentityConfig.store.verifier_agents_per_agent_window_in_minutes,
+      },
       sign_up_email_code: {
         max_attempts: IdentityConfig.store.sign_up_email_code_max_attempts,
         attempt_window: IdentityConfig.store.sign_up_email_code_attempt_window_in_minutes,

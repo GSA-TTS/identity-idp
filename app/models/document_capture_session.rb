@@ -22,6 +22,7 @@ class DocumentCaptureSession < ApplicationRecord
     Idp::Constants::DocumentTypes::PASSPORT => 1,
     Idp::Constants::DocumentTypes::MDL => 3,
     Idp::Constants::DocumentTypes::PASSPORT_CARD => 4,
+    Idp::Constants::DocumentTypes::WALLET_ID => 5,
   }
 
   def load_result
@@ -34,8 +35,12 @@ class DocumentCaptureSession < ApplicationRecord
   # @param attempt [Integer] The current doc auth attempt number.
   # @param mrz_response [DocAuth::Response, nil] The doc auth MRZ validation response.
   # @param aamva_response [DocAuth::Response, nil] The doc auth aamva state ID response.
+  # @param digital_id [Hash, nil] For a result that came from a phone's wallet: how it was
+  #   presented, what it is and who issued it.
+  # @param digital_evidence [String, nil] For a result this server verified itself from a
+  #   signed credential rather than from photos: 'mdl_wallet' or 'passport_chip'.
   def store_result_from_response(doc_auth_response, attempt:, mrz_response: nil,
-                                 aamva_response: nil)
+                                 aamva_response: nil, digital_id: nil, digital_evidence: nil)
     session_result = load_result || DocumentCaptureSessionResult.new(
       id: generate_result_id,
     )
@@ -56,6 +61,8 @@ class DocumentCaptureSession < ApplicationRecord
     end
     session_result.aamva_verified_attributes = aamva_response&.extra&.dig(:verified_attributes)
     session_result.attempt = attempt
+    session_result.digital_id = digital_id
+    session_result.digital_evidence = digital_evidence
 
     EncryptedRedisStructStorage.store(
       session_result,
@@ -63,6 +70,20 @@ class DocumentCaptureSession < ApplicationRecord
     )
     self.ocr_confirmation_pending = doc_auth_response.attention_with_barcode?
     save!
+  end
+
+  # Records the outcome of a face comparison made apart from document
+  # authentication, such as a selfie compared with a passport chip's photo.
+  def store_selfie_status(selfie_status)
+    session_result = load_result
+    return false if session_result.nil? || !session_result.success?
+
+    session_result.selfie_status = selfie_status
+    EncryptedRedisStructStorage.store(
+      session_result,
+      expires_in: IdentityConfig.store.doc_capture_request_valid_for_minutes.minutes.in_seconds,
+    )
+    true
   end
 
   def store_failed_auth_data(front_image_fingerprint:, back_image_fingerprint:,
@@ -244,6 +265,20 @@ class DocumentCaptureSession < ApplicationRecord
     }.merge!(clear_socure_attributes)
 
     update!(attrs) if !mdl_requested?
+  end
+
+  def request_wallet_id!
+    attrs = {
+      passport_status: nil,
+      document_type_requested: Idp::Constants::DocumentTypes::WALLET_ID,
+      doc_auth_vendor: nil,
+    }.merge!(clear_socure_attributes)
+
+    update!(attrs) if !wallet_id_requested?
+  end
+
+  def wallet_id_requested?
+    document_type_requested == Idp::Constants::DocumentTypes::WALLET_ID
   end
 
   def passport_requested?

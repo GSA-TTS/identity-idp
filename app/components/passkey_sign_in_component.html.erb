@@ -1,0 +1,32 @@
+<%= content_tag(
+      :'lg-passkey-sign-in',
+      **tag_options,
+      data: {
+        **tag_options[:data].to_h,
+        user_challenge: user_challenge.to_json,
+        prf_salt: UnlockKeys::Vault.prf_salt,
+      }.compact,
+    ) do %>
+  <%= form_tag(login_passkey_path, method: :post, class: 'passkey-sign-in__form') do %>
+    <%= hidden_field_tag :credential_id, '', id: nil %>
+    <%= hidden_field_tag :authenticator_data, '', id: nil %>
+    <%= hidden_field_tag :signature, '', id: nil %>
+    <%= hidden_field_tag :client_data_json, '', id: nil %>
+    <%= hidden_field_tag :webauthn_error, '', id: nil %>
+    <% if UnlockKeys::Vault.enabled? %>
+      <%= hidden_field_tag :prf_output, '', id: nil, autocomplete: 'off' %>
+    <% end %>
+    <%= render ButtonComponent.new(
+          type: :button,
+          variant: :secondary,
+          outline: true,
+          hidden: true,
+          **button_options,
+          aria: { describedby: (hint_id if hint.present?), **button_options[:aria].to_h }.compact,
+          class: ['passkey-sign-in__button', *button_options[:class]],
+        ).with_content(content) %>
+    <% if hint.present? %>
+      <p id="<%= hint_id %>" class="usa-hint passkey-sign-in__hint margin-top-1 margin-bottom-0 text-center" hidden><%= hint %></p>
+    <% end %>
+  <% end %>
+<% end %>

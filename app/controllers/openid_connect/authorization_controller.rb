@@ -15,6 +15,7 @@ module OpenidConnect
     include IdvStepdownConcern
     include VerifySpAttributesConcern
     include SiteKeyConcern
+    include EmailAddressRequiredConcern
 
     before_action :build_authorize_form_from_params, only: [:index]
     before_action :set_devise_failure_redirect_for_concurrent_session_logout
@@ -32,6 +33,7 @@ module OpenidConnect
     before_action :prompt_for_password_if_ial2_request_and_pii_locked, only: [:index]
     before_action :confirm_user_is_not_suspended, only: :index
     before_action :confirm_password_change_not_required, only: :index
+    before_action :confirm_email_address_added, only: :index
     before_action :confirm_site_key_available, only: :index
 
     def index

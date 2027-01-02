@@ -136,6 +136,68 @@ RSpec.describe Idv::PassportChipPasskeysController do
       )
     end
 
+    context 'for an account made from an ID that was checked in the app' do
+      let(:user) { User.create! }
+      let(:signed_in_user) { user }
+
+      before do
+        session[Idv::CaptureWithoutAccountConcern::HELD_CAPTURE_SESSION_KEY] = { 'uuid' => uuid }
+        stub_sign_in_before_2fa(signed_in_user)
+      end
+
+      it 'is added at once' do
+        expect(JSON.parse(response.body)).to eq('verified' => true)
+        expect(user.reload.webauthn_configurations.map(&:name)).to eq(['This phone'])
+        expect(PassportChip::PendingPasskey.for(uuid)).to be_nil
+        expect(controller.auth_methods_session.auth_events).to match(
+          [{ auth_method: 'webauthn_platform', at: kind_of(Time) }],
+        )
+      end
+
+      it 'says so when it could not be added' do
+        params[:transports] = 'internal'
+        allow_any_instance_of(WebauthnConfiguration).to receive(:valid?).and_return(false)
+
+        expect(JSON.parse(response.body)).to eq('verified' => false, 'error' => 'passkey')
+      end
+
+      context 'that has a way to sign in already' do
+        before { create(:webauthn_configuration, user:) }
+
+        it 'is only held' do
+          expect(JSON.parse(response.body)).to include('pending' => 'browser_confirmation')
+          expect(user.reload.webauthn_configurations.count).to eq(1)
+        end
+      end
+
+      context 'when the app is signed in to another account' do
+        let(:signed_in_user) { create(:user) }
+
+        it 'is only held' do
+          expect(JSON.parse(response.body)).to include('pending' => 'browser_confirmation')
+          expect(WebauthnConfiguration.count).to eq(0)
+        end
+      end
+
+      context 'when the app is signed out' do
+        before { allow(controller).to receive(:current_user).and_return(nil) }
+
+        it 'is only held' do
+          expect(JSON.parse(response.body)).to include('pending' => 'browser_confirmation')
+          expect(WebauthnConfiguration.count).to eq(0)
+        end
+      end
+
+      context 'when the website handed this client the capture session' do
+        before { session.delete(Idv::CaptureWithoutAccountConcern::HELD_CAPTURE_SESSION_KEY) }
+
+        it 'is only held' do
+          expect(JSON.parse(response.body)).to include('pending' => 'browser_confirmation')
+          expect(WebauthnConfiguration.count).to eq(0)
+        end
+      end
+    end
+
     context 'when the passkey was made for another site' do
       let(:made_for) { 'https://phishing.example' }
 

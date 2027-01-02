@@ -40,7 +40,7 @@ class FakeAnalytics < Analytics
       end
 
       # An ITIN is kept in the ssn attribute, but forms and params name it itin.
-      pii_attr_names = Pii::Attributes.members + [:personal_key, :itin] - [
+      pii_attr_names = Pii::Attributes.members + [:personal_key, :prf_output, :itin] - [
         :state, # state on its own is not enough to be a pii leak
       ]
 

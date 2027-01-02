@@ -605,6 +605,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.datetime "gpo_verification_expired_at", comment: "sensitive=false"
     t.integer "idv_level", comment: "sensitive=false"
     t.string "encrypted_attempts_file_reference", comment: "sensitive=false"
+    t.text "encrypted_pii_unlock_key_multi_region", comment: "sensitive=true"
     t.index ["fraud_pending_reason"], name: "index_profiles_on_fraud_pending_reason"
     t.index ["fraud_rejection_at"], name: "index_profiles_on_fraud_rejection_at"
     t.index ["fraud_review_pending_at"], name: "index_profiles_on_fraud_review_pending_at"
@@ -699,6 +700,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.text "encrypted_private_key", null: false, comment: "sensitive=true"
     t.datetime "created_at", null: false, comment: "sensitive=false"
     t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.text "encrypted_private_key_unlock_key", comment: "sensitive=true"
     t.index ["user_id"], name: "index_site_keys_on_user_id", unique: true
   end
 
@@ -774,6 +776,15 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.datetime "updated_at", null: false, comment: "sensitive=false"
     t.index ["digested_base_email"], name: "index_suspended_emails_on_digested_base_email"
     t.index ["email_address_id"], name: "index_suspended_emails_on_email_address_id"
+  end
+
+  create_table "unlock_keys", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.text "encrypted_key_password", comment: "sensitive=true"
+    t.string "key_check", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["user_id"], name: "index_unlock_keys_on_user_id", unique: true
   end
 
   create_table "user_consent_sts", comment: "Records of user consent for STS token exchange flows", force: :cascade do |t|
@@ -854,6 +865,60 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.text "entry_multi_region", comment: "sensitive=false"
   end
 
+  create_table "verifier_agent_verifications", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "verifier_agent_id", null: false, comment: "sensitive=false"
+    t.bigint "agent_user_id", null: false, comment: "sensitive=false"
+    t.bigint "subject_user_id", comment: "sensitive=false"
+    t.bigint "agency_id", comment: "sensitive=false"
+    t.string "location_id", null: false, comment: "sensitive=false"
+    t.string "status", null: false, comment: "sensitive=false"
+    t.string "consent_code_fingerprint", comment: "sensitive=false"
+    t.datetime "consent_expires_at", comment: "sensitive=false"
+    t.datetime "consented_at", comment: "sensitive=false"
+    t.string "document_type", comment: "sensitive=false"
+    t.string "document_issuer", comment: "sensitive=false"
+    t.date "document_expires_on", comment: "sensitive=false"
+    t.datetime "evidence_verified_at", comment: "sensitive=false"
+    t.string "attestation_statement", comment: "sensitive=false"
+    t.datetime "attested_at", comment: "sensitive=false"
+    t.bigint "attestation_webauthn_configuration_id", comment: "sensitive=false"
+    t.string "verification_pathway", comment: "sensitive=false"
+    t.string "comparison_method", comment: "sensitive=false"
+    t.string "attendance", comment: "sensitive=false"
+    t.datetime "fraud_flagged_at", comment: "sensitive=false"
+    t.string "fraud_flag_reason", comment: "sensitive=false"
+    t.date "agent_trained_on", comment: "sensitive=false"
+    t.string "risk_signals", default: [], null: false, comment: "sensitive=false", array: true
+    t.bigint "document_capture_session_id", comment: "sensitive=false"
+    t.string "failure_reason", comment: "sensitive=false"
+    t.datetime "completed_at", comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["agent_user_id"], name: "index_verifier_agent_verifications_on_agent_user_id"
+    t.index ["consent_code_fingerprint"], name: "index_verifier_agent_verifications_on_consent_code_fingerprint", unique: true
+    t.index ["subject_user_id"], name: "index_verifier_agent_verifications_on_subject_user_id"
+    t.index ["uuid"], name: "index_verifier_agent_verifications_on_uuid", unique: true
+    t.index ["verifier_agent_id"], name: "index_verifier_agent_verifications_on_verifier_agent_id"
+  end
+
+  create_table "verifier_agents", force: :cascade do |t|
+    t.string "dashboard_id", null: false, comment: "sensitive=false"
+    t.string "team_uuid", null: false, comment: "sensitive=false"
+    t.bigint "agency_id", comment: "sensitive=false"
+    t.bigint "user_id", comment: "sensitive=false"
+    t.string "name", null: false, comment: "sensitive=true"
+    t.string "location_id", null: false, comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.date "trained_on", null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["dashboard_id"], name: "index_verifier_agents_on_dashboard_id", unique: true
+    t.index ["team_uuid"], name: "index_verifier_agents_on_team_uuid"
+    t.index ["user_id"], name: "index_verifier_agents_on_user_id"
+  end
+
   create_table "webauthn_configurations", force: :cascade do |t|
     t.bigint "user_id", null: false, comment: "sensitive=false"
     t.string "name", limit: 180, null: false, comment: "sensitive=true"
@@ -866,7 +931,18 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.jsonb "authenticator_data_flags", comment: "sensitive=false"
     t.string "aaguid", comment: "sensitive=false"
     t.bigint "account_recovery_request_id", comment: "sensitive=false"
+    t.index ["credential_id"], name: "index_webauthn_configurations_on_credential_id"
     t.index ["user_id"], name: "index_webauthn_configurations_on_user_id"
+  end
+
+  create_table "webauthn_unlock_wraps", force: :cascade do |t|
+    t.bigint "unlock_key_id", null: false, comment: "sensitive=false"
+    t.bigint "webauthn_configuration_id", null: false, comment: "sensitive=false"
+    t.text "encrypted_key", null: false, comment: "sensitive=true"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["unlock_key_id"], name: "index_webauthn_unlock_wraps_on_unlock_key_id"
+    t.index ["webauthn_configuration_id"], name: "index_webauthn_unlock_wraps_on_webauthn_configuration_id", unique: true
   end
 
   add_foreign_key "app_push_devices", "devices"
@@ -894,5 +970,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   add_foreign_key "partner_accounts", "partner_account_statuses"
   add_foreign_key "site_keys", "users", on_delete: :cascade
   add_foreign_key "sts_resources", "service_providers", column: "issuer", primary_key: "issuer", validate: false
+  add_foreign_key "unlock_keys", "users", on_delete: :cascade
   add_foreign_key "user_consent_sts", "users"
+  add_foreign_key "webauthn_unlock_wraps", "unlock_keys", on_delete: :cascade
+  add_foreign_key "webauthn_unlock_wraps", "webauthn_configurations", on_delete: :cascade
 end

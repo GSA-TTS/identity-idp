@@ -154,7 +154,7 @@ class AccountShowPresenter
   def header_personalization
     return decrypted_pii.first_name if decrypted_pii.present?
 
-    user.last_sign_in_email_address.email
+    user.last_sign_in_email_address&.email
   end
 
   def connected_apps

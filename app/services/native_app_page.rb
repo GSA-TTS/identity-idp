@@ -9,6 +9,7 @@
 class NativeAppPage
   VERSION = 2
 
+  # By controller, or by controller and action where a controller has more than one page
   SCREENS = {
     'accounts' => 'account',
     'accounts/two_factor_authentication' => 'methods',
@@ -54,6 +55,9 @@ class NativeAppPage
     'two_factor_authentication/webauthn_verification' => 'webauthn',
     'users/backup_code_setup' => 'backup_codes',
     'users/delete' => 'delete_account',
+    'users/emails#add' => 'add_email',
+    'users/emails#show' => 'add_email',
+    'users/emails#verify' => 'add_email_sent',
     'users/phone_setup' => 'phone_setup',
     'users/piv_cac_authentication_setup' => 'piv_cac_setup',
     'users/second_mfa_reminder' => 'second_method',
@@ -126,10 +130,11 @@ class NativeAppPage
   # @param [Hash] extra_data What the controller adds to the page's data
   # @param [Array<Hash>] extra_links Links the controller adds to the page's own
   # @param [Array<Hash>] extra_forms Forms that are outside the page's main content
-  def initialize(html:, controller_path:, path:, csrf_token:, host: nil, capture: nil,
-                 extra_data: {}, extra_links: [], extra_forms: [])
+  def initialize(html:, controller_path:, path:, csrf_token:, action_name: nil, host: nil,
+                 capture: nil, extra_data: {}, extra_links: [], extra_forms: [])
     @html = html
     @controller_path = controller_path
+    @action_name = action_name
     @path = path
     @csrf_token = csrf_token
     @host = host
@@ -166,7 +171,7 @@ class NativeAppPage
   end
 
   def screen
-    SCREENS.fetch(controller_path, OTHER_SCREEN)
+    SCREENS["#{controller_path}##{action_name}"] || SCREENS.fetch(controller_path, OTHER_SCREEN)
   end
 
   # What a native passkey API needs to do what the page's script does in a
@@ -178,8 +183,8 @@ class NativeAppPage
 
   private
 
-  attr_reader :html, :controller_path, :path, :csrf_token, :host, :capture, :extra_data,
-              :extra_links, :extra_forms
+  attr_reader :html, :controller_path, :action_name, :path, :csrf_token, :host, :capture,
+              :extra_data, :extra_links, :extra_forms
 
   def document
     @document ||= Nokogiri::HTML5(html)
@@ -499,6 +504,7 @@ class NativeAppPage
     data = webauthn_verification_data
     return if data[:user_challenge].blank?
     button = scope.at_css('lg-webauthn-verify-button')
+    prf_salt = button['data-prf-salt'].presence
 
     {
       kind: 'get',
@@ -507,7 +513,9 @@ class NativeAppPage
       allow: Array(data[:credentials]).map do |credential|
         base64url(Base64.decode64(credential['id'].to_s))
       end,
-      user_verification: 'discouraged',
+      # A passkey gives another PRF result when it doesn't check who is holding the phone.
+      user_verification: prf_salt ? 'required' : 'discouraged',
+      prf_salt: (base64url(Base64.decode64(prf_salt)) if prf_salt),
       timeout: WEBAUTHN_TIMEOUT,
       form: form_index(button),
       encoding: 'base64',
@@ -516,8 +524,9 @@ class NativeAppPage
         authenticator_data: 'authenticator_data',
         client_data_json: 'client_data_json',
         signature: 'signature',
-      },
-    }
+        prf_output: ('prf_output' if prf_salt),
+      }.compact,
+    }.compact
   end
 
   def webauthn_registration
@@ -527,6 +536,8 @@ class NativeAppPage
     value = ->(name) { form.at_css(%(input[name="#{name}"]))&.[]('value').to_s }
     challenge = parse_json(value.call('user_challenge'))
     return if !challenge.is_a?(Array)
+    platform = value.call('platform_authenticator') == 'true'
+    prf_salt = form['data-prf-salt'].presence
 
     {
       kind: 'create',
@@ -539,9 +550,12 @@ class NativeAppPage
       exclude: value.call('exclude_credentials').split(',').map do |id|
         base64url(Base64.decode64(id))
       end,
-      platform: value.call('platform_authenticator') == 'true',
+      platform:,
       algorithms: WEBAUTHN_ALGORITHMS,
-      user_verification: 'discouraged',
+      # One held by the phone can sign in on its own, when the phone checks who is holding it
+      # (PasskeyLoginForm).
+      user_verification: platform ? 'required' : 'discouraged',
+      prf_salt: (base64url(Base64.decode64(prf_salt)) if prf_salt),
       timeout: WEBAUTHN_TIMEOUT,
       form: form_index(form),
       encoding: 'base64',
@@ -551,8 +565,9 @@ class NativeAppPage
         client_data_json: 'client_data_json',
         authenticator_data_flags: 'authenticator_data_value',
         transports: 'transports',
-      },
-    }
+        prf_output: ('prf_output' if prf_salt),
+      }.compact,
+    }.compact
   end
 
   def form_index(node)

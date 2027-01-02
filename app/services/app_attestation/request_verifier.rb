@@ -9,7 +9,7 @@ module AppAttestation
     CHALLENGE_TTL = 5.minutes.freeze
     CLOCK_SKEW = 5.minutes.freeze
 
-    Result = Struct.new(:status, :platform, :enrolled, :error, keyword_init: true) do
+    Result = Struct.new(:status, :platform, :enrolled, :error, :key_id, keyword_init: true) do
       def verified?
         status == :verified
       end
@@ -41,7 +41,9 @@ module AppAttestation
       verify_allowed(key)
       verify_assertion(key)
 
-      Result.new(status: :verified, platform: payload['platform'], enrolled:)
+      Result.new(
+        status: :verified, platform: payload['platform'], enrolled:, key_id: key.key_id,
+      )
     rescue Error => err
       Result.new(status: :rejected, platform: payload&.dig('platform'), error: err.reason)
     end
