@@ -35,6 +35,7 @@ class AnonymousMailer < ActionMailer::Base
 
   def password_reset_missing_user(request_id:)
     @request_id = request_id
+    @locale = locale_url_param
 
     mail(
       to: email,
