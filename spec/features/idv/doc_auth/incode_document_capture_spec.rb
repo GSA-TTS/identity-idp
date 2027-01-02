@@ -60,6 +60,7 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
           countryCode: 'ALL',
           configurationId: incode_flow_id,
           externalCustomerId: user.uuid,
+          language: 'en-US',
           customFields: {
             externalId: dcs.uuid,
             externalCustomerId: user.uuid,
@@ -110,7 +111,10 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       window.initializeIncodeDocumentCapture();
     JS
 
-    expect(page.evaluate_script('window.capturedCreateConfig')).to eq('apiURL' => incode_api_url)
+    expect(page.evaluate_script('window.capturedCreateConfig')).to eq(
+      'apiURL' => incode_api_url,
+      'lang' => 'en',
+    )
     expect(page.evaluate_script('window.capturedToken')).to eq(incode_session_token)
     expect(page.evaluate_script('window.capturedSides')).to eq(['front', 'back'])
 

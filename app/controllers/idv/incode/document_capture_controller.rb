@@ -29,6 +29,7 @@ module Idv
         session_response = DocAuth::Incode::Requests::SessionStartRequest.new(
           document_capture_session_uuid: document_capture_session_uuid,
           user_uuid: current_user.uuid,
+          language: I18n.locale,
         ).fetch
 
         unless session_response[:success] && session_response[:token].present?
@@ -95,6 +96,7 @@ module Idv
           incode_sdk_url: IdentityConfig.store.incode_sdk_url,
           incode_flow_id: IdentityConfig.store.incode_flow_id,
           incode_interview_id: incode_interview_id,
+          incode_language: I18n.locale.to_s,
           incode_session_token: incode_session_token,
           update_url: idv_incode_document_capture_update_url,
         }

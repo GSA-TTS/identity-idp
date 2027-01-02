@@ -17,7 +17,7 @@ describe('incode-document-capture', () => {
     document.body.innerHTML = '';
   });
 
-  function buildPage(token = sessionToken, idType = 'state_id_card') {
+  function buildPage(token = sessionToken, idType = 'state_id_card', lang = 'en') {
     document.body.innerHTML = `
       <div
         id="incode-document-capture"
@@ -25,6 +25,7 @@ describe('incode-document-capture', () => {
         data-api-url="${apiUrl}"
         data-flow-id="${flowId}"
         data-interview-id="${interviewId}"
+        data-lang="${lang}"
         data-session-token="${token}"
         data-update-url="${updateUrl}"
       >
@@ -52,8 +53,8 @@ describe('incode-document-capture', () => {
     return { onBoarding, sdkInstance };
   }
 
-  it('initializes the Incode SDK with apiURL only, sends fingerprint, and logs initialized event', async () => {
-    buildPage();
+  it('initializes the Incode SDK with apiURL and lang, sends fingerprint, and logs initialized event', async () => {
+    buildPage(sessionToken, 'state_id_card', 'es');
     const { onBoarding, sdkInstance } = createMockOnBoarding();
     const navigate = sinon.stub();
     const trackEvent = sinon.stub();
@@ -62,6 +63,7 @@ describe('incode-document-capture', () => {
 
     expect(onBoarding.create).to.have.been.calledOnceWithExactly({
       apiURL: apiUrl,
+      lang: 'es',
     });
     expect(sdkInstance.initialize).to.have.been.calledOnce();
     expect(sdkInstance.sendFingerprint).to.have.been.calledOnceWithExactly({
