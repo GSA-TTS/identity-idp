@@ -16,7 +16,11 @@
 module Extensions
   module CapybaraChromeWildcardOriginReset
     def reset!
-      @reset_origin = page_origin if @browser
+      if @browser
+        # Capybara keeps the first window and closes the rest
+        switch_to_window(window_handles.first)
+        @reset_origin = page_origin
+      end
       super
     ensure
       @reset_origin = nil
