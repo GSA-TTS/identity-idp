@@ -55,6 +55,22 @@ RSpec.describe CompletionsPresenter do
     )
   end
 
+  describe '#sp_name' do
+    it 'is the friendly name of the service provider' do
+      expect(presenter.sp_name).to eq('Friendly service provider')
+    end
+
+    context 'when the service provider has no friendly name' do
+      let(:current_sp) do
+        create(:service_provider).tap { |sp| sp.update_column(:friendly_name, nil) }
+      end
+
+      it 'falls back to the agency name' do
+        expect(presenter.sp_name).to eq(current_sp.agency.name)
+      end
+    end
+  end
+
   describe '#heading' do
     context 'idv sign in' do
       let(:idv_requested) { true }

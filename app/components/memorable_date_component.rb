@@ -190,7 +190,7 @@ class MemorableDateComponent < BaseComponent
   # @option date [String] year
   # @return [String,nil] The formatted date, or nil if the param cannot be converted
   def self.extract_date_param(date)
-    if date.instance_of?(String) || date.empty?
+    if date.instance_of?(String) || date.blank?
       nil
     else
       formatted_date = [

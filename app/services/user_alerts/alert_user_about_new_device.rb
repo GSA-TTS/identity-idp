@@ -17,7 +17,7 @@ module UserAlerts
           'sign_in_unsuccessful_2fa',
           'sign_in_after_2fa',
         ],
-      ).order(:created_at).includes(:device).to_a
+      ).order(:created_at).to_a
 
       if !events.empty?
         send_email(user, events, disavowal_event, disavowal_token)

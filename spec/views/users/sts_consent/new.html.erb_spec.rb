@@ -43,7 +43,7 @@ RSpec.describe 'users/sts_consent/new.html.erb' do
 
     expect(rendered).to have_css(
       ".usa-accordion__content a[href='https://mytravel.state.gov/s/'][target='_blank']",
-      text: t('sts_consent.learn_more'),
+      text: "#{t('sts_consent.learn_more')} #{@sts_presenter.name}",
     )
   end
 

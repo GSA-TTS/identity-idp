@@ -40,20 +40,21 @@
             safe_join([presenter.choose_id_type_info_text, ' ', id_types_link]) :
             t('nds.choose_id_type.subtitle_html', link_html: id_types_link),
         ) do |page| %>
-      <% if presenter.hybrid_flow? %>
+      <% if presenter.hybrid_flow? || disable_passports %>
         <% page.with_alert do %>
-          <%= render AlertComponent.new(type: :warning) do %>
-            <%= t(
-                  'doc_auth.hybrid_flow_warning.explanation_html',
-                  app_name: APP_NAME,
-                  service_provider_name: decorated_sp_session.sp_name,
-                ) %>
+          <% if presenter.hybrid_flow? %>
+            <%= render AlertComponent.new(type: :warning) do %>
+              <%= t(
+                    'doc_auth.hybrid_flow_warning.explanation_html',
+                    app_name: APP_NAME,
+                    service_provider_name: decorated_sp_session.sp_name,
+                  ) %>
+            <% end %>
           <% end %>
-        <% end %>
-      <% elsif disable_passports %>
-        <% page.with_alert do %>
-          <%= render AlertComponent.new(type: :error) do %>
-            <%= t('doc_auth.info.dos_passport_api_down_message') %>
+          <% if disable_passports %>
+            <%= render AlertComponent.new(type: :error) do %>
+              <%= t('doc_auth.info.dos_passport_api_down_message') %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>
@@ -95,6 +96,15 @@
     <% end %>
   <% end %>
 
+  <% if presenter.hybrid_flow? &&
+        FeatureManagement.proofing_device_hybrid_profiling_collecting_enabled? %>
+    <%= render partial: 'shared/threat_metrix_profiling',
+               locals: {
+                 threatmetrix_session_id:,
+                 threatmetrix_javascript_urls:,
+                 threatmetrix_iframe_url:,
+               } %>
+  <% end %>
 <% else %>
 
 <% content_for(:pre_flash_content) do %>

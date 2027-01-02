@@ -55,7 +55,7 @@ class CompletionsPresenter
   end
 
   def sp_name
-    @sp_name ||= current_sp.friendly_name || sp.agency&.name
+    @sp_name ||= current_sp.friendly_name || current_sp.agency&.name
   end
 
   def heading
