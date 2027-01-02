@@ -479,7 +479,7 @@ datetime.dotiw.minutes.one: 1 分钟
 datetime.dotiw.minutes.other: '%{count} 分钟'
 datetime.dotiw.months.one: 1 个月
 datetime.dotiw.months.other: '%{count} 个月'
-datetime.dotiw.seconds.one: 1 秒种
+datetime.dotiw.seconds.one: 1 秒
 datetime.dotiw.seconds.other: '%{count} 秒'
 datetime.dotiw.two_words_connector: ' 和 '
 datetime.dotiw.weeks.one: 1 周
@@ -2275,7 +2275,7 @@ sts_consent.shared_information_heading: Information shared with %{america_gov_na
 time.am: 上午
 time.formats.event_date: '%Y年%B%-d日'
 time.formats.event_time: '%-l:%M %p'
-time.formats.event_timestamp: '%B %-d, %Y at %-l:%M %p'
+time.formats.event_timestamp: '%B %-d, %Y，%-l:%M %p'
 time.formats.event_timestamp_js: '%{year}年%{month}月%{day}日, %{hour}:%{minute} %{day_period}'
 time.formats.event_timestamp_utc: '%B %-d, %Y， %-l:%M %p UTC'
 time.formats.event_timestamp_with_zone: '%B %-d, %Y，%-l:%M %p %Z'
