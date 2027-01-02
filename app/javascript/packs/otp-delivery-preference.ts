@@ -110,6 +110,11 @@ function updateOTPDeliveryMethods(event: Event) {
 
   const isAllMethodsDisabled = isAllDisabled(methods);
   toggleDeliveryPreferencesVisible(!isAllMethodsDisabled);
+  if (isAllMethodsDisabled) {
+    setHintText(
+      t('two_factor_authentication.otp_delivery_preference.no_supported_options', { location }),
+    );
+  }
 }
 
 document.querySelectorAll('lg-phone-input, [data-nds-phone]').forEach((phoneInput) => {

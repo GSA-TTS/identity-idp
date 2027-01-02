@@ -213,6 +213,19 @@ RSpec.describe 'Add a new phone number' do
 
     expect(voice).not_to be_disabled
     expect(page).not_to have_css('#otp_delivery_preference_instruction', visible: :visible)
+
+    find('summary', text: '+1').click
+    find('label', text: 'Belgium').click # a country we can neither text nor call
+
+    expect(page).not_to have_content(t('nds.phone_setup.delivery.sms'))
+    expect(page).not_to have_content(t('nds.phone_setup.delivery.voice'))
+    expect(page).to have_css(
+      '#otp_delivery_preference_instruction',
+      text: t(
+        'two_factor_authentication.otp_delivery_preference.no_supported_options',
+        location: 'Belgium',
+      ),
+    )
   end
 
   scenario 'adding a phone with a reCAPTCHA challenge', :js do
