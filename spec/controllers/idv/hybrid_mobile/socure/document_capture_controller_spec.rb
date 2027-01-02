@@ -620,6 +620,14 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
       expect(@analytics).to have_logged_event('IdV: doc auth document_capture submitted')
     end
 
+    it 'updates DocAuthLog document_capture_submit_count' do
+      doc_auth_log = DocAuthLog.create(user_id: user.id)
+
+      expect { get(:update) }.to(
+        change { doc_auth_log.reload.document_capture_submit_count }.from(0).to(1),
+      )
+    end
+
     context 'when socure is disabled' do
       let(:socure_docv_enabled) { false }
 
@@ -648,6 +656,14 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
           ),
         )
         expect(@analytics).to have_logged_event('IdV: doc auth document_capture submitted')
+      end
+
+      it 'updates DocAuthLog document_capture_submit_count' do
+        doc_auth_log = DocAuthLog.create(user_id: user.id)
+
+        expect { get(:update) }.to(
+          change { doc_auth_log.reload.document_capture_submit_count }.from(0).to(1),
+        )
       end
     end
 
@@ -679,6 +695,19 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
         expect(response).to redirect_to(idv_hybrid_mobile_capture_complete_url)
         expect(@analytics.events['IdV: doc auth document_capture submitted'].count).to eq(1)
       end
+
+      it 'updates DocAuthLog document_capture_submit_count once' do
+        doc_auth_log = DocAuthLog.create(user_id: user.id)
+        request.headers['X-Wait-Page-Poll'] = '1'
+        expect { get(:update) }.to_not(
+          change { doc_auth_log.reload.document_capture_submit_count },
+        )
+
+        request.headers['X-Wait-Page-Poll'] = nil
+        expect { get(:update) }.to(
+          change { doc_auth_log.reload.document_capture_submit_count }.from(0).to(1),
+        )
+      end
     end
 
     context 'when stored result is nil' do
@@ -689,6 +718,14 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
 
         expect(response).to render_template('idv/socure/document_capture/wait')
         expect(@analytics).to have_logged_event(:idv_doc_auth_document_capture_polling_wait_visited)
+      end
+
+      it 'does not update DocAuthLog document_capture_submit_count' do
+        doc_auth_log = DocAuthLog.create(user_id: user.id)
+
+        expect { get(:update) }.to_not(
+          change { doc_auth_log.reload.document_capture_submit_count },
+        )
       end
 
       it 'renders the same wait view for a background poll' do

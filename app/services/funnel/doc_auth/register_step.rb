@@ -27,6 +27,12 @@ module Funnel
         success
         document_capture
       ].freeze
+      # Document capture with another vendor is the same funnel step
+      TOKEN_ALIASES = {
+        'socure_document_capture' => 'document_capture',
+        'hybrid_mobile_socure_document_capture' => 'document_capture',
+        'incode_document_capture' => 'document_capture',
+      }.freeze
       STEP_TYPE_TO_CLASS = {
         update: RegisterSubmitStep,
         view: RegisterViewStep,
@@ -38,6 +44,7 @@ module Funnel
       end
 
       def call(token, step_type, success)
+        token = TOKEN_ALIASES.fetch(token.to_s, token)
         return unless user_id && TOKEN_ALLOWLIST.index(token.to_sym)
         doc_auth_log = find_or_create_doc_auth_log(user_id, token)
         return unless doc_auth_log
