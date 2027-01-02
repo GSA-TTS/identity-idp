@@ -79,7 +79,12 @@ module InPerson
 
     def notification_message(enrollment:)
       with_user_locale(enrollment.user) do
-        proof_date = I18n.l(enrollment.proofed_at, format: :sms_date)
+        proof_date = I18n.l(
+          enrollment.proofed_at.in_time_zone(
+            Idv::InPerson::VerificationResultsEmailPresenter::USPS_SERVER_TIMEZONE,
+          ),
+          format: :sms_date,
+        )
         I18n.t(
           'telephony.confirmation_ipp_enrollment_result.sms',
           app_name: APP_NAME,

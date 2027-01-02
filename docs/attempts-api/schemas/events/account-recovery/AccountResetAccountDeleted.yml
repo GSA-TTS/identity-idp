@@ -15,7 +15,9 @@ allOf:
             items:
               type: string
               enum:
-                - The link to delete your Login.gov account has expired. Please create another request to delete your account.
+                - blank
+                - granted_token_expired
+                - granted_token_invalid
       success:
         type: boolean
         description: |

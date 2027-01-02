@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class TokenController < ApplicationController
+    include RecentIntegrationErrorsConcern
     prepend_before_action :skip_session_load
     prepend_before_action :skip_session_expiration
     skip_before_action :verify_authenticity_token
@@ -18,11 +19,13 @@ module OpenidConnect
       add_delegation_id(analytics_attributes)
 
       track_analytics(**analytics_attributes.except(:integration_errors))
+      track_id_token_encryption_failure
 
       if !result.success? && analytics_attributes[:integration_errors].present?
         analytics.sp_integration_errors_present(
           **analytics_attributes[:integration_errors],
         )
+        record_recent_integration_errors(result)
       end
 
       render json: response, status: @token_form.http_status
@@ -70,6 +73,15 @@ module OpenidConnect
       else
         analytics.openid_connect_token(**analytics_attributes)
       end
+    end
+
+    def track_id_token_encryption_failure
+      return unless @token_form.try(:id_token_encryption_error)
+
+      analytics.openid_connect_id_token_encryption_failed(
+        client_id: @token_form.service_provider_issuer,
+        error: @token_form.id_token_encryption_error,
+      )
     end
 
     def add_subject_token_fingerprint(analytics_attributes, response)

@@ -71,6 +71,39 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
         click_idv_continue
       end
 
+      context 'when the result arrives while the user is on the wait page' do
+        before do
+          allow(IdentityConfig.store).to receive(
+            :doc_auth_socure_wait_polling_refresh_max_seconds,
+          ).and_return(1)
+        end
+
+        it 'checks in the background without reloading, then continues' do
+          visit idv_socure_document_capture_path
+          socure_docv_upload_documents(
+            docv_transaction_token: @docv_transaction_token,
+            webhooks: %w[WAITING_FOR_USER_TO_REDIRECT APP_OPENED DOCUMENT_FRONT_UPLOADED],
+          )
+
+          visit idv_socure_document_capture_update_path
+          expect(page).to have_content(t('doc_auth.headings.interstitial'))
+          expect(page).not_to have_css('meta[http-equiv="refresh"]', visible: :all)
+          page.execute_script('window.waitPageNotReloaded = true')
+
+          # Several poll intervals pass, and the page is the same document.
+          sleep 3
+          expect(page.evaluate_script('window.waitPageNotReloaded')).to eq(true)
+          expect(page).to have_current_path(idv_socure_document_capture_update_path)
+
+          socure_docv_upload_documents(
+            docv_transaction_token: @docv_transaction_token,
+            webhooks: %w[DOCUMENT_BACK_UPLOADED DOCUMENTS_UPLOADED SESSION_COMPLETE],
+          )
+
+          expect(page).to have_current_path(idv_ssn_path, wait: 5)
+        end
+      end
+
       context 'when the user times out waiting for results' do
         before do
           DocAuth::Mock::DocAuthMockClient.reset!
@@ -155,6 +188,33 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
           expect(page).to have_current_path(idv_socure_document_capture_path)
           expect(page).to have_content(t('doc_auth.headings.passport_capture'))
           expect(page).to have_content(t('doc_auth.info.socure_passport', app_name: APP_NAME))
+        end
+
+        context 'when passports use a different vendor' do
+          before do
+            allow(IdentityConfig.store).to receive_messages(
+              doc_auth_passport_vendor_lexis_nexis_percent: 100,
+              doc_auth_passport_vendor_socure_percent: 0,
+            )
+            reload_ab_tests
+          end
+
+          it 'shows passport capture after choosing a passport from the Try Again page' do
+            expect(page).to have_current_path(fake_socure_document_capture_app_url)
+            visit idv_socure_document_capture_path
+            socure_docv_upload_documents(docv_transaction_token: @docv_transaction_token)
+            visit idv_socure_document_capture_update_path
+            visit idv_socure_document_capture_update_path
+            expect(page).to have_content(I18n.t('idv.errors.try_again_later'))
+
+            visit idv_choose_id_type_path
+            choose(t('doc_auth.forms.id_type_preference.passport'))
+            click_on t('forms.buttons.continue')
+
+            expect(page).to have_current_path(idv_document_capture_path)
+            expect(page).not_to have_content(t('in_person_proofing.headings.prepare'))
+            expect(page).to have_content(t('doc_auth.headings.passport_capture'))
+          end
         end
       end
 

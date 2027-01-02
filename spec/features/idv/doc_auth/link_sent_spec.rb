@@ -31,4 +31,11 @@ RSpec.feature 'doc auth link sent step' do
     click_doc_auth_back_link
     expect(page).to have_current_path(idv_hybrid_handoff_path, ignore_query: true)
   end
+
+  it 'asks the user to finish on their phone when they continue too early' do
+    click_on t('forms.buttons.continue')
+
+    expect(page).to have_current_path(idv_link_sent_url)
+    expect(page).to have_content(t('doc_auth.errors.phone_step_incomplete'))
+  end
 end

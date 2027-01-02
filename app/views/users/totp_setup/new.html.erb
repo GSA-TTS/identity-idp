@@ -10,7 +10,7 @@
     <% end %>
   <% end %>
 
-  <%= simple_form_for('', method: :patch, html: { class: 'nds-totp-setup', data: { nds_submit_gate: true } }) do |f| %>
+  <%= simple_form_for('', method: :patch, html: { class: 'nds-totp-setup' }) do |f| %>
     <% self.title = t('nds.totp_setup.new.heading') %>
     <%= render NDS::FormPageComponent.new(title: t('nds.totp_setup.new.heading')) do |page| %>
       <% page.with_body do %>
@@ -90,7 +90,6 @@
     <% end %>
 
     <%= javascript_packs_tag_once(
-          'nds-auth-submit-gate',
           'clipboard_button_component',
           preload_links_header: false,
         ) %>
@@ -104,9 +103,8 @@
   <%= new_tab_link_to(
         t('links.what_is_totp'),
         help_center_redirect_path(
-          category: 'get-started',
-          article: 'authentication-methods',
-          article_anchor: 'authentication-application',
+          category: 'create-account',
+          article: 'authentication-methods/authentication-application',
           flow: :two_factor_authentication,
           step: :totp_setup,
         ),

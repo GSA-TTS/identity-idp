@@ -14,7 +14,7 @@
         :backup_code_accepted_form,
         url: backup_code_continue_path,
         method: :patch,
-        html: { class: nil, data: { nds_submit_gate: true } },
+        html: { class: nil },
       ) do |f| %>
     <% self.title = t('nds.backup_codes.title') %>
     <%= render NDS::FormPageComponent.new(
@@ -71,7 +71,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <%= render PageHeadingComponent.new.with_content(t('forms.backup_code.title')) %>
 

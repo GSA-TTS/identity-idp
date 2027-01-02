@@ -38,6 +38,14 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
       expect(rendered).to have_css('label.usa-checkbox__label', text: t('forms.itin.show'))
       expect(rendered).not_to have_content(t('forms.ssn.show'))
     end
+
+    it 'names the ITIN in the label of its update link' do
+      expect(rendered).to have_css(
+        "a[href='#{idv_ssn_url}'][aria-label='#{t('idv.buttons.change_itin_label')}']",
+        text: t('idv.buttons.change_label'),
+      )
+      expect(rendered).not_to have_css("[aria-label='#{t('idv.buttons.change_ssn_label')}']")
+    end
   end
 
   context 'in the NDS layout' do
@@ -99,6 +107,49 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
           text: t('forms.itin.show'),
         )
         expect(rendered).not_to have_css('.nds-summary__label', text: t('idv.form.ssn'))
+      end
+
+      it 'names the ITIN in the label of its edit link' do
+        expect(rendered).to have_css(
+          "a[href='#{idv_ssn_url}'][aria-label='#{t('idv.buttons.change_itin_label')}']",
+          text: t('forms.buttons.edit'),
+        )
+        expect(rendered).not_to have_css("[aria-label='#{t('idv.buttons.change_ssn_label')}']")
+      end
+    end
+
+    context 'with a resolution warning from the session error page' do
+      let(:resolution_warning_stepdown) { false }
+      let(:sp_name) { 'Example SP' }
+
+      before do
+        allow(view).to receive(:decorated_sp_session)
+          .and_return(instance_double(ServiceProviderSession, sp_name:))
+        @resolution_warning = 'sessions'
+        @resolution_warning_attempts = resolution_warning_stepdown ? 1 : 3
+        @resolution_warning_stepdown = resolution_warning_stepdown
+        render
+      end
+
+      it 'shows the remaining attempts in the alert' do
+        expect(rendered).to have_css(
+          '.usa-alert__callout',
+          text: t('idv.warning.sessions.attempts_remaining', count: 3),
+        )
+      end
+
+      context 'after a failure counted toward stepping down' do
+        let(:resolution_warning_stepdown) { true }
+
+        it 'shows the stepdown attempts copy in the alert' do
+          expect(rendered).to have_css(
+            '.usa-alert__callout',
+            text: strip_tags(t('idv.failure.sessions.stepdown_attempts_html', sp_name:)),
+          )
+          expect(rendered).not_to have_content(
+            t('idv.warning.sessions.attempts_remaining', count: 1),
+          )
+        end
       end
     end
 

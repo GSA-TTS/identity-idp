@@ -67,6 +67,27 @@ RSpec.describe 'rotate' do
     end
   end
 
+  describe 'attribute_encryption_key with a phone number opt out that raises' do
+    it 'outputs the opt out id and rotates the rest' do
+      opt_outs = ['+1 703-555-0100', '+1 703-555-0101'].map do |phone|
+        PhoneNumberOptOut.create_or_find_with_phone(phone)
+      end
+      old_values = opt_outs.map(&:encrypted_phone)
+      rotate_attribute_encryption_key
+      allow(KeyRotator::AttributeEncryption).to receive(:new).and_wrap_original do |method, model|
+        raise 'rotate error' if model == opt_outs.first
+        method.call(model)
+      end
+
+      expect { Rake::Task['rotate:attribute_encryption_key'].execute }.to output(
+        /Error with phone number opt out id:#{opt_outs.first.id} rotate error/,
+      ).to_stdout
+
+      expect(opt_outs.first.reload.encrypted_phone).to eq(old_values.first)
+      expect(opt_outs.second.reload.encrypted_phone).to_not eq(old_values.second)
+    end
+  end
+
   describe 'hmac_fingerprinter_key' do
     it 'runs successfully' do
       old_email = user.email_addresses.first.email

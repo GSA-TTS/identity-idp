@@ -34,6 +34,30 @@ RSpec.describe Idv::AamvaStateMaintenanceWindow do
         expect(subject).to eq(false)
       end
     end
+
+    context 'when the TZ environment variable names another zone' do
+      let(:state) { 'CA' } # Daily, 4:00 - 5:30 am ET
+
+      around do |example|
+        original_tz = ENV['TZ']
+        ENV['TZ'] = 'UTC'
+        example.run
+      ensure
+        ENV['TZ'] = original_tz
+      end
+
+      it 'is true during the window in Eastern time' do
+        travel_to(eastern_time.parse('June 3, 2024 at 4:30am')) do
+          expect(subject).to eq(true)
+        end
+      end
+
+      it 'is false at the same clock time in UTC' do
+        travel_to(Time.utc(2024, 6, 3, 4, 30)) do
+          expect(subject).to eq(false)
+        end
+      end
+    end
   end
 
   describe '.windows_for_state' do

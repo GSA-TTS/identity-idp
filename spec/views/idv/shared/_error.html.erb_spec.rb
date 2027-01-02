@@ -94,6 +94,17 @@ RSpec.describe 'idv/shared/_error.html.erb' do
         )
       end
     end
+
+    context 'with a secondary action heading' do
+      let(:secondary_action) { { text: 'Secondary Action', url: '#secondary' } }
+      let(:params) { super().merge(secondary_action_heading: 'Secondary Heading') }
+
+      it 'renders it below the page heading, as the only h1 on the page' do
+        expect(rendered).to have_css('h2', text: 'Secondary Heading')
+        expect(rendered).to have_css('h1', count: 1)
+        expect(rendered).to have_css('h1', text: heading)
+      end
+    end
   end
 
   describe 'title' do

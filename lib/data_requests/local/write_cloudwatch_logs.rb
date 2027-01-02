@@ -55,7 +55,7 @@ module DataRequests
           'phone_configuration_id'
         when 'piv_cac'
           'piv_cac_configuration_id'
-        when 'webauthn'
+        when 'webauthn', 'webauthn_platform'
           'webauthn_configuration_id'
         when 'totp'
           'auth_app_configuration_id'

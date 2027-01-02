@@ -19,7 +19,6 @@
           method: 'put',
           html: {
             class: 'js-consent-continue-form',
-            data: { nds_submit_gate: true },
           },
         ) do |f| %>
       <%= render NDS::FormPageComponent.new(
@@ -69,39 +68,55 @@
             </div>
           </div>
 
-          <%= render ClickObserverComponent.new(
-                event_name: 'IdV: consent checkbox toggled',
+          <%# The checkbox input itself is off screen, so the browser has nowhere to show its message. %>
+          <%= tag.div(
+                data: {
+                  nds_checkbox_field: true,
+                  nds_validation_messages: {
+                    valueMissing: t('forms.validation.required_checkbox'),
+                  },
+                },
               ) do %>
-            <div class="usa-checkbox">
-              <%= f.check_box(
-                    :idv_consent_given,
-                    {
-                      class: 'usa-checkbox__input usa-checkbox__input--bordered',
-                      required: true,
-                      aria: { describedby: 'consent-learn-more', invalid: false },
-                    },
-                    '1',
-                    '0',
-                  ) %>
-              <%= f.label :idv_consent_given,
-                          class: 'usa-checkbox__label usa-checkbox__label--regular' do %>
-                <span id="consent-learn-more">
-                  <%= t(
-                        'nds.idv_welcome.consent_html',
-                        app_name: APP_NAME,
-                        link_html: new_tab_link_to(
-                          t('nds.idv_welcome.consent_link'),
-                          policy_redirect_url(
-                            policy: :privacy_act_statement,
-                            flow: :idv,
-                            step: :agreement,
-                            location: :consent,
+            <%= render ClickObserverComponent.new(
+                  event_name: 'IdV: consent checkbox toggled',
+                ) do %>
+              <div class="usa-checkbox">
+                <%= f.check_box(
+                      :idv_consent_given,
+                      {
+                        class: 'usa-checkbox__input usa-checkbox__input--bordered',
+                        required: true,
+                        aria: { describedby: 'consent-learn-more', invalid: false },
+                      },
+                      '1',
+                      '0',
+                    ) %>
+                <%= f.label :idv_consent_given,
+                            class: 'usa-checkbox__label usa-checkbox__label--regular' do %>
+                  <span id="consent-learn-more">
+                    <%= t(
+                          'nds.idv_welcome.consent_html',
+                          app_name: APP_NAME,
+                          link_html: new_tab_link_to(
+                            t('nds.idv_welcome.consent_link'),
+                            policy_redirect_url(
+                              policy: :privacy_act_statement,
+                              flow: :idv,
+                              step: :agreement,
+                              location: :consent,
+                            ),
                           ),
-                        ),
-                      ) %>
-                </span>
-              <% end %>
-            </div>
+                        ) %>
+                  </span>
+                <% end %>
+              </div>
+            <% end %>
+            <p
+              class="usa-input__error usa-error-message"
+              data-nds-error
+              id="doc_auth_idv_consent_given_nds_error"
+              aria-live="polite"
+            ><%= render NDS::IconComponent.new(icon: :error) %><span class="usa-input__error-inner"></span></p>
           <% end %>
         <% end %>
 
@@ -121,7 +136,7 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= javascript_packs_tag_once('document-capture-welcome', 'nds-auth-submit-gate') %>
+  <%= javascript_packs_tag_once('document-capture-welcome', 'nds-input-validation') %>
 <% else %>
 <%= render JavascriptRequiredComponent.new(
       header: t('idv.welcome.no_js_header'),

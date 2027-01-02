@@ -88,6 +88,89 @@ RSpec.describe Idv::PhoneController do
       )
     end
 
+    context 'when the address check is in progress' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        document_capture_session.create_proofing_session
+        subject.idv_session.idv_phone_step_document_capture_session_uuid =
+          document_capture_session.uuid
+      end
+
+      it 'renders the wait page' do
+        get :new
+
+        expect(response).to render_template 'shared/wait'
+      end
+
+      it 'renders the same wait page for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :new
+
+        expect(response).to render_template 'shared/wait'
+      end
+
+      context 'when the check finishes' do
+        before do
+          document_capture_session.store_proofing_result({ success: true })
+        end
+
+        it 'tells a background poll to reload without handling the result' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :new
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(:idv_phone_confirmation_vendor_submitted)
+          expect(subject.idv_session.idv_phone_step_document_capture_session_uuid)
+            .to eq(document_capture_session.uuid)
+        end
+      end
+
+      context 'when the result is missing' do
+        before do
+          allow(DocumentCaptureSession).to receive(:find_by).and_return(nil)
+        end
+
+        it 'tells a background poll to reload and leaves the session for that reload' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :new
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(subject.idv_session.idv_phone_step_document_capture_session_uuid)
+            .to eq(document_capture_session.uuid)
+        end
+      end
+    end
+
+    context 'when the job finishes right after a background poll reads its state' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        controller.idv_session.previous_phone_step_params = { phone: good_phone }
+        document_capture_session.create_proofing_session
+        controller.idv_session.idv_phone_step_document_capture_session_uuid =
+          document_capture_session.uuid
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_proofing_result)
+          .and_wrap_original do |original|
+            original.call.tap { document_capture_session.store_proofing_result({ success: true }) }
+          end
+      end
+
+      it 'keeps waiting and leaves the result for the reload' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :new
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).not_to have_logged_event(:idv_phone_confirmation_vendor_submitted)
+        expect(controller.idv_session.idv_phone_step_document_capture_session_uuid)
+          .to eq(document_capture_session.uuid)
+      end
+    end
+
     context 'when the phone number has been confirmed as user 2FA phone' do
       before do
         subject.idv_session.user_phone_confirmation = true

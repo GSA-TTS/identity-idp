@@ -7,7 +7,9 @@ class MarketingSite
 
   HELP_CENTER_ARTICLES = %w[
     create-account/authentication-methods
+    create-account/authentication-methods/authentication-application
     create-account/authentication-methods/face-or-touch-unlock
+    create-account/authentication-methods/security-key
     get-started/authentication-methods
     manage-your-account/add-or-change-your-authentication-method
     manage-your-account/delete-your-account
@@ -79,6 +81,10 @@ class MarketingSite
 
   def self.accessibility_statement_url
     URI.join(BASE_URL, locale_segment, 'accessibility/').to_s
+  end
+
+  def self.new_user_interface_url
+    URI.join(BASE_URL, locale_segment, 'new-user-interface/').to_s
   end
 
   def self.help_center_article_url(category:, article:, article_anchor: '')

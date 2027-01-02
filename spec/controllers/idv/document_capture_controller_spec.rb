@@ -95,6 +95,7 @@ RSpec.describe Idv::DocumentCaptureController do
           idv_session.had_barcode_read_failure = false
           idv_session.selfie_check_performed = true
           idv_session.source_check_vendor = 'aamva'
+          idv_session.skip_doc_auth_from_socure = true
         end
       end
 
@@ -106,6 +107,7 @@ RSpec.describe Idv::DocumentCaptureController do
           expect(idv_session.had_barcode_read_failure).to be(nil)
           expect(idv_session.selfie_check_performed).to be(nil)
           expect(idv_session.source_check_vendor).to be(nil)
+          expect(idv_session.skip_doc_auth_from_socure).to be(nil)
         end
       end
     end
@@ -572,6 +574,20 @@ RSpec.describe Idv::DocumentCaptureController do
         analytics_name,
         analytics_args.merge(skip_hybrid_handoff: true),
       )
+    end
+
+    it 'clears an address entered for an earlier document' do
+      subject.idv_session.skip_hybrid_handoff = true
+      subject.idv_session.updated_user_address = Pii::Address.new(
+        address1: '1 Other St', address2: nil, city: 'Elsewhere', state: 'MD', zipcode: '20001',
+      )
+      subject.idv_session.address_edited = true
+
+      put :update
+
+      expect(response).to redirect_to(idv_ssn_url)
+      expect(subject.idv_session.updated_user_address).to be_nil
+      expect(subject.idv_session.address_edited).to be_nil
     end
 
     it 'does not raise an exception when stored_result is nil' do

@@ -8,7 +8,7 @@
 
   <% otp_invalid_error = flash[:error] == t('two_factor_authentication.invalid_otp') ? flash.delete(:error) : nil %>
 
-  <%= simple_form_for('', method: :put, html: { data: { nds_submit_gate: true } }) do |f| %>
+  <%= simple_form_for('', method: :put) do |f| %>
     <%# The DS .copy description is a flex stack, so the inline number and link sit in one <p>
         to flow as one paragraph (Product Flows 1040:17436). %>
     <%= render NDS::FormPageComponent.new(
@@ -61,7 +61,7 @@
 
   <%= form_with(url: idv_resend_otp_path, method: :post, id: 'idv-resend-otp-form', html: { class: 'display-none' }) do %><% end %>
 
-  <%= javascript_packs_tag_once('nds-input-otp', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds-input-otp', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

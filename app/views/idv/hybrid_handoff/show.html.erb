@@ -12,7 +12,6 @@
         html: {
           id: 'form-to-submit-photos-through-mobile',
           aria: { label: t('forms.buttons.send_link') },
-          data: { nds_submit_gate: true },
         },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
@@ -80,7 +79,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% self.title = @presenter.header_text %>
 <% content_for(:pre_flash_content) do %>

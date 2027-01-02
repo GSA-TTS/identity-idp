@@ -3,6 +3,13 @@ title: Polling Request
 description: |
   Acceptable body to poll the Attempts API
 properties:
+  maxEvents:
+    type: integer
+    minimum: 1
+    maximum: 1000
+    default: 1000
+    description: |
+      The most events to return. Values outside 1 to 1000 get a 400 response.
   ack:
     type: array
     items:

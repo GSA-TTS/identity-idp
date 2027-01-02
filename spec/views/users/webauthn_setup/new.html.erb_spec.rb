@@ -112,9 +112,8 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_link(
           t('forms.webauthn_setup.learn_more'),
           href: help_center_redirect_path(
-            category: 'get-started',
-            article: 'authentication-methods',
-            article_anchor: 'security-key',
+            category: 'create-account',
+            article: 'authentication-methods/security-key',
             flow: :two_factor_authentication,
             step: :security_key_setup,
           ),
@@ -189,7 +188,7 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
       render
 
       expect(rendered).to have_selector(
-        'form#webauthn-form[data-nds-submit-gate] section.auth.auth--form-page',
+        'form#webauthn-form section.auth.auth--form-page',
       )
     end
 

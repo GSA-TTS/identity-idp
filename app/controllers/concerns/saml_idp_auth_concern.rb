@@ -60,6 +60,7 @@ module SamlIdpAuthConcern
     track_integration_errors(
       event: :saml_auth_request,
       errors: result.errors.values.flatten,
+      error_details: result.to_h[:error_details],
     )
 
     render 'saml_idp/auth/error', status: :bad_request
@@ -123,14 +124,6 @@ module SamlIdpAuthConcern
       Saml::Idp::Constants::AUTHN_CONTEXT_AAL_TO_CLASSREF[saml_request_service_provider.default_aal]
     else
       Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF
-    end
-  end
-
-  def default_ial_context
-    if saml_request_service_provider&.ial
-      Saml::Idp::Constants::AUTHN_CONTEXT_IAL_TO_CLASSREF[saml_request_service_provider.ial]
-    else
-      Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF
     end
   end
 
@@ -260,13 +253,23 @@ module SamlIdpAuthConcern
     url.to_s
   end
 
-  def track_integration_errors(event:, errors: nil)
+  def track_integration_errors(
+    event:,
+    errors: nil,
+    error_details: { saml_request: (errors || saml_request.errors).index_with(true) }
+  )
     analytics.sp_integration_errors_present(
       error_details: errors || saml_request.errors.uniq,
       error_types: [:saml_request_errors],
       event:,
       integration_exists: saml_request_service_provider.present?,
       request_issuer: saml_request&.issuer,
+    )
+    RecentIntegrationErrors.record(
+      step: event,
+      issuer: saml_request&.issuer,
+      integration_exists: saml_request_service_provider.present?,
+      error_details:,
     )
   end
 end

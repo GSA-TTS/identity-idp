@@ -8,6 +8,9 @@ require 'ruby-progressbar'
 require 'ruby-progressbar/outputs/null'
 
 class PwnedPasswordDownloader
+  # The server is busy or briefly unavailable, so the same request may work a moment later
+  class RetryableResponseError < StandardError; end
+
   attr_reader :destination,
               :num_threads,
               :keep_threshold,
@@ -19,6 +22,8 @@ class PwnedPasswordDownloader
   SHA1_LENGTH = 40
   HASH_PREFIX_LENGTH = 5
   OCCURRENCE_OFFSET = (SHA1_LENGTH - HASH_PREFIX_LENGTH + ':'.length).freeze
+
+  RETRYABLE_ERRORS = [Socket::ResolutionError, RetryableResponseError].freeze
 
   def initialize(
     destination: 'tmp/pwned',
@@ -61,7 +66,7 @@ class PwnedPasswordDownloader
           begin
             write_one(
               prefix:,
-              content: with_retries(max_tries: 5, rescue: Socket::ResolutionError) do
+              content: with_retries(max_tries: 5, rescue: RETRYABLE_ERRORS) do
                 download_one(prefix:, net_http:)
               end,
             )
@@ -96,8 +101,13 @@ class PwnedPasswordDownloader
 
   # @return [String]
   def download_one(prefix:, net_http: Net::HTTP::Persistent.new, keep: keep_threshold)
-    net_http
-      .request(URI.join(RANGE_API_ROOT, prefix))
+    response = net_http.request(URI.join(RANGE_API_ROOT, prefix))
+    if response.code == '429' || response.code.start_with?('5')
+      raise RetryableResponseError, "Response status #{response.code}"
+    end
+    raise "Unexpected response status #{response.code}" if response.code != '200'
+
+    response
       .body
       .each_line(chomp: true)
       .select { |line| line[OCCURRENCE_OFFSET..].to_i >= keep }

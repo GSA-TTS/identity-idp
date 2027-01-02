@@ -19,7 +19,15 @@ module NDS
 
     def call
       tag.span(**tag_options, class: css_class) do
-        image_tag(src, alt:, class: 'agency-seal__image', width: pixels, height: pixels)
+        # VoiceOver on Safari announces an SVG <img> with an empty alt, so hide decorative seals.
+        image_tag(
+          src,
+          alt:,
+          class: 'agency-seal__image',
+          width: pixels,
+          height: pixels,
+          aria: { hidden: (true if alt.blank?) },
+        )
       end
     end
 
