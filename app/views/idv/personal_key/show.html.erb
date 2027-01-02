@@ -14,7 +14,7 @@
     <%= render NDS::ToastComponent.new(message: toast_message) %>
   <% end %>
 
-  <%= simple_form_for('', url: idv_personal_key_path, html: { data: { nds_submit_gate: true } }) do |f| %>
+  <%= simple_form_for('', url: idv_personal_key_path) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),
           subtitle: t('nds.personal_key.info'),
@@ -47,7 +47,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

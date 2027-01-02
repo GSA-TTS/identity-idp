@@ -79,15 +79,22 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       )
     end
 
-    it 'posts the SSN and date of birth to the same path behind the submit gate' do
+    it 'posts the SSN and date of birth to the same path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_enter_dob_ssn_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{idv_enter_dob_ssn_path}'][method='post']",
       )
       expect(rendered).to have_css('.usa-input--ssn .usa-input__control--ssn[name="doc_auth[ssn]"]')
       expect(rendered).to have_css('button.usa-input__toggle[data-nds-ssn-toggle]')
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][month]"]')
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][day]"]')
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][year]"]')
+    end
+
+    it 'identifies the single date field as a date of birth' do
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+      )
     end
 
     it 'does not render the ThreatMetrix profiling tags' do

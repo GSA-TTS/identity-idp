@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -77,6 +77,36 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.string "uuid", null: false, comment: "sensitive=false"
     t.index ["user_id", "agency_id"], name: "index_agency_identities_on_user_id_and_agency_id", unique: true
     t.index ["uuid"], name: "index_agency_identities_on_uuid", unique: true
+  end
+
+  create_table "app_attestation_keys", force: :cascade do |t|
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "key_id", null: false, comment: "sensitive=false"
+    t.text "public_key", null: false, comment: "sensitive=false"
+    t.string "app_id", null: false, comment: "sensitive=false"
+    t.boolean "development", default: false, null: false, comment: "sensitive=false"
+    t.string "signing_cert_digests", default: [], null: false, comment: "sensitive=false", array: true
+    t.bigint "sign_count", default: 0, null: false, comment: "sensitive=false"
+    t.datetime "last_verified_at", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["platform", "key_id"], name: "index_app_attestation_keys_on_platform_and_key_id", unique: true
+  end
+
+  create_table "app_push_devices", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.bigint "device_id", comment: "sensitive=false"
+    t.string "platform", null: false, comment: "sensitive=false"
+    t.string "environment", null: false, comment: "sensitive=false"
+    t.string "token", null: false, comment: "sensitive=true"
+    t.string "kinds", default: [], null: false, comment: "sensitive=false", array: true
+    t.boolean "previews", default: false, null: false, comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.datetime "notices_seen_at", comment: "sensitive=false"
+    t.index ["device_id"], name: "index_app_push_devices_on_device_id"
+    t.index ["token"], name: "index_app_push_devices_on_token", unique: true
+    t.index ["user_id"], name: "index_app_push_devices_on_user_id"
   end
 
   create_table "auth_app_configurations", force: :cascade do |t|
@@ -840,6 +870,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_230000) do
     t.index ["user_id"], name: "index_webauthn_configurations_on_user_id"
   end
 
+  add_foreign_key "app_push_devices", "devices"
+  add_foreign_key "app_push_devices", "users"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "actor_return_log_id"
   add_foreign_key "delegated_issuance_logs", "sp_return_logs", column: "target_return_log_id"
   add_foreign_key "device_profiling_results", "users"

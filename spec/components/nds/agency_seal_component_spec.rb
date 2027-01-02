@@ -11,6 +11,10 @@ RSpec.describe NDS::AgencySealComponent, type: :component do
     )
   end
 
+  it 'hides the decorative image from assistive technology' do
+    expect(rendered).to have_css('img.agency-seal__image[alt=""][aria-hidden="true"]')
+  end
+
   context 'with a size, alt and class' do
     let(:options) { { size: 24, alt: 'Department of State', class: 'extra' } }
 
@@ -19,6 +23,7 @@ RSpec.describe NDS::AgencySealComponent, type: :component do
         '.agency-seal.agency-seal--24.extra ' \
           '> img[alt="Department of State"][width="24"]',
       )
+      expect(rendered).not_to have_css('img[aria-hidden]')
     end
   end
 

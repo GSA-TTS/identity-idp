@@ -41,5 +41,19 @@ RSpec.describe FraudRejectionDailyJob do
       )
       expect(enrollment.reload.status).to eq('failed')
     end
+
+    it 'goes on to the next profile when one fails' do
+      failing_profile = create(:profile, fraud_review_pending_at: 32.days.ago)
+      other_profile = create(:profile, fraud_review_pending_at: 31.days.ago)
+      error = StandardError.new('could not log')
+
+      allow(job).to receive(:analytics).and_return(job_analytics)
+      allow(job).to receive(:analytics).with(user: failing_profile.user).and_raise(error)
+      expect(NewRelic::Agent).to receive(:notice_error).with(error)
+
+      job.perform(Time.zone.today)
+
+      expect(other_profile.reload.fraud_rejection_at).to be_present
+    end
   end
 end

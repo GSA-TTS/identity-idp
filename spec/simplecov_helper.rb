@@ -45,7 +45,6 @@ class SimplecovHelper
       add_filter '/vendor/bundle/'
       add_filter '/config/'
       add_filter '/lib/deploy/migration_statement_timeout.rb'
-      add_filter '/lib/tasks/create_test_accounts.rb'
       add_filter %r{^/db/}
       add_filter %r{^/\.gem/}
       add_filter %r{/vendor/ruby/}

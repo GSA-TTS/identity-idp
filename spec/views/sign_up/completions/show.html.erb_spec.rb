@@ -263,6 +263,18 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: sign_up_completed_cancel_path)
     end
 
+    it 'names the submit button in the intro, in each language' do
+      I18n.available_locales.each do |locale|
+        I18n.with_locale(locale) do
+          page = Capybara.string(render)
+          intro = page.find('.auth__intro-description').text
+          button = page.find('.card--elevated button[type=submit]').text.strip
+
+          expect(intro).to include(button), "#{locale}: #{intro}"
+        end
+      end
+    end
+
     it 'renders the NIST badge below the summary card' do
       expect(rendered).to have_css(
         '.card--elevated + .nist-badge .nist-badge__title',
@@ -298,6 +310,28 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
         '.progress__step[aria-current="step"] .usa-sr-only',
         text: t('step_indicator.substep', current: 12, total: 12),
       )
+    end
+
+    context 'when the request has stepped down' do
+      let(:request_has_stepped_down) { true }
+      let(:decrypted_pii) { Pii::Attributes.new }
+      let(:requested_attributes) { %i[email] }
+
+      it 'says identity was not verified instead of "Identity verified"' do
+        heading = t('titles.sign_up.completion_stepped_down', sp: service_provider.friendly_name)
+        expect(rendered).to have_css('.auth--form-page h1', text: heading)
+        expect(rendered).not_to have_content(t('nds.completions.heading_idv'))
+        expect(view.content_for(:title)).to eq(heading)
+        expect(view_context.strip_tags(rendered)).to include(
+          view_context.strip_tags(
+            t(
+              'help_text.requested_attributes.stepped_down_html',
+              app_name: APP_NAME,
+              sp_html: service_provider.friendly_name,
+            ),
+          ),
+        )
+      end
     end
 
     context 'when identity verification was not requested' do

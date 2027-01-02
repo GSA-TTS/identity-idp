@@ -17,11 +17,23 @@ inputs and controls by data attribute hooks:
 
 ```html
 <div class="usa-input" data-nds-validation-messages="{…}">
-  <label for="user_phone">Phone number</label>
+  <label class="usa-input__label usa-input__label--visible" for="user_phone">Phone number</label>
   <div class="usa-input__phone-shell">
     <select data-nds-phone-country>…</select>
     <input type="tel" data-nds-phone-input id="user_phone" />
   </div>
+  <p class="usa-input__error" data-nds-error aria-live="polite">
+    <span class="usa-input__error-inner"></span>
+  </p>
+</div>
+```
+
+A required checkbox can use the same inline error. Wrap the checkbox and its error
+region in an element with `data-nds-checkbox-field`:
+
+```html
+<div data-nds-checkbox-field data-nds-validation-messages="{…}">
+  <div class="usa-checkbox">…</div>
   <p class="usa-input__error" data-nds-error aria-live="polite">
     <span class="usa-input__error-inner"></span>
   </p>
@@ -39,10 +51,12 @@ inputs and controls by data attribute hooks:
   (password and confirmation) stay in sync.
 - **Validation:** on blur and on form submit, controls are validated against
   their constraints and the messages in `data-nds-validation-messages`, rendering
-  errors into the `data-nds-error` region without the native validation UI. An
-  empty required control isn't flagged on blur until the user has edited it.
-- **Submit gating:** submit buttons in the form are disabled until the form's
-  constraints are satisfied. Since a disabled button can't trigger the
-  submit-time errors of an `lg-memorable-date`, its errors are shown once focus
-  leaves the date instead, unless the date is still empty and untouched.
+  errors into the `data-nds-error` region without the native validation bubble.
+  An empty required control isn't flagged on blur until the user has edited it,
+  or when the blur comes from pressing a submit button.
+- **Submit buttons stay enabled:** the form keeps native constraint validation,
+  so pressing submit (or Enter in a field) with an invalid field fires `invalid`
+  on every invalid control and blocks the submission. Each control shows its
+  message, and focus moves to the first invalid field. Submit buttons are never
+  disabled.
 - **Overflow fade:** long input values fade at the scrollable edges.

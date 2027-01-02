@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class PhoneConfiguration < ApplicationRecord
+  include AccountRecoverySuspendable
   include EncryptableAttribute
 
   belongs_to :user, inverse_of: :phone_configurations
@@ -15,6 +16,10 @@ class PhoneConfiguration < ApplicationRecord
       nil
   end
 
+  def mfa_enabled?
+    !suspended_for_account_recovery? && self[:mfa_enabled]
+  end
+
   enum :delivery_preference, { sms: 0, voice: 1 }
 
   def formatted_phone
@@ -26,6 +31,8 @@ class PhoneConfiguration < ApplicationRecord
   end
 
   def selection_presenters
+    return [] if suspended_for_account_recovery?
+
     options = []
 
     if capabilities.supports_sms?

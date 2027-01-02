@@ -206,11 +206,12 @@ RSpec.feature 'idv enter letter code step' do
       :gpo_confirmation_code,
       profile: profile,
       otp_fingerprint: Pii::Fingerprinter.fingerprint(otp),
+      code_sent_at: Time.zone.now,
     )
     sign_in_live_with_2fa(user)
 
     expect(page).to have_current_path idv_verify_by_mail_enter_code_path
-    verify_rate_limit_banner_present(another_gpo_confirmation_code.updated_at)
+    verify_rate_limit_banner_present(another_gpo_confirmation_code.code_sent_at)
 
     click_on t('idv.gpo.address_accordion.cta_link')
 

@@ -39,10 +39,11 @@
       <%= simple_form_for(
             @new_phone_form,
             url: phone_setup_path,
-            html: { data: { nds_submit_gate: true } },
           ) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-          <%= render 'users/shared/nds_phone_input', form: f %>
+          <%= render 'users/shared/nds_phone_input',
+                     form: f,
+                     error_message: @new_phone_form.errors[:phone].first %>
 
           <% if account_context %>
             <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>
@@ -108,7 +109,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <%= render(VendorOutageAlertComponent.new(vendors: [:sms, :voice])) %>
 
@@ -171,11 +171,9 @@
   </p>
 <% end %>
 
-<% unless FeatureManagement.phone_recaptcha_enabled? %>
-  <%= link_to t('two_factor_authentication.mobile_terms_of_service'),
-              MarketingSite.messaging_practices_url,
-              class: 'display-block margin-top-4' %>
-<% end %>
+<%= link_to t('two_factor_authentication.mobile_terms_of_service'),
+            MarketingSite.messaging_practices_url,
+            class: 'display-block margin-top-4' %>
 
 <%= render 'shared/cancel_or_back_to_options' %>
 <% end %>

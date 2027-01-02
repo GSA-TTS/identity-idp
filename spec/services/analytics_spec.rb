@@ -6,7 +6,7 @@ RSpec.describe Analytics do
       user_id: current_user.uuid,
       new_event: true,
       path: path,
-      service_provider: 'http://localhost:3000',
+      service_provider: sp,
       session_duration: nil,
       locale: I18n.locale,
       git_sha: IdentityConfig::GIT_SHA,
@@ -14,6 +14,10 @@ RSpec.describe Analytics do
       event_properties: {},
     }.merge(request_attributes)
   end
+
+  let(:nds_layout) { 'nds' }
+  let(:bucket) { nds_layout }
+  let(:sp) { 'http://localhost:3000' }
 
   let(:request_attributes) do
     {
@@ -31,6 +35,7 @@ RSpec.describe Analytics do
       pid: Process.pid,
       trace_id: nil,
       referer: nil,
+      ui_refresh_bucket: bucket,
     }
   end
 
@@ -45,10 +50,16 @@ RSpec.describe Analytics do
     Analytics.new(
       user: current_user,
       request: request,
-      sp: 'http://localhost:3000',
+      sp:,
       session: session,
       ahoy: ahoy,
     )
+  end
+
+  before do
+    allow(request).to receive(:cookie_jar).and_return({ nds_layout: }) if request
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+      .and_return(['urn:gov:gsa:openidconnect:sp:allowed'])
   end
 
   describe '#track_event' do
@@ -96,6 +107,99 @@ RSpec.describe Analytics do
       )
 
       analytics.track_event('Trackable Event', user_id: tracked_user.uuid)
+    end
+
+    context 'when the event includes a user who has opted out of the uirefresh' do
+      let(:nds_layout) { 'opt_out' }
+
+      it 'identifies the user and sends the event to the backend' do
+        stub_const(
+          'IdentityConfig::GIT_BRANCH',
+          'my branch',
+        )
+
+        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+
+        analytics.track_event('Trackable Event')
+      end
+    end
+
+    context 'when there is no sp' do
+      let(:sp) { nil }
+
+      before do
+        allow(request).to receive(:cookie_jar).and_return({})
+      end
+
+      it 'indicates that a direct visitor has the legacy UI' do
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'legacy'))
+
+        analytics.track_event('Trackable Event')
+      end
+
+      it 'indicates that a direct visitor has the new UI when it is enabled' do
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_enabled).and_return(true)
+
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'nds'))
+
+        analytics.track_event('Trackable Event')
+      end
+
+      it 'indicates the ui refresh bucket for a browser request that skips saving the session' do
+        allow(request).to receive(:session_options).and_return({ skip: true })
+        allow(request).to receive(:cookie_jar)
+          .and_return({ nds_layout: 'opt_out', APPLICATION_SESSION_COOKIE_KEY => 'abc' })
+
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: 'opt_out'))
+
+        analytics.track_event('Trackable Event')
+      end
+
+      it 'does not indicate a ui refresh bucket for a request from a server' do
+        allow(request).to receive(:session_options).and_return({ skip: true })
+
+        expect(ahoy).to receive(:track)
+          .with('Trackable Event', hash_including(ui_refresh_bucket: nil))
+
+        analytics.track_event('Trackable Event')
+      end
+    end
+
+    context 'when the event includes a user who has no uirefresh cookie' do
+      let(:bucket) { 'legacy' }
+
+      before do
+        allow(request).to receive(:cookie_jar).and_return({})
+      end
+
+      it 'identifies the user and sends the event to the backend' do
+        stub_const(
+          'IdentityConfig::GIT_BRANCH',
+          'my branch',
+        )
+
+        expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+
+        analytics.track_event('Trackable Event')
+      end
+
+      context 'when the service provider is allowed to use uirefresh' do
+        let(:bucket) { 'nds' }
+
+        before do
+          allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+            .and_return([sp])
+        end
+
+        it 'identifies the user and sends the event to the backend' do
+          expect(ahoy).to receive(:track).with('Trackable Event', analytics_attributes)
+
+          analytics.track_event('Trackable Event')
+        end
+      end
     end
 
     context 'tracing headers' do
@@ -377,7 +481,7 @@ RSpec.describe Analytics do
         it 'logs the SP' do
           expect(ahoy).to receive(:track).with(
             'Trackable Event',
-            hash_including(service_provider: 'http://localhost:3000'),
+            hash_including(service_provider: sp),
           )
           analytics.track_event('Trackable Event')
         end
@@ -390,7 +494,7 @@ RSpec.describe Analytics do
       analytics = Analytics.new(
         user: current_user,
         request: request,
-        sp: 'http://localhost:3000',
+        sp: sp,
         session: { session_started_at: 7.seconds.ago },
         ahoy: ahoy,
       )
@@ -561,7 +665,7 @@ RSpec.describe Analytics do
             let(:current_user) do
               build(
                 :user, :proofed,
-                identities: [build(:service_provider_identity, service_provider: 'http://localhost:3000')]
+                identities: [build(:service_provider_identity, service_provider: sp)]
               )
             end
             let(:sp_request) do
@@ -612,7 +716,7 @@ RSpec.describe Analytics do
                 identities: [
                   build(
                     :service_provider_identity,
-                    service_provider: 'http://localhost:3000',
+                    service_provider: sp,
                     deleted_at: 5.minutes.ago,
                   ),
                 ]

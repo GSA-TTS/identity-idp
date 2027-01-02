@@ -67,7 +67,7 @@ module Proofing
         # rubocop:disable Layout/LineLength
         def failed_result_can_pass_with_additional_verification?(verification_response, instant_verify_product)
           return false unless verification_response.verification_status == 'failed'
-          return false unless verification_response.transaction_reason_code.match?(/(total|priority)\.scoring\.model\.verification\.fail/)
+          return false unless verification_response.transaction_reason_code&.match?(/(total|priority)\.scoring\.model\.verification\.fail/)
           return false unless instant_verify_product.present?
           return false unless instant_verify_product['ProductStatus'] == 'fail'
 

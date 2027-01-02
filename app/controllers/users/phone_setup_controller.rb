@@ -50,6 +50,7 @@ module Users
         handle_create_success(@new_phone_form.phone)
       else
         flash.now[:error] = result.first_error_message(:recaptcha_token)
+        @webauthn_platform_configured = webauthn_platform_configured?
         render :index
       end
     end
@@ -120,7 +121,9 @@ module Users
 
     def check_max_phone_numbers_per_account
       max_phones_count = IdentityConfig.store.max_phone_numbers_per_account
-      return if current_user.phone_configurations.count < max_phones_count
+      current_phones_count = current_user.phone_configurations
+        .available_for_authentication.count
+      return if current_phones_count < max_phones_count
       flash[:phone_error] = t('users.phones.error_message')
       redirect_to max_phone_numbers_redirect_url
     end

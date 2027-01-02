@@ -77,6 +77,28 @@ RSpec.describe Idv::InPerson::Public::UspsLocationsController do
       end
     end
 
+    [
+      ['without an address', {}],
+      ['with an address that is not an object', { address: ['1600 Pennsylvania Ave'] }],
+    ].each do |description, params|
+      context description do
+        subject(:response) { post :index, params: }
+
+        it 'returns bad request' do
+          subject
+
+          expect(response.status).to eq 400
+          expect(@analytics).to have_logged_event(
+            'Request USPS IPP locations: request failed',
+            hash_including(
+              api_status_code: 400,
+              exception_class: ActionController::ParameterMissing,
+            ),
+          )
+        end
+      end
+    end
+
     context 'address has unsupported characters' do
       let(:locale) { nil }
       let(:usps_locations_error) { Idv::InPerson::Public::UspsLocationsError.new }

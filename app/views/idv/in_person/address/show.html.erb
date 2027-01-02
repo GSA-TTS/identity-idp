@@ -6,7 +6,6 @@
         form,
         url: url_for,
         method: 'PUT',
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(title: heading, subtitle: t('nds.address.intro')) do |page| %>
       <% page.with_body do %>
@@ -102,7 +101,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('formatted-fields', 'state-guidance', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('formatted-fields', 'state-guidance', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

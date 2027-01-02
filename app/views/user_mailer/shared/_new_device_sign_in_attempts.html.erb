@@ -1,4 +1,4 @@
-<% @events.group_by { |event| IpGeocoder.new(event.device.last_ip).location }.each do |location, events| %>
+<% @events.group_by { |event| IpGeocoder.new(event.ip.presence || event.device.last_ip).location }.each do |location, events| %>
   <div class="margin-top-5">
     <table class="usa-table">
       <thead>

@@ -57,6 +57,7 @@
                   value: pii[:first_name],
                   maxlength: 255,
                   required: true,
+                  autocomplete: 'given-name',
                   error_message: form.errors[:first_name].first,
                 ) %>
             <%= render NDS::InputComponent.new(
@@ -66,6 +67,7 @@
                   value: pii[:last_name],
                   maxlength: 255,
                   required: true,
+                  autocomplete: 'family-name',
                   error_message: form.errors[:last_name].first,
                 ) %>
             <div>
@@ -74,6 +76,7 @@
                     nds: true,
                     single_field: true,
                     name: :dob,
+                    autocomplete: 'bday',
                     day: parsed_dob&.day,
                     month: parsed_dob&.month,
                     year: parsed_dob&.year,
@@ -200,6 +203,7 @@
                     value: pii[:identity_doc_address1],
                     maxlength: 255,
                     required: true,
+                    autocomplete: 'address-line1',
                     error_message: form.errors[:identity_doc_address1].first,
                   ) %>
               <%= render NDS::InputComponent.new(
@@ -208,6 +212,7 @@
                     label: t('in_person_proofing.form.state_id.address2'),
                     value: pii[:identity_doc_address2],
                     maxlength: 255,
+                    autocomplete: 'address-line2',
                     error_message: form.errors[:identity_doc_address2].first,
                   ) %>
               <%= render NDS::InputComponent.new(
@@ -217,6 +222,7 @@
                     value: pii[:identity_doc_city],
                     maxlength: 255,
                     required: true,
+                    autocomplete: 'address-level2',
                     error_message: form.errors[:identity_doc_city].first,
                   ) %>
               <%= render NDS::SelectComponent.new(
@@ -229,6 +235,7 @@
                     error_message: form.errors[:identity_doc_address_state].first,
                     class: 'address-state-selector',
                     required: true,
+                    autocomplete: 'address-level1',
                   ) %>
               <%# numeric inputmode for the mobile numeric keypad %>
               <%= render NDS::InputComponent.new(
@@ -237,6 +244,7 @@
                     label: t('in_person_proofing.form.state_id.zipcode'),
                     value: pii[:identity_doc_zipcode],
                     required: true,
+                    autocomplete: 'postal-code',
                     pattern: '\d{5}([\-]\d{4})?',
                     class: 'zipcode',
                     inputmode: 'numeric',
@@ -324,7 +332,7 @@
     <%= render ValidatedFieldComponent.new(
           name: :first_name,
           form: f,
-          input_html: { value: pii[:first_name] },
+          input_html: { value: pii[:first_name], autocomplete: 'given-name' },
           label: t('in_person_proofing.form.state_id.first_name'),
           label_html: { class: 'usa-label' },
           maxlength: 255,
@@ -336,7 +344,7 @@
     <%= render ValidatedFieldComponent.new(
           name: :last_name,
           form: f,
-          input_html: { value: pii[:last_name] },
+          input_html: { value: pii[:last_name], autocomplete: 'family-name' },
           label: t('in_person_proofing.form.state_id.last_name'),
           label_html: { class: 'usa-label' },
           maxlength: 255,
@@ -513,7 +521,7 @@
           name: :identity_doc_address_state,
           collection: @presenter.usps_states_territories,
           form: f,
-          input_html: { class: 'address-state-selector' },
+          input_html: { class: 'address-state-selector', autocomplete: 'address-level1' },
           label: t('in_person_proofing.form.state_id.identity_doc_address_state'),
           label_html: { class: 'usa-label' },
           prompt: t('in_person_proofing.form.state_id.identity_doc_address_state_prompt'),
@@ -525,7 +533,7 @@
           form: f,
           hint_html: { class: ['display-none', 'puerto-rico-extras'] },
           hint: t('in_person_proofing.form.state_id.address1_hint'),
-          input_html: { value: pii[:identity_doc_address1] },
+          input_html: { value: pii[:identity_doc_address1], autocomplete: 'address-line1' },
           label: t('in_person_proofing.form.state_id.address1'),
           label_html: { class: 'usa-label' },
           maxlength: 255,
@@ -536,7 +544,7 @@
           form: f,
           hint: t('in_person_proofing.form.state_id.address2_hint'),
           hint_html: { class: ['display-none', 'puerto-rico-extras'] },
-          input_html: { value: pii[:identity_doc_address2] },
+          input_html: { value: pii[:identity_doc_address2], autocomplete: 'address-line2' },
           label: t('in_person_proofing.form.state_id.address2'),
           label_html: { class: 'usa-label' },
           maxlength: 255,
@@ -545,7 +553,7 @@
     <%= render ValidatedFieldComponent.new(
           name: :identity_doc_city,
           form: f,
-          input_html: { value: pii[:identity_doc_city] },
+          input_html: { value: pii[:identity_doc_city], autocomplete: 'address-level2' },
           label: t('in_person_proofing.form.state_id.city'),
           label_html: { class: 'usa-label' },
           maxlength: 255,
@@ -557,7 +565,11 @@
           as: :tel,
           error_messages: { patternMismatch: t('idv.errors.pattern_mismatch.zipcode') },
           form: f,
-          input_html: { value: pii[:identity_doc_zipcode], class: 'zipcode' },
+          input_html: {
+            value: pii[:identity_doc_zipcode],
+            class: 'zipcode',
+            autocomplete: 'postal-code',
+          },
           label: t('in_person_proofing.form.state_id.zipcode'),
           label_html: { class: 'usa-label' },
           name: :identity_doc_zipcode,

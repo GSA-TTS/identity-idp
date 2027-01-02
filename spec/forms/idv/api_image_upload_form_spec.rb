@@ -408,7 +408,19 @@ RSpec.describe Idv::ApiImageUploadForm do
             mrz: pii[:mrz], id_type: pii[:document_type_received],
           ).and_return(mrz_request)
           allow(mrz_request).to receive(:fetch).and_return(mrz_response)
+          allow(attempts_api_tracker).to receive(:idv_document_upload_submitted)
           form.submit
+        end
+
+        it 'reports the passport number and dates to the attempts api' do
+          expect(attempts_api_tracker).to have_received(:idv_document_upload_submitted).with(
+            hash_including(
+              success: true,
+              document_number: pii[:document_number],
+              document_issued: pii[:passport_issued],
+              document_expiration: pii[:passport_expiration],
+            ),
+          )
         end
 
         it 'stores a successful response in the document_capture_session' do
@@ -548,7 +560,7 @@ RSpec.describe Idv::ApiImageUploadForm do
                 address2: pii_from_doc[:address2],
                 city: pii_from_doc[:city],
                 state: pii_from_doc[:state],
-                zip: pii_from_doc[:zip],
+                zip: pii_from_doc[:zipcode],
                 country: pii_from_doc[:issuing_country_code],
                 failure_reason: nil,
               )
@@ -587,7 +599,7 @@ RSpec.describe Idv::ApiImageUploadForm do
                 address2: pii_from_doc[:address2],
                 city: pii_from_doc[:city],
                 state: pii_from_doc[:state],
-                zip: pii_from_doc[:zip],
+                zip: pii_from_doc[:zipcode],
                 country: pii_from_doc[:issuing_country_code],
                 failure_reason: nil,
               )
@@ -781,7 +793,7 @@ RSpec.describe Idv::ApiImageUploadForm do
                   address2: pii_from_doc[:address2],
                   city: pii_from_doc[:city],
                   state: pii_from_doc[:state],
-                  zip: pii_from_doc[:zip],
+                  zip: pii_from_doc[:zipcode],
                   country: pii_from_doc[:issuing_country_code],
                   failure_reason: nil,
                 )
@@ -818,7 +830,7 @@ RSpec.describe Idv::ApiImageUploadForm do
                   address2: pii_from_doc[:address2],
                   city: pii_from_doc[:city],
                   state: pii_from_doc[:state],
-                  zip: pii_from_doc[:zip],
+                  zip: pii_from_doc[:zipcode],
                   country: pii_from_doc[:issuing_country_code],
                   failure_reason: nil,
                 )
@@ -1379,6 +1391,30 @@ RSpec.describe Idv::ApiImageUploadForm do
         allow_any_instance_of(described_class)
           .to receive(:post_images_to_client)
           .and_return(passport_pii_response)
+      end
+
+      context 'passport details fail validation' do
+        before do
+          allow_any_instance_of(Idv::DocPiiForm).to receive(:submit).and_return(
+            Idv::DocAuthFormResponse.new(
+              success: false,
+              errors: { name: 'bad' },
+              extra: {
+                attention_with_barcode: false,
+                id_issued_status: 'missing',
+                id_expiration_status: 'missing',
+                passport_issued_status: 'missing',
+                passport_expiration_status: 'missing',
+              },
+            ),
+          )
+        end
+
+        it 'remembers the image so that it is not sent again' do
+          expect(response.success?).to eq(false)
+          expect(document_capture_session.reload.load_result.failed_passport_image_fingerprints)
+            .to contain_exactly(an_instance_of(String))
+        end
       end
 
       context 'Passport MRZ validation fails' do
