@@ -9,6 +9,80 @@ RSpec.describe UserMailer, type: :mailer do
   let(:banned_email_address) { create(:email_address, email: banned_email, user: user) }
   let(:is_enhanced_ipp) { false }
 
+  describe '.with' do
+    let(:nds_subject) do
+      t('nds.user_mailer.reset_password_instructions.subject', app_name: APP_NAME)
+    end
+    let(:legacy_subject) do
+      t('user_mailer.reset_password_instructions.subject', app_name: APP_NAME)
+    end
+    let(:mail) do
+      UserMailer.with(user:, email_address:)
+        .reset_password_instructions(token: 'abc', request_id: nil)
+    end
+
+    def deliver_by_job
+      allow(IdentityConfig.store).to receive(:deliver_mail_async).and_return(true)
+      ActiveJob::Base.queue_adapter = :test
+      mail.deliver_now_or_later
+      Current.reset
+      ActiveJob::Base.execute(ActiveJob::Base.queue_adapter.enqueued_jobs.last)
+      ActionMailer::Base.deliveries.last
+    end
+
+    it 'chooses the NDS version for someone in the NDS UI' do
+      Current.nds_layout_check = -> { true }
+
+      expect(mail.subject).to eq(nds_subject)
+      expect(mail.html_part.body).to have_css('.email-shell')
+      expect(mail.attachments['logo.png'].body.decoded)
+        .to eq(Rails.root.join('app/assets/images/email/nds-logo.png').binread)
+    end
+
+    it 'keeps the NDS version when a job delivers the email' do
+      Current.nds_layout_check = -> { true }
+
+      expect(deliver_by_job.subject).to eq(nds_subject)
+    end
+
+    it 'queues the NDS version under UserMailer, which every release has' do
+      Current.nds_layout_check = -> { true }
+      allow(IdentityConfig.store).to receive(:deliver_mail_async).and_return(true)
+      ActiveJob::Base.queue_adapter = :test
+
+      mail.deliver_now_or_later
+
+      job = ActiveJob::Base.queue_adapter.enqueued_jobs.last
+      expect(job['arguments'].first).to eq('UserMailer')
+      expect(job['arguments'].last['params']).to include('nds' => true)
+    end
+
+    it 'chooses the current version for someone in the legacy UI' do
+      Current.nds_layout_check = -> { false }
+
+      expect(mail.subject).to eq(legacy_subject)
+      expect(mail.html_part.body).not_to have_css('.email-shell')
+    end
+
+    context 'with a user of an allowlisted service provider' do
+      before do
+        identity = create(:service_provider_identity, user:)
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+          .and_return([identity.service_provider])
+      end
+
+      it 'chooses the NDS version outside of a request' do
+        expect(mail.subject).to eq(nds_subject)
+      end
+
+      it 'keeps the current version when a job delivers the email of someone in the legacy UI' do
+        Current.nds_layout_check = -> { false }
+
+        expect(deliver_by_job.subject).to eq(legacy_subject)
+      end
+    end
+  end
+
   describe '#validate_user_and_email_address' do
     let(:request_id) { '1234-abcd' }
     let(:mail) do

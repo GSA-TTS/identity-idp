@@ -1692,6 +1692,11 @@ nds.account_nav.security: 安全
 nds.address.intro: 请使用您目前居住的地址。
 nds.animated_media.pause: 暂停动画
 nds.animated_media.play: 播放动画
+nds.anonymous_mailer.password_reset_missing_user.info_no_account: 未找到与此邮箱地址关联的 %{app_name} 账户
+nds.anonymous_mailer.password_reset_missing_user.info_request_different: '如要重置密码，请尝试使用你登录 %{app_name} 时使用的邮箱地址。'
+nds.anonymous_mailer.password_reset_missing_user.subject: '未找到与此邮箱地址关联的 %{app_name} 账户'
+nds.anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
+nds.anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
 nds.backup_codes.acknowledgment: 我已将备用代码保存在安全的地方
 nds.backup_codes.copied: 备用代码已复制
 nds.backup_codes.info: 如果您失去对手机或其他登录方式的访问权限，备用代码可让您登录。每个代码只能使用一次。请勿分享这些代码。
@@ -1921,6 +1926,10 @@ nds.link_sent.heading: 您的手机已连接
 nds.link_sent.instructions: 按照说明拍摄您的身份证件照片和自拍照，然后返回此处完成。
 nds.link_sent.keep_open: 请保持此页面打开。
 nds.links.cancel_account_creation: 取消设立账户
+nds.mailer.gsa_name: 美国联邦总务管理局
+nds.mailer.help_link: 帮助中心
+nds.mailer.official_communication: '这是%{agency}发出的正式通知。'
+nds.mailer.privacy_link: 隐私政策
 nds.manage_phone.heading: 管理电话设置
 nds.manage_phone.info_html: 选择如何在 <span class="text-no-wrap">%{phone}</span> 接收代码。如果是座机电话，请选择“电话”。
 nds.manage_phone.one_number_instruction: 你必须有不止一个电话号码才能选择另一个默认号码。
@@ -2075,6 +2084,36 @@ nds.totp_setup.new.step_1: 输入一个昵称
 nds.totp_setup.new.step_2: 打开您首选的身份验证应用程序
 nds.totp_setup.new.step_3: 扫描二维码或在身份验证应用程序中手动输入设置代码
 nds.totp_verification.invalid_code_body: 该代码无效。请输入身份验证应用程序中的当前代码。
+nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: 试图更改你电邮地址？
+nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 感谢提交你的电邮地址。
+nds.user_mailer.email_confirmation_instructions.header: '%{intro}请确认你的电邮地址，以保护账户并接收重要通知。'
+nds.user_mailer.email_confirmation_instructions.link_text: 确认电邮地址
+nds.user_mailer.email_confirmation_instructions.subject: 确认你的电邮
+nds.user_mailer.email_confirmation_instructions.time_limit: 请在 %{confirmation_period}内确认。
+nds.user_mailer.help_link_text: '%{app_name} 帮助中心'
+nds.user_mailer.please_reset_password.call_to_action: 为了谨慎起见，我们已禁用你的密码以保护你信息的安全。请按照以下步骤重设你的密码和保护你账户安全：
+nds.user_mailer.please_reset_password.header: '我们已停用你的密码'
+nds.user_mailer.please_reset_password.intro: 我们发现你的 %{app_name} 账户有异常活动。
+nds.user_mailer.please_reset_password.learn_more_html: 请访问%{help_link_html}，了解更多有关你选项的信息。
+nds.user_mailer.please_reset_password.reminder_html: 提醒一下， <strong>%{app_name} 永远不会通过电话或电邮索要你的登录凭证</strong>。你可以通过启动双因素身份证实，采取额外步骤来保护你账户安全。
+nds.user_mailer.please_reset_password.step_1: 访问 %{app_name} 网站并选择登录
+nds.user_mailer.please_reset_password.step_2: 选择页面底部的“忘了你的密码？”
+nds.user_mailer.please_reset_password.step_3: 按照说明重设你的密码
+nds.user_mailer.please_reset_password.subject: 异常活动 — 重设你的 %{app_name} 密码
+nds.user_mailer.reset_password_instructions.gpo_letter_description: 如果你重设密码，信件中的一次性代码就会失效，你需要再次验证身份。
+nds.user_mailer.reset_password_instructions.gpo_letter_header: 重设密码会使信件中的一次性代码失效
+nds.user_mailer.reset_password_instructions.ignore: 如果你没有提出此请求，请忽略这封电邮。
+nds.user_mailer.reset_password_instructions.intro: 我们收到了重设你的 %{app_name} 密码的请求。
+nds.user_mailer.reset_password_instructions.link_text: 重设你的密码
+nds.user_mailer.reset_password_instructions.subject: 重置你的 %{app_name} 密码
+nds.user_mailer.reset_password_instructions.warning_html: '请向<a href="%{url}">%{app_name} 帮助中心</a>报告可疑活动。我们绝不会通过电子邮件、电话或短信索取你的密码、安全码或其他敏感信息。'
+nds.user_mailer.signup_with_your_email.heading: '你已有 %{app_name} 账户'
+nds.user_mailer.signup_with_your_email.help_html: 如果你没有要求设立新账户或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
+nds.user_mailer.signup_with_your_email.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能用它设立新账户。要使用你现有账户登录，请点击以下链接。 如果你未试图用此电邮地址登录，可以忽略这一信息。
+nds.user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
+nds.user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
+nds.user_mailer.suspended_create_account.subject: 我们无法创建你的账户。
+nds.user_mailer.suspended_reset_password.message: 重设你的密码出了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。
 nds.verify_info.address: 地址
 nds.verify_info.intro: 请确认以下信息正确无误。我们会将其与官方记录进行核对。
 nds.verify_password.heading: 输入您的密码

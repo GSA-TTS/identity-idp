@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="<%= I18n.locale %>">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+    <title><%= @header || message.subject %></title>
+    <%= stylesheet_link_tag 'nds_email' %>
+    <%= render 'layouts/nds/email_responsive' %>
+    <style data-premailer="ignore">
+      :root {
+        color-scheme: light only;
+        supported-color-schemes: light only;
+      }
+      a[x-apple-data-detectors] {
+        color: inherit !important;
+        font: inherit !important;
+        text-decoration: none !important;
+      }
+      @font-face {
+        font-family: 'Inter Variable';
+        font-weight: 100 900;
+        src: url('<%= asset_url('inter/InterVariable.woff2') %>') format('woff2');
+      }
+    </style>
+    <!--[if mso]>
+      <style>body, table, td, th, p, a, h1, h2, h3 { font-family: Arial, sans-serif !important; }</style>
+    <![endif]-->
+  </head>
+  <% content = yield %>
+  <% preheader_source = Nokogiri::HTML5.fragment(content).at_css('p, .email-barcode__deadline') %>
+  <% preheader_source&.css('br')&.each { |line_break| line_break.replace(' ') } %>
+  <% preheader = preheader_source&.text&.squish %>
+  <body>
+    <% if preheader.present? %>
+      <!-- start text/html -->
+      <div class="email-preheader"><%= preheader %></div>
+      <div class="email-preheader"><%= safe_join(Array.new(80, "\u034f\u200c\u00a0")) %></div>
+      <!-- end text/html -->
+    <% end %>
+    <table class="body" role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+        <td align="center" class="email-wrapper">
+          <!--[if mso]><table role="presentation" width="568" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+          <table class="email-shell" role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0">
+            <tr>
+              <td class="email-header" align="center">
+                <%= link_to MarketingSite.base_url, class: 'email-header__logo' do %>
+                  <%= image_tag(
+                        attachments['logo.png']&.url || asset_url('email/nds-logo.png'),
+                        size: '179x28',
+                        alt: APP_NAME,
+                        border: 0,
+                      ) %>
+                <% end %>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-content">
+                <hr class="email-rule">
+                <% unless @hide_title %>
+                  <h1><%= content_for(:email_heading) || @header || message.subject %></h1>
+                <% end %>
+                <%= content %>
+                <hr class="email-rule">
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer email-footer__logo" align="center">
+                <%= link_to(
+                      image_tag(asset_url('email/gsa.png'), size: '61x61', alt: t('nds.mailer.gsa_name'), border: 0),
+                      'https://www.gsa.gov/',
+                    ) %>
+              </td>
+            </tr>
+            <tr>
+              <td class="email-footer email-footer__copy" align="center">
+                <%= t('nds.mailer.official_communication', agency: t('nds.mailer.gsa_name')) %>
+                <br><br>
+                <%= link_to(t('nds.mailer.help_link'), MarketingSite.help_url) %>
+                <span aria-hidden="true">|</span>
+                <%= link_to(t('nds.mailer.privacy_link'), MarketingSite.security_and_privacy_practices_url) %>
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

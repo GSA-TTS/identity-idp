@@ -36,6 +36,7 @@ class ApplicationController < ActionController::Base
   prepend_before_action :show_flash_with_redirect_if_session_timeout
   prepend_before_action :set_locale
   before_action :disable_caching
+  before_action :share_nds_layout_with_mailers
   before_action :cache_issuer_in_cookie
   after_action :store_web_locale_in_session
 
@@ -169,6 +170,15 @@ class ApplicationController < ActionController::Base
 
   def resolve_layout
     nds_layout? ? 'nds/application' : 'application'
+  end
+
+  # Emails match the UI that the user is viewing. This only looks it up, so sending an email never
+  # sets the cookie that keeps a browser on NDS.
+  def share_nds_layout_with_mailers
+    Current.nds_layout_check = -> do
+      next @nds_layout if defined?(@nds_layout)
+      NDSLayout.new(request:, issuer: current_sp&.issuer).nds?
+    end
   end
 
   def resolve_nds_layout

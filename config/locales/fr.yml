@@ -1679,6 +1679,11 @@ nds.account_nav.security: Sécurité
 nds.address.intro: Indiquez l’adresse où vous vivez actuellement.
 nds.animated_media.pause: Mettre l’animation en pause
 nds.animated_media.play: Lire l’animation
+nds.anonymous_mailer.password_reset_missing_user.info_no_account: 'Nous n’avons trouvé aucun compte %{app_name} associé à cette adresse e-mail'
+nds.anonymous_mailer.password_reset_missing_user.info_request_different: 'Pour réinitialiser votre mot de passe, essayez l’adresse courriel que vous utilisez pour %{app_name}.'
+nds.anonymous_mailer.password_reset_missing_user.subject: 'Nous n’avons trouvé aucun compte %{app_name} associé à cette adresse e-mail'
+nds.anonymous_mailer.password_reset_missing_user.try_different_email: Essayer un autre e-mail
+nds.anonymous_mailer.password_reset_missing_user.use_this_email_html: Ou utilisez cet e-mail et %{create_account_link_html}.
 nds.backup_codes.acknowledgment: J’ai enregistré mes codes de sauvegarde dans un endroit sûr
 nds.backup_codes.copied: Codes de sauvegarde copiés
 nds.backup_codes.info: Les codes de sauvegarde vous permettent de vous connecter si vous perdez l’accès à votre téléphone ou à vos autres méthodes de connexion. Chaque code ne fonctionne qu’une seule fois. Ne partagez pas ces codes.
@@ -1908,6 +1913,10 @@ nds.link_sent.heading: Votre téléphone est connecté
 nds.link_sent.instructions: Suivez les instructions pour photographier votre pièce d’identité et prendre un selfie, puis revenez ici pour terminer.
 nds.link_sent.keep_open: Gardez cette page ouverte.
 nds.links.cancel_account_creation: Annuler la création du compte
+nds.mailer.gsa_name: l’Administration des services généraux des États-Unis
+nds.mailer.help_link: Centre d’aide
+nds.mailer.official_communication: 'Communication officielle de %{agency}.'
+nds.mailer.privacy_link: Politique de confidentialité
 nds.manage_phone.heading: Gérer les paramètres du téléphone
 nds.manage_phone.info_html: Choisissez comment recevoir votre code au <span class="text-no-wrap">%{phone}</span>. S’il s’agit d’une ligne fixe, choisissez Appel téléphonique.
 nds.manage_phone.one_number_instruction: Vous devez avoir plus d’un numéro de téléphone pour sélectionner un autre numéro par défaut.
@@ -2062,6 +2071,36 @@ nds.totp_setup.new.step_1: Saisir un surnom
 nds.totp_setup.new.step_2: Ouvrir votre appli d’authentification préférée
 nds.totp_setup.new.step_3: Scanner le code QR ou saisir le code de configuration manuellement dans votre appli d’authentification
 nds.totp_verification.invalid_code_body: Ce code n’est pas valide. Veuillez saisir le code actuel de votre appli d’authentification.
+nds.user_mailer.email_confirmation_instructions.first_sentence.confirmed: Vous tentez de changer votre adresse e-mail ?
+nds.user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Merci d’avoir envoyé votre adresse e-mail.
+nds.user_mailer.email_confirmation_instructions.header: '%{intro} Confirmez votre adresse e-mail pour protéger votre compte et recevoir les avis importants.'
+nds.user_mailer.email_confirmation_instructions.link_text: Confirmer mon e-mail
+nds.user_mailer.email_confirmation_instructions.subject: Confirmer votre adresse e-mail
+nds.user_mailer.email_confirmation_instructions.time_limit: Vous avez %{confirmation_period} pour confirmer.
+nds.user_mailer.help_link_text: 'Centre d’aide de %{app_name}'
+nds.user_mailer.please_reset_password.call_to_action: 'Par précaution, nous avons désactivé votre mot de passe pour conserver vos informations en sécurité. Veuillez suivre les étapes ci-dessous pour réinitialiser votre mot de passe et sécuriser votre compte :'
+nds.user_mailer.please_reset_password.header: 'Nous avons désactivé votre mot de passe'
+nds.user_mailer.please_reset_password.intro: Nous avons détecté une activité inhabituelle sur votre compte %{app_name}.
+nds.user_mailer.please_reset_password.learn_more_html: Consultez le %{help_link_html} pour en savoir plus sur les options qui s’offrent à vous.
+nds.user_mailer.please_reset_password.reminder_html: Pour rappel, <strong>%{app_name} ne vous demandera jamais vos identifiants de connexion par téléphone ou par e-mail</strong>. Vous pouvez prendre des mesures supplémentaires pour sécuriser votre compte en activant l’authentification à deux facteurs.
+nds.user_mailer.please_reset_password.step_1: Visitez le site Web %{app_name} et sélectionnez Connexion
+nds.user_mailer.please_reset_password.step_2: Sélectionnez « Mot de passe oublié ? » au bas de la page
+nds.user_mailer.please_reset_password.step_3: Suivez les instructions pour réinitialiser votre mot de passe
+nds.user_mailer.please_reset_password.subject: Activité inhabituelle — réinitialisez votre mot de passe %{app_name}
+nds.user_mailer.reset_password_instructions.gpo_letter_description: Si vous réinitialisez votre mot de passe, le code de vérification contenu dans votre lettre ne fonctionnera plus et vous devrez reconfirmer votre identité.
+nds.user_mailer.reset_password_instructions.gpo_letter_header: La réinitialisation de votre mot de passe annulera le code de votre lettre
+nds.user_mailer.reset_password_instructions.ignore: Si vous n’avez pas fait cette demande, ignorez cet e-mail.
+nds.user_mailer.reset_password_instructions.intro: Nous avons reçu une demande de réinitialisation de votre mot de passe %{app_name}.
+nds.user_mailer.reset_password_instructions.link_text: Changer le mot de passe
+nds.user_mailer.reset_password_instructions.subject: Réinitialisation du mot de passe demandée pour votre compte %{app_name}
+nds.user_mailer.reset_password_instructions.warning_html: 'Signalez toute activité suspecte au <a href="%{url}">centre d’aide de %{app_name}</a>. Nous ne vous demanderons jamais votre mot de passe, vos codes de sécurité ou d’autres données sensibles par courriel, téléphone ou texto.'
+nds.user_mailer.signup_with_your_email.heading: 'Vous avez déjà un compte %{app_name}'
+nds.user_mailer.signup_with_your_email.help_html: Si vous n’avez pas demandé un nouveau compte ou soupçonnez qu’une erreur s’est produite, veuillez visiter le %{help_link_html} ou %{contact_link_html}.
+nds.user_mailer.signup_with_your_email.intro_html: Cette adresse courriel est déjà associée à un compte %{app_name_html}, nous ne pouvons donc pas l’utiliser pour créer un nouveau compte. Pour vous connecter à votre compte existant, suivez le lien ci-dessous. Si vous ne tentez pas de vous connecter avec cette adresse courriel, vous pouvez ignorer ce message.
+nds.user_mailer.signup_with_your_email.reset_password_html: Si vous ne vous souvenez plus de votre mot de passe, allez sur %{app_name_html} pour le réinitialiser.
+nds.user_mailer.suspended_create_account.message: 'Il y a eu un problème lors de la création de votre compte %{app_name} avec cette adresse e-mail. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'
+nds.user_mailer.suspended_create_account.subject: Nous ne parvenons pas à créer votre compte
+nds.user_mailer.suspended_reset_password.message: 'Une erreur s’est produite lors de la réinitialisation de votre mot de passe. Veuillez appeler notre centre de contact au %{contact_number} et indiquer le code suivant : %{support_code}.'
 nds.verify_info.address: Adresse
 nds.verify_info.intro: Vérifiez que ces informations sont correctes. Nous les comparerons aux registres officiels.
 nds.verify_password.heading: Saisissez votre mot de passe

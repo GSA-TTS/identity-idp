@@ -42,6 +42,15 @@ class UserMailer < ActionMailer::Base
 
   layout 'mailer'
 
+  # Returns NDS::UserMailer for people who get the NDS versions of emails. The choice is stored with
+  # the email, because Rails calls this again in the job if the email is delivered asynchronously.
+  def self.with(params)
+    nds = params.fetch(:nds) { NDSEmailPolicy.new(params[:user]).nds? }
+    params = { **params, nds: }
+    return NDS::UserMailer.with(params) if nds && self == UserMailer
+    super
+  end
+
   def email_confirmation_instructions(token, request_id:)
     with_user_locale(user) do
       presenter = ConfirmationEmailPresenter.new(user, view_context)

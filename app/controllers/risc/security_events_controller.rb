@@ -6,6 +6,8 @@ module Risc
     prepend_before_action :skip_session_load
     prepend_before_action :skip_session_expiration
     skip_before_action :verify_authenticity_token
+    # Requests come from a partner's server, not from the browser of the user who gets the email
+    skip_before_action :share_nds_layout_with_mailers
 
     def create
       form = SecurityEventForm.new(body: request.body.read)

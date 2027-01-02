@@ -9,7 +9,27 @@ module DeliverLaterArgumentChecker
   end
 end
 
+# Queues an email under the mailer class that its `queued_as` names. The job then calls `.with` on
+# that class, which chooses the version again from the stored params.
+module DeliverLaterQueuedMailer
+  private
+
+  def enqueue_delivery(delivery_method, options = {})
+    return super unless @mailer_class.respond_to?(:queued_as)
+
+    ActionMailer::Parameterized::MessageDelivery
+      .new(@mailer_class.queued_as, @action, @params, *@args)
+      .send(:enqueue_delivery, delivery_method, options)
+  end
+end
+
 module ActionMailer
+  module Parameterized
+    class MessageDelivery
+      prepend DeliverLaterQueuedMailer
+    end
+  end
+
   class MessageDelivery
     prepend DeliverLaterArgumentChecker
 
