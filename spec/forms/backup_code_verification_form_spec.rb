@@ -74,6 +74,57 @@ RSpec.describe BackupCodeVerificationForm do
             )
           end
         end
+
+        context 'with a valid code that reaches the limit after one invalid code' do
+          let(:code) { backup_codes.first }
+
+          before do
+            described_class.new(user:, request:).submit(backup_code: 'invalid')
+          end
+
+          it 'returns failure due to rate limiting without consuming the code' do
+            expect(result.to_h).to eq(
+              success: false,
+              error_details: { backup_code: { rate_limited: true } },
+              multi_factor_auth_method_created_at: nil,
+            )
+            configuration = BackupCodeConfiguration.find_with_code(code:, user_id: user.id)
+            expect(configuration.used_at).to be_blank
+          end
+        end
+
+        context 'with invalid codes after a valid code' do
+          let(:code) { 'invalid' }
+
+          before do
+            allow(RateLimiter).to receive(:max_attempts).with(:backup_code_user_id_per_ip)
+              .and_return(3)
+            described_class.new(user:, request:).submit(backup_code: 'invalid')
+            described_class.new(user:, request:).submit(backup_code: backup_codes.first)
+            described_class.new(user:, request:).submit(backup_code: 'invalid')
+          end
+
+          it 'does not count the invalid codes from before the valid code' do
+            expect(result.to_h).to eq(
+              success: false,
+              error_details: { backup_code: { invalid: true } },
+              multi_factor_auth_method_created_at: nil,
+            )
+          end
+        end
+
+        context 'after signing in with valid codes as many times as the limit' do
+          let(:code) { backup_codes.third }
+
+          before do
+            described_class.new(user:, request:).submit(backup_code: backup_codes.first)
+            described_class.new(user:, request:).submit(backup_code: backup_codes.second)
+          end
+
+          it 'returns success for another valid code' do
+            expect(result.success?).to eq(true)
+          end
+        end
       end
 
       context 'after hitting rate limit' do

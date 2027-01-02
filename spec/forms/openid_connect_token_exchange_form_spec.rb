@@ -329,6 +329,26 @@ RSpec.describe OpenidConnectTokenExchangeForm do
       end
     end
 
+    context 'when the user disconnected the target on their account page' do
+      before do
+        subject_token
+        RevokeServiceProviderConsent.new(target_identity).call
+      end
+
+      it 'is invalid' do
+        expect(form.submit.success?).to eq(false)
+        expect(form.errors[:audience]).to include('no identity')
+        expect(form.response[:error]).to eq('invalid_target')
+      end
+
+      it 'does not issue a delegated access token' do
+        expect(TokenExchange::AccessTokenIssuer).to_not receive(:issue)
+
+        form.submit
+        form.response
+      end
+    end
+
     context 'when the user is no longer identity verified' do
       before do
         subject_token

@@ -20,7 +20,8 @@ RequestPasswordReset = RedactedStruct.new(
         email_address: email_address_record,
       ).suspended_reset_password.deliver_now_or_later
     else
-      token = user.set_reset_password_token
+      user.requesting_reset_email_address = email_address_record
+      token = user.send_reset_password_instructions
       UserMailer.with(user: user, email_address: email_address_record).reset_password_instructions(
         token: token,
         request_id: request_id,

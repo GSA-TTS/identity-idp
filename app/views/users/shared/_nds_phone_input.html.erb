@@ -19,6 +19,8 @@
        iso: code_key,
        name: opts.dig(:data, :country_name),
        dial: "+#{opts.dig(:data, :country_code)}",
+       supports_sms: opts.dig(:data, :supports_sms),
+       supports_voice: opts.dig(:data, :supports_voice),
      }
    end
    pinned_isos = %w[US CA]
@@ -77,7 +79,13 @@
                   country[:iso],
                   country[:iso] == selected[:iso],
                   class: 'usa-phone-input__country-radio usa-sr-only',
-                  data: { nds_phone_country: '', dial: country[:dial] },
+                  data: {
+                    nds_phone_country: '',
+                    dial: country[:dial],
+                    country_name: country[:name],
+                    supports_sms: country[:supports_sms],
+                    supports_voice: country[:supports_voice],
+                  },
                   id: "#{form.object_name}_international_code_#{country[:iso].downcase}",
                 ) %>
             <span class="usa-phone-input__country-option-label">

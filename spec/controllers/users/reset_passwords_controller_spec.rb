@@ -182,6 +182,12 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
       stub_analytics
       stub_attempts_tracker
     end
+
+    it 'raises ParameterMissing (400) when reset_password_form is not a hash' do
+      [{ reset_password_form: 'x' }, { reset_password_form: ['x'] }].each do |params|
+        expect { put :update, params: }.to raise_error(ActionController::ParameterMissing)
+      end
+    end
     context 'user submits new password after token expires' do
       it 'redirects to page where user enters email for password reset token' do
         raw_reset_token, db_confirmation_token =
@@ -634,6 +640,12 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
       stub_analytics
       stub_attempts_tracker
     end
+
+    it 'raises ParameterMissing (400) when password_reset_email_form is not a hash' do
+      [{ password_reset_email_form: 'x' }, { password_reset_email_form: ['x'] }].each do |params|
+        expect { put :create, params: }.to raise_error(ActionController::ParameterMissing)
+      end
+    end
     context 'no user matches email' do
       let(:email) { 'nonexistent@example.com' }
 
@@ -684,6 +696,34 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
           active_profile: false,
         )
         expect(response).to redirect_to forgot_password_path
+      end
+
+      context 'when the reset email limit has been reached' do
+        before do
+          RateLimiter.new(target: email, rate_limit_type: :reset_password_email)
+            .increment_to_limited!
+        end
+
+        it 'keeps the link from the last email working' do
+          user.requesting_reset_email_address = user.email_addresses.first
+          user.send_reset_password_instructions
+
+          expect do
+            put :create, params: { password_reset_email_form: email_param }
+          end.to_not(change { user.reload.reset_password_token })
+
+          expect_delivered_email_count(0)
+        end
+      end
+
+      context 'when the user is suspended' do
+        before { user.suspend! }
+
+        it 'does not set a reset token' do
+          expect do
+            put :create, params: { password_reset_email_form: email_param }
+          end.to_not(change { user.reload.reset_password_token })
+        end
       end
     end
 
@@ -770,12 +810,12 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
       expect(response).to render_template :new
     end
 
-    it 'renders new if email is a Hash' do
+    it 'raises ParameterMissing (400) if email is a Hash' do
       expect(@attempts_api_tracker).not_to receive(:forgot_password_email_sent)
 
-      post :create, params: { password_reset_email_form: { email: { foo: 'bar' } } }
-
-      expect(response).to render_template(:new)
+      expect do
+        post :create, params: { password_reset_email_form: { email: { foo: 'bar' } } }
+      end.to raise_error(ActionController::ParameterMissing)
     end
 
     context 'with reCAPTCHA validation enabled' do

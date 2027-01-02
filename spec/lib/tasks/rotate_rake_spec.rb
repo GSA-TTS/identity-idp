@@ -88,6 +88,22 @@ RSpec.describe 'rotate' do
     end
   end
 
+  describe 'attribute_encryption_key with an in-person notification phone' do
+    it 're-encrypts the phone with the new key' do
+      notification_phone = create(:notification_phone_configuration, phone: '+1 703-555-0102')
+      old_encrypted_phone = notification_phone.encrypted_phone
+
+      rotate_attribute_encryption_key
+      Rake::Task['rotate:attribute_encryption_key'].execute
+
+      # Once the old key leaves the queue, only the new key can read the phone
+      allow(IdentityConfig.store).to receive(:attribute_encryption_key_queue).and_return([])
+      notification_phone = NotificationPhoneConfiguration.find(notification_phone.id)
+      expect(notification_phone.formatted_phone).to eq('+1 703-555-0102')
+      expect(notification_phone.encrypted_phone).to_not eq(old_encrypted_phone)
+    end
+  end
+
   describe 'hmac_fingerprinter_key' do
     it 'runs successfully' do
       old_email = user.email_addresses.first.email
@@ -104,6 +120,59 @@ RSpec.describe 'rotate' do
       expect(
         EmailAddress.find_by(email_fingerprint: user.email_addresses.first.email_fingerprint).id,
       ).to eq user.email_addresses.first.id
+    end
+  end
+
+  describe 'hmac_fingerprinter_key with phone number opt outs' do
+    it 'fingerprints the opted out numbers with the new key' do
+      opt_out = PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+
+      rotate_hmac_key
+      Rake::Task['rotate:hmac_fingerprinter_key'].execute
+
+      # Once the old key leaves the queue, only the new fingerprint finds the number
+      allow(IdentityConfig.store).to receive(:hmac_fingerprinter_key_queue).and_return([])
+      expect(PhoneNumberOptOut.find_with_phone('+1 703-555-0100')).to eq(opt_out)
+    end
+
+    it 'keeps the newer row of a number that opted out again after the key changed' do
+      PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+      rotated = PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0101')
+      rotate_hmac_key
+      again = PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+
+      expect { Rake::Task['rotate:hmac_fingerprinter_key'].execute }.to_not output.to_stdout
+
+      allow(IdentityConfig.store).to receive(:hmac_fingerprinter_key_queue).and_return([])
+      expect(PhoneNumberOptOut.find_with_phone('+1 703-555-0100')).to eq(again)
+      expect(PhoneNumberOptOut.find_with_phone('+1 703-555-0101')).to eq(rotated)
+    end
+
+    it 'lets a number with an older row opt back in while the old key is still in the queue' do
+      PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+      rotate_hmac_key
+      again = PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+
+      Rake::Task['rotate:hmac_fingerprinter_key'].execute
+      again.opt_in
+
+      expect(PhoneNumberOptOut.find_with_phone('+1 703-555-0100')).to be_nil
+    end
+
+    it 'rotates the rest of the batch when a number is added while it runs' do
+      added = PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+      rotated = PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0101')
+      rotate_hmac_key
+      PhoneNumberOptOut.create_or_find_with_phone('+1 703-555-0100')
+      # The row isn't there yet when the task looks
+      allow(PhoneNumberOptOut).to receive(:exists?).and_return(false)
+
+      expect { Rake::Task['rotate:hmac_fingerprinter_key'].execute }.to output(
+        /\AError with phone number opt out id:#{added.id} (?!.*Error with)/m,
+      ).to_stdout
+
+      allow(IdentityConfig.store).to receive(:hmac_fingerprinter_key_queue).and_return([])
+      expect(PhoneNumberOptOut.find_with_phone('+1 703-555-0101')).to eq(rotated)
     end
   end
 end

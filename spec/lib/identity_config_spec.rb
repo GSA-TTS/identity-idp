@@ -45,6 +45,62 @@ RSpec.describe IdentityConfig do
     end
   end
 
+  describe 'LIVE_SETTINGS' do
+    it 'only lists settings that exist' do
+      expect(IdentityConfig::LIVE_SETTINGS - Identity::Hostdata.config_builder.key_types.keys)
+        .to be_empty
+    end
+
+    it 'does not list settings that are only read at startup' do
+      startup_files = Rails.root.glob('config/{*.rb,database.yml,environments/*,initializers/*}')
+      read_at_startup = startup_files.flat_map do |file|
+        file.read.scan(/(?:IdentityConfig\.store|Identity::Hostdata\.config)\.(\w+)/).flatten
+      end
+
+      expect(read_at_startup).to include('enable_test_routes')
+      expect(IdentityConfig::LIVE_SETTINGS & read_at_startup.map(&:to_sym)).to be_empty
+    end
+
+    it 'does not list settings that app/ and lib/ keep from when they load' do
+      read_at_load = Rails.root.glob('{app,lib}/**/*.rb').flat_map do |file|
+        settings_read_at_load(Prism.parse_file(file.to_s).value)
+      end
+
+      expect(read_at_load).to include(:doc_auth_max_attempts, :otp_valid_for, :email_from)
+      expect(IdentityConfig::LIVE_SETTINGS & read_at_load).to be_empty
+    end
+
+    # Reads in constants and class bodies, and in the methods of the same file that they call,
+    # such as RateLimiter::CACHED_RATE_LIMIT_CONFIG. Reads in other methods and in lambdas are live.
+    def settings_read_at_load(tree)
+      methods = nodes_run_at_load(tree, skip_methods: false).grep(Prism::DefNode).group_by(&:name)
+      constants = nodes_run_at_load(tree).select do |node|
+        node.is_a?(Prism::ConstantWriteNode) || node.is_a?(Prism::ConstantPathWriteNode)
+      end
+      code = nodes_run_at_load(tree, skip_blocks: true) +
+             constants.flat_map { |constant| [constant.value, *nodes_run_at_load(constant.value)] }
+      code.each do |node| # Also goes through the nodes that this adds
+        next if !node.is_a?(Prism::CallNode) || ![nil, :self_node].include?(node.receiver&.type)
+        methods.delete(node.name)&.each do |method|
+          code.concat(nodes_run_at_load(method.body)) if method.body
+        end
+      end
+      code.filter_map do |node|
+        next if !node.is_a?(Prism::CallNode) || !node.receiver.is_a?(Prism::CallNode)
+        receiver = node.receiver.slice.delete_prefix('::')
+        node.name if ['IdentityConfig.store', 'Identity::Hostdata.config'].include?(receiver)
+      end
+    end
+
+    def nodes_run_at_load(node, skip_methods: true, skip_blocks: false)
+      node.compact_child_nodes.flat_map do |child|
+        next [] if skip_methods && (child.is_a?(Prism::DefNode) || child.is_a?(Prism::LambdaNode))
+        next [] if skip_blocks && child.is_a?(Prism::BlockNode)
+        [child, *nodes_run_at_load(child, skip_methods:, skip_blocks:)]
+      end
+    end
+  end
+
   describe 'idv_contact_phone_number' do
     it 'has config value for contact phone number' do
       contact_number = Identity::Hostdata.config.idv_contact_phone_number

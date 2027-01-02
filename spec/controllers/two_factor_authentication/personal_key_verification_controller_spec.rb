@@ -405,6 +405,18 @@ RSpec.describe TwoFactorAuthentication::PersonalKeyVerificationController do
           expect(Nokogiri::HTML5(response.body, max_errors: 10).errors.map(&:to_s))
             .not_to include(a_string_including('multiple attributes with the same name'))
         end
+
+        it 'describes the personal key field with its error message' do
+          post :create, params: payload
+
+          doc = Nokogiri::HTML5(response.body)
+          field = doc.at_css('#personal_key_form_personal_key')
+          error = doc.at_css('.usa-error-message')
+          expect(error.text).to eq(t('errors.messages.personal_key_incorrect'))
+          describedby = field['aria-describedby'].to_s.split
+          expect(describedby).to include(error['id'])
+          expect(describedby).to all(satisfy { |id| doc.at_css("[id='#{id}']") })
+        end
       end
 
       context 'when the attempts are rate limited' do

@@ -171,4 +171,55 @@ RSpec.describe 'idv/shared/choose_id_type.html.erb' do
       end
     end
   end
+
+  context 'on the phone in the hybrid flow' do
+    let(:presenter) { Idv::HybridMobile::ChooseIdTypePresenter.new }
+    let(:sp_name) { nil }
+
+    before do
+      allow(FeatureManagement).to receive(:proofing_device_hybrid_profiling_collecting_enabled?)
+        .and_return(false)
+      allow(view).to receive(:decorated_sp_session)
+        .and_return(instance_double(ServiceProviderSession, sp_name:))
+    end
+
+    [false, true].each do |nds|
+      context "with nds_layout #{nds}" do
+        let(:nds_layout) { nds }
+
+        context 'without a partner' do
+          it 'says what Login.gov is used for without naming a partner' do
+            expect(rendered).to have_content(
+              strip_tags(
+                t('doc_auth.hybrid_flow_warning.explanation_non_sp_html', app_name: APP_NAME),
+              ),
+            )
+            expect(rendered).not_to have_content(' to access .')
+          end
+
+          it 'keeps the warning for someone who did not ask for the link' do
+            expect(rendered).to have_content(
+              'Only add your ID if you asked Login.gov to verify your ID using your phone.',
+            )
+          end
+        end
+
+        context 'with a partner' do
+          let(:sp_name) { 'Test Partner' }
+
+          it 'names the partner' do
+            expect(rendered).to have_content(
+              strip_tags(
+                t(
+                  'doc_auth.hybrid_flow_warning.explanation_html',
+                  app_name: APP_NAME,
+                  service_provider_name: sp_name,
+                ),
+              ),
+            )
+          end
+        end
+      end
+    end
+  end
 end

@@ -1061,6 +1061,60 @@ describe('NDS phone group', () => {
     expect(details.open).to.equal(false);
   });
 
+  it('keeps the country disclosure open while arrow keys move through the countries', () => {
+    const { details, dial, radios } = renderPhoneGroup();
+    details.open = true;
+    const [us, gb] = radios;
+    us.focus();
+
+    us.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    gb.checked = true;
+    gb.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(details.open).to.equal(true);
+    expect(dial.textContent).to.equal('+44');
+  });
+
+  it('closes the country disclosure for a click after an arrow press that changed nothing', () => {
+    const { details, radios } = renderPhoneGroup();
+    details.open = true;
+    const [us, gb] = radios;
+    us.focus();
+
+    // Such as Ctrl and an arrow key, which doesn't move to another country
+    us.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    us.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', bubbles: true }));
+    gb.checked = true;
+    gb.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(details.open).to.equal(false);
+  });
+
+  it('closes the country disclosure on Enter without submitting and focuses the toggle', () => {
+    const { details, radios } = renderPhoneGroup();
+    details.open = true;
+    const gb = radios[1];
+    gb.focus();
+
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    gb.dispatchEvent(enter);
+
+    expect(enter.defaultPrevented).to.equal(true);
+    expect(details.open).to.equal(false);
+    expect(document.activeElement).to.equal(
+      document.querySelector('.usa-phone-input__country-toggle'),
+    );
+  });
+
+  it('closes the country disclosure when focus moves out of it', () => {
+    const { input, details, radios } = renderPhoneGroup();
+    details.open = true;
+
+    radios[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: input }));
+
+    expect(details.open).to.equal(false);
+  });
+
   it('shows the required message on blur when cleared', () => {
     const { input, errorRegion } = renderPhoneGroup();
     type(input, '2');

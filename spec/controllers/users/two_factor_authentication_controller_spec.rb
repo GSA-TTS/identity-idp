@@ -574,6 +574,25 @@ RSpec.describe Users::TwoFactorAuthenticationController do
         )
       end
 
+      context 'when the phone has been opted out of text messages' do
+        before do
+          PhoneNumberOptOut.mark_opted_out(subject.current_user.phone_configurations.first.phone)
+        end
+
+        it 'still calls the phone' do
+          get :send_code, params: {
+            otp_delivery_selection_form: { otp_delivery_preference: 'voice' },
+          }
+
+          expect(Telephony).to have_received(:send_authentication_otp).with(
+            hash_including(channel: :voice),
+          )
+          expect(response).to redirect_to(
+            login_two_factor_path(otp_delivery_preference: 'voice'),
+          )
+        end
+      end
+
       it 'tracks the event' do
         stub_analytics
 

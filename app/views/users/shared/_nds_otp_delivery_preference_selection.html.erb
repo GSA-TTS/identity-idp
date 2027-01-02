@@ -43,9 +43,10 @@
         </label>
       </div>
     </div>
-    <%# Product Flows shows no default instruction here; the hint only appears (via
-        otp-delivery-preference.ts) when the selected country doesn't support a method. %>
-    <p class="usa-hint" id="otp_delivery_preference_instruction" data-hide-default-instruction hidden></p>
   </fieldset>
 </div>
+<%# Product Flows shows no default instruction here; the hint only appears (via
+    otp-delivery-preference.ts) when the selected country doesn't support a method. It is outside the
+    options, because they are hidden when the country supports neither. %>
+<p class="usa-hint" id="otp_delivery_preference_instruction" data-hide-default-instruction hidden></p>
 <%= javascript_packs_tag_once('otp-delivery-preference') %>

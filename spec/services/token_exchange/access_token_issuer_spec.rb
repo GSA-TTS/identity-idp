@@ -177,6 +177,16 @@ RSpec.describe TokenExchange::AccessTokenIssuer do
       expect(subject.delegation_id).to eq(user.delegated_issuance_logs.last.delegation_id)
     end
 
+    context 'when the person disconnected the target' do
+      before { target_identity.update!(deleted_at: Time.zone.now) }
+
+      it 'issues no token and leaves no return log or issuance behind' do
+        expect { subject }.to raise_error(ActiveRecord::RecordNotFound)
+        expect(SpReturnLog.where(issuer: target_issuer)).to be_empty
+        expect(DelegatedIssuanceLog.count).to eq(0)
+      end
+    end
+
     it 'stores the token with the configured expiration' do
       expect(EncryptedRedisStructStorage).to receive(:store).with(
         instance_of(TokenExchange::AccessToken),
