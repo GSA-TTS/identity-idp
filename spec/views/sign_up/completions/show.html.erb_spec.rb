@@ -263,6 +263,18 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: sign_up_completed_cancel_path)
     end
 
+    it 'names the submit button in the intro, in each language' do
+      I18n.available_locales.each do |locale|
+        I18n.with_locale(locale) do
+          page = Capybara.string(render)
+          intro = page.find('.auth__intro-description').text
+          button = page.find('.card--elevated button[type=submit]').text.strip
+
+          expect(intro).to include(button), "#{locale}: #{intro}"
+        end
+      end
+    end
+
     it 'renders the NIST badge below the summary card' do
       expect(rendered).to have_css(
         '.card--elevated + .nist-badge .nist-badge__title',
