@@ -26,6 +26,18 @@ RSpec.describe DocAuth::Aamva::Response::AuthenticationTokenResponse do
       end
     end
 
+    context 'with a non-200 status code and a SOAP fault' do
+      let(:status_code) { 500 }
+      let(:response_body) { AamvaFixtures.soap_fault_response_simplified }
+
+      it 'raises an AuthenticationError with the status code and the fault reason' do
+        expect { subject }.to raise_error(
+          DocAuth::Aamva::AuthenticationError,
+          'Unexpected status code in response: 500; A FooBar error occurred',
+        )
+      end
+    end
+
     context 'with a non-200 status code and a non-xml body' do
       let(:status_code) { 504 }
       let(:response_body) { '<h1>Oh no</h1><hr><p>This is not xml.' }
@@ -33,7 +45,7 @@ RSpec.describe DocAuth::Aamva::Response::AuthenticationTokenResponse do
       it 'raises a AuthenticationError' do
         expect { subject }.to raise_error(
           DocAuth::Aamva::AuthenticationError,
-          'Unexpected status code in response: 504',
+          /Unexpected status code in response: 504/,
         )
       end
     end
