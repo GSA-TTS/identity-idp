@@ -70,6 +70,23 @@ RSpec.describe ServiceProvider do
     end
   end
 
+  describe '#redirect_uri_hosts' do
+    it 'returns the hosts of https addresses only' do
+      service_provider.redirect_uris = [
+        'https://App.agency.gov/a', 'https://app.agency.gov/b', 'http://localhost:3000',
+        'gov.agency.app://result', 'not a url'
+      ]
+
+      expect(service_provider.redirect_uri_hosts).to eq(['app.agency.gov'])
+    end
+
+    it 'is empty without redirect URIs' do
+      service_provider.redirect_uris = nil
+
+      expect(service_provider.redirect_uri_hosts).to eq([])
+    end
+  end
+
   describe '#skip_encryption_allowed' do
     context 'SP in allowed list' do
       before do

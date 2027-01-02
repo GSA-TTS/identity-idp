@@ -362,6 +362,7 @@ module IdentityConfig
     config.add(:incode_request_timeout_in_seconds, type: :integer)
     config.add(:incode_sdk_url, type: :string)
     config.add(:invalid_gpo_confirmation_zipcode, type: :string)
+    config.add(:jwks_uri_allowed_issuers, type: :json)
     config.add(:key_metrics_original_external_emails, type: :json)
     config.add(:key_metrics_original_internal_emails, type: :json)
     config.add(:key_metrics_external_emails, type: :json)

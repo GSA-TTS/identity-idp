@@ -41,10 +41,10 @@ class OpenidConnectClientAssertionValidator
   def validate_assertion
     payload, _headers, err = nil
 
-    matching_cert = service_provider&.ssl_certs&.find do |ssl_cert|
+    matching_key = verification_keys.find do |public_key|
       err = nil
       payload, _headers = JWT.decode(
-        client_assertion, ssl_cert.public_key, true,
+        client_assertion, public_key, true,
         algorithm: 'RS256', iss: client_id,
         verify_iss: true, sub: client_id,
         verify_sub: true
@@ -53,7 +53,7 @@ class OpenidConnectClientAssertionValidator
       next
     end
 
-    if matching_cert && payload
+    if matching_key && payload
       validate_aud_claim(payload)
       validate_iat(payload)
       validate_exp(payload)
@@ -64,6 +64,26 @@ class OpenidConnectClientAssertionValidator
         :invalid_signature,
       )
     end
+  end
+
+  # Uploaded certificates come first. The keys at the app's `jwks_uri` are looked up only when none
+  # of those match, so an app can use both while it moves over.
+  def verification_keys
+    return [] if service_provider.blank?
+
+    Enumerator.new do |keys|
+      service_provider.ssl_certs.each { |ssl_cert| keys << ssl_cert.public_key }
+      published_key = OpenidConnect::ClientJwks.new(service_provider).public_key(assertion_kid)
+      keys << published_key if published_key
+    end
+  end
+
+  # Read before the signature is checked, so it is only used to choose a key.
+  def assertion_kid
+    _payload, headers = JWT.decode(client_assertion, nil, false)
+    headers['kid']
+  rescue JWT::DecodeError
+    nil
   end
 
   def validate_aud_claim(payload)

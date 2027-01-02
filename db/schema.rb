@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -683,6 +683,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.boolean "in_person_proofing_enabled", default: true, comment: "sensitive=false"
     t.string "post_idv_follow_up_url", comment: "sensitive=false"
     t.boolean "saml_emailaddress_attribute_enabled", default: false, comment: "sensitive=false"
+    t.string "jwks_uri", comment: "sensitive=false"
     t.index ["issuer"], name: "index_service_providers_on_issuer", unique: true
   end
 

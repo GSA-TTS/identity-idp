@@ -344,6 +344,8 @@ incode_flow_id: ''
 incode_request_timeout_in_seconds: 10
 incode_sdk_url: ''
 invalid_gpo_confirmation_zipcode: '00001'
+# Apps that may have their keys read from their jwks_uri.
+jwks_uri_allowed_issuers: '[]'
 key_metrics_external_emails: '[]'
 key_metrics_internal_emails: '[]'
 key_metrics_original_external_emails: '[]'

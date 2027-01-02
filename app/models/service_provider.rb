@@ -65,6 +65,20 @@ class ServiceProvider < ApplicationRecord
     end.compact
   end
 
+  def jwks_uri_allowed?
+    jwks_uri.present? && IdentityConfig.store.jwks_uri_allowed_issuers.include?(issuer)
+  end
+
+  # @return [Array<String>] the hosts of the web addresses that people are sent back to
+  def redirect_uri_hosts
+    Array(redirect_uris).filter_map do |redirect_uri|
+      uri = URI.parse(redirect_uri)
+      uri.host&.downcase if uri.is_a?(URI::HTTPS)
+    rescue URI::InvalidURIError
+      nil
+    end.uniq
+  end
+
   def encrypt_responses?
     block_encryption != 'none'
   end

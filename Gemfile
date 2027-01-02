@@ -75,6 +75,7 @@ gem 'safe_target_blank', '>= 1.0.2'
 gem 'saml_idp', github: '18F/saml_idp', tag: 'v0.26.1-18f'
 gem 'scrypt'
 gem 'simple_form', '>= 5.0.2'
+gem 'ssrf_filter', require: false
 gem 'stringex', require: false
 gem 'strong_migrations', '>= 0.4.2'
 gem 'terminal-table', require: false
