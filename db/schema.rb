@@ -555,6 +555,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "made_default_at", precision: nil, comment: "sensitive=false"
     t.bigint "account_recovery_request_id", comment: "sensitive=false"
+    t.string "phone_fingerprint", comment: "sensitive=true"
     t.index ["user_id", "made_default_at", "created_at"], name: "index_phone_configurations_on_made_default_at"
   end
 

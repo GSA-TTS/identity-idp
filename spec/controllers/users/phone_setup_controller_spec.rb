@@ -81,6 +81,7 @@ RSpec.describe Users::PhoneSetupController do
         carrier: 'Test Mobile Carrier',
         phone_type: :mobile,
         types: [],
+        phone_fingerprint: Pii::Fingerprinter.fingerprint(Phonelib.parse('703-555-010').e164),
         ip_country: 'US',
         ip_country_blocked: false,
       )
@@ -163,6 +164,7 @@ RSpec.describe Users::PhoneSetupController do
           country_code: 'US',
           phone_type: :mobile,
           types: [:fixed_or_mobile],
+          phone_fingerprint: Pii::Fingerprinter.fingerprint('+17035550100'),
           ip_country: 'PK',
           ip_country_blocked: false,
         )
@@ -202,6 +204,7 @@ RSpec.describe Users::PhoneSetupController do
           country_code: 'AU',
           phone_type: :mobile,
           types: [:mobile],
+          phone_fingerprint: Pii::Fingerprinter.fingerprint('+61491570006'),
           ip_country: 'US',
           ip_country_blocked: false,
         )
@@ -240,6 +243,7 @@ RSpec.describe Users::PhoneSetupController do
           country_code: 'US',
           phone_type: :mobile,
           types: [:fixed_or_mobile],
+          phone_fingerprint: Pii::Fingerprinter.fingerprint('+17035550100'),
           ip_country: 'US',
           ip_country_blocked: false,
         )
@@ -275,6 +279,7 @@ RSpec.describe Users::PhoneSetupController do
           country_code: 'US',
           phone_type: :mobile,
           types: [:fixed_or_mobile],
+          phone_fingerprint: Pii::Fingerprinter.fingerprint('+17035550100'),
           ip_country: 'US',
           ip_country_blocked: false,
         )
@@ -310,6 +315,7 @@ RSpec.describe Users::PhoneSetupController do
           country_code: 'US',
           phone_type: :mobile,
           types: [:fixed_or_mobile],
+          phone_fingerprint: Pii::Fingerprinter.fingerprint('+17035550100'),
           ip_country: 'US',
           ip_country_blocked: false,
         )

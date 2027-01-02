@@ -7694,6 +7694,7 @@ module AnalyticsEvents
   # @param [String] country_code Abbreviated 2-letter country code associated with phone number
   # @param [String] phone_type Pinpoint phone classification type
   # @param [Array<String>] types Phonelib parsed phone types
+  # @param [String] phone_fingerprint HMAC fingerprint of the phone number formatted as E.164
   # @param [String, nil] ip_country Two-letter country code geolocated from request remote IP
   # @param [Boolean] ip_country_blocked
   #   Whether the request was blocked due to IP/phone country mismatch
@@ -7705,6 +7706,7 @@ module AnalyticsEvents
       country_code:,
       phone_type:,
       types:,
+      phone_fingerprint: nil,
       ip_country: nil,
       ip_country_blocked: false,
       error_details: nil,
@@ -7720,6 +7722,7 @@ module AnalyticsEvents
       country_code:,
       phone_type:,
       types:,
+      phone_fingerprint:,
       ip_country:,
       ip_country_blocked:,
       **extra,
@@ -8659,12 +8662,14 @@ module AnalyticsEvents
 
   # @param [Boolean] success
   # @param [Integer] phone_configuration_id
+  # @param [String, nil] phone_fingerprint HMAC fingerprint of the phone number formatted as E.164
   # Tracks a phone number deletion event
-  def phone_deletion(success:, phone_configuration_id:, **extra)
+  def phone_deletion(success:, phone_configuration_id:, phone_fingerprint: nil, **extra)
     track_event(
       'Phone Number Deletion: Submitted',
       success: success,
       phone_configuration_id: phone_configuration_id,
+      phone_fingerprint: phone_fingerprint,
       **extra,
     )
   end

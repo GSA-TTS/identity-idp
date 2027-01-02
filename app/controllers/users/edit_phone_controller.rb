@@ -53,6 +53,7 @@ module Users
       analytics.phone_deletion(
         success: true,
         phone_configuration_id: phone_configuration.id,
+        phone_fingerprint: phone_configuration.phone_fingerprint,
       )
     end
 
