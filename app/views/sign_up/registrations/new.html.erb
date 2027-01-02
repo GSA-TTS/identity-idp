@@ -23,7 +23,6 @@
         <%= simple_form_for(
               @register_user_email_form,
               url: sign_up_register_path,
-              html: { data: { nds_submit_gate: true } },
             ) do |f| %>
           <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
             <%= render NDS::InputComponent.new(
@@ -93,7 +92,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <%= render 'shared/sp_alert', section: 'sign_up' %>
 

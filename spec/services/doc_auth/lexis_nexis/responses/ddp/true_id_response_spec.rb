@@ -147,6 +147,10 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
       expect(extra_attributes).to have_key(:reference)
     end
 
+    it 'logs the TrueID transaction reason code' do
+      expect(response.extra_attributes[:transaction_reason_code]).to eq('trueid_pass')
+    end
+
     it 'excludes pii fields from logging' do
       expect(response.extra_attributes.keys).to_not include(*described_class::PII_EXCLUDES)
     end
@@ -412,6 +416,19 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
     end
   end
 
+  context 'when the response is not JSON' do
+    let(:ddp_response_body) { '<html></html>' }
+
+    it 'returns a failed result with a network error' do
+      expect(NewRelic::Agent).to receive(:notice_error).with(an_instance_of(JSON::ParserError))
+
+      expect(response.success?).to eq(false)
+      expect(response.errors).to eq({ network: true })
+      expect(response.exception).to be_a(JSON::ParserError)
+      expect(response.to_h).to include(success: false, errors: { network: true })
+    end
+  end
+
   context 'when the response is missing tps_vendor_raw_response' do
     let(:service_block) do
       {}
@@ -440,6 +457,7 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
         expect(response.exception).to be_a(Proofing::TimeoutError)
         expect(response.exception.message)
           .to eq('LexisNexis TrueID DDP timed out')
+        expect(response.to_h).to include(success: false, errors: { network: true })
       end
     end
 
@@ -457,6 +475,7 @@ RSpec.describe DocAuth::LexisNexis::Responses::Ddp::TrueIdResponse do
         expect(response.exception).to be_a(RuntimeError)
         expect(response.exception.message)
           .to eq('LexisNexis TrueID DDP returned no tps_vendor_raw_response')
+        expect(response.to_h).to include(success: false, errors: { network: true })
       end
     end
 

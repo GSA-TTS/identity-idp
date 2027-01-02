@@ -30,13 +30,16 @@ module DocAuth
             )
           rescue StandardError => e
             NewRelic::Agent.notice_error(e)
+            readable_reference = reference_if_readable
+            # Later reads, such as `to_h` for logging, get an empty answer instead of raising again
+            @raw_response = {}.with_indifferent_access
             super(
               success: false,
               errors: { network: true },
               exception: e,
               extra: {
                 backtrace: e.backtrace,
-                reference: reference,
+                reference: readable_reference,
               },
             )
           end
@@ -83,8 +86,8 @@ module DocAuth
               # DDP may need a new fixture that correlates to this RDP fixture in order to better
               # test this branch.
               attrs = {
-                lexis_nexis_status: parsed_response_body[:Status],
-                lexis_nexis_info: parsed_response_body.dig(:Information),
+                lexis_nexis_status: raw_response[:Status],
+                lexis_nexis_info: raw_response[:Information],
                 exception: 'LexisNexis Response Unexpected: TrueID DDP response details not found.',
               }
             end
@@ -125,6 +128,8 @@ module DocAuth
           end
 
           def raw_response
+            return @raw_response if @raw_response
+
             service_block = authentication_service_block
             raw = service_block&.dig('tps_vendor_raw_response')
             return raw if raw
@@ -192,7 +197,7 @@ module DocAuth
 
           def transaction_reason_code
             @transaction_reason_code ||=
-              parsed_response_body.dig(:Status, :TransactionReasonCode, :Code)
+              raw_response&.dig(:Status, :TransactionReasonCode, :Code)
           end
 
           def product_status

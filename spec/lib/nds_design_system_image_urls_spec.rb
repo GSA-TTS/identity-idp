@@ -24,6 +24,26 @@ RSpec.describe NdsDesignSystemImageUrls do
       expect(output).to include('url(../../img/hero.jpg)')
     end
 
+    it 'points the generated dark mode bundle icon URLs at the design system icons too' do
+      output = compiler.compile(asset('nds_dark_mode.css'), css.dup)
+
+      expect(output).to include('url("/nds-icons/library/chevron-down.svg")')
+    end
+
+    it 'removes the design system\'s Inter faces, which nds/_fonts.scss declares again' do
+      css = <<~CSS
+        @font-face { font-family: 'Inter Variable'; src: url('../../fonts/inter/InterVariable.woff2'); }
+        @font-face { font-family: 'CommitMono'; src: url('../../fonts/commit-mono/CommitMono.woff2'); }
+        @font-face { font-family: 'Inter Variable'; src: url('/inter/InterVariable-latin.woff2'); }
+      CSS
+
+      output = compiler.compile(asset('nds_application.css'), css)
+
+      expect(output.scan(/url\(.*?\)/)).to eq(
+        ['url("/commit-mono/CommitMono.woff2")', "url('/inter/InterVariable-latin.woff2')"],
+      )
+    end
+
     it 'leaves other stylesheets unchanged' do
       expect(compiler.compile(asset('application.css'), css.dup)).to eq(css)
     end

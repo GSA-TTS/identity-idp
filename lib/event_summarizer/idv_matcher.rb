@@ -40,6 +40,11 @@ module EventSummarizer
         name: 'True ID',
         evaluator_module: EventSummarizer::VendorResultEvaluators::TrueId,
       },
+      'TrueID DDP' => {
+        id: :trueid,
+        name: 'True ID',
+        evaluator_module: EventSummarizer::VendorResultEvaluators::TrueId,
+      },
       'Socure' => {
         id: :socure_docv,
         name: 'Socure DocV',
@@ -133,16 +138,8 @@ module EventSummarizer
         self.significant_events.any? { |e| e.type == :start_gpo }
       end
 
-      def gpo_pending?
-        gpo? && !self.significant_events.any? { |e| e.type == :gpo_code_success }
-      end
-
       def ipp?
         self.significant_events.any? { |e| e.type == :start_ipp }
-      end
-
-      def ipp_pending?
-        ipp? && !self.significant_events.any? { |e| e.type == :ipp_enrollment_complete }
       end
 
       def successful?

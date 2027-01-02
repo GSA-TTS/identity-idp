@@ -1,3 +1,5 @@
+import sinon from 'sinon';
+import userEvent from '@testing-library/user-event';
 import { computeAccessibleDescription } from 'dom-accessibility-api';
 import {
   enhanceInputValidation,
@@ -552,33 +554,219 @@ describe('InputComponent validation', () => {
     expect(errorMessage.querySelector('.usa-input__error-inner')?.textContent).to.equal('');
   });
 
-  it('validates NDS inputs on submit without native validation UI', () => {
-    const { form, input } = renderRequiredInput();
-    enhanceInputValidation();
+  context('when the form is submitted', () => {
+    const renderForm = () => {
+      document.body.innerHTML = `
+        <form>
+          <div
+            class="usa-input"
+            data-nds-validation-messages='${JSON.stringify(emailMessages)}'
+          >
+            <label class="usa-input__label usa-input__label--visible" for="user_email">Email</label>
+            <div class="usa-input__shell">
+              <input id="user_email" type="email" required class="usa-input__control">
+            </div>
+          </div>
+          <div
+            class="usa-input"
+            data-nds-validation-messages='${JSON.stringify({ valueMissing: 'Enter a password' })}'
+          >
+            <label class="usa-input__label usa-input__label--visible" for="password">Password</label>
+            <div class="usa-input__shell">
+              <input id="password" type="password" required class="usa-input__control">
+            </div>
+          </div>
+          <button type="submit">Continue</button>
+          <button type="submit" formnovalidate>Skip</button>
+        </form>
+      `;
+      // jsdom ignores `formnovalidate`, so the Skip button only checks that it stays enabled.
+      enhanceInputValidation();
 
-    const event = new SubmitEvent('submit', { cancelable: true });
-    const defaultWasNotPrevented = form.dispatchEvent(event);
+      const form = document.querySelector('form')!;
+      const [submit, skip] = Array.from(form.querySelectorAll('button'));
+      const submitted = sinon.stub();
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        submitted();
+      });
 
-    expect(form.noValidate).to.equal(true);
-    expect(defaultWasNotPrevented).to.equal(false);
-    expect(input.getAttribute('aria-invalid')).to.equal('true');
-    expect(document.activeElement).to.equal(input);
-    expect(document.querySelector('.usa-input__error.usa-input__error--visible')).to.exist();
+      return {
+        form,
+        email: document.getElementById('user_email') as HTMLInputElement,
+        password: document.getElementById('password') as HTMLInputElement,
+        submit,
+        skip,
+        submitted,
+      };
+    };
+
+    it('never disables the submit buttons', async () => {
+      const { email, submit, skip } = renderForm();
+
+      expect(submit.disabled).to.be.false();
+      expect(submit.hasAttribute('aria-disabled')).to.be.false();
+      expect(skip.disabled).to.be.false();
+
+      await userEvent.type(email, 'not-an-email');
+      expect(submit.disabled).to.be.false();
+      expect(submit.hasAttribute('aria-disabled')).to.be.false();
+    });
+
+    it('keeps native constraint validation on the form', () => {
+      const { form } = renderForm();
+
+      expect(form.noValidate).to.be.false();
+    });
+
+    it('shows every error, focuses the first invalid field, and does not submit', async () => {
+      const { email, password, submit, submitted } = renderForm();
+
+      await userEvent.click(submit);
+
+      expect(submitted).not.to.have.been.called();
+      expect(email.getAttribute('aria-invalid')).to.equal('true');
+      expect(password.getAttribute('aria-invalid')).to.equal('true');
+      const errors = Array.from(document.querySelectorAll('.usa-input__error--visible')).map(
+        (error) => error.textContent,
+      );
+      expect(errors).to.deep.equal(['Enter a valid email', 'Enter a password']);
+      expect(document.activeElement).to.equal(email);
+    });
+
+    it('focuses the first invalid field when a later field is the only one fixed', async () => {
+      const { email, password, submit } = renderForm();
+
+      await userEvent.type(password, 'correct horse battery staple');
+      await userEvent.click(submit);
+
+      expect(document.activeElement).to.equal(email);
+      expect(password.getAttribute('aria-invalid')).to.not.equal('true');
+    });
+
+    it('shows errors when Enter is pressed in a field with invalid input', async () => {
+      const { email, password, submitted } = renderForm();
+
+      await userEvent.type(email, 'not-an-email{Enter}');
+
+      expect(submitted).not.to.have.been.called();
+      expect(email.getAttribute('aria-invalid')).to.equal('true');
+      expect(password.getAttribute('aria-invalid')).to.equal('true');
+      expect(document.activeElement).to.equal(email);
+    });
+
+    it('submits when Enter is pressed and every field is valid', async () => {
+      const { email, password, submitted } = renderForm();
+
+      await userEvent.type(email, 'person@example.com');
+      await userEvent.type(password, 'correct horse battery staple{Enter}');
+
+      expect(submitted).to.have.been.calledOnce();
+      expect(document.querySelector('.usa-input__error--visible')).not.to.exist();
+    });
+
+    it('does not show an error on the blur caused by pressing submit', () => {
+      const { email, submit } = renderForm();
+      email.focus();
+      email.value = 'p';
+      email.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      email.value = '';
+      email.dispatchEvent(new InputEvent('input', { bubbles: true }));
+
+      submit.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      email.dispatchEvent(new FocusEvent('blur'));
+
+      expect(email.getAttribute('aria-invalid')).to.not.equal('true');
+    });
   });
 
-  it('does not validate submitters that opt out of form validation', () => {
-    const { form, input } = renderRequiredInput();
-    const button = document.createElement('button');
-    button.type = 'submit';
-    button.formNoValidate = true;
-    form.appendChild(button);
+  context('with a required checkbox whose input is off screen', () => {
+    const renderForm = () => {
+      document.body.innerHTML = `
+        <form>
+          <div
+            data-nds-checkbox-field
+            data-nds-validation-messages='${JSON.stringify({ valueMissing: 'Check this box' })}'
+          >
+            <div class="usa-checkbox">
+              <input
+                id="consent"
+                type="checkbox"
+                required
+                class="usa-checkbox__input"
+                aria-describedby="consent-info"
+                aria-invalid="false"
+              >
+              <label class="usa-checkbox__label" for="consent">
+                <span id="consent-info">I agree</span>
+              </label>
+            </div>
+            <p class="usa-input__error" data-nds-error id="consent_error" aria-live="polite">
+              <span class="usa-input__error-inner"></span>
+            </p>
+          </div>
+          <button>Continue</button>
+        </form>
+      `;
+      const submitted = sinon.stub().callsFake((event: Event) => event.preventDefault());
+      document.querySelector('form')!.addEventListener('submit', submitted);
+      normalizeInputErrors();
+      enhanceInputValidation();
+      return {
+        checkbox: document.querySelector<HTMLInputElement>('#consent')!,
+        error: document.querySelector<HTMLElement>('#consent_error')!,
+        submit: document.querySelector('button')!,
+        submitted,
+      };
+    };
 
-    const event = new SubmitEvent('submit', { cancelable: true, submitter: button });
-    const defaultWasNotPrevented = form.dispatchEvent(event);
+    it('shows an inline error tied to the checkbox and focuses it', async () => {
+      const { checkbox, error, submit, submitted } = renderForm();
 
-    expect(defaultWasNotPrevented).to.equal(true);
-    expect(input.getAttribute('aria-invalid')).to.be.null();
-    expect(document.querySelector('.usa-input__error.usa-input__error--visible')).not.to.exist();
+      await userEvent.click(submit);
+
+      expect(submitted).not.to.have.been.called();
+      expect(error.classList.contains('usa-input__error--visible')).to.be.true();
+      expect(checkbox.getAttribute('aria-invalid')).to.equal('true');
+      expect(computeAccessibleDescription(checkbox)).to.equal('I agree Check this box');
+      expect(document.activeElement).to.equal(checkbox);
+    });
+
+    it('clears the error once the box is checked, and submits', async () => {
+      const { checkbox, error, submit, submitted } = renderForm();
+
+      await userEvent.click(submit);
+      await userEvent.click(checkbox);
+
+      expect(error.classList.contains('usa-input__error--visible')).to.be.false();
+      expect(checkbox.getAttribute('aria-invalid')).to.equal('false');
+      expect(checkbox.getAttribute('aria-describedby')).to.equal('consent-info');
+
+      await userEvent.click(submit);
+      expect(submitted).to.have.been.calledOnce();
+    });
+  });
+
+  it('focuses the visible field of a select-only combo box, not its off-screen select', async () => {
+    document.body.innerHTML = `
+      <form>
+        <div class="usa-combo-box" data-select-only>
+          <select required aria-hidden="true" tabindex="-1"><option value=""></option></select>
+          <input id="state" class="usa-combo-box__input" readonly>
+        </div>
+        <div class="usa-input">
+          <div class="usa-input__shell">
+            <input id="zipcode" required class="usa-input__control">
+          </div>
+        </div>
+        <button>Continue</button>
+      </form>
+    `;
+    enhanceInputValidation();
+
+    await userEvent.click(document.querySelector('button')!);
+
+    expect(document.activeElement!.id).to.equal('state');
   });
 
   it('validates NDS selects on blur', () => {
@@ -605,81 +793,6 @@ describe('InputComponent validation', () => {
     expect(document.querySelector('.usa-input__error.usa-input__error--visible')).to.exist();
   });
 
-  it('disables the submit button until required fields are valid', () => {
-    document.body.innerHTML = `
-      <form>
-        <div
-          class="usa-input"
-          data-nds-validation-messages='${JSON.stringify(emailMessages)}'
-        >
-          <label class="usa-input__label" for="user_email">Email</label>
-          <div class="usa-input__shell">
-            <input
-              id="user_email"
-              name="user[email]"
-              type="email"
-              required
-              class="usa-input__control"
-            >
-          </div>
-        </div>
-        <button type="submit">Continue</button>
-      </form>
-    `;
-
-    const input = document.querySelector<HTMLInputElement>('.usa-input__control')!;
-    const button = document.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    enhanceInputValidation();
-
-    expect(button.disabled).to.equal(true);
-
-    input.value = 'not-an-email';
-    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    expect(button.disabled).to.equal(true);
-
-    input.value = 'person@example.com';
-    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    expect(button.disabled).to.equal(false);
-
-    input.value = '';
-    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    expect(button.disabled).to.equal(true);
-  });
-
-  it('does not validate on blur from a disabled submit click', () => {
-    document.body.innerHTML = `
-      <form>
-        <div
-          class="usa-input"
-          data-nds-validation-messages='${JSON.stringify(emailMessages)}'
-        >
-          <label class="usa-input__label" for="user_email">Email</label>
-          <div class="usa-input__shell">
-            <input
-              id="user_email"
-              name="user[email]"
-              type="email"
-              required
-              class="usa-input__control"
-            >
-          </div>
-        </div>
-        <button type="submit">Continue</button>
-      </form>
-    `;
-
-    const input = document.querySelector<HTMLInputElement>('.usa-input__control')!;
-    const button = document.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    enhanceInputValidation();
-
-    expect(button.disabled).to.equal(true);
-    button.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    input.dispatchEvent(new FocusEvent('blur'));
-
-    expect(input.getAttribute('aria-invalid')).to.not.equal('true');
-    expect(document.querySelector('.usa-input__error.usa-input__error--visible')).not.to.exist();
-  });
-
   context('with an untouched required field', () => {
     const renderAutofocusedInput = () => {
       const { input, form } = renderRequiredInput({
@@ -702,7 +815,7 @@ describe('InputComponent validation', () => {
 
       expect(input.getAttribute('aria-invalid')).to.not.equal('true');
       expect(document.querySelector('.usa-input__error.usa-input__error--visible')).not.to.exist();
-      expect(button.disabled).to.equal(true);
+      expect(button.disabled).to.equal(false);
     });
 
     it('shows the required error on blur after the field is edited and cleared', () => {
@@ -723,32 +836,11 @@ describe('InputComponent validation', () => {
     it('shows the required error when the form is submitted', () => {
       const { input } = renderAutofocusedInput();
 
-      input.form!.dispatchEvent(new SubmitEvent('submit', { cancelable: true }));
+      input.form!.requestSubmit();
 
       expect(input.getAttribute('aria-invalid')).to.equal('true');
       expect(document.querySelector('.usa-input__error.usa-input__error--visible')).to.exist();
     });
-  });
-
-  it('leaves formNoValidate submitters enabled', () => {
-    document.body.innerHTML = `
-      <form>
-        <div class="usa-input">
-          <div class="usa-input__shell">
-            <input type="email" required class="usa-input__control">
-          </div>
-        </div>
-        <button type="submit">Continue</button>
-        <button type="submit" formnovalidate>Skip</button>
-      </form>
-    `;
-
-    enhanceInputValidation();
-    const [continueButton, skipButton] =
-      document.querySelectorAll<HTMLButtonElement>('button[type="submit"]');
-
-    expect(continueButton.disabled).to.equal(true);
-    expect(skipButton.disabled).to.equal(false);
   });
 
   const mismatchMessages = {
@@ -824,24 +916,27 @@ describe('InputComponent validation', () => {
     expect(confirmationError.textContent).to.include('Your passwords don’t match');
   });
 
-  it('keeps Continue disabled until passwords match', () => {
-    const { password, confirmation, button } = renderPasswordPairForm();
+  it('shows the mismatch on submit while Continue stays enabled', async () => {
+    const { password, confirmation, button, confirmationError } = renderPasswordPairForm();
+    const submitted = sinon.stub();
+    button.form!.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted();
+    });
 
-    expect(button.disabled).to.equal(true);
-
-    password.value = 'correct-horse-battery';
-    password.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    expect(button.disabled).to.equal(true);
-
-    confirmation.value = 'correct-horse-batter';
-    confirmation.dispatchEvent(new InputEvent('input', { bubbles: true }));
-    expect(button.disabled).to.equal(true);
-    expect(confirmation.validity.valid).to.equal(false);
-
-    confirmation.value = 'correct-horse-battery';
-    confirmation.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    await userEvent.type(password, 'correct-horse-battery');
+    await userEvent.type(confirmation, 'correct-horse-batter');
     expect(button.disabled).to.equal(false);
+
+    await userEvent.click(button);
+    expect(submitted).not.to.have.been.called();
+    expect(confirmationError.textContent).to.include('Your passwords don’t match');
+    expect(document.activeElement).to.equal(confirmation);
+
+    await userEvent.type(confirmation, 'y');
     expect(confirmation.validity.valid).to.equal(true);
+    await userEvent.click(button);
+    expect(submitted).to.have.been.calledOnce();
   });
 });
 
@@ -939,6 +1034,21 @@ describe('NDS phone group', () => {
     expect(dial.textContent).to.equal('+44');
   });
 
+  it('does not accept a number that already failed, before it is changed', () => {
+    const { input, errorRegion } = renderPhoneGroup({
+      value: '2025550199',
+      failedNumbers: ['+12025550199'],
+    });
+    expect(errorRegion.hidden).to.be.true();
+
+    expect(input.form!.checkValidity()).to.be.false();
+    expect(errorRegion.textContent).to.equal(messages.failedNumber);
+
+    input.value = '2025550198';
+    input.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    expect(input.form!.checkValidity()).to.be.true();
+  });
+
   it('closes the country disclosure after a selection', () => {
     const { details, radios } = renderPhoneGroup();
     details.open = true;
@@ -948,6 +1058,75 @@ describe('NDS phone group', () => {
     gb.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(details.open).to.equal(false);
+  });
+
+  it('keeps the country disclosure open while arrow keys move through the countries', () => {
+    const { details, dial, radios } = renderPhoneGroup();
+    details.open = true;
+    const [us, gb] = radios;
+    us.focus();
+
+    us.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    gb.checked = true;
+    gb.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(details.open).to.equal(true);
+    expect(dial.textContent).to.equal('+44');
+  });
+
+  it('closes the country disclosure for a click after an arrow press that changed nothing', () => {
+    const { details, radios } = renderPhoneGroup();
+    details.open = true;
+    const [us, gb] = radios;
+    us.focus();
+
+    // Such as Ctrl and an arrow key, which doesn't move to another country
+    us.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    us.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', bubbles: true }));
+    gb.checked = true;
+    gb.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(details.open).to.equal(false);
+  });
+
+  it('closes the country disclosure on Enter without submitting and focuses the toggle', () => {
+    const { details, radios } = renderPhoneGroup();
+    details.open = true;
+    const gb = radios[1];
+    gb.focus();
+
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    gb.dispatchEvent(enter);
+
+    expect(enter.defaultPrevented).to.equal(true);
+    expect(details.open).to.equal(false);
+    expect(document.activeElement).to.equal(
+      document.querySelector('.usa-phone-input__country-toggle'),
+    );
+  });
+
+  it('closes the country disclosure when focus moves out of it', () => {
+    const { input, details, radios } = renderPhoneGroup();
+    details.open = true;
+
+    radios[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: input }));
+
+    expect(details.open).to.equal(false);
+  });
+
+  it('keeps the error hidden while a submit button is pressed with a half-typed number', () => {
+    const { input, errorRegion } = renderPhoneGroup();
+    const submit = document.createElement('button');
+    input.form!.append(submit);
+    type(input, '202555');
+
+    // The error would push the button out from under the pointer, and the click would miss
+    submit.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    expect(errorRegion.hidden).to.equal(true);
+
+    input.dispatchEvent(new FocusEvent('blur'));
+    expect(errorRegion.hidden).to.equal(false);
   });
 
   it('shows the required message on blur when cleared', () => {

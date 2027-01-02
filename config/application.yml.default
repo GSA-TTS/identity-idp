@@ -7,7 +7,8 @@
 # app secrets S3 bucket. Deployed EC2 servers always set RAILS_ENV=production,
 # so they will use values from top-level and from the production block.
 
-# Be sure to restart your server when you modify this file.
+# Be sure to restart your server when you modify this file. The exceptions are the settings in
+# IdentityConfig::LIVE_SETTINGS, which running servers pick up by themselves.
 
 # Make sure the secrets in this file are kept private
 # if you're sharing your code publicly.
@@ -26,6 +27,7 @@ account_creation_device_profiling: disabled
 account_creation_passkey_auto_prompt_percent: 0
 account_creation_recaptcha_score_threshold: 0.0
 account_creation_tmx_processed_percent: 0
+account_recovery_replacement_mfa_window_hours: 24
 account_recovery_request_attempt_window_in_minutes: 2
 account_recovery_request_max_attempts: 2
 account_recovery_token_valid_for_hours: 24
@@ -34,7 +36,7 @@ account_recovery_verify_password_attempt_window_in_minutes: 10
 account_recovery_verify_password_max_attempts: 5
 account_recovery_verify_token_attempt_window_in_minutes: 10
 account_recovery_verify_token_max_attempts: 10
-account_recovery_wait_period_days: 1
+account_recovery_wait_period_hours: 24
 account_reset_attempt_window_in_minutes: 1_440
 account_reset_fraud_user_wait_period_days:
 account_reset_max_attempts: 10
@@ -226,6 +228,7 @@ historical_attempts_s3_storage_enabled: false
 hmac_fingerprinter_key:
 hmac_fingerprinter_key_queue: '[]'
 hybrid_mobile_tmx_processed_percent: 0
+id_token_encryption_allowed_issuers: '[]'
 identity_pki_disabled: false
 identity_pki_local_dev: false
 identity_verification_outcomes_report_emails: '[]'
@@ -390,6 +393,7 @@ lexisnexis_trueid_timeout: 60.0
 lexisnexis_trueid_username: test_username
 lexisnexis_username: test_username
 ###################################################################
+live_settings_refresh_interval_in_seconds: 30
 lockout_period_in_minutes: 10
 log_to_stdout: false
 login_otp_confirmation_max_attempts: 10
@@ -413,7 +417,20 @@ mfa_report_config: '[]'
 min_password_score: 3
 minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
+native_app_android_apps: '[]'
+native_app_association_enabled: false
+native_app_attestation_allow_development: false
+native_app_attestation_android_root_certificates: '[]'
+native_app_attestation_enabled: false
+native_app_ios_app_ids: '[]'
+native_app_ios_app_store_id: ''
+native_app_push_adapter: test
+native_app_push_enabled: false
+native_app_push_pinpoint_config: '{}'
+native_app_push_rate_limit_interval: 3_600
+native_app_push_rate_limit_max_requests: 20
 nds_look_and_feel_allowed_sp_issuers: '[]'
+nds_look_and_feel_enabled: false
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
 newrelic_license_key: ''
@@ -485,6 +502,8 @@ recaptcha_enterprise_project_id: ''
 recaptcha_mock_validator: true
 recaptcha_request_timeout_in_seconds: 5
 recaptcha_site_key: ''
+recent_integration_errors_days: 3
+recent_integration_errors_enabled: false
 recovery_code_length: 4
 redis_attempts_api_pool_size: 1
 redis_attempts_api_url: redis://localhost:6379/2
@@ -528,13 +547,17 @@ s3_public_reports_enabled: false
 s3_report_bucket_prefix: login-gov.reports
 s3_report_public_bucket_prefix: login-gov-pubdata
 s3_reports_enabled: false
+# Each entry may have a "metadata_starts_at" time, such as "2027-03-02T15:00:00Z". From then on,
+# /api/saml/metadata uses that year's key and addresses. Before then, it only lists its certificate.
 saml_endpoint_configs: '[]'
+saml_metadata_without_year_enabled: false
 saml_secret_rotation_enabled: false
 scrypt_cost: 10000$8$1$
 second_mfa_reminder_account_age_in_days: 30
 second_mfa_reminder_sign_in_count: 10
 secret_key_base:
 seed_agreements_data: true
+service_provider_live_settings_enabled: false
 service_provider_request_ttl_hours: 24
 ses_configuration_set_name: ''
 session_check_delay: 30
@@ -554,6 +577,10 @@ sign_in_user_id_per_ip_attempt_window_exponential_factor: 1.1
 sign_in_user_id_per_ip_attempt_window_in_minutes: 720
 sign_in_user_id_per_ip_attempt_window_max_minutes: 43_200
 sign_in_user_id_per_ip_max_attempts: 50
+sign_up_email_code_attempt_window_in_minutes: 1_440
+sign_up_email_code_max_attempts: 10
+sign_up_email_code_percent: 0
+sign_up_email_code_valid_for_minutes: 15
 site_key_allowed_issuers: '[]'
 skip_encryption_allowed_list: '["urn:gov:gsa:SAML:2.0.profiles:sp:sso:dev", "urn:gov:gsa:SAML:2.0.profiles:sp:sso:int"]'
 socure_docv_document_request_endpoint: ''
@@ -639,6 +666,7 @@ verify_personal_key_max_attempts: 5
 version_headers_enabled: false
 voice_otp_pause_time: '0.5s'
 voice_otp_speech_rate: 'slow'
+webauthn_native_app_origins_enabled: false
 weekly_auth_funnel_report_config: '[]'
 
 development:
@@ -685,6 +713,7 @@ development:
   s3_report_bucket_prefix: ''
   s3_report_public_bucket_prefix: ''
   saml_endpoint_configs: '[{"suffix":"2026","secret_key_passphrase":"trust-but-verify"}]'
+  saml_metadata_without_year_enabled: true
   secret_key_base: development_secret_key_base
   session_encryption_key: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   sign_in_recaptcha_annotation_enabled: true
@@ -716,6 +745,7 @@ production:
   lexisnexis_threatmetrix_mock_enabled: false
   logins_per_ip_period: 20
   logins_per_ip_track_only_mode: true
+  native_app_push_adapter: pinpoint
   new_device_alert_window_start_in_minutes: null
   openid_connect_content_security_form_action_enabled: true
   openid_connect_redirect: server_side
@@ -768,6 +798,7 @@ test:
   key_metrics_original_internal_emails: '["mock_key_metrics_org_int@example.com"]'
   lexisnexis_threatmetrix_ssn_hash_hmac_secret_key: test-threatmetrix-ssn-hmac-secret-key
   lexisnexis_trueid_account_id: 'test_account'
+  live_settings_refresh_interval_in_seconds: 0
   lockout_period_in_minutes: 5
   logins_per_email_and_ip_limit: 2
   logins_per_ip_limit: 3

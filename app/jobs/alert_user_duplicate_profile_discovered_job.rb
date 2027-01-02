@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class AlertUserDuplicateProfileDiscoveredJob < ApplicationJob
+  include LocaleHelper
+
   def perform(user:, agency:, type:)
     @user = user
     user.confirmed_email_addresses.each do |email_address|
@@ -14,16 +16,18 @@ class AlertUserDuplicateProfileDiscoveredJob < ApplicationJob
       end
     end
     return unless phone
-    if type == :sign_in
-      Telephony.send_dupe_profile_sign_in_attempted_notice(
-        to: phone,
-        country_code: Phonelib.parse(phone).country,
-      )
-    elsif type == :account_verified
-      Telephony.send_dupe_profile_created_notice(
-        to: phone,
-        country_code: Phonelib.parse(phone).country,
-      )
+    with_user_locale(user) do
+      if type == :sign_in
+        Telephony.send_dupe_profile_sign_in_attempted_notice(
+          to: phone,
+          country_code: Phonelib.parse(phone).country,
+        )
+      elsif type == :account_verified
+        Telephony.send_dupe_profile_created_notice(
+          to: phone,
+          country_code: Phonelib.parse(phone).country,
+        )
+      end
     end
   end
 

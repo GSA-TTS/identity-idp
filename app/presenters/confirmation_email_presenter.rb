@@ -35,6 +35,11 @@ class ConfirmationEmailPresenter
     )
   end
 
+  def email_code_period
+    now = Time.zone.now
+    view.distance_of_time_in_words(now, now + SignUpEmailCode.valid_for, true)
+  end
+
   private
 
   attr_reader :user, :view

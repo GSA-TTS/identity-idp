@@ -214,10 +214,41 @@ RSpec.describe NDS::InputComponent, type: :component do
     end
   end
 
-  it 'emits the enhanced control + floating label + error contract' do
-    expect(rendered).to have_css('.usa-input__shell .usa-input__control--floating')
-    expect(rendered).to have_css('.usa-input__floating-label[aria-hidden="true"]')
+  it 'emits the enhanced control + visible label + error contract' do
+    expect(rendered).to have_css('.usa-input__shell .usa-input__control')
     expect(rendered).to have_css('.usa-input__error[data-nds-error] .usa-input__error-inner')
+    expect(rendered).not_to have_css('.usa-input__floating-label, .usa-input__control--floating')
+  end
+
+  it 'renders the visible label first, then the field and its error' do
+    wrapper = rendered.at_css('.usa-input')
+    children = wrapper.element_children
+
+    expect(children.first.name).to eq('label')
+    expect(children.first['class'].split).to include('usa-input__label--visible')
+    expect(children.map { |child| child['class'].to_s.split.first }).to eq(
+      %w[usa-input__label usa-input__shell usa-input__error],
+    )
+  end
+
+  it 'does not use a placeholder in place of the label' do
+    expect(rendered.at_css('input')['placeholder']).to be_nil
+  end
+
+  context 'with a hint passed as content' do
+    subject(:rendered) do
+      render_inline(NDS::InputComponent.new(form:, attribute: :email, label: 'Email address')) do
+        '<p class="usa-hint" id="hint">Use your work email</p>'.html_safe
+      end
+    end
+
+    it 'renders the hint between the label and the field' do
+      children = rendered.at_css('.usa-input').element_children
+
+      expect(children.map { |child| child['class'].to_s.split.first }).to eq(
+        %w[usa-input__label usa-hint usa-input__shell usa-input__error],
+      )
+    end
   end
 
   context 'password toggle contract' do

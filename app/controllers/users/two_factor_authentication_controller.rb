@@ -6,6 +6,8 @@ module Users
     include ApplicationHelper
     include ActionView::Helpers::DateHelper
 
+    self.allow_account_recovery_enrollment = true
+
     before_action :check_remember_device_preference
     before_action :confirm_user_is_not_suspended
     before_action :redirect_to_vendor_outage_if_phone_only, only: [:show]
@@ -316,7 +318,7 @@ module Users
     end
 
     def send_user_otp(method)
-      if PhoneNumberOptOut.find_with_phone(phone_to_deliver_to)
+      if method.to_s == 'sms' && PhoneNumberOptOut.find_with_phone(phone_to_deliver_to)
         return Telephony::Response.new(
           success: false,
           error: Telephony::OptOutError.new,

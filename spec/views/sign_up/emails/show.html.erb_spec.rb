@@ -95,6 +95,42 @@ RSpec.describe 'sign_up/emails/show.html.erb' do
     end
   end
 
+  [false, true].each do |nds|
+    context "with a code, #{nds ? 'in the NDS layout' : 'in the default layout'}" do
+      let(:email_code_form) { SignUpEmailCodeForm.new(email_code: SignUpEmailCode.new({})) }
+
+      before do
+        allow(view).to receive(:nds_layout?).and_return(nds)
+        @email_code_form = email_code_form
+      end
+
+      it 'renders a field for the code and keeps the other options' do
+        render
+
+        expect(rendered).to have_css("form[action='#{sign_up_verify_email_path}'][method='post']")
+        expect(rendered).to have_field(t('components.one_time_code_input.label'))
+        expect(rendered).to have_css('input[maxlength="6"][autocomplete="one-time-code"]')
+        expect(rendered).to have_button(t('forms.buttons.continue'))
+        expect(rendered).to have_css("form[action='#{sign_up_register_path}']")
+        expect(rendered).to have_css("a[href='#{sign_up_email_path}']")
+      end
+
+      it 'renders the error for the code' do
+        email_code_form.submit(code: '')
+        render
+
+        expect(rendered).to have_content(t('errors.messages.otp_format'))
+      end
+    end
+
+    it "renders no field for a code without one, NDS: #{nds}" do
+      allow(view).to receive(:nds_layout?).and_return(nds)
+      render
+
+      expect(rendered).not_to have_field(t('components.one_time_code_input.label'))
+    end
+  end
+
   it 'contains a form link to resend confirmation page' do
     render
 

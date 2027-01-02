@@ -1,9 +1,11 @@
 <% delivery_methods = local_assigns[:delivery_methods]
-   # Optional locals mirror PhoneInputComponent: pass delivery_methods to list only
-   # countries that support at least one of them (omitted: every country).
+   # Optional locals mirror PhoneInputComponent: pass allowed_countries (ISO codes) and/or
+   # delivery_methods to list only those countries, or only countries that support at least
+   # one of the methods (omitted: every country).
    component = PhoneInputComponent.new(
      form: form,
      confirmed_phone: local_assigns.fetch(:confirmed_phone, false),
+     allowed_countries: local_assigns[:allowed_countries],
      required: true,
    )
    phone_codes = component.international_phone_codes
@@ -17,6 +19,8 @@
        iso: code_key,
        name: opts.dig(:data, :country_name),
        dial: "+#{opts.dig(:data, :country_code)}",
+       supports_sms: opts.dig(:data, :supports_sms),
+       supports_voice: opts.dig(:data, :supports_voice),
      }
    end
    pinned_isos = %w[US CA]
@@ -30,6 +34,8 @@
    national_phone = form.object.phone.present? ? Phonelib.parse(form.object.phone, selected[:iso]).national : nil
    phone_id = "#{form.object_name}_phone"
    error_id = "#{phone_id}-error"
+   # Optional: a server-side error for the number (e.g. from the form's errors[:phone]).
+   error_message = local_assigns[:error_message]
    failed_phone_numbers = local_assigns.fetch(:failed_phone_numbers, [])
    messages = {
      valueMissing: t('errors.messages.phone_required'),
@@ -41,6 +47,12 @@
    group_data[:nds_phone_failed_numbers] = failed_phone_numbers.to_json if failed_phone_numbers.present? %>
 
 <%= tag.div(class: 'usa-phone-input-group', data: group_data) do %>
+  <%= form.label(
+        :phone,
+        t('two_factor_authentication.phone_label'),
+        class: 'usa-input__label usa-input__label--visible',
+        for: phone_id,
+      ) %>
   <div class="usa-phone-input">
     <details class="popover-menu-disclosure usa-phone-input__country">
       <summary class="usa-button usa-button--secondary usa-button--sm usa-phone-input__country-toggle"
@@ -67,7 +79,13 @@
                   country[:iso],
                   country[:iso] == selected[:iso],
                   class: 'usa-phone-input__country-radio usa-sr-only',
-                  data: { nds_phone_country: '', dial: country[:dial] },
+                  data: {
+                    nds_phone_country: '',
+                    dial: country[:dial],
+                    country_name: country[:name],
+                    supports_sms: country[:supports_sms],
+                    supports_voice: country[:supports_voice],
+                  },
                   id: "#{form.object_name}_international_code_#{country[:iso].downcase}",
                 ) %>
             <span class="usa-phone-input__country-option-label">
@@ -89,21 +107,15 @@
             value: national_phone,
             id: phone_id,
             class: 'usa-phone-input__input',
-            placeholder: ' ',
             required: true,
             autocomplete: 'tel',
-            aria: { describedby: error_id, invalid: false },
-          ) %>
-      <%= form.label(
-            :phone,
-            t('two_factor_authentication.phone_label'),
-            class: 'usa-phone-input__label',
+            aria: { describedby: error_id, invalid: error_message.present? },
           ) %>
     </span>
   </div>
-  <div id="<%= error_id %>" data-nds-phone-error aria-live="polite" hidden>
-    <p class="usa-error-message"></p>
-  </div>
+  <%= tag.div(id: error_id, data: { nds_phone_error: '' }, aria: { live: 'polite' }, hidden: error_message.blank?) do %>
+    <p class="usa-error-message"><% if error_message.present? %><%= render NDS::IconComponent.new(icon: :error) %><%= error_message %><% end %></p>
+  <% end %>
 <% end %>
 <%= javascript_packs_tag_once('input_component') %>
 <%= javascript_packs_tag_once('nds-phone-input') %>

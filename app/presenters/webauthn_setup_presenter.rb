@@ -40,9 +40,8 @@ class WebauthnSetupPresenter < SetupPresenter
       new_tab_link_to(
         t('forms.webauthn_setup.learn_more'),
         help_center_redirect_path(
-          category: 'get-started',
-          article: 'authentication-methods',
-          article_anchor: 'security-key',
+          category: 'create-account',
+          article: 'authentication-methods/security-key',
           flow: :two_factor_authentication,
           step: :security_key_setup,
         ),

@@ -115,6 +115,10 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.userinfo_encryption_allowed_issuers.include?(issuer)
   end
 
+  def id_token_encrypted_response?
+    IdentityConfig.store.id_token_encryption_allowed_issuers.include?(issuer)
+  end
+
   def create_prompt_allowed?
     IdentityConfig.store.allowed_create_prompt_providers.include?(issuer)
   end
@@ -138,11 +142,11 @@ class ServiceProvider < ApplicationRecord
   end
 
   def display_name
-    friendly_name || agency.name || issuer
+    friendly_name || agency&.name || issuer
   end
 
   def agency_name
-    agency.name
+    agency&.name
   end
 
   private

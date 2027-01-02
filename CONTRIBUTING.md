@@ -84,6 +84,37 @@ If multiple pull requests iterate on the same feature, it's a good idea to use t
 In the rare case that a change should not be included in release notes, add `[skip changelog]` to
 the commit.
 
+### Dependency age policy
+
+To limit exposure to supply chain attacks, such as a hijacked maintainer account publishing a
+malicious release, new versions of npm packages and Ruby gems must be at least 7 days old before
+we adopt them. Most compromised releases are found and pulled from the registry within that time.
+
+- `make lint_dependency_age` checks every package version that a branch adds to `package-lock.json`
+  or `Gemfile.lock` against its publish date, and the `check_dependency_age` CI job runs it on pull
+  requests. Versions already on `main` are not rechecked.
+- `.npmrc` sets `min-release-age=7`, so recent versions of npm skip versions newer than 7 days
+  when resolving new dependencies. Bundler has no equivalent, so pick an older gem version by hand
+  if the check fails.
+
+`@18f/identity-design-system` is our own package, so its releases can be used right away.
+
+If an urgent security fix needs a version newer than 7 days, add it with a reason to `EXCEPTIONS` in
+`scripts/check-dependency-age.mjs`, and remove the entry once the version is old enough.
+
+### Analytics for new user-facing behavior
+
+When a change adds or changes something a person can act on (a button, link, step, or option that can
+change where they go next), add an analytics event for it in the same pull request. Without one we
+can't measure how the change affects the user funnel, and the event has to be added afterwards.
+
+- Name the event after its method in `app/services/analytics_events.rb` and document it with YARD.
+- For a click that only happens in the browser, wrap the element in `ClickObserverComponent` and add
+  the event name to `ALLOWED_EVENTS` in `FrontendLogController`.
+- Add a spec that the event is logged, and say in the pull request which question the event answers.
+
+See [Analytics](docs/backend.md#analytics) for conventions and `make watch_events`.
+
 ### Additional notes on pull requests and code reviews
 
 Please follow our [Code Review][review] guidelines.

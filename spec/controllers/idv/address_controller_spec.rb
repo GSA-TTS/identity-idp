@@ -13,11 +13,24 @@ RSpec.describe Idv::AddressController do
     subject.idv_session.idv_consent_given_at = Time.zone.now
     subject.idv_session.flow_path = 'standard'
     subject.idv_session.pii_from_doc = pii_from_doc
+    subject.idv_session.ssn = Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn]
+    subject.idv_session.threatmetrix_session_id = 'a-random-session-id'
   end
 
   describe '#step_info' do
     it 'returns a valid StepInfo object' do
       expect(Idv::AddressController.step_info).to be_valid
+    end
+
+    it 'keeps the entered address when an earlier step is submitted again' do
+      subject.idv_session.updated_user_address = Pii::Address.new(
+        address1: '123 Main St', address2: nil, city: 'Springfield', state: 'IL',
+        zipcode: '62701'
+      )
+
+      described_class.step_info.undo_step.call(idv_session: subject.idv_session, user:)
+
+      expect(subject.idv_session.updated_user_address.address1).to eq('123 Main St')
     end
   end
 
@@ -25,6 +38,14 @@ RSpec.describe Idv::AddressController do
     it 'logs an analytics event' do
       get :new
       expect(@analytics).to have_logged_event('IdV: address visited')
+    end
+
+    it 'redirects to the SSN step before the SSN is entered' do
+      subject.idv_session.ssn = nil
+
+      get :new
+
+      expect(response).to redirect_to(idv_ssn_url)
     end
 
     context 'verify_info already submitted' do

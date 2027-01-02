@@ -79,6 +79,8 @@ module Idv
           idv_session.selfie_check_performed = nil
           idv_session.source_check_vendor = nil
           idv_session.aamva_verified_attributes = nil
+          # Set by the Socure error page so in-person proofing opened from it goes back there
+          idv_session.skip_doc_auth_from_socure = nil
         end,
       )
     end

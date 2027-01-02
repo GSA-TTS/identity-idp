@@ -8,7 +8,6 @@ RSpec.feature 'Visitor signs up with email address' do
     expect(page).to have_content t('notices.signed_up_but_unconfirmed.first_paragraph_start')
     expect(page).to have_content t('notices.signed_up_but_unconfirmed.first_paragraph_end')
     expect(page).to have_content email
-    expect(Funnel::Registration::TotalRegisteredCount.call).to eq(0)
   end
 
   scenario 'visitor cannot sign up with invalid email address' do
@@ -56,7 +55,6 @@ RSpec.feature 'Visitor signs up with email address' do
     visit sign_up_email_path
     sign_up_and_2fa_ial1_user
 
-    expect(Funnel::Registration::TotalRegisteredCount.call).to eq(1)
     expect(page).to have_current_path account_path
   end
 

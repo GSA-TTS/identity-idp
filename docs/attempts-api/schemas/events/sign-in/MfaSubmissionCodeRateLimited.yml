@@ -9,6 +9,7 @@ allOf:
         enum:
           - backup_code
           - otp
+          - personal_key
           - piv_cac
           - totp
           - webauthn

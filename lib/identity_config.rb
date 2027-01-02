@@ -1,15 +1,22 @@
 # frozen_string_literal: true
 
+require_relative 'live_settings'
+
 module IdentityConfig
   GIT_SHA = `git rev-parse --short=8 HEAD`.chomp.freeze
   GIT_BRANCH = `git rev-parse --abbrev-ref HEAD`.chomp.freeze
 
   VENDOR_STATUS_OPTIONS = %i[operational partial_outage full_outage].freeze
 
+  # Settings that can change without a recycle (see LiveSettings). Don't add settings that are only
+  # read at startup, such as the ones in config/routes.rb, because changing them would do nothing.
+  LIVE_SETTINGS = [].freeze
+
   # Shorthand to allow using old syntax to access configs, minimizes merge conflicts
   # while migrating to newer syntax
   def self.store
-    Identity::Hostdata.config
+    LiveSettings.start
+    LiveSettings.config || Identity::Hostdata.config
   end
 
   # identity-hostdata transforms these configs to the described type
@@ -44,6 +51,7 @@ module IdentityConfig
     config.add(:account_creation_passkey_auto_prompt_percent, type: :integer)
     config.add(:account_creation_recaptcha_score_threshold, type: :float)
     config.add(:account_creation_tmx_processed_percent, type: :integer)
+    config.add(:account_recovery_replacement_mfa_window_hours, type: :integer)
     config.add(:account_recovery_request_attempt_window_in_minutes, type: :integer)
     config.add(:account_recovery_request_max_attempts, type: :integer)
     config.add(:account_recovery_token_valid_for_hours, type: :integer)
@@ -52,7 +60,7 @@ module IdentityConfig
     config.add(:account_recovery_verify_password_max_attempts, type: :integer)
     config.add(:account_recovery_verify_token_attempt_window_in_minutes, type: :integer)
     config.add(:account_recovery_verify_token_max_attempts, type: :integer)
-    config.add(:account_recovery_wait_period_days, type: :integer)
+    config.add(:account_recovery_wait_period_hours, type: :integer)
     config.add(:account_reset_token_valid_for_days, type: :integer)
     config.add(:account_reset_wait_period_days, type: :integer)
     config.add(:account_reset_fraud_user_wait_period_days, type: :integer, allow_nil: true)
@@ -242,6 +250,7 @@ module IdentityConfig
     config.add(:hmac_fingerprinter_key, type: :string)
     config.add(:hmac_fingerprinter_key_queue, type: :json)
     config.add(:hybrid_mobile_tmx_processed_percent, type: :integer)
+    config.add(:id_token_encryption_allowed_issuers, type: :json)
     config.add(:identity_pki_disabled, type: :boolean)
     config.add(:identity_pki_local_dev, type: :boolean)
     config.add(:identity_verification_outcomes_report_emails, type: :json)
@@ -380,7 +389,7 @@ module IdentityConfig
     config.add(:lexisnexis_request_mode, type: :string)
     config.add(:lexisnexis_threatmetrix_api_key, type: :string, allow_nil: true)
     config.add(:lexisnexis_threatmetrix_base_url, type: :string, allow_nil: true)
-    config.add(:lexisnexis_threatmetrix_hybrid_handoff_policy, :string, allow_nil: true)
+    config.add(:lexisnexis_threatmetrix_hybrid_handoff_policy, type: :string, allow_nil: true)
     config.add(:lexisnexis_threatmetrix_js_public_cert, type: :string)
     config.add(:lexisnexis_threatmetrix_mock_enabled, type: :boolean)
     config.add(:lexisnexis_threatmetrix_org_id, type: :string, allow_nil: true)
@@ -401,6 +410,7 @@ module IdentityConfig
     config.add(:lexisnexis_trueid_timeout, type: :float)
     config.add(:lexisnexis_trueid_username, type: :string)
     config.add(:lexisnexis_username, type: :string)
+    config.add(:live_settings_refresh_interval_in_seconds, type: :integer)
     config.add(:lockout_period_in_minutes, type: :integer)
     config.add(:log_to_stdout, type: :boolean)
     config.add(:login_otp_confirmation_max_attempts, type: :integer)
@@ -424,9 +434,22 @@ module IdentityConfig
     config.add(:min_password_score, type: :integer)
     config.add(:minimum_wait_before_another_usps_letter_in_hours, type: :integer)
     config.add(:mx_timeout, type: :integer)
+    config.add(:native_app_android_apps, type: :json)
+    config.add(:native_app_association_enabled, type: :boolean)
+    config.add(:native_app_attestation_allow_development, type: :boolean)
+    config.add(:native_app_attestation_android_root_certificates, type: :json)
+    config.add(:native_app_attestation_enabled, type: :boolean)
+    config.add(:native_app_ios_app_ids, type: :json)
+    config.add(:native_app_ios_app_store_id, type: :string)
+    config.add(:native_app_push_adapter, type: :symbol, enum: [:pinpoint, :test])
+    config.add(:native_app_push_enabled, type: :boolean)
+    config.add(:native_app_push_pinpoint_config, type: :json)
+    config.add(:native_app_push_rate_limit_interval, type: :integer)
+    config.add(:native_app_push_rate_limit_max_requests, type: :integer)
     config.add(:new_device_alert_delay_in_minutes, type: :integer)
     config.add(:new_device_alert_window_start_in_minutes, type: :integer, allow_nil: true)
     config.add(:nds_look_and_feel_allowed_sp_issuers, type: :json)
+    config.add(:nds_look_and_feel_enabled, type: :boolean)
     config.add(:newrelic_license_key, type: :string)
     config.add(:official_banner_enabled, type: :boolean)
     config.add(:openid_connect_authorization_code_expiration_seconds, type: :integer)
@@ -516,6 +539,8 @@ module IdentityConfig
     config.add(:recaptcha_mock_validator, type: :boolean)
     config.add(:recaptcha_request_timeout_in_seconds, type: :integer)
     config.add(:recaptcha_site_key, type: :string)
+    config.add(:recent_integration_errors_days, type: :integer)
+    config.add(:recent_integration_errors_enabled, type: :boolean)
     config.add(:recovery_code_length, type: :integer)
     config.add(:redis_attempts_api_pool_size, type: :integer)
     config.add(:redis_attempts_api_url, type: :string)
@@ -560,12 +585,14 @@ module IdentityConfig
     config.add(:s3_idp_dw_tasks, type: :string)
     config.add(:s3_reports_enabled, type: :boolean)
     config.add(:saml_endpoint_configs, type: :json, options: { symbolize_names: true })
+    config.add(:saml_metadata_without_year_enabled, type: :boolean)
     config.add(:saml_secret_rotation_enabled, type: :boolean)
     config.add(:scrypt_cost, type: :string)
     config.add(:second_mfa_reminder_account_age_in_days, type: :integer)
     config.add(:second_mfa_reminder_sign_in_count, type: :integer)
     config.add(:secret_key_base, type: :string)
     config.add(:seed_agreements_data, type: :boolean)
+    config.add(:service_provider_live_settings_enabled, type: :boolean)
     config.add(:service_provider_request_ttl_hours, type: :integer)
     config.add(:ses_configuration_set_name, type: :string)
     config.add(:session_check_delay, type: :integer)
@@ -585,6 +612,10 @@ module IdentityConfig
     config.add(:sign_in_recaptcha_annotation_enabled, type: :boolean)
     config.add(:sign_in_recaptcha_score_threshold, type: :float)
     config.add(:sign_in_password_compromised_percent_tested, type: :integer)
+    config.add(:sign_up_email_code_attempt_window_in_minutes, type: :integer)
+    config.add(:sign_up_email_code_max_attempts, type: :integer)
+    config.add(:sign_up_email_code_percent, type: :integer)
+    config.add(:sign_up_email_code_valid_for_minutes, type: :integer)
     config.add(:site_key_allowed_issuers, type: :json)
     config.add(:skip_encryption_allowed_list, type: :json)
     config.add(:socure_docv_document_request_endpoint, type: :string)
@@ -670,6 +701,7 @@ module IdentityConfig
     config.add(:version_headers_enabled, type: :boolean)
     config.add(:voice_otp_pause_time)
     config.add(:voice_otp_speech_rate)
+    config.add(:webauthn_native_app_origins_enabled, type: :boolean)
     config.add(:weekly_auth_funnel_report_config, type: :json)
   end.freeze
   # rubocop:enable Layout/LineLength

@@ -1,4 +1,5 @@
-import { consumeIgnoreBlurValidation } from '@18f/identity-input-validation/form-submitters';
+const NDS_FORM_VALIDATION_READY = 'ndsFormValidationReady';
+const IGNORE_BLUR_VALIDATION = 'ndsIgnoreBlurValidation';
 
 export type ValidationControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
@@ -33,11 +34,97 @@ export const ensureErrorIcon = (error: HTMLElement) => {
 
 export const editedControls = new WeakSet<ValidationControl>();
 
+/** True once, when blur was caused by pressing one of the form's submit buttons. */
+const consumeIgnoreBlurValidation = (form: HTMLFormElement | null | undefined) => {
+  if (!form || form.dataset[IGNORE_BLUR_VALIDATION] !== 'true') {
+    return false;
+  }
+
+  delete form.dataset[IGNORE_BLUR_VALIDATION];
+  return true;
+};
+
+const isValidationControl = (element: Element): element is ValidationControl =>
+  element instanceof HTMLInputElement ||
+  element instanceof HTMLSelectElement ||
+  element instanceof HTMLTextAreaElement;
+
+const firstInvalidControl = (form: HTMLFormElement) =>
+  Array.from(form.elements).find(
+    (element): element is ValidationControl =>
+      isValidationControl(element) && element.willValidate && !element.validity.valid,
+  );
+
+/** The select-only combo box moves its native select off screen behind a visible field. */
+const focusTarget = (control: ValidationControl | undefined): HTMLElement | null | undefined =>
+  (control instanceof HTMLSelectElement &&
+    control
+      .closest('.usa-combo-box[data-select-only]')
+      ?.querySelector<HTMLInputElement>('.usa-combo-box__input')) ||
+  control;
+
+const pendingFocusForms = new WeakSet<HTMLFormElement>();
+
+/**
+ * Moves focus to the form's first invalid field once the browser has fired `invalid` on every
+ * invalid field of a submit attempt. The browser itself focuses the first field whose `invalid`
+ * event wasn't canceled (a native checkbox, say), which may come after an NDS field.
+ */
+export const focusFirstInvalidControl = (form: HTMLFormElement) => {
+  if (pendingFocusForms.has(form)) {
+    return;
+  }
+
+  pendingFocusForms.add(form);
+  setTimeout(() => {
+    pendingFocusForms.delete(form);
+    const target = focusTarget(firstInvalidControl(form));
+    if (target && document.activeElement !== target) {
+      target.focus();
+    }
+  });
+  focusTarget(firstInvalidControl(form))?.focus();
+};
+
 /**
  * Leaving an empty required field the user hasn't edited yet (e.g. one that was autofocused) is not
  * a mistake to flag. Showing the error on that blur would also shift the page during the mousedown
- * of a click elsewhere, so the click would miss its target.
+ * of a click elsewhere, so the click would miss its target. The same goes for a blur caused by
+ * pressing a submit button: submitting validates every field anyway.
  */
 export const skipsBlurValidation = (control: ValidationControl) =>
   consumeIgnoreBlurValidation(control.form) ||
   (control.validity.valueMissing && !editedControls.has(control));
+
+const isSubmitter = (element: Element | null): boolean =>
+  (element instanceof HTMLButtonElement || element instanceof HTMLInputElement) &&
+  element.type === 'submit';
+
+/**
+ * Pressing a submit button blurs the field first. Its error would appear during the mousedown
+ * and push the button out from under the pointer, so the click would miss. Submitting validates
+ * every field, so skip the validation of that blur.
+ */
+export const skipBlurValidationOnSubmit = (form: HTMLFormElement) => {
+  if (form.dataset[NDS_FORM_VALIDATION_READY] === 'true') {
+    return;
+  }
+
+  form.dataset[NDS_FORM_VALIDATION_READY] = 'true';
+  form.addEventListener(
+    'mousedown',
+    ({ target }) => {
+      const submitter = target instanceof Element ? target.closest('button, input') : null;
+      if (isSubmitter(submitter)) {
+        form.dataset[IGNORE_BLUR_VALIDATION] = 'true';
+        // Blur runs synchronously during mousedown; clear leftovers after that turn.
+        requestAnimationFrame(() => {
+          delete form.dataset[IGNORE_BLUR_VALIDATION];
+        });
+      } else {
+        delete form.dataset[IGNORE_BLUR_VALIDATION];
+      }
+    },
+    true,
+  );
+};

@@ -34,7 +34,7 @@ class DuplicateProfilesDetectedPresenter
         masked_email: EmailMasker.mask(email),
         last_sign_in: last_sign_in,
         created_at: dupe_user.created_at,
-        connected_accts: user.connected_apps.count,
+        connected_accts: dupe_user.connected_apps.count,
         current_account: dupe_user.id == user.id,
       }
     end

@@ -8,7 +8,8 @@ module Idv
     Window = Data.define(:cron, :duration) do
       def initialize(cron:, duration:)
         super(
-          cron: Time.use_zone(TZ) { Fugit.parse_cron(cron) },
+          # Fugit ignores Time.zone when the TZ environment variable is set, so name the zone
+          cron: Fugit.parse_cron("#{cron} #{TZ}"),
           duration:,
         )
       end

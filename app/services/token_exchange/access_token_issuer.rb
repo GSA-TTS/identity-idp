@@ -104,7 +104,7 @@ module TokenExchange
         profile_id: profile&.id,
         profile_verified_at: profile&.verified_at,
         profile_requested_issuer: profile&.initiating_service_provider_issuer,
-        profile_idv_level: profile&.idv_level,
+        profile_idv_level: profile&.idv_level_before_type_cast,
         returned_at: Time.zone.now,
       )
     end
@@ -129,7 +129,8 @@ module TokenExchange
           service_provider: subject_token.actor_issuer,
         ).user
 
-        ServiceProviderIdentity.find_by(user:, service_provider: target_issuer)
+        # The form already refuses a target that the person disconnected.
+        ServiceProviderIdentity.not_deleted.find_by!(user:, service_provider: target_issuer)
       end
     end
   end

@@ -38,7 +38,7 @@ RSpec.describe Idv::VerifyInfoController do
           current_user: user,
           service_provider: nil,
         ).tap do |idv_session|
-          idv_session.address_edited = false
+          idv_session.address_edited = true
           idv_session.applicant = { first_name: 'Joe' }
           idv_session.residential_resolution_vendor = 'ResidentialResolutionVendor'
           idv_session.resolution_successful = true
@@ -52,7 +52,6 @@ RSpec.describe Idv::VerifyInfoController do
       it 'resets relevant fields on idv_session to nil' do
         described_class.step_info.undo_step.call(idv_session:, user:)
         aggregate_failures do
-          expect(idv_session.address_edited).to be(nil)
           expect(idv_session.applicant).to be(nil)
           expect(idv_session.residential_resolution_vendor).to be(nil)
           expect(idv_session.resolution_successful).to be(nil)
@@ -60,6 +59,12 @@ RSpec.describe Idv::VerifyInfoController do
           expect(idv_session.threatmetrix_review_status).to be(nil)
           expect(idv_session.verify_info_step_document_capture_session_uuid).to be(nil)
         end
+      end
+
+      it 'keeps address_edited, which belongs to the address step' do
+        described_class.step_info.undo_step.call(idv_session:, user:)
+
+        expect(idv_session.address_edited).to eq(true)
       end
     end
   end
@@ -125,12 +130,76 @@ RSpec.describe Idv::VerifyInfoController do
       expect(assigns(:resolution_warning_attempts)).to be_nil
     end
 
+    context 'with a document that has no address to use' do
+      let(:entered_address) do
+        Pii::Address.new(
+          address1: '123 Main St', address2: nil, city: 'Springfield', state: 'IL',
+          zipcode: '62701'
+        )
+      end
+
+      shared_examples 'verify info waits for the address step' do
+        it 'redirects to the address step before an address is entered' do
+          get :show
+
+          expect(response).to redirect_to(idv_address_url)
+        end
+
+        it 'renders the show template once an address is entered' do
+          subject.idv_session.updated_user_address = entered_address
+
+          get :show
+
+          expect(response).to render_template :show
+          expect(assigns(:pii)[:address1]).to eq('123 Main St')
+        end
+
+        it 'keeps polling while the check runs' do
+          subject.idv_session.updated_user_address = entered_address
+          allow(controller).to receive(:load_async_state).and_return(
+            ProofingSessionAsyncResult.new(status: ProofingSessionAsyncResult::IN_PROGRESS),
+          )
+
+          get :show
+
+          expect(response).to render_template 'shared/wait'
+        end
+      end
+
+      context 'with a passport' do
+        let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT }
+
+        it_behaves_like 'verify info waits for the address step'
+      end
+
+      context 'with a Puerto Rico ID' do
+        before do
+          subject.idv_session.pii_from_doc = Pii::StateId.new(
+            **Idp::Constants::MOCK_IDV_APPLICANT, state: 'PR',
+          )
+        end
+
+        it_behaves_like 'verify info waits for the address step'
+      end
+    end
+
     context 'when a session error redirected here with a warning in the flash' do
       it 'assigns the warning and the remaining attempts for the alert' do
         get :show, flash: { resolution_warning: 'sessions', resolution_warning_attempts: 3 }
 
         expect(assigns(:resolution_warning)).to eq('sessions')
         expect(assigns(:resolution_warning_attempts)).to eq(3)
+        expect(assigns(:resolution_warning_stepdown)).to eq(false)
+      end
+
+      it 'assigns the stepdown retry when the warning is for one' do
+        get :show, flash: {
+          resolution_warning: 'sessions',
+          resolution_warning_attempts: 1,
+          resolution_warning_stepdown: true,
+        }
+
+        expect(assigns(:resolution_warning_stepdown)).to eq(true)
       end
     end
 
@@ -334,6 +403,17 @@ RSpec.describe Idv::VerifyInfoController do
           )
         end
 
+        it 'leaves the event for the reload when a background poll is redirected' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response).to redirect_to(idv_ssn_url)
+          expect(@analytics).not_to have_logged_event(
+            :idv_verify_info_missing_threatmetrix_session_id,
+          )
+        end
+
         context 'when ssn is not present in idv_session' do
           before do
             controller.idv_session.ssn = nil
@@ -414,7 +494,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: nil,
           )
 
@@ -424,6 +504,14 @@ RSpec.describe Idv::VerifyInfoController do
         context 'when user proofs with a passport' do
           let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT }
           let(:applicant_pii) { Idp::Constants::MOCK_IDV_PROOFING_PASSPORT_APPLICANT }
+
+          before do
+            subject.idv_session.updated_user_address = Pii::Address.new(
+              address1: '123 Main St', address2: nil, city: 'Springfield', state: 'IL',
+              zipcode: '62701'
+            )
+          end
+
           it 'tracks the attempts events' do
             expect(@attempts_api_tracker).to receive(:idv_device_risk_assessment).with(
               success: true,
@@ -432,19 +520,19 @@ RSpec.describe Idv::VerifyInfoController do
             )
             expect(@attempts_api_tracker).to receive(:idv_verification_submitted).with(
               success: true,
-              document_state: nil,
+              document_state: 'IL',
               document_number: applicant_pii[:document_number],
               document_issued: applicant_pii[:passport_issued],
               document_expiration: applicant_pii[:passport_expiration],
               first_name: applicant_pii[:first_name],
               last_name: applicant_pii[:last_name],
               date_of_birth: applicant_pii[:dob],
-              address1: nil,
+              address1: '123 Main St',
               address2: nil,
               ssn: SsnFormatter.format(applicant_pii[:ssn]),
-              city: nil,
-              state: nil,
-              zip: applicant_pii[:zip],
+              city: 'Springfield',
+              state: 'IL',
+              zip: '62701',
               failure_reason: nil,
             )
 
@@ -483,7 +571,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               failed_stages: [:device_risk_assesment],
               device_profiling_adjudication_reason: ['device_profiling_result'],
@@ -589,7 +677,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               failed_stages: [:device_risk_assesment],
               resolution_adjudication_reason: ['pass_resolution_and_state_id'],
@@ -646,7 +734,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               failed_stages: [:device_risk_assesment],
               device_profiling_adjudication_reason: ['device_profiling_result'],
@@ -863,7 +951,7 @@ RSpec.describe Idv::VerifyInfoController do
                 ssn: SsnFormatter.format(applicant_pii[:ssn]),
                 city: applicant_pii[:city],
                 state: applicant_pii[:state],
-                zip: applicant_pii[:zip],
+                zip: applicant_pii[:zipcode],
                 failure_reason: {
                   failed_stages: [:device_risk_assesment],
                   hybrid_mobile_device_profiling_adjudication_reason:
@@ -1177,7 +1265,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               attributes_requiring_additional_verification: ['address'],
               failed_stages: [:resolution, :phone_precheck],
@@ -1239,7 +1327,7 @@ RSpec.describe Idv::VerifyInfoController do
             ssn: SsnFormatter.format(applicant_pii[:ssn]),
             city: applicant_pii[:city],
             state: applicant_pii[:state],
-            zip: applicant_pii[:zip],
+            zip: applicant_pii[:zipcode],
             failure_reason: {
               attributes_requiring_additional_verification: ['address', 'dob', 'ssn'],
               failed_stages: [:resolution, :phone_precheck],
@@ -1342,7 +1430,7 @@ RSpec.describe Idv::VerifyInfoController do
           ssn: SsnFormatter.format(applicant_pii[:ssn]),
           city: applicant_pii[:city],
           state: applicant_pii[:state],
-          zip: applicant_pii[:zip],
+          zip: applicant_pii[:zipcode],
           failure_reason: {
             failed_stages: [:resolution],
             resolution_adjudication_reason: ['fail_resolution_without_state_id_coverage'],
@@ -1457,6 +1545,40 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to render_template 'shared/wait'
         expect(@analytics).to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
       end
+
+      it 'renders the same wait template for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
+      end
+    end
+
+    context 'when the job finishes right after a background poll reads its state' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        document_capture_session.create_proofing_session
+        controller.idv_session.verify_info_step_document_capture_session_uuid =
+          document_capture_session.uuid
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_proofing_result)
+          .and_wrap_original do |original|
+            original.call.tap { document_capture_session.store_proofing_result({ success: true }) }
+          end
+      end
+
+      it 'keeps waiting and leaves the result for the reload' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).not_to have_logged_event('IdV: doc auth verify proofing results')
+        expect(controller.idv_session.verify_info_step_document_capture_session_uuid)
+          .to eq(document_capture_session.uuid)
+      end
     end
 
     context 'when the resolution proofing job result is missing' do
@@ -1474,6 +1596,17 @@ RSpec.describe Idv::VerifyInfoController do
         expect(response).to render_template :show
         expect(controller.flash[:error]).to eq(I18n.t('idv.failure.timeout'))
         expect(@analytics).to have_logged_event('IdV: proofing resolution result missing')
+      end
+
+      it 'tells a background poll to reload without handling the result' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(controller.flash[:error]).to be_nil
+        expect(@analytics).not_to have_logged_event('IdV: proofing resolution result missing')
+        expect(@analytics).not_to have_logged_event(:idv_doc_auth_verify_polling_wait_visited)
       end
     end
 
@@ -1623,6 +1756,19 @@ RSpec.describe Idv::VerifyInfoController do
       put :update
 
       expect(response).to redirect_to idv_verify_info_url
+    end
+
+    context 'with a passport and no address entered yet' do
+      let(:document_type_requested) { Idp::Constants::DocumentTypes::PASSPORT }
+
+      it 'redirects to the address step without starting the check' do
+        expect(Idv::Agent).not_to receive(:new)
+
+        put :update
+
+        expect(response).to redirect_to(idv_address_url)
+        expect(subject.idv_session.verify_info_step_document_capture_session_uuid).to be_nil
+      end
     end
 
     context '#proofing_vendor' do

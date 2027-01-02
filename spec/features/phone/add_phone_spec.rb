@@ -183,6 +183,59 @@ RSpec.describe 'Add a new phone number' do
     expect(page.find('#otp_delivery_preference_instruction')).to have_content('Australia')
   end
 
+  scenario 'adding a phone in a different country in the NDS layout', :js do
+    allow(IdentityConfig.store).to receive(:ui_test_bucket_params_enabled).and_return(true)
+    user = create(:user, :fully_registered)
+
+    sign_in_and_2fa_user(user)
+    visit phone_setup_path(ui_test_bucket: 'nds')
+
+    sms = page.find_field(t('nds.phone_setup.delivery.sms'), visible: :all)
+    voice = page.find_field(t('nds.phone_setup.delivery.voice'), visible: :all)
+    expect(voice).not_to be_disabled
+
+    find('summary', text: '+1').click
+    find('label', text: 'Australia').click # a country we can text but not call
+
+    expect(voice).to be_disabled
+    expect(sms).not_to be_disabled
+    expect(sms).to be_checked
+    expect(page).to have_css(
+      '#otp_delivery_preference_instruction',
+      text: t(
+        'two_factor_authentication.otp_delivery_preference.voice_unsupported',
+        location: 'Australia',
+      ),
+    )
+
+    find('summary', text: '+61').click
+    find('label', text: 'United States').click
+
+    expect(voice).not_to be_disabled
+    expect(page).not_to have_css('#otp_delivery_preference_instruction', visible: :visible)
+
+    find('summary', text: '+1').click
+    find('label', text: 'Belgium').click # a country we can neither text nor call
+
+    expect(page).not_to have_content(t('nds.phone_setup.delivery.sms'))
+    expect(page).not_to have_content(t('nds.phone_setup.delivery.voice'))
+    expect(page).to have_css(
+      '#otp_delivery_preference_instruction',
+      text: t(
+        'two_factor_authentication.otp_delivery_preference.no_supported_options',
+        location: 'Belgium',
+      ),
+    )
+
+    find('summary', text: '+32').click
+    find('label', text: 'United States').click
+
+    expect(page).to have_content(t('nds.phone_setup.delivery.sms'))
+    expect(page).to have_content(t('nds.phone_setup.delivery.voice'))
+    expect(sms).to be_checked
+    expect(page).not_to have_css('#otp_delivery_preference_instruction', visible: :visible)
+  end
+
   scenario 'adding a phone with a reCAPTCHA challenge', :js do
     user = create(:user, :fully_registered)
 
@@ -300,6 +353,23 @@ RSpec.describe 'Add a new phone number' do
       click_on t('account.navigation.add_phone_number')
     end
 
+    expect(page).to_not have_link(
+      t('links.setup_ft_unlock'),
+      href: webauthn_setup_url(platform: true),
+    )
+  end
+
+  scenario 'no warning about phishing vulnerability after an invalid number' do
+    user = create(:user, :fully_registered, :with_webauthn_platform)
+
+    sign_in_and_2fa_user(user)
+    within('.sidenav') do
+      click_on t('account.navigation.add_phone_number')
+    end
+    fill_in :new_phone_form_phone, with: '703-555-010'
+    click_send_one_time_code
+
+    expect(page).to have_current_path(phone_setup_path)
     expect(page).to_not have_link(
       t('links.setup_ft_unlock'),
       href: webauthn_setup_url(platform: true),

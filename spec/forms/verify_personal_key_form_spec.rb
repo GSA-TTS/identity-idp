@@ -38,6 +38,11 @@ RSpec.describe VerifyPersonalKeyForm do
         expect(result).to_not be_success
       end
 
+      it 'reports only that the key is incorrect' do
+        expect(form.submit.errors[:personal_key])
+          .to eq([t('errors.messages.personal_key_incorrect')])
+      end
+
       it 'resets sensitive fields' do
         expect { form.submit }.to(change { form.personal_key }.to(nil))
       end

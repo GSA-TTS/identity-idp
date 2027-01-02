@@ -27,7 +27,7 @@ module BillableEventTrackable
       profile_requested_issuer: ial_context.bill_for_ial_1_or_2 > 1 ?
         current_user.active_profile&.initiating_service_provider_issuer : nil,
       profile_idv_level: ial_context.bill_for_ial_1_or_2 > 1 ?
-         current_user.active_profile&.idv_level : nil,
+         current_user.active_profile&.idv_level_before_type_cast : nil,
       asserted_aal_acr:,
       asserted_ial_acr:,
       returned_at: Time.zone.now,

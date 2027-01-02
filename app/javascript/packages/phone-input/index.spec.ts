@@ -149,6 +149,20 @@ describe('PhoneInput', () => {
     expect(phoneNumber.value).to.equal('+1 071');
   });
 
+  it('keeps an area code typed without an international code on country change', async () => {
+    const input = createAndConnectElement();
+
+    const phoneNumber = getByLabelText(input, 'Phone number') as HTMLInputElement;
+    const countryCode = getByLabelText(input, 'Country code', {
+      selector: 'select',
+    }) as HTMLSelectElement;
+
+    await userEvent.type(phoneNumber, '513 555 1234');
+
+    await userEvent.selectOptions(countryCode, 'CA');
+    expect(phoneNumber.value).to.equal('+1 513 555 1234');
+  });
+
   it('tracks event on country change', async () => {
     const input = createAndConnectElement();
     const iti = input.querySelector('.iti') as HTMLElement;

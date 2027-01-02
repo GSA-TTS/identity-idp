@@ -14,7 +14,9 @@ module Idv
       reset_attempt_count_if_user_no_longer_locked_out
       return unless current_user.locked_out?
       analytics.idv_phone_confirmation_otp_rate_limit_locked_out
-      handle_too_many_otp_attempts
+      # The lock may come from too many codes sent or from too many wrong codes, and
+      # which one isn't stored, so the page doesn't name a reason.
+      handle_too_many_otp_attempts(locked_reason: 'generic_login_attempts')
       false
     end
 
@@ -40,7 +42,7 @@ module Idv
       handle_max_attempts('otp_requests')
     end
 
-    def handle_too_many_otp_attempts
+    def handle_too_many_otp_attempts(locked_reason: 'otp_login_attempts')
       analytics.idv_phone_confirmation_otp_rate_limit_attempts
       attempts_api_tracker.idv_rate_limited(
         limiter_type: :phone_otp,
@@ -50,7 +52,7 @@ module Idv
         limiter_type: :phone_otp,
         phone_number:,
       )
-      handle_max_attempts('otp_login_attempts')
+      handle_max_attempts(locked_reason)
     end
 
     def handle_max_attempts(type)

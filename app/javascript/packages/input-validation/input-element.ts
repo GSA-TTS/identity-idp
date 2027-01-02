@@ -1,16 +1,23 @@
-import { bindFormSubmitters } from '@18f/identity-input-validation/form-submitters';
 import {
   editedControls,
   ensureErrorIcon,
+  focusFirstInvalidControl,
+  skipBlurValidationOnSubmit,
   skipsBlurValidation,
 } from '@18f/identity-input-validation/shared';
 import type { ValidationControl } from '@18f/identity-input-validation/shared';
 
 const NDS_VALIDATION_READY = 'ndsValidationReady';
-const NDS_FORM_VALIDATION_READY = 'ndsFormValidationReady';
 const NDS_OVERFLOW_SCROLL_FADE_READY = 'ndsOverflowScrollFadeReady';
 const OVERFLOW_FADE_THRESHOLD = 1;
-const VALIDATION_CONTROL_SELECTOR = '.usa-input__control, .validated-field__input';
+/** A checkbox whose own input is off screen, so the browser's message would have nowhere to show. */
+const CHECKBOX_FIELD_SELECTOR = '[data-nds-checkbox-field]';
+/** Controls that show an NDS error in place of the browser's validation message. */
+const NDS_CONTROL_SELECTOR = `.usa-input__control, ${CHECKBOX_FIELD_SELECTOR} input[type='checkbox']`;
+const VALIDATION_CONTROL_SELECTOR = `${NDS_CONTROL_SELECTOR}, .validated-field__input`;
+/** Wrapper holding an NDS control with its label, `data-nds-validation-messages` and error region. */
+const FIELD_CONTAINER_SELECTOR = `.usa-input, .input-otp, ${CHECKBOX_FIELD_SELECTOR}`;
+const FIELD_SHELL_SELECTOR = '.usa-input__phone-shell, .usa-input__shell, .input-otp__shell';
 
 const syncPasswordToggle = (input: HTMLInputElement, button: HTMLButtonElement) => {
   const showIcon = button.querySelector('[data-nds-password-icon-show]');
@@ -156,8 +163,10 @@ const VISIBLE_ERROR_CLASS = 'usa-input__error--visible';
 const descriptorIdRefs = (input: ValidationControl) =>
   input.getAttribute('aria-describedby')?.split(' ').filter(Boolean) || [];
 
+const fieldContainer = (input: ValidationControl) => input.closest(FIELD_CONTAINER_SELECTOR);
+
 const existingErrorForInput = (input: ValidationControl) =>
-  input.closest('.usa-input')?.querySelector<HTMLElement>('.usa-input__error') || null;
+  fieldContainer(input)?.querySelector<HTMLElement>('.usa-input__error') || null;
 
 const errorIdForInput = (input: ValidationControl, errorMessage?: HTMLElement | null) => {
   if (errorMessage?.id) {
@@ -195,12 +204,14 @@ const ensureErrorInner = (error: HTMLElement) => {
 };
 
 const insertErrorMessage = (input: ValidationControl, errorMessage: HTMLElement) => {
-  const container = input.closest('.usa-input');
+  const container = fieldContainer(input);
   if (!container) {
     return;
   }
 
-  const inputShell = container.querySelector('.usa-input__phone-shell, .usa-input__shell');
+  // The error sits directly below the field, as in every NDS control (and the select-only combo
+  // box the design system renders), under the label and hint above it.
+  const inputShell = container.querySelector(FIELD_SHELL_SELECTOR);
   if (inputShell) {
     inputShell.insertAdjacentElement('afterend', errorMessage);
   } else {
@@ -250,7 +261,7 @@ const setNdsInputValidationMessage = (input: ValidationControl, message = '') =>
 };
 
 const validationMessagesForInput = (input: ValidationControl): Record<string, string> => {
-  const raw = input.closest('.usa-input')?.getAttribute('data-nds-validation-messages');
+  const raw = fieldContainer(input)?.getAttribute('data-nds-validation-messages');
   if (!raw) {
     return {};
   }
@@ -288,24 +299,6 @@ const validationMessageForInput = (input: ValidationControl) => {
   }
 
   return input.validationMessage;
-};
-
-const invalidControls = (form: HTMLFormElement) =>
-  Array.from(form.querySelectorAll<ValidationControl>(VALIDATION_CONTROL_SELECTOR)).filter(
-    (control) => !control.validity.valid,
-  );
-
-const focusFirstInvalidControl = (form: HTMLFormElement) => {
-  invalidControls(form)[0]?.focus();
-};
-
-const submitterSkipsValidation = (event: SubmitEvent) => {
-  const { submitter } = event;
-
-  return (
-    (submitter instanceof HTMLButtonElement || submitter instanceof HTMLInputElement) &&
-    submitter.formNoValidate
-  );
 };
 
 const validateNdsInput = (input: ValidationControl, { focus = false } = {}) => {
@@ -353,7 +346,7 @@ const namedPasswordControl = (form: HTMLFormElement, name: 'password' | 'passwor
 
 /**
  * Mirror of lg-password-confirmation: only sets constraint validity.
- * Messaging/submit disabling come from generic usa-input + form-submitters.
+ * Messaging comes from the generic usa-input validation.
  */
 const bindPasswordMatchValidation = (form: HTMLFormElement) => {
   if (form.dataset[NDS_PASSWORD_MATCH_READY] === 'true') {
@@ -384,28 +377,15 @@ const bindPasswordMatchValidation = (form: HTMLFormElement) => {
   sync();
 };
 
+/**
+ * Submit buttons always stay enabled. The form keeps native constraint validation (no
+ * `novalidate`), so pressing submit or Enter with an invalid field fires `invalid` on each invalid
+ * control before any `submit` listener runs (reCAPTCHA, spinner buttons). Each NDS control cancels
+ * the browser bubble, shows its own error message and moves focus to the first invalid field.
+ */
 const bindFormValidation = (form: HTMLFormElement) => {
-  bindFormSubmitters(form);
   bindPasswordMatchValidation(form);
-
-  if (form.dataset[NDS_FORM_VALIDATION_READY] === 'true') {
-    return;
-  }
-
-  form.dataset[NDS_FORM_VALIDATION_READY] = 'true';
-  form.noValidate = true;
-  form.addEventListener('submit', (event) => {
-    if (submitterSkipsValidation(event)) {
-      return;
-    }
-
-    if (form.checkValidity()) {
-      return;
-    }
-
-    event.preventDefault();
-    focusFirstInvalidControl(form);
-  });
+  skipBlurValidationOnSubmit(form);
 };
 
 export const enhanceInputValidation = (root: ParentNode = document) => {
@@ -413,8 +393,9 @@ export const enhanceInputValidation = (root: ParentNode = document) => {
     root.querySelectorAll<ValidationControl>(VALIDATION_CONTROL_SELECTOR),
   );
 
+  // Only controls with an NDS error region take over the browser's validation message.
   controls
-    .filter((control) => control.classList.contains('usa-input__control'))
+    .filter((control) => control.matches(NDS_CONTROL_SELECTOR) && !!fieldContainer(control))
     .forEach(bindInputValidation);
 
   const forms = new Set<HTMLFormElement>();
