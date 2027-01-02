@@ -66,7 +66,7 @@ failures, an allowlisted `api_error_reason`.
 | `ConflictException` Protect block reasons | `PERMANENT_FAILURE` | `PermanentFailureError` | No |
 | `ValidationException` whose fields are only the destination number, with a recipient reason (`CANNOT_PARSE`, `FIELD_VALIDATION_FAILED`, `INVALID_PARAMETER`) | `PERMANENT_FAILURE` | `PermanentFailureError` | No |
 | `ThrottlingException`, `ServiceQuotaExceededException` | `THROTTLED` | `RateLimitedError` | Yes |
-| `InternalServerException` | `TEMPORARY_FAILURE` | `TemporaryFailureError` | Yes |
+| `InternalServerException`, or any other response with a status of 500 or higher | `TEMPORARY_FAILURE` | `TemporaryFailureError` | Yes |
 | Destination cannot normalize to E.164 shape | `PERMANENT_FAILURE` | `PermanentFailureError` | No |
 | Any other validation or conflict, access denied, resource not found, missing origination identity, missing message ID | `UNKNOWN_FAILURE` | `UnknownFailureError` | No |
 | Connection establishment failure (`Net::OpenTimeout`, `Errno::ECONNREFUSED`, `SocketError`) | `TEMPORARY_FAILURE` | `TemporaryFailureError` | Yes |
@@ -82,8 +82,8 @@ failures, an allowlisted `api_error_reason`.
   `retry_limit: 0` and `max_attempts: 1`. Only the connection-establishment
   errors listed above permit network failover to the next configured region
   (EUM or Pinpoint). `SendTextMessage` has no idempotency token, so ambiguous
-  network failures stop (the message may already have been accepted). Failover after an
-  `InternalServerException` can duplicate an SMS.
+  network failures stop (the message may already have been accepted). Failover after a
+  server error can duplicate an SMS.
 - Logs exclude phone numbers, message bodies and raw SDK error text. The SDK log
   formatter omits request parameters, and `status_message` is digit-masked.
 

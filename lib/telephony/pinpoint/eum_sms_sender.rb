@@ -153,7 +153,12 @@ module Telephony
             ['UNKNOWN_FAILURE', UnknownFailureError]
           end
         else
-          ['UNKNOWN_FAILURE', UnknownFailureError]
+          # Gateway errors, such as a bare 503, have no modeled error class.
+          if error.context.http_response.status_code >= 500
+            ['TEMPORARY_FAILURE', TemporaryFailureError]
+          else
+            ['UNKNOWN_FAILURE', UnknownFailureError]
+          end
         end
       end
 

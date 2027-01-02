@@ -94,6 +94,16 @@ RSpec.describe Telephony::Pinpoint::EumSmsSender do
         expect(request).to have_been_requested.once
       end
 
+      [500, 502, 503].each do |status|
+        it "allows failover for a #{status} without an error type" do
+          request.to_return(status: status)
+
+          expect(response.error).to be_a(Telephony::TemporaryFailureError)
+          expect(response.extra).to include(delivery_status: 'TEMPORARY_FAILURE')
+          expect(request).to have_been_requested.once
+        end
+      end
+
       it 'does not retry an ambiguous network failure' do
         request.to_raise(Net::ReadTimeout)
 
