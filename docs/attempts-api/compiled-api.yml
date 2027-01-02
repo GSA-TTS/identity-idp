@@ -471,7 +471,7 @@ components:
                           description: OPTIONAL UNLESS mfa_device_type is phone. The `otp_delivery_method` is included.
                 user-registration-email-confirmed:
                   description: |
-                    User clicks on the confirmation link sent to their provided email address. Note: Internally, Login's meaning of a 'confirmed' email is overloaded, and also requires that a password has been set. This event uses the plain-language meaning of 'confirmed': a user clicked the link in an email, showing ownership of the email account.
+                    User clicks on the confirmation link sent to their provided email address, or enters the code sent with it. Note: Internally, Login's meaning of a 'confirmed' email is overloaded, and also requires that a password has been set. This event uses the plain-language meaning of 'confirmed': a user clicked the link or entered the code in an email, showing ownership of the email account.
                   allOf: &ref_10
                     - type: object
                       properties: *ref_0
@@ -502,7 +502,7 @@ components:
                         success:
                           type: boolean
                           description: |
-                            Indicates whether the user clicked on the link that was sent to them and confirmed the email they submitted is theirs.
+                            Indicates whether the user clicked on the link or entered the code that was sent to them and confirmed the email they submitted is theirs.
                 user-registration-email-submission-rate-limited:
                   description: |
                     This event can occur during sign up when a user attempts to submit the same email address multiple times without setting up a password. Note that Login.gov does not actually prevent the user from retrying in this case.
@@ -2247,7 +2247,7 @@ components:
       allOf: *ref_9
     UserRegistrationEmailConfirmed:
       description: |
-        User clicks on the confirmation link sent to their provided email address. Note: Internally, Login's meaning of a 'confirmed' email is overloaded, and also requires that a password has been set. This event uses the plain-language meaning of 'confirmed': a user clicked the link in an email, showing ownership of the email account.
+        User clicks on the confirmation link sent to their provided email address, or enters the code sent with it. Note: Internally, Login's meaning of a 'confirmed' email is overloaded, and also requires that a password has been set. This event uses the plain-language meaning of 'confirmed': a user clicked the link or entered the code in an email, showing ownership of the email account.
       allOf: *ref_10
     UserRegistrationEmailSubmissionRateLimited:
       description: |

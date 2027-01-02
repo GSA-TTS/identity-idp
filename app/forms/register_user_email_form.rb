@@ -8,15 +8,18 @@ class RegisterUserEmailForm
   validate :validate_terms_accepted
   validates_inclusion_of :email_language, in: I18n.available_locales.map(&:to_s).append(nil)
 
-  attr_reader :email_address, :terms_accepted
+  attr_reader :email_address, :terms_accepted, :email_code, :email_code_address_id
   attr_accessor :email_language
 
   def self.model_name
     ActiveModel::Name.new(self, nil, 'User')
   end
 
-  def initialize(analytics:, attempts_api_tracker:)
+  # @param [#call] email_code_enabled Called with the fingerprint of the email address. Returns
+  #   whether to send a code with the confirmation link.
+  def initialize(analytics:, attempts_api_tracker:, email_code_enabled: ->(_) { false })
     @rate_limited = false
+    @email_code_enabled = email_code_enabled
     @analytics = analytics
     @attempts_api_tracker = attempts_api_tracker
   end
@@ -150,7 +153,7 @@ class RegisterUserEmailForm
       user.accepted_terms_at = Time.zone.now
       user.save!
 
-      SendSignUpEmailConfirmation.new(user).call(request_id: email_request_id(request_id))
+      send_confirmation(user, request_id: email_request_id(request_id))
     end
   end
 
@@ -166,8 +169,16 @@ class RegisterUserEmailForm
         email_already_registered: false,
       )
     else
-      SendSignUpEmailConfirmation.new(existing_user).call(request_id: request_id)
+      send_confirmation(existing_user, request_id:)
     end
+  end
+
+  def send_confirmation(recipient, request_id:)
+    if @email_code_enabled.call(email_fingerprint)
+      @email_code = SignUpEmailCode.generate
+      @email_code_address_id = recipient.email_addresses.take.id
+    end
+    SendSignUpEmailConfirmation.new(recipient).call(request_id:, email_code:)
   end
 
   def send_sign_up_confirmed_email

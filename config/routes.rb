@@ -429,6 +429,7 @@ Rails.application.routes.draw do
     get '/sign_up/select_email' => 'sign_up/select_email#show'
     post '/sign_up/select_email' => 'sign_up/select_email#create'
     get '/sign_up/verify_email' => 'sign_up/emails#show', as: :sign_up_verify_email
+    post '/sign_up/verify_email' => 'sign_up/emails#create'
     get '/sign_up/completed' => 'sign_up/completions#show', as: :sign_up_completed
     post '/sign_up/completed' => 'sign_up/completions#update'
     get '/user_authorization_confirmation' => 'users/authorization_confirmation#new'
