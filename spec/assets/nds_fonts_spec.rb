@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.describe 'Inter in nds_application.css' do
+RSpec.describe 'Inter in nds_application.css', type: :request do
   # @return [Array<Range>] such as U+131, U+2000-206F or U+?? in the built CSS
   def ranges(list)
     list.split(',').map do |part|
@@ -15,8 +15,10 @@ RSpec.describe 'Inter in nds_application.css' do
 
   # The Inter faces that the browser gets, by file name
   let(:faces) do
-    css = Rails.application.assets.load_path.find('nds_application.css').compiled_content
-    css.scan(/@font-face\s*\{([^}]*)\}/).flatten.grep(/font-family:\s*["']?Inter/).map do |face|
+    get root_path, params: { ui_test_bucket: 'nds' }
+    get Nokogiri::HTML(response.body).at_css("link[href*='/nds_application-']")['href']
+    font_faces = response.body.scan(/@font-face\s*\{([^}]*)\}/).flatten
+    font_faces.grep(/font-family:\s*["']?Inter/).map do |face|
       {
         file: face[%r{/inter/([\w-]+)-\h+\.woff2}, 1],
         ranges: ranges(face[/unicode-range:([^;}]+)/, 1] || 'U+0-10FFFF'),
