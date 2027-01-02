@@ -465,7 +465,12 @@ class OpenidConnectAuthorizeForm
   end
 
   def identity_proofing_requested?
-    Saml::Idp::Constants::AUTHN_CONTEXT_CLASSREF_TO_IAL[ial_values.sort.max] == 2
+    highest_requested_ial == 2
+  end
+
+  # ial_values keeps the order of IALS_BY_PRIORITY, so the first one is the highest requested.
+  def highest_requested_ial
+    Saml::Idp::Constants::AUTHN_CONTEXT_CLASSREF_TO_IAL[ial_values.first]
   end
 
   def identity_proofing_service_provider?
@@ -477,7 +482,7 @@ class OpenidConnectAuthorizeForm
   end
 
   def ialmax_requested?
-    Saml::Idp::Constants::AUTHN_CONTEXT_CLASSREF_TO_IAL[ial_values.sort.max] == 0
+    highest_requested_ial == 0
   end
 
   def integration_errors
