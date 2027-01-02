@@ -153,6 +153,25 @@ RSpec.describe CompletionsPresenter do
       end
     end
 
+    context 'the user verified their identity after consenting to an auth only SP' do
+      let(:identities) do
+        [
+          build(
+            :service_provider_identity,
+            service_provider: current_sp.issuer,
+            last_consented_at: 2.months.ago,
+          ),
+        ]
+      end
+      let(:completion_context) { :reverified_after_consent }
+
+      it 'does not say they are signing in for the first time' do
+        expect(presenter.heading).to eq(
+          I18n.t('titles.sign_up.completion_first_sign_in', sp: current_sp.friendly_name),
+        )
+      end
+    end
+
     context 'request has stepped down' do
       let(:idv_requested) { true }
       let(:request_has_stepped_down) { true }
