@@ -128,6 +128,12 @@ RSpec.describe 'idv/shared/choose_id_type.html.erb' do
             )
             expect(rendered).not_to have_content(' to access .')
           end
+
+          it 'keeps the warning for someone who did not ask for the link' do
+            expect(rendered).to have_content(
+              'Only add your ID if you asked Login.gov to verify your ID using your phone.',
+            )
+          end
         end
 
         context 'with a partner' do
