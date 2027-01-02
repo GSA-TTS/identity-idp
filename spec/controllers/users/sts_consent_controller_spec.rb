@@ -197,6 +197,31 @@ RSpec.describe Users::StsConsentController do
       )
     end
 
+    context 'when the authorization request names a registered redirect URI and state' do
+      let(:sp) { create(:service_provider, redirect_uris: ['https://actor.example.gov/auth/result']) }
+      let(:sp_request_url) do
+        UriService.add_params(
+          'http://www.example.com/openid_connect/authorize',
+          client_id: sp.issuer,
+          redirect_uri: 'https://actor.example.gov/auth/result',
+          state: 'abc123',
+        )
+      end
+      let(:access_denied_url) do
+        'https://actor.example.gov/auth/result?error=access_denied&state=abc123'
+      end
+
+      it 'returns access_denied to the redirect URI and logs analytics' do
+        expect(response).to redirect_to(access_denied_url)
+        expect(@analytics).to have_logged_event(
+          :sts_consent_cancelled,
+          redirect_url: access_denied_url,
+          actor_issuer:,
+          target_issuer:,
+        )
+      end
+    end
+
     context 'when there is no sp_session' do
       let(:sp_session) { {} }
       it 'redirects for a user without an SP request url' do
