@@ -95,6 +95,7 @@ RSpec.describe Idv::DocumentCaptureController do
           idv_session.had_barcode_read_failure = false
           idv_session.selfie_check_performed = true
           idv_session.source_check_vendor = 'aamva'
+          idv_session.skip_doc_auth_from_socure = true
         end
       end
 
@@ -106,6 +107,7 @@ RSpec.describe Idv::DocumentCaptureController do
           expect(idv_session.had_barcode_read_failure).to be(nil)
           expect(idv_session.selfie_check_performed).to be(nil)
           expect(idv_session.source_check_vendor).to be(nil)
+          expect(idv_session.skip_doc_auth_from_socure).to be(nil)
         end
       end
     end
