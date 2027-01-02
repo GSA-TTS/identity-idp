@@ -74,8 +74,8 @@ module Reporting
         | stats 
             sum(name = "IdV: doc auth welcome visited") > 0 as workflow_started,
             sum(name = "IdV: doc auth document_capture visited") > 0 as doc_auth_started,
-            sum(name = "idv_doc_auth_socure_webhook_received" and properties.event_properties.event_type = 'DOCUMENT_FRONT_UPLOADED') > 0 as document_captured,
-            sum(name = "idv_doc_auth_socure_webhook_received" and properties.event_properties.event_type = 'DOCUMENT_SELFIE_UPLOADED') > 0 as selfie_captured,
+            sum(name = "idv_doc_auth_socure_webhook_received" and (properties.event_properties.event_type = 'DOCUMENT_FRONT_UPLOADED' or properties.event_properties.capture_progress = 'Document Front Uploaded')) > 0 as document_captured,
+            sum(name = "idv_doc_auth_socure_webhook_received" and (properties.event_properties.event_type = 'DOCUMENT_SELFIE_UPLOADED' or properties.event_properties.capture_progress = 'Document Selfie Uploaded')) > 0 as selfie_captured,
             sum((name = "IdV: doc auth image upload vendor submitted" and properties.event_properties.success) or (name = "idv_socure_verification_data_requested" and properties.event_properties.success)) > 0 as doc_auth_passed,
             sum(name = "IdV: doc auth ssn submitted") > 0 as ssn_submitted,
             sum(name = "IdV: doc auth verify proofing results") > 0 as personal_info_submitted,
