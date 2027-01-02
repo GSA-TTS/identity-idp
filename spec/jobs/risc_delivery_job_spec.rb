@@ -519,7 +519,7 @@ RSpec.describe RiscDeliveryJob do
 
         expect(request).to_not have_been_requested
         expect(queue.length).to eq(1)
-        expect(queue.first[:at] - Time.zone.now.to_f).to be_between(15.minutes, 16.minutes + 1)
+        expect(queue.first[:at] - Time.zone.now.to_f).to be_between(15.minutes, 30.minutes)
         expect(queue.first['attempts_made']).to eq(0)
 
         health.record_answer
@@ -530,6 +530,16 @@ RSpec.describe RiscDeliveryJob do
           :risc_security_event_pushed,
           event.merge(success: true, status: 202, attempts: 1),
         )
+      end
+
+      it 'spreads the waiting events over the length of a pause instead of waking them together' do
+        100.times { deliver_later }
+        perform_enqueued_jobs(at: Time.zone.now)
+
+        waits = queue.map { |job| job[:at] - Time.zone.now.to_f }
+        expect(waits.length).to eq(100)
+        expect(waits).to all(be_between(14.minutes, 30.minutes))
+        expect(waits.map { |wait| (wait / 1.minute).floor }.tally.values.max).to be < 30
       end
 
       it 'logs the event as undelivered when the address stays paused until the token expires' do

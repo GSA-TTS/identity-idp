@@ -40,13 +40,14 @@ module PushNotification
       redis_pool.with { |redis| redis.del(failures_key, pause_key) }
     end
 
-    private
-
-    attr_reader :url, :redis_pool
-
+    # @return [Integer] how long a whole pause lasts
     def pause_seconds
       IdentityConfig.store.risc_notifications_pause_in_minutes.minutes.to_i
     end
+
+    private
+
+    attr_reader :url, :redis_pool
 
     def failures_key
       "push-notification-failures:#{url}"

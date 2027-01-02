@@ -48,8 +48,10 @@ class RiscDeliveryJob < ApplicationJob
 
   # A pause is not a try, so it does not count towards the limit.
   rescue_from(AddressPausedError) do |error|
-    # Spread out the waiting events, so that they are not all sent when the pause ends.
-    retry_or_give_up(wait: address_health.paused_for + rand(1..60), error:)
+    # Spread the waiting events over as long as a pause lasts. If they all woke when it ends, they
+    # would hold up the other jobs in the queue.
+    spread = rand(1..address_health.pause_seconds)
+    retry_or_give_up(wait: address_health.paused_for + spread, error:)
   end
 
   retry_on RedisRateLimiter::LimitError,
