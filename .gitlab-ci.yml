@@ -310,12 +310,6 @@ specs:
   needs:
     - job: install
   parallel: 22
-  rules:
-    # Measuring coverage makes specs about 8% slower, and only main's numbers are kept.
-    - if: $CI_COMMIT_BRANCH == "main"
-      variables:
-        COVERAGE: 'true'
-    - when: on_success
   cache:
     - <<: *ruby_cache
     - <<: *node_modules_cache
@@ -344,7 +338,6 @@ specs:
     expire_in: 31d
     when: always
     paths:
-      - coverage/
       - rspec.xml
       - rspec_json/
     reports:
@@ -446,7 +439,7 @@ prepare_deploy:
     - make build_artifact ARTIFACT_DESTINATION_FILE='./tmp/idp.tar.gz'
     - bundle exec ./scripts/artifact-upload './tmp/idp.tar.gz'
 
-coverage:
+merge_rspec_reports:
   stage: after_test
   tags:
     - test-pool
@@ -454,22 +447,12 @@ coverage:
     - <<: *ruby_cache
   script:
     - *bundle_install
-    - bundle exec spec/simplecov_merger.rb
-    - mv coverage/coverage/* coverage/
-  coverage: '/LOC \(\d+.\d+\%\) covered/'
+    - ./scripts/merge-rspec-reports
   artifacts:
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/coverage.xml
-    name: coverage
     expire_in: 31d
     paths:
       - rspec_json/rspec.json
       - knapsack_rspec_report.json
-      - coverage/index.html
-      - coverage/assets/
-      - coverage/coverage.xml
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
       when: always
@@ -484,7 +467,7 @@ alert_main_test:
   tags:
     - test-pool
   needs:
-    - job: coverage
+    - job: merge_rspec_reports
   cache:
     - <<: *ruby_cache
   script:
