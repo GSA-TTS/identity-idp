@@ -125,6 +125,17 @@ RSpec.describe 'Idv::FlowPolicy' do
         expect(idv_session.user_phone_confirmation).to be_nil
       end
 
+      it 'keeps the entered address when user goes back and submits ssn' do
+        idv_session.updated_user_address = Pii::Address.new(
+          address1: '123 Main St', address2: nil, city: 'Springfield', state: 'IL',
+          zipcode: '62701'
+        )
+
+        expect do
+          subject.undo_future_steps_from_controller!(controller: Idv::SsnController)
+        end.not_to change { idv_session.updated_user_address }
+      end
+
       it 'does not clear earlier steps when user goes back and submits ssn' do
         expect do
           subject.undo_future_steps_from_controller!(controller: Idv::SsnController)
@@ -252,6 +263,92 @@ RSpec.describe 'Idv::FlowPolicy' do
         expect(subject.info_for_latest_step.key).to eq(:verify_info)
         expect(subject.controller_allowed?(controller: Idv::VerifyInfoController)).to be
         expect(subject.controller_allowed?(controller: Idv::PhoneController)).not_to be
+      end
+    end
+
+    context 'with a document that has no address to use' do
+      let(:entered_address) do
+        Pii::Address.new(
+          address1: '123 Main St',
+          address2: nil,
+          city: 'Springfield',
+          state: 'IL',
+          zipcode: '62701',
+        )
+      end
+
+      shared_examples 'the address step comes before verify info' do
+        it 'returns the address step after the ssn step' do
+          expect(subject.info_for_latest_step.key).to eq(:address)
+          expect(subject.controller_allowed?(controller: Idv::AddressController)).to be true
+          expect(subject.controller_allowed?(controller: Idv::VerifyInfoController)).to be false
+        end
+
+        it 'returns verify_info once an address is entered' do
+          idv_session.updated_user_address = entered_address
+
+          expect(subject.info_for_latest_step.key).to eq(:verify_info)
+          expect(subject.controller_allowed?(controller: Idv::VerifyInfoController)).to be true
+        end
+
+        it 'returns ssn while the ssn is missing' do
+          idv_session.ssn = nil
+
+          expect(subject.info_for_latest_step.key).to eq(:ssn)
+          expect(subject.controller_allowed?(controller: Idv::AddressController)).to be false
+        end
+      end
+
+      context 'with a passport' do
+        before do
+          stub_up_to(
+            :ssn,
+            idv_session:,
+            document_type_requested: Idp::Constants::DocumentTypes::PASSPORT,
+          )
+        end
+
+        it_behaves_like 'the address step comes before verify info'
+
+        it 'returns phone when verify info is complete' do
+          idv_session.updated_user_address = entered_address
+          stub_step(key: :verify_info, idv_session:)
+
+          expect(subject.info_for_latest_step.key).to eq(:phone)
+          expect(subject.controller_allowed?(controller: Idv::VerifyInfoController)).to be true
+          expect(subject.controller_allowed?(controller: Idv::PhoneController)).to be true
+        end
+
+        it 'still allows the phone step after verify info passed without an address' do
+          stub_step(key: :verify_info, idv_session:)
+
+          expect(subject.controller_allowed?(controller: Idv::PhoneController)).to be true
+        end
+      end
+
+      context 'with a Puerto Rico ID' do
+        before do
+          stub_up_to(:ssn, idv_session:)
+          idv_session.pii_from_doc = Pii::StateId.new(
+            **Idp::Constants::MOCK_IDV_APPLICANT, state: 'PR',
+          )
+        end
+
+        it_behaves_like 'the address step comes before verify info'
+      end
+    end
+
+    context 'with a state ID and no ThreatMetrix session' do
+      before do
+        allow(FeatureManagement).to receive(:proofing_device_profiling_decisioning_enabled?)
+          .and_return(true)
+        stub_up_to(:ssn, idv_session:)
+        idv_session.threatmetrix_session_id = nil
+      end
+
+      it 'returns ssn, which starts a new ThreatMetrix session' do
+        expect(subject.info_for_latest_step.key).to eq(:ssn)
+        expect(subject.controller_allowed?(controller: Idv::VerifyInfoController)).to be false
       end
     end
 
@@ -396,7 +493,7 @@ RSpec.describe 'Idv::FlowPolicy' do
         ipp_passport: %i[ipp_address],
         ipp_state_id: %i[ipp_address ipp_ssn],
         ipp_address: %i[ipp_ssn],
-        ssn: %i[verify_info],
+        ssn: %i[verify_info address],
         ipp_ssn: %i[ipp_verify_info],
         verify_info: %i[phone request_letter],
         ipp_verify_info: %i[phone],

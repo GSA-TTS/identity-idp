@@ -55,7 +55,10 @@ module Idv
         preconditions: ->(idv_session:, user:) do
           idv_session.remote_document_capture_complete? &&
             idv_session.ssn_step_complete? &&
-              threatmetrix_session_id_present_or_not_required?(idv_session:)
+              threatmetrix_session_id_present_or_not_required?(idv_session:) &&
+              # A passport has no address, and a Puerto Rico one is confirmed on the address step
+              (!idv_session.pii_from_doc.residential_address_required? ||
+                idv_session.updated_user_address.present?)
         end,
         undo_step: ->(idv_session:, user:) do
           idv_session.residential_resolution_vendor = nil
