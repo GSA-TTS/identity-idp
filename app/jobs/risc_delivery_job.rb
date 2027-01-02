@@ -27,6 +27,12 @@ class RiscDeliveryJob < ApplicationJob
   # Any other 4xx answer means that the partner refused the event, so it is not sent again.
   RETRYABLE_CLIENT_ERRORS = [408, 429].freeze
 
+  # Each of these undoes the other, so an old one must not arrive after a newer one.
+  OPPOSITE_EVENT_TYPES = [
+    PushNotification::AccountDisabledEvent::EVENT_TYPE,
+    PushNotification::AccountEnabledEvent::EVENT_TYPE,
+  ].freeze
+
   # How many times this event has been sent, kept with the job between tries
   attr_writer :attempts_made
 
@@ -86,6 +92,11 @@ class RiscDeliveryJob < ApplicationJob
   )
     if token_expires_at(jwt).past?
       track_event(error: 'token_expired', event_type:, issuer:, success: false, user:)
+      return
+    end
+
+    if superseded?(jwt:, event_type:, push_notification_url:)
+      track_event(error: 'superseded', event_type:, issuer:, success: false, user:)
       return
     end
 
@@ -189,10 +200,31 @@ class RiscDeliveryJob < ApplicationJob
     0
   end
 
+  # Whether a newer event that says the opposite has been ready to send for the same person and
+  # address. If not, this one becomes the newest.
+  def superseded?(jwt:, event_type:, push_notification_url:)
+    return false unless OPPOSITE_EVENT_TYPES.include?(event_type)
+
+    payload = token_payload(jwt)
+    sub = payload.dig('events', event_type, 'subject', 'sub')
+    key = "push-notification-newest:#{Digest::SHA256.hexdigest("#{push_notification_url} #{sub}")}"
+    issued_at = payload['iat'].to_i
+
+    REDIS_THROTTLE_POOL.with do |redis|
+      next true if issued_at < redis.get(key).to_i
+
+      redis.set(key, issued_at, ex: 12.hours.to_i)
+      false
+    end
+  end
+
   # A token that does not say when it expires is treated as expired
   def token_expires_at(jwt)
-    payload, _header = JWT.decode(jwt, nil, false)
-    Time.zone.at(payload['exp'].to_i)
+    Time.zone.at(token_payload(jwt)['exp'].to_i)
+  end
+
+  def token_payload(jwt)
+    JWT.decode(jwt, nil, false).first
   end
 
   def retry_or_give_up(wait:, error:)

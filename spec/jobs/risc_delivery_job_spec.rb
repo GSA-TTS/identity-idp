@@ -429,6 +429,65 @@ RSpec.describe RiscDeliveryJob do
       end
     end
 
+    context 'when an account is suspended and then reinstated' do
+      let(:disabled) { PushNotification::AccountDisabledEvent::EVENT_TYPE }
+      let(:enabled) { PushNotification::AccountEnabledEvent::EVENT_TYPE }
+
+      def account_event(event_type, issued_at:, sub: 'person-1', to: url)
+        {
+          push_notification_url: to,
+          jwt: JWT.encode(
+            {
+              iat: issued_at.to_i,
+              exp: (issued_at + 12.hours).to_i,
+              events: { event_type => { subject: { sub: } } },
+            }, 'a'
+          ),
+          event_type:,
+          issuer: 'issuer1',
+        }
+      end
+
+      it 'does not send the older event after the newer one' do
+        old_event = account_event(disabled, issued_at: sent_at)
+        new_event = account_event(enabled, issued_at: sent_at + 1.hour)
+        stub_request(:post, url).with(body: old_event[:jwt]).to_return(status: 503)
+        stub_request(:post, url).with(body: new_event[:jwt]).to_return(status: 202)
+
+        described_class.perform_later(**old_event)
+        perform_enqueued_jobs(at: Time.zone.now)
+        travel_to(sent_at + 1.hour)
+        described_class.perform_now(**new_event)
+        work_until_done
+
+        expect(a_request(:post, url).with(body: old_event[:jwt])).to have_been_made.once
+        expect(a_request(:post, url).with(body: new_event[:jwt])).to have_been_made.once
+        expect(job_analytics).to have_logged_event(
+          :risc_security_event_pushed,
+          client_id: 'issuer1',
+          event_type: disabled,
+          success: false,
+          error: 'superseded',
+          attempts: 1,
+        )
+      end
+
+      it 'still sends events in order, and about other people or to other addresses' do
+        other_url = 'https://other.example.gov'
+        request = stub_request(:post, url).to_return(status: 202)
+        other_request = stub_request(:post, other_url).to_return(status: 202)
+
+        described_class.perform_now(**account_event(disabled, issued_at: sent_at - 2.minutes))
+        described_class.perform_now(**account_event(enabled, issued_at: sent_at))
+        older = { issued_at: sent_at - 1.minute }
+        described_class.perform_now(**account_event(disabled, **older, sub: 'person-2'))
+        described_class.perform_now(**account_event(disabled, **older, to: other_url))
+
+        expect(request).to have_been_requested.times(3)
+        expect(other_request).to have_been_requested.once
+      end
+    end
+
     it 'does not send a token that has already expired' do
       request = stub_request(:post, url)
 
