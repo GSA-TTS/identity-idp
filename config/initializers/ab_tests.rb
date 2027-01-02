@@ -329,7 +329,7 @@ module AbTests
       'User Registration: User Fully Registered',
       :sign_up_email_code_submitted,
     ].to_set,
-    buckets: { email_code: IdentityConfig.store.sign_up_email_code_percent },
+    buckets: ->(config) { { email_code: config.sign_up_email_code_percent } },
   ) do |session:, user:, **|
     if user.present? && !user.is_a?(AnonymousUser)
       user.email_addresses.min_by(&:id)&.email_fingerprint
