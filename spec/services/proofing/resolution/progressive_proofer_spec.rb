@@ -1068,6 +1068,16 @@ RSpec.describe Proofing::Resolution::ProgressiveProofer do
           Proofing::Socure::IdPlus::Proofers::KycProofer,
         )
       end
+
+      it 'uses the RiskOS proofer when the user is assigned to RiskOS for KYC' do
+        allow(Proofing::Socure::ApiSelector).to receive(:riskos?)
+          .with(product: :kyc, user_uuid:).and_return(true)
+
+        proofer = progressive_proofer.residential_address_plugin.proofer
+
+        expect(proofer).to be_an_instance_of(Proofing::Socure::Riskos::Proofers::KycProofer)
+        expect(proofer.config).to have_attributes(user_uuid:, user_email:)
+      end
     end
 
     context 'when the proofing vendor is unsupported' do
