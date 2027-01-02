@@ -198,6 +198,22 @@ RSpec.describe Idv::InPerson::ReadyToVerifyPresenter do
         end
       end
     end
+
+    context 'when it is already the next day in UTC but not yet at USPS', timezone: 'UTC' do
+      # 10 am Eastern on January 1, so the deadline shown is January 8
+      let(:enrollment_established_at) { Time.zone.parse('2027-01-01T15:00:00Z') }
+
+      it 'counts the days to the deadline shown in the email' do
+        allow(IdentityConfig.store).to receive(:in_person_enrollment_validity_in_days)
+          .and_return(7)
+
+        # 7 pm Eastern on January 3, when the daily reminder job runs
+        travel_to(Time.zone.parse('2027-01-04T00:00:00Z')) do
+          expect(presenter.formatted_due_date).to eq('January 8, 2027')
+          expect(days_remaining).to eq(5)
+        end
+      end
+    end
   end
 
   describe '#formatted_outage_expected_update_date' do

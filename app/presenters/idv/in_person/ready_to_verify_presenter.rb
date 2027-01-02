@@ -21,8 +21,11 @@ module Idv
         enrollment.passport_book?
       end
 
+      # Whole days from today until the deadline, both in the time zone of the deadline that
+      # formatted_due_date shows
       def days_remaining
-        enrollment.days_to_due_date
+        today = Time.zone.now.in_time_zone(USPS_SERVER_TIMEZONE).to_date
+        (enrollment.due_date.in_time_zone(USPS_SERVER_TIMEZONE).to_date - today).to_i
       end
 
       def formatted_due_date
