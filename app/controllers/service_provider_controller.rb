@@ -3,6 +3,23 @@
 class ServiceProviderController < ApplicationController
   protect_from_forgery with: :null_session
 
+  # Tells the portal which settings this environment uses for one app, so that it can tell a
+  # partner whether a saved change is live.
+  def show
+    authorize do
+      if !IdentityConfig.store.service_provider_live_settings_enabled
+        head :not_found
+        return
+      end
+
+      # An app that isn't here is a normal answer. A 404 means that the question can't be answered.
+      service_provider = ServiceProvider.find_by(issuer: params[:issuer].to_s)
+      render json: {
+        service_provider: service_provider && LiveServiceProviderPresenter.new(service_provider),
+      }
+    end
+  end
+
   def update
     authorize do
       if !FeatureManagement.use_dashboard_service_providers?
