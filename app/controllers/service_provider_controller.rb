@@ -33,6 +33,22 @@ class ServiceProviderController < ApplicationController
     end
   end
 
+  # Tells the portal which errors an app's sign-in requests had in the last few days
+  def recent_errors
+    authorize do
+      if !RecentIntegrationErrors.enabled?
+        head :not_found
+        return
+      end
+
+      render json: {
+        errors: RecentIntegrationErrors.new(params[:issuer].to_s).all,
+        days: RecentIntegrationErrors.days,
+        checked_at: Time.zone.now.utc.iso8601,
+      }
+    end
+  end
+
   private
 
   def authorize

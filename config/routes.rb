@@ -99,6 +99,7 @@ Rails.application.routes.draw do
 
   get '/api/service_provider' => 'service_provider#show', as: :service_provider_live_settings
   post '/api/service_provider' => 'service_provider#update'
+  get '/api/service_provider/recent_errors' => 'service_provider#recent_errors'
   post '/api/verify/images' => 'idv/image_uploads#create'
   post '/api/logger' => 'frontend_log#create'
 

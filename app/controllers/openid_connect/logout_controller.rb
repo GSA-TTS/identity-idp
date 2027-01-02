@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class LogoutController < ApplicationController
+    include RecentIntegrationErrorsConcern
     include SecureHeadersConcern
     include FullyAuthenticatable
     include OpenidConnectRedirectConcern
@@ -151,6 +152,7 @@ module OpenidConnect
             .to_h[:integration_errors]
             .merge(event:),
         )
+        record_recent_integration_errors(result, event:)
       end
     end
 
