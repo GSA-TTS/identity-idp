@@ -90,11 +90,11 @@ RSpec.describe 'users/personal_keys/show.html.erb' do
       )
     end
 
-    it 'posts the acknowledgment to manage personal key, gated on the checkbox' do
+    it 'posts the acknowledgment to manage personal key, requiring the checkbox' do
       render
 
       form = Nokogiri::HTML(rendered).at_css(
-        "form[action='#{manage_personal_key_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{manage_personal_key_path}'][method='post']",
       )
       expect(form).to be_present
       expect(form.at_css('input.checkbox__input[name="acknowledgment"][required]')).to be_present

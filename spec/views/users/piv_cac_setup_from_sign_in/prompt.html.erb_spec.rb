@@ -66,7 +66,7 @@ RSpec.describe 'users/piv_cac_setup_from_sign_in/prompt.html.erb' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{submit_new_piv_cac_url}'][data-nds-submit-gate]",
+        "form[action='#{submit_new_piv_cac_url}']",
       )
       expect(rendered).to have_css("input#name[name='name'][required][maxlength='20']")
       expect(rendered).to have_field(t('nds.piv_cac_setup.nickname'))

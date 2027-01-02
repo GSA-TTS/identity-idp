@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'doc auth verify step', :js do
+RSpec.feature 'doc auth verify step', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
 
   let(:puerto_rico_address1_hint) do

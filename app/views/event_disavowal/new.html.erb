@@ -8,7 +8,6 @@
       <%= simple_form_for(
             @password_reset_from_disavowal_form,
             url: events_disavowal_url,
-            html: { data: { nds_submit_gate: true } },
           ) do |f| %>
         <%= f.input :disavowal_token, as: :hidden,
                                       input_html: { value: @disavowal_token, name: :disavowal_token } %>
@@ -51,7 +50,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds_password_strength_component', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds_password_strength_component', preload_links_header: false) %>
 <% else %>
 <% self.title = t('titles.passwords.change') %>
 

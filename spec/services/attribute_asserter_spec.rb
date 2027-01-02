@@ -172,6 +172,17 @@ RSpec.describe AttributeAsserter do
             it 'transliterates attributes to ASCII' do
               expect(get_asserted_attribute(user, :first_name)).to eq 'Jane'
             end
+
+            context 'when the user has no value for a requested attribute' do
+              let(:attribute_bundle) { %w[first_name middle_name phone ascii] }
+              let(:decrypted_pii) { Pii::Attributes.new_from_hash(first_name: 'Jåné') }
+
+              it 'returns nil for that attribute' do
+                expect(get_asserted_attribute(user, :first_name)).to eq 'Jane'
+                expect(get_asserted_attribute(user, :middle_name)).to be_nil
+                expect(get_asserted_attribute(user, :phone)).to be_nil
+              end
+            end
           end
 
           context 'Service Provider does not specify bundle' do
@@ -198,6 +209,32 @@ RSpec.describe AttributeAsserter do
                     %i[uuid email first_name last_name ssn phone_verified phone verified_at
                        aal ial],
                   )
+              end
+
+              context 'when the person verified with an ITIN' do
+                let(:user) do
+                  create(
+                    :profile, :active, :verified,
+                    proofing_components: { national_id_type: Idp::Constants::NationalIdType::ITIN }
+                  ).user
+                end
+
+                it 'does not release the ITIN as an SSN' do
+                  expect(user.asserted_attributes.keys)
+                    .to eq(
+                      %i[uuid email first_name last_name phone_verified phone verified_at aal ial],
+                    )
+                end
+
+                it 'tracks that the ITIN was withheld' do
+                  user.asserted_attributes
+
+                  expect(fake_analytics).to have_logged_event(
+                    :sp_itin_withheld,
+                    issuer: service_provider.issuer,
+                    protocol: :saml,
+                  )
+                end
               end
             end
           end

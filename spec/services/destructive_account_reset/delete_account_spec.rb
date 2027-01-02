@@ -41,6 +41,26 @@ RSpec.describe DestructiveAccountReset::DeleteAccount do
       end
     end
 
+    context 'when the user also has an unconfirmed email address' do
+      before do
+        user.email_addresses.destroy_all
+        create(:email_address, user:, email: 'unconfirmed@example.com', confirmed_at: nil)
+        create(
+          :email_address, user:, email: 'confirmed@example.com', last_sign_in_at: Time.zone.now
+        )
+      end
+
+      it 'names the confirmed email address that the confirmation goes to' do
+        create_account_reset_request_for(user.reload)
+        grant_request(user)
+        token = DestructiveAccountResetRequest.where(user_id: user.id).first.granted_token
+
+        result = DestructiveAccountReset::DeleteAccount.new(token, request, analytics).call
+
+        expect(result.extra[:email]).to eq('confirmed@example.com')
+      end
+    end
+
     context 'when user has an active profile that is in a DuplicateProfileSet' do
       let(:user) { create(:user, :fully_registered, password: ControllerHelper::VALID_PASSWORD) }
       let(:profile1) do

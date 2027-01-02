@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class UserInfoController < ApplicationController
+    include RecentIntegrationErrorsConcern
     prepend_before_action :skip_session_load
     prepend_before_action :skip_session_expiration
     skip_before_action :verify_authenticity_token
@@ -62,6 +63,7 @@ module OpenidConnect
         @site_key_recipient = verifier.dpop_public_key
       else
         analytics.sp_integration_errors_present(**attributes[:integration_errors])
+        record_recent_integration_errors(response)
         headers['WWW-Authenticate'] = verifier.www_authenticate if verifier.www_authenticate
         render json: { error: verifier.error_message }, status: :unauthorized
       end
