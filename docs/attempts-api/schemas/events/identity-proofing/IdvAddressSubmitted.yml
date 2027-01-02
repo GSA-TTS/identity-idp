@@ -28,27 +28,43 @@ allOf:
           An OPTIONAL object. An associative array of attributes and errors if success is false
         properties:
           state:
-            type: string
-            description: An OPTIONAL key if the code does not match
-            enum:
-              - blank
+            type: array
+            description: An OPTIONAL key if the state is missing
+            items:
+              type: string
+              enum:
+                - blank
           zipcode:
-            type: string
-            enum:
-              - pattern_mismatch
+            type: array
+            description: Errors that explain the failure
+            items:
+              type: string
+              enum:
+                - blank
+                - invalid
           city:
-            type: string
-            enum:
-              - blank
+            type: array
+            description: Errors that explain the failure
+            items:
+              type: string
+              enum:
+                - blank
+                - too_long
           address1:
-            type: string
-            enum:
-              - blank
-              - too_long
+            type: array
+            description: Errors that explain the failure
+            items:
+              type: string
+              enum:
+                - blank
+                - too_long
           address2:
-            type: string
-            enum:
-              - too_long
+            type: array
+            description: Errors that explain the failure
+            items:
+              type: string
+              enum:
+                - too_long
       success:
         type: boolean
         description: |

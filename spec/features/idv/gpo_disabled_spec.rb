@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'disabling GPO address verification' do
+RSpec.feature 'disabling GPO address verification', :skip_earlier_idv_steps do
   include IdvStepHelper
 
   context 'with GPO address verification disabled' do

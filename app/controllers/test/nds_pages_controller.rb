@@ -1069,6 +1069,11 @@ module Test
       @resend_email_confirmation_form = ResendEmailConfirmationForm.new(
         email:, terms_accepted: true,
       )
+      if params[:code].present?
+        email_code = SignUpEmailCode.new({})
+        @email_code_form = SignUpEmailCodeForm.new(email_code:)
+        @email_code_form.submit(code: '') if params[:error].present?
+      end
       stub_sp_session_if_requested
       { email: }
     end
@@ -2660,7 +2665,7 @@ module Test
       user = build_mfa_user(configured: true)
       email = EmailAddressStub.new(email: DEV_USER_EMAIL)
       user.define_singleton_method(:last_sign_in_email_address) { email }
-      profile = Struct.new(:verified_at).new(Time.zone.now)
+      profile = Profile.new(verified_at: Time.zone.now)
       user.define_singleton_method(:active_profile) { profile }
       @nds_current_user = user
       @multiple_factors_enabled = params[:single].blank?

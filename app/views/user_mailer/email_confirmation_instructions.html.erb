@@ -1,7 +1,21 @@
-<p class="lead">
-  <%= t('user_mailer.email_confirmation_instructions.header', intro: @first_sentence) %>
-  <%= t('user_mailer.email_confirmation_instructions.footer', confirmation_period: @confirmation_period) %>
-</p>
+<% if @email_code %>
+  <p class="lead">
+    <%= t('user_mailer.email_confirmation_instructions.code_intro', intro: @first_sentence) %>
+  </p>
+  <p style="font-size: 32px; font-weight: bold; letter-spacing: 4px; line-height: 1.4; text-align: center;"><%= @email_code %></p>
+  <p>
+    <%= t('user_mailer.email_confirmation_instructions.code_expiration', expiration: @email_code_period) %>
+  </p>
+  <p>
+    <%= t('user_mailer.email_confirmation_instructions.code_or_link') %>
+    <%= t('user_mailer.email_confirmation_instructions.footer', confirmation_period: @confirmation_period) %>
+  </p>
+<% else %>
+  <p class="lead">
+    <%= t('user_mailer.email_confirmation_instructions.header', intro: @first_sentence) %>
+    <%= t('user_mailer.email_confirmation_instructions.footer', confirmation_period: @confirmation_period) %>
+  </p>
+<% end %>
 
 <table class="button expanded large radius">
   <tbody>

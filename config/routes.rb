@@ -68,6 +68,12 @@ Rails.application.routes.draw do
     get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
   end
 
+  # Metadata at an address that stays the same. The year is optional in the routes below, so
+  # this has to come first.
+  constraints(->(_request) { IdentityConfig.store.saml_metadata_without_year_enabled }) do
+    get '/api/saml/metadata' => 'saml_metadata#show', format: false, as: :saml_metadata
+  end
+
   # SAML secret rotation paths
   constraints(path_year: SamlEndpoint.suffixes) do
     get '/api/saml/metadata(:path_year)' => 'saml_idp#metadata', format: false, as: :api_saml_metadata
@@ -91,7 +97,9 @@ Rails.application.routes.draw do
   # SAML route: a glob placed earlier would shadow them.
   get '/api/saml/*rest' => 'saml_decommissioned#show', as: :saml_decommissioned
 
+  get '/api/service_provider' => 'service_provider#show', as: :service_provider_live_settings
   post '/api/service_provider' => 'service_provider#update'
+  get '/api/service_provider/recent_errors' => 'service_provider#recent_errors'
   post '/api/verify/images' => 'idv/image_uploads#create'
   get '/api/verify/passport_chip' => 'idv/passport_chip_reads#show'
   post '/api/verify/passport_chip' => 'idv/passport_chip_reads#create'
@@ -433,6 +441,7 @@ Rails.application.routes.draw do
     get '/sign_up/select_email' => 'sign_up/select_email#show'
     post '/sign_up/select_email' => 'sign_up/select_email#create'
     get '/sign_up/verify_email' => 'sign_up/emails#show', as: :sign_up_verify_email
+    post '/sign_up/verify_email' => 'sign_up/emails#create'
     get '/sign_up/completed' => 'sign_up/completions#show', as: :sign_up_completed
     post '/sign_up/completed' => 'sign_up/completions#update'
     get '/user_authorization_confirmation' => 'users/authorization_confirmation#new'

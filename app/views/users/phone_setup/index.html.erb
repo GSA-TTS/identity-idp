@@ -41,7 +41,9 @@
             url: phone_setup_path,
           ) do |f| %>
         <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
-          <%= render 'users/shared/nds_phone_input', form: f %>
+          <%= render 'users/shared/nds_phone_input',
+                     form: f,
+                     error_message: @new_phone_form.errors[:phone].first %>
 
           <% if account_context %>
             <%= render NDS::StackComponent.new(align: :stretch, gap: 16) do %>

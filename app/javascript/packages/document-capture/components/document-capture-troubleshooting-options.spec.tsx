@@ -184,4 +184,27 @@ describe('DocumentCaptureTroubleshootingOptions', () => {
       expect(queryByText('doc_auth.passport_chip.recovery_link')).to.not.exist();
     });
   });
+
+  context('in the NDS layout', () => {
+    afterEach(() => {
+      window.onbeforeunload = null;
+    });
+
+    it('lets "Use another ID type" leave without a leave-page prompt', () => {
+      const { getByRole } = render(
+        <InPersonContext.Provider
+          value={{ chooseIdTypePath, ndsLayout: true } as InPersonContextProps}
+        >
+          <DocumentCaptureTroubleshootingOptions showDocumentTips={false} />
+        </InPersonContext.Provider>,
+      );
+      window.onbeforeunload = () => {};
+
+      const link = getByRole('link', { name: 'idv.troubleshooting.options.use_another_id_type' });
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.click();
+
+      expect(window.onbeforeunload).to.be.null();
+    });
+  });
 });

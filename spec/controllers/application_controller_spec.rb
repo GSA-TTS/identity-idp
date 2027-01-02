@@ -1021,6 +1021,42 @@ RSpec.describe ApplicationController do
       end
     end
 
+    context 'when NDS is enabled for everyone' do
+      before do
+        allow(IdentityConfig.store).to receive(:nds_look_and_feel_enabled).and_return(true)
+      end
+
+      it 'resolves NDS without a service provider and does not set a cookie' do
+        get :index
+
+        expect(controller.nds_layout?).to eq(true)
+        expect(controller.send(:resolve_layout)).to eq('nds/application')
+        controller_set_cookies = controller.send(:cookies).instance_variable_get(:@set_cookies)
+        expect(controller_set_cookies).not_to include('nds_layout')
+      end
+
+      it 'resolves NDS for a service provider that is not allowlisted' do
+        allow(controller).to receive(:current_sp)
+          .and_return(build(:service_provider, issuer: other_issuer))
+
+        get :index
+
+        expect(controller.nds_layout?).to eq(true)
+      end
+    end
+
+    context 'when NDS is turned off after the browser was moved to it' do
+      let(:allowed_issuers) { [] }
+
+      it 'resolves the legacy layout' do
+        cookies[:nds_layout] = 'nds'
+
+        get :index
+
+        expect(controller.nds_layout?).to eq(false)
+      end
+    end
+
     context 'when forced via the ui_test_bucket param' do
       it 'resolves the nds/application layout' do
         get :index, params: { ui_test_bucket: 'nds' }

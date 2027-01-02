@@ -102,6 +102,41 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
       end
     end
 
+    context 'with a resolution warning from the session error page' do
+      let(:resolution_warning_stepdown) { false }
+      let(:sp_name) { 'Example SP' }
+
+      before do
+        allow(view).to receive(:decorated_sp_session)
+          .and_return(instance_double(ServiceProviderSession, sp_name:))
+        @resolution_warning = 'sessions'
+        @resolution_warning_attempts = resolution_warning_stepdown ? 1 : 3
+        @resolution_warning_stepdown = resolution_warning_stepdown
+        render
+      end
+
+      it 'shows the remaining attempts in the alert' do
+        expect(rendered).to have_css(
+          '.usa-alert__callout',
+          text: t('idv.warning.sessions.attempts_remaining', count: 3),
+        )
+      end
+
+      context 'after a failure counted toward stepping down' do
+        let(:resolution_warning_stepdown) { true }
+
+        it 'shows the stepdown attempts copy in the alert' do
+          expect(rendered).to have_css(
+            '.usa-alert__callout',
+            text: strip_tags(t('idv.failure.sessions.stepdown_attempts_html', sp_name:)),
+          )
+          expect(rendered).not_to have_content(
+            t('idv.warning.sessions.attempts_remaining', count: 1),
+          )
+        end
+      end
+    end
+
     it 'keeps the form-steps-wait continue button' do
       expect(rendered).to have_css(
         'form[data-form-steps-wait] button',

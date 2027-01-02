@@ -302,4 +302,23 @@ module AbTests
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
+
+  # The bucket depends on the email address, so that it is the same before there is a user, in
+  # whichever browser the link is opened, and whether or not the address has an account.
+  SIGN_UP_EMAIL_CODE = AbTest.new(
+    experiment_name: 'Sign Up Email Code',
+    should_log: [
+      'User Registration: Email Submitted',
+      'User Registration: Email Confirmation',
+      'User Registration: User Fully Registered',
+      :sign_up_email_code_submitted,
+    ].to_set,
+    buckets: { email_code: IdentityConfig.store.sign_up_email_code_percent },
+  ) do |session:, user:, **|
+    if user.present? && !user.is_a?(AnonymousUser)
+      user.email_addresses.min_by(&:id)&.email_fingerprint
+    else
+      session[:sign_up_link_email_fingerprint] || session[:sign_up_email_fingerprint]
+    end
+  end.freeze
 end

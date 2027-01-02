@@ -649,7 +649,7 @@ doc_auth.forms.choose_file_html: Drag file here or <lg-underline>choose from fol
 doc_auth.forms.doc_success: We verified your information
 doc_auth.forms.id_type_preference.drivers_license: U.S. driver’s license or state ID
 doc_auth.forms.id_type_preference.mdl: Mobile driver’s license (mDL)
-doc_auth.forms.id_type_preference.passport: U.S. passport book
+doc_auth.forms.id_type_preference.passport: Non-expired U.S. passport book
 doc_auth.forms.id_type_preference.passport_card: U.S. passport card
 doc_auth.forms.remove_file: Remove
 doc_auth.forms.selected_file: Selected file
@@ -949,6 +949,8 @@ errors.messages.wrong_length.other: is the wrong length (should be %{count} char
 errors.piv_cac_setup.unique_name: That name is already taken. Please choose a different name.
 errors.registration.terms: Before you can continue, you must give us permission. Please check the box below and then click continue.
 errors.sign_in.sign_in_failure_limit: You have exceeded the maximum sign in attempts. You must wait %{time_left} before trying again.
+errors.sign_up_email_code.expired: That one-time code has expired. Resend the email to get a new code, or use the link in the email.
+errors.sign_up_email_code.rate_limited: You entered the wrong code too many times. Use the link in the email to confirm your email address.
 errors.two_factor_auth_setup.must_select_additional_option: Select an additional authentication method.
 errors.two_factor_auth_setup.must_select_option: Select an authentication method.
 errors.verify_personal_key.rate_limited: You tried too many times, please try again in %{timeout}.
@@ -1259,6 +1261,7 @@ idv.failure.phone.warning.you_entered_html: "We couldn’t find a record of you 
 idv.failure.sessions.exception: There was an internal error processing your request.
 idv.failure.sessions.fail_html: For your security, we limit the number of times you can attempt to verify personal information online. <strong>Try again in %{timeout}.</strong>
 idv.failure.sessions.heading: We couldn’t find records matching your personal information
+idv.failure.sessions.stepdown_attempts_html: You can try <strong>1 more time.</strong> If we still can’t find records matching your information, we’ll send you and the information you entered to %{sp_name} without verifying your identity.
 idv.failure.sessions.warning: Please check the information you entered and try again. Common mistakes are an incorrect Social Security number or ZIP Code.
 idv.failure.setup.fail_date_html: Call our contact center by <strong>%{date_html}</strong> to continue verifying your identity.
 idv.failure.setup.fail_html: Call <strong>%{contact_number}</strong> and provide them with the error <br/>code <strong>%{support_code}</strong>.
@@ -1710,7 +1713,7 @@ nds.backup_codes.title: Save your backup codes
 nds.choose_id_type.id_types_link: Learn which ID types you can use
 nds.choose_id_type.option_drivers_license: U.S. driver’s license or state ID
 nds.choose_id_type.option_mdl: Mobile driver’s license
-nds.choose_id_type.option_passport: U.S. passport book
+nds.choose_id_type.option_passport: Non-expired U.S. passport book
 nds.choose_id_type.option_passport_card: U.S. passport card
 nds.choose_id_type.or: or
 nds.choose_id_type.subtitle_html: Take photos of your ID to verify your identity online. %{link_html}.
@@ -2145,6 +2148,7 @@ notices.totp_configured: An authentication app was added to your account.
 notices.use_diff_email.link: use a different email address
 notices.use_diff_email.text_html: Or, %{link_html}
 notices.verify_email.body_html: We sent a link to <strong>%{email}</strong>. If you don’t receive an email shortly, check your spam or junk folder.
+notices.verify_email.code_body_html: We sent a one-time code to <strong>%{email}</strong>. Enter the code here, or use the link in the email. If you don’t receive an email shortly, check your spam or junk folder.
 notices.verify_email.resend: Resend confirmation email
 notices.verify_email.use_different_email: Use a different email
 notices.webauthn_configured: A security key was added to your account.
@@ -2602,9 +2606,9 @@ user_mailer.add_email.footer: This link will expire in %{confirmation_period}.
 user_mailer.add_email.header: Thanks for adding an email. Please click the link below or copy and paste the entire link into your browser.
 user_mailer.add_email.subject: Confirm your email
 user_mailer.agent_proofing_failure.body: 'Your identity verification could not be completed during your in-person visit on %{visited_at}. We understand this may be frustrating and are here to help you complete this process.'
-user_mailer.agent_proofing_failure.change_password_link: change your password
+user_mailer.agent_proofing_failure.change_password_link: reset your password
 user_mailer.agent_proofing_failure.contact_link: contact us
-user_mailer.agent_proofing_failure.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and sign in to %{change_password_link_html}.
+user_mailer.agent_proofing_failure.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and %{change_password_link_html}.
 user_mailer.agent_proofing_failure.header: We were unable to verify your identity at this time
 user_mailer.agent_proofing_failure.help_center_html: Please visit our %{help_center_link_html} to get step-by-step guidance.
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} Help Center'
@@ -2615,10 +2619,10 @@ user_mailer.agent_proofing_succeeded.body: 'We verified your identity on %{verif
 user_mailer.agent_proofing_succeeded.bullet1: 'Access your “My Social Security” account and other government services with one secure account'
 user_mailer.agent_proofing_succeeded.bullet2: Protect your personal information
 user_mailer.agent_proofing_succeeded.bullet3: Simplify how you manage your online government experiences
-user_mailer.agent_proofing_succeeded.change_password_link: change your password
+user_mailer.agent_proofing_succeeded.change_password_link: reset your password
 user_mailer.agent_proofing_succeeded.contact_link: contact us
 user_mailer.agent_proofing_succeeded.cta: Confirm account
-user_mailer.agent_proofing_succeeded.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and sign in to %{change_password_link_html}.
+user_mailer.agent_proofing_succeeded.footer_html: If you did not attempt to verify your identity in person, please %{contact_link_html} and %{change_password_link_html}.
 user_mailer.agent_proofing_succeeded.header: You have successfully completed identity verification
 user_mailer.agent_proofing_succeeded.reminder_subject: 'Don’t lose access: Confirm your verified account within 24 hours'
 user_mailer.agent_proofing_succeeded.subject: 'Action Required: Confirm Your Verified Account'
@@ -2644,6 +2648,9 @@ user_mailer.dupe_profile.sign_in.steps_link: steps outlined here
 user_mailer.email_added.header: A new email address was added to your %{app_name} profile.
 user_mailer.email_added.help: If you did not make this change, sign in to your profile and manage your email addresses. We recommend that you also change your password.
 user_mailer.email_added.subject: New email address added
+user_mailer.email_confirmation_instructions.code_expiration: This code will expire in %{expiration}. Do not share it with anyone.
+user_mailer.email_confirmation_instructions.code_intro: '%{intro} Enter this one-time code on the page where you started creating your account:'
+user_mailer.email_confirmation_instructions.code_or_link: You can also click the link below or copy and paste the entire link into your browser.
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: Trying to change your email address?
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Thanks for submitting your email address.
 user_mailer.email_confirmation_instructions.footer: This link will expire in %{confirmation_period}.

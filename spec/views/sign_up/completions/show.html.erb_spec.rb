@@ -300,6 +300,28 @@ RSpec.describe 'sign_up/completions/show.html.erb' do
       )
     end
 
+    context 'when the request has stepped down' do
+      let(:request_has_stepped_down) { true }
+      let(:decrypted_pii) { Pii::Attributes.new }
+      let(:requested_attributes) { %i[email] }
+
+      it 'says identity was not verified instead of "Identity verified"' do
+        heading = t('titles.sign_up.completion_stepped_down', sp: service_provider.friendly_name)
+        expect(rendered).to have_css('.auth--form-page h1', text: heading)
+        expect(rendered).not_to have_content(t('nds.completions.heading_idv'))
+        expect(view.content_for(:title)).to eq(heading)
+        expect(view_context.strip_tags(rendered)).to include(
+          view_context.strip_tags(
+            t(
+              'help_text.requested_attributes.stepped_down_html',
+              app_name: APP_NAME,
+              sp_html: service_provider.friendly_name,
+            ),
+          ),
+        )
+      end
+    end
+
     context 'when identity verification was not requested' do
       let(:idv_requested) { false }
       let(:requested_attributes) { %i[email] }

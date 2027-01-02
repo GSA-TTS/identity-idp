@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'IdV phone number input', :js do
+RSpec.feature 'IdV phone number input', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
 
   before do

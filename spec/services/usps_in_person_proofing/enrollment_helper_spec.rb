@@ -257,4 +257,74 @@ RSpec.describe UspsInPersonProofing::EnrollmentHelper do
       end
     end
   end
+
+  describe '.localized_hours' do
+    it 'shows hours as USPS sends them in the current locale' do
+      expect(described_class.localized_hours('9:00 AM - 5:00 PM')).to eq('9:00 AM – 5:00 PM')
+      I18n.with_locale(:fr) do
+        expect(described_class.localized_hours('9:00 AM - 5:00 PM')).to eq('9 h 00 AM – 5 h 00 PM')
+        expect(described_class.localized_hours('Closed')).to eq('Fermé')
+      end
+    end
+
+    it 'reads hours that were saved in French' do
+      expect(described_class.localized_hours('9 h 00 AM – 5 h 00 PM')).to eq('9:00 AM – 5:00 PM')
+      expect(described_class.localized_hours('8 h 30 AM – 12 h 00 PM')).to eq('8:30 AM – 12:00 PM')
+      expect(described_class.localized_hours('Fermé')).to eq('Closed')
+      I18n.with_locale(:fr) do
+        expect(described_class.localized_hours('9 h 00 AM – 5 h 00 PM'))
+          .to eq('9 h 00 AM – 5 h 00 PM')
+      end
+    end
+
+    it 'shows hours it cannot read as they are' do
+      expect(described_class.localized_hours(nil)).to be_nil
+      expect(described_class.localized_hours('Open 24 Hours')).to eq('Open 24 Hours')
+      expect(described_class.localized_hours('9:00 AM - late')).to eq('9:00 AM - late')
+    end
+  end
+
+  describe '.usps_hours' do
+    it 'keeps hours as USPS sends them' do
+      expect(described_class.usps_hours('9:00 AM - 5:00 PM')).to eq('9:00 AM - 5:00 PM')
+      expect(described_class.usps_hours('12:00 PM - 12:30 AM')).to eq('12:00 PM - 12:30 AM')
+      expect(described_class.usps_hours('9 AM - 5 PM')).to eq('9:00 AM - 5:00 PM')
+      expect(described_class.usps_hours('Closed')).to eq('Closed')
+    end
+
+    it 'reads the hours that the location search shows in each locale' do
+      %i[en es fr zh].each do |locale|
+        shown = I18n.with_locale(locale) do
+          [
+            described_class.localized_hours('8:30 AM - 12:00 PM'),
+            described_class.localized_hours('Closed'),
+          ]
+        end
+
+        expect(shown.map { |hours| described_class.usps_hours(hours) })
+          .to eq(['8:30 AM - 12:00 PM', 'Closed']), "in #{locale}: #{shown}"
+      end
+    end
+
+    it 'reads times with the translated words for AM and PM' do
+      %i[en es fr zh].each do |locale|
+        shown = I18n.with_locale(locale) do
+          [Time.utc(2000, 1, 1, 9), Time.utc(2000, 1, 1, 17)]
+            .map { |time| I18n.l(time, format: :event_time) }.join(' – ')
+        end
+
+        expect(described_class.usps_hours(shown))
+          .to eq('9:00 AM - 5:00 PM'), "in #{locale}: #{shown}"
+      end
+    end
+
+    it 'keeps hours it cannot read as they are' do
+      expect(described_class.usps_hours(nil)).to be_nil
+      expect(described_class.usps_hours('')).to eq('')
+      expect(described_class.usps_hours('Open 24 Hours')).to eq('Open 24 Hours')
+      expect(described_class.usps_hours('9:00 AM - 5:00 PM - 8:00 PM'))
+        .to eq('9:00 AM - 5:00 PM - 8:00 PM')
+      expect(described_class.usps_hours('13:00 PM - 5:00 PM')).to eq('13:00 PM - 5:00 PM')
+    end
+  end
 end
