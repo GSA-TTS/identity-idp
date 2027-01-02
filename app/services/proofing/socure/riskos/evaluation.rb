@@ -25,6 +25,11 @@ module Proofing
           body['eval_status'] == 'evaluation_paused'
         end
 
+        # @return [Boolean] whether RiskOS finished running the workflow
+        def completed?
+          body['eval_status'] == 'evaluation_completed'
+        end
+
         # @param [Array<String>] modules any of the Socure modules that count as this check
         # @return [Enrichment] the successful check
         # @raise [CheckFailedError] if the check is missing or failed

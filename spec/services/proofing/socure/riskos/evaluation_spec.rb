@@ -129,6 +129,18 @@ RSpec.describe Proofing::Socure::Riskos::Evaluation do
     end
   end
 
+  describe '#completed?' do
+    it 'is true for a completed evaluation' do
+      expect(evaluation).to be_completed
+    end
+
+    it 'is false while RiskOS is still running' do
+      body['eval_status'] = 'evaluation_in_process'
+
+      expect(evaluation).to_not be_completed
+    end
+  end
+
   describe '#analytics_attributes' do
     it 'returns the RiskOS decision without any submitted or returned PII' do
       expect(evaluation.analytics_attributes).to eq(

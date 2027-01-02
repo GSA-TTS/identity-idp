@@ -16,10 +16,10 @@ class SocureRiskosEvaluationJob < ApplicationJob
     @document_capture_session = DocumentCaptureSession.find_by(uuid: document_capture_session_uuid)
     @eval_id = eval_id
 
-    # The user may have started another capture since. The link is the last thing this job clears,
-    # so without one this evaluation was already handled.
+    # The user may have started another capture since, which also forgets the last result. So if
+    # there is a result, this evaluation was already handled.
     return if document_capture_session&.socure_riskos_eval_id != eval_id
-    return if document_capture_session.socure_docv_capture_app_url.blank?
+    return if document_capture_session.load_result.present?
 
     max_retries = async ? Proofing::Socure::Riskos::Client::MAX_RETRIES : 0
     evaluation = Proofing::Socure::Riskos::Client
@@ -27,8 +27,9 @@ class SocureRiskosEvaluationJob < ApplicationJob
       .fetch_evaluation(eval_id:, max_retries:)
     return if evaluation.paused?
 
-    # An expired link or declined consent is not an attempt, and has no result to get.
-    if evaluation.capture_completed?
+    # An expired link or declined consent is not an attempt, and has no result to get. RiskOS may
+    # also still be running. Then the webhook gets the result later.
+    if evaluation.completed? && evaluation.capture_completed?
       count_attempt
       SocureDocvResultsJob.perform_now(
         document_capture_session_uuid:,
@@ -40,7 +41,8 @@ class SocureRiskosEvaluationJob < ApplicationJob
     clear_used_link
   rescue Proofing::TimeoutError, Proofing::Socure::Riskos::Error => err
     NewRelic::Agent.notice_error(err)
-    retry_riskos_later(err) if async
+    # When the wait page gives up, a retry needs a new link.
+    async ? retry_riskos_later(err) : clear_used_link
   end
 
   private

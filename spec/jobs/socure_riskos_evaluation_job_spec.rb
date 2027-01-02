@@ -12,10 +12,18 @@ RSpec.describe SocureRiskosEvaluationJob do
     )
   end
 
-  def perform
+  def perform(**)
     described_class.new.perform(
       document_capture_session_uuid: document_capture_session.uuid,
       eval_id: 'eval-id',
+      **,
+    )
+  end
+
+  # What SocureDocvResultsJob does in the end
+  def store_result
+    document_capture_session.reload.store_result_from_response(
+      DocAuth::Response.new(success: true), attempt: 1
     )
   end
 
@@ -62,6 +70,7 @@ RSpec.describe SocureRiskosEvaluationJob do
     end
 
     it 'does nothing when it runs again for an evaluation it already handled' do
+      allow(SocureDocvResultsJob).to receive(:perform_now) { store_result }
       2.times { perform }
 
       expect(attempts).to eq(1)
@@ -144,6 +153,29 @@ RSpec.describe SocureRiskosEvaluationJob do
     end
   end
 
+  context 'when RiskOS is still running' do
+    before { evaluation['eval_status'] = 'evaluation_in_process' }
+
+    it_behaves_like 'a capture without an attempt or a result'
+
+    it 'clears the link when the wait page gives up, so that a retry gets a new one' do
+      perform(async: false)
+
+      expect(stored_link).to be_nil
+    end
+
+    it 'gets the result once the webhook says that RiskOS is done' do
+      perform(async: false)
+      expect(SocureDocvResultsJob).to_not have_received(:perform_now)
+
+      evaluation['eval_status'] = 'evaluation_completed'
+      perform
+
+      expect(attempts).to eq(1)
+      expect(SocureDocvResultsJob).to have_received(:perform_now).once
+    end
+  end
+
   context 'when the user has started another capture since' do
     before { document_capture_session.update!(socure_riskos_eval_id: 'newer-eval-id') }
 
@@ -168,6 +200,39 @@ RSpec.describe SocureRiskosEvaluationJob do
       expect { perform }.to_not raise_error
       expect(NewRelic::Agent).to have_received(:notice_error).with(Proofing::TimeoutError)
       expect(stored_link).to eq(link)
+    end
+
+    it 'clears the link when the wait page gives up, so that a retry gets a new one' do
+      perform(async: false)
+
+      expect(stored_link).to be_nil
+    end
+
+    it 'gets the result if the webhook comes after the wait page gave up' do
+      perform(async: false)
+      stub_request(:get, evaluation_url).to_return(
+        status: 200,
+        body: evaluation.to_json,
+        headers: { 'Content-Type' => 'application/json' },
+      )
+      perform
+
+      expect(attempts).to eq(1)
+      expect(SocureDocvResultsJob).to have_received(:perform_now).once
+    end
+
+    it 'keeps the link to a newer capture when the wait page gives up' do
+      stub_request(:get, evaluation_url).to_return do
+        DocumentCaptureSession.find(document_capture_session.id).update!(
+          socure_riskos_eval_id: 'newer-eval-id',
+          socure_docv_capture_app_url: 'https://verify.socure.test/newer',
+        )
+        raise Faraday::TimeoutError
+      end
+
+      perform(async: false)
+
+      expect(stored_link).to eq('https://verify.socure.test/newer')
     end
   end
 
