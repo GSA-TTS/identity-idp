@@ -1,8 +1,10 @@
 require 'rails_helper'
 require 'event_summarizer/idv_matcher'
+require 'reporting/sp_proofing_events_by_uuid'
 
 # RiskOS results keep the legacy vendor names and result shapes, so reporting that reads them needs
-# no changes. These examples run real RiskOS answers through each report.
+# no changes. These examples run real RiskOS answers through each report. Webhooks are different:
+# RiskOS sends the steps of a capture as notes, not as event types.
 RSpec.describe 'Socure RiskOS results in reporting' do
   let(:evaluation_url) { 'https://riskos.sandbox.socure.test/api/evaluation' }
   let(:user_uuid) { SecureRandom.uuid }
@@ -218,6 +220,20 @@ RSpec.describe 'Socure RiskOS results in reporting' do
           a_string_matching(/\ASocure DocV request failed.*R819: Document fails liveness check/m),
         ],
       )
+    end
+  end
+
+  describe 'the steps of a capture in the partner report of proofing events' do
+    it 'looks for the notes that RiskOS webhooks log' do
+      query = Reporting::SpProofingEventsByUuid.new(
+        issuers: [service_provider.issuer],
+        agency_abbreviation: 'GSA',
+        time_range: 1.day.ago..Time.zone.now,
+      ).query(after_row: nil)
+      notes = query.scan(/capture_progress = '([^']+)'/).flatten
+
+      expect(notes).to eq(['Document Front Uploaded', 'Document Selfie Uploaded'])
+      expect(SocureRiskosWebhookController::CAPTURE_PROGRESS_NOTES).to include(*notes)
     end
   end
 end
