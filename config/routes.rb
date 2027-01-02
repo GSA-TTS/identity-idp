@@ -68,6 +68,12 @@ Rails.application.routes.draw do
     get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
   end
 
+  # Metadata at an address that stays the same. The year is optional in the routes below, so
+  # this has to come first.
+  constraints(->(_request) { IdentityConfig.store.saml_metadata_without_year_enabled }) do
+    get '/api/saml/metadata' => 'saml_metadata#show', format: false, as: :saml_metadata
+  end
+
   # SAML secret rotation paths
   constraints(path_year: SamlEndpoint.suffixes) do
     get '/api/saml/metadata(:path_year)' => 'saml_idp#metadata', format: false, as: :api_saml_metadata
