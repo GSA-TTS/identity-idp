@@ -40,6 +40,11 @@ module EventSummarizer
         name: 'True ID',
         evaluator_module: EventSummarizer::VendorResultEvaluators::TrueId,
       },
+      'TrueID DDP' => {
+        id: :trueid,
+        name: 'True ID',
+        evaluator_module: EventSummarizer::VendorResultEvaluators::TrueId,
+      },
       'Socure' => {
         id: :socure_docv,
         name: 'Socure DocV',
