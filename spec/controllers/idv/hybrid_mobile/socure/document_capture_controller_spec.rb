@@ -471,6 +471,30 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
       end
     end
 
+    context 'when the user is rate limited' do
+      let(:response_body) do
+        {
+          referenceId: '123ab45d-2e34-46f3-8d17-6f540ae90303',
+          data: {
+            docvTransactionToken: '176dnc45d-2e34-46f3-82217-6f540ae90673',
+            url: 'https://verify.socure.test/',
+          },
+        }
+      end
+
+      before do
+        RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+      end
+
+      it 'redirects to capture complete without starting a capture' do
+        get(:show)
+
+        expect(response).to redirect_to(idv_hybrid_mobile_capture_complete_url)
+        expect(WebMock).not_to have_requested(:post, fake_socure_endpoint)
+        expect(document_capture_session.reload.socure_docv_capture_app_url).to be_nil
+      end
+    end
+
     context 'when socure error encountered' do
       let(:fake_socure_endpoint) { 'https://fake-socure.test/' }
       let(:failed_response_body) do

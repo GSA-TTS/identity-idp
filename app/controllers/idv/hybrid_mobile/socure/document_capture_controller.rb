@@ -26,6 +26,7 @@ module Idv
         def show
           if rate_limiter.limited?
             redirect_to idv_hybrid_mobile_capture_complete_url
+            return
           end
 
           analytics.idv_doc_auth_document_capture_visited(**analytics_arguments)
