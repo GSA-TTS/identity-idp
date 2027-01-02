@@ -25,7 +25,7 @@ describe('ManageableAuthenticatorElement', () => {
         reauthentication-url="#reauthenticate"
       >
         <script type="application/json" class="manageable-authenticator__strings">
-          {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted"}
+          {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted","requestFailed":"Something went wrong"}
         </script>
         <div class="manageable-authenticator__edit" tabindex="-1" role="group" aria-labelledby="manageable-authenticator-manage-accessible-label-configuration-123">
           <div class="usa-alert manageable-authenticator__alert" tabindex="-1" role="status">
@@ -316,6 +316,34 @@ describe('ManageableAuthenticatorElement', () => {
       });
     });
 
+    [
+      { name: 'an unreadable response', handler: () => new HttpResponse('Error', { status: 500 }) },
+      { name: 'no response', handler: () => HttpResponse.error() },
+    ].forEach(({ name, handler }) => {
+      context(`${name} from server when submitting rename`, () => {
+        it('displays a general error and stops the spinner', async () => {
+          server.use(http.put('/api/manage', handler));
+          const element = createElement();
+
+          await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+          await waitFor(() =>
+            expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+          );
+
+          await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+          const button = screen.getByRole('button', { name: 'Save' });
+          await userEvent.click(button);
+
+          await waitFor(() =>
+            expect(element.querySelector('.usa-alert__text')!.textContent).to.equal(
+              'Something went wrong',
+            ),
+          );
+          expect(button.closest('.spinner-button--spinner-active')).not.to.exist();
+        });
+      });
+    });
+
     context('with reauthentication required', () => {
       it('redirects the user to reauthenticate', async () => {
         const element = createElement();
@@ -437,6 +465,34 @@ describe('ManageableAuthenticatorElement', () => {
       });
     });
 
+    [
+      { name: 'an unreadable response', handler: () => new HttpResponse('Error', { status: 500 }) },
+      { name: 'no response', handler: () => HttpResponse.error() },
+    ].forEach(({ name, handler }) => {
+      context(`${name} from server when deleting`, () => {
+        it('displays a general error and stops the spinner', async () => {
+          server.use(http.delete('/api/manage', handler));
+          const element = createElement();
+
+          await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+          await waitFor(() =>
+            expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+          );
+
+          sandbox.stub(window, 'confirm').returns(true);
+          const button = screen.getByRole('button', { name: 'Delete' });
+          await userEvent.click(button);
+
+          await waitFor(() =>
+            expect(element.querySelector('.usa-alert__text')!.textContent).to.equal(
+              'Something went wrong',
+            ),
+          );
+          expect(button.closest('.spinner-button--spinner-active')).not.to.exist();
+        });
+      });
+    });
+
     context('with reauthentication required', () => {
       it('redirects the user to reauthenticate', async () => {
         const element = createElement();
@@ -467,7 +523,7 @@ describe('ManageableAuthenticatorElement', () => {
           inline-rename
         >
           <script type="application/json" class="manageable-authenticator__strings">
-            {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted"}
+            {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted","requestFailed":"Something went wrong"}
           </script>
           ${
             toast

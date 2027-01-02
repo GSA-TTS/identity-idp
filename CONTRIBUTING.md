@@ -102,6 +102,24 @@ scanner, `make setup` leaves them as they are, and `make hooks` runs both.
 If a check is wrong for what you're doing, such as when you need a fix from `main` to get CI to pass,
 add `--no-verify` to the command.
 
+### Dependency age policy
+
+To limit exposure to supply chain attacks, such as a hijacked maintainer account publishing a
+malicious release, new versions of npm packages and Ruby gems must be at least 7 days old before
+we adopt them. Most compromised releases are found and pulled from the registry within that time.
+
+- `make lint_dependency_age` checks every package version that a branch adds to `package-lock.json`
+  or `Gemfile.lock` against its publish date, and the `check_dependency_age` CI job runs it on pull
+  requests. Versions already on `main` are not rechecked.
+- `.npmrc` sets `min-release-age=7`, so recent versions of npm skip versions newer than 7 days
+  when resolving new dependencies. Bundler has no equivalent, so pick an older gem version by hand
+  if the check fails.
+
+`@18f/identity-design-system` is our own package, so its releases can be used right away.
+
+If an urgent security fix needs a version newer than 7 days, add it with a reason to `EXCEPTIONS` in
+`scripts/check-dependency-age.mjs`, and remove the entry once the version is old enough.
+
 ### Analytics for new user-facing behavior
 
 When a change adds or changes something a person can act on (a button, link, step, or option that can

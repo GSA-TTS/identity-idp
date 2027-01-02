@@ -172,34 +172,25 @@ class ApplicationController < ActionController::Base
   end
 
   def resolve_nds_layout
-    return false if cookies[:nds_layout] == 'opt_out'
-
-    remember_nds_layout_for_allowed_sp
-
-    if IdentityConfig.store.ui_test_bucket_params_enabled
-      case params[:ui_test_bucket]
-      when 'nds', 'legacy'
-        cookies[:ui_test_bucket] = { value: params[:ui_test_bucket], httponly: true }
-      when 'clear'
-        cookies.delete(:ui_test_bucket)
-      end
-
-      return true if params[:ui_test_bucket] == 'nds'
-      return false if params[:ui_test_bucket] == 'legacy'
-      return true if cookies[:ui_test_bucket] == 'nds'
-      return false if cookies[:ui_test_bucket] == 'legacy'
+    layout = NDSLayout.new(request:, issuer: current_sp&.issuer)
+    remember_ui_test_bucket
+    if layout.remember?
+      cookies.permanent[NDSLayout::COOKIE] = { value: NDSLayout::NDS, httponly: true }
     end
 
-    cookies[:nds_layout] == 'nds'
+    layout.nds?
   end
 
-  def remember_nds_layout_for_allowed_sp
-    return if cookies[:nds_layout] == 'nds'
+  def remember_ui_test_bucket
+    return unless IdentityConfig.store.ui_test_bucket_params_enabled
+    return if cookies[NDSLayout::COOKIE] == NDSLayout::OPT_OUT
 
-    allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers
-    return unless allowed_issuers.include?(current_sp&.issuer)
-
-    cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
+    case params[:ui_test_bucket]
+    when NDSLayout::NDS, NDSLayout::LEGACY
+      cookies[:ui_test_bucket] = { value: params[:ui_test_bucket], httponly: true }
+    when 'clear'
+      cookies.delete(:ui_test_bucket)
+    end
   end
 
   def attempts_api_enabled_for_session?
