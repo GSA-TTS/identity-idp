@@ -13,6 +13,7 @@ RSpec.describe ProofingAgentJob, type: :job do
   end
   let(:result_id) { SecureRandom.uuid }
   let(:attempts_api_tracker) { AttemptsApiTrackingHelper::FakeAttemptsTracker.new }
+  let(:fraud_ops_tracker) { AttemptsApiTrackingHelper::FakeAttemptsTracker.new }
   let(:attempts_api_pii) do
     {
       first_name: pii[:first_name],
@@ -79,6 +80,7 @@ RSpec.describe ProofingAgentJob, type: :job do
       ActiveJob::Base.queue_adapter.performed_jobs.clear
       allow(attempts_api_tracker).to receive(:idv_proofing_agent_verification_submitted)
       allow(AttemptsApi::Tracker).to receive(:new).and_return(attempts_api_tracker)
+      allow(FraudOps::Tracker).to receive(:new).and_return(fraud_ops_tracker)
       allow(Idv::ProofingAgent::FailureEmailUserSet).to receive(:new).and_return(
         failure_email_users,
       )
@@ -167,8 +169,21 @@ RSpec.describe ProofingAgentJob, type: :job do
       end
 
       it 'tracks the proofing attempt' do
+        expect(fraud_ops_tracker).to receive(:idv_proofing_agent_verification_submitted).with(
+          user_id: user.id,
+          success: true,
+          transaction_id:,
+          pii: attempts_api_pii,
+          failure_reason: nil,
+        )
         perform
 
+        expect(FraudOps::Tracker).to have_received(:new).with(
+          request: nil,
+          user:,
+          sp: service_provider,
+          cookie_device_uuid: nil,
+        )
         expect(attempts_api_tracker).to have_received(:idv_proofing_agent_verification_submitted)
           .with(
             user_id: user.id,

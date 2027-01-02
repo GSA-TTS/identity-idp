@@ -14,6 +14,7 @@ RSpec.describe ProofingAgentThreatMetrixJob, type: :job do
   let(:threatmetrix_response) { LexisNexisFixtures.threatmetrix_success_response_json }
   let(:threatmetrix_stub) { stub_threatmetrix_request(threatmetrix_response) }
   let(:attempts_api_tracker) { AttemptsApiTrackingHelper::FakeAttemptsTracker.new }
+  let(:fraud_ops_tracker) { AttemptsApiTrackingHelper::FakeAttemptsTracker.new }
   let(:job_analytics) { FakeAnalytics.new }
   let(:applicant_pii) do
     {
@@ -25,6 +26,7 @@ RSpec.describe ProofingAgentThreatMetrixJob, type: :job do
   before do
     allow(attempts_api_tracker).to receive(:idv_device_risk_assessment)
     allow(AttemptsApi::Tracker).to receive(:new).and_return(attempts_api_tracker)
+    allow(FraudOps::Tracker).to receive(:new).and_return(fraud_ops_tracker)
     allow(IdentityConfig.store).to receive_messages(
       {
         attempts_api_enabled: true,
@@ -61,10 +63,21 @@ RSpec.describe ProofingAgentThreatMetrixJob, type: :job do
       let(:proofing_agent_device_profiling) { :enabled }
 
       it 'logs a successful result' do
+        expect(fraud_ops_tracker).to receive(:idv_device_risk_assessment).with(
+          success: true,
+          device_fingerprint:,
+          failure_reason: nil,
+        )
         threatmetrix_stub
 
         perform
 
+        expect(FraudOps::Tracker).to have_received(:new).with(
+          request: nil,
+          user:,
+          sp: current_sp,
+          cookie_device_uuid: nil,
+        )
         expect(job_analytics).to have_logged_event(
           :idv_proofing_agent_tmx_result,
           hash_including(
