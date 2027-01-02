@@ -21,7 +21,7 @@ module Idv
       end
 
       def change_password_url
-        edit_user_password_url
+        new_user_password_url
       end
 
       # In the same time zone as the date in the success email

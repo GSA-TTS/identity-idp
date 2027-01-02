@@ -69,8 +69,8 @@ RSpec.describe Idv::ProofingAgent::AgentProofingSucceededPresenter do
   end
 
   describe '#change_password_url' do
-    it 'links to the devise edit-password route' do
-      expect(presenter.change_password_url).to include('users/password/edit')
+    it 'links to the password reset request form' do
+      expect(presenter.change_password_url).to include('users/password/new')
     end
   end
 
