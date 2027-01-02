@@ -97,6 +97,7 @@ Rails.application.routes.draw do
   # SAML route: a glob placed earlier would shadow them.
   get '/api/saml/*rest' => 'saml_decommissioned#show', as: :saml_decommissioned
 
+  get '/api/service_provider' => 'service_provider#show', as: :service_provider_live_settings
   post '/api/service_provider' => 'service_provider#update'
   post '/api/verify/images' => 'idv/image_uploads#create'
   post '/api/logger' => 'frontend_log#create'

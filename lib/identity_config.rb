@@ -582,6 +582,7 @@ module IdentityConfig
     config.add(:second_mfa_reminder_sign_in_count, type: :integer)
     config.add(:secret_key_base, type: :string)
     config.add(:seed_agreements_data, type: :boolean)
+    config.add(:service_provider_live_settings_enabled, type: :boolean)
     config.add(:service_provider_request_ttl_hours, type: :integer)
     config.add(:ses_configuration_set_name, type: :string)
     config.add(:session_check_delay, type: :integer)

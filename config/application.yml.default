@@ -553,6 +553,7 @@ second_mfa_reminder_account_age_in_days: 30
 second_mfa_reminder_sign_in_count: 10
 secret_key_base:
 seed_agreements_data: true
+service_provider_live_settings_enabled: false
 service_provider_request_ttl_hours: 24
 ses_configuration_set_name: ''
 session_check_delay: 30
