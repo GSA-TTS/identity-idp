@@ -1,35 +1,51 @@
 require 'rails_helper'
 
-RSpec.describe 'app/assets/stylesheets/nds/_fonts.scss' do
+RSpec.describe 'Inter in nds_application.css' do
+  # @return [Array<Range>] such as U+131, U+2000-206F or U+?? in the built CSS
   def ranges(list)
     list.split(',').map do |part|
       first, last = part.strip.delete_prefix('U+').split('-')
-      first.hex..(last || first).hex
+      first.tr('?', '0').hex..(last || first.tr('?', 'F')).hex
     end
   end
 
-  let(:scss) { Rails.root.join('app/assets/stylesheets/nds/_fonts.scss').read }
-  let(:latin_range) { ranges(scss[/\$inter-latin-range:([^;]+);/m, 1]) }
+  def covers?(face, char)
+    face[:ranges].any? { |range| range.cover?(char.ord) }
+  end
 
-  it 'keeps every character of our content in the Latin Inter file' do
+  # The Inter faces that the browser gets, by file name
+  let(:faces) do
+    css = Rails.application.assets.load_path.find('nds_application.css').compiled_content
+    css.scan(/@font-face\s*\{([^}]*)\}/).flatten.grep(/font-family:\s*["']?Inter/).map do |face|
+      {
+        file: face[%r{/inter/([\w-]+)-\h+\.woff2}, 1],
+        ranges: ranges(face[/unicode-range:([^;}]+)/, 1] || 'U+0-10FFFF'),
+      }
+    end
+  end
+  let(:latin_face) { faces.find { |face| face[:file] == 'InterVariable-latin' } }
+  let(:full_face) { faces.find { |face| face[:file] == 'InterVariable' } }
+
+  it 'keeps every character of our content in the Latin file' do
     # glyphs.txt is every character in our locale data (see lint_font_glyphs in the Makefile).
     # Inter has no Chinese characters, so those use the next font in any case.
     characters = Rails.root.join('app/assets/fonts/glyphs.txt').read.chomp.chars.uniq
       .reject { |char| char.match?(/\p{Han}|[\u3000-\u303F\uFF00-\uFFEF]/) }
 
-    outside = characters.reject { |char| latin_range.any? { |range| range.cover?(char.ord) } }
-
-    expect(outside).to be_empty
+    expect(characters.reject { |char| covers?(latin_face, char) }).to be_empty
   end
 
-  it 'gives the full Inter file only characters outside the Latin range' do
-    full_face = scss.split('@font-face').find do |face|
-      face.include?("'/inter/InterVariable.woff2'")
-    end
-    full_range = ranges(full_face[/unicode-range:([^;]+);/m, 1])
-
-    overlap = full_range.flat_map(&:to_a) & latin_range.flat_map(&:to_a)
+  it 'gives the full file only characters outside the Latin range' do
+    overlap = full_face[:ranges].flat_map(&:to_a) & latin_face[:ranges].flat_map(&:to_a)
 
     expect(overlap).to be_empty
+  end
+
+  it 'has no face that the browser would download to look for Chinese characters' do
+    expect(faces.pluck(:file)).to contain_exactly(
+      'InterVariable-latin', 'InterVariable', 'InterVariable-Italic',
+      'Inter-Regular', 'Inter-SemiBold', 'Inter-Bold'
+    )
+    expect(faces.select { |face| %w[中 文 。 ，].any? { |char| covers?(face, char) } }).to be_empty
   end
 end

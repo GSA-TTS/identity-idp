@@ -553,7 +553,7 @@ Font files are optimized to remove unused character data. If a new character is 
 
 At this point, your working directory should reflect changes to all of the files within `app/assets/fonts/public-sans`, and new or removed characters in `app/assets/fonts/glyphs.txt`. These changes should be committed to resolve the lint failure for character data.
 
-The refreshed design (NDS) uses Inter. `app/assets/fonts/inter/InterVariable-latin.woff2` is `InterVariable.woff2` reduced to the Latin `unicode-range` in `app/assets/stylesheets/nds/_fonts.scss`, with the OpenType features that the NDS styles use (`case`, `cv01`, `cv10`, `ss07`, `ss08`, `tnum`, plus the defaults). If `make lint_font_glyphs` finds a new character outside that range, add it to the range in `_fonts.scss` (and remove it from the second face's range), then make the file again with fonttools 4.69.1:
+The refreshed design (NDS) uses Inter. `app/assets/fonts/inter/InterVariable-latin.woff2` is `InterVariable.woff2` reduced to the Latin `unicode-range` in `app/assets/stylesheets/nds/_fonts.scss`, with the OpenType features that the NDS styles use (`case`, `cv01`, `cv10`, `ss07`, `ss08`, `tnum`, plus the defaults). If `make lint_font_glyphs` finds a new character outside that range, add it to the range in `_fonts.scss` (and remove it from `$inter-other-range`), then make the file again with fonttools 4.69.1:
 
 ```
 uvx --from 'fonttools[woff]==4.69.1' pyftsubset app/assets/fonts/inter/InterVariable.woff2 \
