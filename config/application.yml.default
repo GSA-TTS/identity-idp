@@ -530,6 +530,9 @@ reset_password_email_max_attempts: 20
 reset_password_email_window_in_minutes: 60
 reset_password_on_auth_fraud_event: true
 risc_notifications_local_enabled: false
+risc_notifications_max_attempts: 11
+risc_notifications_pause_after_failures: 50
+risc_notifications_pause_in_minutes: 15
 risc_notifications_rate_limit_interval: 60
 risc_notifications_rate_limit_max_requests: 1_000
 risc_notifications_rate_limit_overrides: '{"https://example.com/push":{"interval":120,"max_requests":10000}}'

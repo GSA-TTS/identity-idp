@@ -9141,22 +9141,25 @@ module AnalyticsEvents
     )
   end
 
-  # Tracks when risc security event is pushed
+  # Tracks when a risc security event is delivered, or when it is given up on
   # @param [String] client_id
   # @param [String] event_type
   # @param [Boolean] success
   # @param [Integer] status
   # @param [String] error
+  # @param [Integer] attempts How many times the event was sent
   def risc_security_event_pushed(
     client_id:,
     event_type:,
     success:,
+    attempts: nil,
     status: nil,
     error: nil,
     **extra
   )
     track_event(
       :risc_security_event_pushed,
+      attempts:,
       client_id:,
       error:,
       event_type:,
