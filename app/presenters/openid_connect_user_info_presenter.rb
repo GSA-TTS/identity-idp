@@ -34,6 +34,7 @@ class OpenidConnectUserInfoPresenter
       info[:document_metadata] = proofing_data.document_metadata
     end
     info.merge!(site_key_attributes) if scoper.site_key_requested? && site_key_releasable?
+    info.merge!(acting_for_attributes)
     info.merge!(x509_attributes) if scoper.x509_scopes_requested?
     info[:verified_at] = verified_at if scoper.verified_at_requested?
     info[:ial] = authn_context_resolver.asserted_ial_acr
@@ -124,6 +125,24 @@ class OpenidConnectUserInfoPresenter
         image_type: a.image_type,
       )
     end
+  end
+
+  # Who the user signed in for, if it isn't themselves. `sub` stays the user, so a service that
+  # doesn't know this claim never takes them for the person. `act` is from RFC 8693. This is looked
+  # up every time, so it is gone as soon as either of the two ends the grant.
+  def acting_for_attributes
+    grant = identity.representative_grant
+    person_identity = grant.person_identity if grant&.active?
+    return {} if person_identity.nil?
+
+    {
+      acting_for: {
+        sub: uuid_from_sp_identity(person_identity),
+        act: { sub: uuid_from_sp_identity(identity) },
+        scope: grant.scopes.join(' '),
+        exp: grant.expires_at.to_i,
+      },
+    }
   end
 
   def proofing_data

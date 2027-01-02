@@ -59,6 +59,17 @@ RSpec.describe IdentityLinker do
       expect(last_identity.verified_attributes).to eq(verified_attributes)
     end
 
+    it 'forgets at the next sign-in who the user acted for' do
+      representative_grant = create(:representative_grant, :approved, representative: user)
+      linker = IdentityLinker.new(user, service_provider)
+
+      linker.link_identity(representative_grant:)
+      expect(user.reload.last_identity.representative_grant).to eq(representative_grant)
+
+      linker.link_identity
+      expect(user.reload.last_identity.representative_grant).to be_nil
+    end
+
     context 'identity.last_consented_at' do
       let(:now) { Time.zone.now }
       let(:six_months_ago) { 6.months.ago }

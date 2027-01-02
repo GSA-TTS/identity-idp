@@ -1365,3 +1365,33 @@ RSpec.describe OpenidConnectAuthorizeForm, 'the site_key scope' do
     end
   end
 end
+
+RSpec.describe OpenidConnectAuthorizeForm, 'the acting_for scope' do
+  subject(:form) do
+    OpenidConnectAuthorizeForm.new(client_id: service_provider.issuer, scope: 'openid acting_for')
+  end
+
+  context 'for a service where people can have a representative' do
+    let(:service_provider) { register_representative_service }
+
+    it 'is kept' do
+      expect(form.acting_for_requested?).to eq(true)
+    end
+
+    it 'is dropped while representatives are turned off' do
+      service_provider
+      allow(IdentityConfig.store).to receive(:representatives_enabled).and_return(false)
+
+      expect(form.acting_for_requested?).to eq(false)
+    end
+  end
+
+  context 'for any other service' do
+    let(:service_provider) { create(:service_provider, :active) }
+
+    it 'is dropped, like a scope that does not exist' do
+      expect(form.acting_for_requested?).to eq(false)
+      expect(form.scope).to eq(%w[openid])
+    end
+  end
+end

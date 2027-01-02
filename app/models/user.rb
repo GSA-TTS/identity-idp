@@ -39,6 +39,16 @@ class User < ApplicationRecord
   has_one :account_reset_request,
           class_name: 'DestructiveAccountResetRequest',
           dependent: :destroy
+  has_many :grants_as_person,
+           class_name: 'RepresentativeGrant',
+           foreign_key: :person_id,
+           dependent: :destroy,
+           inverse_of: :person
+  has_many :grants_as_representative,
+           class_name: 'RepresentativeGrant',
+           foreign_key: :representative_id,
+           dependent: :destroy,
+           inverse_of: :representative
   has_many :phone_configurations, dependent: :destroy, inverse_of: :user
   has_many :email_addresses, dependent: :destroy, inverse_of: :user
   has_many :webauthn_configurations, dependent: :destroy, inverse_of: :user

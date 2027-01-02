@@ -95,6 +95,26 @@ RSpec.describe EventDisavowalController do
           event_disavowal_password_reset_from_disavowal_form: { password: 'salty pickles' },
         }
       end
+
+      it 'ends what the user approved others to do for them, and no one else' do
+        ended = create(:representative_grant, :approved, person: event.user)
+        kept = create(:representative_grant, :approved)
+
+        post :create, params: {
+          disavowal_token: disavowal_token,
+          event_disavowal_password_reset_from_disavowal_form: { password: 'salty pickles' },
+        }
+
+        expect(ended.reload.ended_at).to be_present
+        expect(kept.reload.ended_at).to be_nil
+        expect(@analytics).to have_logged_event(
+          :representative_grant_ended,
+          issuer: ended.issuer,
+          grant_id: ended.uuid,
+          ended_by: 'person',
+        )
+        expect(event.user.events.representative_removed.count).to eq(1)
+      end
     end
 
     context 'with an invalid password' do

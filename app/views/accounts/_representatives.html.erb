@@ -1,0 +1,101 @@
+<% if nds_layout? %>
+  <section class="connected-services" aria-labelledby="representatives-heading">
+    <header class="connected-services__header">
+      <h2 id="representatives-heading" class="connected-services__heading">
+        <%= t('representatives.heading') %>
+      </h2>
+      <p class="connected-services__description"><%= t('representatives.description') %></p>
+    </header>
+
+    <%= render NDS::CardComponent.new(class: 'connected-services__panel card--elevated') do %>
+      <ul class="connected-services__rows usa-list--unstyled">
+        <% grants.each do |grant| %>
+          <li class="connected-service">
+            <div class="connected-service__row">
+              <div class="connected-service__content">
+                <p class="connected-service__title"><%= grant.representative_name %></p>
+                <p class="connected-service__meta"><%= grant.service.name %></p>
+                <% grant.scopes.each do |scope| %>
+                  <p class="connected-service__meta"><%= grant.service.description(scope) %></p>
+                <% end %>
+                <p class="connected-service__meta">
+                  <%= t('representatives.until', date: l(grant.expires_at, format: :event_date)) %>
+                </p>
+                <% if grant.last_used_at %>
+                  <p class="connected-service__meta">
+                    <%= t('representatives.last_used', date: l(grant.last_used_at, format: :event_date)) %>
+                  </p>
+                <% end %>
+              </div>
+              <div class="connected-service__actions">
+                <%= render ButtonComponent.new(
+                      url: account_representative_path(id: grant.uuid),
+                      variant: :secondary,
+                      size: :md,
+                      aria: {
+                        label: t('representatives.remove.heading', name: grant.representative_name),
+                      },
+                    ).with_content(t('representatives.remove.button')) %>
+              </div>
+            </div>
+          </li>
+        <% end %>
+        <li class="connected-service">
+          <div class="connected-service__row">
+            <div class="connected-service__content">
+              <p class="connected-service__title"><%= t('representatives.code.question') %></p>
+            </div>
+            <div class="connected-service__actions">
+              <%= render ButtonComponent.new(
+                    url: new_account_representative_path,
+                    variant: :secondary,
+                    size: :md,
+                  ).with_content(t('representatives.code.button')) %>
+            </div>
+          </div>
+        </li>
+      </ul>
+    <% end %>
+  </section>
+<% else %>
+  <h2 class="margin-top-6"><%= t('representatives.heading') %></h2>
+
+  <p><%= t('representatives.description') %></p>
+
+  <% if grants.any? %>
+    <div class="card border-bottom border-primary-light">
+      <ul class="add-list-reset border-bottom border-primary-light">
+        <% grants.each do |grant| %>
+          <li class="padding-1 border-top border-left border-right border-primary-light">
+            <h3 class="margin-top-0 margin-bottom-1"><%= grant.representative_name %></h3>
+            <p class="margin-y-0"><%= grant.service.name %></p>
+            <% grant.scopes.each do |scope| %>
+              <p class="margin-y-0"><%= grant.service.description(scope) %></p>
+            <% end %>
+            <p class="margin-y-0">
+              <%= t('representatives.until', date: l(grant.expires_at, format: :event_date)) %>
+            </p>
+            <% if grant.last_used_at %>
+              <p class="margin-y-0">
+                <%= t('representatives.last_used', date: l(grant.last_used_at, format: :event_date)) %>
+              </p>
+            <% end %>
+            <%= render ButtonComponent.new(
+                  url: account_representative_path(id: grant.uuid),
+                  outline: true,
+                  class: 'margin-top-1',
+                  aria: {
+                    label: t('representatives.remove.heading', name: grant.representative_name),
+                  },
+                ).with_content(t('representatives.remove.button')) %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <p class="margin-top-2">
+    <%= t('representatives.code.question') %>
+    <%= link_to(t('representatives.code.button'), new_account_representative_path) %>
+  </p>
+<% end %>

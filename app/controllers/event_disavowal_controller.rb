@@ -60,9 +60,24 @@ class EventDisavowalController < ApplicationController
 
   def handle_successful_password_reset
     EventDisavowal::DisavowEvent.new(disavowed_event).call
+    # Whoever was in the account could have approved someone to act for its owner
+    end_representative_grants
     send_password_reset_risc_event
     flash[:info] = t('devise.passwords.updated_not_active') if is_flashing_format?
     redirect_to new_user_session_url
+  end
+
+  def end_representative_grants
+    person = disavowed_event.user
+    RepresentativeGrant.where(person:, ended_at: nil).find_each do |grant|
+      grant.end!
+      analytics.representative_grant_ended(
+        issuer: grant.issuer,
+        grant_id: grant.uuid,
+        ended_by: 'person',
+      )
+      create_user_event(:representative_removed, person)
+    end
   end
 
   def send_password_reset_risc_event

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -438,6 +438,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.string "acr_values", comment: "sensitive=false"
     t.bigint "email_address_id", comment: "sensitive=false"
     t.datetime "biometric_sharing_consent_at", comment: "sensitive=false"
+    t.bigint "representative_grant_id", comment: "sensitive=false"
     t.index ["access_token"], name: "index_identities_on_access_token", unique: true
     t.index ["session_uuid"], name: "index_identities_on_session_uuid", unique: true
     t.index ["user_id", "service_provider"], name: "index_identities_on_user_id_and_service_provider", unique: true
@@ -626,6 +627,27 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.datetime "registered_at", precision: nil, comment: "sensitive=false"
     t.index ["registered_at"], name: "index_registration_logs_on_registered_at"
     t.index ["user_id"], name: "index_registration_logs_on_user_id", unique: true
+  end
+
+  create_table "representative_grants", force: :cascade do |t|
+    t.string "uuid", null: false, comment: "sensitive=false"
+    t.bigint "representative_id", null: false, comment: "sensitive=false"
+    t.bigint "person_id", comment: "sensitive=false"
+    t.string "encrypted_representative_name", null: false, comment: "sensitive=true"
+    t.string "encrypted_person_name", comment: "sensitive=true"
+    t.string "issuer", null: false, comment: "sensitive=false"
+    t.string "scopes", null: false, comment: "sensitive=false", array: true
+    t.string "code_fingerprint", comment: "sensitive=true"
+    t.datetime "approved_at", comment: "sensitive=false"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "ended_at", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.datetime "last_used_at", comment: "sensitive=false"
+    t.index ["code_fingerprint"], name: "index_representative_grants_on_code_fingerprint", unique: true
+    t.index ["person_id"], name: "index_representative_grants_on_person_id"
+    t.index ["representative_id"], name: "index_representative_grants_on_representative_id"
+    t.index ["uuid"], name: "index_representative_grants_on_uuid", unique: true
   end
 
   create_table "security_events", force: :cascade do |t|
@@ -892,6 +914,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
   add_foreign_key "integrations", "service_providers"
   add_foreign_key "partner_accounts", "agencies"
   add_foreign_key "partner_accounts", "partner_account_statuses"
+  add_foreign_key "representative_grants", "users", column: "person_id"
+  add_foreign_key "representative_grants", "users", column: "representative_id"
   add_foreign_key "site_keys", "users", on_delete: :cascade
   add_foreign_key "sts_resources", "service_providers", column: "issuer", primary_key: "issuer", validate: false
   add_foreign_key "user_consent_sts", "users"

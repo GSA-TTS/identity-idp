@@ -1,0 +1,101 @@
+<% service = @grant.service %>
+<% heading = t('representatives.approve.heading', name: @grant.representative_name) %>
+<% intro = t(
+     'representatives.approve.intro',
+     name: @grant.representative_name,
+     service: service.name,
+   ) %>
+<% days_options = Accounts::RepresentativeApprovalsController::DAYS.map do |days|
+     [days, t('representatives.until', date: l(days.days.from_now, format: :event_date))]
+   end %>
+<% self.title = heading %>
+
+<% if nds_layout? %>
+  <%= render NDS::FormPageComponent.new(title: heading, subtitle: intro) do |page| %>
+    <% if @error_message %>
+      <% page.with_alert do %>
+        <%= render AlertComponent.new(type: :error, message: @error_message) %>
+      <% end %>
+    <% end %>
+    <% page.with_body do %>
+      <%= form_with(url: account_representative_approval_path) do %>
+        <%= render NDS::StackComponent.new(kind: :form, align: :stretch) do %>
+          <fieldset class="usa-fieldset">
+            <legend class="usa-legend usa-legend--label">
+              <%= t('representatives.approve.scopes_legend') %>
+            </legend>
+            <% @grant.scopes.each do |scope| %>
+              <%= render NDS::CheckboxComponent.new(
+                    name: "scopes[#{scope}]",
+                    label: service.description(scope),
+                    checked: true,
+                    regular_label: true,
+                  ) %>
+            <% end %>
+          </fieldset>
+          <%= render NDS::RadioGroupComponent.new(
+                name: 'days',
+                legend: t('representatives.approve.days_legend'),
+                required: true,
+                aria: { invalid: false },
+              ) do |group| %>
+            <% days_options.each do |days, label| %>
+              <% group.with_option(value: days, label:) %>
+            <% end %>
+          <% end %>
+          <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+            <%= render ButtonComponent.new(type: :submit, full_width: true)
+                  .with_content(t('representatives.approve.button')) %>
+            <%= render ButtonComponent.new(
+                  url: account_connected_services_path,
+                  variant: :tertiary,
+                  full_width: true,
+                ).with_content(t('links.cancel')) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <% if @error_message %>
+    <%= render AlertComponent.new(type: :error, class: 'margin-bottom-4', message: @error_message) %>
+  <% end %>
+
+  <%= render PageHeadingComponent.new.with_content(heading) %>
+
+  <p><%= intro %></p>
+
+  <%= form_with(url: account_representative_approval_path) do %>
+    <fieldset class="usa-fieldset margin-top-4">
+      <legend class="usa-legend text-bold"><%= t('representatives.approve.scopes_legend') %></legend>
+      <% @grant.scopes.each do |scope| %>
+        <div class="usa-checkbox">
+          <%= check_box_tag("scopes[#{scope}]", '1', true, class: 'usa-checkbox__input') %>
+          <%= label_tag("scopes[#{scope}]", service.description(scope), class: 'usa-checkbox__label') %>
+        </div>
+      <% end %>
+    </fieldset>
+    <fieldset class="usa-fieldset margin-top-4">
+      <legend class="usa-legend text-bold"><%= t('representatives.approve.days_legend') %></legend>
+      <% days_options.each do |days, label| %>
+        <div class="usa-radio">
+          <%= radio_button_tag(
+                :days,
+                days,
+                false,
+                class: 'usa-radio__input',
+                required: true,
+                aria: { invalid: false },
+              ) %>
+          <%= label_tag("days_#{days}", label, class: 'usa-radio__label') %>
+        </div>
+      <% end %>
+    </fieldset>
+    <%= render ButtonComponent.new(type: :submit, big: true, wide: true, class: 'margin-top-4')
+          .with_content(t('representatives.approve.button')) %>
+  <% end %>
+
+  <%= render PageFooterComponent.new do %>
+    <%= link_to(t('links.cancel'), account_connected_services_path) %>
+  <% end %>
+<% end %>

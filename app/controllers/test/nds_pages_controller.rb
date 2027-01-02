@@ -21,6 +21,16 @@ module Test
 
     EmailAddressStub = Struct.new(:email, keyword_init: true)
 
+    RepresentativeServiceStub = Struct.new(:name, :descriptions, keyword_init: true) do
+      def description(scope)
+        descriptions[scope]
+      end
+    end
+
+    RepresentativeGrantStub = Struct.new(
+      :uuid, :representative_name, :person_name, :scopes, :service, keyword_init: true
+    )
+
     DupeProfilesPresenterStub = Struct.new(:heading, :associated_profiles, keyword_init: true)
 
     DEV_USER_EMAIL = 'nds-explorer-dev@example.com'
@@ -2195,6 +2205,13 @@ module Test
       {}
     end
 
+    def setup_acting_for
+      @nds_current_user = build_dashboard_user(minimal: true)
+      @decorated_sp_session = SpSessionStub.new(sp_name: 'Example Service Provider')
+      @grants = [representative_grant]
+      {}
+    end
+
     # Signed-in dashboard pages read the user's records through DB scopes (MfaContext,
     # recent events and devices, connected apps, STS consents), so their setups persist a
     # throwaway user. Rendering inside a rolled-back transaction keeps the dev DB clean.
@@ -2391,6 +2408,41 @@ module Test
       user.sts_consents.create!(
         target_issuer: 'urn:gov:gsa:openidconnect:test:mytravelgov',
         actor_issuer: 'urn:gov:gsa:openidconnect:test:america-gov',
+      )
+    end
+
+    def setup_dashboard_representative_code
+      @nds_current_user = build_dashboard_user
+      @error_message = t('representatives.errors.unknown_code') if params[:error].present?
+      {}
+    end
+
+    def setup_dashboard_approve_representative
+      @nds_current_user = build_dashboard_user
+      @grant = representative_grant
+      @error_message = t('representatives.errors.unknown_scope') if params[:error].present?
+      {}
+    end
+
+    def setup_dashboard_remove_representative
+      @nds_current_user = build_dashboard_user
+      @grant = representative_grant
+      {}
+    end
+
+    def representative_grant
+      RepresentativeGrantStub.new(
+        uuid: SecureRandom.uuid,
+        representative_name: 'Dana Cruz',
+        person_name: 'Jordan Lee',
+        scopes: %w[records:read records:file],
+        service: RepresentativeServiceStub.new(
+          name: 'Example Service Provider',
+          descriptions: {
+            'records:read' => 'See your records',
+            'records:file' => 'File for you',
+          },
+        ),
       )
     end
 

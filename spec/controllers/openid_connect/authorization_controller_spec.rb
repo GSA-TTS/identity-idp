@@ -1878,6 +1878,115 @@ RSpec.describe OpenidConnect::AuthorizationController do
         end
       end
     end
+
+    describe '#index with the acting_for scope' do
+      let(:user) { create(:user, :proofed) }
+      let(:person) { create(:user, :proofed) }
+      let(:service_provider) { ServiceProvider.find_by(issuer: client_id) }
+      let(:acr_values) { Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF }
+      let(:scope) { 'openid acting_for' }
+      let!(:grant) do
+        create(:representative_grant, :approved, representative: user, person:, issuer: client_id)
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive_messages(
+          openid_connect_redirect: 'server_side',
+          representatives_enabled: true,
+          representative_services: { client_id => { 'records:read' => { 'en' => 'See records' } } },
+        )
+        create(:service_provider_identity, user: person, service_provider_record: service_provider)
+        IdentityLinker.new(user, service_provider).link_identity(ial: 1)
+        params[:scope] = scope
+        stub_analytics
+        stub_sign_in user
+        session[:sign_in_flow] = :sign_in
+        session[:sign_in_page_visited_at] = Time.zone.now.to_s
+      end
+
+      def sign_in_to_service
+        get :index, params:
+      end
+
+      # What the page that asks does
+      def choose(choice)
+        session[:sp][:acting_for] = choice
+      end
+
+      def linked_grant
+        user.identities.find_by(service_provider: client_id).representative_grant
+      end
+
+      it 'asks who the user is signing in for' do
+        sign_in_to_service
+
+        expect(response).to redirect_to(acting_for_url)
+      end
+
+      it 'signs in to act for the person the user chose' do
+        sign_in_to_service
+        choose(grant.uuid)
+        sign_in_to_service
+
+        expect(response.location).to start_with("#{params[:redirect_uri]}?code=")
+        expect(linked_grant).to eq(grant)
+        expect(grant.reload.last_used_at).to be_present
+        expect(@analytics).to have_logged_event(
+          :representative_grant_used,
+          issuer: client_id,
+          grant_id: grant.uuid,
+        )
+      end
+
+      it 'signs in for the user themselves' do
+        sign_in_to_service
+        choose('self')
+        sign_in_to_service
+
+        expect(response.location).to start_with("#{params[:redirect_uri]}?code=")
+        expect(linked_grant).to be_nil
+        expect(@analytics).not_to have_logged_event(:representative_grant_used)
+      end
+
+      it "asks again after a choice of someone else's grant" do
+        sign_in_to_service
+        choose(create(:representative_grant, :approved, person:, issuer: client_id).uuid)
+        sign_in_to_service
+
+        expect(response).to redirect_to(acting_for_url)
+      end
+
+      it 'asks again at the next sign-in' do
+        sign_in_to_service
+        choose(grant.uuid)
+        sign_in_to_service
+        sign_in_to_service
+
+        expect(response).to redirect_to(acting_for_url)
+      end
+
+      it 'confirms which account it is first' do
+        allow(controller).to receive(:auth_count).and_call_original
+        sign_in_to_service
+        expect(response).to redirect_to(user_authorization_confirmation_url)
+
+        sign_in_to_service
+        expect(response).to redirect_to(acting_for_url)
+      end
+
+      context 'when the service does not ask for it' do
+        let(:scope) { 'openid' }
+
+        it 'signs in for the user themselves, whatever was chosen' do
+          sign_in_to_service
+          choose(grant.uuid)
+          sign_in_to_service
+
+          expect(response.location).to start_with("#{params[:redirect_uri]}?code=")
+          expect(linked_grant).to be_nil
+        end
+      end
+    end
   end
 end
 # rubocop:enable Layout/LineLength

@@ -43,6 +43,12 @@ Rails.application.routes.draw do
       namespace :app do
         get '/notices' => 'notices#index'
         post '/notices/seen' => 'notices#seen'
+        get '/representative_grants' => 'representative_grants#index'
+        post '/representative_grants' => 'representative_grants#create'
+        post '/representative_grants/lookup' => 'representative_grants#lookup'
+        post '/representative_grants/approve' => 'representative_grants#approve'
+        delete '/representative_grants/:id' => 'representative_grants#destroy',
+               as: :representative_grant
         put '/push_device' => 'push_devices#update'
         delete '/push_device' => 'push_devices#destroy'
       end
@@ -132,6 +138,16 @@ Rails.application.routes.draw do
       get '/account/delegations/:id/revoke' => 'users/sts_consent_revoke#show',
           as: :sts_consent_revoke
       delete '/account/delegations/:id/revoke' => 'users/sts_consent_revoke#destroy'
+
+      get '/account/representatives/new' => 'accounts/representatives#new',
+          as: :new_account_representative
+      post '/account/representatives/new' => 'accounts/representatives#create'
+      get '/account/representatives/approve' => 'accounts/representative_approvals#new',
+          as: :account_representative_approval
+      post '/account/representatives/approve' => 'accounts/representative_approvals#create'
+      get '/account/representatives/:id/remove' => 'accounts/representatives#show',
+          as: :account_representative
+      delete '/account/representatives/:id/remove' => 'accounts/representatives#destroy'
 
       get '/' => 'users/sessions#new', as: :new_user_session
       get '/bounced' => 'users/sp_handoff_bounced#bounced'
@@ -435,6 +451,9 @@ Rails.application.routes.draw do
     post '/user_authorization_confirmation' => 'users/authorization_confirmation#create'
     match '/user_authorization_confirmation/reset' => 'users/authorization_confirmation#destroy',
           as: :reset_user_authorization, via: %i[put delete]
+    get '/acting_for' => 'users/acting_for#new', as: :acting_for
+    post '/acting_for' => 'users/acting_for#create'
+
     get '/sts/consent' => 'users/sts_consent#new', as: :sts_consent
     post '/sts/consent' => 'users/sts_consent#create'
     get '/sts/consent/cancel' => 'users/sts_consent#cancel', as: :sts_consent_cancel

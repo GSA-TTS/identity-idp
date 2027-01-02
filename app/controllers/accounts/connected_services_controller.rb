@@ -18,6 +18,9 @@ module Accounts
         user: current_user,
         locked_for_session: pii_locked_for_session?(current_user),
       )
+      if IdentityConfig.store.representatives_enabled
+        @representative_grants = current_user.grants_as_person.active.order(:approved_at)
+      end
     end
   end
 end

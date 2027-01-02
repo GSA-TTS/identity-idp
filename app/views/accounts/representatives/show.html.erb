@@ -1,0 +1,43 @@
+<% heading = t('representatives.remove.heading', name: @grant.representative_name) %>
+<% intro = t(
+     'representatives.remove.intro',
+     name: @grant.representative_name,
+     service: @grant.service.name,
+   ) %>
+<% self.title = heading %>
+
+<% if nds_layout? %>
+  <%= render NDS::FormPageComponent.new(title: heading, subtitle: intro) do |page| %>
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(
+              url: account_representative_path(id: @grant.uuid),
+              method: :delete,
+              variant: :destructive,
+              full_width: true,
+            ).with_content(t('representatives.remove.button')) %>
+        <%= render ButtonComponent.new(
+              url: account_connected_services_path,
+              variant: :tertiary,
+              full_width: true,
+            ).with_content(t('links.cancel')) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render PageHeadingComponent.new.with_content(heading) %>
+
+  <p><%= intro %></p>
+
+  <%= render ButtonComponent.new(
+        url: account_representative_path(id: @grant.uuid),
+        method: :delete,
+        big: true,
+        wide: true,
+        class: 'margin-top-2',
+      ).with_content(t('representatives.remove.button')) %>
+
+  <%= render PageFooterComponent.new do %>
+    <%= link_to(t('links.cancel'), account_connected_services_path) %>
+  <% end %>
+<% end %>
