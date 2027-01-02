@@ -1,7 +1,7 @@
 import sinon from 'sinon';
 import {
   initialize,
-  type IncodeCameraOptions,
+  type IncodeCaptureIdOptions,
   type IncodeOnBoardingGlobal,
   type IncodeSdkInstance,
 } from '../../../app/javascript/packs/incode-document-capture';
@@ -41,7 +41,7 @@ describe('incode-document-capture', () => {
     const sdkInstance = {
       initialize: sinon.stub().resolves(),
       sendFingerprint: sinon.stub().resolves({ fingerprint: 'fp-123' }),
-      renderCamera: sinon.stub(),
+      renderCaptureId: sinon.stub().returns({ close: sinon.stub() }),
       processId: sinon.stub().resolves({ success: true }),
     };
 
@@ -91,10 +91,10 @@ describe('incode-document-capture', () => {
       success: false,
       error_codes: ['SDK_INIT_FAILED'],
     });
-    expect(sdkInstance.renderCamera).not.to.have.been.called();
+    expect(sdkInstance.renderCaptureId).not.to.have.been.called();
   });
 
-  it('captures front and back of State ID, logs frontend analytics events, and redirects to updateUrl', async () => {
+  it('captures a State ID via renderCaptureId, logs analytics events, and redirects to updateUrl', async () => {
     const { cameraContainer } = buildPage();
     const { onBoarding, sdkInstance } = createMockOnBoarding();
     const navigate = sinon.stub();
@@ -102,29 +102,14 @@ describe('incode-document-capture', () => {
 
     await initialize({ onBoarding, navigate, trackEvent });
 
-    expect(sdkInstance.renderCamera).to.have.been.calledOnce();
-    expect(sdkInstance.renderCamera.firstCall.args[0]).to.equal('front');
-    expect(sdkInstance.renderCamera.firstCall.args[1]).to.equal(cameraContainer);
+    expect(sdkInstance.renderCaptureId).to.have.been.calledOnce();
+    expect(sdkInstance.renderCaptureId.firstCall.args[0]).to.equal(cameraContainer);
 
-    const frontOptions = sdkInstance.renderCamera.firstCall.args[2] as IncodeCameraOptions;
-    expect(frontOptions.token).to.deep.equal({ token: sessionToken });
-    frontOptions.onSuccess();
+    const options = sdkInstance.renderCaptureId.firstCall.args[1] as IncodeCaptureIdOptions;
+    expect(options.session).to.deep.equal({ token: sessionToken });
+    await options.onSuccess();
 
-    expect(trackEvent).to.have.been.calledWithExactly('idv_incode_front_image_added', {
-      id_type: 'state_id_card',
-      flow_id: flowId,
-      interview_id: interviewId,
-    });
-
-    expect(sdkInstance.renderCamera).to.have.been.calledTwice();
-    expect(sdkInstance.renderCamera.secondCall.args[0]).to.equal('back');
-    expect(sdkInstance.renderCamera.secondCall.args[1]).to.equal(cameraContainer);
-
-    const backOptions = sdkInstance.renderCamera.secondCall.args[2] as IncodeCameraOptions;
-    expect(backOptions.token).to.deep.equal({ token: sessionToken });
-    await backOptions.onSuccess();
-
-    expect(trackEvent).to.have.been.calledWithExactly('idv_incode_back_image_added', {
+    expect(trackEvent).to.have.been.calledWithExactly('idv_incode_id_capture_completed', {
       id_type: 'state_id_card',
       flow_id: flowId,
       interview_id: interviewId,
@@ -141,7 +126,7 @@ describe('incode-document-capture', () => {
     expect(navigate).to.have.been.calledOnceWithExactly(updateUrl);
   });
 
-  it('captures a passport, logs passport image added and process_id events, and redirects to updateUrl', async () => {
+  it('captures a passport via renderCaptureId, logs analytics events, and redirects to updateUrl', async () => {
     const { cameraContainer } = buildPage(sessionToken, 'passport');
     const { onBoarding, sdkInstance } = createMockOnBoarding();
     const navigate = sinon.stub();
@@ -149,15 +134,14 @@ describe('incode-document-capture', () => {
 
     await initialize({ onBoarding, navigate, trackEvent });
 
-    expect(sdkInstance.renderCamera).to.have.been.calledOnce();
-    expect(sdkInstance.renderCamera.firstCall.args[0]).to.equal('passport');
-    expect(sdkInstance.renderCamera.firstCall.args[1]).to.equal(cameraContainer);
+    expect(sdkInstance.renderCaptureId).to.have.been.calledOnce();
+    expect(sdkInstance.renderCaptureId.firstCall.args[0]).to.equal(cameraContainer);
 
-    const passportOptions = sdkInstance.renderCamera.firstCall.args[2] as IncodeCameraOptions;
-    expect(passportOptions.token).to.deep.equal({ token: sessionToken });
-    await passportOptions.onSuccess();
+    const options = sdkInstance.renderCaptureId.firstCall.args[1] as IncodeCaptureIdOptions;
+    expect(options.session).to.deep.equal({ token: sessionToken });
+    await options.onSuccess();
 
-    expect(trackEvent).to.have.been.calledWithExactly('idv_incode_passport_image_added', {
+    expect(trackEvent).to.have.been.calledWithExactly('idv_incode_id_capture_completed', {
       id_type: 'passport',
       flow_id: flowId,
       interview_id: interviewId,
@@ -168,14 +152,13 @@ describe('incode-document-capture', () => {
       interview_id: interviewId,
       success: true,
     });
-    expect(sdkInstance.renderCamera).to.have.been.calledOnce();
     expect(sdkInstance.processId).to.have.been.calledOnceWithExactly({
       token: sessionToken,
     });
     expect(navigate).to.have.been.calledOnceWithExactly(updateUrl);
   });
 
-  it('logs image capture failure with error codes on camera onError', async () => {
+  it('logs image capture failure with error codes on renderCaptureId onError', async () => {
     buildPage();
     const { onBoarding, sdkInstance } = createMockOnBoarding();
     const navigate = sinon.stub();
@@ -183,15 +166,14 @@ describe('incode-document-capture', () => {
 
     await initialize({ onBoarding, navigate, trackEvent });
 
-    const frontOptions = sdkInstance.renderCamera.firstCall.args[2] as IncodeCameraOptions;
-    frontOptions.onError?.({ type: 'permissionDenied' });
+    const options = sdkInstance.renderCaptureId.firstCall.args[1] as IncodeCaptureIdOptions;
+    options.onError?.({ type: 'PERMISSION_DENIED' });
 
     expect(trackEvent).to.have.been.calledWithExactly('idv_incode_image_capture_failed', {
       id_type: 'state_id_card',
       flow_id: flowId,
       interview_id: interviewId,
-      side: 'front',
-      error_codes: ['permissionDenied'],
+      error_codes: ['PERMISSION_DENIED'],
     });
   });
 
@@ -204,8 +186,8 @@ describe('incode-document-capture', () => {
 
     await initialize({ onBoarding, navigate, trackEvent });
 
-    const passportOptions = sdkInstance.renderCamera.firstCall.args[2] as IncodeCameraOptions;
-    await passportOptions.onSuccess();
+    const options = sdkInstance.renderCaptureId.firstCall.args[1] as IncodeCaptureIdOptions;
+    await options.onSuccess();
 
     expect(trackEvent).to.have.been.calledWithExactly('idv_incode_process_id_completed', {
       id_type: 'passport',
@@ -216,6 +198,7 @@ describe('incode-document-capture', () => {
     });
     expect(navigate).to.have.been.calledOnceWithExactly(updateUrl);
   });
+
   it('is a no-op when required DOM elements, sessionToken, or OnBoarding SDK are not present', async () => {
     buildPage('');
     const { onBoarding, sdkInstance } = createMockOnBoarding();
@@ -224,7 +207,7 @@ describe('incode-document-capture', () => {
 
     await initialize({ onBoarding, navigate, trackEvent });
 
-    expect(sdkInstance.renderCamera).not.to.have.been.called();
+    expect(sdkInstance.renderCaptureId).not.to.have.been.called();
     expect(navigate).not.to.have.been.called();
     expect(trackEvent).not.to.have.been.called();
   });

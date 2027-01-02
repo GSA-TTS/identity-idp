@@ -4,20 +4,23 @@ export interface IncodeSession {
   token: string;
 }
 
-export interface IncodeCameraOptions {
-  token: IncodeSession;
+export interface IncodeCaptureIdOptions {
+  session: IncodeSession;
   onSuccess: () => void | Promise<void>;
   onError?: (error: unknown) => void;
+}
+
+export interface IncodeCaptureIdResult {
+  close: () => void;
 }
 
 export interface IncodeSdkInstance {
   initialize?: () => Promise<void>;
   sendFingerprint?: (options: { token: string }) => Promise<unknown>;
-  renderCamera: (
-    side: 'front' | 'back' | 'passport',
+  renderCaptureId: (
     container: HTMLElement,
-    options: IncodeCameraOptions,
-  ) => void;
+    options: IncodeCaptureIdOptions,
+  ) => IncodeCaptureIdResult | void;
   processId: (options: { token: string }) => Promise<unknown>;
 }
 
@@ -139,47 +142,18 @@ export async function initialize({
     navigate(updateUrl);
   };
 
-  if (idType === 'passport') {
-    incode.renderCamera('passport', cameraContainer, {
-      token: session,
-      onSuccess: () => {
-        trackEvent('idv_incode_passport_image_added', basePayload);
-        return completeSubmission();
-      },
-      onError: (error) => {
-        trackEvent('idv_incode_image_capture_failed', {
-          ...basePayload,
-          side: 'passport',
-          error_codes: extractErrorCodes(error),
-        });
-      },
-    });
-    return;
-  }
-
-  incode.renderCamera('front', cameraContainer, {
-    token: session,
+  // renderCaptureId captures both sides of a state ID (or the passport photo page)
+  // in a single call. The document type is determined by the Incode Dashboard flow
+  // associated with the session's configurationId, so no per-side branching is needed.
+  incode.renderCaptureId(cameraContainer, {
+    session,
     onSuccess: () => {
-      trackEvent('idv_incode_front_image_added', basePayload);
-      incode.renderCamera('back', cameraContainer, {
-        token: session,
-        onSuccess: () => {
-          trackEvent('idv_incode_back_image_added', basePayload);
-          return completeSubmission();
-        },
-        onError: (error) => {
-          trackEvent('idv_incode_image_capture_failed', {
-            ...basePayload,
-            side: 'back',
-            error_codes: extractErrorCodes(error),
-          });
-        },
-      });
+      trackEvent('idv_incode_id_capture_completed', basePayload);
+      return completeSubmission();
     },
     onError: (error) => {
       trackEvent('idv_incode_image_capture_failed', {
         ...basePayload,
-        side: 'front',
         error_codes: extractErrorCodes(error),
       });
     },
