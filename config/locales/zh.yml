@@ -662,7 +662,7 @@ doc_auth.forms.choose_file_html: 将文件拖到此处或者<lg-underline>从文
 doc_auth.forms.doc_success: 我们验证了你的信息
 doc_auth.forms.id_type_preference.drivers_license: 美国驾照或州身份证件
 doc_auth.forms.id_type_preference.mdl: 移动驾驶执照 （mDL）
-doc_auth.forms.id_type_preference.passport: 美国护照本
+doc_auth.forms.id_type_preference.passport: 未过期的美国护照本
 doc_auth.forms.id_type_preference.passport_card: 美国护照卡
 doc_auth.forms.remove_file: 删除
 doc_auth.forms.selected_file: 被选文件
@@ -1256,6 +1256,7 @@ idv.failure.phone.warning.you_entered_html: "我们找不到你使用: <strong c
 idv.failure.sessions.exception: 处理你的请求时内部出错。
 idv.failure.sessions.fail_html: 出于安全考虑，我们限制你在网上尝试验证个人信息的次数。<strong> %{timeout}后再试。</strong>
 idv.failure.sessions.heading: 我们找不到与你个人信息匹配的记录
+idv.failure.sessions.stepdown_attempts_html: 你可以再试<strong>1次。</strong>如果我们仍然找不到与你信息匹配的记录，我们会将你以及你输入的信息转至 %{sp_name}，而不验证你的身份。
 idv.failure.sessions.warning: 请检查一下你输入的信息，然后再试一下。常见错误包括社会保障号码或邮编不对。
 idv.failure.setup.fail_date_html: 请给我们的联系中心在<strong>%{date_html}</strong> 之前打电话以继续验证你的身份。
 idv.failure.setup.fail_html: 打电话给 <strong>%{contact_number}</strong> 并向他们提供错误 <br/>代码 <strong>%{support_code}</strong>。
@@ -1706,7 +1707,7 @@ nds.backup_codes.title: 保存您的备用代码
 nds.choose_id_type.id_types_link: 了解你能使用哪些身份证件类型
 nds.choose_id_type.option_drivers_license: 美国驾照或州身份证
 nds.choose_id_type.option_mdl: 移动驾照
-nds.choose_id_type.option_passport: 美国护照簿
+nds.choose_id_type.option_passport: 未过期的美国护照簿
 nds.choose_id_type.option_passport_card: 美国护照卡
 nds.choose_id_type.or: 或
 nds.choose_id_type.subtitle_html: 拍摄您的身份证件照片，即可在线验证您的身份。%{link_html}。
@@ -2624,9 +2625,9 @@ user_mailer.add_email.footer: 这个链接会在 %{confirmation_period} 后作�
 user_mailer.add_email.header: 感谢添加电邮。请点击下面的链接或把整个链接复制并黏贴进浏览器。
 user_mailer.add_email.subject: 确认你的电邮
 user_mailer.agent_proofing_failure.body: 在您于 %{visited_at} 亲临办理期间，未能完成您的身份验证。我们深知这可能会让您感到困扰，我们在此随时为您提供协助，助您顺利完成此流程。
-user_mailer.agent_proofing_failure.change_password_link: 更改您的密码
+user_mailer.agent_proofing_failure.change_password_link: 重置您的密码
 user_mailer.agent_proofing_failure.contact_link: 联系我们
-user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并登录以%{change_password_link_html}。
+user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并%{change_password_link_html}。
 user_mailer.agent_proofing_failure.header: 目前我们无法验证您的身份
 user_mailer.agent_proofing_failure.help_center_html: 请访问我们的%{help_center_link_html}，获取分步操作指南。
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} 帮助中心'
@@ -2637,10 +2638,10 @@ user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证�
 user_mailer.agent_proofing_succeeded.bullet1: '通过一个安全的账户，访问您的“我的社会保障”（My Social Security）账户及其他政府服务。'
 user_mailer.agent_proofing_succeeded.bullet2: 保护您的个人信息安全
 user_mailer.agent_proofing_succeeded.bullet3: 简化您管理在线政府服务体验的流程
-user_mailer.agent_proofing_succeeded.change_password_link: 更改密码
+user_mailer.agent_proofing_succeeded.change_password_link: 重置您的密码
 user_mailer.agent_proofing_succeeded.contact_link: 联系我们
 user_mailer.agent_proofing_succeeded.cta: 确认账户
-user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}，并登录您的账户以%{change_password_link_html}。
+user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}并%{change_password_link_html}。
 user_mailer.agent_proofing_succeeded.header: 您已成功完成身份验证
 user_mailer.agent_proofing_succeeded.reminder_subject: 请勿错失权限：请在 24 小时内确认您的验证账户
 user_mailer.agent_proofing_succeeded.subject: 需采取行动：确认您的已验证账户

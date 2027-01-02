@@ -768,7 +768,6 @@
   "spec/lib/tasks/check_for_pending_migrations_rake_spec.rb": 0.052636396,
   "spec/lib/tasks/dev_rake_spec.rb": 7.90082106,
   "spec/lib/tasks/document_capture_sessions_rake_spec.rb": 0.22831857,
-  "spec/lib/tasks/events_rake_spec.rb": 0.089260556,
   "spec/lib/tasks/partners_rake_spec.rb": 0.5330087960000001,
   "spec/lib/tasks/rotate_rake_spec.rb": 0.11384735,
   "spec/lib/tasks/sts_resources_rake_spec.rb": 0.05696035,

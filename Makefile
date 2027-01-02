@@ -157,6 +157,9 @@ lint_package_lock: package.json package-lock.json ## Lints the package.json and 
 
 lint_lockfiles: lint_gemfile_lock lint_package_lock ## Lints to ensure lockfiles are in sync
 
+lint_dependency_age: ## Checks that newly added dependency versions are at least 7 days old
+	scripts/check-dependency-age.mjs $(DEPENDENCY_AGE_BASE_REF)
+
 lint_new_typescript_files:
 	scripts/enforce-typescript-files.mjs
 

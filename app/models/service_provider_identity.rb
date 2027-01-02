@@ -37,7 +37,7 @@ class ServiceProviderIdentity < ApplicationRecord
   end
 
   def display_name
-    service_provider_record.display_name
+    service_provider_record&.display_name || service_provider
   end
 
   def agency_name

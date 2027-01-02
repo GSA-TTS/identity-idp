@@ -12,6 +12,10 @@ RSpec.describe Idv::ProofingAgent::AgentProofingFailurePresenter do
       expect(presenter.visited_at).to eq(Time.zone.parse(visited_at))
     end
 
+    it 'uses the time zone of the success email' do
+      expect(presenter.visited_at.utc_offset).to eq(-5.hours)
+    end
+
     context 'when a Time object is provided' do
       let(:visited_at) { Time.zone.now }
 
@@ -34,9 +38,9 @@ RSpec.describe Idv::ProofingAgent::AgentProofingFailurePresenter do
   end
 
   describe '#change_password_url' do
-    it 'returns the edit user password URL' do
+    it 'returns the password reset request URL' do
       expect(presenter.change_password_url)
-        .to eq(Rails.application.routes.url_helpers.edit_user_password_url(url_options))
+        .to eq(Rails.application.routes.url_helpers.new_user_password_url(url_options))
     end
   end
 end

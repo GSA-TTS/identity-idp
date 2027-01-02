@@ -651,7 +651,7 @@ doc_auth.forms.choose_file_html: Faites glisser le fichier ici ou <lg-underline>
 doc_auth.forms.doc_success: Nous avons vérifié vos informations
 doc_auth.forms.id_type_preference.drivers_license: Permis de conduire ou carte d’identité d’un État
 doc_auth.forms.id_type_preference.mdl: Permis de conduire mobile (mDL)
-doc_auth.forms.id_type_preference.passport: Passeport américain
+doc_auth.forms.id_type_preference.passport: Passeport américain non expiré
 doc_auth.forms.id_type_preference.passport_card: Carte de passeport américain
 doc_auth.forms.remove_file: Supprimer
 doc_auth.forms.selected_file: Fichier sélectionné
@@ -1243,6 +1243,7 @@ idv.failure.phone.warning.you_entered_html: "Nous n’avons pas trouvé de donn�
 idv.failure.sessions.exception: Une erreur interne s’est produite lors du traitement de votre demande.
 idv.failure.sessions.fail_html: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier des renseignements personnels en ligne. <strong>Réessayez dans %{timeout}.</strong>
 idv.failure.sessions.heading: Nous n’avons pas trouvé de dossiers correspondant à vos informations personnelles
+idv.failure.sessions.stepdown_attempts_html: Vous avez encore <strong>un essai.</strong> Si nous ne trouvons toujours pas de dossiers correspondant à vos informations, nous vous redirigerons vers %{sp_name} avec les informations que vous avez saisies, sans vérifier votre identité.
 idv.failure.sessions.warning: Veuillez vérifier les informations que vous avez saisies et réessayer. Les erreurs les plus courantes sont un numéro de sécurité sociale ou un code postal incorrect.
 idv.failure.setup.fail_date_html: Appelez notre centre de contact avant le <strong>%{date_html}</strong> pour continuer à vérifier votre identité.
 idv.failure.setup.fail_html: Appelez le <strong>%{contact_number}</strong> et indiquez le <br/>code d’erreur <strong>%{support_code}</strong>.
@@ -1693,7 +1694,7 @@ nds.backup_codes.title: Enregistrez vos codes de sauvegarde
 nds.choose_id_type.id_types_link: Voir les pièces d’identité valides
 nds.choose_id_type.option_drivers_license: Permis de conduire ou pièce d’identité d’État des États-Unis
 nds.choose_id_type.option_mdl: Permis de conduire mobile
-nds.choose_id_type.option_passport: Passeport américain (livret)
+nds.choose_id_type.option_passport: Passeport américain non expiré (livret)
 nds.choose_id_type.option_passport_card: Carte de passeport américaine
 nds.choose_id_type.or: ou
 nds.choose_id_type.subtitle_html: Prenez des photos de votre pièce d’identité pour vérifier votre identité en ligne. %{link_html}.
@@ -2611,9 +2612,9 @@ user_mailer.add_email.footer: Ce lien expirera dans %{confirmation_period}.
 user_mailer.add_email.header: Merci d’avoir ajouté une adresse e-mail. Veuillez cliquer sur le lien ci-dessous ou faire un copier-coller de l’ensemble du lien dans votre navigateur.
 user_mailer.add_email.subject: Confirmer votre adresse e-mail
 user_mailer.agent_proofing_failure.body: 'La vérification de votre identité n’a pas pu être finalisée lors de votre visite en personne le %{visited_at}. Nous comprenons que cette situation puisse être frustrante et sommes là pour vous aider à mener ce processus à terme.'
-user_mailer.agent_proofing_failure.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_failure.change_password_link: réinitialiser votre mot de passe
 user_mailer.agent_proofing_failure.contact_link: nous contacter
-user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et vous connecter pour %{change_password_link_html}.
+user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html}.
 user_mailer.agent_proofing_failure.header: Nous n’avons pas pu vérifier votre identité pour le moment
 user_mailer.agent_proofing_failure.help_center_html: Veuillez consulter notre %{help_center_link_html} pour obtenir des instructions étape par étape.
 user_mailer.agent_proofing_failure.help_center_link: 'centre d’aide de %{app_name}'
@@ -2624,10 +2625,10 @@ user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité
 user_mailer.agent_proofing_succeeded.bullet1: 'Accéder à votre compte « My Social Security » ainsi qu’à d’autres services gouvernementaux avec un compte sécurisé unique.'
 user_mailer.agent_proofing_succeeded.bullet2: Protéger vos informations personnelles ;
 user_mailer.agent_proofing_succeeded.bullet3: Simplifier la gestion de vos interactions en ligne avec les services gouvernementaux.
-user_mailer.agent_proofing_succeeded.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_succeeded.change_password_link: réinitialiser votre mot de passe
 user_mailer.agent_proofing_succeeded.contact_link: nous contacter
 user_mailer.agent_proofing_succeeded.cta: Confirmer le compte
-user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html} en vous connectant à votre compte.'
+user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html}.'
 user_mailer.agent_proofing_succeeded.header: Vous avez complété la vérification de votre identité avec succès.
 user_mailer.agent_proofing_succeeded.reminder_subject: 'Action requise : Plus que 24 heures pour confirmer votre compte vérifié'
 user_mailer.agent_proofing_succeeded.subject: 'Action requise : Confirmez votre compte vérifié'

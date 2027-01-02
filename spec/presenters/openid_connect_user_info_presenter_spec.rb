@@ -200,6 +200,49 @@ RSpec.describe OpenidConnectUserInfoPresenter do
           end
         end
 
+        it 'does not track a withheld ITIN' do
+          user_info
+
+          expect(@analytics).to_not have_logged_event(:sp_itin_withheld)
+        end
+
+        context 'when the person verified with an ITIN' do
+          let(:profile) do
+            create(
+              :profile, :active, :verified,
+              proofing_components: { national_id_type: Idp::Constants::NationalIdType::ITIN }
+            )
+          end
+          let(:pii) { super().merge(ssn: '900701234') }
+
+          it 'does not release the ITIN as a Social Security number' do
+            aggregate_failures do
+              expect(user_info).to_not have_key(:social_security_number)
+              expect(user_info[:given_name]).to eq('John')
+            end
+          end
+
+          it 'tracks that the ITIN was withheld' do
+            user_info
+
+            expect(@analytics).to have_logged_event(
+              :sp_itin_withheld,
+              issuer: service_provider.issuer,
+              protocol: :oidc,
+            )
+          end
+
+          context 'without the social_security_number scope' do
+            let(:scope) { 'openid email profile' }
+
+            it 'does not track a withheld ITIN' do
+              user_info
+
+              expect(@analytics).to_not have_logged_event(:sp_itin_withheld)
+            end
+          end
+        end
+
         context 'when the second address line is blank' do
           let(:pii) { super().merge(address2: '') }
 

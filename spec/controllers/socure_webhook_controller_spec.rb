@@ -72,6 +72,12 @@ RSpec.describe SocureWebhookController do
           request.headers['Authorization'] = socure_secret_key
         end
 
+        it 'does not save a session, since the request comes from a server' do
+          post :create, params: webhook_body
+
+          expect(request.session_options[:skip]).to eq(true)
+        end
+
         shared_examples 'repeats webhooks' do
           let(:headers) do
             {

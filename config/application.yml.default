@@ -428,6 +428,7 @@ native_app_push_pinpoint_config: '{}'
 native_app_push_rate_limit_interval: 3_600
 native_app_push_rate_limit_max_requests: 20
 nds_look_and_feel_allowed_sp_issuers: '[]'
+nds_look_and_feel_enabled: false
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
 newrelic_license_key: ''
