@@ -723,7 +723,7 @@ module AttemptsApi
     # @param [Boolean] success
     # @param [String] email
     # @param [Hash<Symbol,Array<Symbol>>] failure_reason
-    # Tracks when user clicks on the confirmation link sent to their provided email address
+    # Tracks when user clicks on the confirmation link, or enters the code, sent to their email
     def user_registration_email_confirmed(success:, email:, failure_reason: nil)
       track_event(
         'user-registration-email-confirmed',

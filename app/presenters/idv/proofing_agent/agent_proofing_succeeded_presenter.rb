@@ -38,7 +38,7 @@ module Idv
       end
 
       def change_password_url
-        edit_user_password_url
+        new_user_password_url
       end
 
       def deadline

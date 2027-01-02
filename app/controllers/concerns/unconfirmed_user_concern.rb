@@ -49,6 +49,24 @@ module UnconfirmedUserConcern
     end
   end
 
+  def log_email_confirmation(confirmation_method:, same_browser:)
+    result = email_confirmation_token_validator_result
+    analytics.user_registration_email_confirmation(**result, confirmation_method:, same_browser:)
+    attempts_api_tracker.user_registration_email_confirmed(
+      success: result.success?,
+      email: @email_address&.email.presence,
+      failure_reason: attempts_api_tracker.parse_failure_reason(result),
+    )
+  end
+
+  def process_successful_confirmation(confirmation_token)
+    session.delete(:needs_to_setup_piv_cac_after_sign_in)
+    session[:user_confirmation_token] = confirmation_token
+    session[:sign_in_flow] ||= :create_account
+    SignUpEmailCode.new(session).clear
+    redirect_to sign_up_enter_password_url(confirmation_token:)
+  end
+
   def process_valid_confirmation_token
     @confirmation_token = params[:confirmation_token]
     session[:user_confirmation_token] = @confirmation_token

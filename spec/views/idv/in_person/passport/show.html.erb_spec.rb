@@ -199,9 +199,18 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
       expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
+    it 'identifies the purpose of the name fields (WCAG 1.3.5)' do
+      expect(rendered).to have_css(
+        "[name='in_person_passport[passport_surname]'][autocomplete='family-name']",
+      )
+      expect(rendered).to have_css(
+        "[name='in_person_passport[passport_first_name]'][autocomplete='given-name']",
+      )
+    end
+
     it 'puts the same passport fields to the passport path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_in_person_passport_url}']:not([data-nds-submit-gate])",
+        "form[action='#{idv_in_person_passport_url}']",
       )
       expect(rendered).to have_css('input[name="_method"][value="put"]', visible: :all)
       expect(rendered).to have_field('in_person_passport[passport_surname]')
@@ -216,6 +225,19 @@ RSpec.describe 'idv/in_person/passport/show.html.erb' do
       end
       expect(rendered).to have_content(t('in_person_proofing.form.passport.first_name_hint'))
       expect(rendered).to have_content(t('in_person_proofing.form.passport.passport_number_hint'))
+    end
+
+    it 'identifies only the date of birth field for autofill' do
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="off"]',
+        visible: :all,
+        count: 1,
+      )
     end
 
     it 'renders Submit, the cancel link and the other ID type option' do

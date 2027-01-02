@@ -64,6 +64,8 @@ module DocAuth
 
         def handle_http_response(http_response)
           JSON.parse(http_response.body, symbolize_names: true)
+        rescue JSON::ParserError
+          handle_invalid_response(http_response)
         end
 
         def method

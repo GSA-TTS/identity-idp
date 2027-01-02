@@ -10,6 +10,7 @@ module Idv
         include RenderConditionConcern
         include SocureErrorsConcern
         include DocAuthVendorConcern
+        include Idv::WaitPagePollConcern
 
         check_or_render_not_found -> { IdentityConfig.store.socure_docv_enabled }
         before_action :check_valid_document_capture_session
@@ -132,7 +133,21 @@ module Idv
 
         def wait_for_result?
           document_capture_session.reload unless document_capture_session.result_id
-          return false if document_capture_session.load_result.present?
+          if document_capture_session.load_result.present?
+            return false unless wait_page_poll_request?
+
+            render_wait_page_poll_ready
+            return true
+          end
+
+          # A background poll only asks whether the wait is over. The page then reloads and that
+          # request handles the result, the missing token or the timeout, as the meta refresh did.
+          if wait_page_poll_request? && (
+            document_capture_session.socure_docv_transaction_token.blank? || wait_timed_out?
+          )
+            render_wait_page_poll_ready
+            return true
+          end
 
           # If the stored_result is nil, the job fetching the results has not completed.
           analytics.idv_doc_auth_document_capture_polling_wait_visited(**analytics_arguments)
@@ -168,7 +183,14 @@ module Idv
           true
         end
 
+        # Memoized: the first call in a session starts the clock, and a poll checks it before
+        # the code that renders the wait page does.
         def wait_timed_out?
+          return @wait_timed_out if defined?(@wait_timed_out)
+          @wait_timed_out = compute_wait_timed_out
+        end
+
+        def compute_wait_timed_out
           if session[:socure_docv_wait_polling_started_at].nil?
             session[:socure_docv_wait_polling_started_at] = Time.zone.now.to_s
             return false

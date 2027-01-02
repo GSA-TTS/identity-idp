@@ -1,6 +1,7 @@
 description: |
   User submits their information to start binding their account to the proofing session.
 allOf:
+  - $ref: '../shared/EventProperties.yml'
   - type: object
     properties:
       success:

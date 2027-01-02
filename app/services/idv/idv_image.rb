@@ -18,9 +18,8 @@ module Idv
 
     def fingerprint
       return nil unless readable?
-      return @fingerprint if @fingerprint
 
-      Digest::SHA256.urlsafe_base64digest(bytes)
+      @fingerprint ||= Digest::SHA256.urlsafe_base64digest(bytes)
     end
 
     def extra_attribute_key
@@ -55,7 +54,7 @@ module Idv
     end
 
     def readable?
-      value.present? && !value.is_a?(Idv::DataUrlImage::InvalidUrlFormatError)
+      value.respond_to?(:read)
     end
   end
 end

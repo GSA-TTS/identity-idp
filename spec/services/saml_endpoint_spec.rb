@@ -71,6 +71,27 @@ RSpec.describe SamlEndpoint do
     end
   end
 
+  describe '.build_metadata_start_times' do
+    def start_times(configs)
+      allow(IdentityConfig.store).to receive(:saml_endpoint_configs).and_return(configs)
+      described_class.build_metadata_start_times
+    end
+
+    it 'has the years that have a start time' do
+      configs = [{ suffix: '2026' }, { suffix: '2027', metadata_starts_at: '2027-03-02T15:00:00Z' }]
+
+      expect(start_times(configs)).to eq('2027' => Time.utc(2027, 3, 2, 15))
+    end
+
+    it 'raises an exception if a start time cannot be read, or has no time zone' do
+      ['March 2', '2027-03-02', 20270302].each do |value|
+        expect { start_times([{ suffix: '2027', metadata_starts_at: value }]) }.to raise_error(
+          'SAML metadata_starts_at for 2027 is not an ISO 8601 time',
+        )
+      end
+    end
+  end
+
   describe '#secret_key' do
     it 'returns the key loaded from the file system' do
       expect(

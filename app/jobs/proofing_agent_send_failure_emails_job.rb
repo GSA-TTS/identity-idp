@@ -45,7 +45,9 @@ class ProofingAgentSendFailureEmailsJob < ApplicationJob
 
   def send_failure_email(user)
     doc_session = user.current_proofing_agent_session
-    results = doc_session.load_agent_proofed_user
+    results = doc_session&.load_agent_proofed_user
+    # Skip (but still remove from the set) users whose result has expired.
+    return if results.blank?
 
     ProofingAgent::FailureEmailSender.new(user: user, analytics: user_analytics(user)).call(
       visited_at: (doc_session.requested_at || Time.zone.now).iso8601,

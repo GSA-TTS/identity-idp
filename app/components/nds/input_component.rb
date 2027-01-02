@@ -2,11 +2,14 @@
 
 module NDS
   # Net-new NDS enhanced text/phone/password input (NDS bucket only). Emits the
-  # usa-input contract: usa-input(+--phone/--password) wrapping
-  # usa-input__control(--floating/--phone/--password), usa-input__shell /
+  # usa-input contract: usa-input(+--phone/--password) wrapping a visible
+  # usa-input__label above the field, any hint passed as content, then
+  # usa-input__control(--phone/--password) in usa-input__shell /
   # usa-input__phone-shell with __country-shell/__country/__country-value/
-  # __country-icon, usa-input__floating-label, a usa-input__toggle password
-  # button, and usa-input__error/__error-inner (data-nds-error, id _nds_error).
+  # __country-icon, a usa-input__toggle password button, and
+  # usa-input__error/__error-inner (data-nds-error, id _nds_error).
+  # The label always stays visible above the field: it never moves into the
+  # field or doubles as a placeholder.
   # The error region also carries the design system's usa-error-message class
   # and a leading aria-hidden NDS::IconComponent error icon. The country and
   # password toggle icons are inlined SVGs carrying the usa-input__country-icon
@@ -36,7 +39,6 @@ module NDS
       label:,
       type: :text,
       placeholder: nil,
-      floating_label: true,
       field_class: nil,
       field_data: {},
       error_message: nil,
@@ -56,7 +58,6 @@ module NDS
       @type = type
       @placeholder = placeholder
       @country_selector = country_selector && type == :tel
-      @floating_label = floating_label
       @field_class = field_class
       @field_data = field_data
       @error_message = error_message
@@ -107,7 +108,7 @@ module NDS
     end
 
     def label_classes
-      ['usa-input__label', ('usa-input__label--visible' unless @floating_label)].compact.join(' ')
+      'usa-input__label usa-input__label--visible'
     end
 
     def input_classes
@@ -115,7 +116,6 @@ module NDS
       classes << 'usa-input__control--phone' if country_selector
       classes << 'usa-input__control--password' if password?
       classes << 'usa-input__control--ssn' if ssn?
-      classes << 'usa-input__control--floating' if @floating_label
       classes.concat(Array(@input_options[:class]))
       classes.join(' ')
     end
@@ -126,16 +126,6 @@ module NDS
 
     def input_id
       @input_options[:id].presence || form.field_id(attribute)
-    end
-
-    def input_placeholder
-      return ' ' if @floating_label
-
-      @placeholder
-    end
-
-    def floating_label_text
-      @placeholder.presence || label
     end
 
     def password_toggle_label
@@ -179,7 +169,7 @@ module NDS
         aria: input_aria,
         class: input_classes,
         id: input_id,
-        placeholder: input_placeholder,
+        placeholder: @placeholder,
       )
       opts[:autocomplete] ||= 'tel-national' if type == :tel
       opts[:inputmode] ||= 'tel' if type == :tel

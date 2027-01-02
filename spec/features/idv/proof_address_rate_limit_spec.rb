@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'address proofing rate limit' do
+RSpec.feature 'address proofing rate limit', :skip_earlier_idv_steps do
   include IdvStepHelper
   include IdvHelper
 

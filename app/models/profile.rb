@@ -409,7 +409,7 @@ class Profile < ApplicationRecord
   end
 
   # @param [Pii::Attributes] pii
-  def encrypt_pii(pii, password)
+  def encrypt_pii(pii, password, personal_key: nil)
     encrypt_ssn_fingerprint(pii)
     encrypt_compound_pii_fingerprint(pii)
     encryptor = Encryption::Encryptors::PiiEncryptor.new(password)
@@ -417,7 +417,7 @@ class Profile < ApplicationRecord
     self.encrypted_pii_multi_region = encryptor.encrypt(
       pii.to_json, user_uuid: user.uuid
     )
-    encrypt_recovery_pii(pii)
+    encrypt_recovery_pii(pii, personal_key:)
   end
 
   # @param [Pii::Attributes] pii
@@ -452,6 +452,13 @@ class Profile < ApplicationRecord
 
   def facial_match?
     FACIAL_MATCH_IDV_LEVELS.include?(idv_level)
+  end
+
+  # The ITIN is stored in the `ssn` PII attribute. The number type is kept in the proofing
+  # components so that an ITIN is never released to a partner as a Social Security number.
+  def itin?
+    proofing_components.to_h.stringify_keys['national_id_type'] ==
+      Idp::Constants::NationalIdType::ITIN
   end
 
   def create_user_proofing_event(password:, personal_key:, attempt_events:, sent_to_sp: false)

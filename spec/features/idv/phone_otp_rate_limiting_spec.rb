@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'phone otp rate limiting', :js do
+RSpec.feature 'phone otp rate limiting', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
 
   let(:user) { user_with_2fa }

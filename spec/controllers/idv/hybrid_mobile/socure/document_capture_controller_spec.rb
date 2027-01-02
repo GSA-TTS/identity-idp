@@ -651,6 +651,36 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
       end
     end
 
+    context 'when the last allowed attempt fails while the user is on the wait page' do
+      let(:stored_result) do
+        DocumentCaptureSessionResult.new(
+          success: false,
+          selfie_status: 'not_processed',
+          pii: { state: 'MD' },
+        )
+      end
+
+      before do
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_result)
+          .and_return(stored_result)
+        RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+      end
+
+      it 'handles the result once, on the reload and not on the background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+        get(:update)
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(@analytics.events).to be_empty
+
+        request.headers['X-Wait-Page-Poll'] = nil
+        get(:update)
+
+        expect(response).to redirect_to(idv_hybrid_mobile_capture_complete_url)
+        expect(@analytics.events['IdV: doc auth document_capture submitted'].count).to eq(1)
+      end
+    end
+
     context 'when stored result is nil' do
       let(:stored_result) { nil }
 
@@ -659,6 +689,24 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
 
         expect(response).to render_template('idv/socure/document_capture/wait')
         expect(@analytics).to have_logged_event(:idv_doc_auth_document_capture_polling_wait_visited)
+      end
+
+      it 'renders the same wait view for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get(:update)
+
+        expect(response).to render_template('idv/socure/document_capture/wait')
+      end
+
+      it 'tells a background poll to reload once the wait times out' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+        allow(subject).to receive(:wait_timed_out?).and_return(true)
+        expect(subject).not_to receive(:fetch_synchronous_docv_result)
+
+        get(:update)
+
+        expect(response.parsed_body).to eq('ready' => true)
       end
 
       context 'when the wait times out' do

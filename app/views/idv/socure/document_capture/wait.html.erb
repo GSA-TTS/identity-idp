@@ -1,4 +1,4 @@
-<%= content_for(:meta_refresh) { @refresh_interval&.to_s || '15' } %>
+<%= render 'shared/wait_page_poll', interval_seconds: @refresh_interval || 15 %>
 <% self.title = t('titles.doc_auth.verify') unless nds_layout? %>
 <% if nds_layout? %>
   <% self.title = t('nds.idv_status.checking.heading') %>
