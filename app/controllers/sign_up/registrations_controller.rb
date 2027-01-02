@@ -58,7 +58,9 @@ module SignUp
     end
 
     def permitted_params
-      params.require(:user).permit(:email, :email_language, :terms_accepted)
+      params.expect(
+        user: [:email, :email_language, :terms_accepted, :recaptcha_token, :recaptcha_mock_score],
+      )
     end
 
     def recaptcha_enabled?
@@ -67,7 +69,7 @@ module SignUp
 
     def recaptcha_response
       @recaptcha_response ||= recaptcha_form.submit(
-        recaptcha_token: params.require(:user)[:recaptcha_token],
+        recaptcha_token: permitted_params[:recaptcha_token],
       )
     end
 
@@ -86,7 +88,7 @@ module SignUp
       if IdentityConfig.store.recaptcha_mock_validator
         args.merge(
           form_class: RecaptchaMockForm,
-          score: params.require(:user)[:recaptcha_mock_score].to_f,
+          score: permitted_params[:recaptcha_mock_score].to_f,
         )
       else
         args.merge(form_class: RecaptchaEnterpriseForm)

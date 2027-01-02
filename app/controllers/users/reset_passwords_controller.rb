@@ -99,7 +99,7 @@ module Users
     end
 
     def email_params
-      params.require(:password_reset_email_form).permit(:email, :resend)
+      params.expect(password_reset_email_form: [:email, :resend])
     end
 
     def email
@@ -228,8 +228,7 @@ module Users
     end
 
     def user_params
-      params.require(:reset_password_form)
-        .permit(:password, :password_confirmation, :reset_password_token)
+      params.expect(reset_password_form: [:password, :password_confirmation, :reset_password_token])
     end
 
     def assert_reset_token_passed
