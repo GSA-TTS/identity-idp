@@ -148,6 +148,8 @@ anonymous_mailer.password_reset_missing_user.info_no_account: Vous avez essayé 
 anonymous_mailer.password_reset_missing_user.subject: Email non trouvé
 anonymous_mailer.password_reset_missing_user.try_different_email: Essayez une autre adresse e-mail
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Ou utilisez cet e-mail et %{create_account_link_html}.
+app_push.account_change: Votre compte a été modifié.
+app_push.sign_in: Nouvelle connexion à votre compte.
 auth_entry.body: Utilisez le même compte pour accéder aux prestations, dossiers et demandes des organismes participants. Plus besoin d’un mot de passe distinct pour chaque site gouvernemental.
 auth_entry.headline: Un compte pour tous vos services gouvernementaux
 auth_entry.whats_new_intro: '%{app_name} fait peau neuve'
@@ -646,7 +648,7 @@ doc_auth.forms.choose_file_html: Faites glisser le fichier ici ou <lg-underline>
 doc_auth.forms.doc_success: Nous avons vérifié vos informations
 doc_auth.forms.id_type_preference.drivers_license: Permis de conduire ou carte d’identité d’un État
 doc_auth.forms.id_type_preference.mdl: Permis de conduire mobile (mDL)
-doc_auth.forms.id_type_preference.passport: Passeport américain
+doc_auth.forms.id_type_preference.passport: Passeport américain non expiré
 doc_auth.forms.id_type_preference.passport_card: Carte de passeport américain
 doc_auth.forms.remove_file: Supprimer
 doc_auth.forms.selected_file: Fichier sélectionné
@@ -1691,7 +1693,7 @@ nds.backup_codes.title: Enregistrez vos codes de sauvegarde
 nds.choose_id_type.id_types_link: Voir les pièces d’identité valides
 nds.choose_id_type.option_drivers_license: Permis de conduire ou pièce d’identité d’État des États-Unis
 nds.choose_id_type.option_mdl: Permis de conduire mobile
-nds.choose_id_type.option_passport: Passeport américain (livret)
+nds.choose_id_type.option_passport: Passeport américain non expiré (livret)
 nds.choose_id_type.option_passport_card: Carte de passeport américaine
 nds.choose_id_type.or: ou
 nds.choose_id_type.subtitle_html: Prenez des photos de votre pièce d’identité pour vérifier votre identité en ligne. %{link_html}.

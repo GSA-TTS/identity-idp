@@ -29,6 +29,13 @@ RSpec.describe NDSEmailPolicy do
 
       expect(nds?).to eq(false)
     end
+
+    it 'matches the legacy UI of someone who opted out while everyone else gets the NDS UI' do
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_enabled).and_return(true)
+      Current.nds_layout_check = -> { false }
+
+      expect(nds?).to eq(false)
+    end
   end
 
   context 'outside of a request' do
@@ -78,6 +85,23 @@ RSpec.describe NDSEmailPolicy do
 
     it 'is false without a user' do
       expect(described_class.new.nds?).to eq(false)
+    end
+
+    context 'when everyone gets the NDS UI' do
+      before do
+        allow(IdentityConfig.store).to receive_messages(
+          nds_look_and_feel_enabled: true,
+          nds_look_and_feel_allowed_sp_issuers: [],
+        )
+      end
+
+      it 'is true for a user who has not come from a service provider' do
+        expect(nds?).to eq(true)
+      end
+
+      it 'is true without a user' do
+        expect(described_class.new.nds?).to eq(true)
+      end
     end
   end
 end

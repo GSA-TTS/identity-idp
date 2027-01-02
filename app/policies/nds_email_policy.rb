@@ -8,10 +8,11 @@ class NDSEmailPolicy
   end
 
   # During a request, emails match the UI that the user is viewing. Jobs and scripts have no browser
-  # to check, so there it depends on whether the user came from an allowlisted service provider.
+  # to check, so there it depends on whether everyone gets the NDS UI, or else on whether the user
+  # came from an allowlisted service provider.
   def nds?
     return Current.nds_layout? if Current.nds_layout_check
-    from_allowed_service_provider?
+    IdentityConfig.store.nds_look_and_feel_enabled || from_allowed_service_provider?
   end
 
   private

@@ -11,35 +11,59 @@ RSpec.describe 'emails in the NDS UI', type: :request do
     ActionMailer::Base.deliveries.last.subject
   end
 
+  # As after an earlier visit from an allowlisted service provider
+  def use_nds_ui
+    allow(IdentityConfig.store).to receive(:nds_look_and_feel_allowed_sp_issuers)
+      .and_return(['urn:gov:gsa:openidconnect:sp:allowed'])
+    cookies[:nds_layout] = 'nds'
+  end
+
   it 'sends the legacy email to a browser using the legacy UI' do
     expect(request_password_reset).to eq(legacy_subject)
   end
 
   it 'sends the NDS email to a browser using the NDS UI' do
-    cookies[:nds_layout] = 'nds'
+    use_nds_ui
 
     expect(request_password_reset).to eq(nds_subject)
   end
 
   it 'sends the legacy email to a browser that opted out' do
+    use_nds_ui
     cookies[:nds_layout] = 'opt_out'
 
     expect(request_password_reset).to eq(legacy_subject)
   end
 
   it 'does not carry the choice over to the next request' do
-    cookies[:nds_layout] = 'nds'
-    request_password_reset
+    use_nds_ui
+    expect(request_password_reset).to eq(nds_subject)
     cookies.delete('nds_layout')
 
     expect(request_password_reset).to eq(legacy_subject)
+  end
+
+  context 'when everyone gets the NDS UI' do
+    before do
+      allow(IdentityConfig.store).to receive(:nds_look_and_feel_enabled).and_return(true)
+    end
+
+    it 'sends the NDS email' do
+      expect(request_password_reset).to eq(nds_subject)
+    end
+
+    it 'sends the legacy email to a browser that opted out' do
+      cookies[:nds_layout] = 'opt_out'
+
+      expect(request_password_reset).to eq(legacy_subject)
+    end
   end
 
   context 'when there is no account for the email address' do
     let(:email) { 'unknown@example.com' }
 
     it 'sends the NDS email to a browser using the NDS UI' do
-      cookies[:nds_layout] = 'nds'
+      use_nds_ui
 
       expect(request_password_reset).to eq(
         t('nds.anonymous_mailer.password_reset_missing_user.subject', app_name: APP_NAME),

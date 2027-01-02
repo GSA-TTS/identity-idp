@@ -24,12 +24,14 @@ module Idv
         edit_user_password_url
       end
 
+      # In the same time zone as the date in the success email
       def visited_at
-        if @visited_at_string.is_a?(String)
-          Time.zone.parse(@visited_at_string)
-        else
-          @visited_at_string
-        end
+        visited_at = if @visited_at_string.is_a?(String)
+                       Time.zone.parse(@visited_at_string)
+                     else
+                       @visited_at_string
+                     end
+        visited_at.in_time_zone(AgentProofingSucceededPresenter::PARSE_TIME_ZONE)
       end
     end
   end

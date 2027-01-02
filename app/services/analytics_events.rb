@@ -507,6 +507,13 @@ module AnalyticsEvents
     track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
   end
 
+  # @param [Integer] notice_count How many lines of activity were listed
+  # @param [Integer] unread_count How many of them are new since the list was last opened
+  # Someone opened their account activity in the native app
+  def app_notices_visited(notice_count:, unread_count:, **extra)
+    track_event(:app_notices_visited, notice_count:, unread_count:, **extra)
+  end
+
   # @param [Boolean] success Whether the phone was registered
   # @param [String, nil] platform "ios" or "android"
   # @param [String] environment Apple's push environment, "production" or "development"
@@ -543,6 +550,47 @@ module AnalyticsEvents
   # Account alerts were turned off for a phone
   def app_push_device_removed(count:, source:, **extra)
     track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
+  # @param [Boolean] success Whether Apple or Google accepted the alert
+  # @param [String] kind The kind of alert
+  # @param [Symbol, nil] error Why not: rate_limited, expired, dead_token, temporary_failure or
+  #   permanent_failure
+  # @param [String, nil] platform "ios" or "android"
+  # @param [Integer, nil] attempt Which try this was, starting at 1
+  # @param [String, nil] delivery_status What AWS says became of the alert
+  # @param [Integer, nil] status_code What Apple or Google answered
+  # @param [String, nil] message_id The identifier AWS gave the alert
+  # @param [Integer, nil] duration_ms How long the request to AWS took
+  # @param [String, nil] exception_class The error, if the request to AWS failed
+  # An account alert was sent to a phone, or could not be
+  def app_push_sent(
+    success:,
+    kind:,
+    error: nil,
+    platform: nil,
+    attempt: nil,
+    delivery_status: nil,
+    status_code: nil,
+    message_id: nil,
+    duration_ms: nil,
+    exception_class: nil,
+    **extra
+  )
+    track_event(
+      :app_push_sent,
+      success:,
+      kind:,
+      error:,
+      platform:,
+      attempt:,
+      delivery_status:,
+      status_code:,
+      message_id:,
+      duration_ms:,
+      exception_class:,
+      **extra,
+    )
   end
 
   # Temporary event:
@@ -9373,6 +9421,14 @@ module AnalyticsEvents
       request_issuer:,
       **extra,
     )
+  end
+
+  # A service provider requested a Social Security number for a person who verified with an
+  # Individual Taxpayer Identification Number (ITIN). The ITIN was not released.
+  # @param [String] issuer The service provider's issuer
+  # @param [Symbol] protocol The federation protocol (oidc or saml)
+  def sp_itin_withheld(issuer:, protocol:, **extra)
+    track_event(:sp_itin_withheld, issuer:, protocol:, **extra)
   end
 
   # Tracks when a user is redirected back to the service provider
