@@ -1393,6 +1393,30 @@ RSpec.describe Idv::ApiImageUploadForm do
           .and_return(passport_pii_response)
       end
 
+      context 'passport details fail validation' do
+        before do
+          allow_any_instance_of(Idv::DocPiiForm).to receive(:submit).and_return(
+            Idv::DocAuthFormResponse.new(
+              success: false,
+              errors: { name: 'bad' },
+              extra: {
+                attention_with_barcode: false,
+                id_issued_status: 'missing',
+                id_expiration_status: 'missing',
+                passport_issued_status: 'missing',
+                passport_expiration_status: 'missing',
+              },
+            ),
+          )
+        end
+
+        it 'remembers the image so that it is not sent again' do
+          expect(response.success?).to eq(false)
+          expect(document_capture_session.reload.load_result.failed_passport_image_fingerprints)
+            .to contain_exactly(an_instance_of(String))
+        end
+      end
+
       context 'Passport MRZ validation fails' do
         let(:failed_passport_mrz_response) do
           DocAuth::Response.new(

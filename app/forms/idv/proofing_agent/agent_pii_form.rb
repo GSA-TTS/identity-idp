@@ -74,8 +74,8 @@ module Idv
 
       def self.pii_like_keypaths(document_type:)
         keypaths = [[:pii]]
-        is_passport = document_type&.downcase
-          &.include?(Idp::Constants::DocumentTypes::PASSPORT)
+        is_passport = document_type.to_s.downcase
+          .include?(Idp::Constants::DocumentTypes::PASSPORT)
         document_attrs = is_passport ?
                            %i[issue_date expiration_date issuing_country_code mrz] :
                            %i[address1 state zip_code jurisdiction document_number]
