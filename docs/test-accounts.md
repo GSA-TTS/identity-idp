@@ -2,12 +2,12 @@
 
 A test account signs in to the real Login.gov and hands a partner a made-up person, so a partner can try a whole task in production, such as setting up an IRS payment plan, without a real person's information.
 
-It is off by default. With the default configuration there are no test identities, no partner accepts one, and nobody can be enrolled.
+It is off by default. With the default configuration no partner accepts a test identity, and nobody can be enrolled.
 
 ## How it works
 
 1. Someone makes a new account at Login.gov, with their own email address and authentication methods.
-2. An operator enrolls it with `bin/test-account`, naming an owner, an end date and a reason, and gives it one of the configured test identities.
+2. An operator enrolls it with `bin/test-account`, naming an owner, an end date and a reason, and gives it one of the test identities: a person from [the public list](test-personas.md), or one added in configuration.
 3. They go to a partner that accepts test accounts and sign in. In place of identity verification they see who they are about to be, marked as a test, and continue.
 4. The partner gets the made-up person in the usual claims, plus signed claims that say this is a test.
 
@@ -77,6 +77,7 @@ Configuration:
 ```yaml
 test_accounts_enabled: true
 test_accounts_allowed_issuers: '["urn:gov:gsa:openidconnect:example"]'
+# Only for people who aren't on the public list
 test_accounts_identities: '{"payment_plan": {"first_name": "Testy", "last_name": "Payer", "dob": "1980-01-01", "address1": "1 Test Way", "city": "Exampleton", "state": "UT", "zipcode": "84000", "phone": "801-555-0100", "ssn": "123-00-4567"}}'
 ```
 
@@ -84,7 +85,7 @@ Commands:
 
 ```
 bin/test-account identities
-bin/test-account enroll UUID --identity payment_plan --owner agency.tester --by login.operator --days 30 --reason LG-1
+bin/test-account enroll UUID --identity casey --owner agency.tester --by login.operator --days 30 --reason LG-1
 bin/test-account renew UUID --by login.operator --days 30 --reason LG-2
 bin/test-account revoke UUID --by login.operator --reason LG-3
 bin/test-account list

@@ -31,6 +31,13 @@ RSpec.describe Proofing::Mock::ResolutionMockClient do
   end
 
   describe '#proof' do
+    it 'passes each published test person' do
+      TestIdentity.published.each_key do |key|
+        person = TestIdentity.find(key).pii.to_h.compact.merge(uuid: '1234-abcd')
+        expect(subject.proof(person)).to be_success, key
+      end
+    end
+
     context 'with a passing applicant' do
       it 'returns a passed result' do
         result = subject.proof(applicant)

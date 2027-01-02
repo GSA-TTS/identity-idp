@@ -12,16 +12,16 @@ RSpec.describe TestIdentity do
     described_class.find('changed')
   end
 
-  it 'has none by default' do
+  it 'has only the published people by default, and is off' do
     expect(IdentityConfig.store.test_accounts_enabled).to eq(false)
     expect(IdentityConfig.store.test_accounts_allowed_issuers).to eq([])
-    expect(described_class.usable_keys).to eq([])
+    expect(described_class.usable_keys).to eq(described_class.published.keys)
     expect(described_class.find('payment_plan')).to be_nil
   end
 
   it 'finds a configured identity' do
     expect(find_with.pii).to have_attributes(first_name: 'Testy', phone_verified: true)
-    expect(described_class.usable_keys).to eq(%w[payment_plan itin_payment_plan changed])
+    expect(described_class.usable_keys).to include('payment_plan', 'itin_payment_plan', 'changed')
   end
 
   it 'takes only numbers that are never issued' do
@@ -57,5 +57,66 @@ RSpec.describe TestIdentity do
   it 'knows an ITIN from an SSN' do
     expect(find_with(ssn: '900-00-4567').number_type).to eq('itin')
     expect(find_with(ssn: '123-00-4567').number_type).to eq('ssn')
+  end
+
+  describe 'the published people' do
+    let(:people) { YAML.safe_load_file(Rails.root.join('config/test_personas.yml')) }
+    let(:guide) { Rails.root.join('docs/test-personas.md').read }
+
+    def label(number)
+      "#{number.start_with?('9') ? 'ITIN' : 'SSN'} #{number}"
+    end
+
+    it 'can all be used' do
+      expect(people.keys.map { |key| described_class.find(key) }).to all(be_present)
+    end
+
+    it 'includes people with an ITIN that the ITIN page accepts' do
+      itins = people.keys.map { |key| described_class.find(key) }.select(&:itin?)
+
+      expect(itins.length).to be >= 2
+      itins.each do |identity|
+        form = Idv::ItinFormatForm.new(nil)
+        expect(form.submit(itin: identity.pii.ssn)).to be_success
+      end
+    end
+
+    it 'gives everyone, and everyone in their household, a number of their own' do
+      numbers = people.values.flat_map do |person|
+        [person, *person['household']].map { |entry| entry['number'] }
+      end
+
+      expect(numbers).to all(match(described_class::NEVER_ISSUED_NUMBER))
+      expect(numbers.uniq).to eq(numbers)
+    end
+
+    it 'matches the guide' do
+      people.each do |key, person|
+        name = "#{person['first_name']} #{person['last_name']}"
+        row = [
+          "#{name} (`#{key}`)", label(person['number']),
+          *person.values_at('dob', 'about', 'outcome')
+        ]
+        expect(guide).to include("| #{row.join(' | ')} |")
+
+        person['household'].to_a.each do |entry|
+          row = [
+            person['first_name'], "#{entry['name']}, #{entry['relationship'].downcase}",
+            label(entry['number']), entry['dob']
+          ]
+          expect(guide).to include("| #{row.join(' | ')} |")
+        end
+      end
+    end
+
+    it 'can’t be changed by configuration' do
+      enable_test_accounts(
+        identities: { 'jordan' => TestAccountHelper::PAYMENT_PLAN_IDENTITY },
+      )
+
+      expect(described_class.find('jordan').pii).to have_attributes(
+        first_name: 'Jordan', ssn: '555-00-1111',
+      )
+    end
   end
 end

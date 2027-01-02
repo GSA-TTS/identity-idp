@@ -73,6 +73,7 @@ make test     # run everything
 - [Front-end architecture](docs/frontend.md)
 - [Security](docs/SECURITY.md)
 - [Test accounts in production](docs/test-accounts.md)
+- [Test people for every agency](docs/test-personas.md)
 - [A/B testing](docs/ab-testing.md)
 - [Attempts API definition](docs/attempts-api/openapi.yml)
 
