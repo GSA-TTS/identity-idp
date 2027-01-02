@@ -364,6 +364,31 @@ describe('ManageableAuthenticatorElement', () => {
         await expect(forceSubmit).to.eventually.be.calledWith('#reauthenticate');
       });
     });
+    context('with reauthentication expired on the server', () => {
+      beforeEach(() => {
+        server.use(
+          http.put('/api/manage', () =>
+            HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+          ),
+        );
+      });
+
+      it('redirects the user to reauthenticate', async () => {
+        const element = createElement();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+        );
+
+        await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+        await userEvent.keyboard('-new');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await expect(forceSubmit).to.eventually.be.calledWith('#reauthenticate');
+        expect(screen.queryByText('Unauthorized')).not.to.exist();
+      });
+    });
   });
 
   describe('deleting', () => {
@@ -509,6 +534,30 @@ describe('ManageableAuthenticatorElement', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
         await expect(forceSubmit).to.eventually.be.calledWith('#reauthenticate');
+      });
+    });
+    context('with reauthentication expired on the server', () => {
+      beforeEach(() => {
+        server.use(
+          http.delete('/api/manage', () =>
+            HttpResponse.json({ error: 'Unauthorized' }, { status: 401 }),
+          ),
+        );
+      });
+
+      it('redirects the user to reauthenticate', async () => {
+        const element = createElement();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+        await waitFor(() =>
+          expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+        );
+
+        sandbox.stub(window, 'confirm').returns(true);
+        await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+        await expect(forceSubmit).to.eventually.be.calledWith('#reauthenticate');
+        expect(screen.queryByText('Unauthorized')).not.to.exist();
       });
     });
   });
