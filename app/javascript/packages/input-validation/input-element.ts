@@ -327,14 +327,25 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
     }
   });
 
+  // Arrow keys move the checked radio and fire `change` at every step, so the list stays open
+  // while the keyboard browses it and closes on Enter, Escape or when focus leaves it.
+  let keyboardSelection = false;
+
   radios.forEach((radio) => {
+    radio.addEventListener('keydown', (event) => {
+      keyboardSelection = event.key.startsWith('Arrow');
+    });
+    radio.addEventListener('keyup', () => {
+      keyboardSelection = false;
+    });
     radio.addEventListener('change', () => {
       if (dial) {
         dial.textContent = radio.dataset.dial || '';
       }
-      if (details) {
+      if (details && !keyboardSelection) {
         details.open = false;
       }
+      keyboardSelection = false;
       formatPhoneInput(field, country(), { preserveCaret: false });
       syncCustomValidity();
       if (field.validity.valid) {
@@ -350,9 +361,21 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
       }
     });
     details.addEventListener('keydown', (event) => {
-      if ((event as KeyboardEvent).key === 'Escape') {
+      const { key, target } = event as KeyboardEvent;
+      const onCountry = radios.includes(target as HTMLInputElement);
+      if (key === 'Escape' || (key === 'Enter' && onCountry)) {
+        if (key === 'Enter') {
+          // Enter confirms the country; it shouldn't also submit the form without a number.
+          event.preventDefault();
+        }
         details.open = false;
         details.querySelector<HTMLElement>('.usa-phone-input__country-toggle')?.focus();
+      }
+    });
+    details.addEventListener('focusout', (event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      if (details.open && next && !details.contains(next)) {
+        details.open = false;
       }
     });
   }
