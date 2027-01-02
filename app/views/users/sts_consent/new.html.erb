@@ -22,11 +22,11 @@
 
     <details class="card consent-service">
       <summary class="consent-service__summary">
-        <%= render NDS::AgencySealComponent.new(src: 'sp-logos/DOS.svg') %>
+        <%= render NDS::AgencySealComponent.new(src: @sts_presenter.image_uri) %>
         <span class="consent-service__content">
-          <span class="consent-service__title"><%= t('nds.sts_consent.service_name') %></span>
+          <span class="consent-service__title"><%= @sts_presenter.name %></span>
           <span class="consent-service__description">
-            <%= t('nds.sts_consent.service_description') %>
+            <%= @sts_presenter.service_permission %>
           </span>
         </span>
         <%= render NDS::IconComponent.new(
@@ -38,26 +38,30 @@
       <div class="consent-service__details">
         <div class="consent-service__section">
           <h2 class="consent-service__label"><%= t('nds.sts_consent.about_heading') %></h2>
-          <p class="consent-service__text"><%= t('nds.sts_consent.about_description') %></p>
+          <p class="consent-service__text"><%= @sts_presenter.about %></p>
         </div>
         <div class="consent-service__section">
           <h2 class="consent-service__label">
             <%= t('nds.sts_consent.permissions_heading', america_gov_name: AMERICA_GOV_NAME) %>
           </h2>
-          <p class="consent-service__text"><%= t('nds.sts_consent.permissions_description') %></p>
+          <p class="consent-service__text"><%= @sts_presenter.permissions_description %></p>
         </div>
         <div class="consent-service__section">
           <h2 class="consent-service__label">
-            <%= t('nds.sts_consent.shared_information_heading', america_gov_name: AMERICA_GOV_NAME) %>
+            <%= t(
+                  'nds.sts_consent.shared_information_heading',
+                  america_gov_name: AMERICA_GOV_NAME,
+                  service_name: @sts_presenter.name,
+                ) %>
           </h2>
           <p class="consent-service__text">
-            <%= t('nds.sts_consent.shared_information_description') %>
+            <%= @sts_presenter.shared_info_description %>
           </p>
         </div>
         <p class="consent-service__text">
           <%= new_tab_link_to(
                 t('nds.dashboard_account.learn_more'),
-                'https://mytravel.state.gov/s/',
+                @sts_presenter.learn_link,
                 class: 'link link--primary',
               ) %>
         </p>

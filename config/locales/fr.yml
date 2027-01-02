@@ -2040,18 +2040,13 @@ nds.ssn.info: Nous l’utilisons pour vérifier votre identité. Il est chiffré
 nds.ssn.return_to_account: Retourner à votre compte
 nds.ssn.return_to_sp: Retourner à %{sp_name}
 nds.sts_consent_revoke.heading_generic: Déconnecter ce service %{america_gov_name} ?
-nds.sts_consent.about_description: Utilisez Travel.State.Gov pour demander, renouveler ou suivre un passeport américain en ligne.
 nds.sts_consent.about_heading: À propos
 nds.sts_consent.allow: Autoriser
 nds.sts_consent.cancel_and_return: Annuler et revenir à %{america_gov_name}
 nds.sts_consent.content: '%{america_gov_name} utilise uniquement les services d’agences que vous approuvez et ne conserve pas vos informations personnelles. Votre choix est valable un an et peut être modifié à tout moment dans votre compte %{app_name}.'
 nds.sts_consent.heading: Se connecter à %{america_gov_name}
-nds.sts_consent.permissions_description: Demander, renouveler et suivre votre passeport. Voir les documents que vous avez téléversés, sans pouvoir les modifier.
 nds.sts_consent.permissions_heading: Ce que %{america_gov_name} peut faire pour vous
-nds.sts_consent.service_description: Demande de votre passeport
-nds.sts_consent.service_name: Département d’État
-nds.sts_consent.shared_information_description: Nom complet, date de naissance, numéro de sécurité sociale et adresse postale.
-nds.sts_consent.shared_information_heading: Informations que MyTravelGov partage avec %{america_gov_name}
+nds.sts_consent.shared_information_heading: Informations que %{service_name} partage avec %{america_gov_name}
 nds.totp_setup.new.code_copied: Code de configuration copié
 nds.totp_setup.new.code_label: Code
 nds.totp_setup.new.heading: Configurer une appli d’authentification
