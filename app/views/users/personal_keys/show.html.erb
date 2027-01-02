@@ -7,7 +7,6 @@
   <%= simple_form_for(
         '',
         url: manage_personal_key_path,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('forms.personal_key_partial.header'),
@@ -40,7 +39,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% self.title = t('titles.personal_key') %>
 

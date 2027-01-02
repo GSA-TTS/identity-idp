@@ -120,6 +120,8 @@ module Reporting
     end
 
     def format_as_percent(numerator:, denominator:)
+      return '0.0%' if denominator.zero?
+
       (100 * numerator.to_f / denominator.to_f).round(2).to_s + '%'
     end
 

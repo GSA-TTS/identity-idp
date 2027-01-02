@@ -77,6 +77,19 @@ describe('SelectInput', () => {
     expect(ref.current).to.be.an.instanceOf(HTMLSelectElement);
   });
 
+  it('is described by its hint when it has an id', () => {
+    const { getByRole } = render(
+      <SelectInput id="city" label="Input" hint="Something special">
+        {null}
+      </SelectInput>,
+    );
+
+    const input = getByRole('combobox', { name: 'Input' });
+
+    expect(input.id).to.equal('city');
+    expect(computeAccessibleDescription(input)).to.equal('Something special');
+  });
+
   it('renders with a hint', () => {
     const { getByLabelText, getByText } = render(
       <SelectInput label="Input" hint="Something special">

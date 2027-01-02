@@ -26,6 +26,7 @@ account_creation_device_profiling: disabled
 account_creation_passkey_auto_prompt_percent: 0
 account_creation_recaptcha_score_threshold: 0.0
 account_creation_tmx_processed_percent: 0
+account_recovery_replacement_mfa_window_hours: 24
 account_recovery_request_attempt_window_in_minutes: 2
 account_recovery_request_max_attempts: 2
 account_recovery_token_valid_for_hours: 24
@@ -34,7 +35,7 @@ account_recovery_verify_password_attempt_window_in_minutes: 10
 account_recovery_verify_password_max_attempts: 5
 account_recovery_verify_token_attempt_window_in_minutes: 10
 account_recovery_verify_token_max_attempts: 10
-account_recovery_wait_period_days: 1
+account_recovery_wait_period_hours: 24
 account_reset_attempt_window_in_minutes: 1_440
 account_reset_fraud_user_wait_period_days:
 account_reset_max_attempts: 10
@@ -90,6 +91,7 @@ client_assertion_max_lifetime_seconds: 300
 component_previews_embed_frame_ancestors: '[]'
 component_previews_enabled: false
 country_phone_number_overrides: '{}'
+dark_mode_enabled: false
 dashboard_api_token: ''
 dashboard_url: https://dashboard.demo.login.gov
 data_warehouse_enabled: false
@@ -225,6 +227,7 @@ historical_attempts_s3_storage_enabled: false
 hmac_fingerprinter_key:
 hmac_fingerprinter_key_queue: '[]'
 hybrid_mobile_tmx_processed_percent: 0
+id_token_encryption_allowed_issuers: '[]'
 identity_pki_disabled: false
 identity_pki_local_dev: false
 identity_verification_outcomes_report_emails: '[]'
@@ -412,10 +415,24 @@ mfa_report_config: '[]'
 min_password_score: 3
 minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
+native_app_android_apps: '[]'
+native_app_association_enabled: false
+native_app_attestation_allow_development: false
+native_app_attestation_android_root_certificates: '[]'
+native_app_attestation_enabled: false
+native_app_ios_app_ids: '[]'
+native_app_ios_app_store_id: ''
+native_app_push_adapter: test
+native_app_push_enabled: false
+native_app_push_pinpoint_config: '{}'
+native_app_push_rate_limit_interval: 3_600
+native_app_push_rate_limit_max_requests: 20
 nds_look_and_feel_allowed_sp_issuers: '[]'
+nds_look_and_feel_enabled: false
 new_device_alert_delay_in_minutes: 5
 new_device_alert_window_start_in_minutes: 480
 newrelic_license_key: ''
+official_banner_enabled: true
 openid_connect_authorization_code_expiration_seconds: 300
 openid_connect_content_security_form_action_enabled: false
 openid_connect_private_key_jwt_pkce_enabled: false
@@ -637,6 +654,7 @@ verify_personal_key_max_attempts: 5
 version_headers_enabled: false
 voice_otp_pause_time: '0.5s'
 voice_otp_speech_rate: 'slow'
+webauthn_native_app_origins_enabled: false
 weekly_auth_funnel_report_config: '[]'
 
 development:
@@ -714,6 +732,7 @@ production:
   lexisnexis_threatmetrix_mock_enabled: false
   logins_per_ip_period: 20
   logins_per_ip_track_only_mode: true
+  native_app_push_adapter: pinpoint
   new_device_alert_window_start_in_minutes: null
   openid_connect_content_security_form_action_enabled: true
   openid_connect_redirect: server_side

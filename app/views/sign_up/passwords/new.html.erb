@@ -29,6 +29,7 @@
                   label: t('forms.password'),
                   required: true,
                   autocomplete: 'new-password',
+                  error_message: @password_form.errors[:password].first,
                 ) %>
             <%= render NDS::InputComponent.new(
                   form: f,
@@ -37,6 +38,7 @@
                   label: t('components.password_confirmation.confirm_label'),
                   required: true,
                   autocomplete: 'new-password',
+                  error_message: @password_form.errors[:password_confirmation].first,
                   error_messages: {
                     valueMissing: t('components.password_confirmation.errors.empty'),
                     customError: t('components.password_confirmation.errors.mismatch'),

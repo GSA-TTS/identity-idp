@@ -582,6 +582,48 @@ RSpec.describe 'accounts/show.html.erb' do
       end
     end
 
+    context 'when a verified user is waiting for a letter' do
+      let(:user) { create(:user, :proofed) }
+
+      before { create(:profile, :verify_by_mail_pending, user:) }
+
+      it 'keeps the verified summary and offers entering the code' do
+        render
+
+        expect(rendered).to have_css(
+          '.account__section .usa-accordion__button',
+          text: t('nds.dashboard_account.identity_verified'),
+        )
+        expect(rendered).to have_css(
+          '.account__section .usa-alert--info',
+          text: t('account.index.verification.instructions'),
+        )
+        expect(rendered).to have_link(
+          t('nds.dashboard_account.verify'),
+          href: idv_verify_by_mail_enter_code_path,
+        )
+      end
+    end
+
+    context 'when a verified user has a pending Post Office visit' do
+      let(:user) { create(:user, :proofed) }
+
+      before { create(:profile, :in_person_verification_pending, user:) }
+
+      it 'keeps the verified summary and offers the barcode' do
+        render
+
+        expect(rendered).to have_css(
+          '.account__section .usa-accordion__button',
+          text: t('nds.dashboard_account.identity_verified'),
+        )
+        expect(rendered).to have_link(
+          t('account.index.verification.show_bar_code', app_name: APP_NAME),
+          href: idv_in_person_ready_to_verify_url,
+        )
+      end
+    end
+
     context 'when current user has password_reset_profile' do
       before do
         allow(user).to receive(:password_reset_profile).and_return(true)

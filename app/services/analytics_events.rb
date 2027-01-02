@@ -99,6 +99,31 @@ module AnalyticsEvents
     track_event(:account_recovery_cancelled, reason:, recovery_state:, mfa_method:, **extra)
   end
 
+  # @param [String] auth_method Replacement authentication method that completed the recovery
+  # @param [Hash, nil] removed_mfa_method_counts Number of suspended configurations of each
+  #   method type that were removed, e.g. { phone: 1, auth_app: 2 }
+  # @param [Integer, nil] enabled_mfa_methods_count Number of enabled MFA methods after recovery
+  # @param [Hash, nil] mfa_method_counts Number of enabled configurations of each MFA method type
+  #   after recovery
+  # An account-preserving MFA recovery finished: a replacement authentication
+  # method was verified and the suspended methods were removed
+  def account_recovery_completed(
+    auth_method:,
+    removed_mfa_method_counts: nil,
+    enabled_mfa_methods_count: nil,
+    mfa_method_counts: nil,
+    **extra
+  )
+    track_event(
+      :account_recovery_completed,
+      auth_method:,
+      removed_mfa_method_counts:,
+      enabled_mfa_methods_count:,
+      mfa_method_counts:,
+      **extra,
+    )
+  end
+
   # @param [Boolean] eligible Whether the user may use account-preserving MFA recovery
   # Account-preserving MFA recovery eligibility was evaluated for a user
   def account_recovery_eligibility_evaluated(eligible:, **extra)
@@ -106,9 +131,10 @@ module AnalyticsEvents
   end
 
   # @param [String, nil] recovery_state State of the recovery request before it expired, which
-  #   distinguishes a link that was never opened from one opened without password verification
+  #   distinguishes a link that was never opened, one opened without password verification, and
+  #   a replacement MFA window that lapsed after password verification
   # An account-preserving MFA recovery request was expired because the emailed
-  # recovery link was never redeemed
+  # recovery link was never redeemed or replacement MFA was not added in time
   def account_recovery_expired(recovery_state: nil, **extra)
     track_event(:account_recovery_expired, recovery_state:, **extra)
   end
@@ -126,6 +152,13 @@ module AnalyticsEvents
   # recovery link was never used
   def account_recovery_job_mark_expired(count:, **extra)
     track_event(:account_recovery_job_mark_expired, count:, **extra)
+  end
+
+  # @param [Integer] count Number of expired account recovery requests
+  # Account recovery requests were expired because replacement MFA was not added
+  # within the configured window after password verification
+  def account_recovery_job_mark_replacement_mfa_expired(count:, **extra)
+    track_event(:account_recovery_job_mark_replacement_mfa_expired, count:, **extra)
   end
 
   # @param [Boolean] success Whether the recovery link token was valid
@@ -462,6 +495,101 @@ module AnalyticsEvents
   def add_phone_setup_visit
     track_event(
       'Phone Setup Visited',
+    )
+  end
+
+  # @param [Boolean] success Whether the request carried a valid app attestation
+  # @param [String, nil] platform Platform named by the request, "ios" or "android"
+  # @param [Boolean, nil] enrolled Whether the attested key was seen for the first time
+  # @param [Symbol, nil] error Which check refused the attestation
+  # A request carried the native app attestation header and it was checked
+  def app_attestation_verified(success:, platform: nil, enrolled: nil, error: nil, **extra)
+    track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
+  end
+
+  # @param [Integer] notice_count How many lines of activity were listed
+  # @param [Integer] unread_count How many of them are new since the list was last opened
+  # Someone opened their account activity in the native app
+  def app_notices_visited(notice_count:, unread_count:, **extra)
+    track_event(:app_notices_visited, notice_count:, unread_count:, **extra)
+  end
+
+  # @param [Boolean] success Whether the phone was registered
+  # @param [String, nil] platform "ios" or "android"
+  # @param [String] environment Apple's push environment, "production" or "development"
+  # @param [Array<String>, nil] kinds The kinds of alert the phone asked for
+  # @param [Boolean] previews Whether alerts may say what happened on the lock screen
+  # @param [Boolean, nil] replaced Whether this took the place of the phone's earlier token
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # A phone asked for account alerts, or changed which ones it wants
+  def app_push_device_registered(
+    success:,
+    platform:,
+    environment:,
+    kinds:,
+    previews:,
+    replaced: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :app_push_device_registered,
+      success:,
+      platform:,
+      environment:,
+      kinds:,
+      previews:,
+      replaced:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count How many registered phones were removed
+  # @param ["app", "sign_out"] source What removed them
+  # Account alerts were turned off for a phone
+  def app_push_device_removed(count:, source:, **extra)
+    track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
+  # @param [Boolean] success Whether Apple or Google accepted the alert
+  # @param [String] kind The kind of alert
+  # @param [Symbol, nil] error Why not: rate_limited, expired, dead_token, temporary_failure or
+  #   permanent_failure
+  # @param [String, nil] platform "ios" or "android"
+  # @param [Integer, nil] attempt Which try this was, starting at 1
+  # @param [String, nil] delivery_status What AWS says became of the alert
+  # @param [Integer, nil] status_code What Apple or Google answered
+  # @param [String, nil] message_id The identifier AWS gave the alert
+  # @param [Integer, nil] duration_ms How long the request to AWS took
+  # @param [String, nil] exception_class The error, if the request to AWS failed
+  # An account alert was sent to a phone, or could not be
+  def app_push_sent(
+    success:,
+    kind:,
+    error: nil,
+    platform: nil,
+    attempt: nil,
+    delivery_status: nil,
+    status_code: nil,
+    message_id: nil,
+    duration_ms: nil,
+    exception_class: nil,
+    **extra
+  )
+    track_event(
+      :app_push_sent,
+      success:,
+      kind:,
+      error:,
+      platform:,
+      attempt:,
+      delivery_status:,
+      status_code:,
+      message_id:,
+      duration_ms:,
+      exception_class:,
+      **extra,
     )
   end
 
@@ -1221,6 +1349,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param [String] flow_path whether the user is in the hybrid or standard flow
   # @param [Integer] glare
@@ -1237,6 +1367,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Back image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -1266,6 +1398,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -1295,6 +1429,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -3070,6 +3206,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [Integer] glare
@@ -3086,6 +3224,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Front image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -3115,6 +3255,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -3144,6 +3286,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -4987,6 +5131,32 @@ module AnalyticsEvents
       failed_submission_attempts: failed_submission_attempts,
       field: field,
       flow_path: flow_path,
+      **extra,
+    )
+  end
+
+  # @param ["front","back","passport"] document_side Side of the ID, or the passport, being
+  #   captured
+  # @param [Integer] failure_count Number of failed quality checks for this side of the ID,
+  #   counting the image that triggered manual capture
+  # @param ["glare","blurry","unsupported"] failure_type Result of the quality check of the image
+  #   that triggered manual capture
+  # @param ["hybrid","standard"] flow_path Document capture user flow
+  # The number of failed quality checks for a side of the ID reached the limit, and document
+  # capture switched to manual capture, where the user takes the photo themselves.
+  def idv_native_camera_forced_after_failed_quality_checks(
+    document_side:,
+    failure_count:,
+    failure_type:,
+    flow_path:,
+    **extra
+  )
+    track_event(
+      :idv_native_camera_forced_after_failed_quality_checks,
+      document_side:,
+      failure_count:,
+      failure_type:,
+      flow_path:,
       **extra,
     )
   end
@@ -8006,6 +8176,19 @@ module AnalyticsEvents
     )
   end
 
+  # Tracks a token request from a service provider configured for encrypted ID tokens but with no
+  # usable key to encrypt to; no token was released rather than the ID token being sent in the clear
+  # @param [String] client_id Service Provider issuer
+  # @param [String] error Class of the error that prevented encryption
+  def openid_connect_id_token_encryption_failed(client_id:, error:, **extra)
+    track_event(
+      :openid_connect_id_token_encryption_failed,
+      client_id:,
+      error:,
+      **extra,
+    )
+  end
+
   # Tracks when openid authorization request is made
   # @param [Boolean] success Whether form validations were succcessful
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
@@ -9280,6 +9463,14 @@ module AnalyticsEvents
       request_issuer:,
       **extra,
     )
+  end
+
+  # A service provider requested a Social Security number for a person who verified with an
+  # Individual Taxpayer Identification Number (ITIN). The ITIN was not released.
+  # @param [String] issuer The service provider's issuer
+  # @param [Symbol] protocol The federation protocol (oidc or saml)
+  def sp_itin_withheld(issuer:, protocol:, **extra)
+    track_event(:sp_itin_withheld, issuer:, protocol:, **extra)
   end
 
   # Tracks when a user is redirected back to the service provider

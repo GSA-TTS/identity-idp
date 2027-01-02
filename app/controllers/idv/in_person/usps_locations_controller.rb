@@ -152,9 +152,15 @@ module Idv
 
       # Handles selecting proper update_location method based on 50/50 state
       def update_location
-        legacy_update_location_request? ?
+        location = legacy_update_location_request? ?
           legacy_update_location :
           updated_update_location['selected_location']
+        return location if location.nil?
+
+        # The browser sends the hours as the search showed them, in the language of the search
+        location.to_h do |key, value|
+          key.end_with?('_hours') ? [key, EnrollmentHelper.usps_hours(value)] : [key, value]
+        end
       end
 
       def legacy_update_location

@@ -6,7 +6,6 @@
         '',
         url: idv_proofing_agent_expired_path,
         method: :post,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.idv_status.link_expired_heading'),
@@ -28,7 +27,6 @@
       <% end %>
     <% end %>
   <% end %>
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <div class="proofing-agent-expired-page">
   <%= render AlertIconComponent.new(icon_name: :warning, class: 'display-block margin-bottom-4') %>

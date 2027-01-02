@@ -1,11 +1,21 @@
 ---
-account_recovery.confirm_request.header: We received your account recovery request
+account_recovery.confirm_request.header: Check your email
+account_recovery.confirm_request.how_it_works: How account recovery works
 account_recovery.confirm_request.notification_html: We sent an email to <strong>%{email}</strong> with instructions to recover your account.
-account_recovery.new_mfa_setup.header: Set up new authentication methods
-account_recovery.new_mfa_setup.intro: Your recovery link and password are confirmed. You are in a temporary session for account recovery. You cannot access your account or connected services until you set up new authentication methods.
-account_recovery.new_mfa_setup.not_available: Setting up new authentication methods is not available yet.
-account_recovery.pending.cancel_success: Your account recovery request has been canceled.
-account_recovery.pending.mfa_banner: You have a pending account recovery request. Sign in with an authentication method to cancel it.
+account_recovery.confirm_request.resend_email: Resend the recovery email
+account_recovery.confirm_request.resend_error: We couldn’t resend the recovery email. Please try again later.
+account_recovery.confirm_request.resend_success: We sent the recovery email again.
+account_recovery.mfa_methods.auth_app: Authentication application
+account_recovery.mfa_methods.backup_codes: Backup codes
+account_recovery.mfa_methods.phone: Phone number
+account_recovery.mfa_methods.piv_cac: Government employee ID
+account_recovery.mfa_methods.webauthn: Security key
+account_recovery.mfa_methods.webauthn_platform: Face or touch unlock
+account_recovery.new_mfa_setup.banner: Add new authentication methods to replace your old ones and finish account recovery.
+account_recovery.new_mfa_setup.completed_html: '<strong>Your account is now recovered</strong><br>Review your authentication methods often to make sure they’re up to date.'
+account_recovery.new_mfa_setup.expired: Your account recovery was canceled because you didn’t add a new authentication method within %{interval}. Sign in to start account recovery again.
+account_recovery.pending.cancel_success_html: '<strong>Your account recovery request was canceled</strong><br>We canceled account recovery because there was a successful sign in and authentication to your %{app_name} account.'
+account_recovery.pending.mfa_banner: You’ve requested to recover your %{app_name} account. Authenticating now will cancel the request and restore your access.
 account_recovery.start.continue: Recover my account
 account_recovery.start.header: Are you sure you want to recover your account?
 account_recovery.start.intro: You must wait %{interval} to receive an account recovery link. After clicking the link, you will set up new authentication methods to replace your old ones.
@@ -13,9 +23,8 @@ account_recovery.start.keep_account_html: If you regain access to any of your au
 account_recovery.start.keep_account_link_text: Learn more about account recovery.
 account_recovery.start.rate_limited: You have requested account recovery too many times. Please wait a few minutes before trying again.
 account_recovery.start.unavailable: Account recovery is not available for your account.
-account_recovery.verify.continue: Continue
-account_recovery.verify.header: Confirm your password
-account_recovery.verify.intro_html: To continue recovering the account for <strong>%{email}</strong>, enter your password.
+account_recovery.verify.header: Enter your password
+account_recovery.verify.intro_html: Enter the password for <strong>%{email}</strong> to continue recovering your account.
 account_recovery.verify.password_rate_limited: You have entered an incorrect password too many times. Please wait a few minutes before trying again.
 account_recovery.verify.token_invalid: This account recovery link is invalid or has expired. You can request account recovery again.
 account_recovery.verify.token_rate_limited: Too many account recovery links have been submitted. Please wait a few minutes before trying again.
@@ -139,6 +148,8 @@ anonymous_mailer.password_reset_missing_user.info_no_account: 你试图重设 %{
 anonymous_mailer.password_reset_missing_user.subject: 未找到电子邮件
 anonymous_mailer.password_reset_missing_user.try_different_email: 尝试用一个不同的电邮地址
 anonymous_mailer.password_reset_missing_user.use_this_email_html: 或者使用此电子邮件地址和 %{create_account_link_html}。
+app_push.account_change: 你的账户已更改。
+app_push.sign_in: 你的账户有新的登录。
 auth_entry.body: 使用同一个账户访问参与机构的福利、记录和申请。无需为每个政府网站设置单独密码。
 auth_entry.headline: 一个账户，畅享所有政府服务
 auth_entry.whats_new_intro: '%{app_name}已全新改版'
@@ -151,7 +162,6 @@ components.captcha_submit_button.mock_score_disclaimer: 只针对内部
 components.captcha_submit_button.mock_score_label: reCAPTCHA 分数：（0.0 - 1.0）
 components.clipboard_button.label: 复制
 components.clipboard_button.tooltip: 复制了！
-components.countdown_alert.time_remaining_html: 余下 %{countdown_html}
 components.download_button.label: 下载
 components.input.errors.date: 请输入日期
 components.input.errors.date_invalid: 请输入有效的日期
@@ -184,7 +194,7 @@ components.manageable_authenticator.toast_updated: 已成功更新
 components.memorable_date.day: 日
 components.memorable_date.errors.invalid_date: 输入的不是一个合理日期。
 components.memorable_date.errors.invalid_day: 日请输入 1 到 31
-components.memorable_date.errors.invalid_month: 月请输入 1 到 21
+components.memorable_date.errors.invalid_month: 月请输入 1 到 12
 components.memorable_date.errors.invalid_year: 年请输入 4 位数
 components.memorable_date.errors.missing_day: 输入日
 components.memorable_date.errors.missing_day_year: 输入日和年
@@ -488,7 +498,7 @@ destructive_account_reset.confirm_delete_account.title: 你已删除自己的账
 destructive_account_reset.confirm_request.close_window: 你完成后可以关闭这一窗口。
 destructive_account_reset.confirm_request.info_html:
   - 我们向 <strong>%{email}</strong> 发送了电邮以开始帐户删除流程。第一封电邮确认你已启动帐户删除流程。 <strong>这并不意味着你的帐户已成功删除</strong>
-  - 作为一项安全措施，在首个确认电邮到达 %{waiting_period} 你将收到第二封电邮，其中包含继续删除帐户的链接。
+  - 作为一项安全措施，在首个确认电邮到达 %{waiting_period}后，你将收到第二封电邮，其中包含继续删除帐户的链接。
   - 如果你改变主意，可以随时取消帐户删除。
 destructive_account_reset.confirm_request.security_note: 作为一项安全措施，我们也向你登记的电话号码发了短信。
 destructive_account_reset.delete_account.are_you_sure: 你确定要删除账户吗？
@@ -499,7 +509,7 @@ destructive_account_reset.pending.cancel_request_prompt_html: 如果你改变主
 destructive_account_reset.pending.canceled: 我们已取消了你删除帐户的请求。
 destructive_account_reset.pending.canceled_info: 你的删除 %{app_name} 请求已被取消。 你可以继续使用你的 %{app_name} 帐户，或提出新的删除帐户请求。
 destructive_account_reset.pending.header: 你已提出删除账户的请求。
-destructive_account_reset.pending.wait_html: 要删除你的账户，有一个%{waiting_period}的等待期。你会在 <strong>%{interval}</strong> 收到电邮，向你说明如何完成删除。
+destructive_account_reset.pending.wait_html: 要删除你的账户，有一个%{waiting_period}的等待期。<strong>%{interval}</strong>后，你会收到电邮，向你说明如何完成删除。
 destructive_account_reset.recover_options.yes_delete: 删除我的帐户
 destructive_account_reset.recovery_option.cancel_deletion: 取消删除
 destructive_account_reset.recovery_options.check_webauthn_platform_header: 使用你首次设置人脸或触摸解锁的同一设备
@@ -518,7 +528,7 @@ destructive_account_reset.request.choose_to_continue: 如果你选择继续删�
 destructive_account_reset.request.continue_deletion: 你还要删除你的帐户吗？
 destructive_account_reset.request.delete_account: 删除你的账户
 destructive_account_reset.request.delete_email1_html: <strong>电邮 1:</strong> 你首先会收到一封确认电邮。<strong>这并不</strong>意味着你的帐户此时已被删除。
-destructive_account_reset.request.delete_email2_html: <strong>电邮 2:</strong> 在收到第一封确认电邮 %{interval} 你将收到另一封电邮，其中包含继续删除帐户的链接。这需要你确认你要删除帐户。这个步骤后，我们就无法撤消帐户删除了。
+destructive_account_reset.request.delete_email2_html: <strong>电邮 2:</strong> 在收到第一封确认电邮 %{interval}后，你将收到另一封电邮，其中包含继续删除帐户的链接。这需要你确认你要删除帐户。这个步骤后，我们就无法撤消帐户删除了。
 destructive_account_reset.request.delete_request_details_html: 如果你无法使用你设置的身份证实方法登录，可以通过删除你的帐户并创建一个新帐户来重新获得访问权限。删除你的帐户不会删除你在其他政府机构存储的任何信息。<br/>%{account_delete_link}.
 destructive_account_reset.request.no_cancel: 取消
 destructive_account_reset.request.no_cancel2: 不要，取消删除帐户
@@ -649,7 +659,7 @@ doc_auth.forms.choose_file_html: 将文件拖到此处或者<lg-underline>从文
 doc_auth.forms.doc_success: 我们验证了你的信息
 doc_auth.forms.id_type_preference.drivers_license: 美国驾照或州身份证件
 doc_auth.forms.id_type_preference.mdl: 移动驾驶执照 （mDL）
-doc_auth.forms.id_type_preference.passport: 美国护照本
+doc_auth.forms.id_type_preference.passport: 未过期的美国护照本
 doc_auth.forms.id_type_preference.passport_card: 美国护照卡
 doc_auth.forms.remove_file: 删除
 doc_auth.forms.selected_file: 被选文件
@@ -889,14 +899,14 @@ errors.messages.inclusion: 没有在清单中
 errors.messages.invalid_calling_area: 不支持给那个号码打的电话。如果你有一个可接受短信（SMS）的电话，请尝试用短信。
 errors.messages.invalid_phone_number.international: 输入一个位数正确的电话号码。
 errors.messages.invalid_phone_number.us: 输入 10 位的电话号码。
-errors.messages.invalid_recaptcha_token: 你必须完成预防滥发邮件测验。
-errors.messages.invalid_signature: SAML request signature is invalid or does not match any registered public certificates。请参阅我们的文档：https://developers.login.gov/support/#saml-signature
+errors.messages.invalid_recaptcha_token: 很抱歉，你的电脑或网络可能在发送自动查询。为了保护我们的用户，我们目前无法处理你的请求。
+errors.messages.invalid_signature: SAML 请求签名无效，或与任何已注册的公共证书都不匹配。请参阅我们的文档：https://developers.login.gov/support/#saml-signature
 errors.messages.invalid_sms_number: 输入的电话号码不支持短信。尝试接听电话选项。
 errors.messages.invalid_voice_number: 电话号码有误。检查一下你是否输入了正确的国家代码或区域代码。
 errors.messages.issuer_missing_or_invalid: Issuer missing from SAML request
 errors.messages.missing_field: 请填写这一字段。
 errors.messages.no_auth_or_logout_request: SAML request is missing either an authnrequest or logout request. One of the two is required.
-errors.messages.no_cert_registered: 我们在你的请求中探查不到证书。
+errors.messages.no_cert_registered: 你的服务提供商没有已注册的证书。
 errors.messages.no_pending_profile: 没有等待验证的用户资料
 errors.messages.no_response_url: SAML request is missing Assertion Consumer Service URL or Assertion Consumer Logout Service URL
 errors.messages.not_a_number: 不是数字
@@ -1043,7 +1053,7 @@ forms.piv_cac_setup.nickname: PIV/CAC 卡昵称
 forms.piv_cac_setup.no_thanks: 不用，谢谢。
 forms.piv_cac_setup.piv_cac_intro_html:
   "<strong>每次你登录时</strong>，作为双因素身份证实的一部分，\
-  我们会要你提供你的 PIV/CAC 卡。<br><br>点击“添加 PIV/CAC”后，你的浏览器会提示要你的 PIV/CAC 并要你选择一个证书。"
+  我们会要你提供你的 PIV/CAC 卡。<br><br>点击“添加 PIV/CAC”后，你的浏览器会提示要你的 PIV/CAC PIN 并要你选择一个证书。"
 forms.piv_cac_setup.submit: 插入 PIV/CAC
 forms.piv_cac_setup.try_again: 然后重试
 forms.registration.labels.email: 输入你的电邮地址
@@ -1101,7 +1111,7 @@ headings.passwords.confirm_for_personal_key: 输入密码并获得一个新个�
 headings.passwords.forgot: 忘了你的密码?
 headings.piv_cac_login.account_not_found: 您的政府雇员身份证件未与帐户连接
 headings.piv_cac_login.add: 使用智能卡读卡器设置你的个人身份验证（PIV）或通用访问卡（CAC）。你可以使用其中任何一种作为双因素身份证实方法来登录。
-headings.piv_cac_login.new: 插入您的政府雇员身份证件
+headings.piv_cac_login.new: 使用您的政府雇员身份证件登录
 headings.piv_cac_setup.already_associated: 你提供的 PIV/CAC 与另外一个用户相关。
 headings.piv_cac_setup.new: 用你的 PIV/CAC 卡来保护你的账户安全
 headings.piv_cac.certificate.bad: 您选择的政府雇员身份证件的证书无效
@@ -1206,9 +1216,9 @@ idv.failure.button.try_online: 在网上再试一下
 idv.failure.button.warning: 再试一下。
 idv.failure.dob_ssn.warning: 请检查一下你输入的信息，然后再试一下。
 idv.failure.exceptions.in_person_outage_error_message.post_cta.body: 与此同时，你仍然可以在 %{app_name}开始亲身验证身份流程，然后去邮局。如果你迫切需要得到服务，请直接联系该政府机构。
-idv.failure.exceptions.in_person_outage_error_message.post_cta.title: 我们正在解决一个技术问题。你身份验证结果可能要到 %{date} 才能寄到。
+idv.failure.exceptions.in_person_outage_error_message.post_cta.title: 我们正在解决一个技术问题。你身份验证结果可能要到 %{date} 才能通过电邮发给你。
 idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.body: 你仍然可以到邮局去完成验证你的身份。如果你迫切需要得到服务，请直接联系该政府机构。
-idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.contact_html: 如果你到 %{date}仍然没有收到有关验证结果的电邮 <a href="%{help_url}" target="_blank"> 请联系 %{app_name}支持 %</a> 。
+idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.contact_html: 如果你到 %{date}仍然没有收到有关验证结果的电邮，请<a href="%{help_url}" target="_blank">联系 %{app_name} 支持</a>。
 idv.failure.exceptions.in_person_outage_error_message.ready_to_verify.title: 我们正在解决一个技术问题。你身份验证结果可能要到 %{date} 才能通过电邮发给你。
 idv.failure.exceptions.internal_error: 处理你的请求时内部出错。请再试一次。
 idv.failure.exceptions.link: 请联系我们。
@@ -1247,9 +1257,9 @@ idv.failure.setup.fail_html: 打电话给 <strong>%{contact_number}</strong> 并
 idv.failure.setup.heading: 请给我们打个电话
 idv.failure.timeout: 目前处理你请求的时间超出正常等待时间。请再试一次。
 idv.failure.verify.exit: 退出 %{app_name}
-idv.failure.verify.fail_link_html: 在<strong>%{sp_name}</strong> 得到
-idv.failure.verify.fail_text: 帮助以获得服务。
-idv.failure.verify.heading: 我们无法验证你的身份证件。
+idv.failure.verify.fail_link_html: 在<strong>%{sp_name}</strong> 得到帮助
+idv.failure.verify.fail_text: 以获得服务。
+idv.failure.verify.heading: 我们无法验证你的身份。
 idv.failure.warning.attempts_html.one: 你可以再试<strong>1次。</strong>然后你必须等6个小时才能再试。
 idv.failure.warning.attempts_html.other: 你可以再试<strong>%{count}次。</strong>然后你必须等6个小时才能再试。
 idv.forgot_password.link_text: 忘了密码?
@@ -1266,7 +1276,7 @@ idv.form.dob: 生日
 idv.form.first_name: 名
 idv.form.id_number: 身份证件号
 idv.form.issuing_state: 颁发州
-idv.form.itin_label: 個人納稅識別號碼（ITIN）
+idv.form.itin_label: 个人纳税人识别号码（ITIN）
 idv.form.last_name: 姓
 idv.form.password: 密码
 idv.form.ssn: 社会保障号码
@@ -1284,7 +1294,7 @@ idv.gpo.did_not_receive_letter.request_a_new_letter_html: 如果从你最近一�
 idv.gpo.did_not_receive_letter.title: 没收到信？
 idv.gpo.form.otp_label: 验证码
 idv.gpo.form.submit: 提交
-idv.gpo.intro: 欢迎回来输入你收到信中的由 10 个字符组成的代码。
+idv.gpo.intro: 欢迎回来。输入你收到信中的由 10 个字符组成的代码。
 idv.gpo.last_letter_request_message_html: 你最近一次要求我们发信是<strong>%{date_letter_was_sent}</strong>。如果你的信件还没到，请耐心一点，因为信件有可能需要<strong>十天</strong>才能送到。感谢你的耐心。
 idv.gpo.request_another_letter.button: 要求再发一封信
 idv.gpo.request_another_letter.instructions_html: 如果你目前的信有问题或者从未收到，请再要求发一封信。信件需要<strong>五到十天</strong>到达。
@@ -1417,7 +1427,7 @@ in_person_proofing.body.location.location_button: 选择
 in_person_proofing.body.location.location_skipped_notice: 无需预约即可验证你的身份。你可以前往任何参与邮局，但必须在去之前先做搜索以确认该邮局的确参与本项目。
 in_person_proofing.body.location.location_skipped_notice_button_text: 查找邮局
 in_person_proofing.body.location.po_search.address_label: 地址
-in_person_proofing.body.location.po_search.address_search_label: 输入地址来寻找你附件的邮局。
+in_person_proofing.body.location.po_search.address_search_label: 输入地址来寻找你附近的邮局。
 in_person_proofing.body.location.po_search.city_label: 城市
 in_person_proofing.body.location.po_search.continue_button: 继续
 in_person_proofing.body.location.po_search.is_searching_message: 正在寻找邮局。。。
@@ -1439,30 +1449,30 @@ in_person_proofing.body.location.retail_hours_sat: 周六：
 in_person_proofing.body.location.retail_hours_sun: 周日：
 in_person_proofing.body.location.retail_hours_weekday: 周一到周五：
 in_person_proofing.body.location.selection: 这是你选择的地点：
-in_person_proofing.body.passport.info: We will verify this information against records. Your passport book must not be expired.
+in_person_proofing.body.passport.info: 我们会将这些信息与记录核对。你的护照本必须在有效期内。
 in_person_proofing.body.prepare.privacy_disclaimer: '%{app_name} 是一个安全的政府网站。我们和美国邮局使用你的数据来验证你的身份。'
 in_person_proofing.body.prepare.privacy_disclaimer_link: 了解有关隐私和安全的更多信息。
 in_person_proofing.body.prepare.privacy_disclaimer_questions: 有问题吗？
 in_person_proofing.body.prepare.verify_step_about: 完成以下步骤来生成你带去邮局的条形码。
 in_person_proofing.body.prepare.verify_step_enter_phone: 输入你的主要电话号码或者你最常使用的号码。
 in_person_proofing.body.prepare.verify_step_enter_pii: 输入你的姓名、生日、州政府颁发的身份证件号、地址以及社会保障号码。
-in_person_proofing.body.prepare.verify_step_post_office: 找到你附件的参与邮局。
+in_person_proofing.body.prepare.verify_step_post_office: 找到你附近的参与邮局。
 in_person_proofing.body.state_id.alert_message: 美国驾驶执照、州身份证，或护照本/卡
 in_person_proofing.body.state_id.alert_text: '目前暂不接受使用护照进行现场身份验证。如果您未看到使用护照验证身份的选项，请改用驾驶执照或州身份证，或者稍后重试身份验证。'
-in_person_proofing.body.state_id.info_html: 输入 <strong> 与州政府颁发的身份证件上完全一致的信息</strong>我们将使用该信息来确认与你亲身出现所持身份证件上信息的一致性。
+in_person_proofing.body.state_id.info_html: 输入<strong>与州政府颁发的身份证件上完全一致的信息。</strong>我们将使用该信息来确认与你亲身出现所持身份证件上信息的一致性。
 in_person_proofing.form.address.errors.unsupported_chars: 我们的系统无法读取以下字符： %{char_list}. 请替换那些字符后再试一次。
 in_person_proofing.form.address.state_prompt: '- 选择 -'
-in_person_proofing.form.passport.dob: Date of birth
+in_person_proofing.form.passport.dob: 生日
 in_person_proofing.form.passport.dob_hint: 举例：4 28 1986
-in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: 'Enter a nine-character passport number'
+in_person_proofing.form.passport.errors.passport_number.pattern_mismatch: '请输入九个字符的护照号码'
 in_person_proofing.form.passport.expiration_date: 过期日期
 in_person_proofing.form.passport.expiration_date_hint: 举例：4 28 2028
-in_person_proofing.form.passport.first_name: First name
-in_person_proofing.form.passport.first_name_hint: Do not include your middle name if you have one listed under ‘Given names’
+in_person_proofing.form.passport.first_name: 名
+in_person_proofing.form.passport.first_name_hint: 如果“Given names”（名字）一栏中列有你的中间名，请勿填写中间名
 in_person_proofing.form.passport.memorable_date.errors.expiration_date.expired: 你不能使用过期 ID。
-in_person_proofing.form.passport.passport_number: Passport number
-in_person_proofing.form.passport.passport_number_hint: 'Your passport number is 9 characters long. Refer to the top right corner of your passport book.'
-in_person_proofing.form.passport.surname: Surname
+in_person_proofing.form.passport.passport_number: 护照号码
+in_person_proofing.form.passport.passport_number_hint: '你的护照号码有 9 个字符。请查看护照本的右上角。'
+in_person_proofing.form.passport.surname: 姓
 in_person_proofing.form.state_id.address1: 地址第 1 行
 in_person_proofing.form.state_id.address1_hint: 举例： 150 Calle A Apt 3
 in_person_proofing.form.state_id.address2: 地址第 2 行
@@ -1504,28 +1514,28 @@ in_person_proofing.form.state_id.state_id_number_hint_asterisks: 星号
 in_person_proofing.form.state_id.state_id_number_hint_dashes: 横杠
 in_person_proofing.form.state_id.state_id_number_hint_forward_slashes: 前斜杠
 in_person_proofing.form.state_id.state_id_number_hint_spaces: 空格
-in_person_proofing.form.state_id.state_id_number_texas_hint: 这是你身份证件上的8位数在这一字段中只输入数字
+in_person_proofing.form.state_id.state_id_number_texas_hint: 这是你身份证件上的8位数。在这一字段中只输入数字。
 in_person_proofing.form.state_id.zipcode: 邮编
-in_person_proofing.form.verify_info.passport: U.S. passport book
-in_person_proofing.form.verify_info.passport_intro_text: We will check records to verify that your address and Social Security number match the information on your ID.
+in_person_proofing.form.verify_info.passport: 美国护照本
+in_person_proofing.form.verify_info.passport_intro_text: 我们会查看记录，以验证你的地址和社会保障号码与你身份证件上的信息相符。
 in_person_proofing.headings.address: 输入你当前住宅地址
 in_person_proofing.headings.barcode: 到邮局出示这一条形码和你政府颁发的身份证件来完成验证身份。
 in_person_proofing.headings.barcode_eipp: 携带该条形码和支持性文件到邮局去完成验证身份。
-in_person_proofing.headings.barcode_passport: Show this barcode and your U.S. passport book at a Post Office to finish verifying your identity
+in_person_proofing.headings.barcode_passport: 到邮局出示此条形码和你的美国护照本来完成身份验证
 in_person_proofing.headings.barcode_what_to_bring: 到邮局要带什么
 in_person_proofing.headings.cta: 尝试亲身去验证身份证件
 in_person_proofing.headings.id_address: 你身份证件上的地址
-in_person_proofing.headings.passport: Enter the information on your U.S. passport book
+in_person_proofing.headings.passport: 输入你美国护照本上的信息
 in_person_proofing.headings.po_search.location: 找到一个参与本项目的邮局
 in_person_proofing.headings.prepare: 亲身去验证身份
 in_person_proofing.headings.state_id_milestone_2: 输入你州政府颁发身份证件上的信息。
 in_person_proofing.headings.switch_back: 切换回你的电脑，来准备亲身去验证身份。
 in_person_proofing.headings.update_address: 更新你当前的住宅地址
 in_person_proofing.headings.update_state_id: 更新你身份证件上的信息
-in_person_proofing.info.choose_id_type: Select the type of document that you want to use. You’ll need to bring this document to the Post Office.
+in_person_proofing.info.choose_id_type: 选择你想使用的证件类型。你需要携带该证件去邮局。
 in_person_proofing.process.barcode.caption_label: 注册代码
 in_person_proofing.process.barcode.heading: 出示你的 %{app_name} 条形码
-in_person_proofing.process.barcode.info: 邮局工作人员需要扫描该页顶部的条形码你可以把该页打印出来，或在你的移动设备上显示。
+in_person_proofing.process.barcode.info: 邮局工作人员需要扫描该页顶部的条形码。你可以把该页打印出来，或在你的移动设备上显示。
 in_person_proofing.process.eipp_bring_id_plus_documents.heading: 选项2：请携带州颁发的标准身份证件和支持性文件
 in_person_proofing.process.eipp_bring_id_plus_documents.info: '您可以出示标准驾照或者州颁发的身份卡以及以下A、B、C选项的支持文件。你只需选择下列选项之一：'
 in_person_proofing.process.eipp_bring_id_with_current_address.heading: A. 带有当前地址的REAL身份证
@@ -1549,8 +1559,8 @@ in_person_proofing.process.eipp_state_id_supporting_docs.info_list:
   - 车辆登记卡
   - 房屋保险单
   - 车辆保险单
-in_person_proofing.process.passport.heading: Show your U.S. passport book
-in_person_proofing.process.passport.info: We do not currently accept any other forms of identification, such as military IDs.
+in_person_proofing.process.passport.heading: 出示你的美国护照本
+in_person_proofing.process.passport.info: 我们目前不接受任何其他形式的身份证件，比如军队身份证件。
 in_person_proofing.process.real_id_and_supporting_docs.heading: B. REAL身份证 + 两种支持性文件
 in_person_proofing.process.real_id_and_supporting_docs.image_alt_text: REAL身份证和两种文件
 in_person_proofing.process.real_id_and_supporting_docs.info: '如果你的REAL身份证上的地址不是你当前的地址，请出示REAL身份证以及以下清单中的两种支持性文件:'
@@ -1570,13 +1580,13 @@ instructions.forgot_password.close_window: 重设你的密码后，你就可以�
 instructions.go_back_to_mobile_app: 要继续的话，请回到 %{friendly_name}应用程序并登录。
 instructions.mfa.authenticator.confirm_code_html: 输入来自你身份证实应用程序的代码。如果你在应用程序中设了几个账户，请输入与在 %{app_name_html}对应的代码。
 instructions.mfa.authenticator.issues_with_authenticator: 身份证实应用程序问题
-instructions.mfa.authenticator.manual_entry: 或者动手将这个密码输入你的身份证实应用程序。
+instructions.mfa.authenticator.manual_entry: 或者手动将这个代码输入你的身份证实应用程序。
 instructions.mfa.backup_code.issues_with_backup_codes: 备用代码问题
 instructions.mfa.do_not_share_code_link_text: 了解如何识别欺诈并举报。
 instructions.mfa.do_not_share_code_message_html: '<strong>请勿分享此验证码。</strong> 如果有人打电话、发短信或发送电子邮件索要此验证码，那可能是诈骗。%{link_html}'
 instructions.mfa.phone_verification.issues_with_text_sms_phone_call: 短信/SMS或接听电话问题
 instructions.mfa.piv_cac.account_not_found_html: '<p>使用您的电子邮件地址和密码 %{sign_in}。然后将您的 PIV/CAC 插入智能卡读卡器以添加到您的帐户。</p><p>没有 %{app_name} 帐户？%{create_account}</p>'
-instructions.mfa.piv_cac.add_from_sign_in_html: '<strong>说明:</strong> 看到<strong>“添加 PIV/CAC”</strong>时插入你的 PIV or CAC 。你将需要<strong>选择一个证书</strong>（恰当的证书可能会有你的名字）而且<strong>输入你的 PIN </strong>（你的 PIN 是在设置 PIV/CAC 时设立的）。'
+instructions.mfa.piv_cac.add_from_sign_in_html: '<strong>说明:</strong> 看到<strong>“添加 PIV/CAC”</strong>时插入你的 PIV 或 CAC。你将需要<strong>选择一个证书</strong>（恰当的证书可能会有你的名字）而且<strong>输入你的 PIN </strong>（你的 PIN 是在设置 PIV/CAC 时设立的）。'
 instructions.mfa.piv_cac.already_associated_html: 请从另一个 PIV/CAC 选择证书，联系管理员以保证你的 PIV/CAC 是最新的。如果你认为这是一个错误， %{try_again_html}。
 instructions.mfa.piv_cac.another_method_text: 另一种身份证实方法登录。
 instructions.mfa.piv_cac.back_to_sign_in: 返回去登录
@@ -1646,7 +1656,7 @@ links.privacy_policy: 隐私与安全
 links.resend: 重发
 links.reverify: 请再验证你的身份。
 links.scams: 诈骗攻击
-links.setup_ft_unlock: 诈骗攻击
+links.setup_ft_unlock: 设置人脸或触摸解锁
 links.sign_in: 登录
 links.sign_out: 登出
 links.try_again: 然后重试
@@ -1691,7 +1701,7 @@ nds.backup_codes.title: 保存您的备用代码
 nds.choose_id_type.id_types_link: 了解你能使用哪些身份证件类型
 nds.choose_id_type.option_drivers_license: 美国驾照或州身份证
 nds.choose_id_type.option_mdl: 移动驾照
-nds.choose_id_type.option_passport: 美国护照簿
+nds.choose_id_type.option_passport: 未过期的美国护照簿
 nds.choose_id_type.option_passport_card: 美国护照卡
 nds.choose_id_type.or: 或
 nds.choose_id_type.subtitle_html: 拍摄您的身份证件照片，即可在线验证您的身份。%{link_html}。
@@ -2099,9 +2109,9 @@ notices.forgot_password.first_paragraph_start: 我们已发电邮到
 notices.forgot_password.no_email_sent_explanation_start: 没有收到电邮？
 notices.forgot_password.resend_email_success: 我们发了另外一个重设密码的电邮。
 notices.password_changed: 你更改了密码。
-notices.phishing_warning_html: 手机很容易受到%{common_scams_link_html}。如果可能，请设%{ft_unlock_setup_link_html}。
+notices.phishing_warning_html: 手机很容易受到%{common_scams_link_html}。如果可能，请%{ft_unlock_setup_link_html}，以提高账户安全。
 notices.phone_confirmed: 你账户添加了一个电话。
-notices.piv_cac_configured: 添加您的政府雇员身份证件
+notices.piv_cac_configured: 你账户添加了一个政府雇员身份证件。
 notices.privacy.privacy_act_statement: 隐私法声明
 notices.privacy.security_and_privacy_practices: 安全实践和隐私法声明
 notices.resend_confirmation_email.success: 我们发送了另外一个确认电邮。
@@ -2116,7 +2126,7 @@ notices.signed_up_but_unconfirmed.first_paragraph_start: 我们已发电邮到
 notices.signed_up_but_unconfirmed.resend_confirmation_email: 重新发送确认电邮
 notices.timeout_warning.partially_signed_in.continue: 继续登录
 notices.timeout_warning.partially_signed_in.live_region_message_html: '%{time_left_in_session_html} 后你会被登出。选择“保持我登录状态”保持登录；选择“把我登出”来登出。'
-notices.timeout_warning.partially_signed_in.message_html: 出于安全考虑， %{time_left_in_session_html}分钟后我们将取消你的登录。
+notices.timeout_warning.partially_signed_in.message_html: 出于安全考虑， %{time_left_in_session_html}后我们将取消你的登录。
 notices.timeout_warning.partially_signed_in.sign_out: 取消登录
 notices.timeout_warning.signed_in.continue: 保持我登录状态
 notices.timeout_warning.signed_in.live_region_message_html: '%{time_left_in_session_html} 后你会被登出。选择“保持我登录状态”保持登录；选择“把我登出”来登出。'
@@ -2154,6 +2164,7 @@ openid_connect.logout.errors.no_client_id_or_id_token_hint: 本应用程序配�
 openid_connect.logout.heading: 你想登出 %{app_name} 吗？
 openid_connect.logout.heading_with_sp: 你想登出 %{app_name} 并回到 %{service_provider_name} 吗？
 openid_connect.token.errors.expired_code: 过期了。请参阅我们的文档：https://developers.login.gov/support/#token-expired
+openid_connect.token.errors.id_token_encryption_unavailable: '此服务提供商已配置为接收加密的 ID 令牌，但没有为其登记可用的加密密钥：未签发令牌。'
 openid_connect.token.errors.invalid_aud: 受众声明有误，预期 %{url}。请参阅我们的文档：https://developers.login.gov/support/#invalid-aud-claim
 openid_connect.token.errors.invalid_authentication: 客户必须通过 PKCE 或 private_key_jwt 来验证，缺失 code_challenge 或者 client_assertion。请参阅我们的文档：https://developers.login.gov/support/#pkce-or-private-key
 openid_connect.token.errors.invalid_code: 无效，因为与任何用户都匹配不上。请参阅我们的文档： https://developers.login.gov/support/#invalid-code
@@ -2166,7 +2177,7 @@ openid_connect.user_info.errors.no_authorization: 未提供授权标头。请参
 openid_connect.user_info.errors.not_found: 就提供的 access_token 内容找不到授权或者授权已过期。请参阅我们的文档：https://developers.login.gov/support/#auth-header-contents-not-found
 pages.page_took_too_long.body: 你也许想等几分钟后再试。（503）
 pages.page_took_too_long.header: 服务器处理你请求的时间过长。
-profiling_failed.details_html: '请拨打<strong>（844）875-6446</strong> 致电我们的联系中心并提供出错代码 <strong>LG22</strong>。'
+profiling_failed.details_html: '请拨打<strong>%{contact_number}</strong> 致电我们的联系中心并提供出错代码 <strong>LG22</strong>。'
 profiling_failed.title: 我们无法把你登入你的帐户。
 report_mailer.deleted_accounts_report.issuers: 发放方
 report_mailer.deleted_accounts_report.name: 姓名
@@ -2248,6 +2259,7 @@ step_indicator.status.complete: 完成了
 step_indicator.status.current: 目前步骤
 step_indicator.status.not_complete: 未完成
 step_indicator.substep: 子步骤 %{current} / %{total}
+step_indicator.summary: 第 %{current} 步，共 %{total} 步：%{step}
 sts_consent.about_heading: About
 sts_consent.allow_and_continue: Allow and continue
 sts_consent.cancel_and_return: Cancel and return to %{america_gov_name}
@@ -2338,7 +2350,8 @@ titles.webauthn_setup: 添加你的安全密钥
 two_factor_authentication.aal2_request.phishing_resistant_html: '<strong>%{sp_name}</strong> 要求一种高安全水平的身份证实方法。比如人脸或触摸解锁、安全密钥或政府雇员身份证件。'
 two_factor_authentication.aal2_request.piv_cac_only_html: '<strong>%{sp_name}</strong> 要求你的政府雇员身份证件，这是一种高安全水平的身份证实方法。'
 two_factor_authentication.account_recovery.recover_link: recover your account
-two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of your authentication methods above to access your account, you can %{link_html} to reset your authentication methods.
+two_factor_authentication.account_recovery.recover_text: If you can’t use any of the authentication methods above to access your account, you can recover your account.
+two_factor_authentication.account_recovery.recover_text_html: If you can’t use any of the authentication methods above to access your account, you can %{link_html} to reset your authentication methods.
 two_factor_authentication.account_reset.cancel_link: 取消你的请求
 two_factor_authentication.account_reset.link: 删除你的帐户
 two_factor_authentication.account_reset.pending: 你目前有个待处理的删除账户请求。从你提出请求到完成该流程需要 %{interval}。请随后回来查看。
@@ -2355,8 +2368,8 @@ two_factor_authentication.auth_app.manage_accessible_label: 管理身份验证�
 two_factor_authentication.auth_app.nickname: 昵称
 two_factor_authentication.auth_app.renamed: 成功重新命名了一个身份验证应用程序
 two_factor_authentication.backup_code_header_text: 输入你的备用代码。
-two_factor_authentication.backup_code_prompt: 该安全代码可使用一次。提交后，你下次就需要使用一个新备用代码。
-two_factor_authentication.backup_codes.instructions: 如果你无法使用另一个设备，请将安全代码存放好。万一丢失备用代码，你就无法登录%{app_name}。
+two_factor_authentication.backup_code_prompt: 该备用代码可使用一次。提交后，你下次就需要使用一个新备用代码。
+two_factor_authentication.backup_codes.instructions: 如果你无法使用另一个设备，请将备用代码存放好。万一丢失备用代码，你就无法登录%{app_name}。
 two_factor_authentication.backup_codes.warning_html: '<strong>你只在自己账户上设置了备用代码。</strong>如果你可以使用另一个设备，比如手机，请用另一种身份证实方法来保护你的账户。'
 two_factor_authentication.choose_another_option: '‹ 选择另一个身份证实方法'
 two_factor_authentication.confirm_backup_code_setup_content_html:
@@ -2411,7 +2424,7 @@ two_factor_authentication.otp_delivery_preference.sms: 短信（SMS）
 two_factor_authentication.otp_delivery_preference.sms_unsupported: 我们无法向 %{location} 的电话号码发送短信。
 two_factor_authentication.otp_delivery_preference.title: 你会怎么得到代码
 two_factor_authentication.otp_delivery_preference.voice: 电话
-two_factor_authentication.otp_delivery_preference.voice_unsupported: 我们无法验证给 %{location} 的电话号码打电话。
+two_factor_authentication.otp_delivery_preference.voice_unsupported: 我们无法给 %{location} 的电话号码打电话。
 two_factor_authentication.otp_make_default_number.instruction: 把一次性代码发给这一默认号码
 two_factor_authentication.otp_make_default_number.label: 默认电话号码
 two_factor_authentication.otp_make_default_number.one_number_instruction: 你必须添加了不止一个电话号码才能选择一个默认号码。
@@ -2431,7 +2444,7 @@ two_factor_authentication.piv_cac_mismatch.2fa_before_add: 添加你的PIV/CAC�
 two_factor_authentication.piv_cac_mismatch.cta: 进行身份证实并添加PIV/CAC
 two_factor_authentication.piv_cac_mismatch.delete_account: 删除你的帐户
 two_factor_authentication.piv_cac_mismatch.instructions: 点击下边的“进行身份证实并添加PIV/CAC”，以在将该PIV/CAC添加到你账户之前使用另外一种方法进行身份证实。
-two_factor_authentication.piv_cac_mismatch.instructions_no_other_method: 如果你的PIV/CAV是重新颁发的，你需要删除自己的%{app_name}帐户，并使用重新颁发的PIV/CAC 设立一个新账户。
+two_factor_authentication.piv_cac_mismatch.instructions_no_other_method: 如果你的PIV/CAC是重新颁发的，你需要删除自己的%{app_name}帐户，并使用重新颁发的PIV/CAC 设立一个新账户。
 two_factor_authentication.piv_cac_mismatch.instructions_recovery: If you cannot use your government employee ID, recover your account to replace your authentication methods.
 two_factor_authentication.piv_cac_mismatch.skip: 跳过添加 PIV/CAC
 two_factor_authentication.piv_cac_mismatch.title: 该政府雇员身份证件与你的账户没有连接起来
@@ -2465,7 +2478,7 @@ two_factor_authentication.two_factor_choice_options.phone: 短信或语音
 two_factor_authentication.two_factor_choice_options.phone_info: 通过（SMS）短信或接听电话接受安全代码。
 two_factor_authentication.two_factor_choice_options.phone_info_no_voip: 请勿使用基于网络的（VOIP）电话服务或高价（收费）电话号码。
 two_factor_authentication.two_factor_choice_options.piv_cac: 政府雇员身份证件
-two_factor_authentication.two_factor_choice_options.piv_cac_info: 政府和军队雇员的 PIV/CAC 卡仅限桌面电脑。
+two_factor_authentication.two_factor_choice_options.piv_cac_info: 政府和军队雇员的 PIV/CAC 卡。仅限桌面电脑。
 two_factor_authentication.two_factor_choice_options.webauthn: 安全密钥
 two_factor_authentication.two_factor_choice_options.webauthn_info: 将您的实体安全密钥连接到您的设备。您无需输入代码。
 two_factor_authentication.two_factor_choice_options.webauthn_platform: 人脸或触摸解锁
@@ -2501,7 +2514,7 @@ user_authorization_confirmation.continue: 继续
 user_authorization_confirmation.currently_logged_in: '你已用以下电邮登入:'
 user_authorization_confirmation.or: 或者
 user_authorization_confirmation.sign_in: 换电邮
-user_mailer.account_connected_to_sp.intro_html: 要断开您的帐户与 %{sp_name}、%{sign_in_link_html} 的连接，请转到侧边栏中的“您的已连接服务”，然后单击服务下方的“断开连接”。
+user_mailer.account_connected_to_sp.intro_html: 要断开您的帐户与 %{sp_name} 的连接，%{sign_in_link_html}，转到侧边栏中的“您的互联服务”，然后点击服务下方的“切断连接”。
 user_mailer.account_connected_to_sp.sign_in_link: 请登录您的帐户
 user_mailer.account_connected_to_sp.subject: 您已将您的帐户关联到 %{sp_name}。
 user_mailer.account_disconnected_from_sp.intro: 如果您想重新关联您的账户，请访问%{sp_name}。
@@ -2510,12 +2523,24 @@ user_mailer.account_recovery_cancelled.details: Your account and authentication 
 user_mailer.account_recovery_cancelled.intro: You signed in to your %{app_name} account and your account recovery request was canceled.
 user_mailer.account_recovery_cancelled.subject: Your account recovery request was canceled
 user_mailer.account_recovery_cancelled.unrequested_html: If you did not sign in, %{contact_link_html} immediately and secure your account.
-user_mailer.account_recovery_granted.button: Recover my account
+user_mailer.account_recovery_completed.header: Your %{app_name} account is recovered
+user_mailer.account_recovery_completed.intro: You finished recovering your %{app_name} account. You can now sign in with the authentication methods you just added.
+user_mailer.account_recovery_completed.removed: 'Because you replaced them, we removed these authentication methods from your account:'
+user_mailer.account_recovery_completed.review_methods: Review your authentication methods often to make sure they are up to date and secure.
+user_mailer.account_recovery_completed.subject: Your %{app_name} account is recovered
+user_mailer.account_recovery_completed.unrequested_html: '<strong>If this wasn’t you:</strong> someone else may have access to your account. Sign in to your %{app_name} account, then:'
+user_mailer.account_recovery_expired.details: Your account and authentication methods have not been changed.
+user_mailer.account_recovery_expired.header: Your %{app_name} account recovery was canceled
+user_mailer.account_recovery_expired.intro: Your %{app_name} account recovery was canceled because a new authentication method wasn’t added within %{interval} of entering your password.
+user_mailer.account_recovery_expired.restart_html: To recover your account, you’ll need to start again. %{sign_in_link_html}.
+user_mailer.account_recovery_expired.sign_in_link_text: Sign in to %{app_name} to start account recovery again
+user_mailer.account_recovery_expired.subject: Your account recovery request was canceled
+user_mailer.account_recovery_expired.unrequested_html: If you did not request account recovery, %{contact_link_html} immediately and secure your account.
+user_mailer.account_recovery_granted.button: Recover my %{app_name} account
 user_mailer.account_recovery_granted.cancel_link_text: Sign in and authenticate with your %{app_name} to cancel your account recovery request
-user_mailer.account_recovery_granted.expires: This link expires in %{interval}.
+user_mailer.account_recovery_granted.complete_within: After you enter your password, you’ll have %{interval} to add a new authentication method. If you don’t finish within that time, your account recovery will be canceled and you’ll need to start again.
 user_mailer.account_recovery_granted.header: Recover your %{app_name} account
-user_mailer.account_recovery_granted.intro: The waiting period for your %{app_name} account recovery request is over. Use the link below to add new authentication methods.
-user_mailer.account_recovery_granted.password_reminder: You will be asked to enter your password before you can add new authentication methods.
+user_mailer.account_recovery_granted.intro: Select “Recover my %{app_name} account” below to recover your %{app_name} account. This link will expire in %{interval}.
 user_mailer.account_recovery_granted.subject: Recover your %{app_name} account
 user_mailer.account_recovery_granted.unrequested_html: 'Don’t need to recover your account? %{cancel_link_html}.'
 user_mailer.account_recovery_request.change_password: Immediately change your password.
@@ -2524,7 +2549,7 @@ user_mailer.account_recovery_request.intro: For your security, %{app_name} has a
 user_mailer.account_recovery_request.report_html: Report suspicious activity by contacting %{contact_link_html}.
 user_mailer.account_recovery_request.review_history: Check your account activity by going to the “History” page in the side menu.
 user_mailer.account_recovery_request.review_methods: Review your authentication methods to ensure they are up to date and secure.
-user_mailer.account_recovery_request.step_one.body: This delay gives you time to find your authentication method or take action if you did not make the request.
+user_mailer.account_recovery_request.step_one.body: This delay lets you cancel if you find your authentication method or if you didn’t make the request.
 user_mailer.account_recovery_request.step_one.title: Wait %{interval}
 user_mailer.account_recovery_request.step_two.body: After %{interval}, you will receive a link to add new authentication methods and recover your account.
 user_mailer.account_recovery_request.step_two.title: Recover your account
@@ -2643,22 +2668,22 @@ user_mailer.in_person_failed_suspected_fraud.body.help_center_html: 如需要更
 user_mailer.in_person_failed_suspected_fraud.body.intro: 我们知道你曾经试图通过 %{app_name} 验证身份，但是你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed_suspected_fraud.greeting: 你好，
 user_mailer.in_person_failed_suspected_fraud.subject: 你的身份未能亲身被验证。
-user_mailer.in_person_failed.body.with_cta: 点击按钮或复制下面的链接，尝试通过 %{sp_or_app_name} 再次验证你的身份。
+user_mailer.in_person_failed.body.with_cta: 点击按钮或复制下面的链接，尝试通过 %{sp_or_app_name} 再次验证你的身份。如果你仍然遇到问题，请联系你要访问的政府机构。
 user_mailer.in_person_failed.body.without_cta: 请尝试从 %{sp_name}的网站再次验证你的身份。如果你仍然遇到问题，请联系你要访问的政府机构。
 user_mailer.in_person_failed.intro: 你的身份于 %{date}在 %{location} 邮局未能得到验证。
 user_mailer.in_person_failed.subject: 你的身份未能亲身被验证。
 user_mailer.in_person_failed.verifying_identity: '验证你的身份时:'
-user_mailer.in_person_failed.verifying_identity_passports_enabled: 'If you decide to try verifying your identity again:'
-user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照绝对没有过期。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
-user_mailer.in_person_failed.verifying_step_passports_enabledb1: Your ID document must not be expired.
-user_mailer.in_person_failed.verifying_step_passports_enabledb2: We only accept a state ID or U.S. passport book. We do not accept military IDs.
-user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: You must bring the <strong>same</strong> ID document to the Post Office that you used on %{app_name} to create a barcode.
+user_mailer.in_person_failed.verifying_identity_passports_enabled: '如果你决定再次尝试验证身份：'
+user_mailer.in_person_failed.verifying_step_not_expired: 你的州政府颁发的身份证件或驾照必须在有效期内。我们目前不接受任何其他形式的身份证件，比如护照和军队身份证件。
+user_mailer.in_person_failed.verifying_step_passports_enabledb1: 你的身份证件必须在有效期内。
+user_mailer.in_person_failed.verifying_step_passports_enabledb2: 我们只接受州身份证件或美国护照本。我们不接受军队身份证件。
+user_mailer.in_person_failed.verifying_step_passports_enabledb3_html: 你带到邮局的身份证件必须与你在 %{app_name} 上创建条形码时使用的是<strong>同一</strong>证件。
 user_mailer.in_person_ready_to_verify_reminder.greeting: 你好，
 user_mailer.in_person_ready_to_verify_reminder.heading.one: 你距离亲身验证身份截止日期还有 %{count} 天
 user_mailer.in_person_ready_to_verify_reminder.heading.other: 你距离亲身验证身份截止日期还有 %{count} 天
 user_mailer.in_person_ready_to_verify_reminder.intro: 不要错过到你附近邮局验证身份的机会。完成这一步以访问 %{sp_name}。
-user_mailer.in_person_ready_to_verify_reminder.subject.one: 第二天去邮局验证身份。
-user_mailer.in_person_ready_to_verify_reminder.subject.other: 过%{count} 天去邮局验证身份。
+user_mailer.in_person_ready_to_verify_reminder.subject.one: 请在未来一天内到邮局验证你的身份
+user_mailer.in_person_ready_to_verify_reminder.subject.other: 请在未来 %{count} 天内到邮局验证你的身份
 user_mailer.in_person_ready_to_verify.subject: 你可以在 %{app_name} 亲身验证身份了
 user_mailer.in_person_verified.greeting: 你好，
 user_mailer.in_person_verified.intro: 你于 %{date}在 %{location} 邮局成功地验证了身份。
@@ -2667,7 +2692,7 @@ user_mailer.in_person_verified.next_sign_in.with_sp.without_cta: 从 %{sp_name} 
 user_mailer.in_person_verified.next_sign_in.without_sp: 登录 %{app_name}。
 user_mailer.in_person_verified.sign_in: 登录
 user_mailer.in_person_verified.subject: 你在 %{app_name} 成功地验证了身份
-user_mailer.in_person_verified.warning_contact_us_html: 如果你没有试图亲身验证身份，请登入 <a href="%{reset_password_url}"> 重设密码</a>。要报告这件事，<a href="%{contact_us_url}">联系 %{app_name} 支持 %{app_name}</a>。
+user_mailer.in_person_verified.warning_contact_us_html: 如果你没有试图亲身验证身份，请登入 <a href="%{reset_password_url}"> 重设密码</a>。要报告这件事，<a href="%{contact_us_url}">联系 %{app_name} 支持</a>。
 user_mailer.letter_reminder_14_days.body_html: '<p><strong>%{date_letter_was_sent} 日你要求了带有验证码的信</strong>。</p><p>登录%{app_name} 并输入验证码来完成验证你的身份。 %{help_link}.</p>'
 user_mailer.letter_reminder_14_days.did_not_get_a_letter_html: 如果你没有收到这封信， %{another_letter_link_html}。
 user_mailer.letter_reminder_14_days.finish: 完成验证你的身份
@@ -2687,12 +2712,12 @@ user_mailer.multi_factor_authentication.piv_card_added: 政府雇员 ID 已添�
 user_mailer.multi_factor_authentication.piv_card_deleted: 您的身份验证方法中已删除了一个政府雇员 ID
 user_mailer.multi_factor_authentication.webauthn_added: 已添加安全密钥作为身份验证方法
 user_mailer.multi_factor_authentication.webauthn_deleted: 您的身份验证方法中已删除了一把安全密钥
-user_mailer.multi_factor_authentication.webauthn_platform_added: 面部或触控解锁已从您的身份验证方式中移除
-user_mailer.multi_factor_authentication.webauthn_platform_deleted: 面部或触控解锁已作为一种身份验证方式添加
+user_mailer.multi_factor_authentication.webauthn_platform_added: 面部或触控解锁已作为一种身份验证方式添加
+user_mailer.multi_factor_authentication.webauthn_platform_deleted: 面部或触控解锁已从您的身份验证方式中移除
 user_mailer.new_device_sign_in_after_2fa.authentication_methods: 身份证实方法
 user_mailer.new_device_sign_in_after_2fa.info_p1: 你的 %{app_name} 电邮和密码在一个新设备上被用来登录和进行身份验证。
 user_mailer.new_device_sign_in_after_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
-user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你，%{reset_password_link_html} 并立即改变你的验%{authentication_methods_link_html}。
+user_mailer.new_device_sign_in_after_2fa.info_p3_html: 如果不是你，%{reset_password_link_html} 并立即改变你的%{authentication_methods_link_html}。
 user_mailer.new_device_sign_in_after_2fa.reset_password: 重设密码
 user_mailer.new_device_sign_in_after_2fa.subject: '%{app_name} 账户有新的登录和身份验证'
 user_mailer.new_device_sign_in_attempts.events.max_attempts_reached: 帳戶已被鎖定
@@ -2702,7 +2727,7 @@ user_mailer.new_device_sign_in_attempts.events.sign_in_unsuccessful_2fa: 身份�
 user_mailer.new_device_sign_in_attempts.new_sign_in_from: 新登录可能是在 %{location}
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.one: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
 user_mailer.new_device_sign_in_before_2fa.info_p1_html.other: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>%{count}次都没通过身份证实</strong>。
-user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: 你的 %{app_name} 点邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
+user_mailer.new_device_sign_in_before_2fa.info_p1_html.zero: 你的 %{app_name} 电邮和密码被用于从一个新设备登录，但<strong>未通过身份证实</strong>。
 user_mailer.new_device_sign_in_before_2fa.info_p2: 如果你知道该活动，则无需做任何事情。
 user_mailer.new_device_sign_in_before_2fa.info_p3_html: 双重身份验证保护你账户不受未经授权的访问。如果不是你，请马上 %{reset_password_link_html}.
 user_mailer.new_device_sign_in_before_2fa.reset_password: 重设密码
@@ -2730,7 +2755,7 @@ user_mailer.reset_password_instructions.gpo_letter_header: 你的信件已寄出
 user_mailer.reset_password_instructions.header_html: '如果您提出了此请求，请点击重置您的密码继续。<br/><br/>如果您没有提出此请求，请勿更改您的密码。请向我们的帮助中心报告任何可疑活动。<br/><br/>我们绝不会通过电子邮件、电话或短信要求您分享您的密码、安全代码或其他敏感信息。'
 user_mailer.reset_password_instructions.link_text: 重设你的密码
 user_mailer.reset_password_instructions.subject: 您的 %{app_name} 账户已请求重置密码
-user_mailer.signup_with_your_email.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{app_name_html}的 %{help_link_html} 或者 %{contact_link_html}。
+user_mailer.signup_with_your_email.help_html: 如果你没有要求设立新账户或怀疑有错， 请访问 %{app_name_html}的 %{help_link_html} 或者 %{contact_link_html}。
 user_mailer.signup_with_your_email.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能用它设立新账户。要使用你现有账户登录，请点击以下链接。 如果你未试图用此电邮地址登录，可以忽略这一信息。
 user_mailer.signup_with_your_email.link_text: 请到 %{app_name}
 user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
@@ -2779,7 +2804,7 @@ users.rules_of_use.details_html: |-
   <ul>
   <li>解释 %{app_name} 服务原理以及你应有的期望,</li>
   <li>我们给你提供 %{app_name} 服务的服务条款,</li>
-  <li>我们如何使用你的信息以及你对此信息拥有的权力，以及</li>
+  <li>我们如何使用你的信息以及你对此信息拥有的权利，以及</li>
   <li>你同意的在 %{app_name} 采取某些行动的前提条件。</li>
   </ul>
 users.rules_of_use.overview_html: 我们已更新了我们的 %{link_html}。请审阅并在下面方框里打勾来继续。

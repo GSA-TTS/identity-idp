@@ -3,3 +3,25 @@
 <%= render PageHeadingComponent.new.with_content(t('account_recovery.confirm_request.header')) %>
 
 <p><%= t('account_recovery.confirm_request.notification_html', email: email) %></p>
+
+<%= render TroubleshootingOptionsComponent.new do |c| %>
+  <% c.with_header { t('components.troubleshooting_options.default_heading') } %>
+  <% if @resend_token.present? %>
+    <% c.with_option(component: FormLinkComponent) do %>
+      <%= t('account_recovery.confirm_request.resend_email').upcase_first %>
+      <%= simple_form_for :account_recovery,
+                          url: account_recovery_resend_request_path,
+                          html: { class: 'display-none' } do |f| %>
+        <%= f.input :signed_id, as: :hidden, input_html: { value: @resend_token } %>
+        <%= f.button :button, t('account_recovery.confirm_request.resend_email') %>
+      <% end %>
+    <% end %>
+  <% end %>
+  <% c.with_option(
+       url: MarketingSite.help_center_article_url(
+         category: 'trouble-signing-in',
+         article: 'issues-with-authentication-methods',
+       ),
+       new_tab: true,
+     ).with_content(t('account_recovery.confirm_request.how_it_works')) %>
+<% end %>

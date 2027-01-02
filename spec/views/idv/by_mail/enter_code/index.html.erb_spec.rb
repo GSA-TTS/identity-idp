@@ -151,9 +151,9 @@ RSpec.describe 'idv/by_mail/enter_code/index.html.erb' do
       )
     end
 
-    it 'posts the code to the enter code path behind the submit gate' do
+    it 'posts the code to the enter code path' do
       form_selector = "form[action='#{idv_verify_by_mail_enter_code_path}'][method='post']"
-      expect(rendered).to have_css("#{form_selector}[data-nds-submit-gate]")
+      expect(rendered).to have_css(form_selector)
       expect(rendered).to have_field(
         t('idv.gpo.form.otp_label'),
         with: '1234',

@@ -13,6 +13,9 @@ module Idv
       before_action :confirm_step_allowed
 
       def show
+        async_state = load_async_state
+        return render_wait_page_poll_ready if wait_page_poll_request? && !async_state.in_progress?
+
         @pii = pii
         @ssn = pii[:ssn]
         @presenter = Idv::InPerson::VerifyInfoPresenter.new(enrollment: enrollment)
@@ -20,7 +23,7 @@ module Idv
         Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
           .call('verify', :view, true) # specify in_person?
 
-        process_async_state(load_async_state)
+        process_async_state(async_state)
       end
 
       def update
@@ -64,10 +67,6 @@ module Idv
 
       def flow_param
         'in_person'
-      end
-
-      def invalid_state?
-        pii_from_user.blank?
       end
 
       def prev_url
