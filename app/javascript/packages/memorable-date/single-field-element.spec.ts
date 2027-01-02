@@ -139,14 +139,58 @@ describe('SingleFieldDateElement', () => {
     expect(single.value).to.equal('04 / 06 / 1938');
   });
 
-  it('formats typing and copies the segments to the three fields', async () => {
+  it('copies typing to the three fields without changing the typed text', async () => {
     const { single, month, day, year } = render();
+    const values: string[] = [];
+    single.addEventListener('input', () => values.push(single.value));
 
     await userEvent.type(single, '04281986');
 
-    expect(single.value).to.equal('04 / 28 / 1986');
+    expect(values).to.deep.equal([
+      '0',
+      '04',
+      '042',
+      '0428',
+      '04281',
+      '042819',
+      '0428198',
+      '04281986',
+    ]);
     expect([month.value, day.value, year.value]).to.deep.equal(['04', '28', '1986']);
     expect(single.validity.valid).to.be.true();
+  });
+
+  it('formats typing when the user leaves the field', async () => {
+    const { single } = render();
+
+    await userEvent.type(single, '4/6/1938');
+    expect(single.value).to.equal('4/6/1938');
+
+    await userEvent.tab();
+
+    expect(single.value).to.equal('04 / 06 / 1938');
+    expect(single.validity.valid).to.be.true();
+  });
+
+  it('leaves the text alone while the user corrects it', async () => {
+    const { single, year } = render({ month: '4', day: '6', year: '1938' });
+
+    await userEvent.type(single, '{Backspace}');
+    expect(single.value).to.equal('04 / 06 / 193');
+    expect(year.value).to.equal('193');
+
+    await userEvent.type(single, '9');
+    expect(single.value).to.equal('04 / 06 / 1939');
+    expect(year.value).to.equal('1939');
+  });
+
+  it('formats a pasted date', async () => {
+    const { single } = render();
+
+    await userEvent.click(single);
+    await userEvent.paste('04281986');
+
+    expect(single.value).to.equal('04 / 28 / 1986');
   });
 
   it('formats an autofilled year-first date of birth', () => {
@@ -174,18 +218,10 @@ describe('SingleFieldDateElement', () => {
     expect([month.value, day.value, year.value]).to.deep.equal(['4', '28', '1986']);
   });
 
-  it('completes a one-digit month or day at a typed separator', async () => {
-    const { single, month } = render();
-
-    await userEvent.type(single, '4/');
-
-    expect(single.value).to.equal('04 / ');
-    expect(month.value).to.equal('4');
-  });
-
   it('submits the corrected month or day of a finished date', async () => {
     const { single, month, day, year } = render();
     await userEvent.type(single, '04281986');
+    await userEvent.tab();
 
     await userEvent.type(single, '12', { initialSelectionStart: 0, initialSelectionEnd: 2 });
     expect(single.value).to.equal('12 / 28 / 1986');
