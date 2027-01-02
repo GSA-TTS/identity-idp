@@ -1688,7 +1688,7 @@ nds.backup_codes.title: Enregistrez vos codes de sauvegarde
 nds.choose_id_type.id_types_link: Voir les pièces d’identité valides
 nds.choose_id_type.option_drivers_license: Permis de conduire ou pièce d’identité d’État des États-Unis
 nds.choose_id_type.option_mdl: Permis de conduire mobile
-nds.choose_id_type.option_passport: Passeport américain (livret)
+nds.choose_id_type.option_passport: Passeport américain non expiré (livret)
 nds.choose_id_type.option_passport_card: Carte de passeport américaine
 nds.choose_id_type.or: ou
 nds.choose_id_type.subtitle_html: Prenez des photos de votre pièce d’identité pour vérifier votre identité en ligne. %{link_html}.

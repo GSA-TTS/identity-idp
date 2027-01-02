@@ -1699,7 +1699,7 @@ nds.backup_codes.title: Guarde sus códigos de recuperación
 nds.choose_id_type.id_types_link: Vea qué identificaciones puede usar
 nds.choose_id_type.option_drivers_license: Licencia de conducir o identificación estatal de los EE. UU.
 nds.choose_id_type.option_mdl: Licencia de conducir móvil
-nds.choose_id_type.option_passport: Libreta de pasaporte de los EE. UU.
+nds.choose_id_type.option_passport: Libreta de pasaporte vigente de los EE. UU.
 nds.choose_id_type.option_passport_card: Tarjeta de pasaporte de los EE. UU.
 nds.choose_id_type.or: o
 nds.choose_id_type.subtitle_html: Tome fotos de su identificación para verificar su identidad en línea. %{link_html}.
