@@ -62,6 +62,15 @@ Dir.chdir APP_ROOT do
   run "bundle check || bundle install --without deploy production"
   run "npm install"
 
+  # Devenv manages the Git hooks itself, and a scanner such as caulking may use the global setting
+  global_hooks = `git config --global core.hooksPath`.strip
+  if !global_hooks.empty?
+    puts "\n== Keeping the Git hooks in #{global_hooks}. Run `make hooks` to add this project's =="
+  elsif !ENV['DEVENV_ROOT'] || ENV['DEVENV_ROOT'].empty?
+    puts "\n== Turning on the Git hooks =="
+    run 'make hooks'
+  end
+
   puts "\n== Stopping running services to ensure clean start =="
   run "brew services stop --all" if brew_installed
 

@@ -47,6 +47,7 @@ ARTIFACT_DESTINATION_FILE ?= ./tmp/idp.tar.gz
 	tidy \
 	update \
 	urn \
+	hooks \
 	setup \
 	test \
 	update_knapsack_report \
@@ -60,6 +61,9 @@ all: check
 
 setup $(CONFIG): config/application.yml.default ## Runs setup scripts (updates packages, dependencies, databases, etc)
 	bin/setup
+
+hooks: ## Turns on the Git hooks that check commits against CONTRIBUTING.md
+	git config --local core.hooksPath .githooks
 
 check: lint test ## Runs lint tests and spec tests
 
