@@ -76,6 +76,39 @@ RSpec.describe RequestPasswordReset do
         )
         subject
       end
+
+      it 'records the email address the reset link was sent to' do
+        subject
+
+        expect(user.reload.reset_password_email_address).to eq(email_address)
+      end
+
+      context 'when an earlier reset was requested from an email that was removed since' do
+        let(:user) { create(:user, :fully_registered) }
+
+        before do
+          removed_email_address = create(:email_address, user:, email: 'removed@example.com')
+          user.requesting_reset_email_address = removed_email_address
+          user.send_reset_password_instructions
+          removed_email_address.destroy!
+        end
+
+        it 'sends a link that lets the user set a new password' do
+          subject
+
+          email_body = ActionMailer::Base.deliveries.last.html_part.body.to_s
+          token = email_body[/reset_password_token=([^&"]+)/, 1]
+          reset_user = User.with_reset_password_token(token)
+          form = ResetPasswordForm.new(user: reset_user)
+          result = form.submit(
+            password: 'a really long passw0rd',
+            password_confirmation: 'a really long passw0rd',
+          )
+
+          expect(result.errors).to be_empty
+          expect(result.success?).to eq(true)
+        end
+      end
     end
 
     context 'when the user is found, but is suspended' do

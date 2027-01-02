@@ -685,6 +685,34 @@ RSpec.describe Users::ResetPasswordsController, devise: true do
         )
         expect(response).to redirect_to forgot_password_path
       end
+
+      context 'when the reset email limit has been reached' do
+        before do
+          RateLimiter.new(target: email, rate_limit_type: :reset_password_email)
+            .increment_to_limited!
+        end
+
+        it 'keeps the link from the last email working' do
+          user.requesting_reset_email_address = user.email_addresses.first
+          user.send_reset_password_instructions
+
+          expect do
+            put :create, params: { password_reset_email_form: email_param }
+          end.to_not(change { user.reload.reset_password_token })
+
+          expect_delivered_email_count(0)
+        end
+      end
+
+      context 'when the user is suspended' do
+        before { user.suspend! }
+
+        it 'does not set a reset token' do
+          expect do
+            put :create, params: { password_reset_email_form: email_param }
+          end.to_not(change { user.reload.reset_password_token })
+        end
+      end
     end
 
     context 'user exists but is unconfirmed' do
