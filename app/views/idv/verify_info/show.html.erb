@@ -18,8 +18,14 @@
               type: :warning,
               title: t("idv.warning.#{@resolution_warning}.heading"),
               message: t("idv.failure.#{@resolution_warning}.warning"),
-              callout: @resolution_warning_attempts &&
-                t('idv.warning.sessions.attempts_remaining', count: @resolution_warning_attempts),
+              callout: if @resolution_warning_stepdown
+                         t(
+                           'idv.failure.sessions.stepdown_attempts_html',
+                           sp_name: decorated_sp_session.sp_name,
+                         )
+                       elsif @resolution_warning_attempts
+                         t('idv.warning.sessions.attempts_remaining', count: @resolution_warning_attempts)
+                       end,
             ) %>
       <% when 'exception' %>
         <%= render AlertComponent.new(

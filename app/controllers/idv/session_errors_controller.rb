@@ -21,7 +21,13 @@ module Idv
 
     def warning
       @step_indicator_steps = step_indicator_steps
-      @remaining_submit_attempts = resolution_rate_limiter.remaining_count
+      # The stepdown counter only counts failures at a stepdown-eligible service provider, which
+      # allows one retry before stepping down. Doc-capture-only visitors have no IdV session.
+      # With one attempt left, the next failure reaches the limit, which comes before stepping down.
+      @stepdown_retry = user_fully_authenticated? &&
+                        idv_session.stepdown_attempts.to_i.positive? &&
+                        resolution_rate_limiter.remaining_count > 1
+      @remaining_submit_attempts = @stepdown_retry ? 1 : resolution_rate_limiter.remaining_count
       log_event(based_on_limiter: resolution_rate_limiter)
       return unless nds_layout? && !@passport && !in_person_flow?
 
@@ -108,6 +114,7 @@ module Idv
     def redirect_to_verify_info_with_warning(warning)
       flash[:resolution_warning] = warning.to_s
       flash[:resolution_warning_attempts] = @remaining_submit_attempts if @remaining_submit_attempts
+      flash[:resolution_warning_stepdown] = true if @stepdown_retry
       redirect_to idv_verify_info_url
     end
 

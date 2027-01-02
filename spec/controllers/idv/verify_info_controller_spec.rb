@@ -131,6 +131,17 @@ RSpec.describe Idv::VerifyInfoController do
 
         expect(assigns(:resolution_warning)).to eq('sessions')
         expect(assigns(:resolution_warning_attempts)).to eq(3)
+        expect(assigns(:resolution_warning_stepdown)).to eq(false)
+      end
+
+      it 'assigns the stepdown retry when the warning is for one' do
+        get :show, flash: {
+          resolution_warning: 'sessions',
+          resolution_warning_attempts: 1,
+          resolution_warning_stepdown: true,
+        }
+
+        expect(assigns(:resolution_warning_stepdown)).to eq(true)
       end
     end
 
