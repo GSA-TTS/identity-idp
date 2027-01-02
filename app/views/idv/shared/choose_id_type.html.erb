@@ -1,5 +1,16 @@
 <% self.title = t('doc_auth.headings.choose_id_type') %>
 <% disable_mdl = local_assigns[:disable_mdl] %>
+<% if presenter.hybrid_flow?
+     hybrid_flow_warning = if decorated_sp_session.sp_name.present?
+                             t(
+                               'doc_auth.hybrid_flow_warning.explanation_html',
+                               app_name: APP_NAME,
+                               service_provider_name: decorated_sp_session.sp_name,
+                             )
+                           else
+                             t('doc_auth.hybrid_flow_warning.explanation_non_sp_html', app_name: APP_NAME)
+                           end
+   end %>
 
 <% if nds_layout? %>
   <% in_person = nds_in_person_proofing_steps?(presenter.step_indicator_steps) %>
@@ -44,11 +55,7 @@
         <% page.with_alert do %>
           <% if presenter.hybrid_flow? %>
             <%= render AlertComponent.new(type: :warning) do %>
-              <%= t(
-                    'doc_auth.hybrid_flow_warning.explanation_html',
-                    app_name: APP_NAME,
-                    service_provider_name: decorated_sp_session.sp_name,
-                  ) %>
+              <%= hybrid_flow_warning %>
             <% end %>
           <% end %>
           <% if disable_passports %>
@@ -118,11 +125,7 @@
 
 <% if presenter.hybrid_flow? %>
     <%= render AlertComponent.new(type: :warning, class: 'margin-bottom-4') do %>
-      <%= t(
-            'doc_auth.hybrid_flow_warning.explanation_html',
-            app_name: APP_NAME,
-            service_provider_name: decorated_sp_session.sp_name,
-          ) %>
+      <%= hybrid_flow_warning %>
     <% end %>
     <% if FeatureManagement.proofing_device_hybrid_profiling_collecting_enabled? %>
       <div class="margin-bottom-2">
