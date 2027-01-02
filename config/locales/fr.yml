@@ -1915,7 +1915,7 @@ nds.link_sent.keep_open: Gardez cette page ouverte.
 nds.links.cancel_account_creation: Annuler la création du compte
 nds.mailer.gsa_name: l’Administration des services généraux des États-Unis
 nds.mailer.help_link: Centre d’aide
-nds.mailer.official_communication: 'Communication officielle de : %{agency}.'
+nds.mailer.official_communication: 'Communication officielle de %{agency}.'
 nds.mailer.privacy_link: Politique de confidentialité
 nds.manage_phone.heading: Gérer les paramètres du téléphone
 nds.manage_phone.info_html: Choisissez comment recevoir votre code au <span class="text-no-wrap">%{phone}</span>. S’il s’agit d’une ligne fixe, choisissez Appel téléphonique.
@@ -2088,7 +2088,7 @@ nds.user_mailer.please_reset_password.step_2: Sélectionnez « Mot de passe oub
 nds.user_mailer.please_reset_password.step_3: Suivez les instructions pour réinitialiser votre mot de passe
 nds.user_mailer.please_reset_password.subject: Activité inhabituelle — réinitialisez votre mot de passe %{app_name}
 nds.user_mailer.reset_password_instructions.gpo_letter_description: Si vous réinitialisez votre mot de passe, le code de vérification contenu dans votre lettre ne fonctionnera plus et vous devrez reconfirmer votre identité.
-nds.user_mailer.reset_password_instructions.gpo_letter_header: Votre lettre est en route
+nds.user_mailer.reset_password_instructions.gpo_letter_header: La réinitialisation de votre mot de passe annulera le code de votre lettre
 nds.user_mailer.reset_password_instructions.ignore: Si vous n’avez pas fait cette demande, ignorez cet e-mail.
 nds.user_mailer.reset_password_instructions.intro: Nous avons reçu une demande de réinitialisation de votre mot de passe %{app_name}.
 nds.user_mailer.reset_password_instructions.link_text: Changer le mot de passe

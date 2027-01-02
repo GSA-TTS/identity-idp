@@ -2099,7 +2099,7 @@ nds.user_mailer.please_reset_password.step_2: Seleccione “¿Olvidó su contras
 nds.user_mailer.please_reset_password.step_3: Siga las instrucciones para restablecer su contraseña.
 nds.user_mailer.please_reset_password.subject: 'Actividad inusual: restablezca su contraseña de %{app_name}'
 nds.user_mailer.reset_password_instructions.gpo_letter_description: Si restablece su contraseña, el código de verificación que recibió en su carta ya no funcionará y tendrá que volver a verificar su identidad.
-nds.user_mailer.reset_password_instructions.gpo_letter_header: Su carta está en camino
+nds.user_mailer.reset_password_instructions.gpo_letter_header: 'Al restablecer su contraseña, se cancelará el código de su carta'
 nds.user_mailer.reset_password_instructions.ignore: Si no hizo esta solicitud, ignore este correo electrónico.
 nds.user_mailer.reset_password_instructions.intro: Recibimos una solicitud para restablecer su contraseña de %{app_name}.
 nds.user_mailer.reset_password_instructions.link_text: Restablezca su contraseña

@@ -18,7 +18,18 @@ RSpec.describe 'layouts/nds/mailer.html.erb' do
     end
 
     it 'links the attached app logo to the Login.gov homepage' do
-      expect(rendered).to have_css(".email-header a[href='https://login.gov/'] img[src*='.mail']")
+      expect(rendered).to have_css(
+        ".email-header a[href='#{MarketingSite.base_url}'] img[src*='.mail']",
+      )
+    end
+
+    it 'links the app logo to the homepage in the language of the email' do
+      I18n.with_locale(:es) do
+        render
+
+        expect(MarketingSite.base_url).to end_with('/es/')
+        expect(rendered).to have_css(".email-header a[href='#{MarketingSite.base_url}']")
+      end
     end
 
     it 'includes alt text for app logo that reads Login.gov' do

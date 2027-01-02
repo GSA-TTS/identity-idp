@@ -2101,14 +2101,14 @@ nds.user_mailer.please_reset_password.step_2: 选择页面底部的“忘了你�
 nds.user_mailer.please_reset_password.step_3: 按照说明重设你的密码
 nds.user_mailer.please_reset_password.subject: 异常活动 — 重设你的 %{app_name} 密码
 nds.user_mailer.reset_password_instructions.gpo_letter_description: 如果你重设密码，信件中的一次性代码就会失效，你需要再次验证身份。
-nds.user_mailer.reset_password_instructions.gpo_letter_header: 你的信件已寄出。
+nds.user_mailer.reset_password_instructions.gpo_letter_header: 重设密码会使信件中的一次性代码失效
 nds.user_mailer.reset_password_instructions.ignore: 如果你没有提出此请求，请忽略这封电邮。
 nds.user_mailer.reset_password_instructions.intro: 我们收到了重设你的 %{app_name} 密码的请求。
 nds.user_mailer.reset_password_instructions.link_text: 重设你的密码
 nds.user_mailer.reset_password_instructions.subject: 重置你的 %{app_name} 密码
 nds.user_mailer.reset_password_instructions.warning_html: '请向<a href="%{url}">%{app_name} 帮助中心</a>报告可疑活动。我们绝不会通过电子邮件、电话或短信索取你的密码、安全码或其他敏感信息。'
 nds.user_mailer.signup_with_your_email.heading: '你已有 %{app_name} 账户'
-nds.user_mailer.signup_with_your_email.help_html: 如果你没有要求一封新电邮或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
+nds.user_mailer.signup_with_your_email.help_html: 如果你没有要求设立新账户或怀疑有错， 请访问 %{help_link_html} 或者 %{contact_link_html}。
 nds.user_mailer.signup_with_your_email.intro_html: 该电邮地址已与一个 %{app_name_html}账户相关联，所以我们不能用它设立新账户。要使用你现有账户登录，请点击以下链接。 如果你未试图用此电邮地址登录，可以忽略这一信息。
 nds.user_mailer.signup_with_your_email.reset_password_html: 如果你不记得密码，请到 %{app_name_html} 去重设密码。
 nds.user_mailer.suspended_create_account.message: 用该电邮地址创建你的%{app_name} 账户出现了问题。请拨打 %{contact_number}到我们联系中心并提供这一代码%{support_code}。

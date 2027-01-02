@@ -47,7 +47,7 @@
           <table class="email-shell" role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0">
             <tr>
               <td class="email-header" align="center">
-                <%= link_to 'https://login.gov/', class: 'email-header__logo' do %>
+                <%= link_to MarketingSite.base_url, class: 'email-header__logo' do %>
                   <%= image_tag(
                         attachments['logo.png']&.url || asset_url('email/nds-logo.png'),
                         size: '179x28',
