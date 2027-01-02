@@ -81,28 +81,32 @@ module UspsInPersonProofing
 
       def localized_hours(hours)
         return nil if hours.nil?
+        return I18n.t('in_person_proofing.body.barcode.retail_hours_closed') if closed_hours?(hours)
 
-        if hours == 'Closed'
-          I18n.t('in_person_proofing.body.barcode.retail_hours_closed')
-        elsif hours.include?(' - ') # Hyphen
-          hours
-            .split(' - ') # Hyphen
-            .map { |time| Time.zone.parse(time).strftime(I18n.t('time.formats.event_time')) }
-            .join(' – ') # Endash
-        elsif hours.include?(' – ') # Endash
-          hours
-            .split(' – ') # Endash
-            .map { |time| Time.zone.parse(time).strftime(I18n.t('time.formats.event_time')) }
-            .join(' – ') # Endash
-        else
-          hours
-        end
+        times = parse_hours(hours)
+        return hours if times.nil?
+
+        times.map { |time| time.strftime(I18n.t('time.formats.event_time')) }.join(' – ') # Endash
+      end
+
+      # Hours as USPS sends them ("9:00 AM - 5:00 PM", "Closed"). The browser sends back the hours
+      # that the location search showed, which are in the language of the search, for example
+      # "9 h 00 AM – 5 h 00 PM" or "Fermé". Hours that can't be read are returned unchanged.
+      def usps_hours(hours)
+        return hours unless hours.is_a?(String)
+        return 'Closed' if closed_hours?(hours)
+
+        times = parse_hours(hours)
+        return hours if times.nil?
+
+        times.map { |time| time.strftime('%-l:%M %p') }.join(' - ') # Hyphen
       end
 
       private
 
       def handle_bad_request_error(err, enrollment)
-        message = err.response.dig(:body, 'responseMessage') || err.message
+        body = err.response_body
+        message = (body['responseMessage'] if body.is_a?(Hash)) || err.message
 
         handle_duplicate_unique_id_error(message, enrollment)
 
@@ -145,6 +149,51 @@ module UspsInPersonProofing
             .in_person_ready_to_verify(enrollment:)
             .deliver_now_or_later
         end
+      end
+
+      def closed_hours?(hours)
+        hours == 'Closed' || I18n.available_locales.any? do |locale|
+          hours == I18n.t('in_person_proofing.body.barcode.retail_hours_closed', locale:)
+        end
+      end
+
+      # Returns the opening and closing times, or nil if the hours can't be read
+      def parse_hours(hours)
+        times = hours.split(/ [-–] /).map { |time| parse_hours_time(time) } # Hyphen or endash
+        times if times.length == 2 && times.none?(&:nil?)
+      end
+
+      # Reads "9:00 AM", "9 AM", "17:00", and the times of time.formats.event_time in each locale
+      # ("9 h 00 AM", and "9:00 p. m." or "9:00 下午" with the translated time.am and time.pm)
+      def parse_hours_time(time)
+        match = /\A(\d{1,2})(?:\s*(?::|h)\s*(\d{2}))?\s*(.*)\z/.match(time.strip)
+        return nil if match.nil?
+
+        hour = match[1].to_i
+        minute = match[2].to_i
+        period = hours_period(match[3])
+        return nil if period == :unknown || minute > 59
+
+        if period
+          return nil unless (1..12).cover?(hour)
+          hour = (hour % 12) + (period == :pm ? 12 : 0)
+        elsif hour > 23
+          return nil
+        end
+
+        Time.utc(2000, 1, 1, hour, minute)
+      end
+
+      def hours_period(text)
+        return nil if text.empty?
+
+        normalize = ->(value) { value.downcase.gsub(/[[:space:].]/, '') }
+        text = normalize.call(text)
+        [:am, :pm].find do |period|
+          text == period.to_s || I18n.available_locales.any? do |locale|
+            text == normalize.call(I18n.t("time.#{period}", locale:))
+          end
+        end || :unknown
       end
     end
   end

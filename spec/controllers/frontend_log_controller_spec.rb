@@ -201,6 +201,61 @@ RSpec.describe FrontendLogController do
         end
       end
 
+      context 'for manual capture after failed quality checks' do
+        let(:params) do
+          {
+            'event' => 'idv_native_camera_forced_after_failed_quality_checks',
+            'payload' => {
+              'document_side' => 'back',
+              'failure_count' => 3,
+              'failure_type' => 'glare',
+              'flow_path' => 'standard',
+            },
+          }
+        end
+
+        it 'logs the analytics event' do
+          action
+
+          expect(@analytics).to have_logged_event(
+            :idv_native_camera_forced_after_failed_quality_checks,
+            document_side: 'back',
+            failure_count: 3,
+            failure_type: 'glare',
+            flow_path: 'standard',
+          )
+          expect(response).to have_http_status(:ok)
+          expect(json[:success]).to eq(true)
+        end
+      end
+
+      context 'for an image added with manual capture details' do
+        let(:params) do
+          {
+            'event' => 'IdV: front image added',
+            'payload' => {
+              'assessment' => 'glare',
+              'flow_path' => 'standard',
+              'failed_quality_check_attempts_for_side' => 2,
+              'manual_capture_triggered' => true,
+            },
+          }
+        end
+
+        it 'logs the manual capture details' do
+          action
+
+          expect(@analytics).to have_logged_event(
+            'Frontend: IdV: front image added',
+            hash_including(
+              assessment: 'glare',
+              failed_quality_check_attempts_for_side: 2,
+              manual_capture_triggered: true,
+            ),
+          )
+        end
+      end
+
       context 'for an error event' do
         let(:params) do
           {

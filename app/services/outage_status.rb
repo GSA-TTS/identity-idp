@@ -80,7 +80,7 @@ class OutageStatus
   def outage_message
     if any_idv_vendor_outage?
       t('vendor_outage.blocked.idv.generic')
-    elsif any_phone_vendor_outage?
+    elsif any_phone_vendor_outage? || phone_finder_outage?
       t('vendor_outage.blocked.phone.default')
     end
   end
@@ -92,6 +92,7 @@ class OutageStatus
       vendor_status: {
         lexisnexis_instant_verify: IdentityConfig.store.vendor_status_lexisnexis_instant_verify,
         lexisnexis_trueid: IdentityConfig.store.vendor_status_lexisnexis_trueid,
+        lexisnexis_phone_finder: IdentityConfig.store.vendor_status_lexisnexis_phone_finder,
         sms: IdentityConfig.store.vendor_status_sms,
         voice: IdentityConfig.store.vendor_status_voice,
         idv_scheduled_maintenance: idv_scheduled_maintenance_status,

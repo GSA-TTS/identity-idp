@@ -40,7 +40,7 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     )
     expect(rendered).to have_link(
       t('nds.footer.experience_notice_link'),
-      href: NDS::PageFooterChromeComponent::NEW_USER_INTERFACE_URL,
+      href: 'https://www.login.gov/new-user-interface/',
       class: 'link link--nowrap',
     )
     expect(rendered).to have_button(
@@ -49,6 +49,17 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(rendered).to have_css(
       "form[action='/nds/opt_out'][method='post']",
     )
+  end
+
+  context 'in another language' do
+    before { I18n.locale = :es }
+
+    it 'links the experience notice to the page in that language' do
+      expect(rendered).to have_link(
+        t('nds.footer.experience_notice_link'),
+        href: 'https://www.login.gov/es/new-user-interface/',
+      )
+    end
   end
 
   it 'renders language + overflow menus as native details popover-menus' do
@@ -94,6 +105,17 @@ RSpec.describe NDS::PageFooterChromeComponent, type: :component do
     expect(current.first['lang']).to eq(I18n.locale.to_s)
     expect(current.first).to have_css('.display-flex.flex-justify svg.usa-icon[aria-hidden="true"]')
     expect(rendered.css('.popover-menu__item:not([aria-current]) svg')).to be_empty
+  end
+
+  it 'keeps the whole path in the language links when the locale is a query parameter' do
+    rendered = with_request_url('/sign_up/enter_email?locale=es') do
+      render_inline(NDS::PageFooterChromeComponent.new)
+    end
+
+    expect(rendered).to have_css(
+      ".popover-menu__item[lang='fr'][href^='/fr/sign_up/enter_email']",
+      visible: :all,
+    )
   end
 
   it 'repeats Help inside More as the design-system overflow item' do

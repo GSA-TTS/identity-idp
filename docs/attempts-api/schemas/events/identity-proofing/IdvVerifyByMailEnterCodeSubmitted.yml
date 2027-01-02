@@ -10,10 +10,15 @@ allOf:
           An OPTIONAL object. An associative array of attributes and errors if success is false
         properties:
           otp:
-            type: string
-            description: An OPTIONAL key if the code does not match
-            enum:
-              - confirmation_code_incorrect
+            type: array
+            description: An OPTIONAL key if the code is blank, does not match or has expired
+            items:
+              type: string
+              enum:
+                - blank
+                - confirmation_code_incorrect
+                - gpo_otp_expired
+                - gpo_otp_expired_and_cannot_request_another
       success:
         type: boolean
         description: |

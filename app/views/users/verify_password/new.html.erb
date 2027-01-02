@@ -4,7 +4,6 @@
         current_user,
         url: update_verify_password_path,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.verify_password.heading'),
@@ -31,7 +30,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% self.title = t('idv.titles.enter_password') %>
 

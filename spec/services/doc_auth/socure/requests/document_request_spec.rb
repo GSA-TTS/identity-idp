@@ -174,6 +174,22 @@ RSpec.describe DocAuth::Socure::Requests::DocumentRequest do
       end
     end
 
+    context 'when the response is not JSON' do
+      it 'returns a network error' do
+        stub_request(:post, fake_socure_endpoint).to_return(status: 200, body: '<html></html>')
+
+        expect(document_request.fetch).to include(success: false, errors: { network: true })
+      end
+    end
+
+    context 'when an error response is JSON but not an object' do
+      it 'returns a network error' do
+        stub_request(:post, fake_socure_endpoint).to_return(status: 400, body: '["error"]')
+
+        expect(document_request.fetch).to include(success: false, errors: { network: true })
+      end
+    end
+
     context 'we get a 500 back' do
       let(:fake_socure_response) { {} }
       let(:fake_socure_status) { 500 }

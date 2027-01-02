@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
 module NDS
-  # NDS floating-label select (NDS bucket only). Emits the design system's documented select
-  # markup: a `usa-form-group` holding the `usa-label` and a `usa-combo-box[data-select-only]`
-  # wrapper around the native `usa-select`. The `nds-select` pack adds `usa-input-group--floating`
-  # and turns on the design system's select-only combo box, which floats the label inside a
-  # read-only field. Without JavaScript the group stays a plain form group, so the native select
-  # renders with its label above it (the design system's own no-JS floating-select rule nests
-  # `:has()`, which browsers drop).
+  # NDS select (NDS bucket only). Emits the design system's documented select markup: a
+  # `usa-form-group` holding the visible `usa-label` above a `usa-combo-box[data-select-only]`
+  # wrapper around the native `usa-select`. The `nds-select` pack turns on the design system's
+  # select-only combo box, a read-only field styled like the other NDS inputs. The label stays
+  # above the field with or without JavaScript.
   class SelectComponent < BaseComponent
     attr_reader :form, :attribute, :label, :choices, :prompt, :selected, :hint, :hint_id,
                 :error_message, :error_id, :select_options
@@ -44,12 +42,12 @@ module NDS
     end
 
     def call
-      # The floating label is positioned against the form group, so the hint and error sit after
-      # it (as the select-only behavior places its own validation message), not inside it.
+      # The hint and error sit after the form group, where the select-only behavior places its own
+      # validation message.
       content_tag(:div) do
         safe_join(
           [
-            content_tag(:div, class: group_classes, data: { nds_floating_select: '' }) do
+            content_tag(:div, class: group_classes) do
               safe_join(
                 [
                   form.label(attribute, label, class: 'usa-label', for: select_id),
@@ -57,7 +55,7 @@ module NDS
                     :div,
                     render_select,
                     class: 'usa-combo-box',
-                    data: { select_only: '', placeholder: ' ' },
+                    data: { select_only: '' },
                   ),
                 ],
               )

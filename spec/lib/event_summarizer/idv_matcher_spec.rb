@@ -827,6 +827,53 @@ RSpec.describe EventSummarizer::IdvMatcher do
       end
     end
 
+    describe 'a document submission that TrueID rejected' do
+      subject(:significant_events) { matcher.current_idv_attempt.significant_events }
+
+      before do
+        allow(matcher).to receive(:current_idv_attempt).and_return(
+          EventSummarizer::IdvMatcher::IdvAttempt.new(started_at: Time.zone.now),
+        )
+      end
+
+      ['TrueID', 'TrueID DDP'].each do |vendor|
+        it "lists the failed alerts when the vendor is #{vendor}" do
+          matcher.handle_cloudwatch_event(
+            {
+              '@timestamp' => Time.zone.now,
+              'name' => 'IdV: doc auth image upload vendor submitted',
+              '@message' => {
+                'properties' => {
+                  'event_properties' => {
+                    'success' => false,
+                    'vendor' => vendor,
+                    'DocClassName' => 'DriversLicense',
+                    'processed_alerts' => {
+                      'failed' => [
+                        {
+                          'name' => 'Document Expired',
+                          'result' => 'Failed',
+                          'disposition' => 'The document has expired',
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          )
+
+          expect(significant_events).to contain_exactly(
+            have_attributes(
+              type: :trueid_failures,
+              description: 'TrueID request failed (document_type: driverslicense). ' \
+                           'The document has expired',
+            ),
+          )
+        end
+      end
+    end
+
     describe 'an in-person visit that passed' do
       subject(:significant_events) { matcher.current_idv_attempt.significant_events }
 

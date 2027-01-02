@@ -137,6 +137,34 @@ RSpec.describe 'idv/phone_errors/failure.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: :phone_error))
     end
 
+    it 'offers return to the service provider as a secondary action after verify by mail' do
+      expect(rendered).to have_css(
+        ".auth__actions a.usa-button--secondary" \
+        "[href='#{return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure')}']",
+        text: t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+      )
+      actions = Nokogiri::HTML(rendered).css('.auth__actions a').map { |link| link.text.squish }
+      expect(actions).to eq(
+        [
+          t('nds.phone_errors.gpo_button'),
+          t('idv.failure.exit.return_to_sp', sp_name: sp_name),
+          t('links.cancel'),
+        ],
+      )
+    end
+
+    context 'without a service provider' do
+      let(:sp_name) { nil }
+
+      it 'offers Exit Login.gov as a secondary action' do
+        expect(rendered).to have_css(
+          ".auth__actions a.usa-button--secondary" \
+          "[href='#{return_to_sp_failure_to_proof_path(step: 'phone', location: 'failure')}']",
+          text: t('links.exit_login', app_name: APP_NAME),
+        )
+      end
+    end
+
     it 'does not render the legacy options list' do
       expect(rendered).not_to have_text(t('idv.failure.phone.rate_limited.options_header'))
       expect(rendered).not_to have_css('.auth__form-page-body ul')

@@ -128,6 +128,27 @@ RSpec.describe 'idv/phone/new.html.erb', type: :view do
       expect(rendered).not_to have_css('.usa-phone-input-group[data-nds-phone-failed-numbers]')
     end
 
+    context 'with countries limited to those supported for identity verification' do
+      let(:allowed_countries) do
+        PhoneNumberCapabilities::ADDRESS_IDENTITY_PROOFING_SUPPORTED_COUNTRY_CODES
+      end
+
+      before do
+        @idv_form = Idv::PhoneForm.new(
+          user: build_stubbed(:user),
+          previous_params: nil,
+          allowed_countries:,
+        )
+      end
+
+      it 'offers only those countries' do
+        options = Nokogiri::HTML(rendered)
+          .css('input[type=radio][name$="[international_code]"]')
+          .map { |radio| radio['value'] }
+        expect(options).to match_array(allowed_countries)
+      end
+    end
+
     context 'with previously failed numbers' do
       before do
         @idv_form = Idv::PhoneForm.new(
