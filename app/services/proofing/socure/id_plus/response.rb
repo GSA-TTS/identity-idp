@@ -21,6 +21,11 @@ module Proofing
           false
         end
 
+        # @return [Hash, nil] what RiskOS decided, when it handled the request
+        def socure_riskos
+          nil
+        end
+
         private
 
         attr_reader :http_response

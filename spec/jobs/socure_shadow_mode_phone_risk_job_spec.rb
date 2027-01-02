@@ -123,6 +123,8 @@ RSpec.describe SocureShadowModePhoneRiskJob do
           phone_result: proofing_result.to_h.merge(
             vendor_workflow: nil,
             dual_vendor_check_eligible: false,
+            socure_api: nil,
+            socure_riskos: nil,
           ),
           socure_result: {
             # attributes_requiring_additional_verification: [],
@@ -155,6 +157,7 @@ RSpec.describe SocureShadowModePhoneRiskJob do
             success: true,
             transaction_id: reference,
             vendor_name: 'socure_phonerisk',
+            socure_api: 'legacy',
             timed_out: false,
             phone_verified: true,
           },
@@ -390,6 +393,16 @@ RSpec.describe SocureShadowModePhoneRiskJob do
         timeout: 6,
         bypasses_enabled: nil,
       )
+    end
+
+    it 'returns the RiskOS proofer when the user is assigned to RiskOS' do
+      allow(Proofing::Socure::ApiSelector).to receive(:riskos?)
+        .with(product: :phone_risk, user_uuid: user.uuid).and_return(true)
+
+      proofer = job.proofer(user:)
+
+      expect(proofer).to be_a(Proofing::Socure::Riskos::Proofers::PhoneRiskProofer)
+      expect(proofer.config).to have_attributes(user_uuid: user.uuid, user_email:)
     end
   end
 end

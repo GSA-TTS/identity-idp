@@ -83,21 +83,31 @@ module Proofing
           bypasses_enabled:,
         )
       when :socure
-        Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer.new(
-          Proofing::Socure::IdPlus::Config.new(
-            user_uuid:,
-            user_email:,
-            api_key: IdentityConfig.store.socure_idplus_api_key,
-            base_url: IdentityConfig.store.socure_idplus_base_url,
-            timeout: IdentityConfig.store.socure_idplus_timeout_in_seconds,
-            bypasses_enabled:,
-          ),
-        )
+        socure_proofer
       when :mock
         Proofing::Mock::AddressMockClient.new
       else
         raise InvalidAddressVendorError, "#{address_vendor} is not a valid address vendor"
       end
+    end
+
+    def socure_proofer
+      if Proofing::Socure::ApiSelector.riskos?(product: :phone_risk, user_uuid:)
+        return Proofing::Socure::Riskos::Proofers::PhoneRiskProofer.new(
+          Proofing::Socure::Riskos::Config.new(user_uuid:, user_email:, bypasses_enabled:),
+        )
+      end
+
+      Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer.new(
+        Proofing::Socure::IdPlus::Config.new(
+          user_uuid:,
+          user_email:,
+          api_key: IdentityConfig.store.socure_idplus_api_key,
+          base_url: IdentityConfig.store.socure_idplus_base_url,
+          timeout: IdentityConfig.store.socure_idplus_timeout_in_seconds,
+          bypasses_enabled:,
+        ),
+      )
     end
 
     def bypasses_enabled

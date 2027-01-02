@@ -10,6 +10,11 @@ module Proofing
     # Only ask this when a vendor interaction starts. Steps that continue an existing DocV
     # session (webhook, results, images) must use the API that session started with.
     class ApiSelector
+      # Logged as socure_api: the API that handled a call. This can differ from the user's A/B test
+      # group, because users in the RiskOS group still get the legacy API for what RiskOS lacks.
+      LEGACY = 'legacy'
+      RISKOS = 'riskos'
+
       AB_TESTS = {
         docv: :SOCURE_API_DOCV,
         kyc: :SOCURE_API_KYC,

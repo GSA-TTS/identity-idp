@@ -19,7 +19,9 @@ module Proofing
                   :source_attribution,
                   :bypassed_reason_codes,
                   :vendor_workflow,
-                  :response_description
+                  :response_description,
+                  :socure_api,
+                  :socure_riskos
       def initialize(
         success: nil,
         errors: {},
@@ -37,7 +39,9 @@ module Proofing
         attributes_requiring_additional_verification: [],
         vendor_workflow: nil,
         verified_attributes: nil,
-        response_description: nil
+        response_description: nil,
+        socure_api: nil,
+        socure_riskos: nil
       )
         @success = success
         @errors = errors
@@ -58,6 +62,8 @@ module Proofing
         @vendor_workflow = vendor_workflow
         @verified_attributes = verified_attributes
         @response_description = response_description
+        @socure_api = socure_api
+        @socure_riskos = socure_riskos
       end
 
       def success?
@@ -73,7 +79,12 @@ module Proofing
                                   { customer_user_id: customer_user_id } : {}
         bypassed_checks = bypassed_reason_codes.present? ?
                         { bypassed_reason_codes: bypassed_reason_codes } : {}
-        vendor_response_metadata = { request_id:, response_description: }.compact
+        vendor_response_metadata = {
+          request_id:,
+          response_description:,
+          socure_api:,
+          socure_riskos:,
+        }.compact
         {
           success: success?,
           errors: errors,

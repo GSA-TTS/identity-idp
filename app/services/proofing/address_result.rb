@@ -11,7 +11,9 @@ module Proofing
                 :vendor_workflow,
                 :result,
                 :dual_vendor_check_eligible,
-                :phone_verified
+                :phone_verified,
+                :socure_api,
+                :socure_riskos
 
     def initialize(
       success:,
@@ -23,7 +25,9 @@ module Proofing
       reference: '',
       vendor_workflow: nil,
       result: nil,
-      dual_vendor_check_eligible: false
+      dual_vendor_check_eligible: false,
+      socure_api: nil,
+      socure_riskos: nil
     )
       @success = success
       @errors = errors
@@ -35,6 +39,8 @@ module Proofing
       @result = result
       @dual_vendor_check_eligible = dual_vendor_check_eligible
       @phone_verified = phone_verified
+      @socure_api = socure_api
+      @socure_riskos = socure_riskos
     end
 
     def success?
@@ -56,7 +62,7 @@ module Proofing
         vendor_name:,
         result:,
         phone_verified:,
-      }
+      }.merge({ socure_api:, socure_riskos: }.compact)
     end
   end
 end

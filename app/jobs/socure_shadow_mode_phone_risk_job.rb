@@ -103,14 +103,24 @@ class SocureShadowModePhoneRiskJob < ApplicationJob
   end
 
   def proofer(user:)
-    @proofer ||= Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer.new(
-      Proofing::Socure::IdPlus::Config.new(
-        user_uuid: user.uuid,
-        user_email: user.last_sign_in_email_address.email,
-        api_key: IdentityConfig.store.socure_idplus_api_key,
-        base_url: IdentityConfig.store.socure_idplus_base_url,
-        timeout: IdentityConfig.store.socure_idplus_timeout_in_seconds,
-      ),
-    )
+    @proofer ||= begin
+      user_email = user.last_sign_in_email_address.email
+
+      if Proofing::Socure::ApiSelector.riskos?(product: :phone_risk, user_uuid: user.uuid)
+        Proofing::Socure::Riskos::Proofers::PhoneRiskProofer.new(
+          Proofing::Socure::Riskos::Config.new(user_uuid: user.uuid, user_email:),
+        )
+      else
+        Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer.new(
+          Proofing::Socure::IdPlus::Config.new(
+            user_uuid: user.uuid,
+            user_email:,
+            api_key: IdentityConfig.store.socure_idplus_api_key,
+            base_url: IdentityConfig.store.socure_idplus_base_url,
+            timeout: IdentityConfig.store.socure_idplus_timeout_in_seconds,
+          ),
+        )
+      end
+    end
   end
 end

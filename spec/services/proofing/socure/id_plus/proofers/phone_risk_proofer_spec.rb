@@ -110,6 +110,11 @@ RSpec.describe Proofing::Socure::IdPlus::Proofers::PhoneRiskProofer do
         expect(result.exception).to be_nil
       end
 
+      it 'logs that the legacy API handled the check' do
+        expect(result.to_h).to include(socure_api: 'legacy')
+        expect(result.to_h).to_not have_key(:socure_riskos)
+      end
+
       it 'includes the response data in result' do
         expect(result.result).to be_a(Hash)
         expect(result.result).to have_key(:phonerisk)
