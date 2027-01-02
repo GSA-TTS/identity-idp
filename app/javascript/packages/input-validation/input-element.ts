@@ -274,6 +274,9 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
     radio.addEventListener('keydown', (event) => {
       keyboardSelection = event.key.startsWith('Arrow');
     });
+    radio.addEventListener('keyup', () => {
+      keyboardSelection = false;
+    });
     radio.addEventListener('change', () => {
       if (dial) {
         dial.textContent = radio.dataset.dial || '';

@@ -965,6 +965,21 @@ describe('NDS phone group', () => {
     expect(dial.textContent).to.equal('+44');
   });
 
+  it('closes the country disclosure for a click after an arrow press that changed nothing', () => {
+    const { details, radios } = renderPhoneGroup();
+    details.open = true;
+    const [us, gb] = radios;
+    us.focus();
+
+    // Such as Ctrl and an arrow key, which doesn't move to another country
+    us.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+    us.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', bubbles: true }));
+    gb.checked = true;
+    gb.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(details.open).to.equal(false);
+  });
+
   it('closes the country disclosure on Enter without submitting and focuses the toggle', () => {
     const { details, radios } = renderPhoneGroup();
     details.open = true;
