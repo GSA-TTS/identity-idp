@@ -99,6 +99,7 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           session.had_barcode_attention_error = true
           session.had_barcode_read_failure = false
           session.selfie_check_performed = true
+          session.digital_id_facial_match = true
           session.source_check_vendor = 'aamva'
           session.aamva_verified_attributes = [:first_name]
         end
@@ -111,6 +112,7 @@ RSpec.describe Idv::Incode::DocumentCaptureController do
           expect(idv_session.had_barcode_attention_error).to be_nil
           expect(idv_session.had_barcode_read_failure).to be_nil
           expect(idv_session.selfie_check_performed).to be_nil
+          expect(idv_session.digital_id_facial_match).to be_nil
           expect(idv_session.source_check_vendor).to be_nil
           expect(idv_session.aamva_verified_attributes).to be_nil
         end
