@@ -82,6 +82,39 @@ RSpec.describe AttemptsApi::RedisClient do
         expect(subject.read_events(issuer:)).to eq(events)
       end
 
+      context 'when another issuer starts with the same issuer' do
+        let(:other_issuer) { "#{issuer}:other" }
+        let(:other_event) do
+          AttemptsApi::AttemptEvent.new(
+            event_type: 'test_event',
+            session_id: 'test-session-id',
+            occurred_at: Time.zone.now,
+            event_metadata: {},
+          )
+        end
+
+        before do
+          subject.write_event(
+            event_key: other_event.jti,
+            jwe: other_event.to_jwe(issuer: other_issuer, public_key: attempts_api_public_key),
+            timestamp: other_event.occurred_at,
+            issuer: other_issuer,
+          )
+        end
+
+        it 'returns only the events for the issuer' do
+          expect(subject.read_events(issuer:)).to eq(events)
+        end
+      end
+
+      context 'when the issuer has characters that redis treats as a pattern' do
+        let(:issuer) { 'urn:gov:test[1]' }
+
+        it 'returns all the events' do
+          expect(subject.read_events(issuer:)).to eq(events)
+        end
+      end
+
       context 'when there is a batch_size limit' do
         it 'returns the older events first' do
           expect(subject.read_events(issuer:, batch_size: 2).keys).not_to include(events.keys.first)
@@ -123,6 +156,23 @@ RSpec.describe AttemptsApi::RedisClient do
       deleted_events_count = subject.delete_events(issuer:, keys: [event1.jti])
       expect(subject.read_events(issuer:)).to eq({ event2.jti => jwe2 })
       expect(deleted_events_count).to eq(1)
+    end
+
+    it 'does not delete events for another issuer that starts with the same issuer' do
+      other_issuer = "#{issuer}:other"
+      event = AttemptsApi::AttemptEvent.new(
+        event_type: 'test_event',
+        session_id: 'test-session-id',
+        occurred_at: Time.zone.now,
+        event_metadata: {},
+      )
+      jwe = event.to_jwe(issuer: other_issuer, public_key: attempts_api_public_key)
+      subject.write_event(
+        event_key: event.jti, jwe:, timestamp: event.occurred_at, issuer: other_issuer,
+      )
+
+      expect(subject.delete_events(issuer:, keys: [event.jti])).to eq(0)
+      expect(subject.read_events(issuer: other_issuer)).to eq({ event.jti => jwe })
     end
   end
 end
