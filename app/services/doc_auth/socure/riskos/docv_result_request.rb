@@ -9,20 +9,25 @@ module DocAuth
 
         # @param [DocumentCaptureSession] document_capture_session
         # @param [String] eval_id
+        # @param [Proofing::Socure::Riskos::Evaluation, nil] evaluation that evaluation, if the
+        #   caller already got it. A finished evaluation does not change, so it is not asked for
+        #   again.
         # @param [Integer] max_retries 0 when a user is waiting for the page to load
         def initialize(
           document_capture_session:,
           eval_id:,
+          evaluation: nil,
           max_retries: Proofing::Socure::Riskos::Client::MAX_RETRIES
         )
           @document_capture_session = document_capture_session
           @eval_id = eval_id
+          @evaluation = evaluation
           @max_retries = max_retries
         end
 
         # @return [DocAuth::Response]
         def fetch
-          evaluation = client.fetch_evaluation(eval_id:, max_retries:)
+          evaluation = @evaluation || client.fetch_evaluation(eval_id:, max_retries:)
           return incomplete_response(evaluation) unless evaluation.capture_completed?
 
           DocvResultResponse.new(

@@ -54,6 +54,7 @@ RSpec.describe SocureRiskosEvaluationJob do
         document_capture_session_uuid: document_capture_session.uuid,
         async: true,
         riskos_eval_id: 'eval-id',
+        riskos_evaluation: an_instance_of(Proofing::Socure::Riskos::Evaluation),
       )
       expect(stored_link).to be_nil
     end
@@ -101,6 +102,25 @@ RSpec.describe SocureRiskosEvaluationJob do
       expect(attempts).to eq(1)
       expect(SocureDocvResultsJob).to have_received(:perform_now).twice
       expect(stored_link).to be_nil
+    end
+
+    it 'stores the result of the evaluation it got, without asking RiskOS for it again' do
+      document_capture_session.update!(
+        document_type_requested: Idp::Constants::DocumentTypes::STATE_ID_CARD,
+      )
+      allow(SocureDocvResultsJob).to receive(:perform_now).and_call_original
+      stub_request(:get, evaluation_url)
+        .to_return(
+          status: 200,
+          body: evaluation.to_json,
+          headers: { 'Content-Type' => 'application/json' },
+        )
+        .then.to_timeout
+
+      perform
+
+      expect(document_capture_session.reload.load_result).to have_attributes(success: true)
+      expect(WebMock).to have_requested(:get, evaluation_url).once
     end
   end
 

@@ -35,6 +35,7 @@ class SocureRiskosEvaluationJob < ApplicationJob
         document_capture_session_uuid:,
         async:,
         riskos_eval_id: eval_id,
+        riskos_evaluation: evaluation,
       )
     end
 
