@@ -1072,6 +1072,7 @@ DEPENDENCIES
   simplecov-cobertura
   simplecov_json_formatter
   sqlite3
+  ssrf_filter
   stringex
   strong_migrations (>= 0.4.2)
   tableparser

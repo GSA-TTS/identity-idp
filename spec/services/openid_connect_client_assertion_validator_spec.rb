@@ -42,6 +42,114 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       expect(validator.errors).to be_blank
     end
 
+    context 'when the app publishes its keys at a jwks_uri' do
+      let(:jwks_uri) { 'https://app.agency.gov/jwks.json' }
+      let(:published_key) { OpenSSL::PKey::RSA.new(2048) }
+      let(:signing_key) { published_key }
+      let(:algorithm) { 'RS256' }
+      let(:kid) { 'key-1' }
+      let(:allowed_issuers) { [client_id] }
+      let(:client_assertion) { JWT.encode(jwt_payload, signing_key, algorithm, { kid: }) }
+      let!(:request) do
+        jwk = JWT::JWK.new(published_key.public_key, 'key-1').export
+        stub_request(:get, jwks_uri).to_return(body: { keys: [jwk] }.to_json)
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive(:jwks_uri_allowed_issuers)
+          .and_return(allowed_issuers)
+        allow(Resolv).to receive(:getaddresses).and_return(['8.8.8.8'])
+        REDIS_POOL.with { |client| client.keys('client-jwks:*').each { |key| client.del(key) } }
+        service_provider.update!(jwks_uri:, redirect_uris: ['https://app.agency.gov/callback'])
+      end
+
+      it 'is valid for an assertion signed with a published key' do
+        expect(validator.valid?).to eq(true)
+      end
+
+      it 'is valid when the app has no uploaded certificate' do
+        service_provider.update!(certs: [])
+
+        expect(
+          described_class.new(
+            client_assertion:, client_id:, audience_url:,
+            service_provider: ServiceProvider.find(service_provider.id)
+          ).valid?,
+        ).to eq(true)
+      end
+
+      it 'still checks the claims' do
+        jwt_payload[:aud] = 'https://example.com'
+
+        expect(validator.errors.map(&:type)).to eq([:invalid_aud])
+      end
+
+      it 'still checks the expiration' do
+        jwt_payload[:exp] = 5.minutes.ago.to_i
+
+        expect(validator.errors.map(&:message)).to eq(['Signature has expired'])
+      end
+
+      context 'with an uploaded certificate' do
+        let(:signing_key) { client_private_key }
+
+        it 'is valid, and the address is not read' do
+          expect(validator.valid?).to eq(true)
+          expect(request).not_to have_been_made
+        end
+      end
+
+      context 'with a key that is not published' do
+        let(:signing_key) { OpenSSL::PKey::RSA.new(2048) }
+
+        it 'is not valid' do
+          expect(validator.errors.map(&:type)).to eq([:invalid_signature])
+        end
+      end
+
+      context 'with a key ID that is not published' do
+        let(:kid) { 'key-2' }
+
+        it 'is not valid' do
+          expect(validator.errors.map(&:type)).to eq([:invalid_signature])
+        end
+      end
+
+      context 'with another algorithm' do
+        let(:algorithm) { 'RS512' }
+
+        it 'is not valid' do
+          expect(validator.errors.map(&:type)).to eq([:invalid_signature])
+        end
+      end
+
+      context 'when the public key is used as a shared secret' do
+        let(:algorithm) { 'HS256' }
+        let(:signing_key) { nil }
+        let(:client_assertion) do
+          parts = [{ alg: algorithm, kid: }, jwt_payload].map do |part|
+            Base64.urlsafe_encode64(part.to_json, padding: false)
+          end
+          secret = published_key.public_key.to_pem
+          signature = OpenSSL::HMAC.digest('SHA256', secret, parts.join('.'))
+          [*parts, Base64.urlsafe_encode64(signature, padding: false)].join('.')
+        end
+
+        it 'is not valid' do
+          expect(validator.errors.map(&:type)).to eq([:invalid_signature])
+        end
+      end
+
+      context 'when the app is not on the list' do
+        let(:allowed_issuers) { [] }
+
+        it 'is not valid, and the address is not read' do
+          expect(validator.errors.map(&:type)).to eq([:invalid_signature])
+          expect(request).not_to have_been_made
+        end
+      end
+    end
+
     context 'with a trailing slash in the audience claim' do
       before { jwt_payload[:aud] = "#{audience_url}/" }
 
