@@ -108,10 +108,6 @@ module DocAuth
           end
         end
 
-        def acuant_sdk_source?
-          @image_source == ImageSources::ACUANT_SDK
-        end
-
         def back_image_required?
           document_type_requested == DocumentTypes::DRIVERS_LICENSE || passport_card_requested
         end

@@ -283,6 +283,11 @@ RSpec.describe DocAuth::LexisNexis::Requests::TrueIdRequest do
       response = subject.fetch
       expect(response.network_error?).to eq(true)
     end
+    it 'is a network error when the status in the body is not an object' do
+      stub_request(:post, full_url).to_return(body: { status: 'error' }.to_json, status: 500)
+      response = subject.fetch
+      expect(response.network_error?).to eq(true)
+    end
   end
   describe '#request_context' do
     it 'returns needed information including workflow' do

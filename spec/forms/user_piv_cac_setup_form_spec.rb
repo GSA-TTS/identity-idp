@@ -63,6 +63,13 @@ RSpec.describe UserPivCacSetupForm do
           expect(TwoFactorAuthentication::PivCacPolicy.new(user.reload).enabled?).to eq false
           expect(form.error_type).to eq 'piv_cac.already_associated'
         end
+
+        it 'handles the other user saving it at the same moment' do
+          allow(PivCacConfiguration).to receive(:exists?).and_return(false)
+
+          expect(form.submit.success?).to eq false
+          expect(form.error_type).to eq 'piv_cac.already_associated'
+        end
       end
     end
 

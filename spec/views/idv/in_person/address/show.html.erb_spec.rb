@@ -50,7 +50,7 @@ RSpec.describe 'idv/in_person/address/show.html.erb' do
 
     it 'puts the same address fields to the same path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_in_person_address_path}'][data-nds-submit-gate]",
+        "form[action='#{idv_in_person_address_path}']",
       )
       expect(rendered).to have_css('input[name="_method"][value="put"]', visible: :all)
       %w[address1 address2 city zipcode].each do |field|

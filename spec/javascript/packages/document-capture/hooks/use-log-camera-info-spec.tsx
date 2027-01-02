@@ -16,6 +16,7 @@ function MockComponent({ isBackOfId, hasStartedCropping }: MockComponentProps) {
 }
 
 const mockTrack = {
+  stop: sinon.stub(),
   label: 'mockTrackLabel',
   getSettings: () => ({
     frameRate: 60,
@@ -35,12 +36,15 @@ const mockGetUserMediaThrowsError = () => {
   throw new Error('camera logging failed');
 };
 const mockGetUserMedia = () =>
-  new Promise((resolve) => resolve({ getVideoTracks: mockGetVideoTracks }));
+  new Promise((resolve) =>
+    resolve({ getVideoTracks: mockGetVideoTracks, getTracks: mockGetVideoTracks }),
+  );
 const mockEnumerateDevices = () => new Promise((resolve) => resolve([mockDevice]));
 
 describe('document-capture/hooks/use-log-camera-info', () => {
   const defineProperty = useDefineProperty();
   beforeEach(() => {
+    mockTrack.stop.resetHistory();
     defineProperty(global.navigator, 'mediaDevices', {
       value: {
         getUserMedia: mockGetUserMedia,
@@ -62,6 +66,7 @@ describe('document-capture/hooks/use-log-camera-info', () => {
 
     await waitFor(() => findByText('mockcomponent'));
     expect(trackEvent).to.have.been.calledWith('idv_camera_info_logged');
+    expect(mockTrack.stop).to.have.been.calledOnce();
   });
 
   it('doesnt log camera info when isBackOfId is false', async () => {
@@ -102,6 +107,8 @@ describe('document-capture/hooks/use-log-camera-info', () => {
     );
 
     await waitFor(() => findByText('mockcomponent'));
-    expect(trackEvent).to.have.been.calledWith('idv_camera_info_error');
+    expect(trackEvent).to.have.been.calledWith('idv_camera_info_error', {
+      error: 'Error: camera logging failed',
+    });
   });
 });

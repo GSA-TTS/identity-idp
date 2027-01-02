@@ -498,6 +498,101 @@ module AnalyticsEvents
     )
   end
 
+  # @param [Boolean] success Whether the request carried a valid app attestation
+  # @param [String, nil] platform Platform named by the request, "ios" or "android"
+  # @param [Boolean, nil] enrolled Whether the attested key was seen for the first time
+  # @param [Symbol, nil] error Which check refused the attestation
+  # A request carried the native app attestation header and it was checked
+  def app_attestation_verified(success:, platform: nil, enrolled: nil, error: nil, **extra)
+    track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
+  end
+
+  # @param [Integer] notice_count How many lines of activity were listed
+  # @param [Integer] unread_count How many of them are new since the list was last opened
+  # Someone opened their account activity in the native app
+  def app_notices_visited(notice_count:, unread_count:, **extra)
+    track_event(:app_notices_visited, notice_count:, unread_count:, **extra)
+  end
+
+  # @param [Boolean] success Whether the phone was registered
+  # @param [String, nil] platform "ios" or "android"
+  # @param [String] environment Apple's push environment, "production" or "development"
+  # @param [Array<String>, nil] kinds The kinds of alert the phone asked for
+  # @param [Boolean] previews Whether alerts may say what happened on the lock screen
+  # @param [Boolean, nil] replaced Whether this took the place of the phone's earlier token
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # A phone asked for account alerts, or changed which ones it wants
+  def app_push_device_registered(
+    success:,
+    platform:,
+    environment:,
+    kinds:,
+    previews:,
+    replaced: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :app_push_device_registered,
+      success:,
+      platform:,
+      environment:,
+      kinds:,
+      previews:,
+      replaced:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count How many registered phones were removed
+  # @param ["app", "sign_out"] source What removed them
+  # Account alerts were turned off for a phone
+  def app_push_device_removed(count:, source:, **extra)
+    track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
+  # @param [Boolean] success Whether Apple or Google accepted the alert
+  # @param [String] kind The kind of alert
+  # @param [Symbol, nil] error Why not: rate_limited, expired, dead_token, temporary_failure or
+  #   permanent_failure
+  # @param [String, nil] platform "ios" or "android"
+  # @param [Integer, nil] attempt Which try this was, starting at 1
+  # @param [String, nil] delivery_status What AWS says became of the alert
+  # @param [Integer, nil] status_code What Apple or Google answered
+  # @param [String, nil] message_id The identifier AWS gave the alert
+  # @param [Integer, nil] duration_ms How long the request to AWS took
+  # @param [String, nil] exception_class The error, if the request to AWS failed
+  # An account alert was sent to a phone, or could not be
+  def app_push_sent(
+    success:,
+    kind:,
+    error: nil,
+    platform: nil,
+    attempt: nil,
+    delivery_status: nil,
+    status_code: nil,
+    message_id: nil,
+    duration_ms: nil,
+    exception_class: nil,
+    **extra
+  )
+    track_event(
+      :app_push_sent,
+      success:,
+      kind:,
+      error:,
+      platform:,
+      attempt:,
+      delivery_status:,
+      status_code:,
+      message_id:,
+      duration_ms:,
+      exception_class:,
+      **extra,
+    )
+  end
+
   # Temporary event:
   # Tracks when the AAL value that we are returning to the integration
   # is different from the actual asserted value
@@ -9326,6 +9421,14 @@ module AnalyticsEvents
       request_issuer:,
       **extra,
     )
+  end
+
+  # A service provider requested a Social Security number for a person who verified with an
+  # Individual Taxpayer Identification Number (ITIN). The ITIN was not released.
+  # @param [String] issuer The service provider's issuer
+  # @param [Symbol] protocol The federation protocol (oidc or saml)
+  def sp_itin_withheld(issuer:, protocol:, **extra)
+    track_event(:sp_itin_withheld, issuer:, protocol:, **extra)
   end
 
   # Tracks when a user is redirected back to the service provider

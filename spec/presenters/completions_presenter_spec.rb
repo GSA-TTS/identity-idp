@@ -372,6 +372,39 @@ RSpec.describe CompletionsPresenter do
     context 'idv' do
       let(:idv_requested) { true }
 
+      context 'when the person verified with an ITIN' do
+        let(:current_user) do
+          create(:user, :fully_registered, identities:).tap do |user|
+            create(
+              :profile, :active, :verified,
+              user:,
+              proofing_components: { national_id_type: Idp::Constants::NationalIdType::ITIN }
+            )
+          end
+        end
+        let(:requested_attributes) { [:email, :given_name, :social_security_number] }
+
+        it 'does not list the ITIN as a shared Social Security number' do
+          expect(pii).to eq(
+            email: current_user.email,
+            full_name: 'Testy Testerson',
+          )
+        end
+      end
+
+      context 'when a stepped-down request has no SSN' do
+        let(:request_has_stepped_down) { true }
+        let(:decrypted_pii) { Pii::Attributes.new(first_name: 'Testy', last_name: 'Testerson') }
+        let(:requested_attributes) { [:email, :given_name, :social_security_number] }
+
+        it 'does not list a Social Security number' do
+          expect(pii).to eq(
+            email: current_user.email,
+            full_name: 'Testy Testerson',
+          )
+        end
+      end
+
       context 'with a subset of attributes requested' do
         let(:requested_attributes) { [:email, :given_name, :phone] }
 

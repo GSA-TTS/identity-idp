@@ -257,6 +257,25 @@ check_changelog:
         exit 0
       fi
 
+check_dependency_age:
+  stage: test
+  tags:
+    - test-pool
+  needs: []
+  variables:
+    GIT_DEPTH: 100
+  script:
+    - |
+      TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-$CI_EXTERNAL_PULL_REQUEST_TARGET_BRANCH_NAME}"
+      if [ "$TARGET_BRANCH" == "main" ]
+      then
+        git fetch origin main --quiet
+        make lint_dependency_age DEPENDENCY_AGE_BASE_REF=origin/main
+      else
+        echo "Skipping because this is not a PR or is not targeting main"
+        exit 0
+      fi
+
 migrate:
   stage: test
   tags:
@@ -289,6 +308,12 @@ specs:
   needs:
     - job: install
   parallel: 22
+  rules:
+    # Measuring coverage makes specs about 8% slower, and only main's numbers are kept.
+    - if: $CI_COMMIT_BRANCH == "main"
+      variables:
+        COVERAGE: 'true'
+    - when: on_success
   cache:
     - <<: *ruby_cache
     - <<: *node_modules_cache
@@ -301,7 +326,6 @@ specs:
     AWS_SECRET_ACCESS_KEY: test
     CAPYBARA_WAIT_TIME_SECONDS: 5
     RUBYOPT: '--enable=frozen-string-literal'
-    COVERAGE: 'true'
     DOCKER_DB_HOST: db-postgres
     POSTGRES_DB: identity_idp_test
     POSTGRES_USER: postgres_user
@@ -444,7 +468,9 @@ coverage:
       - coverage/index.html
       - coverage/assets/
       - coverage/coverage.xml
-  when: always
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
 
 # This job posts a message in Slack if the `spec` job fails for a commit on main.
 # We use artifacts from the merged rspec report to read the number of failed jobs to check

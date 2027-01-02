@@ -30,6 +30,21 @@ RSpec.describe DestructiveAccountReset::GrantRequest do
       end
     end
 
+    context 'when the user cancelled after the request was picked up' do
+      it 'returns false and does not grant the request' do
+        create_account_reset_request_for(user)
+        DestructiveAccountResetRequest.find_by(user_id: user.id)
+          .update!(cancelled_at: Time.zone.now, request_token: nil)
+
+        result = DestructiveAccountReset::GrantRequest.new(user).call
+
+        arr = DestructiveAccountResetRequest.find_by(user_id: user.id)
+        expect(result).to eq false
+        expect(arr.granted_at).to be_nil
+        expect(arr.granted_token).to be_nil
+      end
+    end
+
     context 'with a fraud user' do
       let(:user) { create(:user, :fraud_review_pending) }
       let(:user2) { create(:user, :fraud_rejection) }

@@ -323,5 +323,15 @@ RSpec.describe Idv::IdvImages do
 
       subject.write_with_data(image_storage_data:)
     end
+
+    context 'when an image could not be read' do
+      subject { described_class.new({ front: 'not an image' }, binary_image: true) }
+
+      it 'does not write it' do
+        expect(writer).to_not receive(:write_with_data)
+
+        subject.write_with_data(image_storage_data:)
+      end
+    end
   end
 end
