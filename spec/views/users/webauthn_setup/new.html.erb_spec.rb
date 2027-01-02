@@ -112,9 +112,8 @@ RSpec.describe 'users/webauthn_setup/new.html.erb' do
         expect(rendered).to have_link(
           t('forms.webauthn_setup.learn_more'),
           href: help_center_redirect_path(
-            category: 'get-started',
-            article: 'authentication-methods',
-            article_anchor: 'security-key',
+            category: 'create-account',
+            article: 'authentication-methods/security-key',
             flow: :two_factor_authentication,
             step: :security_key_setup,
           ),
