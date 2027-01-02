@@ -10,6 +10,8 @@ class AppPushDevice < ApplicationRecord
   belongs_to :user, inverse_of: :app_push_devices
   belongs_to :device
 
+  scope :wanting, ->(kind) { where('? = ANY(app_push_devices.kinds)', kind) }
+
   # @param cookie_uuid [String, nil] the device cookie, which the app keeps as a browser does
   scope :holding_cookie, ->(cookie_uuid) { joins(:device).where(device: { cookie_uuid: }) }
 end

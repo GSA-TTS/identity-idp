@@ -359,6 +359,7 @@ const bindNdsPhoneGroup = (group: HTMLElement) => {
 
   if (field.value.trim()) {
     formatPhoneInput(field, country(), { preserveCaret: false });
+    syncCustomValidity();
   }
 };
 

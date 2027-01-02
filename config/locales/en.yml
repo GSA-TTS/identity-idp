@@ -148,6 +148,8 @@ anonymous_mailer.password_reset_missing_user.info_no_account: You tried to reset
 anonymous_mailer.password_reset_missing_user.subject: Email not found
 anonymous_mailer.password_reset_missing_user.try_different_email: Try a different email address
 anonymous_mailer.password_reset_missing_user.use_this_email_html: Or use this email address and %{create_account_link_html}.
+app_push.account_change: Your account was changed.
+app_push.sign_in: New sign-in to your account.
 auth_entry.body: Use the same account to access benefits, records and applications across participating agencies. No separate passwords for every government website.
 auth_entry.headline: One account for all your government services
 auth_entry.whats_new_intro: '%{app_name} has a new look'
@@ -646,7 +648,7 @@ doc_auth.forms.choose_file_html: Drag file here or <lg-underline>choose from fol
 doc_auth.forms.doc_success: We verified your information
 doc_auth.forms.id_type_preference.drivers_license: U.S. driver’s license or state ID
 doc_auth.forms.id_type_preference.mdl: Mobile driver’s license (mDL)
-doc_auth.forms.id_type_preference.passport: U.S. passport book
+doc_auth.forms.id_type_preference.passport: Non-expired U.S. passport book
 doc_auth.forms.id_type_preference.passport_card: U.S. passport card
 doc_auth.forms.remove_file: Remove
 doc_auth.forms.selected_file: Selected file
@@ -1686,7 +1688,7 @@ nds.backup_codes.title: Save your backup codes
 nds.choose_id_type.id_types_link: Learn which ID types you can use
 nds.choose_id_type.option_drivers_license: U.S. driver’s license or state ID
 nds.choose_id_type.option_mdl: Mobile driver’s license
-nds.choose_id_type.option_passport: U.S. passport book
+nds.choose_id_type.option_passport: Non-expired U.S. passport book
 nds.choose_id_type.option_passport_card: U.S. passport card
 nds.choose_id_type.or: or
 nds.choose_id_type.subtitle_html: Take photos of your ID to verify your identity online. %{link_html}.
