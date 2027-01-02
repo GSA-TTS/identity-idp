@@ -31,6 +31,7 @@ class ModalElement extends HTMLElement {
   hide() {
     this.ownerDocument.body.classList.remove('usa-js-modal--active');
     this.ownerDocument.body.classList.remove('modal--active');
+    this.#collapseOpenTriggers();
 
     const dialog = this.#dialog;
     if (dialog.classList.contains('is-open')) {
@@ -66,6 +67,21 @@ class ModalElement extends HTMLElement {
   // is-closing keyframe duration.
   #closeAnimationFallbackMs = 400;
 
+  /**
+   * Returns the design system triggers that opened this modal to collapsed, undoing the
+   * `aria-expanded="true"` set when it was opened.
+   */
+  #collapseOpenTriggers() {
+    const { id } = this.#dialog;
+    this.ownerDocument
+      .querySelectorAll('[data-nds-modal-open][aria-expanded="true"]')
+      .forEach((trigger) => {
+        if (id && trigger.getAttribute('aria-controls') === id) {
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+  }
+
   get #isNdsModal(): boolean {
     return this.#dialog.classList.contains('modal');
   }
@@ -74,10 +90,12 @@ class ModalElement extends HTMLElement {
     return this.querySelector('dialog')!;
   }
 
+  // `Element`, not `HTMLElement`: a click on an icon-only close button lands on
+  // its <svg>/<use>, which are SVG elements.
   #handleDismiss = (event: MouseEvent) => {
     if (
-      event.target instanceof HTMLElement &&
-      (event.target.closest('[data-dismiss]') || event.target.closest('[data-nds-modal-close]'))
+      event.target instanceof Element &&
+      (event.target.closest('[data-dismiss]') || event.target.closest('[data-close-modal]'))
     ) {
       this.hide();
     }

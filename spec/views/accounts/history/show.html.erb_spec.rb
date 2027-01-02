@@ -33,6 +33,47 @@ RSpec.describe 'accounts/history/show.html.erb' do
     expect(rendered).to_not have_content(t('account.navigation.forget_browsers'))
   end
 
+  context 'with a sign-in at a service provider that no longer exists' do
+    before do
+      create(
+        :service_provider_identity,
+        :active,
+        user:,
+        service_provider: 'urn:gov:gsa:openidconnect:sp:removed',
+      )
+    end
+
+    it 'names it by its issuer' do
+      render
+
+      expect(rendered).to have_content(
+        t('event_types.authenticated_at', service_provider: 'urn:gov:gsa:openidconnect:sp:removed'),
+      )
+    end
+
+    it 'lets the issuer wrap, since it is one long word' do
+      render
+
+      expect(rendered).to have_css(
+        'strong.text-wrap-anywhere',
+        text: 'urn:gov:gsa:openidconnect:sp:removed',
+      )
+    end
+
+    it 'names it by its issuer in the NDS layout' do
+      allow(view).to receive(:nds_layout?).and_return(true)
+
+      render
+
+      expect(rendered).to have_content(
+        t(
+          'nds.dashboard_history.signed_in_with',
+          service_provider: 'urn:gov:gsa:openidconnect:sp:removed',
+        ),
+      )
+    end
+  end
+
   context 'in the NDS layout' do
     let(:device) do
       create(
@@ -86,6 +127,30 @@ RSpec.describe 'accounts/history/show.html.erb' do
         ".history__header a.usa-button.usa-button--secondary.history__header-action\
 [href='#{forget_all_browsers_path}']",
         text: t('account.navigation.forget_browsers'),
+      )
+    end
+
+    it 'opens a confirmation modal from the Devices header button' do
+      render
+
+      expect(rendered).to have_css(
+        '.history__header-action[data-nds-modal-open][aria-controls="forget-all-browsers-modal"]',
+      )
+      modal = Capybara.string(rendered).find('#forget-all-browsers-modal', visible: :all)
+      expect(modal).to have_css(
+        '.modal__title',
+        text: t('titles.forget_all_browsers'),
+        visible: :all,
+      )
+      expect(modal).to have_css(
+        "form[action='#{forget_all_browsers_path}'] button.usa-button--danger",
+        text: t('titles.forget_all_browsers'),
+        visible: :all,
+      )
+      expect(modal).to have_css(
+        'button.usa-button--tertiary[data-dismiss]',
+        text: t('links.cancel'),
+        visible: :all,
       )
     end
 

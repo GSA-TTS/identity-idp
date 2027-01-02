@@ -14,6 +14,14 @@ RSpec.describe ServiceProvider do
         .with_foreign_key('service_provider')
         .with_primary_key('issuer')
     end
+
+    it do
+      is_expected.to have_many(:sts_resources)
+        .inverse_of(:service_provider)
+        .with_foreign_key('issuer')
+        .with_primary_key('issuer')
+        .dependent(:destroy)
+    end
   end
 
   describe 'scopes' do
@@ -215,6 +223,19 @@ RSpec.describe ServiceProvider do
     end
   end
 
+  describe '#id_token_encrypted_response?' do
+    it 'is false when the issuer is not listed' do
+      expect(service_provider.id_token_encrypted_response?).to be(false)
+    end
+
+    it 'is true when the issuer is listed' do
+      allow(IdentityConfig.store).to receive(:id_token_encryption_allowed_issuers)
+        .and_return(['an-issuer', service_provider.issuer])
+
+      expect(service_provider.id_token_encrypted_response?).to be(true)
+    end
+  end
+
   describe '#site_key_allowed?' do
     let(:service_provider) { create(:service_provider, pkce: true) }
 
@@ -403,6 +424,15 @@ RSpec.describe ServiceProvider do
       expect(logo_url_mock).to receive(:url).and_return(expected_value)
       actual_value = subject.logo_url
       expect(actual_value).to eq(expected_value)
+    end
+  end
+
+  describe '#display_name' do
+    it 'falls back to the issuer without a friendly name or an agency' do
+      service_provider = build(:service_provider, friendly_name: nil, agency: nil)
+
+      expect(service_provider.display_name).to eq(service_provider.issuer)
+      expect(service_provider.agency_name).to be_nil
     end
   end
 

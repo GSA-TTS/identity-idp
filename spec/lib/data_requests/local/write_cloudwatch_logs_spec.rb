@@ -81,6 +81,10 @@ RSpec.describe DataRequests::Local::WriteCloudwatchLogs do
           build_result_row(multi_factor_auth_method: 'voice', phone_configuration_id: '2222'),
           build_result_row(multi_factor_auth_method: 'piv_cac', piv_cac_configuration_id: '3333'),
           build_result_row(multi_factor_auth_method: 'webauthn', webauthn_configuration_id: '4444'),
+          build_result_row(
+            multi_factor_auth_method: 'webauthn_platform',
+            webauthn_configuration_id: '6666',
+          ),
           build_result_row(multi_factor_auth_method: 'totp', auth_app_configuration_id: '5555'),
         ]
       end
@@ -96,6 +100,7 @@ RSpec.describe DataRequests::Local::WriteCloudwatchLogs do
              %w[voice phone_configuration_id:2222],
              %w[piv_cac piv_cac_configuration_id:3333],
              %w[webauthn webauthn_configuration_id:4444],
+             %w[webauthn_platform webauthn_configuration_id:6666],
              %w[totp auth_app_configuration_id:5555]],
           )
       end

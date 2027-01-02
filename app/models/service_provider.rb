@@ -27,6 +27,12 @@ class ServiceProvider < ApplicationRecord
           class_name: 'Agreements::Integration',
           dependent: nil
 
+  has_many :sts_resources,
+           inverse_of: :service_provider,
+           foreign_key: 'issuer',
+           primary_key: 'issuer',
+           dependent: :destroy
+
   include IssuerMethods
   # Do not define validations in this model
   # See https://github.com/18F/identity_validations
@@ -101,12 +107,6 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.token_exchange_allowed_actor_issuers.include?(issuer)
   end
 
-  def token_exchange_target?
-    IdentityConfig.store.token_exchange_allowed_targets.any? do |target|
-      target.fetch(:issuer) == issuer
-    end
-  end
-
   def dpop_required?
     pkce == true && IdentityConfig.store.dpop_required_issuers.include?(issuer)
   end
@@ -115,12 +115,15 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.userinfo_encryption_allowed_issuers.include?(issuer)
   end
 
+  def id_token_encrypted_response?
+    IdentityConfig.store.id_token_encryption_allowed_issuers.include?(issuer)
+  end
+
   def create_prompt_allowed?
     IdentityConfig.store.allowed_create_prompt_providers.include?(issuer)
   end
 
   def idv_stepdown_allowed?
-    # TODO: update this key in PR after deploy to avoid 50-50 state
     IdentityConfig.store.idv_resolution_stepdown_allowed_issuer.include?(issuer)
   end
 
@@ -139,11 +142,11 @@ class ServiceProvider < ApplicationRecord
   end
 
   def display_name
-    friendly_name || agency.name || issuer
+    friendly_name || agency&.name || issuer
   end
 
   def agency_name
-    agency.name
+    agency&.name
   end
 
   private

@@ -62,6 +62,7 @@ class ManageableAuthenticatorComponent < BaseComponent
       renamed: t('components.manageable_authenticator.renamed'),
       delete_confirm: t('components.manageable_authenticator.delete_confirm'),
       deleted: t('components.manageable_authenticator.deleted'),
+      request_failed: t('errors.general'),
       manage_accessible_label: t('components.manageable_authenticator.manage_accessible_label'),
     }
   end

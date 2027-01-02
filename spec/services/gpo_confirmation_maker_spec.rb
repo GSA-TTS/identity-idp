@@ -32,6 +32,13 @@ RSpec.describe GpoConfirmationMaker do
     described_class.new(pii: pii, service_provider: service_provider, profile: profile)
   end
 
+  describe '#initialize' do
+    it 'requires a profile or a profile_id' do
+      expect { described_class.new(pii: pii, service_provider: service_provider) }
+        .to raise_error(ArgumentError, /profile/)
+    end
+  end
+
   describe '#perform' do
     before do
       allow(Base32::Crockford).to receive(:encode).and_return(otp)

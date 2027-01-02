@@ -36,8 +36,16 @@ Rails.application.routes.draw do
     end
 
     namespace :internal do
+      get '/app_attestation/challenge' => 'app_attestation#challenge'
       get '/sessions' => 'sessions#show'
       put '/sessions' => 'sessions#update'
+
+      namespace :app do
+        get '/notices' => 'notices#index'
+        post '/notices/seen' => 'notices#seen'
+        put '/push_device' => 'push_devices#update'
+        delete '/push_device' => 'push_devices#destroy'
+      end
 
       namespace :two_factor_authentication do
         put '/piv_cac/:id' => 'piv_cac#update', as: :piv_cac
@@ -52,6 +60,19 @@ Rails.application.routes.draw do
 
   # Attempts API
   get '/.well-known/ssf-configuration' => 'api/attempts/configuration#index'
+
+  # Native app association. Until it is turned on, these paths fall through to the catch-all 404.
+  constraints(->(_request) { IdentityConfig.store.native_app_association_enabled }) do
+    get '/.well-known/apple-app-site-association' => 'native_app_association#apple',
+        format: false
+    get '/.well-known/assetlinks.json' => 'native_app_association#android', format: false
+  end
+
+  # Metadata at an address that stays the same. The year is optional in the routes below, so
+  # this has to come first.
+  constraints(->(_request) { IdentityConfig.store.saml_metadata_without_year_enabled }) do
+    get '/api/saml/metadata' => 'saml_metadata#show', format: false, as: :saml_metadata
+  end
 
   # SAML secret rotation paths
   constraints(path_year: SamlEndpoint.suffixes) do
@@ -76,7 +97,9 @@ Rails.application.routes.draw do
   # SAML route: a glob placed earlier would shadow them.
   get '/api/saml/*rest' => 'saml_decommissioned#show', as: :saml_decommissioned
 
+  get '/api/service_provider' => 'service_provider#show', as: :service_provider_live_settings
   post '/api/service_provider' => 'service_provider#update'
+  get '/api/service_provider/recent_errors' => 'service_provider#recent_errors'
   post '/api/verify/images' => 'idv/image_uploads#create'
   post '/api/logger' => 'frontend_log#create'
 
@@ -144,12 +167,13 @@ Rails.application.routes.draw do
       get '/account_reset/pending' => 'destructive_account_reset/pending#show'
       post '/account_reset/pending/cancel' => 'destructive_account_reset/pending#cancel'
       # Account-preserving MFA recovery.
-      # `new_mfa_setup#create` is committed but inert until replacement MFA is added.
       scope 'account_recovery' do
         get '/start' => 'account_recovery/start#show', as: :account_recovery_start
         post '/start' => 'account_recovery/start#create'
         get '/confirm_request' => 'account_recovery/confirm_request#show',
             as: :account_recovery_confirm_request
+        post '/resend_request' => 'account_recovery/resend_request#create',
+             as: :account_recovery_resend_request
         get '/verify' => 'account_recovery/verify#show', as: :account_recovery_verify
         post '/verify' => 'account_recovery/verify#create'
         get '/new_mfa_setup' => 'account_recovery/new_mfa_setup#show',
@@ -241,6 +265,9 @@ Rails.application.routes.draw do
         post '/nds/set_identity_level' => 'nds_pages#set_identity_level',
              as: :nds_set_identity_level
         post '/nds/sign_out' => 'nds_pages#sign_out_dev', as: :nds_sign_out
+        post '/nds/simulated_document_capture_failure' =>
+               'nds_pages#simulated_document_capture_failure',
+             as: :nds_simulated_document_capture_failure
         get '/nds/:page' => 'nds_pages#show', as: :nds_page
 
         get '/mock_socure/document_capture' => 'mock_socure#index'
@@ -410,6 +437,7 @@ Rails.application.routes.draw do
     get '/sign_up/select_email' => 'sign_up/select_email#show'
     post '/sign_up/select_email' => 'sign_up/select_email#create'
     get '/sign_up/verify_email' => 'sign_up/emails#show', as: :sign_up_verify_email
+    post '/sign_up/verify_email' => 'sign_up/emails#create'
     get '/sign_up/completed' => 'sign_up/completions#show', as: :sign_up_completed
     post '/sign_up/completed' => 'sign_up/completions#update'
     get '/user_authorization_confirmation' => 'users/authorization_confirmation#new'

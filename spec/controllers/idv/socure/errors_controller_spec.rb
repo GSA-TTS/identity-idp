@@ -27,6 +27,42 @@ RSpec.describe Idv::Socure::ErrorsController do
       )
     end
 
+    context 'when the last capture failed' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        subject.idv_session.document_capture_session_uuid = document_capture_session.uuid
+        document_capture_session.store_failed_auth_data(
+          front_image_fingerprint: nil,
+          back_image_fingerprint: nil,
+          passport_image_fingerprint: nil,
+          selfie_image_fingerprint: nil,
+          doc_auth_success: false,
+          selfie_status: :not_processed,
+          attempt: 1,
+          errors: { socure: { reason_codes: ['R827'] } },
+        )
+      end
+
+      it 'still gives the reason after another capture has started' do
+        get(:show)
+        document_capture_session.reload.update!(result_id: nil)
+        get(:show)
+
+        expect(@analytics.events[:idv_doc_auth_socure_error_visited].pluck(:error_code))
+          .to eq(['R827', 'R827'])
+      end
+
+      it 'does not give that reason when something else goes wrong later' do
+        get(:show)
+        document_capture_session.reload.update!(result_id: nil)
+        get(:show, params: { error_code: 'timeout' })
+
+        expect(@analytics.events[:idv_doc_auth_socure_error_visited].pluck(:error_code))
+          .to eq(['R827', 'timeout'])
+      end
+    end
+
     context 'when error_code is mdl_not_found' do
       let(:document_capture_session) do
         create(

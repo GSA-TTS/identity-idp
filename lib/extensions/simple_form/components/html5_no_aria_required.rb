@@ -9,7 +9,15 @@ module SimpleForm
         @html5 = true
 
         input_html_options[:required] = input_html_required_option
-        input_html_options[:'aria-invalid'] = has_errors? || nil
+        # Render aria-invalid once. A field that sets `aria: { invalid: }` itself keeps that value,
+        # unless the field has an error: then it must be announced as invalid, also when the view
+        # set `invalid: false` for the state before submitting.
+        aria = input_html_options[:aria]
+        if aria.is_a?(Hash) && aria.key?(:invalid)
+          input_html_options[:aria] = aria.merge(invalid: true) if has_errors?
+        else
+          input_html_options[:'aria-invalid'] = has_errors? || nil
+        end
         nil
       end
     end

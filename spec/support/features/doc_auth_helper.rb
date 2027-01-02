@@ -1,4 +1,5 @@
 require_relative 'document_capture_step_helper'
+require_relative 'idv_fast_forward_helper'
 require_relative 'interaction_helper'
 require_relative 'javascript_driver_helper'
 require_relative '../user_agent_helper'
@@ -7,6 +8,7 @@ module DocAuthHelper
   include InteractionHelper
   include JavascriptDriverHelper
   include DocumentCaptureStepHelper
+  include IdvFastForwardHelper
   include UserAgentHelper
 
   GOOD_SSN = Idp::Constants::MOCK_IDV_APPLICANT_WITH_SSN[:ssn].freeze
@@ -98,7 +100,9 @@ module DocAuthHelper
     unless find_field('doc_auth_idv_consent_given', visible: :all).checked?
       if javascript_enabled?
         # Click the checkbox at the start of the label, avoiding the links within the label.
-        find('label[for="doc_auth_idv_consent_given"]').click(x: 10, y: 10)
+        label = find('label[for="doc_auth_idv_consent_given"]')
+        scroll_to(label, align: :center)
+        label.click(x: 10, y: 10, offset: :top_left)
       else
         check 'doc_auth_idv_consent_given'
       end
@@ -142,6 +146,10 @@ module DocAuthHelper
     expect_accessible: false,
     choose_id_type: nil
   )
+    if skip_earlier_idv_steps? && !expect_accessible && !choose_id_type
+      return fast_forward_idv_to(:document_capture)
+    end
+
     complete_doc_auth_steps_before_hybrid_handoff_step(expect_accessible: expect_accessible)
     # JavaScript-enabled mobile devices will skip directly to document capture, so stop as complete.
     unless page.mode == :headless_chrome_mobile
@@ -189,6 +197,10 @@ module DocAuthHelper
   end
 
   def complete_doc_auth_steps_before_ssn_step(expect_accessible: false, with_selfie: false)
+    if skip_earlier_idv_steps? && !expect_accessible && !with_selfie
+      return fast_forward_idv_to(:ssn)
+    end
+
     complete_doc_auth_steps_before_document_capture_step(expect_accessible: expect_accessible)
     expect(page).to have_content(t('doc_auth.headings.document_capture'))
     complete_document_capture_step(with_selfie: with_selfie)
@@ -201,6 +213,10 @@ module DocAuthHelper
   end
 
   def complete_doc_auth_steps_before_verify_step(expect_accessible: false, with_selfie: false)
+    if skip_earlier_idv_steps? && !expect_accessible && !with_selfie
+      return fast_forward_idv_to(:verify_info)
+    end
+
     complete_doc_auth_steps_before_ssn_step(
       expect_accessible: expect_accessible,
       with_selfie: with_selfie,
@@ -241,6 +257,10 @@ module DocAuthHelper
   end
 
   def complete_all_doc_auth_steps(expect_accessible: false, with_selfie: false)
+    if skip_earlier_idv_steps? && !expect_accessible && !with_selfie
+      return fast_forward_idv_to(:phone)
+    end
+
     complete_doc_auth_steps_before_verify_step(
       expect_accessible: expect_accessible,
       with_selfie: with_selfie,

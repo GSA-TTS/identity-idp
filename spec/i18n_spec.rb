@@ -41,6 +41,10 @@ LOCALE_SPECIFIC_CONTENT = {
 LOCALE_BANNED_CONTENT = {
   zh: [
     { pattern: /[()]/, suggestion: 'Use full-width parentheses （ or ） instead of ( or )' },
+    {
+      pattern: /\p{Han} +\p{Han}/,
+      suggestion: 'Do not put a space between Chinese characters (a word may be missing)',
+    },
   ],
 }.freeze
 
@@ -50,6 +54,7 @@ LOCALE_BANNED_CONTENT = {
 # Add additional words using the regex union operator '|'.
 COMMONLY_MISSPELLED_WORDS = {
   en: /\b(cancelled|occured|seperated?)\b/i,
+  zh: /秒种/,
 }.freeze
 
 module I18n
@@ -60,6 +65,8 @@ module I18n
       ALLOWED_UNTRANSLATED_KEYS = [
         { key: /^account_recovery\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^user_mailer\.account_recovery_cancelled\./, locales: %i[es fr zh] }, # Recovery translations pending
+        { key: /^user_mailer\.account_recovery_completed\./, locales: %i[es fr zh] }, # Recovery translations pending
+        { key: /^user_mailer\.account_recovery_expired\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^user_mailer\.account_recovery_granted\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^user_mailer\.account_recovery_request\./, locales: %i[es fr zh] }, # Recovery translations pending
         { key: /^two_factor_authentication\.account_recovery\./, locales: %i[es fr zh] }, # Recovery translations pending
@@ -94,22 +101,7 @@ module I18n
         { key: 'datetime.dotiw.words_connector' }, # " , " is only punctuation and not translated
         { key: 'doc_auth.headings.document_capture_selfie', locales: %i[fr] }, # Translations for Selfie french are the same as English
         { key: 'doc_auth.headings.document_capture_subheader_selfie_review', locales: %i[fr] }, # Translations for Selfie french are the same as English
-        { key: 'in_person_proofing.body.passport.info' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.dob' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.errors.passport_number.pattern_mismatch' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.first_name' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.first_name_hint' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.passport_number' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.passport_number_hint' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.passport.surname' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.verify_info.passport' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.form.verify_info.passport_intro_text' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.headings.barcode_passport' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.headings.passport' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
         { key: 'in_person_proofing.process.eipp_bring_id.image_alt_text', locales: %i[fr es zh] }, # Real ID is considered a proper noun in this context, ID translated to ID Card in Chinese
-        { key: 'in_person_proofing.process.passport.heading' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.process.passport.info' }, # Translations will be updated for In-Person Proofing Passport Epic, see LG-15972
-        { key: 'in_person_proofing.info.choose_id_type', locales: %i[fr es zh] }, # Waiting on translations
         { key: 'links.contact', locales: %i[fr] }, # "Contact" is "Contact" in French
         { key: 'nds.totp_setup.new.code_label', locales: %i[fr] }, # "Code" is "Code" in French
         { key: 'saml_idp.auth.error.title', locales: %i[es] }, # "Error" is "Error" in Spanish
@@ -117,31 +109,9 @@ module I18n
         { key: 'telephony.format_length.six', locales: %i[zh] }, # numeral is not translated
         { key: 'telephony.format_length.ten', locales: %i[zh] }, # numeral is not translated
         { key: 'time.formats.event_time', locales: %i[es zh] },
-        { key: 'time.formats.event_timestamp', locales: %i[zh] },
         { key: 'time.formats.full_date', locales: %i[es] }, # format is the same in Spanish and English
         { key: 'time.formats.sms_date' }, # for us date format
-        { key: 'user_mailer.in_person_failed.verifying_identity_passports_enabled' }, # for failed proofing emails
-        { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb1' }, # for failed proofing emails
-        { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb2' }, # for failed proofing emails
-        { key: 'user_mailer.in_person_failed.verifying_step_passports_enabledb3_html' }, # for failed proofing emails
-        { key: 'webauthn_platform_setup.info_html' },
-        { key: 'webauthn_platform_setup.instructions' },
-        { key: 'webauthn_platform_setup.ft_unlock' },
-        { key: 'webauthn_platform_setup.phishing_resistant' },
-        { key: 'webauthn_platform_setup.upsell' },
-        { key: 'webauthn_platform_setup.heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'account.index.email_short', locales: %i[es fr zh] }, # NDS: 'Email' same across locales
-        { key: 'nds.footer.experience_notice_html', locales: %i[es fr zh] }, # Translations pending
-        { key: 'nds.footer.experience_notice_label', locales: %i[es fr zh] }, # Translations pending
-        { key: 'nds.footer.experience_notice_link', locales: %i[es fr zh] }, # Translations pending
-        { key: 'nds.footer.switch_to_legacy', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.about_description', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.permissions_description', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.service_permission', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.shared_information_description', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.name', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.image_uri', locales: %i[es fr zh] }, # Translations pending
-        { key: 'sts_consent.resources.state_passport.learn_link', locales: %i[es fr zh] }, # Translations pending
         { key: 'sts_consent.about_heading', locales: %i[es fr zh] }, # Translations pending
         { key: 'sts_consent.allow_and_continue', locales: %i[es fr zh] }, # Translations pending
         { key: 'sts_consent.cancel_and_return', locales: %i[es fr zh] }, # Translations pending

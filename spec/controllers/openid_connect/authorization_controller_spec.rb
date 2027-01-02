@@ -235,7 +235,8 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
               sp_return_log = SpReturnLog.find_by(issuer: client_id)
               aggregate_failures do
-                expect(sp_return_log.profile_idv_level).to eq(user.active_profile.idv_level.to_i)
+                expect(sp_return_log.profile_idv_level)
+                  .to eq(Profile.idv_levels.fetch(user.active_profile.idv_level))
                 expect(sp_return_log.asserted_ial_acr)
                   .to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
                 expect(sp_return_log.asserted_aal_acr)
@@ -754,7 +755,8 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
                 sp_return_log = SpReturnLog.find_by(issuer: client_id)
                 aggregate_failures do
-                  expect(sp_return_log.profile_idv_level).to eq(user.active_profile.idv_level.to_i)
+                  expect(sp_return_log.profile_idv_level)
+                    .to eq(Profile.idv_levels.fetch(user.active_profile.idv_level))
                   expect(sp_return_log.asserted_ial_acr)
                     .to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
                   expect(sp_return_log.asserted_aal_acr)
@@ -1381,7 +1383,12 @@ RSpec.describe OpenidConnect::AuthorizationController do
       let(:actor_issuer) { 'urn:gov:gsa:openidconnect:test' }
       let(:client_id) { actor_issuer }
       let(:acr_values) { Saml::Idp::Constants::IAL_AUTH_ONLY_ACR }
+      let(:target_sp) { create(:service_provider) }
+      let(:target_issuer) { target_sp.issuer }
       let(:resource) { 'https://passport.gov' }
+      let!(:sts_resource) do
+        create(:sts_resource, issuer: target_issuer, uri: resource)
+      end
 
       before do
         stub_sign_in user
@@ -1389,8 +1396,6 @@ RSpec.describe OpenidConnect::AuthorizationController do
         allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(true)
         allow(IdentityConfig.store).to receive(:token_exchange_allowed_actor_issuers)
           .and_return([actor_issuer])
-        allow(IdentityConfig.store).to receive(:token_exchange_allowed_targets)
-          .and_return([{ issuer: 'passport-issuer', scope: 'passport', resource: 'https://passport.gov' }])
         allow(IdentityConfig.store).to receive(:sts_consent_expiration_in_days).and_return(365)
         params[:scope] = 'openid token_exchange'
 
@@ -1407,7 +1412,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
           action
 
           expect(response).to redirect_to(sts_consent_url)
-          expect(controller.session[:sp][:sts_target_issuer]).to eq('passport-issuer')
+          expect(controller.session[:sp][:sts_target_issuer]).to eq(target_issuer)
           expect(controller.session[:sp][:sts_actor_issuer]).to eq(actor_issuer)
           expect(controller.session[:sp][:sts_resource]).to eq(resource)
         end
@@ -1416,7 +1421,7 @@ RSpec.describe OpenidConnect::AuthorizationController do
       context 'when the user has already consented to STS for this target app' do
         before do
           UserConsentSts.create!(
-            user: user, target_issuer: 'passport-issuer', actor_issuer: actor_issuer,
+            user: user, target_issuer:, actor_issuer: actor_issuer,
           )
         end
 

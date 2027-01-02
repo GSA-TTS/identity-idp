@@ -65,8 +65,8 @@ describe('FullAddressSearch', () => {
       const aboutMessage = queryByText(
         'in_person_proofing.body.location.po_search.po_search_about',
       );
-      expect(heading).to.be.empty;
-      expect(aboutMessage).to.be.empty;
+      expect(heading).not.to.exist();
+      expect(aboutMessage).not.to.exist();
     });
   });
 
@@ -88,8 +88,10 @@ describe('FullAddressSearch', () => {
         </SWRConfig>,
       );
 
-      const searchLabel = queryByText('in_person_proofing.headings.po_search.address_search_label');
-      expect(searchLabel).to.be.empty;
+      const searchLabel = queryByText(
+        'in_person_proofing.body.location.po_search.address_search_label',
+      );
+      expect(searchLabel).not.to.exist();
     });
 
     it('renders when handleLocationSelect is null', () => {
@@ -273,7 +275,7 @@ describe('FullAddressSearch', () => {
         await findByText('in_person_proofing.body.location.po_search.search_button'),
       );
 
-      expect(queryByText('idv.errors.pattern_mismatch.zipcode')).to.be.null;
+      expect(queryByText('idv.errors.pattern_mismatch.zipcode_five')).not.to.exist();
     });
   });
 
@@ -619,7 +621,9 @@ describe('FullAddressSearch', () => {
       expect(container.querySelector('section.auth.auth--form-page')).to.exist();
       expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
       expect(
-        getByText('nds.post_office.search.subtitle').classList.contains('auth__intro-description'),
+        getByText('nds.post_office.search.subtitle').parentElement!.classList.contains(
+          'auth__intro-description',
+        ),
       ).to.be.true();
       expect(queryByText('in_person_proofing.headings.po_search.location')).not.to.exist();
       expect(
@@ -627,18 +631,20 @@ describe('FullAddressSearch', () => {
       ).not.to.exist();
     });
 
-    it('renders floating-label inputs and the visible state select', () => {
+    it('renders inputs with visible labels above them and the visible state select', () => {
       const { getByLabelText } = renderNDS();
 
-      ['address_label', 'city_label'].forEach((key) => {
-        const input = getByLabelText(`in_person_proofing.body.location.po_search.${key}`);
-        expect(input.classList.contains('usa-input__control--floating')).to.be.true();
+      [
+        getByLabelText('in_person_proofing.body.location.po_search.address_label'),
+        getByLabelText('in_person_proofing.body.location.po_search.city_label'),
+        getByLabelText('nds.post_office.search.zipcode_label'),
+      ].forEach((input) => {
+        expect(input.classList.contains('usa-input__control')).to.be.true();
+        expect(input.classList.contains('usa-input__control--floating')).to.be.false();
+        const label = input.closest('.usa-input')!.querySelector('label')!;
+        expect(label.classList.contains('usa-input__label--visible')).to.be.true();
+        expect(label.nextElementSibling!.contains(input)).to.be.true();
       });
-      expect(
-        getByLabelText('nds.post_office.search.zipcode_label').classList.contains(
-          'usa-input__control--floating',
-        ),
-      ).to.be.true();
       expect(
         getByLabelText('in_person_proofing.body.location.po_search.state_label').classList.contains(
           'usa-select',
@@ -652,18 +658,16 @@ describe('FullAddressSearch', () => {
       }) as HTMLButtonElement;
     }
 
-    it('keeps Search aria-disabled, but focusable, until every field is valid', async () => {
+    it('never disables Search, even before the fields are valid', async () => {
       const utils = renderNDS();
       const search = getSearchButton(utils);
 
       expect(search.disabled).to.be.false();
-      expect(search.getAttribute('aria-disabled')).to.equal('true');
+      expect(search.hasAttribute('aria-disabled')).to.be.false();
       expect(search.classList.contains('usa-button--lg')).to.be.true();
 
       await fillAddress(utils, '852');
-      expect(search.getAttribute('aria-disabled')).to.equal('true');
-
-      await userEvent.type(utils.getByLabelText('nds.post_office.search.zipcode_label'), '84');
+      expect(search.disabled).to.be.false();
       expect(search.hasAttribute('aria-disabled')).to.be.false();
     });
 
@@ -688,7 +692,7 @@ describe('FullAddressSearch', () => {
       expect(searchRequest).not.to.have.been.called();
     });
 
-    it('reopens Search after a whitespace-only address is corrected', async () => {
+    it('clears the error after a whitespace-only address is corrected', async () => {
       const utils = renderNDS();
       const address = utils.getByLabelText(
         'in_person_proofing.body.location.po_search.address_label',
@@ -720,7 +724,7 @@ describe('FullAddressSearch', () => {
       expect(utils.queryByText('simple_form.required.text')).not.to.exist();
     });
 
-    it('reopens Search after an empty search once every field is filled', async () => {
+    it('clears the errors after an empty search once every field is filled', async () => {
       const utils = renderNDS();
       const search = getSearchButton(utils);
       const state = utils.getByLabelText(
@@ -729,7 +733,7 @@ describe('FullAddressSearch', () => {
 
       await userEvent.click(search);
       expect(state.validity.customError).to.be.true();
-      expect(search.getAttribute('aria-disabled')).to.equal('true');
+      expect(search.hasAttribute('aria-disabled')).to.be.false();
 
       await fillAddress(utils);
 
@@ -750,7 +754,8 @@ describe('FullAddressSearch', () => {
       expect(error.classList.contains('usa-input__error--visible')).to.be.true();
       expect(error.textContent).to.equal('simple_form.required.text');
       expect(utils.container.querySelector('lg-validated-field')).not.to.exist();
-      expect(utils.container.querySelector('.usa-error-message')).not.to.exist();
+      expect(error.querySelector('.usa-icon')).to.exist();
+      expect(utils.container.querySelector('span.usa-error-message')).not.to.exist();
     });
 
     it('passes focus from the page section to the heading on arrival', () => {
@@ -792,7 +797,7 @@ describe('FullAddressSearch', () => {
 
       const heading = await utils.findByRole('heading', {
         level: 2,
-        name: 'in_person_proofing.body.location.po_search.results_description',
+        name: 'nds.post_office.search.results_heading',
       });
       expect(heading.getAttribute('tabindex')).to.equal('-1');
       await waitFor(() => expect(document.activeElement).to.equal(heading));
@@ -875,13 +880,13 @@ describe('FullAddressSearch', () => {
 
       const heading = await utils.findByRole('heading', {
         level: 2,
-        name: 'in_person_proofing.body.location.po_search.results_description',
+        name: 'nds.post_office.search.results_heading',
       });
-      expect(heading.classList.contains('card__title')).to.be.true();
+      expect(heading.classList.contains('location-collection__results-heading')).to.be.true();
       expect(heading.parentElement!.getAttribute('role')).to.equal('status');
       expect(heading.parentElement!.previousElementSibling!.matches('hr.divider')).to.be.true();
       expect(
-        utils.container.querySelectorAll('.card.card--elevated li.location-collection__item'),
+        utils.container.querySelectorAll('ul.location-collection > li.location-collection__item'),
       ).to.have.lengthOf(2);
       expect(
         utils.queryByText('in_person_proofing.body.location.po_search.results_instructions'),

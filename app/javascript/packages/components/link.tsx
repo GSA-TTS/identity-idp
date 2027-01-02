@@ -49,8 +49,10 @@ function Link({
     .join(' ');
 
   const handleClick = () => {
-    // Clear the onbeforeunload event to prevent the "Leave site?" prompt
-    if (href === '/verify/choose_id_type' || href === '/verify/hybrid_mobile/choose_id_type') {
+    // Clear the onbeforeunload event to prevent the "Leave site?" prompt. The path may start with
+    // a locale, as in "/es/verify/choose_id_type".
+    const path = href.replace(/^\/[a-z]{2}\//, '/');
+    if (path === '/verify/choose_id_type' || path === '/verify/hybrid_mobile/choose_id_type') {
       window.onbeforeunload = null;
     }
   };

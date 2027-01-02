@@ -14,6 +14,8 @@ module EventDisavowal
 
     def submit(params)
       self.password = params[:password]
+      self.password_confirmation = params[:password_confirmation]
+      self.validate_confirmation = params.key?(:password_confirmation)
 
       success = valid?
       handle_valid_password if success
@@ -24,7 +26,7 @@ module EventDisavowal
 
     def handle_valid_password
       update_user
-      mark_profile_inactive
+      mark_profiles_as_password_reset
     end
 
     def update_user
@@ -34,10 +36,16 @@ module EventDisavowal
       end
     end
 
-    def mark_profile_inactive
-      return if user.active_profile.blank?
+    # A profile waiting on an in-person result is encrypted with the old password too. Without this
+    # reason, the next sign-in fails to decrypt it and cancels the enrollment.
+    def mark_profiles_as_password_reset
+      profiles = [
+        user.active_profile,
+        user.current_in_progress_in_person_enrollment_profile,
+      ].compact.uniq
+      return if profiles.blank?
 
-      user.active_profile&.deactivate(:password_reset)
+      profiles.each { |profile| profile.deactivate(:password_reset) }
       Funnel::DocAuth::ResetSteps.call(@user.id)
     end
 

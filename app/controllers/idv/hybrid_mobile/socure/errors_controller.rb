@@ -18,7 +18,7 @@ module Idv
             result = handle_stored_result(
               user: document_capture_session.user,
             )
-            error_code = error_code_for(result)
+            error_code = last_error_code_for(result)
           end
           track_event(error_code: error_code)
           if error_code == 'mdl_not_found'

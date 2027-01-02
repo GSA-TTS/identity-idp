@@ -70,7 +70,7 @@ module DestructiveAccountReset
     def extra_analytics_attributes
       {
         user_id: user.uuid,
-        email: user.email_addresses.take&.email,
+        email: user.email_addresses.confirmed.last_sign_in&.email,
         account_age_in_days: account_age,
         account_confirmed_at: user.confirmed_at,
         mfa_method_counts: mfa_method_counts,

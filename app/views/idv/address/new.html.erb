@@ -1,28 +1,17 @@
 <% if nds_layout? %>
-  <% self.title = t('titles.doc_auth.address') %>
+  <% self.title = @presenter.address_heading %>
   <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 6) %>
+    <%= nds_account_creation_progress(step: :verification, substep: :address) %>
   <% end %>
 
   <%= simple_form_for(
         @address_form,
         url: idv_address_path,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: @presenter.address_heading,
-          subtitle: @presenter.address_info,
+          subtitle: @presenter.gpo_request_letter_visited ? @presenter.address_info : t('nds.address.intro'),
         ) do |page| %>
-      <% page.with_alert do %>
-        <%= render AlertComponent.new(
-              type: :info,
-              id: 'puerto-rico-extra-text',
-              class: @presenter.hint_class,
-            ) do
-              t('doc_auth.info.address_guidance_puerto_rico_html')
-            end %>
-      <% end %>
-
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch) do %>
           <%= render NDS::InputComponent.new(
@@ -33,6 +22,7 @@
                 required: true,
                 maxlength: 255,
                 autocomplete: 'address-line1',
+                error_message: @address_form.errors[:address1].first,
               ) %>
           <%= render NDS::InputComponent.new(
                 form: f,
@@ -40,6 +30,7 @@
                 label: t('idv.form.address2'),
                 maxlength: 255,
                 autocomplete: 'address-line2',
+                error_message: @address_form.errors[:address2].first,
               ) %>
           <%= render NDS::InputComponent.new(
                 form: f,
@@ -48,33 +39,32 @@
                 required: true,
                 maxlength: 255,
                 autocomplete: 'address-level2',
+                error_message: @address_form.errors[:city].first,
               ) %>
-          <div class="usa-form-group margin-0">
-            <%= f.label :state, t('idv.form.state'), class: 'usa-sr-only' %>
-            <%= f.select(
-                  :state,
-                  us_states_territories,
-                  { include_blank: t('idv.form.state') },
-                  class: 'usa-select',
-                  required: true,
-                  autocomplete: 'address-level1',
-                ) %>
-          </div>
+          <%= render NDS::SelectComponent.new(
+                form: f,
+                attribute: :state,
+                label: t('idv.form.state'),
+                choices: us_states_territories,
+                prompt: t('in_person_proofing.form.address.state_prompt'),
+                selected: @address_form.state,
+                error_message: @address_form.errors[:state].first,
+                required: true,
+                autocomplete: 'address-level1',
+              ) %>
+          <%# numeric inputmode for the mobile numeric keypad %>
           <%= render NDS::InputComponent.new(
                 form: f,
                 attribute: :zipcode,
-                type: :tel,
                 label: t('idv.form.zipcode'),
                 required: true,
                 pattern: '(\d{5}([\-]\d{4})?)',
                 class: 'zipcode',
+                inputmode: 'numeric',
                 autocomplete: 'postal-code',
                 error_messages: { patternMismatch: t('idv.errors.pattern_mismatch.zipcode') },
+                error_message: @address_form.errors[:zipcode].first,
               ) %>
-          <p class="puerto-rico-extras display-none copy--muted margin-0">
-            <%= @presenter.address_line1_hint %>, <%= @presenter.address_line2_hint %>,
-            <%= @presenter.city_hint %>, <%= @presenter.zipcode_hint %>
-          </p>
         <% end %>
       <% end %>
 
@@ -96,19 +86,13 @@
                   variant: :tertiary,
                   full_width: true,
                 ).with_content(t('forms.buttons.back')) %>
-          <% else %>
-            <%= render ButtonComponent.new(
-                  url: idv_cancel_path(step: 'verify'),
-                  variant: :tertiary,
-                  full_width: true,
-                ).with_content(t('links.cancel')) %>
           <% end %>
         <% end %>
       <% end %>
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('formatted-fields', 'state-guidance', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('formatted-fields', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

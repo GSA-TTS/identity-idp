@@ -1,8 +1,5 @@
 <% if nds_layout? %>
   <% self.title = t('in_person_proofing.headings.passport') %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 4) %>
-  <% end %>
 
   <%= simple_form_for(
         form,
@@ -11,7 +8,7 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('in_person_proofing.headings.passport'),
-          subtitle: t('in_person_proofing.body.passport.info'),
+          subtitle: tag.span(t('nds.in_person_passport.intro'), class: 'copy--muted'),
         ) do |page| %>
       <% page.with_body do %>
         <%= render NDS::StackComponent.new(align: :stretch, class: 'text-left') do %>
@@ -22,6 +19,7 @@
                 value: pii[:passport_surname],
                 maxlength: 255,
                 required: true,
+                autocomplete: 'family-name',
                 error_message: form.errors[:passport_surname].first,
               ) %>
           <%= render NDS::InputComponent.new(
@@ -31,6 +29,7 @@
                 value: pii[:passport_first_name],
                 maxlength: 255,
                 required: true,
+                autocomplete: 'given-name',
                 aria: { describedby: 'in_person_passport_passport_first_name_hint' },
                 error_message: form.errors[:passport_first_name].first,
               ) do %>
@@ -41,10 +40,13 @@
           <div>
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
+                  nds: true,
+                  single_field: true,
                   form: f,
                   hint: t('in_person_proofing.form.passport.dob_hint'),
                   label: t('in_person_proofing.form.passport.dob'),
                   name: :passport_dob,
+                  autocomplete: 'bday',
                   day: parsed_dob&.day,
                   month: parsed_dob&.month,
                   year: parsed_dob&.year,
@@ -88,6 +90,8 @@
           <div>
             <%= render MemorableDateComponent.new(
                   content_tag: 'memorable-date',
+                  nds: true,
+                  single_field: true,
                   form: f,
                   hint: t('in_person_proofing.form.passport.expiration_date_hint'),
                   label: t('in_person_proofing.form.passport.expiration_date'),
@@ -124,7 +128,7 @@
         <% end %>
 
         <%= render NDS::TroubleshootingOptionsComponent.new(
-              heading: t('components.troubleshooting_options.default_heading'),
+              heading: nil,
               options: [
                 {
                   text: t('idv.troubleshooting.options.use_another_id_type'),
@@ -165,7 +169,7 @@
   <div class="margin-bottom-5">
     <%= render ValidatedFieldComponent.new(
           form: f,
-          input_html: { value: pii[:passport_surname] },
+          input_html: { value: pii[:passport_surname], autocomplete: 'family-name' },
           label_html: { class: 'usa-label' },
           label: t('in_person_proofing.form.passport.surname'),
           name: :passport_surname,
@@ -176,8 +180,8 @@
     <%= render ValidatedFieldComponent.new(
           form: f,
           hint: t('in_person_proofing.form.passport.first_name_hint'),
-          input_html: { value: pii[:passport_first_name] },
-          label_html: { lass: 'usa-label' },
+          input_html: { value: pii[:passport_first_name], autocomplete: 'given-name' },
+          label_html: { class: 'usa-label' },
           label: t('in_person_proofing.form.passport.first_name'),
           name: :passport_first_name,
           maxlength: 255,

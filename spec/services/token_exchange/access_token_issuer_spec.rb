@@ -148,7 +148,7 @@ RSpec.describe TokenExchange::AccessTokenIssuer do
         billable: true,
         ial: 2,
         profile_id: active_profile.id,
-        profile_idv_level: active_profile.idv_level.to_i,
+        profile_idv_level: Profile.idv_levels.fetch(active_profile.idv_level),
         asserted_ial_acr: nil,
         asserted_aal_acr: nil,
       )

@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class AuthorizationController < ApplicationController
+    include RecentIntegrationErrorsConcern
     include FullyAuthenticatable
     include RememberDeviceConcern
     include VerifyProfileConcern
@@ -139,8 +140,7 @@ module OpenidConnect
     end
 
     def target_issuer
-      IdentityConfig.store.token_exchange_allowed_targets
-        .find { |target| target[:resource] == token_exchange_resource }[:issuer]
+      StsResource.find_by(uri: token_exchange_resource).issuer
     end
 
     def token_exchange_resource
@@ -229,6 +229,7 @@ module OpenidConnect
         analytics.sp_integration_errors_present(
           **result.to_h[:integration_errors],
         )
+        record_recent_integration_errors(result)
       end
 
       redirect_uri = result.extra[:redirect_uri]

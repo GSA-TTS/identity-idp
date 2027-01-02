@@ -369,6 +369,26 @@ RSpec.describe Idv::DocPiiForm do
         end
       end
 
+      [
+        '1 FAKE RD, APT 2',
+        '4567 HWY 12 & CR 5',
+        '123 MAIN ST (REAR)',
+        '123 MAIN ST: UNIT B',
+        'CALLE 5 N° 23',
+        "1#{'1' * 255} MAIN ST",
+      ].each do |address1|
+        context "when address1 is #{address1.truncate(30).inspect}" do
+          let(:subject) { Idv::DocPiiForm.new(pii: good_state_id_pii.merge(address1:)) }
+
+          it 'accepts the address printed on the ID' do
+            result = subject.submit
+
+            expect(result.success?).to eq(true)
+            expect(result.errors).not_to have_key(:address1)
+          end
+        end
+      end
+
       context 'when there is no address1 information' do
         let(:subject) { Idv::DocPiiForm.new(pii: address1_error_pii) }
 

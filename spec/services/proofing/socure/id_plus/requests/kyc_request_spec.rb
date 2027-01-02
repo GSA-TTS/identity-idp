@@ -222,6 +222,32 @@ RSpec.describe Proofing::Socure::IdPlus::Requests::KycRequest do
       end
     end
 
+    context 'when service returns HTTP 429 response' do
+      before do
+        stub_request(:post, 'https://example.org/api/3.0/EmailAuthScore')
+          .to_return(status: 429, body: 'Too many requests')
+      end
+
+      it 'raises Request::Error' do
+        expect { request.send_request }.to raise_error Proofing::Socure::IdPlus::Request::Error
+      end
+    end
+
+    context 'when service returns a response that is not valid JSON' do
+      before do
+        stub_request(:post, 'https://example.org/api/3.0/EmailAuthScore')
+          .to_return(
+            status: 200,
+            headers: { 'Content-Type' => 'application/json' },
+            body: '<html>',
+          )
+      end
+
+      it 'raises Request::Error' do
+        expect { request.send_request }.to raise_error Proofing::Socure::IdPlus::Request::Error
+      end
+    end
+
     context 'when request times out' do
       before do
         stub_request(:post, 'https://example.org/api/3.0/EmailAuthScore')

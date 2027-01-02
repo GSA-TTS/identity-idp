@@ -54,6 +54,9 @@ class OpenidConnectTokenForm
 
       id_token_builder = IdTokenBuilder.new(identity: identity, code: code)
       @ttl = id_token_builder.ttl
+      id_token = build_id_token(id_token_builder)
+      return id_token_encryption_error_response if id_token_encryption_error
+
       bind_access_token
 
       {
@@ -62,7 +65,7 @@ class OpenidConnectTokenForm
         # proof, never as a bearer token.
         token_type: dpop_binding_required? ? 'DPoP' : 'Bearer',
         expires_in: @ttl,
-        id_token: id_token_builder.id_token,
+        id_token:,
       }
     elsif errors.include?(:dpop_proof)
       { error: 'invalid_dpop_proof', error_description: errors[:dpop_proof].join(' ') }
@@ -81,12 +84,35 @@ class OpenidConnectTokenForm
   # The authorization code grant has always returned 400 for every failure.
   # Preserved here so the token endpoint can ask either form for its status.
   def http_status
+    return :internal_server_error if id_token_encryption_error
     valid? ? :ok : :bad_request
   end
+
+  def service_provider_issuer
+    service_provider&.issuer
+  end
+
+  # The class name of the error that kept the ID token from being encrypted for a service
+  # provider that requires it, in which case no token was released.
+  attr_reader :id_token_encryption_error
 
   private
 
   attr_reader :identity, :code_expiration
+
+  def build_id_token(id_token_builder)
+    id_token_builder.id_token
+  rescue OpenidConnect::JweEncryptor::NoUsableKeyError, OpenSSL::OpenSSLError => e
+    @id_token_encryption_error = e.class.name
+    nil
+  end
+
+  def id_token_encryption_error_response
+    {
+      error: 'server_error',
+      error_description: t('openid_connect.token.errors.id_token_encryption_unavailable'),
+    }
+  end
 
   def token_exchange_subject_token_response
     issued_token = TokenExchange::SubjectTokenIssuer.issue(
@@ -218,6 +244,12 @@ class OpenidConnectTokenForm
                  t('openid_connect.token.errors.invalid_code'),
                  type: :invalid_code
     end
+
+    if token_exchange_scope_requested? && actor_handoff.blank?
+      errors.add :code,
+                 t('openid_connect.token.errors.invalid_code'),
+                 type: :invalid_code
+    end
   end
 
   def validate_code_verifier
@@ -266,6 +298,12 @@ class OpenidConnectTokenForm
 
   def validate_consent
     return if identity.user.blank?
+    return if actor_handoff.blank?
+
+    if target_issuer.blank?
+      errors.add(:code, :invalid_target_requested, message: 'Invalid target requested')
+      return
+    end
 
     return if UserConsentSts.consent_valid?(
       user: identity.user, target_issuer:,
@@ -276,9 +314,7 @@ class OpenidConnectTokenForm
   end
 
   def target_issuer
-    IdentityConfig.store.token_exchange_allowed_targets
-      .find { |target| target.fetch(:resource) == token_exchange_resource }
-      &.fetch(:issuer)
+    StsResource.find_by(uri: token_exchange_resource)&.issuer
   end
 
   def token_exchange_resource
