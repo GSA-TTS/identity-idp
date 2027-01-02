@@ -226,6 +226,14 @@ RSpec.describe 'Add a new phone number' do
         location: 'Belgium',
       ),
     )
+
+    find('summary', text: '+32').click
+    find('label', text: 'United States').click
+
+    expect(page).to have_content(t('nds.phone_setup.delivery.sms'))
+    expect(page).to have_content(t('nds.phone_setup.delivery.voice'))
+    expect(sms).to be_checked
+    expect(page).not_to have_css('#otp_delivery_preference_instruction', visible: :visible)
   end
 
   scenario 'adding a phone with a reCAPTCHA challenge', :js do
