@@ -75,7 +75,7 @@
         <% list.with_row(
              label: @itin ? t('idv.form.itin_label') : t('idv.form.ssn'),
              edit_url: idv_ssn_url,
-             edit_label: t('idv.buttons.change_ssn_label'),
+             edit_label: @itin ? t('idv.buttons.change_itin_label') : t('idv.buttons.change_ssn_label'),
            ) do %>
           <%= render NDS::MaskedTextComponent.new(
                 ssn: @ssn,
@@ -228,7 +228,7 @@ locals:
       <%= link_to(
             t('idv.buttons.change_label'),
             idv_ssn_url,
-            'aria-label': t('idv.buttons.change_ssn_label'),
+            'aria-label': @itin ? t('idv.buttons.change_itin_label') : t('idv.buttons.change_ssn_label'),
           ) %>
     </div>
   </div>

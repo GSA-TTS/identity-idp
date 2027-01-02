@@ -59,7 +59,7 @@ RSpec.feature 'ssn/itin step', :js, :skip_earlier_idv_steps do
 
         context 'when the user returns to edit the ITIN' do
           before do
-            click_link t('idv.buttons.change_ssn_label')
+            click_link t('idv.buttons.change_itin_label')
           end
 
           it 'shows the ITIN tab selected with the ITIN pre-filled' do

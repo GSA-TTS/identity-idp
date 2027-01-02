@@ -1156,6 +1156,7 @@ i18n.locale.fr: Français
 i18n.locale.zh: 中文（简体）
 idv.accessible_labels.masked_ssn: Texte sécurisé, commençant par %{first_number} et finissant par %{last_number}
 idv.buttons.change_address_label: Mettre à jour votre adresse
+idv.buttons.change_itin_label: Mettre à jour votre numéro d’identification fiscale individuel
 idv.buttons.change_label: Mettre à jour
 idv.buttons.change_ssn_label: Mettre à jour votre numéro de sécurité sociale
 idv.buttons.continue_plain: Suite

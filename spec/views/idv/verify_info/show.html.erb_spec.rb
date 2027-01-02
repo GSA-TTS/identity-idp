@@ -38,6 +38,14 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
       expect(rendered).to have_css('label.usa-checkbox__label', text: t('forms.itin.show'))
       expect(rendered).not_to have_content(t('forms.ssn.show'))
     end
+
+    it 'names the ITIN in the label of its update link' do
+      expect(rendered).to have_css(
+        "a[href='#{idv_ssn_url}'][aria-label='#{t('idv.buttons.change_itin_label')}']",
+        text: t('idv.buttons.change_label'),
+      )
+      expect(rendered).not_to have_css("[aria-label='#{t('idv.buttons.change_ssn_label')}']")
+    end
   end
 
   context 'in the NDS layout' do
@@ -99,6 +107,14 @@ RSpec.describe 'idv/verify_info/show.html.erb' do
           text: t('forms.itin.show'),
         )
         expect(rendered).not_to have_css('.nds-summary__label', text: t('idv.form.ssn'))
+      end
+
+      it 'names the ITIN in the label of its edit link' do
+        expect(rendered).to have_css(
+          "a[href='#{idv_ssn_url}'][aria-label='#{t('idv.buttons.change_itin_label')}']",
+          text: t('forms.buttons.edit'),
+        )
+        expect(rendered).not_to have_css("[aria-label='#{t('idv.buttons.change_ssn_label')}']")
       end
     end
 
