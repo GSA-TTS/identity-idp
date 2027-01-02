@@ -20,9 +20,10 @@ RSpec.feature 'A person manages who can act for them' do
     create(:service_provider_identity, user: person, service_provider_record: service)
   end
 
-  # In UTC, as the server has it. Specs run in a random time zone.
+  # Counted in UTC, as the server does. Specs run in a random time zone, where the clocks can change
+  # before then, which near midnight would give another day.
   def until_date(days)
-    t('representatives.until', date: I18n.l(days.days.from_now.utc, format: :event_date))
+    t('representatives.until', date: I18n.l(Time.zone.now.utc + days.days, format: :event_date))
   end
 
   %w[nds legacy].each do |layout|

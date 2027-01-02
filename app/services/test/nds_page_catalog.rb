@@ -37,7 +37,7 @@ module Test
 
     # Non-dashboard pages whose explorer setups also persist a throwaway signed-in user (for the
     # signed-in header's account email), rendered inside a rolled-back transaction as well.
-    SIGNED_IN_PAGES = %w[sts-consent].freeze
+    SIGNED_IN_PAGES = %w[sts-consent acting-for].freeze
 
     PAGES = [
       Page.new(
@@ -1475,6 +1475,13 @@ module Test
         ],
       ),
       Page.new(
+        key: 'acting-for',
+        title: 'Who are you signing in for (representatives)',
+        flow: SIGN_IN,
+        template: 'users/acting_for/new',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
         key: 'dashboard-connected-services',
         title: 'Connected agencies (dashboard Home tab)',
         flow: DASHBOARD_HOME,
@@ -1514,6 +1521,33 @@ module Test
         title: 'Disconnect America.gov services',
         flow: DASHBOARD_HOME,
         template: 'users/sts_consent_revoke/show',
+        permutations: [Permutation.new(label: 'Default', params: {})],
+      ),
+      Page.new(
+        key: 'dashboard-representative-code',
+        title: 'Enter your representative’s code',
+        flow: DASHBOARD_HOME,
+        template: 'accounts/representatives/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Wrong code', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'dashboard-approve-representative',
+        title: 'Approve a representative',
+        flow: DASHBOARD_HOME,
+        template: 'accounts/representative_approvals/new',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+          Permutation.new(label: 'Nothing chosen', params: { error: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'dashboard-remove-representative',
+        title: 'Remove a representative',
+        flow: DASHBOARD_HOME,
+        template: 'accounts/representatives/show',
         permutations: [Permutation.new(label: 'Default', params: {})],
       ),
       Page.new(
