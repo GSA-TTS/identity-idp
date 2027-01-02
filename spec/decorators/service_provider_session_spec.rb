@@ -43,6 +43,27 @@ RSpec.describe ServiceProviderSession do
       end
     end
 
+    context 'sp has a custom alert with other percent signs' do
+      let(:sp) do
+        build_stubbed(
+          :service_provider,
+          help_text: {
+            'sign_in' => {
+              'en' => '100% of %{sp_name} users: <a href="https://example.gov/a%20b">help</a> ' \
+                      '<a href="%{sp_create_link}">%{app_name}</a>',
+            },
+          },
+        )
+      end
+
+      it 'fills in the placeholders and keeps the other percent signs' do
+        expect(subject.sp_alert('sign_in')).to eq(
+          "100% of #{sp.friendly_name} users: <a href=\"https://example.gov/a%20b\">help</a> " \
+          "<a href=\"#{sp_create_link}\">#{APP_NAME}</a>",
+        )
+      end
+    end
+
     context 'sp does not have a custom alert' do
       let(:sp) { build_stubbed(:service_provider_without_help_text) }
 
