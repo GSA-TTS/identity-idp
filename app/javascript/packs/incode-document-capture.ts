@@ -1,5 +1,7 @@
 import { trackEvent as defaultTrackEvent } from '@18f/identity-analytics';
 
+export type IncodeIdType = 'state_id_card' | 'passport' | 'passport_card';
+
 export interface IncodeSession {
   token: string;
 }
@@ -157,33 +159,35 @@ export async function initialize({
     return;
   }
 
-  incode.renderCamera('front', cameraContainer, {
-    token: session,
-    onSuccess: () => {
-      trackEvent('idv_incode_front_image_added', basePayload);
-      incode.renderCamera('back', cameraContainer, {
-        token: session,
-        onSuccess: () => {
-          trackEvent('idv_incode_back_image_added', basePayload);
-          return completeSubmission();
-        },
-        onError: (error) => {
-          trackEvent('idv_incode_image_capture_failed', {
-            ...basePayload,
-            side: 'back',
-            error_codes: extractErrorCodes(error),
-          });
-        },
-      });
-    },
-    onError: (error) => {
-      trackEvent('idv_incode_image_capture_failed', {
-        ...basePayload,
-        side: 'front',
-        error_codes: extractErrorCodes(error),
-      });
-    },
-  });
+  if (idType === 'state_id_card' || idType === 'passport_card') {
+    incode.renderCamera('front', cameraContainer, {
+      token: session,
+      onSuccess: () => {
+        trackEvent('idv_incode_front_image_added', basePayload);
+        incode.renderCamera('back', cameraContainer, {
+          token: session,
+          onSuccess: () => {
+            trackEvent('idv_incode_back_image_added', basePayload);
+            return completeSubmission();
+          },
+          onError: (error) => {
+            trackEvent('idv_incode_image_capture_failed', {
+              ...basePayload,
+              side: 'back',
+              error_codes: extractErrorCodes(error),
+            });
+          },
+        });
+      },
+      onError: (error) => {
+        trackEvent('idv_incode_image_capture_failed', {
+          ...basePayload,
+          side: 'front',
+          error_codes: extractErrorCodes(error),
+        });
+      },
+    });
+  }
 }
 
 if (typeof window !== 'undefined') {

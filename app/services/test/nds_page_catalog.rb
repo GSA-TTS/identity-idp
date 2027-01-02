@@ -904,6 +904,15 @@ module Test
         ],
       ),
       Page.new(
+        key: 'incode-errors',
+        title: 'Incode document capture error',
+        flow: ERRORS,
+        template: 'idv/incode/errors/show',
+        permutations: [
+          Permutation.new(label: 'Default', params: {}),
+        ],
+      ),
+      Page.new(
         key: 'socure-errors',
         title: 'Socure document capture error',
         flow: ERRORS,
