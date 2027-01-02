@@ -264,6 +264,8 @@ check_dependency_age:
   needs: []
   variables:
     GIT_DEPTH: 100
+    # Node.js only uses the runners' proxy when asked, and they can't reach the registries without it
+    NODE_USE_ENV_PROXY: '1'
   script:
     - |
       TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-$CI_EXTERNAL_PULL_REQUEST_TARGET_BRANCH_NAME}"
