@@ -104,7 +104,9 @@ module Idv
 
     def render_step_incomplete_error
       redirect_to idv_link_sent_url
-      flash[:error] = I18n.t('doc_auth.errors.phone_step_incomplete')
+      flash[:error] = passport_chip_hand_off_pending? ?
+        I18n.t('doc_auth.passport_chip.not_read_yet') :
+        I18n.t('doc_auth.errors.phone_step_incomplete')
       failure(flash[:error])
     end
 
