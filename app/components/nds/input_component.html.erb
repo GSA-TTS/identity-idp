@@ -1,3 +1,4 @@
+<%= helpers.javascript_packs_tag_once('nds-phone-input', preload_links_header: false) if type == :tel %>
 <%= content_tag :div,
                 class: field_classes,
                 data: field_data.merge(nds_validation_messages: validation_error_messages) do %>

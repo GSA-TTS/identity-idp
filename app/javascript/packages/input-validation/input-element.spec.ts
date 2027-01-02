@@ -3,13 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { computeAccessibleDescription } from 'dom-accessibility-api';
 import {
   enhanceInputValidation,
-  enhanceNdsPhoneGroups,
   enhanceOverflowScrollFade,
   enhancePasswordToggles,
-  enhancePhoneInputs,
   normalizeInputErrors,
   syncOverflowScrollFade,
 } from './input-element';
+import { enhanceNdsPhoneGroups, enhancePhoneInputs } from './phone-element';
 
 describe('NDS input phone formatting', () => {
   const renderPhoneInput = ({
@@ -1113,6 +1112,21 @@ describe('NDS phone group', () => {
     radios[0].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: input }));
 
     expect(details.open).to.equal(false);
+  });
+
+  it('keeps the error hidden while a submit button is pressed with a half-typed number', () => {
+    const { input, errorRegion } = renderPhoneGroup();
+    const submit = document.createElement('button');
+    input.form!.append(submit);
+    type(input, '202555');
+
+    // The error would push the button out from under the pointer, and the click would miss
+    submit.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('blur'));
+    expect(errorRegion.hidden).to.equal(true);
+
+    input.dispatchEvent(new FocusEvent('blur'));
+    expect(errorRegion.hidden).to.equal(false);
   });
 
   it('shows the required message on blur when cleared', () => {
