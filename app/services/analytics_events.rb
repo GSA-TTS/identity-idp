@@ -8116,6 +8116,46 @@ module AnalyticsEvents
     )
   end
 
+  # Tracks a client_credentials grant request (RFC 6749 §4.4) at the token endpoint: a machine
+  # client asking for an access token as itself, with no user involved. Every request is logged,
+  # issued or refused; this is the audit trail for machine tokens.
+  # @param [Boolean] success Whether the request passed validation and a token was issued
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String, nil] client_id Issuer of the machine client, as submitted (`client_id`, or the
+  #   client assertion's `iss`); not yet authenticated when the request was refused
+  # @param [String, nil] audience Resource server the issued token is for
+  # @param [String, nil] scope Space-separated scopes the issued token carries
+  # @param [String, nil] requested_scope Space-separated scopes the client asked for
+  # @param [String, nil] jti Identifier of the issued token, to match it to a resource server's logs
+  # @param [Integer, nil] expires_in Lifetime of the issued token in seconds
+  # @param [String, nil] oauth_error_code OAuth error code returned for an unsuccessful request
+  def openid_connect_client_credentials_token(
+    success:,
+    client_id:,
+    error_details: nil,
+    audience: nil,
+    scope: nil,
+    requested_scope: nil,
+    jti: nil,
+    expires_in: nil,
+    oauth_error_code: nil,
+    **extra
+  )
+    track_event(
+      :openid_connect_client_credentials_token,
+      success:,
+      error_details:,
+      client_id:,
+      audience:,
+      scope:,
+      requested_scope:,
+      jti:,
+      expires_in:,
+      oauth_error_code:,
+      **extra,
+    )
+  end
+
   # Tracks an RFC 8693 delegated token exchange request at the token endpoint
   # @param [Boolean] success Whether the exchange request passed validation and returned a
   #   delegated token response

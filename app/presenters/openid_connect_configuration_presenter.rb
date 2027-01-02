@@ -10,7 +10,7 @@ class OpenidConnectConfigurationPresenter
       claims_supported: claims_supported,
       # RFC 8414: a server that leaves this out is taken not to support PKCE
       code_challenge_methods_supported: %w[S256],
-      grant_types_supported: %w[authorization_code],
+      grant_types_supported:,
       request_parameter_supported: false,
       # OpenID Connect Discovery 1.0 §3: a server that leaves this out is taken to support
       # request_uri, and one that leaves out response_modes_supported to support fragment.
@@ -50,6 +50,14 @@ class OpenidConnectConfigurationPresenter
       userinfo_encryption_alg_values_supported: [OpenidConnect::JweEncryptor::ALG],
       userinfo_encryption_enc_values_supported: [OpenidConnect::JweEncryptor::ENC],
     }
+  end
+
+  def grant_types_supported
+    grant_types = %w[authorization_code]
+    if IdentityConfig.store.feature_client_credentials_enabled
+      grant_types << ClientCredentials::Constants::GRANT_TYPE
+    end
+    grant_types
   end
 
   def claims_supported

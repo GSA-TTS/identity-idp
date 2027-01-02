@@ -277,6 +277,50 @@ RSpec.describe OpenidConnectClientAssertionValidator do
       end
     end
 
+    context 'when the caller requires exp and jti while the rollout flag is off' do
+      subject(:validator) do
+        described_class.new(
+          client_assertion:,
+          client_id:,
+          service_provider:,
+          audience_url:,
+          require_exp_and_jti: true,
+        )
+      end
+
+      before do
+        allow(IdentityConfig.store).to receive(
+          :validate_private_key_jwt_exp_and_jti,
+        ).and_return(false)
+      end
+
+      it 'refuses an assertion with no jti' do
+        jwt_payload.delete(:jti)
+
+        expect(validator.valid?).to eq(false)
+        expect(validator.errors.first).to have_attributes(type: :missing_jti)
+      end
+
+      it 'refuses an assertion with no exp' do
+        jwt_payload.delete(:exp)
+
+        expect(validator.valid?).to eq(false)
+        expect(validator.errors.first).to have_attributes(type: :missing_exp)
+      end
+
+      it 'refuses a replayed assertion' do
+        expect(
+          described_class.new(
+            client_assertion:, client_id:, service_provider:, audience_url:,
+            require_exp_and_jti: true
+          ).valid?,
+        ).to eq(true)
+
+        expect(validator.valid?).to eq(false)
+        expect(validator.errors.first).to have_attributes(type: :replayed_jti)
+      end
+    end
+
     context 'when the same assertion is presented a second time' do
       let(:second_validator) do
         described_class.new(client_assertion:, client_id:, service_provider:, audience_url:)

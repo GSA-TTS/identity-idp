@@ -13,11 +13,21 @@ class OpenidConnectClientAssertionValidator
 
   attr_reader :client_assertion, :client_id, :service_provider, :audience_url
 
-  def initialize(client_assertion:, client_id:, service_provider:, audience_url:)
+  # @param require_exp_and_jti [Boolean] whether `exp` and a single-use `jti` are required. It
+  #   defaults to the rollout flag for existing integrations; a grant that is new can require
+  #   them from its first request.
+  def initialize(
+    client_assertion:,
+    client_id:,
+    service_provider:,
+    audience_url:,
+    require_exp_and_jti: IdentityConfig.store.validate_private_key_jwt_exp_and_jti
+  )
     @client_assertion = client_assertion
     @client_id = client_id
     @service_provider = service_provider
     @audience_url = audience_url
+    @require_exp_and_jti = require_exp_and_jti
   end
 
   def errors
@@ -86,7 +96,7 @@ class OpenidConnectClientAssertionValidator
   end
 
   def validate_exp(payload)
-    return unless IdentityConfig.store.validate_private_key_jwt_exp_and_jti
+    return unless @require_exp_and_jti
 
     exp = payload['exp']
     unless exp.is_a?(Numeric)
@@ -103,7 +113,7 @@ class OpenidConnectClientAssertionValidator
 
   # `jti`s can only be used once, to prevent replays
   def validate_jti_unused(payload)
-    return unless IdentityConfig.store.validate_private_key_jwt_exp_and_jti
+    return unless @require_exp_and_jti
 
     jti = payload['jti']
     unless jti.is_a?(String) && jti.present?

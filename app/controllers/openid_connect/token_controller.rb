@@ -36,7 +36,9 @@ module OpenidConnect
     end
 
     def token_form
-      if delegated_token_exchange?
+      if client_credentials?
+        OpenidConnectClientCredentialsForm.new(form_params)
+      elsif delegated_token_exchange?
         OpenidConnectTokenExchangeForm.new(form_params)
       else
         OpenidConnectTokenForm.new(form_params)
@@ -68,7 +70,9 @@ module OpenidConnect
     end
 
     def track_analytics(analytics_attributes)
-      if delegated_token_exchange?
+      if client_credentials?
+        analytics.openid_connect_client_credentials_token(**analytics_attributes)
+      elsif delegated_token_exchange?
         analytics.openid_connect_delegated_token_exchange(**analytics_attributes)
       else
         analytics.openid_connect_token(**analytics_attributes)
@@ -97,6 +101,12 @@ module OpenidConnect
       return unless delegated_token_exchange?
 
       analytics_attributes[:delegation_id] = @token_form.delegation_id.presence
+    end
+
+    # Dispatched whether or not the pilot is on, so a client that asks for the grant while it is
+    # off is told `unsupported_grant_type` (RFC 6749 §5.2).
+    def client_credentials?
+      params[:grant_type] == ClientCredentials::Constants::GRANT_TYPE
     end
 
     def delegated_token_exchange?

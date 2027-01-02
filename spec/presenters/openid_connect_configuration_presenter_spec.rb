@@ -10,6 +10,7 @@ RSpec.describe OpenidConnectConfigurationPresenter do
 
     before do
       allow(IdentityConfig.store).to receive(:token_exchange_enabled).and_return(false)
+      allow(IdentityConfig.store).to receive(:feature_client_credentials_enabled).and_return(false)
     end
 
     it 'includes information about the OpenID Connect integration' do
@@ -43,6 +44,18 @@ RSpec.describe OpenidConnectConfigurationPresenter do
         claims = OpenidConnectAttributeScoper::UNSCOPED_CLAIMS +
                  OpenidConnectAttributeScoper::CLAIMS
         expect(configuration[:claims_supported]).to match_array(claims)
+      end
+    end
+
+    context 'with the client_credentials pilot enabled' do
+      before do
+        allow(IdentityConfig.store).to receive(:feature_client_credentials_enabled)
+          .and_return(true)
+      end
+
+      it 'advertises the client_credentials grant' do
+        expect(configuration[:grant_types_supported])
+          .to eq(%w[authorization_code client_credentials])
       end
     end
   end

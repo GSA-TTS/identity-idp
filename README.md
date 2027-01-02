@@ -71,6 +71,7 @@ make test     # run everything
 
 - [Back-end architecture](docs/backend.md)
 - [Front-end architecture](docs/frontend.md)
+- [Machine clients (client_credentials pilot)](docs/machine-clients.md)
 - [Security](docs/SECURITY.md)
 - [A/B testing](docs/ab-testing.md)
 - [Differences from OpenID Connect](docs/openid-connect-differences.md)
