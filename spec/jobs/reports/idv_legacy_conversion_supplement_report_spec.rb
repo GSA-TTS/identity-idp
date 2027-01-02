@@ -80,6 +80,25 @@ RSpec.describe Reports::IdvLegacyConversionSupplementReport do
             )
           end
         end
+
+        context 'when a profile is converted during the last day of the agreement' do
+          let(:user2) { create(:user) }
+
+          before do
+            create(
+              :sp_upgraded_facial_match_profile,
+              issuer: iaa1_sp.issuer,
+              user_id: user2.id,
+              upgraded_at: Time.zone.parse('2021-04-14 15:00:00 UTC'),
+            )
+          end
+
+          it 'counts it in the last month of the agreement' do
+            row = csv.find { |r| r['year_month'] == '202104' }
+
+            expect(row&.fetch('user_count')).to eq('1')
+          end
+        end
       end
 
       context 'when there are converted profiles with two issuers in September 2020' do

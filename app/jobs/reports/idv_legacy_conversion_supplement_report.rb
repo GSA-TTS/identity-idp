@@ -32,7 +32,8 @@ module Reports
           SELECT DISTINCT ON (user_id) *
           FROM sp_upgraded_biometric_profiles
         ) upgrade ON upgrade.issuer = integrations.issuer
-        WHERE upgrade.upgraded_at BETWEEN iaa_orders.start_date AND iaa_orders.end_date
+        WHERE upgrade.upgraded_at >= iaa_orders.start_date
+          AND upgrade.upgraded_at < iaa_orders.end_date + 1
         GROUP BY iaa_orders.id, upgrade.issuer, year_month, iaa_gtcs.gtc_number, sp.friendly_name
         ORDER BY iaa_orders.id, year_month
       SQL
