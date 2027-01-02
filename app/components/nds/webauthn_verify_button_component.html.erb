@@ -5,7 +5,8 @@
         **tag_options[:data].to_h,
         credentials: credentials.to_json,
         user_challenge: user_challenge.to_json,
-      },
+        prf_salt:,
+      }.compact,
     ) do %>
   <%# The design system spinner "With visible text" pattern. %>
   <div class="webauthn-verify-button__spinner" role="status" hidden>
@@ -25,4 +26,7 @@
   <%= hidden_field_tag :client_data_json, '' %>
   <%= hidden_field_tag :webauthn_error, '' %>
   <%= hidden_field_tag :screen_lock_error, '' %>
+  <% if prf_salt %>
+    <%= hidden_field_tag :prf_output, '', autocomplete: 'off' %>
+  <% end %>
 <% end %>

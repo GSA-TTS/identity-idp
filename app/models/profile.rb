@@ -417,6 +417,9 @@ class Profile < ApplicationRecord
     self.encrypted_pii_multi_region = encryptor.encrypt(
       pii.to_json, user_uuid: user.uuid
     )
+    # The passkey-openable copy is written again from the session by UnlockKeys::Vault#sync!, so it
+    # never holds attributes other than the ones the password opens.
+    self.encrypted_pii_unlock_key_multi_region = nil
     encrypt_recovery_pii(pii, personal_key:)
   end
 

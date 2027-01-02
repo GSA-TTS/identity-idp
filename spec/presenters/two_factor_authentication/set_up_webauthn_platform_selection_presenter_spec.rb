@@ -12,6 +12,24 @@ RSpec.describe TwoFactorAuthentication::SetUpWebauthnPlatformSelectionPresenter 
     end
   end
 
+  describe 'description' do
+    it 'does not promise sign-in without a password while that is off' do
+      expect(presenter.info).to eq(
+        t('two_factor_authentication.two_factor_choice_options.webauthn_platform_info'),
+      )
+      expect(presenter.nds_info).to eq(t('nds.mfa_setup.options.webauthn_platform_info'))
+    end
+
+    it 'says no password or PIN is needed when passkey sign-in is on' do
+      allow(FeatureManagement).to receive(:passkey_sign_in_enabled?).and_return(true)
+
+      expect(presenter.info).to eq(
+        t('two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info'),
+      )
+      expect(presenter.nds_info).to eq(t('nds.mfa_setup.options.webauthn_platform_only_info'))
+    end
+  end
+
   describe '#render_in' do
     let(:view_context) { instance_double(ActionView::Base) }
     subject(:rendered) { presenter.render_in(view_context) { 'content' } }

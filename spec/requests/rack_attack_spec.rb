@@ -263,6 +263,32 @@ RSpec.describe 'throttling requests' do
           Rack::Attack.cache.store.clear
         end
       end
+
+      it 'throttles passkey sign-in attempts' do
+        analytics = FakeAnalytics.new
+        allow(Analytics).to receive(:new).and_return(analytics)
+
+        Rack::Attack::PASSKEY_SIGN_IN_PATHS.each do |path|
+          headers = { REMOTE_ADDR: '1.2.3.4' }
+
+          (logins_per_ip_limit + 1).times { post path, headers: }
+
+          expect(analytics).to have_logged_event('Rate Limit Triggered', type: 'logins/ip')
+          expect(response.status).to eq(429)
+          Rack::Attack.cache.store.clear
+        end
+      end
+
+      it 'does not accept passkey sign-in attempts at paths which are not throttled' do
+        allow(IdentityConfig.store).to receive(:feature_passkey_sign_in_enabled).and_return(true)
+
+        Rack::Attack::PASSKEY_SIGN_IN_PATHS.each do |path|
+          post "#{path}.json", headers: { REMOTE_ADDR: '1.2.3.4' }
+
+          expect(response).to have_http_status(:not_found)
+          Rack::Attack.cache.store.clear
+        end
+      end
     end
   end
 

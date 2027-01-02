@@ -102,6 +102,8 @@ account.links.delete_account: Supprimer
 account.links.regenerate_personal_key: Réinitialiser
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> nécessite que vous saisissiez à nouveau votre adresse e-mail et votre mot de passe.'
 account.login.forgot_password: Mot de passe oublié ?
+account.login.passkey: Connectez-vous avec une clé d’accès
+account.login.passkey_hint: Utilisez le déverrouillage facial ou tactile pour vous connecter sans mot de passe.
 account.login.piv_cac: Connectez-vous avec votre identifiant d’employé.
 account.login.tab_navigation: Onglets de création de compte
 account.navigation.add_authentication_apps: Ajouter des applis d’authentification
@@ -927,6 +929,8 @@ errors.messages.wrong_length.one: n’est pas de la bonne longueur (devrait êtr
 errors.messages.wrong_length.other: n’est pas de la bonne longueur (devrait être de %{count} caractères)
 errors.piv_cac_setup.unique_name: Ce nom est déjà pris. Veuillez choisir un autre nom.
 errors.registration.terms: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
+errors.sign_in.passkey.general: Nous n’avons pas pu vous connecter avec votre clé d’accès. Veuillez réessayer ou vous connecter avec votre adresse e-mail et votre mot de passe.
+errors.sign_in.passkey.not_found: Nous n’avons pas trouvé de compte associé à cette clé d’accès. Veuillez vous connecter avec votre adresse e-mail et votre mot de passe.
 errors.sign_in.sign_in_failure_limit: Vous avez dépassé le nombre maximal de tentatives de connexion. Vous devez attendre %{time_left} avant de réessayer.
 errors.sign_up_email_code.expired: Ce code à usage unique a expiré. Renvoyez l’e-mail pour obtenir un nouveau code ou utilisez le lien contenu dans l’e-mail.
 errors.sign_up_email_code.rate_limited: Vous avez saisi un code incorrect à de trop nombreuses reprises. Utilisez le lien contenu dans l’e-mail pour confirmer votre adresse e-mail.
@@ -1959,6 +1963,7 @@ nds.mfa_setup.options.webauthn: Clé de sécurité
 nds.mfa_setup.options.webauthn_info: Insérez une petite clé physique dans votre appareil pour prouver que c’est bien vous.
 nds.mfa_setup.options.webauthn_platform: Clé d’accès
 nds.mfa_setup.options.webauthn_platform_info: Utilisez votre visage, votre empreinte digitale ou un PIN pour vous connecter. Rien à retenir, rien à voler pour les pirates.
+nds.mfa_setup.options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe. Rien à retenir, rien à voler pour les pirates.
 nds.mfa.auth_app_limit: Vous avez ajouté le nombre maximum d’applications d’authentification.
 nds.mfa.choose_another_method: Choisir une autre méthode
 nds.mfa.piv_cac_limit: Vous avez ajouté le nombre maximum d’ID d’employé fédéral.
@@ -2475,6 +2480,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: Clé de sécurité
 two_factor_authentication.two_factor_choice_options.webauthn_info: Connectez votre clé de sécurité physique à votre appareil. Vous n’aurez pas besoin de saisir un code.
 two_factor_authentication.two_factor_choice_options.webauthn_platform: Déverrouillage facial ou tactile
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: Utilisez votre visage ou votre empreinte digitale pour accéder à votre compte sans code à usage unique.
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: Utilisez votre visage ou votre empreinte digitale pour vous connecter sans mot de passe.
 two_factor_authentication.two_factor_hspd12_choice: Authentification supplémentaire requise
 two_factor_authentication.two_factor_hspd12_choice_intro: Cette appli nécessite un niveau de sécurité plus élevé. Vous devez vérifier votre identité à l’aide d’une carte d’employé fédéral (carte PIV/CAC) pour accéder à vos informations.
 two_factor_authentication.webauthn_authenticating: Authentification de vos certificats en cours…

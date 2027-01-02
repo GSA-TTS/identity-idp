@@ -7,6 +7,7 @@ module Users
     include RememberDeviceConcern
     include Ial2ProfileConcern
     include SiteKeyConcern
+    include PasskeyUnlockConcern
     include Api::CsrfTokenConcern
     include ForcedReauthenticationConcern
     include NewDeviceConcern
@@ -34,6 +35,7 @@ module Users
       )
       analytics.sign_in_page_visit(flash: flash[:alert])
       session[:sign_in_page_visited_at] = Time.zone.now.to_s
+      @passkey_sign_in_challenge = passkey_sign_in_challenge
       super
     end
 
@@ -66,6 +68,14 @@ module Users
     end
 
     private
+
+    # The challenge is kept until it's submitted, so that a sign-in page left open in another tab
+    # continues to work.
+    def passkey_sign_in_challenge
+      return if !FeatureManagement.passkey_sign_in_enabled?
+      session[:passkey_sign_in_challenge] ||=
+        WebAuthn::Credential.options_for_get.challenge.bytes.to_a
+    end
 
     # Signing out on a phone ends its alerts, even if the app's own request to end them was lost.
     def stop_app_alerts
@@ -221,6 +231,7 @@ module Users
          (site_key_wanted? || current_user.site_key.present?)
         unlock_site_key(auth_params[:password], repair: false)
       end
+      unlock_with_password(auth_params[:password])
       cache_user_proofing_events(password: auth_params[:password])
       set_new_device_session(nil)
       event, = create_user_event(:sign_in_before_2fa)

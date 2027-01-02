@@ -41,6 +41,7 @@ describe('WebauthnVerifyButtonElement', () => {
           data-credentials='${dataset.credentials}'
           data-user-challenge='${dataset.userChallenge}'
           data-auto-prompt='${dataset.autoPrompt}'
+          ${dataset.prfSalt ? `data-prf-salt='${dataset.prfSalt}'` : ''}
         >
           <div class="webauthn-verify-button__spinner" hidden>
             <p>Authenticating</p>
@@ -56,6 +57,7 @@ describe('WebauthnVerifyButtonElement', () => {
           <input type="hidden" name="client_data_json" value="">
           <input type="hidden" name="webauthn_error" value="">
           <input type="hidden" name="screen_lock_error" value="">
+          ${dataset.prfSalt ? '<input type="hidden" name="prf_output" value="">' : ''}
         </lg-webauthn-verify-button>
       </form>
     `;
@@ -97,6 +99,27 @@ describe('WebauthnVerifyButtonElement', () => {
       userChallenge: '[1,2]',
       credentials: [{}],
     });
+  });
+
+  it('asks for the PRF result, with user verification, when given a salt', async () => {
+    verifyWebauthnDevice.resolves({
+      credentialId: 'id',
+      authenticatorData: 'auth',
+      clientDataJSON: 'json',
+      signature: 'sig',
+      prfOutput: 'prf',
+    });
+    createElement({ userChallenge: '[1,2]', credentials: '[{}]', prfSalt: 'salt' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Authenticate' }));
+
+    expect(verifyWebauthnDevice).to.have.been.calledWith({
+      userChallenge: '[1,2]',
+      credentials: [{}],
+      userVerification: 'preferred',
+      prfSalt: 'salt',
+    });
+    expect(document.querySelector<HTMLInputElement>('[name="prf_output"]')!.value).to.equal('prf');
   });
 
   it('calls to verify at most one time', async () => {

@@ -1,4 +1,5 @@
 <% self.title = t('titles.sign_in') %>
+<% passkey_sign_in = @passkey_sign_in_challenge.present? %>
 <% content_for(:head) { smart_app_banner_tag } %>
 
 <% if nds_layout? %>
@@ -82,7 +83,7 @@
                       error_message: resource.errors[:email].first,
                       required: true,
                       autocorrect: 'off',
-                      autocomplete: 'email',
+                      autocomplete: passkey_sign_in ? 'username webauthn' : 'email',
                     ) %>
                 <%= render NDS::InputComponent.new(
                       form: f,
@@ -121,6 +122,14 @@
                     ).with_content(t('links.create_account')) %>
               <% end %>
             <% end %>
+          <% end %>
+
+          <% if passkey_sign_in %>
+            <%= render PasskeySignInComponent.new(
+                  user_challenge: @passkey_sign_in_challenge,
+                  hint: t('account.login.passkey_hint'),
+                  button_options: { full_width: true },
+                ).with_content(t('account.login.passkey')) %>
           <% end %>
 
           <% if FeatureManagement.sign_in_recaptcha_enabled? %>
@@ -185,7 +194,10 @@
         name: :email,
         label: t('account.index.email'),
         required: true,
-        input_html: { autocorrect: 'off' },
+        input_html: {
+          autocorrect: 'off',
+          autocomplete: passkey_sign_in ? 'username webauthn' : nil,
+        }.compact,
       ) %>
   <%= render PasswordToggleComponent.new(
         form: f,
@@ -208,6 +220,14 @@
   <% else %>
     <%= f.submit t('forms.buttons.submit.default'), full_width: true, wide: false %>
   <% end %>
+<% end %>
+<% if passkey_sign_in %>
+  <%= render PasskeySignInComponent.new(
+        user_challenge: @passkey_sign_in_challenge,
+        hint: t('account.login.passkey_hint'),
+        class: 'margin-top-2',
+        button_options: { full_width: true },
+      ).with_content(t('account.login.passkey')) %>
 <% end %>
 <% if desktop_device? %>
   <div class='margin-top-205'>

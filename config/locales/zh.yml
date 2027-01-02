@@ -102,6 +102,8 @@ account.links.delete_account: 删除
 account.links.regenerate_personal_key: 重设
 account.login.forced_reauthentication_notice_html: '<strong>%{sp_name}</strong> 需要你再次输入你的电邮和密码。'
 account.login.forgot_password: 忘记密码？
+account.login.passkey: 使用通行密钥登录
+account.login.passkey_hint: 使用人脸或触摸解锁登录，无需密码。
 account.login.piv_cac: 使用你的政府雇员身份证件登录
 account.login.tab_navigation: 账户创建标签页
 account.navigation.add_authentication_apps: 添加身份证实应用程序
@@ -938,6 +940,8 @@ errors.messages.wrong_length.one: 长度不对（应当是 1 个字符）
 errors.messages.wrong_length.other: 长度不对（应当是 %{count} 个字符）
 errors.piv_cac_setup.unique_name: 这个名字已被使用。请选择一个不同的名字。
 errors.registration.terms: 在你能继续之前，你必须授予我们你的同意。请在下面的框打勾然后点击继续。
+errors.sign_in.passkey.general: 我们无法使用你的通行密钥让你登录。请再试一次，或使用你的电邮地址和密码登录。
+errors.sign_in.passkey.not_found: 我们找不到与该通行密钥关联的账户。请使用你的电邮地址和密码登录。
 errors.sign_in.sign_in_failure_limit: 你已超出登录尝试允许最多次数。你必须等待 %{time_left} 才能重试。
 errors.sign_up_email_code.expired: 那个一次性代码已过期。请重新发送电邮来获取新代码，或使用电邮中的链接。
 errors.sign_up_email_code.rate_limited: 你输入错误代码的次数太多。请使用电邮中的链接来确认你的电邮地址。
@@ -1972,6 +1976,7 @@ nds.mfa_setup.options.webauthn: 安全密钥
 nds.mfa_setup.options.webauthn_info: 将一个小型实体密钥插入您的设备，以证明确实是您本人。
 nds.mfa_setup.options.webauthn_platform: 通行密钥
 nds.mfa_setup.options.webauthn_platform_info: 使用您的面容、指纹或 PIN 码登录。无需记忆，也没有可供黑客窃取的东西。
+nds.mfa_setup.options.webauthn_platform_only_info: 使用您的面容或指纹登录，无需密码。无需记忆，也没有可供黑客窃取的东西。
 nds.mfa.auth_app_limit: 你添加的身份证实应用程序已达数量上限。
 nds.mfa.choose_another_method: 选择另一种方法
 nds.mfa.piv_cac_limit: 你添加的政府雇员身份证件已达数量上限。
@@ -2488,6 +2493,7 @@ two_factor_authentication.two_factor_choice_options.webauthn: 安全密钥
 two_factor_authentication.two_factor_choice_options.webauthn_info: 将您的实体安全密钥连接到您的设备。您无需输入代码。
 two_factor_authentication.two_factor_choice_options.webauthn_platform: 人脸或触摸解锁
 two_factor_authentication.two_factor_choice_options.webauthn_platform_info: 不用一次性代码，而是用你的面孔或指纹来访问你的账户。
+two_factor_authentication.two_factor_choice_options.webauthn_platform_only_info: 使用你的面孔或指纹登录，无需密码。
 two_factor_authentication.two_factor_hspd12_choice: 要求额外的身份证实
 two_factor_authentication.two_factor_hspd12_choice_intro: 该应用程序要求更高的安全级别。要访问你的信息，你需要使用政府雇员身份证件（PIV/CAC）来验证身份。
 two_factor_authentication.webauthn_authenticating: 正在证实你的凭据…
