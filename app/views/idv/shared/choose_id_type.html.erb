@@ -2,8 +2,11 @@
 <% disable_mdl = local_assigns[:disable_mdl] %>
 
 <% if nds_layout? %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: :choose_id_type) %>
+  <% in_person = nds_in_person_proofing_steps?(presenter.step_indicator_steps) %>
+  <% unless in_person %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: :choose_id_type) %>
+    <% end %>
   <% end %>
 
   <% id_type_options = [
@@ -17,6 +20,15 @@
         end),
      ].compact %>
 
+  <% id_types_link = new_tab_link_to(
+       t('nds.choose_id_type.id_types_link'),
+       help_center_redirect_url(
+         category: 'verify-your-identity',
+         article: 'accepted-identification-documents',
+       ),
+       class: 'link link--nowrap',
+     ) %>
+
   <%= simple_form_for(
         :doc_auth,
         url: form_submit_url,
@@ -24,17 +36,9 @@
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.choose_id_type.title'),
-          subtitle: t(
-            'nds.choose_id_type.subtitle_html',
-            link_html: new_tab_link_to(
-              t('nds.choose_id_type.id_types_link'),
-              help_center_redirect_url(
-                category: 'verify-your-identity',
-                article: 'accepted-identification-documents',
-              ),
-              class: 'link link--nowrap',
-            ),
-          ),
+          subtitle: in_person ?
+            safe_join([presenter.choose_id_type_info_text, ' ', id_types_link]) :
+            t('nds.choose_id_type.subtitle_html', link_html: id_types_link),
         ) do |page| %>
       <% if presenter.hybrid_flow? %>
         <% page.with_alert do %>
