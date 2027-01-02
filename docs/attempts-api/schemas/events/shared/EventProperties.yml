@@ -27,7 +27,7 @@ properties:
     description: The time when the event occurred in epoch seconds.
   subject:
     $ref: './Subject.yml'
-  useragent_string:
+  user_agent:
     type: string
     description: The end user's browser's useragent string, which identifies the type of browser, device and operating system being used as well as the version of the browser.
   user_ip_address:
