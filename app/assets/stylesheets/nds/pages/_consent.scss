@@ -7,8 +7,9 @@
 // the About / permissions / shared-information sections, a "Learn more" link,
 // and an optional full-width remove button. Rows are separated by rules that
 // align with the row content in both collapsed and expanded states.
-// The agency name truncates to one line; the description wraps. The 48px
-// seal and 24px row padding are the same on desktop and mobile.
+// The service name and the description wrap, so that people see the whole
+// name before they allow it. The 48px seal and 24px row padding are the same
+// on desktop and mobile.
 
 @use 'tokens/nds' as nds;
 @use 'nds/components/card' as card;
@@ -142,9 +143,7 @@ $consent-rule: nds.$stroke-hairline solid nds.$border-tertiary;
 .consent-service__title {
   @include service.title;
 
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .consent-service__description {
