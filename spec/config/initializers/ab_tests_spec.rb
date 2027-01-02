@@ -598,6 +598,32 @@ RSpec.describe AbTests do
     it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
   end
 
+  {
+    SOCURE_API_DOCV: :socure_riskos_docv_percent,
+    SOCURE_API_KYC: :socure_riskos_kyc_percent,
+    SOCURE_API_PHONE_RISK: :socure_riskos_phone_risk_percent,
+  }.each do |test_name, percent_config|
+    describe test_name.to_s do
+      let(:ab_test) { test_name }
+
+      let(:enable_ab_test) do
+        -> {
+          allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(true)
+          allow(IdentityConfig.store).to receive(percent_config).and_return(50)
+        }
+      end
+
+      let(:disable_ab_test) do
+        -> {
+          allow(IdentityConfig.store).to receive(:socure_riskos_enabled).and_return(false)
+          allow(IdentityConfig.store).to receive(percent_config).and_return(100)
+        }
+      end
+
+      it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
+    end
+  end
+
   describe 'HYBRID_MOBILE_TMX_PROCESSED' do
     let(:ab_test) { :HYBRID_MOBILE_TMX_PROCESSED }
 

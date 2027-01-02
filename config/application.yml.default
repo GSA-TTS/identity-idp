@@ -596,6 +596,22 @@ socure_idplus_timeout_in_seconds: 5
 socure_reason_code_api_key: ''
 socure_reason_code_base_url: ''
 socure_reason_code_timeout_in_seconds: 5
+socure_riskos_api_key: ''
+socure_riskos_api_version: '2025-01-01.orion'
+socure_riskos_base_url: ''
+socure_riskos_docv_percent: 0
+socure_riskos_docv_use_case_key_id_only: ''
+socure_riskos_docv_use_case_key_id_w_selfie: ''
+socure_riskos_enabled: false
+socure_riskos_fetch_timeout_in_seconds: 5
+socure_riskos_kyc_percent: 0
+socure_riskos_phone_risk_percent: 0
+socure_riskos_timeout_in_seconds: 30
+socure_riskos_webhook_bearer_token: ''
+socure_riskos_webhook_bearer_token_queue: '[]'
+socure_riskos_workflow_docv: docv
+socure_riskos_workflow_kyc: kyc
+socure_riskos_workflow_phone_risk: phone_risk
 sp_cred_metric_report_configs: '[]'
 sp_fraud_metrics_report_configs: '[]'
 sp_handoff_bounce_max_seconds: 2
@@ -719,6 +735,7 @@ development:
   skip_encryption_allowed_list: '["urn:gov:gsa:SAML:2.0.profiles:sp:sso:localhost"]'
   socure_idplus_base_url: 'https://sandbox.socure.us'
   socure_reason_code_base_url: 'https://sandbox.socure.us'
+  socure_riskos_base_url: 'https://riskos.sandbox.socure.us'
   use_dashboard_service_providers: true
   usps_eipp_sponsor_id: '222222222222222'
   usps_ipp_sponsor_id: '111111111111111'
@@ -836,6 +853,7 @@ test:
   socure_docv_webhook_secret_key: 'secret-key'
   socure_docv_webhook_secret_key_queue: '["old-key-one", "old-key-two"]'
   socure_idplus_base_url: 'https://sandbox.socure.test'
+  socure_riskos_base_url: 'https://riskos.sandbox.socure.test'
   team_ada_email: 'ada@example.com'
   team_daily_fraud_metrics_emails: '["g@example.com", "h@example.com"]'
   team_monthly_fraud_metrics_emails: '["e@example.com", "f@example.com"]'
