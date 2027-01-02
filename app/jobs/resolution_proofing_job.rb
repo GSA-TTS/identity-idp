@@ -15,6 +15,8 @@ class ResolutionProofingJob < ApplicationJob
     :residential_resolution_success,
     :device_profiling_success,
     :hybrid_device_profiling_success,
+    :resolution_passed,
+    :precheck_phone_number,
     keyword_init: true,
   )
 
@@ -76,6 +78,11 @@ class ResolutionProofingJob < ApplicationJob
 
     document_capture_session = DocumentCaptureSession.new(result_id: result_id)
     document_capture_session.store_proofing_result(callback_log_data.result)
+
+    # Proofing agents have their own rules for which results pass.
+    unless is_proofing_agent
+      compare_with_riskos(user:, applicant_pii:, callback_log_data:, service_provider_issuer:)
+    end
   ensure
     logger_info_hash(
       name: 'ProofResolution',
@@ -139,7 +146,35 @@ class ResolutionProofingJob < ApplicationJob
       hybrid_device_profiling_success: hybrid_device_profiling_success,
       resolution_success: result.resolution_result.success?,
       residential_resolution_success: result.residential_resolution_result.success?,
+      resolution_passed: result.resolution_success?,
+      precheck_phone_number: result.precheck_phone_number,
       result: result.adjudicated_result.to_h,
+    )
+  end
+
+  def compare_with_riskos(user:, applicant_pii:, callback_log_data:, service_provider_issuer:)
+    stages = callback_log_data.result.dig(:context, :stages)
+    shared_arguments = { step: 'verify_info', user:, service_provider_issuer: }
+
+    Proofing::Socure::Riskos::ShadowMode.compare_later(
+      product: :kyc,
+      applicant_pii:,
+      real_result: stages[:resolution],
+      passed: callback_log_data.resolution_passed,
+      **shared_arguments,
+    )
+
+    # Only set if the phone was checked here. If not, it is checked at the phone step.
+    phone = callback_log_data.precheck_phone_number
+    return if phone.blank?
+
+    Proofing::Socure::Riskos::ShadowMode.compare_later(
+      product: :phone_risk,
+      applicant_pii: applicant_pii.merge(phone:)
+        .slice(*Proofing::Resolution::Plugins::PhonePlugin::APPLICANT_ATTRIBUTES),
+      real_result: stages[:phone_precheck],
+      passed: stages[:phone_precheck][:success],
+      **shared_arguments,
     )
   end
 

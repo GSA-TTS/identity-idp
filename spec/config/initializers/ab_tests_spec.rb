@@ -602,6 +602,8 @@ RSpec.describe AbTests do
     SOCURE_API_DOCV: :socure_riskos_docv_percent,
     SOCURE_API_KYC: :socure_riskos_kyc_percent,
     SOCURE_API_PHONE_RISK: :socure_riskos_phone_risk_percent,
+    SOCURE_RISKOS_SHADOW_KYC: :socure_riskos_kyc_shadow_percent,
+    SOCURE_RISKOS_SHADOW_PHONE_RISK: :socure_riskos_phone_risk_shadow_percent,
   }.each do |test_name, percent_config|
     describe test_name.to_s do
       let(:ab_test) { test_name }

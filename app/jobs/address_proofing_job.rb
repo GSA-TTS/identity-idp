@@ -31,6 +31,16 @@ class AddressProofingJob < ApplicationJob
 
     document_capture_session = DocumentCaptureSession.new(result_id:)
     document_capture_session.store_proofing_result(proofer_result)
+
+    Proofing::Socure::Riskos::ShadowMode.compare_later(
+      product: :phone_risk,
+      step: 'phone',
+      user:,
+      applicant_pii:,
+      real_result: proofer_result,
+      passed: proofer_result[:success],
+      service_provider_issuer: issuer,
+    )
   ensure
     logger.info(
       {
@@ -41,7 +51,8 @@ class AddressProofingJob < ApplicationJob
       }.to_json,
     )
 
-    if IdentityConfig.store.idv_socure_phonerisk_shadow_mode
+    # Without a user, the job stopped before it checked anything.
+    if IdentityConfig.store.idv_socure_phonerisk_shadow_mode && user
       SocureShadowModePhoneRiskJob.perform_later(
         document_capture_session_result_id: result_id,
         encrypted_arguments:,

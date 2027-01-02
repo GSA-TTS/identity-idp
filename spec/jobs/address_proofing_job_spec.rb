@@ -406,6 +406,43 @@ RSpec.describe AddressProofingJob, type: :job do
 
         expect { perform }.to raise_error(JobHelpers::StaleJobHelper::StaleJobError)
       end
+
+      it 'can still be discarded when Socure Phone Risk shadow mode is on' do
+        allow(IdentityConfig.store).to receive(:idv_socure_phonerisk_shadow_mode).and_return(true)
+        expect(SocureShadowModePhoneRiskJob).to_not receive(:perform_later)
+
+        expect { perform }.to raise_error(JobHelpers::StaleJobHelper::StaleJobError)
+      end
+    end
+
+    describe 'comparing the result with RiskOS' do
+      let(:shadow_mode) { Proofing::Socure::Riskos::ShadowMode }
+
+      it 'happens after the result is stored, with what the real check was sent' do
+        stored_result = nil
+        expect(shadow_mode).to receive(:compare_later).once do |**arguments|
+          stored_result = document_capture_session.load_proofing_result[:result]
+          expect(arguments).to match(
+            product: :phone_risk,
+            step: 'phone',
+            user: document_capture_session.user,
+            applicant_pii:,
+            real_result: hash_including(success: true, vendor_name: 'AddressMock'),
+            passed: true,
+            service_provider_issuer: service_provider.issuer,
+          )
+        end
+
+        perform
+
+        expect(stored_result).to include(success: true, vendor_name: 'AddressMock')
+      end
+
+      it 'does nothing by default' do
+        ActiveJob::Base.queue_adapter = :test
+
+        expect { perform }.to_not have_enqueued_job(SocureRiskosShadowJob)
+      end
     end
 
     context 'when the address vendor responds with a HTTP 500 response' do

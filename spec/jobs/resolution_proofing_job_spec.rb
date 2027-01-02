@@ -771,6 +771,122 @@ RSpec.describe ResolutionProofingJob, type: :job do
       perform
     end
 
+    describe 'comparing the results with RiskOS' do
+      let(:shadow_mode) { Proofing::Socure::Riskos::ShadowMode }
+
+      # @return [Hash] the arguments for each product that was compared
+      def compared
+        {}.tap do |products|
+          allow(shadow_mode).to receive(:compare_later) do |product:, **arguments|
+            products[product] = arguments
+          end
+        end
+      end
+
+      before { stub_vendor_requests }
+
+      it 'happens after the result is stored, with what the real check was sent' do
+        stored_result = nil
+        expect(shadow_mode).to receive(:compare_later).once do |**arguments|
+          stored_result = document_capture_session.load_proofing_result.result
+          expect(arguments).to match(
+            product: :kyc,
+            step: 'verify_info',
+            user:,
+            applicant_pii: hash_including(pii.slice(:first_name, :last_name, :ssn, :address1)),
+            real_result: hash_including(success: true, vendor_name: 'lexisnexis:instant_verify'),
+            passed: true,
+            service_provider_issuer: service_provider.issuer,
+          )
+        end
+
+        perform
+
+        expect(stored_result[:success]).to eq(true)
+      end
+
+      it 'does nothing by default' do
+        ActiveJob::Base.queue_adapter = :test
+
+        expect { perform }.to_not have_enqueued_job(SocureRiskosShadowJob)
+      end
+
+      context 'when a state ID check covers what the vendor could not match' do
+        let(:get_to_yes_enabled_vendors) { ['instant_verify'] }
+        let(:pii) { super().merge(aamva_verified_attributes: %w[address]) }
+
+        it 'says that the user passed' do
+          stub_vendor_requests(
+            instant_verify_response:
+              LexisNexisFixtures.instant_verify_address_fail_response_json,
+          )
+          products = compared
+
+          perform
+
+          expect(products[:kyc]).to include(
+            passed: true,
+            real_result: hash_including(success: false),
+          )
+        end
+      end
+
+      context 'when the phone was also checked at this step' do
+        let(:pii) do
+          super().except(:phone).merge(
+            best_effort_phone_number_for_socure: { source: :mfa, phone: '+1 202-555-0123' },
+          )
+        end
+
+        before do
+          allow(IdentityConfig.store).to receive_messages(
+            idv_phone_precheck_percent: 100,
+            idv_address_primary_vendor: :mock,
+          )
+        end
+
+        it 'compares the phone too, with only what the phone check was sent' do
+          sent_to_real_check = nil
+          allow_any_instance_of(Proofing::Mock::AddressMockClient).to receive(:proof)
+            .and_wrap_original do |original, applicant|
+              sent_to_real_check = applicant
+              original.call(applicant)
+            end
+          products = compared
+
+          perform
+
+          expect(products.keys).to eq(%i[kyc phone_risk])
+          expect(products[:phone_risk]).to include(
+            step: 'verify_info',
+            applicant_pii: sent_to_real_check,
+            real_result: hash_including(success: true, vendor_name: 'AddressMock'),
+            passed: true,
+          )
+          expect(products[:phone_risk][:applicant_pii]).to include(phone: '+1 202-555-0123')
+          expect(products[:phone_risk][:applicant_pii]).to_not include(:address1)
+          expect(products[:kyc][:applicant_pii]).to_not include(:phone)
+        end
+      end
+
+      it 'does not include checks by a proofing agent' do
+        products = compared
+
+        instance.perform(
+          result_id: document_capture_session.result_id,
+          encrypted_arguments:,
+          trace_id:,
+          user_id: user.id,
+          service_provider_issuer: service_provider.issuer,
+          ipp_enrollment_in_progress: true,
+          proofing_vendor: :mock,
+          is_proofing_agent: true,
+        )
+
+        expect(products).to be_empty
+      end
+    end
+
     def stub_vendor_requests(
       instant_verify_response: LexisNexisFixtures.instant_verify_success_response_json,
       threatmetrix_response: LexisNexisFixtures.threatmetrix_success_response_json,

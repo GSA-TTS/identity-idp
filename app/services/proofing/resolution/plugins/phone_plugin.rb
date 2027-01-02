@@ -4,6 +4,9 @@ module Proofing
   module Resolution
     module Plugins
       class PhonePlugin
+        # What the phone check is sent.
+        APPLICANT_ATTRIBUTES = %i[uuid uuid_prefix first_name last_name ssn dob phone].freeze
+
         attr_reader :phone_number, :user_uuid
         def call(
           applicant_pii:,
@@ -33,9 +36,7 @@ module Proofing
 
           @phone_number = applicant_pii[:phone]
 
-          phone_applicant = applicant_pii.slice(
-            :uuid, :uuid_prefix, :first_name, :last_name, :ssn, :dob, :phone
-          )
+          phone_applicant = applicant_pii.slice(*APPLICANT_ATTRIBUTES)
 
           proofer = Proofing::AddressProofer.new(
             user_uuid: phone_applicant[:uuid],
