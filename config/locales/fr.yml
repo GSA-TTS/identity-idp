@@ -2013,7 +2013,7 @@ nds.post_office.search.subtitle: Nous trouverons des bureaux de poste américain
 nds.post_office.search.zipcode_label: Code postal
 nds.protocol_errors.sign_in_heading: Nous n’avons pas pu vous connecter
 nds.protocol_errors.sign_out_heading: Nous n’avons pas pu vous déconnecter
-nds.reactivate_account.info: Lorsque vous avez créé et vérifié votre identité, vous avez reçu un code unique de 16 chiffres.
+nds.reactivate_account.info: Lorsque vous avez créé et vérifié votre identité, vous avez reçu un code unique de 16 caractères.
 nds.request_letter.heading: Vérifiez plutôt par courrier
 nds.request_letter.info: Nous enverrons à votre adresse une lettre contenant un code. Elle arrive sous 5 à 10 jours.
 nds.reset_password.email_heading: Saisissez votre adresse e-mail
