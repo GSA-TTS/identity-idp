@@ -281,6 +281,20 @@ RSpec.describe Idv::LinkSentController do
           expect(response).to redirect_to(idv_link_sent_url)
           expect(flash[:error]).to eq(t('doc_auth.errors.phone_step_incomplete'))
         end
+
+        context 'when the person was handed to the app to scan a passport' do
+          before do
+            session[Idv::PassportChipReturnConcern::RETURN_SESSION_KEY] = {
+              'uuid' => subject.idv_session.document_capture_session_uuid,
+            }
+          end
+
+          it 'asks them to scan the passport in the app first' do
+            put :update
+
+            expect(flash[:error]).to eq(t('doc_auth.passport_chip.not_read_yet'))
+          end
+        end
       end
     end
   end

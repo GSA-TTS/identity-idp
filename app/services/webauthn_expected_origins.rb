@@ -12,7 +12,7 @@ class WebauthnExpectedOrigins
 
   def origins
     return [web_origin] if !native_app_origins_enabled?
-    [web_origin, *android_app_origins]
+    [web_origin, *NativeAppAssociationPresenter.new.android_webauthn_origins]
   end
 
   def verification_options
@@ -21,15 +21,6 @@ class WebauthnExpectedOrigins
   end
 
   private
-
-  def android_app_origins
-    IdentityConfig.store.native_app_android_apps.flat_map do |app|
-      Array(app['sha256_cert_fingerprints']).map do |fingerprint|
-        digest = [fingerprint.delete(':')].pack('H*')
-        "android:apk-key-hash:#{Base64.urlsafe_encode64(digest, padding: false)}"
-      end
-    end
-  end
 
   def native_app_origins_enabled?
     IdentityConfig.store.webauthn_native_app_origins_enabled
