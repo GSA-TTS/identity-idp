@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'verify_info step and verify_info_concern', :js do
+RSpec.feature 'verify_info step and verify_info_concern', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include DocAuthHelper
   include IdvVendorRequestHelper
@@ -153,7 +153,7 @@ RSpec.feature 'verify_info step and verify_info_concern', :js do
         end
       end
 
-      context 'hybrid mobile flow' do
+      context 'hybrid mobile flow', skip_earlier_idv_steps: false do
         before do
           allow(Telephony).to receive(:send_doc_auth_link).and_wrap_original do |impl, config|
             @sms_link = config[:link]

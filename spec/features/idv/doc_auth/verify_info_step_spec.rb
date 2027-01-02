@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'verify_info step and verify_info_concern', :js do
+RSpec.feature 'verify_info step and verify_info_concern', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include DocAuthHelper
   include IdvVendorRequestHelper

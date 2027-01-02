@@ -48,6 +48,18 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: account_path)
     end
 
+    it 'links to the help center page about authentication apps' do
+      expect(rendered).to have_link(
+        t('links.what_is_totp'),
+        href: help_center_redirect_path(
+          category: 'create-account',
+          article: 'authentication-methods/authentication-application',
+          flow: :two_factor_authentication,
+          step: :totp_setup,
+        ),
+      )
+    end
+
     it 'has a button to copy the QR code' do
       expect(rendered).to have_button(t('components.clipboard_button.label'), type: 'button')
     end

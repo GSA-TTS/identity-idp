@@ -71,7 +71,7 @@ interface LocationCollectionProps {
 }
 
 interface FullAddressSearchProps {
-  disabled: boolean;
+  disabled?: boolean;
   handleLocationSelect: ((e: any, id: number | null) => Promise<void>) | null | undefined;
   locationsURL: string;
   noInPersonLocationsDisplay?: ComponentType<{ address: string; nds?: boolean }>;

@@ -750,7 +750,7 @@ RSpec.describe DocAuth::Aamva::Proofer do
         context 'when the DMV is in a defined maintenance window' do
           before do
             expect(Idv::AamvaStateMaintenanceWindow).to receive(:in_maintenance_window?)
-              .and_return(true)
+              .with('VA').and_return(true)
           end
 
           it 'sets jurisdiction_in_maintenance_window to true' do

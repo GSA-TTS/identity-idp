@@ -133,7 +133,7 @@ RSpec.describe Users::VerifyPersonalKeyController do
 
         expect(@analytics).to have_logged_event(
           'Personal key reactivation: Personal key form submitted',
-          error_details: { personal_key: { blank: true, personal_key: true } },
+          error_details: { personal_key: { personal_key: true } },
           success: false,
         )
         expect(@analytics).to have_logged_event(

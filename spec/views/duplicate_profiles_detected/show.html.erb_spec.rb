@@ -53,6 +53,14 @@ RSpec.describe 'duplicate_profiles_detected/show.html.erb' do
     expect(rendered).to_not have_selector('.auth--form-page')
   end
 
+  it 'shows only the masked email address of the other account' do
+    render
+
+    expect(rendered).to have_content('john@example.com')
+    expect(rendered).to have_content('j******e@example.com')
+    expect(rendered).not_to include('jane.doe@example.com')
+  end
+
   context 'in the NDS layout' do
     before do
       allow(view).to receive(:nds_layout?).and_return(true)

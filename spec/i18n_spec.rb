@@ -41,6 +41,10 @@ LOCALE_SPECIFIC_CONTENT = {
 LOCALE_BANNED_CONTENT = {
   zh: [
     { pattern: /[()]/, suggestion: 'Use full-width parentheses （ or ） instead of ( or )' },
+    {
+      pattern: /\p{Han} +\p{Han}/,
+      suggestion: 'Do not put a space between Chinese characters (a word may be missing)',
+    },
   ],
 }.freeze
 
@@ -50,6 +54,7 @@ LOCALE_BANNED_CONTENT = {
 # Add additional words using the regex union operator '|'.
 COMMONLY_MISSPELLED_WORDS = {
   en: /\b(cancelled|occured|seperated?)\b/i,
+  zh: /秒种/,
 }.freeze
 
 module I18n
@@ -104,7 +109,6 @@ module I18n
         { key: 'telephony.format_length.six', locales: %i[zh] }, # numeral is not translated
         { key: 'telephony.format_length.ten', locales: %i[zh] }, # numeral is not translated
         { key: 'time.formats.event_time', locales: %i[es zh] },
-        { key: 'time.formats.event_timestamp', locales: %i[zh] },
         { key: 'time.formats.full_date', locales: %i[es] }, # format is the same in Spanish and English
         { key: 'time.formats.sms_date' }, # for us date format
         { key: 'account.index.email_short', locales: %i[es fr zh] }, # NDS: 'Email' same across locales

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'idv resend letter step' do
+RSpec.feature 'idv resend letter step', :skip_earlier_idv_steps do
   include IdvStepHelper
   include OidcAuthHelper
 

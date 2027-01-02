@@ -26,6 +26,7 @@ RSpec.describe Idv::UnavailableController, type: :controller do
         vendor_status: {
           lexisnexis_instant_verify: :operational,
           lexisnexis_trueid: :operational,
+          lexisnexis_phone_finder: :operational,
           sms: :operational,
           voice: :operational,
           idv_scheduled_maintenance: :operational,
@@ -48,6 +49,7 @@ RSpec.describe Idv::UnavailableController, type: :controller do
           vendor_status: {
             lexisnexis_instant_verify: :operational,
             lexisnexis_trueid: :operational,
+            lexisnexis_phone_finder: :operational,
             sms: :operational,
             voice: :operational,
             idv_scheduled_maintenance: :operational,

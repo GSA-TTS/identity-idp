@@ -55,7 +55,7 @@ class CompletionsPresenter
   end
 
   def sp_name
-    @sp_name ||= current_sp.friendly_name || sp.agency&.name
+    @sp_name ||= current_sp.friendly_name || current_sp.agency&.name
   end
 
   def heading
@@ -78,6 +78,8 @@ class CompletionsPresenter
       I18n.t('titles.sign_up.completion_consent_expired_auth_only')
     elsif completion_context == :new_attributes
       I18n.t('titles.sign_up.completion_new_attributes', sp: sp_name)
+    elsif reverified_after_consent?
+      I18n.t('titles.sign_up.completion_first_sign_in', sp: sp_name)
     else
       I18n.t('titles.sign_up.completion_new_sp')
     end
@@ -119,10 +121,18 @@ class CompletionsPresenter
     end
   end
 
+  # Product Flows (124:20147) title the IdV hand-off "Identity verified", which is not true
+  # when the request stepped down to sign-in after verification failed.
+  def nds_heading
+    return heading if !idv_requested? || request_has_stepped_down
+
+    I18n.t('nds.completions.heading_idv')
+  end
+
   # Product Flows (124:20147, 499:5833) use one intro for IdV and sign-in sharing; an expired
   # sign-in consent keeps its reminder.
   def nds_intro
-    return intro if !idv_requested? && consent_has_expired?
+    return intro if request_has_stepped_down || (!idv_requested? && consent_has_expired?)
 
     t('nds.completions.intro_html', sp_html: sp_name)
   end

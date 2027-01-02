@@ -126,7 +126,8 @@ RSpec.describe BillableEventTrackable do
             .to eq(active_profile.initiating_service_provider_issuer)
           expect(sp_return_log.profile_requested_service_provider)
             .to eq(active_profile.initiating_service_provider)
-          expect(sp_return_log.profile_idv_level).to eq(active_profile.idv_level.to_i)
+          expect(sp_return_log.profile_idv_level)
+            .to eq(Profile.idv_levels.fetch(active_profile.idv_level))
           expect(sp_return_log.asserted_ial_acr).to eq(asserted_ial_acr)
           expect(sp_return_log.asserted_aal_acr).to eq(asserted_aal_acr)
         end

@@ -105,6 +105,8 @@ module Idv
         # When diving into error logs for this controller trust exception_class
         # and exception_message over api_status_code as the codes are misleading.
         remapped_error = case err
+                         when ActionController::ParameterMissing
+                           :bad_request
                          when ActionController::InvalidAuthenticityToken,
                               Faraday::Error,
                               UspsLocationsError,
@@ -192,12 +194,7 @@ module Idv
       end
 
       def search_params
-        params.require(:address).permit(
-          :street_address,
-          :city,
-          :state,
-          :zip_code,
-        )
+        params.expect(address: %i[street_address city state zip_code])
       end
     end
   end

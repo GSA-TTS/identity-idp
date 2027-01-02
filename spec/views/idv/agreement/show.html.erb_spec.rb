@@ -25,6 +25,12 @@ RSpec.describe 'idv/agreement/show' do
     expect(rendered).to have_css(selector)
   end
 
+  it 'explains that only the user can change their information' do
+    expect(rendered).to have_content(
+      'you’re the only one who can change your information',
+    )
+  end
+
   it 'renders a step indicator with Getting started as the current step' do
     expect(view.content_for(:pre_flash_content)).to have_css(
       '.step-indicator__step--current',

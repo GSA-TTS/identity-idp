@@ -50,6 +50,7 @@ module Users
         handle_create_success(@new_phone_form.phone)
       else
         flash.now[:error] = result.first_error_message(:recaptcha_token)
+        @webauthn_platform_configured = webauthn_platform_configured?
         render :index
       end
     end

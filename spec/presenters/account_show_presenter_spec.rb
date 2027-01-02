@@ -273,6 +273,27 @@ RSpec.describe AccountShowPresenter do
       expect { Date.parse(formatted_ipp_due_date) }.not_to raise_error
     end
 
+    context 'when the deadline falls on a different day in UTC than at USPS', timezone: 'UTC' do
+      let(:user) { create(:user, :fully_registered) }
+      let!(:enrollment) do
+        create(
+          :in_person_enrollment,
+          :pending,
+          user: user,
+          # 11pm Eastern on January 1, which is already January 2 in UTC
+          enrollment_established_at: Time.zone.parse('2027-01-02T04:00:00Z'),
+        )
+      end
+
+      it 'shows the same date as the barcode page and email' do
+        barcode_page_date = Idv::InPerson::ReadyToVerifyPresenter.new(enrollment:)
+          .formatted_due_date
+
+        expect(formatted_ipp_due_date).to eq(barcode_page_date)
+        expect(formatted_ipp_due_date).to eq('January 8, 2027')
+      end
+    end
+
     context 'when profile has ipp enrollment but the in_person_verification is not pending' do
       let(:user) { create(:user, :fully_registered) }
       let!(:enrollment) { create(:in_person_enrollment, :establishing, user: user) }

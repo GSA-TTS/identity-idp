@@ -27,6 +27,7 @@ module Idv
       @had_barcode_read_failure = idv_session.had_barcode_read_failure
       @resolution_warning = flash[:resolution_warning]
       @resolution_warning_attempts = flash[:resolution_warning_attempts]
+      @resolution_warning_stepdown = flash[:resolution_warning_stepdown].present?
       process_async_state(async_state)
     end
 
@@ -60,7 +61,6 @@ module Idv
           idv_session.residential_resolution_vendor = nil
           idv_session.resolution_successful = nil
           idv_session.resolution_vendor = nil
-          idv_session.address_edited = nil
           idv_session.verify_info_step_document_capture_session_uuid = nil
           idv_session.threatmetrix_review_status = nil
           idv_session.hybrid_mobile_threatmetrix_review_status = nil

@@ -137,6 +137,12 @@ RSpec.describe Idv::InPerson::UspsLocationsController do
         facilities = JSON.parse(json)
         expect(facilities.length).to eq 0
       end
+
+      it 'returns bad request' do
+        subject
+
+        expect(response.status).to eq 400
+      end
     end
 
     context 'address has unsupported characters' do

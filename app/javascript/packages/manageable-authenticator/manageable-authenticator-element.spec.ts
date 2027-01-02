@@ -99,6 +99,8 @@ describe('ManageableAuthenticatorElement', () => {
   beforeEach(() => {
     sandbox.clock.setSystemTime(new Date('2023-12-07T00:00:00Z'));
     server.resetHandlers();
+    // Created once in `before`, so the sandbox doesn't reset it after the first test.
+    forceSubmit.reset();
   });
 
   after(() => {

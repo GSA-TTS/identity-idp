@@ -18,8 +18,14 @@
               type: :warning,
               title: t("idv.warning.#{@resolution_warning}.heading"),
               message: t("idv.failure.#{@resolution_warning}.warning"),
-              callout: @resolution_warning_attempts &&
-                t('idv.warning.sessions.attempts_remaining', count: @resolution_warning_attempts),
+              callout: if @resolution_warning_stepdown
+                         t(
+                           'idv.failure.sessions.stepdown_attempts_html',
+                           sp_name: decorated_sp_session.sp_name,
+                         )
+                       elsif @resolution_warning_attempts
+                         t('idv.warning.sessions.attempts_remaining', count: @resolution_warning_attempts)
+                       end,
             ) %>
       <% when 'exception' %>
         <%= render AlertComponent.new(
@@ -69,7 +75,7 @@
         <% list.with_row(
              label: @itin ? t('idv.form.itin_label') : t('idv.form.ssn'),
              edit_url: idv_ssn_url,
-             edit_label: t('idv.buttons.change_ssn_label'),
+             edit_label: @itin ? t('idv.buttons.change_itin_label') : t('idv.buttons.change_ssn_label'),
            ) do %>
           <%= render NDS::MaskedTextComponent.new(
                 ssn: @ssn,
@@ -222,7 +228,7 @@ locals:
       <%= link_to(
             t('idv.buttons.change_label'),
             idv_ssn_url,
-            'aria-label': t('idv.buttons.change_ssn_label'),
+            'aria-label': @itin ? t('idv.buttons.change_itin_label') : t('idv.buttons.change_ssn_label'),
           ) %>
     </div>
   </div>

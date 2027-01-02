@@ -1069,6 +1069,11 @@ module Test
       @resend_email_confirmation_form = ResendEmailConfirmationForm.new(
         email:, terms_accepted: true,
       )
+      if params[:code].present?
+        email_code = SignUpEmailCode.new({})
+        @email_code_form = SignUpEmailCodeForm.new(email_code:)
+        @email_code_form.submit(code: '') if params[:error].present?
+      end
       stub_sp_session_if_requested
       { email: }
     end

@@ -107,4 +107,40 @@ describe('Link', () => {
       expect(link).to.exist();
     });
   });
+
+  describe('choose ID type links', () => {
+    afterEach(() => {
+      window.onbeforeunload = null;
+    });
+
+    [
+      '/verify/choose_id_type',
+      '/verify/hybrid_mobile/choose_id_type',
+      '/es/verify/choose_id_type',
+      '/fr/verify/hybrid_mobile/choose_id_type',
+    ].forEach((href) => {
+      it(`clears the leave-page prompt when clicking ${href}`, () => {
+        const { getByRole } = render(<Link href={href}>Example</Link>);
+        window.onbeforeunload = () => {};
+
+        const link = getByRole('link', { name: 'Example' });
+        link.addEventListener('click', (event) => event.preventDefault());
+        link.click();
+
+        expect(window.onbeforeunload).to.be.null();
+      });
+    });
+
+    it('keeps the leave-page prompt for other links', () => {
+      const { getByRole } = render(<Link href="/es/verify/document_capture">Example</Link>);
+      const onbeforeunload = () => {};
+      window.onbeforeunload = onbeforeunload;
+
+      const link = getByRole('link', { name: 'Example' });
+      link.addEventListener('click', (event) => event.preventDefault());
+      link.click();
+
+      expect(window.onbeforeunload).to.equal(onbeforeunload);
+    });
+  });
 });

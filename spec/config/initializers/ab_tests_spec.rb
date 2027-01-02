@@ -681,4 +681,49 @@ RSpec.describe AbTests do
 
     it_behaves_like 'an A/B test that uses user_uuid as a discriminator'
   end
+
+  describe 'SIGN_UP_EMAIL_CODE' do
+    let(:user) { create(:user, :fully_registered) }
+    let(:fingerprint) { user.email_addresses.first.email_fingerprint }
+
+    before do
+      allow(IdentityConfig.store).to receive(:sign_up_email_code_percent).and_return(percent)
+      reload_ab_tests
+    end
+
+    after do
+      allow(IdentityConfig.store).to receive(:sign_up_email_code_percent).and_return(0)
+      reload_ab_tests
+    end
+
+    def bucket(user: AnonymousUser.new, session: {})
+      AbTests::SIGN_UP_EMAIL_CODE.bucket(
+        request: nil, service_provider: nil, session:, user:, user_session: {},
+      )
+    end
+
+    context 'when it is off' do
+      let(:percent) { 0 }
+
+      it 'has no bucket' do
+        expect(bucket(user:)).to be_nil
+      end
+    end
+
+    context 'when it is on for some' do
+      let(:percent) { 50 }
+
+      it 'gives the same bucket before and after sign-in and in both browsers' do
+        expected = bucket(user:)
+
+        expect(expected).to be_present
+        expect(bucket(session: { sign_up_email_fingerprint: fingerprint })).to eq(expected)
+        expect(bucket(session: { sign_up_link_email_fingerprint: fingerprint })).to eq(expected)
+      end
+
+      it 'has no bucket when there is no email address' do
+        expect(bucket).to be_nil
+      end
+    end
+  end
 end

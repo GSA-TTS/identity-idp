@@ -12,9 +12,9 @@
         url: sign_up_completed_path,
         html: { class: nil },
       ) do |f| %>
-    <% self.title = @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading %>
+    <% self.title = @presenter.nds_heading %>
     <%= render NDS::FormPageComponent.new(
-          title: @presenter.idv_requested? ? t('nds.completions.heading_idv') : @presenter.heading,
+          title: @presenter.nds_heading,
           subtitle: @presenter.nds_intro,
           alert_position: :below,
         ) do |page| %>

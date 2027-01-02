@@ -73,6 +73,7 @@ make test     # run everything
 - [Front-end architecture](docs/frontend.md)
 - [Security](docs/SECURITY.md)
 - [A/B testing](docs/ab-testing.md)
+- [Differences from OpenID Connect](docs/openid-connect-differences.md)
 - [Attempts API definition](docs/attempts-api/openapi.yml)
 
 **How to**

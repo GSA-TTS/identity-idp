@@ -4,6 +4,7 @@ module SignUp
   class RegistrationsController < ApplicationController
     include ApplicationHelper # for idv_requested?
     include RecaptchaConcern
+    include AbTestingConcern
 
     before_action :confirm_two_factor_authenticated, only: [:destroy_confirm]
     before_action :require_no_authentication
@@ -22,12 +23,16 @@ module SignUp
 
     def create
       @register_user_email_form = RegisterUserEmailForm.new(
-        analytics:, attempts_api_tracker:,
+        analytics:, attempts_api_tracker:, email_code_enabled: method(:email_code_enabled?),
       )
 
       return process_failed_captcha unless recaptcha_form.exempt? || recaptcha_response.success?
 
       result = @register_user_email_form.submit(permitted_params.merge(request_id:))
+      if result.success?
+        session.delete(:sign_up_link_email_fingerprint)
+        session[:sign_up_email_fingerprint] = @register_user_email_form.email_fingerprint
+      end
 
       analytics.user_registration_email(**result, idv_requested: idv_requested?)
       attempts_api_tracker.user_registration_email_submitted(
@@ -106,7 +111,32 @@ module SignUp
       session[:email] = @register_user_email_form.email
       session[:terms_accepted] = @register_user_email_form.terms_accepted
       session[:sign_in_flow] = :create_account
+      store_email_code
       redirect_to sign_up_verify_email_url(resend: resend_confirmation)
+    end
+
+    # Depends only on the address, so that the page is the same whether or not it has an account
+    def email_code_enabled?(email_fingerprint)
+      ab_test_bucket(
+        :SIGN_UP_EMAIL_CODE,
+        user: nil,
+        current_session: { sign_up_email_fingerprint: email_fingerprint },
+      ) == :email_code
+    end
+
+    def store_email_code
+      form = @register_user_email_form
+      email_code = SignUpEmailCode.new(session)
+      return email_code.clear unless email_code_enabled?(form.email_fingerprint)
+      # No email was sent, so the last code is still the newest one
+      return if form.rate_limited? && email_code.email == form.email
+
+      email_code.store(
+        email: form.email,
+        terms_accepted: form.terms_accepted,
+        code: form.email_code,
+        email_address_id: form.email_code_address_id,
+      )
     end
 
     def request_id
