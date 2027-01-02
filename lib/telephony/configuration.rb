@@ -18,6 +18,13 @@ module Telephony
       sms = PinpointSmsConfiguration.new(region: 'us-west-2')
       yield sms
 
+      sms.api ||= 'pinpoint'
+      raise 'invalid SMS API' unless %w[pinpoint eum].include?(sms.api)
+      if sms.api == 'eum' &&
+         !sms.configuration_set_name&.match?(/\A[A-Za-z0-9_:\/-]{1,256}\z/)
+        raise 'EUM SMS requires a valid configuration set name'
+      end
+
       shortcode_country_codes = sms.country_code_shortcodes&.keys || []
       longcode_country_codes = sms.country_code_longcode_pool&.keys || []
       if shortcode_country_codes.intersect?(longcode_country_codes)
@@ -49,6 +56,8 @@ module Telephony
     keyword_init: true,
   )
   PinpointSmsConfiguration = Struct.new(
+    :api,
+    :configuration_set_name,
     :application_id,
     :shortcode,
     :country_code_shortcodes,

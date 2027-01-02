@@ -44,6 +44,27 @@ module Telephony
         response = nil
         sender_id = Telephony.config.country_sender_ids[country_code.to_s]
         Telephony.config.pinpoint.sms_configs.each do |sms_config|
+          if sms_config.api == 'eum'
+            response = EumSmsSender.new.deliver(
+              message: message,
+              to: to,
+              sms_config: sms_config,
+              origination_identity: build_sender_config(country_code, sms_config, sender_id)
+                .values.first,
+            )
+            return response unless response.error.is_a?(RateLimitedError) ||
+                                   response.error.is_a?(TemporaryFailureError)
+
+            # InternalServer errors may follow acceptance; regional failover can duplicate SMS.
+            PinpointHelper.notify_pinpoint_failover(
+              error: response.error,
+              region: sms_config.region,
+              channel: :sms,
+              extra: response.extra.merge(adapter: :pinpoint),
+            )
+            next
+          end
+
           start = Time.zone.now
           CLIENT_POOL[sms_config].with do |client|
             sender_config = build_sender_config(country_code, sms_config, sender_id)

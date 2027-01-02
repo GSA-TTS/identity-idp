@@ -447,6 +447,199 @@ RSpec.describe Telephony::Pinpoint::SmsSender do
     end
   end
 
+  describe 'per-region EUM opt-in' do
+    let(:eum_client) do
+      Aws::PinpointSMSVoiceV2::Client.new(stub_responses: true, region: 'us-west-2')
+    end
+    let(:backup_client) do
+      Aws::PinpointSMSVoiceV2::Client.new(stub_responses: true, region: 'us-east-1')
+    end
+
+    before do
+      sms_config.api = 'eum'
+      sms_config.configuration_set_name = 'identitysandbox-gov'
+      Telephony.config.pinpoint.add_sms_config do |sms|
+        sms.region = 'us-east-1'
+        sms.api = 'eum'
+        sms.configuration_set_name = 'test-backup-set'
+        sms.shortcode = '+12025550101'
+      end
+      stub_const(
+        'Telephony::Pinpoint::EumSmsSender::CLIENT_POOL',
+        {
+          sms_config => FakeConnectionPool.new { eum_client },
+          backup_sms_config => FakeConnectionPool.new { backup_client },
+        },
+      )
+      eum_client.stub_responses(:send_text_message, message_id: 'primary-message-id')
+      backup_client.stub_responses(:send_text_message, message_id: 'backup-message-id')
+    end
+
+    it 'stops after API acceptance' do
+      expect(backup_client).not_to receive(:send_text_message)
+      response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+      expect(response.extra[:message_id]).to eq('primary-message-id')
+    end
+
+    it 'dispatches alerts through EUM while retaining the pinpoint log adapter' do
+      expect(Telephony).to receive(:log_info) do |event:|
+        expect(event).to include(adapter: :pinpoint, api: 'eum', channel: :sms, success: true)
+      end
+      response = Telephony::AlertSender.new.send_notification(
+        message: 'Test', to: '+12025550100', country_code: 'US',
+      )
+      expect(response.extra[:message_id]).to eq('primary-message-id')
+    end
+
+    it 'dispatches authentication OTPs through EUM with compatible logging' do
+      expect(Telephony).to receive(:log_info) do |event:|
+        expect(event).to include(
+          adapter: :pinpoint, api: 'eum', channel: :sms, context: :authentication, success: true,
+        )
+      end
+      response = Telephony::OtpSender.new(
+        to: '+12025550100', otp: '123456', expiration: 5,
+        otp_format: I18n.t('telephony.format_type.digit'), channel: :sms,
+        domain: 'login.gov', country_code: 'US', extra_metadata: {}
+      ).send_authentication_otp
+      expect(response.extra[:message_id]).to eq('primary-message-id')
+    end
+
+    it 'stops on an opted-out recipient without attempting the backup region' do
+      context = Seahorse::Client::RequestContext.new
+      context.http_response.status_code = 400
+      error = Aws::PinpointSMSVoiceV2::Errors::ConflictException.new(
+        context, 'Opted out', Aws::PinpointSMSVoiceV2::Types::ConflictException.new(
+          reason: 'DESTINATION_PHONE_NUMBER_OPTED_OUT',
+        )
+      )
+      allow(eum_client).to receive(:send_text_message).and_raise(error)
+      expect(backup_client).not_to receive(:send_text_message)
+      response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+      expect(response.error).to be_a(Telephony::OptOutError)
+    end
+
+    { 'PR' => '+19393334444', 'MX' => '987654', 'US' => '123456' }.each do |country, identity|
+      it "preserves origination selection for #{country}" do
+        sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: country)
+        expect(eum_client.api_requests.last[:params][:origination_identity]).to eq(identity)
+      end
+    end
+
+    it 'prefers the country sender ID over numeric originations' do
+      Telephony.config.country_sender_ids = { 'PH' => 'LOGINGOV' }
+      sms_sender.deliver(message: 'Test', to: '+639175550100', country_code: 'PH')
+      expect(eum_client.api_requests.last[:params][:origination_identity]).to eq('LOGINGOV')
+    end
+
+    %w[ThrottlingException InternalServerException].each do |exception|
+      it "fails over after #{exception} and logs a compatible warning" do
+        eum_client.stub_responses(:send_text_message, exception)
+        expect(Telephony).to receive(:log_warn) do |event:|
+          expect(event).to include(adapter: :pinpoint, api: 'eum', channel: :sms, failover: true)
+        end
+        response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+        expect(response.extra[:message_id]).to eq('backup-message-id')
+      end
+    end
+
+    %w[AccessDeniedException ResourceNotFoundException ValidationException
+       ConflictException].each do |exception|
+      it "stops on configuration error #{exception}" do
+        eum_client.stub_responses(:send_text_message, exception)
+        expect(backup_client).not_to receive(:send_text_message)
+        response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+        expect(response.extra[:delivery_status]).to eq('UNKNOWN_FAILURE')
+      end
+    end
+
+    [Net::OpenTimeout, Errno::ECONNREFUSED, SocketError].each do |error_class|
+      %w[eum pinpoint].each do |backup_api|
+        it "fails over after #{error_class} to #{backup_api}" do
+          backup_sms_config.api = backup_api
+          mock_build_clients if backup_api == 'pinpoint'
+          expect(eum_client).to receive(:send_text_message).once.and_raise(
+            Seahorse::Client::NetworkingError.new(error_class.new),
+          )
+          response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+          expect(response.success?).to eq(true)
+          if backup_api == 'eum'
+            expect(response.extra[:message_id]).to eq('backup-message-id')
+          else
+            expect(Pinpoint::MockClient.last_request[:application_id])
+              .to eq(backup_sms_config.application_id)
+          end
+        end
+      end
+    end
+
+    [Net::ReadTimeout, Net::WriteTimeout, Errno::ECONNRESET,
+     OpenSSL::SSL::SSLError, IOError].each do |error_class|
+      it "does not fail over after #{error_class}" do
+        allow(eum_client).to receive(:send_text_message).and_raise(
+          Seahorse::Client::NetworkingError.new(error_class.new),
+        )
+        expect(backup_client).not_to receive(:send_text_message)
+        response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+        expect(response.extra[:delivery_status]).to eq('UNKNOWN_FAILURE')
+      end
+    end
+
+    it 'does not send or fail over when the destination cannot be normalized' do
+      expect(eum_client).not_to receive(:send_text_message)
+      expect(backup_client).not_to receive(:send_text_message)
+      response = sms_sender.deliver(message: 'Test', to: 'invalid', country_code: 'US')
+      expect(response.error).to be_a(Telephony::PermanentFailureError)
+    end
+
+    it 'does not route around a Protect block' do
+      context = Seahorse::Client::RequestContext.new
+      context.http_response.status_code = 400
+      error = Aws::PinpointSMSVoiceV2::Errors::ConflictException.new(
+        context, 'Blocked', Aws::PinpointSMSVoiceV2::Types::ConflictException.new(
+          reason: 'DESTINATION_COUNTRY_BLOCKED_BY_PROTECT_CONFIGURATION',
+        )
+      )
+      allow(eum_client).to receive(:send_text_message).and_raise(error)
+      expect(backup_client).not_to receive(:send_text_message)
+      response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+      expect(response.error).to be_a(Telephony::PermanentFailureError)
+    end
+
+    it 'can fail over to a legacy Pinpoint region' do
+      backup_sms_config.api = 'pinpoint'
+      eum_client.stub_responses(:send_text_message, 'ThrottlingException')
+      mock_build_clients
+      response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+      expect(response.success?).to eq(true)
+      expect(response.extra).not_to have_key(:api)
+    end
+
+    [nil, 'pinpoint'].each do |api|
+      it "keeps legacy sending unchanged with api #{api.inspect}" do
+        sms_config.api = api
+        sms_config.configuration_set_name = 'identitysandbox-gov'
+        mock_build_clients
+        expect(eum_client).not_to receive(:send_text_message)
+        response = sms_sender.deliver(message: 'Test', to: '+12025550100', country_code: 'US')
+        expect(response.success?).to eq(true)
+        expect(Pinpoint::MockClient.last_request[:application_id]).to eq(sms_config.application_id)
+        expect(response.extra).not_to have_key(:api)
+      end
+    end
+
+    it 'keeps phone lookup on Pinpoint even in EUM mode' do
+      pinpoint_client = Aws::Pinpoint::Client.new(stub_responses: true, region: 'us-west-2')
+      pinpoint_client.stub_responses(
+        :phone_number_validate, number_validate_response: { phone_type: 'MOBILE' }
+      )
+      mock_build_clients(client: pinpoint_client, backup_client: nil)
+      expect(eum_client).not_to receive(:send_text_message)
+      expect(sms_sender.phone_info('+12025550100').type).to eq(:mobile)
+      expect(pinpoint_client.api_requests.last[:operation_name]).to eq(:phone_number_validate)
+    end
+  end
+
   def mock_build_clients(client: mock_client, backup_client: backup_mock_client)
     clients = {
       sms_config => FakeConnectionPool.new { client },

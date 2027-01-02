@@ -2,6 +2,7 @@
 
 require 'aws-sdk-pinpoint'
 require 'aws-sdk-pinpointsmsvoice'
+require 'aws-sdk-pinpointsmsvoicev2'
 require 'forwardable'
 require 'i18n'
 require 'telephony/util'
@@ -20,6 +21,7 @@ require 'telephony/pinpoint/aws_credential_builder'
 require 'telephony/pinpoint/pinpoint_helper'
 require 'telephony/pinpoint/opt_out_manager'
 require 'telephony/pinpoint/sms_sender'
+require 'telephony/pinpoint/eum_sms_sender'
 require 'telephony/pinpoint/voice_sender'
 
 module Telephony
