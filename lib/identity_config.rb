@@ -531,6 +531,8 @@ module IdentityConfig
     config.add(:recaptcha_mock_validator, type: :boolean)
     config.add(:recaptcha_request_timeout_in_seconds, type: :integer)
     config.add(:recaptcha_site_key, type: :string)
+    config.add(:recent_integration_errors_days, type: :integer)
+    config.add(:recent_integration_errors_enabled, type: :boolean)
     config.add(:recovery_code_length, type: :integer)
     config.add(:redis_attempts_api_pool_size, type: :integer)
     config.add(:redis_attempts_api_url, type: :string)

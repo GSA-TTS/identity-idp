@@ -92,6 +92,7 @@ Rails.application.routes.draw do
   get '/api/saml/*rest' => 'saml_decommissioned#show', as: :saml_decommissioned
 
   post '/api/service_provider' => 'service_provider#update'
+  get '/api/service_provider/recent_errors' => 'service_provider#recent_errors'
   post '/api/verify/images' => 'idv/image_uploads#create'
   post '/api/logger' => 'frontend_log#create'
 

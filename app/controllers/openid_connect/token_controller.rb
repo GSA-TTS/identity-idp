@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class TokenController < ApplicationController
+    include RecentIntegrationErrorsConcern
     prepend_before_action :skip_session_load
     prepend_before_action :skip_session_expiration
     skip_before_action :verify_authenticity_token
@@ -24,6 +25,7 @@ module OpenidConnect
         analytics.sp_integration_errors_present(
           **analytics_attributes[:integration_errors],
         )
+        record_recent_integration_errors(result)
       end
 
       render json: response, status: @token_form.http_status
