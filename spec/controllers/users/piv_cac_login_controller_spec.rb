@@ -185,6 +185,48 @@ RSpec.describe Users::PivCacLoginController do
             end
           end
 
+          context 'when the user is restricted from signing in' do
+            before do
+              SignInRestriction.create!(user: piv_cac_config.user)
+            end
+
+            it 'signs the user out and redirects to the restricted page' do
+              expect(response).to redirect_to(banned_user_url)
+              expect(controller.current_user).to be_nil
+              expect(@analytics).to have_logged_event('Banned User redirected')
+              expect(@analytics).not_to have_logged_event('User marked authenticated')
+            end
+          end
+
+          context 'when device profiling rejected the account at creation' do
+            before do
+              allow(IdentityConfig.store)
+                .to receive(:account_creation_device_profiling).and_return(:enabled)
+              create(:device_profiling_result, :rejected, user: piv_cac_config.user)
+            end
+
+            it 'redirects to the device profiling failed page' do
+              expect(response).to redirect_to(device_profiling_failed_url)
+              expect(@analytics).not_to have_logged_event('User marked authenticated')
+            end
+          end
+
+          context 'when the user has a pending account deletion request' do
+            include DestructiveAccountResetHelper
+
+            before do
+              create_account_reset_request_for(piv_cac_config.user)
+            end
+
+            it 'signs the user in and redirects to the pending request page' do
+              expect(response).to redirect_to(account_reset_pending_url)
+              expect(@analytics).to have_logged_event(
+                'User marked authenticated',
+                authentication_type: :valid_2fa,
+              )
+            end
+          end
+
           context 'when the user has not accepted the most recent terms of use' do
             let(:user) do
               build(:user, accepted_terms_at: IdentityConfig.store.rules_of_use_updated_at - 1.year)
