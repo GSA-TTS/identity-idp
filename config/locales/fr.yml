@@ -928,6 +928,8 @@ errors.messages.wrong_length.other: n’est pas de la bonne longueur (devrait ê
 errors.piv_cac_setup.unique_name: Ce nom est déjà pris. Veuillez choisir un autre nom.
 errors.registration.terms: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
 errors.sign_in.sign_in_failure_limit: Vous avez dépassé le nombre maximal de tentatives de connexion. Vous devez attendre %{time_left} avant de réessayer.
+errors.sign_up_email_code.expired: Ce code à usage unique a expiré. Renvoyez l’e-mail pour obtenir un nouveau code ou utilisez le lien contenu dans l’e-mail.
+errors.sign_up_email_code.rate_limited: Vous avez saisi un code incorrect à de trop nombreuses reprises. Utilisez le lien contenu dans l’e-mail pour confirmer votre adresse e-mail.
 errors.two_factor_auth_setup.must_select_additional_option: Sélectionnez une méthode d’authentification supplémentaire.
 errors.two_factor_auth_setup.must_select_option: Sélectionnez une méthode d’authentification.
 errors.verify_personal_key.rate_limited: Vous avez essayé trop de fois, veuillez réessayer dans %{timeout}.
@@ -1238,6 +1240,7 @@ idv.failure.phone.warning.you_entered_html: "Nous n’avons pas trouvé de donn�
 idv.failure.sessions.exception: Une erreur interne s’est produite lors du traitement de votre demande.
 idv.failure.sessions.fail_html: Pour votre sécurité, nous limitons le nombre de fois où vous pouvez tenter de vérifier des renseignements personnels en ligne. <strong>Réessayez dans %{timeout}.</strong>
 idv.failure.sessions.heading: Nous n’avons pas trouvé de dossiers correspondant à vos informations personnelles
+idv.failure.sessions.stepdown_attempts_html: Vous avez encore <strong>un essai.</strong> Si nous ne trouvons toujours pas de dossiers correspondant à vos informations, nous vous redirigerons vers %{sp_name} avec les informations que vous avez saisies, sans vérifier votre identité.
 idv.failure.sessions.warning: Veuillez vérifier les informations que vous avez saisies et réessayer. Les erreurs les plus courantes sont un numéro de sécurité sociale ou un code postal incorrect.
 idv.failure.setup.fail_date_html: Appelez notre centre de contact avant le <strong>%{date_html}</strong> pour continuer à vérifier votre identité.
 idv.failure.setup.fail_html: Appelez le <strong>%{contact_number}</strong> et indiquez le <br/>code d’erreur <strong>%{support_code}</strong>.
@@ -2123,6 +2126,7 @@ notices.totp_configured: Une appli d’authentification a été ajoutée à votr
 notices.use_diff_email.link: utiliser une adresse e-mail différente
 notices.use_diff_email.text_html: Ou %{link_html}
 notices.verify_email.body_html: Nous avons envoyé un lien à <strong>%{email}</strong>. Si vous ne recevez pas d’e-mail rapidement, vérifiez votre dossier de courrier indésirable.
+notices.verify_email.code_body_html: Nous avons envoyé un code à usage unique à <strong>%{email}</strong>. Saisissez le code ici ou utilisez le lien contenu dans l’e-mail. Si vous ne recevez pas d’e-mail rapidement, vérifiez votre dossier de courrier indésirable.
 notices.verify_email.resend: Renvoyer l’e-mail de confirmation
 notices.verify_email.use_different_email: Utiliser une autre adresse e-mail
 notices.webauthn_configured: Une clé de sécurité a été ajoutée à votre compte.
@@ -2580,9 +2584,9 @@ user_mailer.add_email.footer: Ce lien expirera dans %{confirmation_period}.
 user_mailer.add_email.header: Merci d’avoir ajouté une adresse e-mail. Veuillez cliquer sur le lien ci-dessous ou faire un copier-coller de l’ensemble du lien dans votre navigateur.
 user_mailer.add_email.subject: Confirmer votre adresse e-mail
 user_mailer.agent_proofing_failure.body: 'La vérification de votre identité n’a pas pu être finalisée lors de votre visite en personne le %{visited_at}. Nous comprenons que cette situation puisse être frustrante et sommes là pour vous aider à mener ce processus à terme.'
-user_mailer.agent_proofing_failure.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_failure.change_password_link: réinitialiser votre mot de passe
 user_mailer.agent_proofing_failure.contact_link: nous contacter
-user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et vous connecter pour %{change_password_link_html}.
+user_mailer.agent_proofing_failure.footer_html: Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html}.
 user_mailer.agent_proofing_failure.header: Nous n’avons pas pu vérifier votre identité pour le moment
 user_mailer.agent_proofing_failure.help_center_html: Veuillez consulter notre %{help_center_link_html} pour obtenir des instructions étape par étape.
 user_mailer.agent_proofing_failure.help_center_link: 'centre d’aide de %{app_name}'
@@ -2593,10 +2597,10 @@ user_mailer.agent_proofing_succeeded.body: 'Nous avons vérifié votre identité
 user_mailer.agent_proofing_succeeded.bullet1: 'Accéder à votre compte « My Social Security » ainsi qu’à d’autres services gouvernementaux avec un compte sécurisé unique.'
 user_mailer.agent_proofing_succeeded.bullet2: Protéger vos informations personnelles ;
 user_mailer.agent_proofing_succeeded.bullet3: Simplifier la gestion de vos interactions en ligne avec les services gouvernementaux.
-user_mailer.agent_proofing_succeeded.change_password_link: modifier votre mot de passe
+user_mailer.agent_proofing_succeeded.change_password_link: réinitialiser votre mot de passe
 user_mailer.agent_proofing_succeeded.contact_link: nous contacter
 user_mailer.agent_proofing_succeeded.cta: Confirmer le compte
-user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html} en vous connectant à votre compte.'
+user_mailer.agent_proofing_succeeded.footer_html: 'Si vous n’avez pas tenté de vérifier votre identité en personne, veuillez %{contact_link_html} et %{change_password_link_html}.'
 user_mailer.agent_proofing_succeeded.header: Vous avez complété la vérification de votre identité avec succès.
 user_mailer.agent_proofing_succeeded.reminder_subject: 'Action requise : Plus que 24 heures pour confirmer votre compte vérifié'
 user_mailer.agent_proofing_succeeded.subject: 'Action requise : Confirmez votre compte vérifié'
@@ -2622,6 +2626,9 @@ user_mailer.dupe_profile.sign_in.steps_link: les étapes présentées ici
 user_mailer.email_added.header: Une nouvelle adresse e-mail a été ajoutée à votre profil %{app_name}.
 user_mailer.email_added.help: Si vous n’avez pas apporté cette modification, connectez-vous à votre profil et gérez vos adresses e-mail. Nous vous recommandons de changer également votre mot de passe.
 user_mailer.email_added.subject: Nouvelle adresse e-mail ajoutée
+user_mailer.email_confirmation_instructions.code_expiration: Ce code expirera dans %{expiration}. Ne le partagez avec personne.
+user_mailer.email_confirmation_instructions.code_intro: '%{intro} Saisissez ce code à usage unique sur la page où vous avez commencé à créer votre compte :'
+user_mailer.email_confirmation_instructions.code_or_link: Vous pouvez aussi cliquer sur le lien ci-dessous ou faire un copier-coller de l’ensemble du lien dans votre navigateur.
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: Vous tentez de changer votre adresse e-mail ?
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Merci d’avoir envoyé votre adresse e-mail.
 user_mailer.email_confirmation_instructions.footer: Ce lien expirera dans %{confirmation_period}.

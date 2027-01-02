@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'idv phone step', :js do
+RSpec.feature 'idv phone step', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include IdvHelper
   include AbTestsHelper

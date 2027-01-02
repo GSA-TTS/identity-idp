@@ -1349,6 +1349,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param [String] flow_path whether the user is in the hybrid or standard flow
   # @param [Integer] glare
@@ -1365,6 +1367,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Back image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -1394,6 +1398,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -1423,6 +1429,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -3198,6 +3206,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [Integer] glare
@@ -3214,6 +3224,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Front image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -3243,6 +3255,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -3272,6 +3286,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -5115,6 +5131,32 @@ module AnalyticsEvents
       failed_submission_attempts: failed_submission_attempts,
       field: field,
       flow_path: flow_path,
+      **extra,
+    )
+  end
+
+  # @param ["front","back","passport"] document_side Side of the ID, or the passport, being
+  #   captured
+  # @param [Integer] failure_count Number of failed quality checks for this side of the ID,
+  #   counting the image that triggered manual capture
+  # @param ["glare","blurry","unsupported"] failure_type Result of the quality check of the image
+  #   that triggered manual capture
+  # @param ["hybrid","standard"] flow_path Document capture user flow
+  # The number of failed quality checks for a side of the ID reached the limit, and document
+  # capture switched to manual capture, where the user takes the photo themselves.
+  def idv_native_camera_forced_after_failed_quality_checks(
+    document_side:,
+    failure_count:,
+    failure_type:,
+    flow_path:,
+    **extra
+  )
+    track_event(
+      :idv_native_camera_forced_after_failed_quality_checks,
+      document_side:,
+      failure_count:,
+      failure_type:,
+      flow_path:,
       **extra,
     )
   end
@@ -9323,6 +9365,20 @@ module AnalyticsEvents
     track_event(:sign_in_security_check_failed_visited)
   end
 
+  # Tracks when user submits the code from the sign-up confirmation email
+  # @param [Boolean] success Whether the code was right
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String,nil] user_id ID of the user the code was sent to. Nil if no code was sent.
+  def sign_up_email_code_submitted(success:, error_details: nil, user_id: nil, **extra)
+    track_event(
+      :sign_up_email_code_submitted,
+      success:,
+      error_details:,
+      user_id:,
+      **extra,
+    )
+  end
+
   # A site key pair was created for the user
   def site_key_created(**extra)
     track_event(:site_key_created, **extra)
@@ -9862,13 +9918,19 @@ module AnalyticsEvents
     )
   end
 
-  # Tracks when user confirms registration email
+  # Tracks when user confirms registration email, with the link or the code sent to it
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] errors Errors resulting from form validation
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
   # @param [String] user_id
+  # @param ["link", "code"] confirmation_method Whether the person used the link or the code
+  # @param [Boolean,nil] same_browser Whether the browser is one that asked for the email. Nil if
+  #   the link doesn't belong to an email address. False if the session has ended and the browser
+  #   isn't the first one that signed up with the address.
   def user_registration_email_confirmation(
     success:,
+    confirmation_method: nil,
+    same_browser: nil,
     errors: nil,
     error_details: nil,
     user_id: nil,
@@ -9880,6 +9942,8 @@ module AnalyticsEvents
       errors:,
       error_details:,
       user_id:,
+      confirmation_method:,
+      same_browser:,
       **extra,
     )
   end

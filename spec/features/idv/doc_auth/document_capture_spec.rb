@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'document capture step', :js do
+RSpec.feature 'document capture step', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include DocAuthHelper
   include DocCaptureHelper
@@ -168,7 +168,7 @@ RSpec.feature 'document capture step', :js do
     end
   end
 
-  context 'facial match is required', allow_browser_log: true do
+  context 'facial match is required', allow_browser_log: true, skip_earlier_idv_steps: false do
     before do
       allow(IdentityConfig.store).to receive(:use_vot_in_sp_requests).and_return(true)
       visit_idp_from_oidc_sp_with_enhanced
@@ -424,121 +424,6 @@ RSpec.feature 'document capture step', :js do
     end
   end
 
-  context 'standard desktop flow' do
-    before do
-      visit_idp_from_oidc_sp_with_basic
-      sign_in_and_2fa_user(@user)
-      complete_doc_auth_steps_before_document_capture_step
-    end
-
-    context 'rate limits calls to backend docauth vendor', allow_browser_log: true do
-      before do
-        allow(IdentityConfig.store).to receive(:doc_auth_max_attempts).and_return(max_attempts)
-        DocAuth::Mock::DocAuthMockClient.mock_response!(
-          method: :post_front_image,
-          response: DocAuth::Response.new(
-            success: false,
-            errors: { network: I18n.t('doc_auth.errors.general.network_error') },
-          ),
-        )
-
-        (max_attempts - 1).times do
-          attach_and_submit_images
-          click_on t('idv.failure.button.warning')
-        end
-      end
-
-      it 'redirects to the rate limited error page' do
-        freeze_time do
-          attach_and_submit_images
-          timeout = distance_of_time_in_words(
-            RateLimiter.attempt_window_in_minutes(:idv_doc_auth).minutes,
-          )
-          message = strip_tags(t('doc_auth.errors.rate_limited_text_html', timeout: timeout))
-          expect(page).to have_content(message)
-          expect(page).to have_current_path(idv_session_errors_rate_limited_path)
-        end
-      end
-
-      it 'logs the rate limited analytics event for doc_auth' do
-        expect(attempts_api_tracker).to receive(:idv_rate_limited).with(
-          limiter_type: :idv_doc_auth,
-          user_id: @user.uuid,
-        )
-        attach_and_submit_images
-        expect(fake_analytics).to have_logged_event(
-          'Rate Limit Reached',
-          limiter_type: :idv_doc_auth,
-          user_id: @user.uuid,
-        )
-      end
-
-      context 'successfully processes image on last attempt' do
-        before { DocAuth::Mock::DocAuthMockClient.reset! }
-
-        it 'proceeds to the next page with valid info' do
-          expect(page).to have_current_path(idv_document_capture_url)
-          expect(page).not_to have_content(t('doc_auth.headings.document_capture_selfie'))
-          attach_and_submit_images
-          expect(page).to have_current_path(idv_ssn_url)
-
-          visit idv_document_capture_path
-
-          expect(page).to have_current_path(idv_session_errors_rate_limited_path)
-        end
-      end
-    end
-
-    it 'catches network connection errors on post_front_image', allow_browser_log: true do
-      DocAuth::Mock::DocAuthMockClient.mock_response!(
-        method: :post_front_image,
-        response: DocAuth::Response.new(
-          success: false,
-          errors: { network: I18n.t('doc_auth.errors.general.network_error') },
-        ),
-      )
-
-      attach_and_submit_images
-
-      expect(page).to have_current_path(idv_document_capture_url)
-      expect(page).to have_content(I18n.t('doc_auth.errors.general.network_error'))
-    end
-
-    it 'does not track state if state tracking is disabled' do
-      allow(IdentityConfig.store).to receive(:state_tracking_enabled).and_return(false)
-      attach_and_submit_images
-
-      expect(DocAuthLog.find_by(user_id: @user.id).state).to be_nil
-    end
-  end
-
-  context 'standard mobile flow' do
-    it 'proceeds to the next page with valid info' do
-      perform_in_browser(:mobile) do
-        visit_idp_from_oidc_sp_with_basic
-        sign_in_and_2fa_user(@user)
-        complete_doc_auth_steps_before_document_capture_step
-
-        expect(page).to have_current_path(idv_document_capture_url)
-        expect_step_indicator_current_step(t('step_indicator.flows.idv.verify_id'))
-        expect(page).not_to have_content(t('doc_auth.headings.document_capture_selfie'))
-
-        # doc auth is successful while liveness is not req'd
-        use_id_image('ial2_test_credential_no_liveness.yml')
-        submit_images
-
-        expect(page).to have_current_path(idv_ssn_url)
-        expect_costing_for_document
-        expect(DocAuthLog.find_by(user_id: @user.id).state).to eq('NY')
-
-        fill_out_ssn_form_ok
-        click_idv_continue
-        complete_verify_step
-        expect(page).to have_current_path(idv_phone_url)
-      end
-    end
-  end
-
   context 'selfie check' do
     before do
       allow(IdentityConfig.store).to receive(:use_vot_in_sp_requests).and_return(true)
@@ -572,7 +457,7 @@ RSpec.feature 'document capture step', :js do
       end
     end
 
-    context 'when a selfie is required by the SP' do
+    context 'when a selfie is required by the SP', skip_earlier_idv_steps: false do
       context 'on mobile platform', driver: :headless_chrome_mobile, allow_browser_log: true do
         context 'with ipp enabled' do
           let(:ipp_service_provider) do

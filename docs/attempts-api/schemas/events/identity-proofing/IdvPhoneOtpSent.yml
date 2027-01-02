@@ -16,7 +16,7 @@ allOf:
         description: |
           An OPTIONAL object. An associative array of attributes and errors if success is false
         properties:
-          telephony_errors:
+          telephony_error:
             type: array
             description: Errors that describe the failure
             items:

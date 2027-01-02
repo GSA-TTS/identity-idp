@@ -1,6 +1,7 @@
 description: |
   When a users information for the identity proofing agent flow is proccessed.
 allOf:
+  - $ref: '../shared/EventProperties.yml'
   - type: object
     properties:
       transaction_id:
@@ -28,6 +29,16 @@ allOf:
         description: Residential address zip
       ssn:
         type: string
+      phone:
+        type: string
+      document_type:
+        type: string
+        description: The type of the identity document
+        enum:
+          - drivers_license
+          - identification_card
+          - passport
+          - state_id_card
       document_state_jurisdiction:
         type: string
         description: Driver's licenses document_state
@@ -56,7 +67,7 @@ allOf:
         type: string
         description: Driver's license address zip
       failure_reason:
-        type: String
+        type: string
         description: |
           An OPTIONAL String. The name of the verificaiton step that failed if success is false
         enum:
@@ -64,7 +75,7 @@ allOf:
           - 'profile_resolution_exception'
           - 'id_exception'
           - 'passport_exception'
-          - 'profile_resolution_failed'
+          - 'profile_resolution_fail'
           - 'id_fail'
           - 'passport_fail'
           - 'phone_check_fail'

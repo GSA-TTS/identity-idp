@@ -7,6 +7,14 @@ class UserMailerPreview < ActionMailer::Preview
       )
   end
 
+  def email_confirmation_instructions_with_code
+    UserMailer.with(user: user, email_address: email_address_record, email_code: '123456')
+      .email_confirmation_instructions(
+        SecureRandom.hex,
+        request_id: SecureRandom.uuid,
+      )
+  end
+
   def signup_with_your_email
     UserMailer.with(user: user, email_address: email_address_record)
       .signup_with_your_email(request_id: SecureRandom.uuid)

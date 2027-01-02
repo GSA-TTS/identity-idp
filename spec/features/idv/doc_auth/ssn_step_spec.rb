@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'ssn step mock proofer', :js do
+RSpec.feature 'ssn step mock proofer', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include DocAuthHelper
 

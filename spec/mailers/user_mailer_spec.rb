@@ -374,6 +374,30 @@ RSpec.describe UserMailer, type: :mailer do
 
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
+
+    it 'has no code' do
+      expect(mail.html_part.body).not_to have_content(
+        t('user_mailer.email_confirmation_instructions.code_or_link'),
+      )
+    end
+
+    context 'with a code' do
+      let(:mail) do
+        UserMailer.with(
+          user:, email_address: user.email_addresses.first, email_code: '012345',
+        ).email_confirmation_instructions(token, request_id:)
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      it 'renders the code and how long it lasts above the link' do
+        text = Capybara.string(mail.html_part.body.to_s).text
+        link = t('user_mailer.email_confirmation_instructions.link_text')
+
+        expect(text).to match(/012345.*15 minutes.*#{link}/m)
+      end
+    end
   end
 
   describe '#new_device_sign_in_before_2fa' do
@@ -893,8 +917,11 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_selector("a[href='#{MarketingSite.contact_url}']")
     end
 
-    it 'links to the change password page' do
-      expect(mail.html_part.body).to have_selector("a[href*='users/password/edit']")
+    it 'links to the password reset request form' do
+      expect(mail.html_part.body).to have_link(
+        t('user_mailer.agent_proofing_succeeded.change_password_link'),
+        href: new_user_password_url,
+      )
     end
 
     context 'when verified_at is blank' do
@@ -1951,6 +1978,13 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_link(
         I18n.t('user_mailer.agent_proofing_failure.contact_link'),
         href: MarketingSite.contact_url,
+      )
+    end
+
+    it 'links to the password reset request form' do
+      expect(mail.html_part.body).to have_link(
+        I18n.t('user_mailer.agent_proofing_failure.change_password_link'),
+        href: new_user_password_url,
       )
     end
 

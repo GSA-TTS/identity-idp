@@ -13,7 +13,11 @@
         subtitle: safe_join(
           [
             @passport ? t('nds.idv_errors.passport_warning') : t('nds.idv_status.info_warning.intro'),
-            t('nds.idv_status.attempts_html', count: @remaining_submit_attempts),
+            if @stepdown_retry
+              t('idv.failure.sessions.stepdown_attempts_html', sp_name: decorated_sp_session.sp_name)
+            else
+              t('nds.idv_status.attempts_html', count: @remaining_submit_attempts)
+            end,
           ],
           ' ',
         ),
@@ -49,7 +53,16 @@
   <% c.with_header { t('idv.warning.sessions.heading') } %>
 
   <p><%= t('idv.failure.sessions.warning') %></p>
-  <p><%= t('idv.failure.attempts_html', count: @remaining_submit_attempts) %></p>
+  <p>
+    <% if @stepdown_retry %>
+      <%= t(
+            'idv.failure.sessions.stepdown_attempts_html',
+            sp_name: decorated_sp_session.sp_name,
+          ) %>
+    <% else %>
+      <%= t('idv.failure.attempts_html', count: @remaining_submit_attempts) %>
+    <% end %>
+  </p>
 
   <% c.with_action_button(
        url: @try_again_path,

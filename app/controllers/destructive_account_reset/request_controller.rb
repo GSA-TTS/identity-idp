@@ -20,7 +20,7 @@ module DestructiveAccountReset
       unless account_reset_max_attempts_exceeded? || rate_limiter.limited?
         return redirect_to(login_two_factor_options_url) if !create_account_reset_request.success?
       end
-      flash[:email] = current_user.email_addresses.take.email
+      flash[:email] = current_user.last_sign_in_email_address.email
 
       redirect_to account_reset_confirm_request_url
     end

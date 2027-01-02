@@ -7,38 +7,35 @@ module SignUp
 
     before_action :find_user_with_confirmation_token
     before_action :confirm_user_needs_sign_up_confirmation
+    before_action :remember_email_address_for_ab_test
     before_action :log_validator_result
     before_action :stop_if_invalid_token
     before_action :store_sp_metadata_in_session, only: [:create]
 
     def create
-      clear_setup_piv_cac_from_sign_in
-      process_successful_confirmation
+      process_successful_confirmation(@confirmation_token)
     rescue ActiveRecord::RecordNotUnique
       process_already_confirmed_user
     end
 
     private
 
+    # Kept apart from sign_up_email_fingerprint, which is only for browsers that asked for the email
+    def remember_email_address_for_ab_test
+      session[:sign_up_link_email_fingerprint] = @email_address&.email_fingerprint
+    end
+
     def log_validator_result
-      analytics.user_registration_email_confirmation(**email_confirmation_token_validator_result)
-      attempts_api_tracker.user_registration_email_confirmed(
-        success: email_confirmation_token_validator_result.success?,
-        email: @email_address&.email.presence,
-        failure_reason: attempts_api_tracker.parse_failure_reason(
-          email_confirmation_token_validator_result,
-        ),
-      )
+      log_email_confirmation(confirmation_method: :link, same_browser: same_browser?)
     end
 
-    def clear_setup_piv_cac_from_sign_in
-      session.delete(:needs_to_setup_piv_cac_after_sign_in)
-    end
-
-    def process_successful_confirmation
-      process_valid_confirmation_token
-      session[:sign_in_flow] ||= :create_account
-      redirect_to sign_up_enter_password_url(confirmation_token: @confirmation_token)
+    # Whether this browser asked for the email. The session shows that for as long as it lasts. The
+    # device cookie shows it for longer, but only for the browser that first used the address.
+    # @return [Boolean,nil]
+    def same_browser?
+      return if @email_address.blank?
+      return true if session[:sign_up_email_fingerprint] == @email_address.email_fingerprint
+      cookies[:device].present? && @user.devices.exists?(cookie_uuid: cookies[:device])
     end
 
     def store_sp_metadata_in_session
