@@ -23,11 +23,17 @@ class NdsDesignSystemImageUrls < Propshaft::Compiler
   ASSET_DIRECTORIES = 'nds-icons|commit-mono|inter'
   URL_PATTERN =
     %r{url\(\s*(["']?)\.\./\.\./(?:img|fonts)/((?:#{ASSET_DIRECTORIES})/[^"'\s)]+)\1\s*\)}
+  # The design system's own Inter faces. app/assets/stylesheets/nds/_fonts.scss declares the same
+  # faces with the characters that each one has. The design system's faces apply to every character,
+  # so a Chinese page would download all of them just to find out that Inter has no Chinese.
+  INTER_FACE_PATTERN = %r{@font-face\s*\{[^{}]*\.\./\.\./fonts/inter/[^{}]*\}}
 
   def compile(asset, input)
     return input unless BUNDLES.include?(asset.logical_path.to_s)
 
-    input.gsub(URL_PATTERN) { %[url("/#{::Regexp.last_match(2)}")] }
+    input.gsub(INTER_FACE_PATTERN, '').gsub(URL_PATTERN) do
+      %[url("/#{::Regexp.last_match(2)}")]
+    end
   end
 
   # Lets the bundles' digests change when a referenced icon changes, as for other asset URLs.
