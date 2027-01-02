@@ -79,7 +79,7 @@ module TokenExchange
 
     def payload(issued_at:, expires_at:)
       {
-        iss: IdentityConfig.store.domain_name,
+        iss: Rails.application.routes.url_helpers.root_url,
         sub: target_identity.uuid,
         aud: target_issuer,
         exp: expires_at,
