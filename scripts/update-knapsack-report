@@ -1,8 +1,9 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Replaces knapsack_rspec_report.json with the per-file spec timings that the `coverage` job
-# produced for the latest pipeline on main, so that knapsack can balance the spec shards.
+# Replaces knapsack_rspec_report.json with the per-file spec timings that the
+# `merge_rspec_reports` job produced for the latest pipeline on main, so that knapsack can balance
+# the spec shards.
 #
 # Requires a GitLab personal access token with `read_api` scope:
 #
@@ -20,7 +21,7 @@ abort 'Error: Set GITLAB_TOKEN to a GitLab token with read_api scope' if token.t
 
 uri = URI(
   "#{GITLAB_API}/projects/#{URI.encode_www_form_component(PROJECT)}" \
-  "/jobs/artifacts/main/raw/#{REPORT_PATH}?job=coverage",
+  "/jobs/artifacts/main/raw/#{REPORT_PATH}?job=merge_rspec_reports",
 )
 response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https') do |http|
   http.get(uri.request_uri, 'PRIVATE-TOKEN' => token)

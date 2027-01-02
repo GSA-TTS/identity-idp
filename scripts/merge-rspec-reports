@@ -1,0 +1,38 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Merges the JSON reports that the parallel `specs` jobs wrote to rspec_json/ into:
+#
+# - rspec_json/rspec.json, which `alert_main_test` reads to find out if any spec failed
+# - knapsack_rspec_report.json, the time each spec file took, which balances the spec shards
+#   (see scripts/update-knapsack-report)
+
+require 'json'
+
+MERGED_REPORT = 'rspec_json/rspec.json'
+KNAPSACK_REPORT = 'knapsack_rspec_report.json'
+SPEC_FILENAME = %r{\A(?:\./)?(?<filename>[-\w/.]+?\.rb)}
+
+files = Dir['rspec_json/*.json'].sort - [MERGED_REPORT]
+abort 'Error: No reports found in rspec_json/' if files.empty?
+
+reports = files.map { |file| JSON.parse(File.read(file)) }
+examples = reports.flat_map { |report| report['examples'] }
+total = ->(count) { reports.sum { |report| report['summary'][count] } }
+summary = {
+  'example_count' => total['example_count'],
+  'failure_count' => total['failure_count'],
+  'pending_count' => total['pending_count'],
+  'errors_outside_of_examples_count' => total['errors_outside_of_examples_count'],
+}
+
+File.write(MERGED_REPORT, JSON.generate('examples' => examples, 'summary' => summary))
+
+timings = examples
+  .group_by { |example| SPEC_FILENAME.match(example['id'])[:filename] }
+  .transform_values { |file_examples| file_examples.sum { |example| example['run_time'] } }
+
+File.write(KNAPSACK_REPORT, JSON.pretty_generate(timings.sort.to_h))
+
+puts "Merged #{reports.size} reports: #{summary['example_count']} examples, " \
+     "#{summary['failure_count']} failures"

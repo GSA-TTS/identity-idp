@@ -185,7 +185,14 @@ RSpec.describe ReportMailer, type: :mailer do
         attachment = mail.attachments.first
         expect(attachment.filename).to eq('report.xlsx')
 
-        xlsx = SimpleXlsxReader.parse(attachment.read)
+        # SimpleXlsxReader reads two entries of the archive at once, which rubyzip 3.9 can't do from
+        # memory. This can go back to parsing the attachment directly with rubyzip 3.10.2 or later.
+        file = Tempfile.new(['report', '.xlsx'], binmode: true)
+        file.write(attachment.read)
+        file.close
+        allow(SimpleXlsxReader::Zip).to receive(:open_buffer).and_return(Zip::File.open(file.path))
+
+        xlsx = SimpleXlsxReader.open(file.path)
         expect(xlsx.sheets.map(&:name)).to(
           eq(['Table 1', 'Custom Table 2', 'Custom Table 3 With Very Long N']),
           'truncates sheet names to fit within 31-byte XLSX limit',
