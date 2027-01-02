@@ -220,6 +220,18 @@ RSpec.describe TwoFactorAuthentication::BackupCodeVerificationController do
           .not_to include(a_string_including('multiple attributes with the same name'))
       end
 
+      it 'describes the backup code field with its error message' do
+        post :create, params: payload
+
+        doc = Nokogiri::HTML5(response.body)
+        field = doc.at_css('#backup_code_verification_form_backup_code')
+        error = doc.at_css('.usa-error-message')
+        expect(error).to be_present
+        describedby = field['aria-describedby'].to_s.split
+        expect(describedby).to include(error['id'])
+        expect(describedby).to all(satisfy { |id| doc.at_css("[id='#{id}']") })
+      end
+
       context 'when the attempts are rate limited' do
         before do
           user.second_factor_attempts_count =

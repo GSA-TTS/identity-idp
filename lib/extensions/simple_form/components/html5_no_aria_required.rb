@@ -18,7 +18,29 @@ module SimpleForm
         else
           input_html_options[:'aria-invalid'] = has_errors? || nil
         end
+        link_error_message
         nil
+      end
+
+      private
+
+      # Give the error message that the wrapper renders under the field an id, and add it to the
+      # field's aria-describedby, so that screen readers read the error with the field. Fields
+      # that name their own error element (ValidatedFieldComponent) already do this.
+      def link_error_message
+        return if !has_errors? || options[:error] == false || options.dig(:error_html, :id)
+
+        error_id = "#{error_id_prefix}_error"
+        options[:error_html] = (options[:error_html] || {}).merge(id: error_id)
+        aria = input_html_options[:aria].is_a?(Hash) ? input_html_options[:aria] : {}
+        input_html_options[:aria] = aria.merge(
+          describedby: [*aria[:describedby], error_id].join(' '),
+        )
+      end
+
+      def error_id_prefix
+        input_html_options[:id].presence ||
+          "#{@builder.object_name}_#{attribute_name}".gsub(/\]\[|[^-a-zA-Z0-9:.]/, '_').squeeze('_')
       end
     end
   end
