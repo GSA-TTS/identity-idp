@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_060100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "citext"
   enable_extension "pg_catalog.plpgsql"
@@ -278,10 +278,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_150100) do
     t.datetime "pending_agent_proofed_user_at", comment: "sensitive=false"
     t.boolean "mdl_enabled", comment: "sensitive=false"
     t.bigint "profile_id", comment: "sensitive=false"
+    t.string "socure_riskos_eval_id", comment: "sensitive=false"
     t.index ["passport_status"], name: "idx_document_capture_sessions_on_passport_status_null_doc_type", where: "((document_type_requested IS NULL) AND (passport_status IS NOT NULL))"
     t.index ["profile_id"], name: "index_document_capture_sessions_on_profile_id"
     t.index ["result_id"], name: "index_document_capture_sessions_on_result_id"
     t.index ["socure_docv_transaction_token"], name: "index_socure_docv_transaction_token", unique: true
+    t.index ["socure_riskos_eval_id"], name: "index_document_capture_sessions_on_socure_riskos_eval_id", unique: true
     t.index ["user_id", "pending_agent_proofed_user_at"], name: "idx_on_user_id_pending_agent_proofed_user_at_9c062ecb7b"
     t.index ["user_id"], name: "index_document_capture_sessions_on_user_id"
     t.index ["uuid"], name: "index_document_capture_sessions_on_uuid"

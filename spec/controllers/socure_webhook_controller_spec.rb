@@ -122,6 +122,7 @@ RSpec.describe SocureWebhookController do
           expect(response).to have_http_status(:ok)
           expect(@analytics).to have_logged_event(
             :idv_doc_auth_socure_webhook_received,
+            socure_api: 'legacy',
             created_at: '2020-01-01T00:00:00Z',
             customer_user_id:,
             docv_transaction_token: event_docv_transaction_token,
@@ -130,6 +131,23 @@ RSpec.describe SocureWebhookController do
             reference_id:,
             user_id: dcs.user.uuid,
           )
+        end
+
+        context 'when the capture started on RiskOS' do
+          let(:event_type) { 'SESSION_COMPLETE' }
+
+          it 'leaves the capture to the RiskOS webhook' do
+            dcs.update!(socure_riskos_eval_id: 'eval-id')
+
+            post :create, params: webhook_body
+
+            expect(response).to have_http_status(:ok)
+            expect(SocureDocvResultsJob).to_not have_received(:perform_later)
+            expect(dcs.reload.socure_docv_capture_app_url).to be_present
+            expect(
+              RateLimiter.new(user: dcs.user, rate_limit_type: :idv_doc_auth).attempts,
+            ).to eq(0)
+          end
         end
 
         it 'returns OK with an older secret key' do
@@ -157,6 +175,7 @@ RSpec.describe SocureWebhookController do
             expect(response).to have_http_status(:ok)
             expect(@analytics).to have_logged_event(
               :idv_doc_auth_socure_webhook_received,
+              socure_api: 'legacy',
               created_at: '2020-01-01T00:00:00Z',
               customer_user_id:,
               docv_transaction_token: dcs.socure_docv_transaction_token,
@@ -179,6 +198,7 @@ RSpec.describe SocureWebhookController do
               expect(response).to have_http_status(:ok)
               expect(@analytics).to have_logged_event(
                 :idv_doc_auth_socure_webhook_received,
+                socure_api: 'legacy',
                 created_at: webhook_body[:event][:created],
                 customer_user_id:,
                 docv_transaction_token: dcs.socure_docv_transaction_token,

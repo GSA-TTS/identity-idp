@@ -61,6 +61,16 @@ RSpec.describe Proofing::Socure::Riskos::Proofers::KycProofer do
         /900-66-9999|1970-01-02|Matchedfirst|99 Previous Rd|2025550199|bestMatchedEntity/,
       )
     end
+
+    it 'cannot read what Socure knows about the matched person' do
+      response = Proofing::Socure::Riskos::Responses::KycResponse.new(
+        evaluation: Proofing::Socure::Riskos::Evaluation.new(evaluation),
+        check: Proofing::Socure::Riskos::Enrichment.new(check),
+      )
+
+      expect(kyc_plus['bestMatchedEntity']).to be_present
+      expect(response.send(:kyc, 'bestMatchedEntity')).to be_nil
+    end
   end
 
   context 'when the workflow runs Verify' do

@@ -37,9 +37,14 @@ module DocAuth
             reference_id:,
             image_types_present: image_types_present(result),
             passport_book: !!@passport_book,
+            socure_api:,
           )
         rescue StandardError => e
           NewRelic::Agent.notice_error(e)
+        end
+
+        def socure_api
+          Proofing::Socure::ApiSelector::LEGACY
         end
 
         def image_types_present(result)
@@ -56,7 +61,7 @@ module DocAuth
 
         def handle_http_response(http_response)
           image_files = {}
-          Zip::File.open_buffer(http_response.body).entries.each do |entry|
+          zip_entries(http_response.body).each do |entry|
             raise 'File too large when extracted' if entry.size > MAX_IMAGE_SIZE
             raise 'Too many files' if image_files.keys.count > 3
             param_name = entry_name_to_type[entry.name]
@@ -66,6 +71,10 @@ module DocAuth
           end
 
           Idv::IdvImages.new(image_files, binary_image: true)
+        end
+
+        def zip_entries(body)
+          Zip::File.open_buffer(body).entries
         end
 
         def entry_name_to_type

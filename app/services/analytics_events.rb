@@ -1679,6 +1679,7 @@ module AnalyticsEvents
   # @param [Boolean] opted_in_to_in_person_proofing User opted into in person proofing
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
   #   SDK upgrades
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   def idv_doc_auth_document_capture_polling_wait_visited(
     flow_path:,
     step:,
@@ -1689,6 +1690,7 @@ module AnalyticsEvents
     skip_hybrid_handoff: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -1702,6 +1704,7 @@ module AnalyticsEvents
       selfie_check_required:,
       opted_in_to_in_person_proofing:,
       acuant_sdk_upgrade_ab_test_bucket:,
+      socure_api:,
       **extra,
     )
   end
@@ -1721,6 +1724,7 @@ module AnalyticsEvents
   #   SDK upgrades
   # @param [Boolean] stored_result_present Whether a stored result was present
   # @param [Boolean] opted_in_to_in_person_proofing User opted into in person proofing
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   def idv_doc_auth_document_capture_submitted(
     success:,
     step:,
@@ -1734,6 +1738,7 @@ module AnalyticsEvents
     redo_document_capture: nil,
     skip_hybrid_handoff: nil,
     stored_result_present: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -1750,6 +1755,7 @@ module AnalyticsEvents
       flow_path:,
       opted_in_to_in_person_proofing:,
       stored_result_present:,
+      socure_api:,
       **extra,
     )
   end
@@ -2093,12 +2099,14 @@ module AnalyticsEvents
   # @param [String] docv_transaction_token The docvTransactionToken received from Socure
   # @param [Boolean] skip_hybrid_handoff Whether the user skipped the hybrid handoff A/B test
   # @param [Boolean] opted_in_to_in_person_proofing Whether the user opted into in-person proofing
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   def idv_doc_auth_socure_error_visited(
     error_code:,
     remaining_submit_attempts:,
     docv_transaction_token: nil,
     skip_hybrid_handoff: nil,
     opted_in_to_in_person_proofing: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -2108,17 +2116,22 @@ module AnalyticsEvents
       docv_transaction_token:,
       skip_hybrid_handoff:,
       opted_in_to_in_person_proofing:,
+      socure_api:,
       **extra,
     )
   end
 
   # @param [String] created_at The created timestamp received from Socure
-  # @param [String] customer_user_id The customerUserId received from Socure
+  # @param [String] customer_user_id The customerUserId received from Socure. RiskOS webhooks do not
+  #   have it, so for those it is the one we sent.
   # @param [String] docv_transaction_token The docvTransactionToken received from Socure
   # @param [String] event_type The eventType received from Socure
   # @param [String] issuer The issuer of the Service Provider requesting IdV
-  # @param [String] reference_id The referenceId received from Socure
+  # @param [String, nil] reference_id The referenceId from Socure. RiskOS sends eval_id instead
   # @param [String] user_id The uuid of the user using Socure
+  # @param [String, nil] eval_id RiskOS evaluation the webhook is about
+  # @param [String, nil] capture_progress How far the user is in a RiskOS capture
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   def idv_doc_auth_socure_webhook_received(
     created_at:,
     customer_user_id:,
@@ -2127,6 +2140,9 @@ module AnalyticsEvents
     issuer:,
     reference_id:,
     user_id:,
+    eval_id: nil,
+    capture_progress: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -2138,6 +2154,9 @@ module AnalyticsEvents
       issuer:,
       reference_id:,
       user_id:,
+      eval_id:,
+      capture_progress:,
+      socure_api:,
       **extra,
     )
   end
@@ -2465,6 +2484,7 @@ module AnalyticsEvents
   # @param [String] selfie_image_fingerprint Fingerprint of selfie image data
   # @param ["Passport","DriversLicense"] document_type_requested Document capture user flow
   # @param [Hash] classification_info document image side information, issuing country and type etc
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   # The PII that came back from the document capture vendor was validated
   def idv_doc_auth_submitted_pii_validation(
     success:,
@@ -2487,6 +2507,7 @@ module AnalyticsEvents
     selfie_image_fingerprint: nil,
     classification_info: nil,
     document_type_requested: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -2511,6 +2532,7 @@ module AnalyticsEvents
       classification_info:,
       liveness_checking_required:,
       document_type_requested:,
+      socure_api:,
       **extra,
     )
   end
@@ -2790,6 +2812,7 @@ module AnalyticsEvents
   # @param [String] errors The DocAuth response error for failure
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
   #   correlation id, and transaction id
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   def idv_dos_passport_verification(
     success:,
     submit_attempts:,
@@ -2805,6 +2828,7 @@ module AnalyticsEvents
     error_reason: nil,
     errors: nil,
     proofing_agent: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -2823,6 +2847,7 @@ module AnalyticsEvents
       errors:,
       exception:,
       proofing_agent:,
+      socure_api:,
       **extra,
     )
   end
@@ -6496,6 +6521,8 @@ module AnalyticsEvents
   # @param [String] socure_msg Socure's status message for interal errors on their side.
   # @param [String] use_case_key name of requested DocV flow
   # @param [Hash] error_redirect hash for error redirect (url and method)
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
+  # @param [String, nil] eval_id RiskOS evaluation for this capture
   # The request for socure verification was sent
   def idv_socure_document_request_submitted(
     success:,
@@ -6523,6 +6550,8 @@ module AnalyticsEvents
     socure_msg: nil,
     use_case_key: nil,
     error_redirect: nil,
+    socure_api: nil,
+    eval_id: nil,
     **extra
   )
     track_event(
@@ -6552,6 +6581,8 @@ module AnalyticsEvents
       socure_msg:,
       use_case_key:,
       error_redirect:,
+      socure_api:,
+      eval_id:,
       **extra,
     )
   end
@@ -6572,6 +6603,7 @@ module AnalyticsEvents
   # @param [String] reference_id Socure reference ID the images were requested for
   # @param [Array<Symbol>] image_types_present Image types returned (front, back, passport, selfie)
   # @param [Boolean] passport_book Whether the document was a passport book
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   # Images were requested from Socure for a completed DocV transaction
   def idv_socure_images_requested(
     http_status:,
@@ -6579,6 +6611,7 @@ module AnalyticsEvents
     reference_id:,
     image_types_present:,
     passport_book:,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -6588,6 +6621,7 @@ module AnalyticsEvents
       reference_id:,
       image_types_present:,
       passport_book:,
+      socure_api:,
       **extra,
     )
   end
@@ -6741,6 +6775,8 @@ module AnalyticsEvents
   # @param [Hash] reason_codes socure internal reason codes for accept reject decision
   # @param [String] reference_id socure internal id for transaction
   # @param [Integer] remaining_submit_attempts (previously called "remaining_attempts")
+  # @param [Hash, nil] socure_riskos RiskOS evaluation ID, workflow, decision and tags, when RiskOS
+  #   verified the document. The decision is for comparison only and does not affect success
   # @param [String] state state of ID
   # @param [Integer] submit_attempts Times that user has tried submitting (previously called
   # @param [String] user_id internal id of socure user
@@ -6750,6 +6786,7 @@ module AnalyticsEvents
   # @param [String] vendor_status Socure's request status (used for errors)
   # @param [String] vendor_status_message socure's error message (used for errors)
   # @param [String] zip_code zip code from state issued ID
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
   # The request for socure verification was sent
   def idv_socure_verification_data_requested(
     success:,
@@ -6781,11 +6818,13 @@ module AnalyticsEvents
     liveness_enabled: nil,
     reference_id: nil,
     reason_codes: nil,
+    socure_riskos: nil,
     state: nil,
     user_id: nil,
     vendor_status: nil,
     vendor_status_message: nil,
     zip_code: nil,
+    socure_api: nil,
     **extra
   )
     track_event(
@@ -6816,6 +6855,7 @@ module AnalyticsEvents
       reason_codes:,
       reference_id:,
       remaining_submit_attempts:,
+      socure_riskos:,
       state:,
       submit_attempts:,
       user_id:,
@@ -6824,15 +6864,22 @@ module AnalyticsEvents
       vendor_status:,
       vendor_status_message:,
       zip_code:,
+      socure_api:,
       **extra,
     )
   end
 
   # @param [String] docv_transaction_token The docvTransactionToken received from Socure
-  def idv_socure_verification_webhook_missing(docv_transaction_token: nil, **extra)
+  # @param ["legacy", "riskos"] socure_api Socure API that handled this capture
+  def idv_socure_verification_webhook_missing(
+    docv_transaction_token: nil,
+    socure_api: nil,
+    **extra
+  )
     track_event(
       :idv_socure_verification_webhook_missing,
       docv_transaction_token:,
+      socure_api:,
       **extra,
     )
   end

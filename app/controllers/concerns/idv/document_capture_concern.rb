@@ -118,11 +118,47 @@ module Idv
       end
     end
 
-    def fetch_synchronous_docv_result
-      SocureDocvResultsJob.perform_now(
-        document_capture_session_uuid:,
-        async: false,
+    # @param [User] user the person capturing their document
+    # @return [Class] the document request for the Socure API this capture should use
+    def socure_document_request_class(user:)
+      riskos_request_class = DocAuth::Socure::Riskos::DocumentRequest
+      available = riskos_request_class.available_for?(
+        document_capture_session:,
+        liveness_checking_required: resolved_authn_context_result.facial_match?,
       )
+
+      if available && Proofing::Socure::ApiSelector.riskos?(product: :docv, user_uuid: user&.uuid)
+        riskos_request_class
+      else
+        DocAuth::Socure::Requests::DocumentRequest
+      end
+    end
+
+    # @param [String, nil] eval_id RiskOS evaluation for this capture. nil on the legacy API.
+    def assign_riskos_evaluation(eval_id)
+      document_capture_session.socure_riskos_eval_id = eval_id
+      return if eval_id.blank? || socure_capture_rate_limiter.limited?
+
+      # RiskOS takes longer to return a result than the legacy API. Forget the last attempt's
+      # result, or the wait page would show it while the new one is still on its way.
+      document_capture_session.result_id = nil
+    end
+
+    def fetch_synchronous_docv_result
+      eval_id = document_capture_session.socure_riskos_eval_id
+
+      if eval_id.present?
+        SocureRiskosEvaluationJob.perform_now(
+          document_capture_session_uuid:,
+          eval_id:,
+          async: false,
+        )
+      else
+        SocureDocvResultsJob.perform_now(
+          document_capture_session_uuid:,
+          async: false,
+        )
+      end
     end
 
     def track_socure_document_request_event(document_request:, document_response:, timer:)
@@ -140,6 +176,8 @@ module Idv
         docv_transaction_token: response_hash.dig(:data, :docvTransactionToken),
         socure_status: response_hash[:status],
         socure_msg: response_hash[:msg],
+        socure_api: document_request.socure_api,
+        eval_id: response_hash[:eval_id],
       }
       analytics_hash = log_extras
         .merge(analytics_arguments)
@@ -158,6 +196,10 @@ module Idv
     end
 
     private
+
+    def socure_capture_rate_limiter
+      RateLimiter.new(user: document_capture_session.user, rate_limit_type: :idv_doc_auth)
+    end
 
     def validation_requirements_met?
       if document_capture_session.document_images_sharing_skip_doc_auth_post_validations?

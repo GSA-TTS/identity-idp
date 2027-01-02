@@ -541,6 +541,34 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
         expect(response).to redirect_to(no_url_socure_route)
       end
     end
+    context 'with RiskOS' do
+      let(:riskos_session) { document_capture_session }
+
+      it_behaves_like 'a document capture page that can use RiskOS'
+
+      context 'when the user is rate limited' do
+        it 'keeps the last result, which the desktop page needs to show the limit' do
+          allow(IdentityConfig.store).to receive_messages(
+            socure_riskos_enabled: true,
+            socure_riskos_docv_percent: 100,
+            socure_riskos_docv_use_case_key_id_only: 'id_only',
+          )
+          reload_ab_tests
+          stub_request(:post, 'https://riskos.sandbox.socure.test/api/evaluation').to_return(
+            status: 201,
+            body: SocureRiskosFixtures.evaluation(:docv_paused).to_json,
+            headers: { 'Content-Type' => 'application/json' },
+          )
+          document_capture_session.update!(result_id: 'last-result')
+          RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+
+          get :show
+
+          expect(document_capture_session.reload.result_id).to eq('last-result')
+        end
+      end
+    end
+
     context 'reuse of valid capture app urls when appropriate' do
       let(:fake_capture_app_url) { 'https://verify.socure.test/fake_capture_app' }
       let(:socure_capture_app_url) { 'https://verify.socure.test/' }

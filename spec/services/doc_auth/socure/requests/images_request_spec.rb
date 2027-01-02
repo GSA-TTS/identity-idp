@@ -92,6 +92,7 @@ RSpec.describe DocAuth::Socure::Requests::ImagesRequest do
 
       expect(analytics).to have_logged_event(
         :idv_socure_images_requested,
+        socure_api: 'legacy',
         http_status: 200,
         user_id: user.uuid,
         reference_id:,
@@ -121,6 +122,7 @@ RSpec.describe DocAuth::Socure::Requests::ImagesRequest do
 
         expect(analytics).to have_logged_event(
           :idv_socure_images_requested,
+          socure_api: 'legacy',
           http_status: 200,
           user_id: user.uuid,
           reference_id:,
@@ -161,6 +163,7 @@ RSpec.describe DocAuth::Socure::Requests::ImagesRequest do
 
         expect(analytics).to have_logged_event(
           :idv_socure_images_requested,
+          socure_api: 'legacy',
           http_status: 403,
           user_id: user.uuid,
           reference_id:,
@@ -217,6 +220,7 @@ RSpec.describe DocAuth::Socure::Requests::ImagesRequest do
 
         expect(analytics).to have_logged_event(
           :idv_socure_images_requested,
+          socure_api: 'legacy',
           user_id: user.uuid,
           reference_id:,
           image_types_present: [],

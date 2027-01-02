@@ -559,12 +559,21 @@ RSpec.describe DocumentCaptureSession do
     end
   end
 
+  describe '#socure_api' do
+    it 'is the API that the capture started on' do
+      expect(build(:document_capture_session).socure_api).to eq('legacy')
+      expect(build(:document_capture_session, socure_riskos_eval_id: 'id').socure_api)
+        .to eq('riskos')
+    end
+  end
+
   describe '#request_passport_book!' do
     it 'sets the correct attributes for a requested passport' do
       record = build(
         :document_capture_session,
         socure_docv_capture_app_url: 'hello',
         socure_docv_transaction_token: 'world',
+        socure_riskos_eval_id: 'eval-id',
       )
 
       record.request_passport_book!
@@ -575,6 +584,7 @@ RSpec.describe DocumentCaptureSession do
         doc_auth_vendor: nil,
         socure_docv_capture_app_url: nil,
         socure_docv_transaction_token: nil,
+        socure_riskos_eval_id: nil,
       )
 
       expect(record.passport_requested?).to eq(true)
@@ -592,6 +602,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_passport_book!
@@ -602,6 +613,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
       end
     end
@@ -614,6 +626,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_passport_book!
@@ -624,6 +637,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
       end
     end
@@ -636,6 +650,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_passport_book!
@@ -646,6 +661,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: nil,
           socure_docv_capture_app_url: nil,
           socure_docv_transaction_token: nil,
+          socure_riskos_eval_id: nil,
         )
       end
     end
@@ -657,6 +673,7 @@ RSpec.describe DocumentCaptureSession do
         :document_capture_session,
         socure_docv_capture_app_url: 'hello',
         socure_docv_transaction_token: 'world',
+        socure_riskos_eval_id: 'eval-id',
       )
 
       record.request_passport_card!
@@ -667,6 +684,7 @@ RSpec.describe DocumentCaptureSession do
         doc_auth_vendor: nil,
         socure_docv_capture_app_url: nil,
         socure_docv_transaction_token: nil,
+        socure_riskos_eval_id: nil,
       )
 
       expect(record.passport_requested?).to eq(true)
@@ -684,6 +702,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_passport_card!
@@ -694,6 +713,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
       end
     end
@@ -706,6 +726,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_passport_card!
@@ -716,6 +737,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
       end
     end
@@ -728,6 +750,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_passport_card!
@@ -738,6 +761,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: nil,
           socure_docv_capture_app_url: nil,
           socure_docv_transaction_token: nil,
+          socure_riskos_eval_id: nil,
         )
       end
     end
@@ -750,6 +774,7 @@ RSpec.describe DocumentCaptureSession do
           :document_capture_session,
           socure_docv_capture_app_url: 'hello',
           socure_docv_transaction_token: 'world',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_state_id!
@@ -760,6 +785,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: nil,
           socure_docv_capture_app_url: nil,
           socure_docv_transaction_token: nil,
+          socure_riskos_eval_id: nil,
         )
 
         expect(record.passport_requested?).to eq(false)
@@ -776,6 +802,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_state_id!
@@ -786,6 +813,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         expect(record.passport_requested?).to eq(false)
@@ -802,6 +830,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_state_id!
@@ -812,6 +841,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: nil,
           socure_docv_capture_app_url: nil,
           socure_docv_transaction_token: nil,
+          socure_riskos_eval_id: nil,
         )
 
         expect(record.passport_requested?).to eq(false)
@@ -828,6 +858,7 @@ RSpec.describe DocumentCaptureSession do
           :document_capture_session,
           socure_docv_capture_app_url: 'hello',
           socure_docv_transaction_token: 'world',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_mdl!
@@ -838,6 +869,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: nil,
           socure_docv_capture_app_url: nil,
           socure_docv_transaction_token: nil,
+          socure_riskos_eval_id: nil,
         )
 
         expect(record.passport_requested?).to eq(false)
@@ -854,6 +886,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_mdl!
@@ -864,6 +897,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         expect(record.mdl_requested?).to eq(true)
@@ -880,6 +914,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: 'a vendor',
           socure_docv_capture_app_url: 'some-url',
           socure_docv_transaction_token: '12345',
+          socure_riskos_eval_id: 'eval-id',
         )
 
         record.request_mdl!
@@ -890,6 +925,7 @@ RSpec.describe DocumentCaptureSession do
           doc_auth_vendor: nil,
           socure_docv_capture_app_url: nil,
           socure_docv_transaction_token: nil,
+          socure_riskos_eval_id: nil,
         )
 
         expect(record.passport_requested?).to eq(false)

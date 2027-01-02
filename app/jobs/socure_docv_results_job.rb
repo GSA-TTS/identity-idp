@@ -6,10 +6,17 @@ class SocureDocvResultsJob < ApplicationJob
   attr_reader :document_capture_session_uuid, :async, :docv_transaction_token_override
 
   # @param [String] document_capture_session_uuid
-  def perform(document_capture_session_uuid:, async: true, docv_transaction_token_override: nil)
+  # @param [String, nil] riskos_eval_id evaluation to get the result from, for RiskOS captures
+  def perform(
+    document_capture_session_uuid:,
+    async: true,
+    docv_transaction_token_override: nil,
+    riskos_eval_id: nil
+  )
     @document_capture_session_uuid = document_capture_session_uuid
     @async = async
     @docv_transaction_token_override = docv_transaction_token_override
+    @riskos_eval_id = riskos_eval_id || document_capture_session&.socure_riskos_eval_id
 
     raise "DocumentCaptureSession not found: #{document_capture_session_uuid}" unless
       document_capture_session
@@ -118,6 +125,14 @@ class SocureDocvResultsJob < ApplicationJob
 
   private
 
+  attr_reader :riskos_eval_id
+
+  def socure_api
+    riskos_eval_id.present? ?
+      Proofing::Socure::ApiSelector::RISKOS :
+      Proofing::Socure::ApiSelector::LEGACY
+  end
+
   def record_attempt(
     docv_result_response:,
     failure_reason: nil,
@@ -129,7 +144,7 @@ class SocureDocvResultsJob < ApplicationJob
     pii_from_doc = docv_result_response.pii_from_doc.to_h || {}
 
     if (doc_escrow_enabled? || persist_artifacts) &&
-       docv_result_response.instance_of?(DocAuth::Socure::Responses::DocvResultResponse) &&
+       docv_result_response.is_a?(DocAuth::Socure::Responses::DocvResultResponse) &&
        !docv_result_response.document_type_mdl?
 
       if persist_artifacts
@@ -148,6 +163,7 @@ class SocureDocvResultsJob < ApplicationJob
         docv_transaction_token: document_capture_session.socure_docv_transaction_token,
         encrypted_document_metadata:,
       }
+      job_data[:riskos_eval_id] = riskos_eval_id if riskos_eval_id.present?
 
       image_data = job_data[:image_storage_data].values.reduce({}, :merge)
       if IdentityConfig.store.ruby_workers_idv_enabled
@@ -279,6 +295,7 @@ class SocureDocvResultsJob < ApplicationJob
         async:,
         pii_like_keypaths: [[:pii]],
         issuer: document_capture_session.issuer,
+        socure_api:,
       ).except(:attention_with_barcode, :selfie_live, :selfie_quality_good, :selfie_status),
     )
   end
@@ -290,11 +307,20 @@ class SocureDocvResultsJob < ApplicationJob
         remaining_submit_attempts:,
         flow_path: nil,
         liveness_checking_required: nil,
+        socure_api:,
       ),
     )
   end
 
   def socure_document_verification_result
+    if riskos_eval_id.present?
+      return DocAuth::Socure::Riskos::DocvResultRequest.new(
+        document_capture_session:,
+        eval_id: riskos_eval_id,
+        max_retries: async ? Proofing::Socure::Riskos::Client::MAX_RETRIES : 0,
+      ).fetch
+    end
+
     DocAuth::Socure::Requests::DocvResultRequest.new(
       customer_user_id: user_uuid,
       document_capture_session_uuid:,
@@ -362,6 +388,7 @@ class SocureDocvResultsJob < ApplicationJob
       remaining_submit_attempts:,
       submit_attempts:,
       user_id: user_uuid,
+      socure_api:,
       success: response.success?,
       errors: response.errors.to_h,
       **response.extra.slice(

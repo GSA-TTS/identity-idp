@@ -1,0 +1,61 @@
+{
+  "id": "00000001-0000-4000-8000-000000000000",
+  "workflow": "docv",
+  "workflow_id": "00000002-0000-4000-8000-000000000000",
+  "workflow_version": "2.10.0",
+  "eval_source": "API",
+  "eval_id": "00000003-0000-4000-8000-000000000000",
+  "eval_start_time": "2026-12-27T05:07:03.038011381Z",
+  "eval_end_time": "2026-12-27T05:07:13.192192229Z",
+  "decision": "ACCEPT",
+  "decision_at": "2026-12-27T05:07:13.192109234Z",
+  "status": "CLOSED",
+  "sub_status": "Accept",
+  "tags": [
+    "DocV Request Error",
+    "Document Verification Error"
+  ],
+  "notes": "",
+  "review_queues": [],
+  "data_enrichments": [
+    {
+      "enrichment_name": "Socure Document Request - Default Flow",
+      "enrichment_provider": "SocureDocRequest",
+      "status_code": 400,
+      "request": {
+        "config": {
+          "documentType": "license",
+          "language": "en-us",
+          "useCaseKey": "id_only"
+        },
+        "country": "US"
+      },
+      "response": {
+        "response": "{\"status\":\"Error\",\"referenceId\":\"00000004-0000-4000-8000-000000000000\",\"msg\":\"Invalid Request\"}"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1
+    },
+    {
+      "enrichment_name": "Socure Document Verification - Default Flow",
+      "enrichment_provider": "Socure",
+      "status_code": 400,
+      "request": {
+        "modules": [
+          "documentverification"
+        ],
+        "parentTxnId": "00000003-0000-4000-8000-000000000000",
+        "riskOSId": "00000001-0000-4000-8000-000000000000",
+        "userId": "00000005-0000-4000-8000-000000000000",
+        "workflow": "docv"
+      },
+      "response": {
+        "response": "{\"status\":\"Error\",\"referenceId\":\"00000006-0000-4000-8000-000000000000\",\"data\":{\"parameters\":[\"Missing required parameters for module: DocumentVerification\"]},\"customerProfile\":{\"userId\":\"00000005-0000-4000-8000-000000000000\"},\"msg\":\"Invalid request. Please check for missing required parameters and resubmit the transaction.\"}"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1
+    }
+  ],
+  "eval_status": "evaluation_completed",
+  "environment_name": "Sandbox"
+}

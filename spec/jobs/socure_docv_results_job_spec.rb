@@ -132,6 +132,95 @@ RSpec.describe SocureDocvResultsJob do
       job.perform(document_capture_session_uuid:, async: false)
     end
 
+    context 'when the capture started on RiskOS' do
+      let(:evaluation) { SocureRiskosFixtures.evaluation(:docv_completed) }
+
+      before do
+        document_capture_session.update!(socure_riskos_eval_id: 'eval-id')
+        stub_request(
+          :get, 'https://riskos.sandbox.socure.test/api/evaluation/eval-id'
+        ).to_return do
+          {
+            status: 200,
+            body: evaluation.to_json,
+            headers: { 'Content-Type' => 'application/json' },
+          }
+        end
+      end
+
+      it 'stores a passing result after our own AAMVA check, without calling the legacy API' do
+        expect(aamva_verifier).to receive(:call)
+
+        perform
+
+        document_capture_session.reload
+        expect(document_capture_session.load_result).to have_attributes(
+          success: true,
+          aamva_status: :passed,
+          pii: hash_including(first_name: 'Jane', last_name: 'Doe'),
+        )
+        expect(document_capture_session.last_doc_auth_result).to eq('accept')
+        expect(WebMock).to_not have_requested(:post, /EmailAuthScore/)
+        expect(@analytics).to have_logged_event(
+          :idv_socure_verification_data_requested,
+          hash_including(
+            success: true,
+            vendor: 'Socure',
+            submit_attempts: 1,
+            socure_api: 'riskos',
+            socure_riskos: hash_including(workflow: 'docv', decision: 'ACCEPT'),
+          ),
+        )
+        expect(@analytics).to have_logged_event(
+          'IdV: doc auth image upload vendor pii validation',
+          hash_including(success: true, socure_api: 'riskos'),
+        )
+      end
+
+      it 'stores a failed result when Socure rejects the document but RiskOS decides ACCEPT' do
+        evaluation['data_enrichments'][1]['response']['documentVerification'].merge!(
+          'decision' => { 'value' => 'reject' },
+          'reasonCodes' => ['R819'],
+        )
+
+        perform
+
+        expect(document_capture_session.reload.load_result).to have_attributes(
+          success: false,
+          errors: { socure: { reason_codes: ['R819'] } },
+        )
+      end
+
+      context 'when document escrow is enabled' do
+        let(:doc_escrow_enabled) { true }
+
+        it 'gets the images from the same evaluation' do
+          expect(SocureImageRetrievalJob).to receive(:perform_now).with(
+            hash_including(riskos_eval_id: 'eval-id', passport_book: false),
+          )
+
+          perform
+        end
+      end
+
+      context 'when the link expired' do
+        before do
+          evaluation['data_enrichments'][0]['response']['status'] = 'SESSION_EXPIRED'
+        end
+
+        it 'stores a failed result with nothing from the document' do
+          expect(aamva_verifier).to_not receive(:call)
+
+          perform
+
+          result = document_capture_session.reload.load_result
+          expect(result).to have_attributes(success: false, errors: { network: true })
+          expect(result.pii).to be_blank
+          expect(document_capture_session.last_doc_auth_result).to be_nil
+        end
+      end
+    end
+
     context 'when we get a 200 OK back from Socure' do
       let(:expected_socure_log) do
         {
@@ -217,7 +306,7 @@ RSpec.describe SocureDocvResultsJob do
                                    'type' => 'Drivers License' },
               document_type_received: 'drivers_license',
               errors: {},
-              expiration_date: '2027-01-01',
+              expiration_date: expiration_date,
               issue_year: 2020,
               issuer: sp.issuer,
               liveness_enabled: false,
@@ -977,6 +1066,7 @@ RSpec.describe SocureDocvResultsJob do
 
                   expect(@analytics).to have_logged_event(
                     :idv_dos_passport_verification,
+                    socure_api: 'legacy',
                     success: true,
                     submit_attempts: 1,
                     remaining_submit_attempts: 3,
@@ -1064,6 +1154,7 @@ RSpec.describe SocureDocvResultsJob do
 
                     expect(@analytics).to have_logged_event(
                       :idv_dos_passport_verification,
+                      socure_api: 'legacy',
                       success: false,
                       submit_attempts: 1,
                       remaining_submit_attempts: 3,
@@ -1164,6 +1255,7 @@ RSpec.describe SocureDocvResultsJob do
 
                           expect(@analytics).to have_logged_event(
                             :idv_dos_passport_verification,
+                            socure_api: 'legacy',
                             success: true,
                             submit_attempts: 1,
                             remaining_submit_attempts: 3,
@@ -1500,7 +1592,7 @@ RSpec.describe SocureDocvResultsJob do
                                      'type' => 'Drivers License' },
                 document_type_received: 'mobile_drivers_license',
                 errors: {},
-                expiration_date: '2027-01-01',
+                expiration_date: expiration_date,
                 issue_year: 2020,
                 issuer: sp.issuer,
                 liveness_enabled: false,

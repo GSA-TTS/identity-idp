@@ -39,7 +39,7 @@ module Idv
         return if @url.present?
 
         # document request
-        document_request = DocAuth::Socure::Requests::DocumentRequest.new(
+        document_request = socure_document_request_class(user: current_user).new(
           customer_user_id: current_user.uuid,
           redirect_url: idv_socure_document_capture_update_url,
           language: I18n.locale,
@@ -74,6 +74,7 @@ module Idv
           :data,
           :url,
         )
+        assign_riskos_evaluation(document_response[:eval_id])
         document_capture_session.save
       end
 
@@ -87,7 +88,10 @@ module Idv
 
         result = handle_stored_result
         # TODO: new analytics event?
-        analytics.idv_doc_auth_document_capture_submitted(**result.to_h.merge(analytics_arguments))
+        analytics.idv_doc_auth_document_capture_submitted(
+          **result.to_h.merge(analytics_arguments),
+          socure_api: document_capture_session.socure_api,
+        )
 
         Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
           .call('socure_document_capture', :update, true)
@@ -129,7 +133,10 @@ module Idv
         return false if document_capture_session.load_result.present?
 
         # If the stored_result is nil, the job fetching the results has not completed.
-        analytics.idv_doc_auth_document_capture_polling_wait_visited(**analytics_arguments)
+        analytics.idv_doc_auth_document_capture_polling_wait_visited(
+          **analytics_arguments,
+          socure_api: document_capture_session.socure_api,
+        )
 
         if document_capture_session.socure_docv_transaction_token.blank?
           redirect_to idv_socure_document_capture_errors_url(
@@ -142,6 +149,7 @@ module Idv
         if wait_timed_out?
           analytics.idv_socure_verification_webhook_missing(
             docv_transaction_token: document_capture_session.socure_docv_transaction_token,
+            socure_api: document_capture_session.socure_api,
           )
 
           fetch_synchronous_docv_result

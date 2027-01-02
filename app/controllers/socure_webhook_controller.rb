@@ -23,6 +23,9 @@ class SocureWebhookController < ApplicationController
   private
 
   def process_webhook_event
+    # RiskOS uses the same capture service, but reports on its captures with its own webhook.
+    return if document_capture_session&.socure_riskos_eval_id.present?
+
     if event[:eventType] == 'SESSION_COMPLETE'
       increment_rate_limiter
       fetch_results
@@ -89,6 +92,7 @@ class SocureWebhookController < ApplicationController
       issuer: document_capture_session&.issuer,
       reference_id: event[:referenceId],
       user_id: user&.uuid,
+      socure_api: Proofing::Socure::ApiSelector::LEGACY,
     )
   end
 

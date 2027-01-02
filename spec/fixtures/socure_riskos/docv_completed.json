@@ -1,0 +1,155 @@
+{
+  "id": "00000001-0000-4000-8000-000000000000",
+  "workflow": "docv",
+  "workflow_id": "00000002-0000-4000-8000-000000000000",
+  "workflow_version": "2.10.0",
+  "eval_source": "API",
+  "eval_id": "00000003-0000-4000-8000-000000000000",
+  "eval_start_time": "2026-12-27T04:11:42.323571583Z",
+  "eval_end_time": "2026-12-27T04:41:53.1459961Z",
+  "decision": "ACCEPT",
+  "decision_at": "2026-12-27T04:41:53.144541037Z",
+  "status": "CLOSED",
+  "sub_status": "Accept",
+  "tags": [],
+  "notes": "",
+  "review_queues": [
+    "Default Queue"
+  ],
+  "data_enrichments": [
+    {
+      "enrichment_name": "Socure Document Request - Default Flow",
+      "enrichment_provider": "SocureDocRequest",
+      "status_code": 200,
+      "request": {
+        "config": {
+          "documentType": "license",
+          "language": "en-us"
+        },
+        "country": "US"
+      },
+      "response": {
+        "__third_party_name__": "Socure Document Request - Default Flow",
+        "data": {
+          "docvTransactionToken": "00000004-0000-4000-8000-000000000000",
+          "eventId": "00000004-0000-4000-8000-000000000000",
+          "qrCode": "data:image/png;base64,FAKE",
+          "url": "https://verify.socure.test/#/dv/00000004-0000-4000-8000-000000000000"
+        },
+        "environmentName": "Sandbox",
+        "referenceId": "00000005-0000-4000-8000-000000000000",
+        "status": "SESSION_COMPLETE"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1
+    },
+    {
+      "enrichment_name": "Socure Document Verification - Default Flow",
+      "enrichment_provider": "Socure",
+      "status_code": 200,
+      "request": {
+        "docvTransactionToken": "00000004-0000-4000-8000-000000000000",
+        "modules": [
+          "documentverification"
+        ],
+        "parentTxnId": "00000003-0000-4000-8000-000000000000",
+        "riskOSId": "00000001-0000-4000-8000-000000000000",
+        "userId": "00000006-0000-4000-8000-000000000000",
+        "workflow": "docv"
+      },
+      "response": {
+        "customerProfile": {
+          "userId": "00000006-0000-4000-8000-000000000000"
+        },
+        "documentVerification": {
+          "biometricIntelligence": {
+            "docFrontSelfieAgeDiff": 6,
+            "selfie": {
+              "eyesOpen": true,
+              "facesDetected": 1,
+              "occluded": false,
+              "predictedAge": 29,
+              "sunglasses": false
+            }
+          },
+          "captureIntelligence": {
+            "docBackAttemptCount": 1,
+            "docFrontAttemptCount": 1,
+            "selfieAttemptCount": 1
+          },
+          "decision": {
+            "name": "standard",
+            "value": "accept"
+          },
+          "digitalIntelligence": {
+            "device": {
+              "id": "00000008-0000-4000-8000-000000000000"
+            },
+            "entityProfiler": [
+              {
+                "entity": "123123123",
+                "entityType": "nationalId"
+              }
+            ]
+          },
+          "documentData": {
+            "address": "463 Mertz Motorway, Port Spencer, OH 65036",
+            "dob": "2000-05-01",
+            "documentNumber": "123456789",
+            "expirationDate": "2099-01-01",
+            "firstName": "Jane",
+            "fullName": "Jane Doe",
+            "issueDate": "2015-01-01",
+            "parsedAddress": {
+              "city": "Port Spencer",
+              "country": "USA",
+              "physicalAddress": "463 Mertz Motorway",
+              "state": "OH",
+              "zip": "65036"
+            },
+            "surName": "Doe"
+          },
+          "documentIntelligence": {
+            "documentHolderAge": 26
+          },
+          "documentType": {
+            "country": "USA",
+            "state": "NC",
+            "type": "Drivers License"
+          },
+          "reasonCodes": [
+            "I834",
+            "I845",
+            "I831",
+            "I820",
+            "I836",
+            "I838"
+          ],
+          "scores": {
+            "activeModelScore": 0.6243,
+            "activeModelVersion": "0.2.0"
+          }
+        },
+        "referenceId": "00000011-0000-4000-8000-000000000000"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1
+    },
+    {
+      "enrichment_name": "Socure Image Request - Default Flow",
+      "enrichment_provider": "SocureImageRequest",
+      "request": {
+        "referenceId": "00000011-0000-4000-8000-000000000000"
+      },
+      "is_source_cache": false,
+      "total_attempts": 1,
+      "status_code": 200,
+      "response": {
+        "docId": "fake-doc-id"
+      }
+    }
+  ],
+  "eval_status": "evaluation_completed",
+  "score": -70,
+  "environment_name": "Sandbox"
+}

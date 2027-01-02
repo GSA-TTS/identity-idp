@@ -241,4 +241,13 @@ RSpec.describe Proofing::Socure::Riskos::Client do
       )
     end
   end
+
+  describe '#fetch_documents' do
+    it 'returns the ZIP file' do
+      stub_request(:get, "#{evaluation_url}/eval-id/documents")
+        .to_return(status: 200, body: 'zip', headers: { 'Content-Type' => 'application/zip' })
+
+      expect(client.fetch_documents(eval_id: 'eval-id').body).to eq('zip')
+    end
+  end
 end
