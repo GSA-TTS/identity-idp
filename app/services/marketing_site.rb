@@ -83,6 +83,10 @@ class MarketingSite
     URI.join(BASE_URL, locale_segment, 'accessibility/').to_s
   end
 
+  def self.new_user_interface_url
+    URI.join(BASE_URL, locale_segment, 'new-user-interface/').to_s
+  end
+
   def self.help_center_article_url(category:, article:, article_anchor: '')
     if !HELP_CENTER_ARTICLES.include?("#{category}/#{article}")
       raise UnknownArticleException, "Unknown help center article category #{category}/#{article}"
