@@ -64,4 +64,12 @@ RSpec.describe NativeAppAssociationPresenter do
       )
     end
   end
+
+  describe '#android_webauthn_origins' do
+    it 'encodes each signing certificate fingerprint as an apk-key-hash origin' do
+      expect(presenter.android_webauthn_origins).to eq(
+        ['android:apk-key-hash:FG3pg8VzBlDY7rmVLzT8ZBagg0LmHb6oigSWsj_PROU'],
+      )
+    end
+  end
 end

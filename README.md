@@ -75,6 +75,7 @@ make test     # run everything
 - [A/B testing](docs/ab-testing.md)
 - [Differences from OpenID Connect](docs/openid-connect-differences.md)
 - [Attempts API definition](docs/attempts-api/openapi.yml)
+- [Passport chip in the app: production readiness](docs/passport-chip-readiness.md)
 
 **How to**
 

@@ -101,6 +101,10 @@ Rails.application.routes.draw do
   post '/api/service_provider' => 'service_provider#update'
   get '/api/service_provider/recent_errors' => 'service_provider#recent_errors'
   post '/api/verify/images' => 'idv/image_uploads#create'
+  get '/api/verify/passport_chip' => 'idv/passport_chip_reads#show'
+  post '/api/verify/passport_chip' => 'idv/passport_chip_reads#create'
+  get '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#show'
+  post '/api/verify/passport_chip/passkey' => 'idv/passport_chip_passkeys#create'
   post '/api/logger' => 'frontend_log#create'
 
   get '/robots.txt' => 'robots#index'
@@ -507,11 +511,20 @@ Rails.application.routes.draw do
       get '/hybrid_mobile/socure/document_capture_errors' => 'hybrid_mobile/socure/errors#show', as: :hybrid_mobile_socure_document_capture_errors
       get '/hybrid_mobile/choose_id_type' => 'hybrid_mobile/choose_id_type#show'
       put '/hybrid_mobile/choose_id_type' => 'hybrid_mobile/choose_id_type#update'
+      get '/hybrid_mobile/passport_chip' => 'hybrid_mobile/passport_chip#show'
+      put '/hybrid_mobile/passport_chip' => 'hybrid_mobile/passport_chip#update'
+      delete '/hybrid_mobile/passport_chip' => 'hybrid_mobile/passport_chip#destroy'
       get '/hybrid_handoff' => 'hybrid_handoff#show'
       get '/phone_required' => 'phone_required#show'
       put '/hybrid_handoff' => 'hybrid_handoff#update'
       get '/choose_id_type' => 'choose_id_type#show'
       put '/choose_id_type' => 'choose_id_type#update'
+      get '/passport_chip' => 'passport_chip_app#show',
+          constraints: ->(request) { request.params['document-capture-session'].present? }
+      get '/passport_chip' => 'passport_chip#show'
+      delete '/passport_chip' => 'passport_chip#destroy'
+      put '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#update'
+      delete '/passport_chip/passkey' => 'passport_chip_passkey_confirmations#destroy'
       get '/link_sent' => 'link_sent#show'
       put '/link_sent' => 'link_sent#update'
       get '/link_sent/poll' => 'link_sent_poll#show'
@@ -559,6 +572,10 @@ Rails.application.routes.draw do
       put '/in_person/choose_id_type' => 'in_person/choose_id_type#update'
       get '/in_person/ready_to_verify' => 'in_person/ready_to_verify#show',
           as: :in_person_ready_to_verify
+      get '/in_person/usps_locations' => 'in_person/location#show', as: :in_person_location
+      put '/in_person/location' => 'in_person/location#update', as: :in_person_location_choice
+      post '/in_person/location/search' => 'in_person/location#search',
+           as: :in_person_location_search
       post '/in_person/usps_locations' => 'in_person/usps_locations#index'
       put '/in_person/usps_locations' => 'in_person/usps_locations#update'
       get '/in_person/passport' => 'in_person/passport#show'
