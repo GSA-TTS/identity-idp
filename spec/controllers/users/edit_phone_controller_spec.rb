@@ -76,6 +76,23 @@ RSpec.describe Users::EditPhoneController do
       expect(PhoneConfiguration.find_by(id: phone_configuration.id)).to eq(nil)
     end
 
+    it 'logs a fingerprint for a phone saved before fingerprints were stored' do
+      phone_fingerprint = phone_configuration.phone_fingerprint
+      phone_configuration.update_columns(phone_fingerprint: nil)
+      stub_sign_in(user.reload)
+      stub_analytics
+
+      delete :destroy, params: { id: phone_configuration.id }
+
+      expect(phone_fingerprint).to be_present
+      expect(@analytics).to have_logged_event(
+        'Phone Number Deletion: Submitted',
+        success: true,
+        phone_configuration_id: phone_configuration.id,
+        phone_fingerprint:,
+      )
+    end
+
     it 'revokes remember device cookies' do
       stub_sign_in(user.reload)
       expect(user.remember_device_revoked_at).to eq nil

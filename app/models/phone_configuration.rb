@@ -11,9 +11,12 @@ class PhoneConfiguration < ApplicationRecord
 
   def phone=(phone)
     set_encrypted_attribute(name: :phone, value: phone)
-    self.phone_fingerprint = self.phone.present? ?
-      Pii::Fingerprinter.fingerprint(Phonelib.parse(self.phone).e164) :
-      nil
+    self.phone_fingerprint = calculate_phone_fingerprint
+  end
+
+  # Phones saved before the column was added have no stored fingerprint.
+  def phone_fingerprint
+    super || calculate_phone_fingerprint
   end
 
   def mfa_enabled?
@@ -58,5 +61,13 @@ class PhoneConfiguration < ApplicationRecord
 
   def self.selection_presenters(set)
     set.flat_map(&:selection_presenters)
+  end
+
+  private
+
+  def calculate_phone_fingerprint
+    return if phone.blank?
+
+    Pii::Fingerprinter.fingerprint(Phonelib.parse(phone).e164)
   end
 end

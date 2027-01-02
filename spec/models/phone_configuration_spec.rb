@@ -29,6 +29,17 @@ RSpec.describe PhoneConfiguration do
       end
     end
 
+    context 'when the phone was saved before fingerprints were stored' do
+      it 'works out the fingerprint from the phone number' do
+        phone_configuration.save!
+        phone_configuration.update_columns(phone_fingerprint: nil)
+
+        expect(PhoneConfiguration.find(phone_configuration.id).phone_fingerprint).to eq(
+          Pii::Fingerprinter.fingerprint(Phonelib.parse(phone).e164),
+        )
+      end
+    end
+
     context 'when the phone is later updated' do
       let(:new_phone) { '+1 703 555 9999' }
 
