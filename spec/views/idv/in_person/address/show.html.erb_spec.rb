@@ -40,17 +40,17 @@ RSpec.describe 'idv/in_person/address/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
-    it 'renders the form-page card with the address heading and stepper' do
+    it 'renders the form-page card with the address heading and no stepper' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
       expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.address'))
 
-      progress = Capybara.string(view.content_for(:nds_header_progress))
-      expect(progress).to have_css('.progress__step-counter', text: '5 / 12')
+      # Product Flows' Verify In Person screens have no progress stepper in the header.
+      expect(view.content_for?(:nds_header_progress)).to be(false)
     end
 
     it 'puts the same address fields to the same path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_in_person_address_path}'][data-nds-submit-gate]",
+        "form[action='#{idv_in_person_address_path}']",
       )
       expect(rendered).to have_css('input[name="_method"][value="put"]', visible: :all)
       %w[address1 address2 city zipcode].each do |field|

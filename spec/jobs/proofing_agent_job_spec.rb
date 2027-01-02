@@ -811,7 +811,7 @@ RSpec.describe ProofingAgentJob, type: :job do
           new_phone_added: true,
           hybrid_handoff_phone_used: false,
           manual_review: false,
-          idv_resolution_stepdown: false,
+          idv_stepdown: false,
           proofing_agent: {
             agent_id: proofing_agent_id,
             location_id: proofing_location_id,
@@ -870,7 +870,7 @@ RSpec.describe ProofingAgentJob, type: :job do
             new_phone_added: true,
             hybrid_handoff_phone_used: false,
             manual_review: false,
-            idv_resolution_stepdown: false,
+            idv_stepdown: false,
             proofing_agent: {
               agent_id: proofing_agent_id,
               location_id: proofing_location_id,

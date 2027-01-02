@@ -55,6 +55,22 @@ RSpec.describe CompletionsPresenter do
     )
   end
 
+  describe '#sp_name' do
+    it 'is the friendly name of the service provider' do
+      expect(presenter.sp_name).to eq('Friendly service provider')
+    end
+
+    context 'when the service provider has no friendly name' do
+      let(:current_sp) do
+        create(:service_provider).tap { |sp| sp.update_column(:friendly_name, nil) }
+      end
+
+      it 'falls back to the agency name' do
+        expect(presenter.sp_name).to eq(current_sp.agency.name)
+      end
+    end
+  end
+
   describe '#heading' do
     context 'idv sign in' do
       let(:idv_requested) { true }
@@ -153,6 +169,25 @@ RSpec.describe CompletionsPresenter do
       end
     end
 
+    context 'the user verified their identity after consenting to an auth only SP' do
+      let(:identities) do
+        [
+          build(
+            :service_provider_identity,
+            service_provider: current_sp.issuer,
+            last_consented_at: 2.months.ago,
+          ),
+        ]
+      end
+      let(:completion_context) { :reverified_after_consent }
+
+      it 'does not say they are signing in for the first time' do
+        expect(presenter.heading).to eq(
+          I18n.t('titles.sign_up.completion_first_sign_in', sp: current_sp.friendly_name),
+        )
+      end
+    end
+
     context 'request has stepped down' do
       let(:idv_requested) { true }
       let(:request_has_stepped_down) { true }
@@ -162,6 +197,67 @@ RSpec.describe CompletionsPresenter do
 
       it 'renders the stepped down message' do
         expect(presenter.heading).to eq(stepped_down_heading)
+      end
+    end
+  end
+
+  describe '#nds_heading' do
+    it 'uses the sign-in heading when identity verification was not requested' do
+      expect(presenter.nds_heading).to eq(presenter.heading)
+    end
+
+    context 'when identity verification was requested' do
+      let(:idv_requested) { true }
+
+      it 'says the identity was verified' do
+        expect(presenter.nds_heading).to eq(t('nds.completions.heading_idv'))
+      end
+
+      context 'when the request has stepped down' do
+        let(:request_has_stepped_down) { true }
+
+        it 'uses the stepped down heading' do
+          expect(presenter.nds_heading).to eq(
+            t('titles.sign_up.completion_stepped_down', sp: current_sp.friendly_name),
+          )
+        end
+      end
+    end
+  end
+
+  describe '#nds_intro' do
+    it 'renders the Product Flows sharing intro' do
+      expect(presenter.nds_intro).to eq(
+        t('nds.completions.intro_html', sp_html: current_sp.friendly_name),
+      )
+    end
+
+    context 'consent has expired since the last sign in' do
+      let(:identities) do
+        [
+          build(
+            :service_provider_identity,
+            service_provider: current_sp.issuer,
+            last_consented_at: 2.years.ago,
+          ),
+        ]
+      end
+      let(:completion_context) { :consent_expired }
+
+      it 'keeps the expired consent reminder' do
+        expect(presenter.nds_intro).to eq(presenter.intro)
+      end
+    end
+
+    context 'when the request has stepped down' do
+      let(:idv_requested) { true }
+      let(:request_has_stepped_down) { true }
+
+      it 'keeps the explanation that the identity was not verified' do
+        expect(presenter.nds_intro).to eq(presenter.intro)
+        expect(presenter.nds_intro).not_to eq(
+          t('nds.completions.intro_html', sp_html: current_sp.friendly_name),
+        )
       end
     end
   end
@@ -346,6 +442,39 @@ RSpec.describe CompletionsPresenter do
 
     context 'idv' do
       let(:idv_requested) { true }
+
+      context 'when the person verified with an ITIN' do
+        let(:current_user) do
+          create(:user, :fully_registered, identities:).tap do |user|
+            create(
+              :profile, :active, :verified,
+              user:,
+              proofing_components: { national_id_type: Idp::Constants::NationalIdType::ITIN }
+            )
+          end
+        end
+        let(:requested_attributes) { [:email, :given_name, :social_security_number] }
+
+        it 'does not list the ITIN as a shared Social Security number' do
+          expect(pii).to eq(
+            email: current_user.email,
+            full_name: 'Testy Testerson',
+          )
+        end
+      end
+
+      context 'when a stepped-down request has no SSN' do
+        let(:request_has_stepped_down) { true }
+        let(:decrypted_pii) { Pii::Attributes.new(first_name: 'Testy', last_name: 'Testerson') }
+        let(:requested_attributes) { [:email, :given_name, :social_security_number] }
+
+        it 'does not list a Social Security number' do
+          expect(pii).to eq(
+            email: current_user.email,
+            full_name: 'Testy Testerson',
+          )
+        end
+      end
 
       context 'with a subset of attributes requested' do
         let(:requested_attributes) { [:email, :given_name, :phone] }

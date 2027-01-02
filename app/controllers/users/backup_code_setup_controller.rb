@@ -54,8 +54,16 @@ module Users
     end
 
     def continue
+      if replacement_mfa_pending?
+        unless params.dig(:backup_code_accepted_form, :backup_code_notice_accepted) == '1'
+          return redirect_to backup_code_refreshed_url
+        end
+        handle_valid_verification_for_confirmation_context(
+          auth_method: TwoFactorAuthenticatable::AuthMethod::BACKUP_CODE,
+        )
+      end
       send_mfa_added_email(event_type: :backup_codes_added)
-      flash[:success] = t('notices.backup_codes_configured')
+      flash_mfa_added(:backup_codes, t('notices.backup_codes_configured'))
       analytics.multi_factor_auth_setup(**analytics_properties)
       redirect_to next_setup_path || after_mfa_setup_path
     end
@@ -70,7 +78,11 @@ module Users
     def delete
       current_user.backup_code_configurations.destroy_all
       handle_successful_mfa_deletion(event_type: :backup_codes_removed)
-      flash[:success] = t('notices.backup_codes_deleted')
+      flash[:success] = if nds_layout?
+                          t('nds.dashboard_security.flash.backup_codes_deleted')
+                        else
+                          t('notices.backup_codes_deleted')
+                        end
       if in_multi_mfa_selection_flow?
         redirect_to authentication_methods_setup_path
       else
@@ -91,9 +103,11 @@ module Users
     end
 
     def track_backup_codes_created
-      handle_valid_verification_for_confirmation_context(
-        auth_method: TwoFactorAuthenticatable::AuthMethod::BACKUP_CODE,
-      )
+      unless replacement_mfa_pending?
+        handle_valid_verification_for_confirmation_context(
+          auth_method: TwoFactorAuthenticatable::AuthMethod::BACKUP_CODE,
+        )
+      end
 
       analytics.backup_code_created(
         enabled_mfa_methods_count: mfa_user.enabled_mfa_methods_count,

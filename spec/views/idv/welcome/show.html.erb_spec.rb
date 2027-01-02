@@ -101,8 +101,8 @@ RSpec.describe 'idv/welcome/show.html.erb' do
     context 'when the SP has a logo' do
       let(:current_sp) { build(:service_provider, logo: 'DOS.svg') }
 
-      it 'renders the 100px agency seal above the heading' do
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+      it 'renders the hero agency seal above the heading' do
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--hero ' \
                         '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{current_sp.logo_url}']")
         expect(rendered).not_to have_css('.auth__media')
@@ -122,6 +122,16 @@ RSpec.describe 'idv/welcome/show.html.erb' do
         'input[type=checkbox][name="doc_auth[idv_consent_given]"][required][aria-invalid="false"]',
         visible: :all,
       )
+    end
+
+    it 'has an inline error region for the consent checkbox' do
+      field = Capybara.string(rendered).find('[data-nds-checkbox-field]')
+
+      expect(JSON.parse(field['data-nds-validation-messages'])).to eq(
+        'valueMissing' => t('forms.validation.required_checkbox'),
+      )
+      expect(field).to have_css('input[type=checkbox][required]', visible: :all)
+      expect(field).to have_css('.usa-input__error[data-nds-error][id]', visible: :all)
     end
   end
 end

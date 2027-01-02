@@ -315,6 +315,68 @@ RSpec.describe 'accounts/show.html.erb' do
       allow(view).to receive(:nds_layout?).and_return(true)
     end
 
+    it 'renders the flash as a slim alert in the account alerts slot instead of the shell' do
+      flash[:success] = t('account.personal_key.reset_success')
+
+      render
+
+      expect(view.content_for?(:skip_layout_flash)).to eq(true)
+      expect(rendered).to have_css(
+        '.account > .account__alerts > .usa-alert.usa-alert--success.usa-alert--slim',
+        text: t('account.personal_key.reset_success'),
+      )
+    end
+
+    {
+      'notices.password_changed' => 'nds.dashboard_account.flash.password_changed',
+      'notices.phone_confirmed' => 'nds.dashboard_account.flash.phone_added',
+      'email_addresses.delete.success' => 'nds.dashboard_account.flash.email_deleted',
+      'account.email_language.updated' => 'nds.dashboard_account.flash.email_language_updated',
+    }.each do |legacy_key, nds_key|
+      it "words the #{legacy_key} success flash as Product Flows does" do
+        flash[:success] = t(legacy_key)
+
+        render
+
+        expect(rendered).to have_css('.account__alerts .usa-alert--success', text: t(nds_key))
+        expect(rendered).to_not have_content(t(legacy_key))
+      end
+    end
+
+    it 'words the email confirmed success flash as Product Flows does' do
+      flash[:success] = t('account.emails.confirmed_html', url: account_connected_services_url)
+
+      render
+
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--success',
+        text: t('nds.dashboard_account.flash.email_confirmed'),
+      )
+      expect(rendered).to_not have_link(href: account_connected_services_url)
+    end
+
+    it 'keeps the wording of other flashes' do
+      flash[:success] = t('two_factor_authentication.phone.delete.success')
+      flash[:error] = t('notices.password_changed')
+
+      render
+
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--success',
+        text: t('two_factor_authentication.phone.delete.success'),
+      )
+      expect(rendered).to have_css(
+        '.account__alerts .usa-alert--error',
+        text: t('notices.password_changed'),
+      )
+    end
+
+    it 'renders no alerts slot without a flash' do
+      render
+
+      expect(rendered).to_not have_css('.account__alerts')
+    end
+
     it 'renders one visually hidden page heading and the Figma sections in order' do
       render
 
@@ -326,6 +388,7 @@ RSpec.describe 'accounts/show.html.erb' do
       headings = rendered.scan(%r{<h2 class="account__heading">([^<]+)</h2>}).flatten.map(&:strip)
       expect(headings).to eq(
         [
+          t('account.index.verification.identity_verification'),
           t('account.index.email_preferences'),
           t('account.index.password'),
           t('account.verified_information.phone_number'),
@@ -404,7 +467,7 @@ RSpec.describe 'accounts/show.html.erb' do
       )
       expect(rendered).to have_content(t('nds.dashboard_account.delete_account_info'))
       expect(rendered).to have_css(
-        "a.account__danger-action[href='#{account_delete_path}']" \
+        "a.usa-button--tertiary.account__danger-action[href='#{account_delete_path}']" \
           "[aria-label='#{t('account.items.delete_your_account')}']",
         text: t('account.links.delete_account'),
       )
@@ -447,10 +510,15 @@ RSpec.describe 'accounts/show.html.erb' do
         record
       end
 
-      it 'does not render the phone section' do
+      it 'renders the phone section with only the add phone button' do
         render
 
-        expect(rendered).to_not have_content(t('account.verified_information.phone_number'))
+        expect(rendered).to have_css('h2', text: t('account.verified_information.phone_number'))
+        expect(rendered).to_not have_link(t('forms.buttons.manage'), href: %r{/manage/phone/})
+        expect(rendered).to have_link(
+          t('account.navigation.add_phone_number'),
+          href: phone_setup_path,
+        )
       end
     end
 
@@ -469,10 +537,42 @@ RSpec.describe 'accounts/show.html.erb' do
       end
     end
 
-    it 'does not render the identity verification section for an unverified user' do
+    it 'shows Account not verified with a Verify action to an unverified user' do
       render
 
-      expect(rendered).to_not have_content(t('account.index.verification.identity_verification'))
+      expect(rendered).to have_css(
+        '.account__section .usa-alert--info',
+        text: t('nds.dashboard_account.identity_not_verified'),
+      )
+      expect(rendered).to have_link(
+        t('nds.dashboard_account.verify'),
+        href: idv_path,
+        class: 'usa-alert__action',
+      )
+    end
+
+    context 'when identity verification requires an agency' do
+      before do
+        allow(IdentityConfig.store).to receive(:idv_sp_required).and_return(true)
+      end
+
+      it 'leaves the section out for a user who has never had a profile' do
+        render
+
+        expect(rendered).to_not have_content(t('account.index.verification.identity_verification'))
+      end
+
+      context 'when the user had a profile before' do
+        before do
+          create(:profile, :verification_cancelled, user:)
+        end
+
+        it 'shows Account not verified with a Verify action' do
+          render
+
+          expect(rendered).to have_link(t('nds.dashboard_account.verify'), href: idv_path)
+        end
+      end
     end
 
     context 'when current user has a verified account' do
@@ -487,6 +587,48 @@ RSpec.describe 'accounts/show.html.erb' do
       end
     end
 
+    context 'when a verified user is waiting for a letter' do
+      let(:user) { create(:user, :proofed) }
+
+      before { create(:profile, :verify_by_mail_pending, user:) }
+
+      it 'keeps the verified summary and offers entering the code' do
+        render
+
+        expect(rendered).to have_css(
+          '.account__section .usa-accordion__button',
+          text: t('nds.dashboard_account.identity_verified'),
+        )
+        expect(rendered).to have_css(
+          '.account__section .usa-alert--info',
+          text: t('account.index.verification.instructions'),
+        )
+        expect(rendered).to have_link(
+          t('nds.dashboard_account.verify'),
+          href: idv_verify_by_mail_enter_code_path,
+        )
+      end
+    end
+
+    context 'when a verified user has a pending Post Office visit' do
+      let(:user) { create(:user, :proofed) }
+
+      before { create(:profile, :in_person_verification_pending, user:) }
+
+      it 'keeps the verified summary and offers the barcode' do
+        render
+
+        expect(rendered).to have_css(
+          '.account__section .usa-accordion__button',
+          text: t('nds.dashboard_account.identity_verified'),
+        )
+        expect(rendered).to have_link(
+          t('account.index.verification.show_bar_code', app_name: APP_NAME),
+          href: idv_in_person_ready_to_verify_url,
+        )
+      end
+    end
+
     context 'when current user has password_reset_profile' do
       before do
         allow(user).to receive(:password_reset_profile).and_return(true)
@@ -496,13 +638,13 @@ RSpec.describe 'accounts/show.html.erb' do
         render
 
         expect(rendered).to have_css(
-          '.account__section .account__row',
+          '.account__section .usa-alert--info',
           text: t('account.index.reactivation.instructions'),
         )
         expect(rendered).to have_link(
-          t('account.index.reactivation.link'),
+          t('nds.dashboard_home.reactivate'),
           href: reactivate_account_path,
-          class: 'usa-button--tertiary',
+          class: 'usa-alert__action',
         )
       end
     end

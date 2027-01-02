@@ -9,19 +9,26 @@ module Idv
     include Steps::ThreatMetrixStepHelper
 
     before_action :confirm_not_rate_limited_after_doc_auth, except: [:show]
-    before_action :log_event_for_missing_threatmetrix_session_id
+    before_action :log_event_for_missing_threatmetrix_session_id, unless: :wait_page_poll_request?
     before_action :confirm_step_allowed
 
     def show
+      async_state = load_async_state
+      return render_wait_page_poll_ready if wait_page_poll_request? && !async_state.in_progress?
+
       @step_indicator_steps = step_indicator_steps
       @ssn = idv_session.ssn
+      @itin = idv_session.itin?
       @pii = pii
 
       Funnel::DocAuth::RegisterStep.new(current_user.id, sp_session[:issuer])
         .call('verify', :view, true)
 
       @had_barcode_read_failure = idv_session.had_barcode_read_failure
-      process_async_state(load_async_state)
+      @resolution_warning = flash[:resolution_warning]
+      @resolution_warning_attempts = flash[:resolution_warning_attempts]
+      @resolution_warning_stepdown = flash[:resolution_warning_stepdown].present?
+      process_async_state(async_state)
     end
 
     def update
@@ -54,7 +61,6 @@ module Idv
           idv_session.residential_resolution_vendor = nil
           idv_session.resolution_successful = nil
           idv_session.resolution_vendor = nil
-          idv_session.address_edited = nil
           idv_session.verify_info_step_document_capture_session_uuid = nil
           idv_session.threatmetrix_review_status = nil
           idv_session.hybrid_mobile_threatmetrix_review_status = nil
@@ -80,7 +86,7 @@ module Idv
         flow_path: flow_path,
         step: 'verify',
         analytics_id: 'Doc Auth',
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_stepdown: request_has_stepped_down?,
       }.merge(ab_test_analytics_buckets)
     end
 

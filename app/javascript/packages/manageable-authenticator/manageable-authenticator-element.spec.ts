@@ -25,7 +25,7 @@ describe('ManageableAuthenticatorElement', () => {
         reauthentication-url="#reauthenticate"
       >
         <script type="application/json" class="manageable-authenticator__strings">
-          {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted"}
+          {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted","requestFailed":"Something went wrong"}
         </script>
         <div class="manageable-authenticator__edit" tabindex="-1" role="group" aria-labelledby="manageable-authenticator-manage-accessible-label-configuration-123">
           <div class="usa-alert manageable-authenticator__alert" tabindex="-1" role="status">
@@ -99,6 +99,8 @@ describe('ManageableAuthenticatorElement', () => {
   beforeEach(() => {
     sandbox.clock.setSystemTime(new Date('2023-12-07T00:00:00Z'));
     server.resetHandlers();
+    // Created once in `before`, so the sandbox doesn't reset it after the first test.
+    forceSubmit.reset();
   });
 
   after(() => {
@@ -316,6 +318,34 @@ describe('ManageableAuthenticatorElement', () => {
       });
     });
 
+    [
+      { name: 'an unreadable response', handler: () => new HttpResponse('Error', { status: 500 }) },
+      { name: 'no response', handler: () => HttpResponse.error() },
+    ].forEach(({ name, handler }) => {
+      context(`${name} from server when submitting rename`, () => {
+        it('displays a general error and stops the spinner', async () => {
+          server.use(http.put('/api/manage', handler));
+          const element = createElement();
+
+          await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+          await waitFor(() =>
+            expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+          );
+
+          await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+          const button = screen.getByRole('button', { name: 'Save' });
+          await userEvent.click(button);
+
+          await waitFor(() =>
+            expect(element.querySelector('.usa-alert__text')!.textContent).to.equal(
+              'Something went wrong',
+            ),
+          );
+          expect(button.closest('.spinner-button--spinner-active')).not.to.exist();
+        });
+      });
+    });
+
     context('with reauthentication required', () => {
       it('redirects the user to reauthenticate', async () => {
         const element = createElement();
@@ -437,6 +467,34 @@ describe('ManageableAuthenticatorElement', () => {
       });
     });
 
+    [
+      { name: 'an unreadable response', handler: () => new HttpResponse('Error', { status: 500 }) },
+      { name: 'no response', handler: () => HttpResponse.error() },
+    ].forEach(({ name, handler }) => {
+      context(`${name} from server when deleting`, () => {
+        it('displays a general error and stops the spinner', async () => {
+          server.use(http.delete('/api/manage', handler));
+          const element = createElement();
+
+          await userEvent.click(screen.getByRole('button', { name: 'Manage configuration-name' }));
+          await waitFor(() =>
+            expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
+          );
+
+          sandbox.stub(window, 'confirm').returns(true);
+          const button = screen.getByRole('button', { name: 'Delete' });
+          await userEvent.click(button);
+
+          await waitFor(() =>
+            expect(element.querySelector('.usa-alert__text')!.textContent).to.equal(
+              'Something went wrong',
+            ),
+          );
+          expect(button.closest('.spinner-button--spinner-active')).not.to.exist();
+        });
+      });
+    });
+
     context('with reauthentication required', () => {
       it('redirects the user to reauthenticate', async () => {
         const element = createElement();
@@ -456,7 +514,7 @@ describe('ManageableAuthenticatorElement', () => {
   });
 
   context('with inline rename markup', () => {
-    function createInlineElement() {
+    function createInlineElement({ toast = false }: { toast?: boolean } = {}) {
       document.body.innerHTML = `
         <lg-manageable-authenticator
           api-url="${window.location.origin}/api/manage"
@@ -467,8 +525,14 @@ describe('ManageableAuthenticatorElement', () => {
           inline-rename
         >
           <script type="application/json" class="manageable-authenticator__strings">
-            {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted"}
+            {"renamed":"Renamed","delete_confirm":"Are you sure?","deleted":"Deleted","requestFailed":"Something went wrong"}
           </script>
+          ${
+            toast
+              ? `<template class="manageable-authenticator__toast-template" data-toast="updated"><div class="toast">Updated</div></template>
+                 <template class="manageable-authenticator__toast-template" data-toast="deleted"><div class="toast">Deleted toast</div></template>`
+              : ''
+          }
           <div class="manageable-authenticator__alert-container" hidden>
             <div class="usa-alert manageable-authenticator__alert" tabindex="-1" role="status">
               <div class="usa-alert__body">
@@ -478,7 +542,8 @@ describe('ManageableAuthenticatorElement', () => {
           </div>
           <div class="manageable-authenticator__summary">
             <p><span class="manageable-authenticator__name">configuration-name</span></p>
-            <button name="button" type="button" class="manageable-authenticator__manage-button">
+            <a href="#manage" class="manageable-authenticator__manage-link">Manage</a>
+            <button name="button" type="button" class="manageable-authenticator__manage-button" hidden>
               <span aria-hidden="true">Manage</span>
               <span class="usa-sr-only" id="manageable-authenticator-manage-accessible-label-configuration-123">
                 Manage <span class="manageable-authenticator__name">configuration-name</span>
@@ -525,6 +590,15 @@ describe('ManageableAuthenticatorElement', () => {
         expect(element.classList.contains('manageable-authenticator--editing')).to.be.true(),
       );
     }
+
+    it('swaps the no-JavaScript Manage link for the Manage button', () => {
+      const element = createInlineElement();
+
+      expect(element.querySelector('.manageable-authenticator__manage-link')).to.not.exist();
+      expect(
+        element.querySelector<HTMLElement>('.manageable-authenticator__manage-button')!.hidden,
+      ).to.be.false();
+    });
 
     it('shows the summary and hides the editor initially', () => {
       const element = createInlineElement();
@@ -612,6 +686,23 @@ describe('ManageableAuthenticatorElement', () => {
           screen.getByRole('button', { name: 'Manage configuration-name-new' }),
         );
         expect(element.getAttribute('configuration-name')).to.equal('configuration-name-new');
+      });
+
+      it('confirms with the toast instead of the alert when the markup has one', async () => {
+        const element = createInlineElement({ toast: true });
+
+        await openInlineEditor(element);
+        await userEvent.keyboard('-new');
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(document.body.querySelector(':scope > .toast')).to.exist());
+        expect(document.body.querySelector(':scope > .toast')!.textContent).to.equal('Updated');
+        expect(getAlertContainer(element).hidden).to.be.true();
+        expect(getAlert(element).textContent!.trim()).to.be.empty();
+        expect(getSummary(element).hidden).to.be.false();
+        expect(document.activeElement).to.equal(
+          screen.getByRole('button', { name: 'Manage configuration-name-new' }),
+        );
       });
     });
 
@@ -706,6 +797,54 @@ describe('ManageableAuthenticatorElement', () => {
         expect(getSummary(element).hidden).to.be.true();
         expect(getEdit(element).hidden).to.be.true();
         expect(document.activeElement).to.equal(alert);
+      });
+
+      it('confirms with the toast, removes the row and focuses the next row', async () => {
+        const element = createInlineElement({ toast: true });
+        const list = document.createElement('div');
+        list.className = 'auth-methods__rows';
+        const section = document.createElement('section');
+        section.innerHTML = '<h2>Passkeys</h2>';
+        section.append(list);
+        document.body.append(section);
+        const next = element.cloneNode(true) as HTMLElement;
+        next.setAttribute('unique-id', 'configuration-456');
+        next.querySelectorAll('.manageable-authenticator__name').forEach((name) => {
+          name.textContent = 'other-name';
+        });
+        list.append(element, next);
+
+        await openInlineEditor(element);
+        sandbox.stub(window, 'confirm').returns(true);
+        await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+        await waitFor(() => expect(element.isConnected).to.be.false());
+        expect(document.body.querySelector(':scope > .toast')!.textContent).to.equal(
+          'Deleted toast',
+        );
+        expect(list.isConnected).to.be.true();
+        expect(document.activeElement).to.equal(
+          next.querySelector('.manageable-authenticator__manage-button'),
+        );
+      });
+
+      it('removes the empty list and focuses the heading after deleting the only row', async () => {
+        const element = createInlineElement({ toast: true });
+        const list = document.createElement('div');
+        list.className = 'auth-methods__rows';
+        const section = document.createElement('section');
+        section.innerHTML = '<h2>Passkeys</h2>';
+        section.append(list);
+        document.body.append(section);
+        list.append(element);
+
+        await openInlineEditor(element);
+        sandbox.stub(window, 'confirm').returns(true);
+        await userEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+        await waitFor(() => expect(element.isConnected).to.be.false());
+        expect(list.isConnected).to.be.false();
+        expect(document.activeElement).to.equal(section.querySelector('h2'));
       });
     });
   });

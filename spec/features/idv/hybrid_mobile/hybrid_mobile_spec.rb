@@ -222,6 +222,7 @@ RSpec.describe 'Hybrid Flow', :allow_net_connect_on_start do
           'address_check' => 'lexis_nexis_address',
           'threatmetrix' => true,
           'threatmetrix_review_status' => 'pass',
+          'national_id_type' => 'SSN',
         )
         expect(profile.decrypt_pii(Features::SessionHelper::VALID_PASSWORD)).to have_attributes(
           first_name: 'FAKEY',
@@ -649,6 +650,8 @@ RSpec.describe 'Hybrid Flow', :allow_net_connect_on_start do
 
     perform_in_browser(:desktop) do
       expect(page).to_not have_content(t('doc_auth.headings.text_message'), wait: 10)
+      expect(page).to have_current_path(idv_hybrid_handoff_path, ignore_query: true)
+      expect(page).to have_content(t('doc_auth.errors.document_capture_canceled'))
       clear_and_fill_in(:doc_auth_phone, phone_number)
       click_send_link
 

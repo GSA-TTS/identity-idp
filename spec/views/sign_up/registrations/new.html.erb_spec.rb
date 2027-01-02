@@ -162,6 +162,12 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       )
     end
 
+    it 'top-aligns the marketing column with the card' do
+      render
+
+      expect(rendered).not_to have_css('.auth-entry__marketing.flex-align-self-center')
+    end
+
     it 'renders no agency seal when the SP has no logo' do
       allow(view).to receive(:current_sp).and_return(sp)
       render
@@ -176,10 +182,10 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
 
       before { allow(view).to receive(:current_sp).and_return(sp) }
 
-      it 'renders the 100px agency seal above the heading' do
+      it 'renders the hero agency seal above the heading' do
         render
 
-        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--100 ' \
+        seal_selector = '.auth__header--with-media .agency-seal.agency-seal--hero ' \
                         '> img.agency-seal__image'
         expect(rendered).to have_css("#{seal_selector}[alt=''][src='#{sp.logo_url}']")
       end
@@ -200,21 +206,27 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       end
     end
 
-    it 'renders a floating-label email input' do
+    it 'renders the email input with a visible label above it' do
       render
 
-      expect(rendered).to have_selector('.usa-input-group--floating input[type="email"]')
+      expect(rendered).to have_css(
+        'label.usa-input__label--visible + .usa-input__shell .usa-input__control[type="email"]',
+      )
+      expect(rendered).to have_css(
+        'label.usa-input__label--visible',
+        text: t('account.index.email_short'),
+      )
     end
 
-    it 'renders the email error after the floating-label group, so the label stays in the field' do
+    it 'renders the email error directly below the field' do
       @register_user_email_form.errors.add(:email, :invalid, message: 'Email address is not valid')
       render
 
       expect(rendered).to have_css(
-        '.usa-input-group--floating.usa-form-group--error + .usa-error-message',
+        '.usa-input__shell + .usa-input__error',
         text: 'Email address is not valid',
       )
-      expect(rendered).not_to have_css('.usa-input-group--floating .usa-error-message')
+      expect(rendered).not_to have_css('.usa-input__shell .usa-error-message')
     end
 
     it 'leads the email error with an aria-hidden error icon' do
@@ -223,7 +235,7 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
 
       error = Nokogiri::HTML(rendered).at_css('.usa-error-message')
       expect(error.element_children.first&.matches?('svg.usa-icon[aria-hidden="true"]')).to eq(true)
-      expect(error[:class].split).to include('text-left')
+      expect(error[:class].split).not_to include('text-left')
       expect(error.text.strip).to eq('Email address is not valid')
     end
 
@@ -249,11 +261,12 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       ) { |link| link[:target] == '_blank' }
     end
 
-    it 'renders the Privacy Act Statement link in a new tab' do
+    it 'renders the Privacy Act Statement as a tertiary button in a new tab' do
       render
 
       expect(rendered).to have_link(
         t('notices.privacy.privacy_act_statement'),
+        class: %w[usa-button usa-button--tertiary],
         href: policy_redirect_url(
           policy: :privacy_act_statement,
           flow: :create_account,
@@ -262,18 +275,20 @@ RSpec.describe 'sign_up/registrations/new.html.erb' do
       ) { |link| link[:target] == '_blank' }
     end
 
-    it 'renders the "I already have an account" link to sign in' do
+    it 'renders the "I already have an account" tertiary button to sign in' do
       render
 
       expect(rendered).to have_link(
         t('links.i_already_have_an_account'),
+        class: %w[usa-button usa-button--tertiary],
         href: new_user_session_path,
       )
     end
 
-    it 'includes the submit-gate javascript pack' do
-      expect(view).to receive(:javascript_packs_tag_once)
-        .with('nds-auth-submit-gate', preload_links_header: false)
+    it 'does not include the removed submit-gate javascript pack' do
+      allow(view).to receive(:javascript_packs_tag_once)
+      expect(view).not_to receive(:javascript_packs_tag_once)
+        .with('nds-auth-submit-gate', anything)
 
       render
     end

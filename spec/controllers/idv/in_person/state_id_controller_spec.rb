@@ -118,6 +118,17 @@ RSpec.describe Idv::InPerson::StateIdController do
       expect(@analytics).to have_logged_event(analytics_name, analytics_args)
     end
 
+    it 'keeps the expiration date in the session when the page is viewed' do
+      subject.user_session['idv/in_person'][:pii_from_user] = { state_id_expiration: '2030-12-31' }
+
+      get :show
+
+      expect(subject.extra_view_variables[:pii]).to include(id_expiration: '2030-12-31')
+      expect(subject.user_session['idv/in_person'][:pii_from_user]).to include(
+        state_id_expiration: '2030-12-31',
+      )
+    end
+
     it 'has correct extra_view_variables' do
       expect(subject.extra_view_variables).to include(
         form: Idv::StateIdForm,
@@ -127,6 +138,74 @@ RSpec.describe Idv::InPerson::StateIdController do
       expect(subject.extra_view_variables[:pii]).to_not have_key(
         :address1,
       )
+    end
+
+    describe 'back_path' do
+      let(:back_path) { controller.back_path }
+
+      before do
+        # Development and test admit any standard-flow user to document capture. Production
+        # does not, so check the paths a production user is allowed to follow.
+        allow(IdentityConfig.store).to receive(:doc_auth_desktop_test_mode).and_return(false)
+        controller.idv_session.flow_path = 'standard'
+      end
+
+      context 'when the user opted in to in-person proofing from hybrid handoff' do
+        before { controller.idv_session.skip_doc_auth_from_handoff = true }
+
+        it 'returns to the Post Office search the way the user arrived' do
+          expect(back_path).to eq(idv_document_capture_path(step: :hybrid_handoff))
+        end
+      end
+
+      context 'when the user opted in to in-person proofing from How to verify' do
+        before { controller.idv_session.skip_doc_auth_from_how_to_verify = true }
+
+        it 'returns to the Post Office search the way the user arrived' do
+          expect(back_path).to eq(idv_document_capture_path(step: :how_to_verify))
+        end
+      end
+
+      context 'when the user chose in-person proofing from document capture on a computer' do
+        it 'returns to document capture through its direct in-person entry' do
+          expect(back_path).to eq(idv_document_capture_path(step: :idv_doc_auth))
+        end
+      end
+
+      context 'when the user skipped hybrid handoff on a phone' do
+        before { controller.idv_session.skip_hybrid_handoff = true }
+
+        it 'returns to document capture' do
+          expect(back_path).to eq(idv_document_capture_path)
+        end
+      end
+
+      context 'when the user chose in-person proofing on their phone in the hybrid flow' do
+        before { controller.idv_session.flow_path = 'hybrid' }
+
+        it 'returns to hybrid handoff, the last step the user took on the computer' do
+          expect(back_path).to eq(idv_hybrid_handoff_path)
+        end
+      end
+
+      context 'when in-person passports are offered' do
+        before do
+          allow(controller).to receive(:in_person_passports_allowed?).and_return(true)
+          controller.idv_session.flow_path = 'hybrid'
+        end
+
+        it 'returns to choosing an ID type' do
+          expect(back_path).to eq(idv_in_person_choose_id_type_path)
+        end
+      end
+
+      context 'when the user is updating their ID from Verify your information' do
+        before { controller.idv_session.ssn = '900-66-1234' }
+
+        it 'returns to Verify your information' do
+          expect(back_path).to eq(idv_in_person_verify_info_path)
+        end
+      end
     end
   end
 
@@ -314,6 +393,37 @@ RSpec.describe Idv::InPerson::StateIdController do
           expect(pii_from_user).not_to have_key(:id_expiration)
           expect(pii_from_user).not_to have_key(:id_expiration_option)
           expect(response).to be_redirect
+        end
+      end
+
+      context 'when a saved date is cleared' do
+        let(:id_expiration) { { month: '', day: '', year: '' } }
+
+        it 'does not keep the saved date' do
+          subject.user_session['idv/in_person'][:pii_from_user] = {
+            state_id_expiration: '2030-12-31',
+          }
+
+          put :update, params: params
+
+          expect(response).to be_redirect
+          expect(pii_from_user[:state_id_expiration]).to be_blank
+        end
+      end
+
+      context 'when a saved date is changed and validation errors force a re-render' do
+        let(:formatted_expiration) { '2031-06-15' }
+        let(:params) { super().deep_merge(identity_doc: { first_name: 'S@ndy!' }) }
+
+        it 'shows the date that was submitted' do
+          subject.user_session['idv/in_person'][:pii_from_user] = {
+            state_id_expiration: '2030-12-31',
+          }
+
+          put :update, params: params
+
+          expect(response).to render_template :show
+          expect(subject.extra_view_variables[:parsed_expiration]).to eq(Date.new(2031, 6, 15))
         end
       end
 
@@ -657,6 +767,28 @@ RSpec.describe Idv::InPerson::StateIdController do
 
           expect(@analytics).to have_logged_event(:idv_ipp_aamva_verification_polling_wait)
         end
+
+        it 'renders the same wait page for a background poll' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response).to render_template('shared/wait')
+          expect(@analytics).to have_logged_event(:idv_ipp_aamva_verification_polling_wait)
+        end
+      end
+
+      context 'when the AAMVA check was already handled, such as in another tab' do
+        it 'tells a background poll to reload without logging a visit' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(@analytics).not_to have_logged_event(
+            'IdV: in person proofing state_id visited',
+          )
+        end
       end
 
       context 'when async AAMVA check completes successfully' do
@@ -684,6 +816,16 @@ RSpec.describe Idv::InPerson::StateIdController do
           get :show
 
           expect(response).to redirect_to(idv_in_person_ssn_url)
+        end
+
+        it 'tells a background poll to reload without handling the result' do
+          request.headers['X-Wait-Page-Poll'] = '1'
+
+          get :show
+
+          expect(response.parsed_body).to eq('ready' => true)
+          expect(subject.idv_session.ipp_aamva_result).to be_nil
+          expect(@analytics).not_to have_logged_event(:idv_ipp_aamva_verification_completed)
         end
 
         it 'stores AAMVA result in idv_session' do

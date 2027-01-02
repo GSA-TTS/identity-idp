@@ -5,7 +5,8 @@ module Idv
   module VerifyInfoConcern
     extend ActiveSupport::Concern
 
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
+    include WaitPagePollConcern
 
     STEP_NAME = 'verify_info'
 
@@ -35,6 +36,7 @@ module Idv
 
       user_pii = pii
       user_pii[:best_effort_phone_number_for_socure] = best_effort_phone
+      user_pii[:national_id_type] = idv_session.national_id_type
       idv_session.precheck_phone = user_pii[:best_effort_phone_number_for_socure]
 
       Idv::Agent.new(user_pii).proof_resolution(
@@ -67,7 +69,9 @@ module Idv
     def proofing_vendor
       @proofing_vendor ||= begin
         # if proofing vendor A/B test is disabled, return default vendor
-        ab_test_bucket(:PROOFING_VENDOR) || IdentityConfig.store.idv_resolution_default_vendor
+        vendor = ab_test_bucket(:PROOFING_VENDOR) ||
+                 IdentityConfig.store.idv_resolution_default_vendor
+        idv_session.itin? && vendor != :mock ? :socure_kyc : vendor
       end
     end
 
@@ -126,9 +130,9 @@ module Idv
             (!failures.has_exception? && failures.resolution_failed?)
 
         idv_failure_log_warning
-        if identity_resolution_stepdown_eligible?
+        if identity_stepdown_eligible?
           increment_stepdown_counter
-          return handle_identity_resolution_stepdown unless retry_stepdown?
+          return handle_idv_stepdown unless retry_stepdown?
         end
         redirect_to warning_url
       elsif failures.has_exception?
@@ -159,10 +163,6 @@ module Idv
         step_name: STEP_NAME,
         remaining_submit_attempts: resolution_rate_limiter.remaining_count,
       )
-    end
-
-    def rate_limited_url
-      idv_session_errors_failure_url
     end
 
     def exception_url
@@ -322,7 +322,9 @@ module Idv
       )
 
       if (idv_session.phone_precheck_successful = phone_precheck&.dig(:success))
-        idv_session.phone_precheck_vendor = phone_precheck[:vendor_name]
+        idv_session.phone_precheck_vendor = Idv::PhoneVendor.address_verification_vendor(
+          phone_precheck[:vendor_name],
+        )
         idv_session.phone_precheck_phone_verified = phone_precheck[:phone_verified]
       elsif idv_session.phone_precheck_successful == false &&
             idv_session.precheck_phone&.dig(:phone) &&
@@ -468,7 +470,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
 
@@ -487,7 +489,7 @@ module Idv
         ssn: SsnFormatter.format(idv_session.ssn),
         city: pii_from_doc[:city],
         state: pii_from_doc[:state],
-        zip: pii_from_doc[:zip],
+        zip: pii_from_doc[:zipcode],
         failure_reason:,
       )
     end
@@ -579,7 +581,7 @@ module Idv
       end
 
       def hybrid_threatmetrix_stage
-        stages.dig(:hybrid_threatmetrix) || {}
+        stages.dig(:hybrid_mobile_threatmetrix) || {}
       end
 
       def resolution_stage
@@ -604,7 +606,8 @@ module Idv
       end
 
       def failed_stages
-        stages.keys.select { |k| !stages[k][:success] }.map do |stage|
+        # A stage that did not run is stored as an empty hash. It did not fail.
+        stages.keys.select { |k| stages[k].present? && !stages[k][:success] }.map do |stage|
           threatmetrix_stage?(stage) ? :device_risk_assesment : stage
         end
       end
@@ -621,7 +624,8 @@ module Idv
         reason = {}
         if threatmetrix_stage[:review_status] != 'pass'
           reason = device_adjudication(:device_profiling_adjudication_reason)
-        elsif hybrid_threatmetrix_stage[:review_stage] != 'pass'
+        elsif hybrid_threatmetrix_stage.present? &&
+              hybrid_threatmetrix_stage[:review_status] != 'pass'
           reason.merge!(device_adjudication(:hybrid_mobile_device_profiling_adjudication_reason))
         end
 

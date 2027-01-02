@@ -5,9 +5,10 @@ class OpenidConnectUserInfoPresenter
 
   attr_reader :identity
 
-  def initialize(identity, session_accessor: nil)
+  def initialize(identity, session_accessor: nil, site_key_recipient: nil)
     @identity = identity
     @out_of_band_session_accessor = session_accessor
+    @site_key_recipient = site_key_recipient
   end
 
   def user_info
@@ -24,6 +25,7 @@ class OpenidConnectUserInfoPresenter
 
     if identity_proofing_requested_for_verified_or_stepped_down_user?
       info.merge!(ial2_attributes)
+      withhold_itin(info) if scoper.scopes.include?('social_security_number')
     end
 
     if scoper.document_images_requested? && proofing_data.document_images_shareable? &&
@@ -31,6 +33,7 @@ class OpenidConnectUserInfoPresenter
       info[:document_images] = document_images
       info[:document_metadata] = proofing_data.document_metadata
     end
+    info.merge!(site_key_attributes) if scoper.site_key_requested? && site_key_releasable?
     info.merge!(x509_attributes) if scoper.x509_scopes_requested?
     info[:verified_at] = verified_at if scoper.verified_at_requested?
     info[:ial] = authn_context_resolver.asserted_ial_acr
@@ -47,7 +50,7 @@ class OpenidConnectUserInfoPresenter
   private
 
   def analytics
-    Analytics.new(user: identity.user, request: nil, session: {}, sp: nil)
+    @analytics ||= Analytics.new(user: identity.user, request: nil, session: {}, sp: nil)
   end
 
   def requested_aal_value
@@ -84,6 +87,18 @@ class OpenidConnectUserInfoPresenter
       phone:,
       phone_verified: ial2_data.phone_verified,
     }.merge(stepdown_attr)
+  end
+
+  # An ITIN is stored in the SSN attribute but is not a Social Security number, so it is
+  # never released in the social_security_number claim.
+  def withhold_itin(info)
+    return unless active_profile&.itin?
+
+    info.delete(:social_security_number)
+    analytics.sp_itin_withheld(
+      issuer: identity.service_provider,
+      protocol: :oidc,
+    )
   end
 
   def stepdown_attr
@@ -153,7 +168,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   def street_address
-    [ial2_data.address1, ial2_data.address2].compact.join("\n")
+    [ial2_data.address1, ial2_data.address2].compact_blank.join("\n")
   end
 
   def stringify_attr(attribute)
@@ -171,7 +186,7 @@ class OpenidConnectUserInfoPresenter
   end
 
   def stepdown_ial2_attributes_available?
-    resolved_authn_context_result.idv_resolution_stepdown_eligible? && active_profile.blank?
+    resolved_authn_context_result.idv_stepdown_eligible? && active_profile.blank?
   end
 
   def resolved_authn_context_result
@@ -188,10 +203,6 @@ class OpenidConnectUserInfoPresenter
 
   def ial2_session?
     identity.ial == Idp::Constants::IAL2
-  end
-
-  def ialmax_session?
-    identity.ial == Idp::Constants::IAL_MAX
   end
 
   def x509_data
@@ -224,5 +235,48 @@ class OpenidConnectUserInfoPresenter
 
   def out_of_band_session_accessor
     @out_of_band_session_accessor ||= OutOfBandSessionAccessor.new(identity.rails_session_id)
+  end
+
+  def site_key_releasable?
+    site_key_allowed? &&
+      p256_recipient? && site_key_record.present? && site_key_private_key.present?
+  end
+
+  def site_key_allowed?
+    identity.service_provider_record&.site_key_allowed? == true
+  end
+
+  def p256_recipient?
+    @site_key_recipient.is_a?(OpenSSL::PKey::EC) &&
+      @site_key_recipient.group.curve_name == SiteKeys::Sealer::CURVE
+  end
+
+  # The AES-256 key travels as a symmetric JWK (RFC 7518 §6.4), which the page can pass straight to
+  # WebCrypto's importKey as a non-extractable key.
+  def site_key_attributes
+    key = Base64.urlsafe_encode64(site_key_private_key, padding: false)
+    jwk = { kty: 'oct', k: key, alg: 'A256GCM' }
+    {
+      site_key: SiteKeys::Sealer.seal(
+        jwk.to_json,
+        recipient: @site_key_recipient,
+        client_id: identity.service_provider,
+        cty: 'jwk+json',
+      ),
+    }
+  end
+
+  def site_key_record
+    @site_key_record = identity.user.site_key unless defined?(@site_key_record)
+    @site_key_record
+  end
+
+  def site_key_private_key
+    return @site_key_private_key if defined?(@site_key_private_key)
+
+    @site_key_private_key = out_of_band_session_accessor.load_site_key(
+      user: identity.user,
+      analytics:,
+    )
   end
 end

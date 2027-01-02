@@ -4,24 +4,36 @@ import userEvent from '@testing-library/user-event';
 import NDSTextInput from './nds-text-input';
 
 describe('NDSTextInput', () => {
-  it('renders the NDS::InputComponent floating-label markup', () => {
+  it('renders the NDS::InputComponent markup with a visible label above the field', () => {
     const { container, getByLabelText } = render(<NDSTextInput label="City" />);
 
     const input = getByLabelText('City') as HTMLInputElement;
-    expect(container.firstElementChild!.classList.contains('usa-input')).to.be.true();
+    const wrapper = container.firstElementChild!;
+    expect(wrapper.classList.contains('usa-input')).to.be.true();
     expect(input.classList.contains('usa-input__control')).to.be.true();
-    expect(input.classList.contains('usa-input__control--floating')).to.be.true();
-    expect(input.placeholder).to.equal(' ');
+    expect(input.classList.contains('usa-input__control--floating')).to.be.false();
+    expect(input.placeholder).to.equal('');
     expect(input.closest('.usa-input__shell')).to.exist();
+    expect(container.querySelector('.usa-input__floating-label')).not.to.exist();
 
-    const floatingLabel = input.nextElementSibling!;
-    expect(floatingLabel.classList.contains('usa-input__floating-label')).to.be.true();
-    expect(floatingLabel.getAttribute('aria-hidden')).to.equal('true');
-    expect(floatingLabel.textContent).to.equal('City');
+    const label = wrapper.firstElementChild!;
+    expect(label.tagName).to.equal('LABEL');
+    expect(label.classList.contains('usa-input__label--visible')).to.be.true();
+    expect(label.textContent).to.equal('City');
+    expect(label.nextElementSibling!.classList.contains('usa-input__shell')).to.be.true();
 
     const error = container.querySelector('.usa-input__error')!;
     expect(error.classList.contains('usa-input__error--visible')).to.be.false();
     expect(input.getAttribute('aria-invalid')).to.equal('false');
+  });
+
+  it('adds wrapper classes to the usa-input wrapper only', () => {
+    const { container, getByLabelText } = render(
+      <NDSTextInput label="City" wrapperClassName="margin-top-0" />,
+    );
+
+    expect(container.firstElementChild!.className).to.equal('usa-input margin-top-0');
+    expect(getByLabelText('City').classList.contains('margin-top-0')).to.be.false();
   });
 
   it('assigns both the forwarded ref and the field ref', () => {

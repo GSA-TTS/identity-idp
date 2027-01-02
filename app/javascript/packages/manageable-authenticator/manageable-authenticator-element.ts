@@ -12,9 +12,13 @@ interface Strings {
   deleteConfirm: string;
 
   deleted: string;
+
+  requestFailed: string;
 }
 
 class ManageableAuthenticatorElement extends HTMLElement {
+  #toast?: HTMLElement;
+
   connectedCallback() {
     this.manageButton.addEventListener('click', () => this.#handleManageClick());
     this.doneButton?.addEventListener('click', () => this.toggleEditing(false));
@@ -24,8 +28,23 @@ class ManageableAuthenticatorElement extends HTMLElement {
     this.cancelRenameButton?.addEventListener('click', () => this.toggleRenaming(false));
     this.renameForm.addEventListener('submit', (event) => this.#handleRenameSubmit(event));
     this.addEventListener('keydown', (event) => this.#handleKeyDown(event));
+    this.#enhanceManageControl();
 
     this.#editIfSelectedFromReauthentication();
+  }
+
+  /**
+   * Inline rename markup renders a no-JavaScript Manage link and a `hidden` Manage button, since
+   * the design system ships no `.js`/`.no-js` display rules. Once the element is connected,
+   * swap the link for the button.
+   */
+  #enhanceManageControl() {
+    if (!this.isInlineRename) {
+      return;
+    }
+
+    this.querySelector('.manageable-authenticator__manage-link')?.remove();
+    this.manageButton.hidden = false;
   }
 
   get strings(): Strings {
@@ -173,13 +192,18 @@ class ManageableAuthenticatorElement extends HTMLElement {
     }
     await this.#checkForReauthentication();
 
-    const response = await request(this.apiURL, { method: 'DELETE', read: false });
-    if (response.ok) {
+    const response = await this.#sendRequest({ method: 'DELETE', read: false });
+    if (response?.ok) {
+      if (this.#showToast('deleted')) {
+        this.#removeDeletedRow();
+        return;
+      }
+
       this.classList.add('manageable-authenticator--deleted');
       this.#setAlertMessage(this.strings.deleted, { type: 'success' });
       this.alert.focus();
     } else {
-      const { error } = (await response.json()) as ErrorResponse;
+      const error = await this.#getErrorMessage(response);
       this.deleteButton.toggleSpinner(false);
       this.#setAlertMessage(error, { type: 'error' });
     }
@@ -199,6 +223,49 @@ class ManageableAuthenticatorElement extends HTMLElement {
       window.history.replaceState(null, '', url.toString());
       this.editContainer.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'smooth' });
     }
+  }
+
+  /**
+   * Shows the toast from the element's matching `template.manageable-authenticator__toast-template`,
+   * replacing one that is still showing. Returns false when the markup has no such toast.
+   */
+  #showToast(toastType: 'updated' | 'deleted'): boolean {
+    const template = this.querySelector<HTMLTemplateElement>(
+      `template.manageable-authenticator__toast-template[data-toast="${toastType}"]`,
+    );
+    const toast = template?.content.firstElementChild?.cloneNode(true);
+    if (!(toast instanceof HTMLElement)) {
+      return false;
+    }
+
+    this.#toast?.remove();
+    this.#toast = toast;
+    document.body.append(toast);
+    return true;
+  }
+
+  /**
+   * Removes a deleted row, and its list once empty, then moves focus to the neighboring row's
+   * Manage button, else the section's remaining control, else the section heading.
+   */
+  #removeDeletedRow() {
+    const neighbor = [this.nextElementSibling, this.previousElementSibling].find(
+      (sibling): sibling is ManageableAuthenticatorElement =>
+        sibling instanceof ManageableAuthenticatorElement,
+    );
+    const list = this.parentElement;
+    const section = this.closest('section');
+
+    this.remove();
+    if (list && !list.children.length) {
+      list.remove();
+    }
+
+    const heading = section?.querySelector<HTMLElement>('h2, h3');
+    heading?.setAttribute('tabindex', '-1');
+    const focusTarget =
+      neighbor?.manageButton ?? section?.querySelector<HTMLElement>('a, button') ?? heading;
+    focusTarget?.focus();
   }
 
   #setAlertMessage(message: string | null, { type }: { type?: 'error' | 'success' } = {}) {
@@ -252,7 +319,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
     event.preventDefault();
     await this.#checkForReauthentication();
     const name = this.renameInput.value;
-    const response = await request(this.apiURL, {
+    const response = await this.#sendRequest({
       method: 'PUT',
       json: { name },
       read: false,
@@ -260,7 +327,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
 
     this.saveRenameButton.toggleSpinner(false);
 
-    if (response.ok) {
+    if (response?.ok) {
       this.name = name;
       if (this.isInlineRename) {
         this.toggleEditing(false);
@@ -268,10 +335,40 @@ class ManageableAuthenticatorElement extends HTMLElement {
         this.toggleRenaming(false);
         this.editContainer.focus();
       }
-      this.#setAlertMessage(this.strings.renamed, { type: 'success' });
+      if (!this.#showToast('updated')) {
+        this.#setAlertMessage(this.strings.renamed, { type: 'success' });
+      }
     } else {
-      const { error } = (await response.json()) as ErrorResponse;
-      this.#setAlertMessage(error, { type: 'error' });
+      this.#setAlertMessage(await this.#getErrorMessage(response), { type: 'error' });
+    }
+  }
+
+  /**
+   * Sends a request to the element's API URL. Resolves to undefined if there was no response, such
+   * as when the network is unavailable.
+   */
+  async #sendRequest(options: {
+    method: string;
+    json?: object;
+    read: false;
+  }): Promise<Response | undefined> {
+    try {
+      return await request(this.apiURL, options);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Returns the error message from an unsuccessful response, or a general message if there was no
+   * response, or if it did not include one.
+   */
+  async #getErrorMessage(response?: Response): Promise<string> {
+    try {
+      const { error } = (await response!.json()) as ErrorResponse;
+      return error || this.strings.requestFailed;
+    } catch {
+      return this.strings.requestFailed;
     }
   }
 

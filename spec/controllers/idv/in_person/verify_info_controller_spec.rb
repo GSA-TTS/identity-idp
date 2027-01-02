@@ -264,6 +264,31 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
       end
     end
 
+    context 'when the job finishes right after a background poll reads its state' do
+      let(:document_capture_session) { create(:document_capture_session, user:) }
+
+      before do
+        document_capture_session.create_proofing_session
+        controller.idv_session.verify_info_step_document_capture_session_uuid =
+          document_capture_session.uuid
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_proofing_result)
+          .and_wrap_original do |original|
+            original.call.tap { document_capture_session.store_proofing_result({ success: true }) }
+          end
+      end
+
+      it 'keeps waiting and leaves the result for the reload' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get :show
+
+        expect(response).to render_template 'shared/wait'
+        expect(@analytics).not_to have_logged_event('IdV: doc auth verify proofing results')
+        expect(controller.idv_session.verify_info_step_document_capture_session_uuid)
+          .to eq(document_capture_session.uuid)
+      end
+    end
+
     context 'when the resolution proofing job result is missing' do
       let(:async_state) do
         ProofingSessionAsyncResult.new(status: ProofingSessionAsyncResult::MISSING)
@@ -571,6 +596,7 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
               phone: '+1 415-555-0130',
             },
             aamva_verified_attributes: nil,
+            national_id_type: nil,
           ),
         ).and_call_original
         put :update
@@ -671,6 +697,22 @@ RSpec.describe Idv::InPerson::VerifyInfoController do
           )
 
         put :update
+      end
+
+      context 'when the user submitted an ITIN' do
+        before do
+          subject.idv_session.national_id_type = Idp::Constants::NationalIdType::ITIN
+        end
+
+        it 'returns socure_kyc' do
+          expect_any_instance_of(Idv::Agent).to receive(:proof_resolution)
+            .with(
+              kind_of(DocumentCaptureSession),
+              hash_including(proofing_vendor: :socure_kyc),
+            )
+
+          put :update
+        end
       end
 
       context 'idv_resolution_vendor_switching_enabled is enabled' do

@@ -137,6 +137,12 @@ RSpec.describe Idv::InPerson::UspsLocationsController do
         facilities = JSON.parse(json)
         expect(facilities.length).to eq 0
       end
+
+      it 'returns bad request' do
+        subject
+
+        expect(response.status).to eq 400
+      end
     end
 
     context 'address has unsupported characters' do
@@ -599,6 +605,82 @@ RSpec.describe Idv::InPerson::UspsLocationsController do
 
       it 'renders 404' do
         expect(response.status).to eq(404)
+      end
+    end
+  end
+
+  describe 'a location found in one language and shown in another' do
+    let(:sp) { create(:service_provider, ial: 2) }
+    let(:proofer) { double('Proofer') }
+    let(:post_office) do
+      UspsInPersonProofing::PostOffice.new(
+        address: '3118 WASHINGTON BLVD',
+        city: 'ARLINGTON',
+        distance: '6.02 mi',
+        name: 'ARLINGTON',
+        saturday_hours: '9:00 AM - 12:00 PM',
+        state: 'VA',
+        sunday_hours: 'Closed',
+        weekday_hours: '9:00 AM - 5:00 PM',
+        zip_code_4: '9998',
+        zip_code_5: '22201',
+      )
+    end
+
+    before do
+      allow(UspsInPersonProofing::Proofer).to receive(:new).and_return(proofer)
+      allow(proofer).to receive(:request_facilities).and_return([post_office])
+    end
+
+    # Like formatLocations and transformKeys in app/javascript/packages/address-search/utils.ts
+    def search_and_select(locale)
+      post :index, params: {
+        locale:,
+        address: {
+          street_address: '1600 Pennsylvania Ave',
+          city: 'Washington',
+          state: 'DC',
+          zip_code: '20500',
+        },
+      }
+      found = JSON.parse(response.body).first
+      put :update, params: {
+        usps_location: {
+          selected_location: {
+            formatted_city_state_zip: "#{found['city']}, #{found['state']}, #{found['zip_code_5']}",
+            name: found['name'],
+            saturday_hours: found['saturday_hours'],
+            street_address: found['address'],
+            sunday_hours: found['sunday_hours'],
+            weekday_hours: found['weekday_hours'],
+          },
+        },
+      }
+      user.reload.establishing_in_person_enrollment
+    end
+
+    {
+      en: ['9:00 AM – 5:00 PM', '9:00 AM – 12:00 PM', 'Closed'],
+      es: ['9:00 AM – 5:00 PM', '9:00 AM – 12:00 PM', 'Cerrado'],
+      fr: ['9 h 00 AM – 5 h 00 PM', '9 h 00 AM – 12 h 00 PM', 'Fermé'],
+      zh: ['9:00 AM – 5:00 PM', '9:00 AM – 12:00 PM', '关闭'],
+    }.each do |shown_locale, (weekday, saturday, sunday)|
+      %i[en es fr zh].each do |search_locale|
+        it "shows the hours of a location found in #{search_locale} correctly in #{shown_locale}" do
+          enrollment = search_and_select(search_locale)
+
+          presenter = Idv::InPerson::ReadyToVerifyPresenter.new(enrollment:)
+          shown = I18n.with_locale(shown_locale) do
+            %i[weekday saturday sunday].map { |day| presenter.selected_location_hours(day) }
+          end
+
+          expect(shown).to eq([weekday, saturday, sunday])
+          expect(enrollment.selected_location_details).to include(
+            'weekday_hours' => '9:00 AM - 5:00 PM',
+            'saturday_hours' => '9:00 AM - 12:00 PM',
+            'sunday_hours' => 'Closed',
+          )
+        end
       end
     end
   end

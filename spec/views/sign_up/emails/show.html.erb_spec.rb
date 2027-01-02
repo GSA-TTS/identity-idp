@@ -42,8 +42,12 @@ RSpec.describe 'sign_up/emails/show.html.erb' do
       render
 
       progress = view.content_for(:nds_header_progress)
-      expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
-      expect(progress).to have_css('.progress__step-counter', text: '1 / 2')
+      expect(progress).to have_css('div.progress .progress__step[aria-current="step"]')
+      expect(progress).not_to have_css('.progress__step-counter')
+      expect(progress).to have_css(
+        '.progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 1, total: 2),
+      )
     end
 
     it 'renders the body copy including the email address' do
@@ -88,6 +92,42 @@ RSpec.describe 'sign_up/emails/show.html.erb' do
 
         expect(rendered).to have_content(t('notices.resend_confirmation_email.success'))
       end
+    end
+  end
+
+  [false, true].each do |nds|
+    context "with a code, #{nds ? 'in the NDS layout' : 'in the default layout'}" do
+      let(:email_code_form) { SignUpEmailCodeForm.new(email_code: SignUpEmailCode.new({})) }
+
+      before do
+        allow(view).to receive(:nds_layout?).and_return(nds)
+        @email_code_form = email_code_form
+      end
+
+      it 'renders a field for the code and keeps the other options' do
+        render
+
+        expect(rendered).to have_css("form[action='#{sign_up_verify_email_path}'][method='post']")
+        expect(rendered).to have_field(t('components.one_time_code_input.label'))
+        expect(rendered).to have_css('input[maxlength="6"][autocomplete="one-time-code"]')
+        expect(rendered).to have_button(t('forms.buttons.continue'))
+        expect(rendered).to have_css("form[action='#{sign_up_register_path}']")
+        expect(rendered).to have_css("a[href='#{sign_up_email_path}']")
+      end
+
+      it 'renders the error for the code' do
+        email_code_form.submit(code: '')
+        render
+
+        expect(rendered).to have_content(t('errors.messages.otp_format'))
+      end
+    end
+
+    it "renders no field for a code without one, NDS: #{nds}" do
+      allow(view).to receive(:nds_layout?).and_return(nds)
+      render
+
+      expect(rendered).not_to have_field(t('components.one_time_code_input.label'))
     end
   end
 

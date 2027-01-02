@@ -19,7 +19,7 @@ RSpec.describe CountdownPhaseAlertComponent, type: :component do
 
   let(:first_displayed_phase) do
     seconds_left = (expiration - Time.zone.now).ceil
-    phases_sorted.find { |p| seconds_left <= p[:at_s] } || phases_sorted.first
+    phases_sorted.find { |p| seconds_left <= p[:at_s] } || phases_sorted.last
   end
 
   let(:base_opts) do
@@ -55,6 +55,16 @@ RSpec.describe CountdownPhaseAlertComponent, type: :component do
       rendered = render_inline described_class.new(
         **base_opts,
         expiration: Time.zone.now + 12.seconds,
+      )
+
+      expect(rendered).to have_css('.usa-alert.usa-alert--info')
+      expect(rendered).to have_css('[data-role="phase-label"]', text: '12 seconds')
+    end
+
+    it 'renders the longest phase when more time remains than any threshold' do
+      rendered = render_inline described_class.new(
+        **base_opts,
+        expiration: Time.zone.now + 30.seconds,
       )
 
       expect(rendered).to have_css('.usa-alert.usa-alert--info')

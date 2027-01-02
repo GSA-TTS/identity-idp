@@ -10,6 +10,7 @@ import { SWRConfig } from 'swr';
 import { usePropertyValue } from '@18f/identity-test-helpers';
 import { ComponentType } from 'react';
 import { InPersonContext } from '../context';
+import { Provider as UploadContextProvider } from '../context/upload';
 import InPersonLocationFullAddressEntryPostOfficeSearchStep from './in-person-location-full-address-entry-post-office-search-step';
 
 const USPS_RESPONSE = [
@@ -341,6 +342,89 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
     await waitFor(() => expect(window.location.hash).to.equal(inPersonURL));
   });
 
+  context('saving the selected location', () => {
+    const searchForLocations = async ({ findByLabelText, findByText }) => {
+      await userEvent.type(
+        await findByLabelText('in_person_proofing.body.location.po_search.address_label'),
+        '222 Merchandise Mart Plaza',
+      );
+      await userEvent.type(
+        await findByLabelText('in_person_proofing.body.location.po_search.city_label'),
+        'Endeavor',
+      );
+      await userEvent.selectOptions(
+        await findByLabelText('in_person_proofing.body.location.po_search.state_label'),
+        'DE',
+      );
+      await userEvent.type(
+        await findByLabelText('in_person_proofing.body.location.po_search.zipcode_label'),
+        '19701',
+      );
+      await userEvent.click(
+        await findByText('in_person_proofing.body.location.po_search.search_button'),
+      );
+    };
+
+    beforeEach(() => {
+      window.location.hash = '';
+    });
+
+    it('shows an error if the location could not be saved, and allows trying again', async () => {
+      server.use(
+        http.put(locationsURL, () => new HttpResponse(null, { status: 500 }), { once: true }),
+      );
+      const result = render(
+        <InPersonLocationFullAddressEntryPostOfficeSearchStep {...DEFAULT_PROPS} />,
+        { wrapper },
+      );
+      await searchForLocations(result);
+
+      const [select] = await result.findAllByText(
+        'in_person_proofing.body.location.location_button',
+      );
+      await userEvent.click(select);
+
+      const error = await result.findByRole('alert');
+      expect(error.textContent).to.equal('idv.failure.exceptions.internal_error');
+      expect(document.activeElement).to.equal(error);
+      expect(window.location.hash).to.equal('');
+
+      await userEvent.click(select);
+
+      await waitFor(() => expect(window.location.hash).to.equal(inPersonURL));
+      expect(result.queryByRole('alert')).not.to.exist();
+    });
+
+    it('submits the step in the hybrid flow only once the location is saved', async () => {
+      server.use(
+        http.put(locationsURL, () => new HttpResponse(null, { status: 500 }), { once: true }),
+      );
+      const onSubmit = sinon.stub().callsFake((event) => event.preventDefault());
+      const result = render(
+        <UploadContextProvider flowPath="hybrid" endpoint="" idType="state_id_card">
+          <form onSubmit={onSubmit}>
+            <InPersonLocationFullAddressEntryPostOfficeSearchStep {...DEFAULT_PROPS} />
+          </form>
+        </UploadContextProvider>,
+        { wrapper },
+      );
+      await searchForLocations(result);
+
+      const [select] = await result.findAllByText(
+        'in_person_proofing.body.location.location_button',
+      );
+      await userEvent.click(select);
+
+      await result.findByRole('alert');
+      expect(onSubmit).not.to.have.been.called();
+
+      await userEvent.click(select);
+
+      await waitFor(() => expect(onSubmit).to.have.been.calledOnce());
+      expect(window.location.hash).to.equal('');
+    });
+  });
+
   context('in the NDS layout', () => {
     const ndsWrapper: ComponentType = ({ children }) => (
       <InPersonContext.Provider
@@ -357,7 +441,7 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
       </InPersonContext.Provider>
     );
 
-    it('renders the NDS address search with a tertiary Back button', async () => {
+    it('renders the NDS address search with Search and a tertiary Back', async () => {
       const toPreviousStep = sinon.stub();
       const { getByRole, container } = render(
         <InPersonLocationFullAddressEntryPostOfficeSearchStep
@@ -368,10 +452,10 @@ describe('InPersonLocationFullAddressEntryPostOfficeSearchStep', () => {
       );
 
       expect(getByRole('heading', { level: 1, name: 'nds.post_office.search.heading' })).to.exist();
-      const back = getByRole('link', { name: 'forms.buttons.back' });
-      expect(back.classList.contains('usa-button--tertiary')).to.be.true();
       expect(container.querySelector('.usa-button--outline')).not.to.exist();
 
+      const back = getByRole('link', { name: 'forms.buttons.back' });
+      expect(back.classList.contains('usa-button--tertiary')).to.be.true();
       await userEvent.click(back);
       expect(toPreviousStep).to.have.been.calledOnce();
     });

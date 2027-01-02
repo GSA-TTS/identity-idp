@@ -11,11 +11,13 @@ class WebauthnSetupForm
             presence: { message: proc { |object| object.send(:generic_error_message) } }
   validate :name_is_unique
   validate :validate_attestation_response
+  validate :credential_is_unique
 
   attr_reader :attestation_response, :webauthn_configuration
 
-  def initialize(user:, user_session:, device_name:)
+  def initialize(user:, user_session:, device_name:, nds_layout: false)
     @user = user
+    @nds_layout = nds_layout
     @challenge = user_session[:webauthn_challenge]
     @attestation_object = nil
     @client_data_json = nil
@@ -61,6 +63,8 @@ class WebauthnSetupForm
   def generic_error_message
     if platform_authenticator?
       I18n.t('errors.webauthn_platform_setup.general_error')
+    elsif @nds_layout
+      I18n.t('errors.webauthn_setup.nds_general_error')
     else
       I18n.t(
         'errors.webauthn_setup.general_error_html',
@@ -100,11 +104,11 @@ class WebauthnSetupForm
   def name_is_unique
     return unless WebauthnConfiguration.exists?(user_id: @user.id, name: @name)
     if @platform_authenticator
-      num_existing_devices = WebauthnConfiguration
-        .where(user_id: @user.id)
-        .where('name LIKE ?', "#{@name}%")
-        .count
-      @name = "#{@name} (#{num_existing_devices})"
+      existing_names = WebauthnConfiguration.where(user_id: @user.id).pluck(:name)
+      number = existing_names.count { |existing_name| existing_name.start_with?(@name) }
+      # Names can have gaps after a device is removed, so skip any number still in use
+      number += 1 while existing_names.include?("#{@name} (#{number})")
+      @name = "#{@name} (#{number})"
     else
       name_error = if platform_authenticator?
                      I18n.t('errors.webauthn_platform_setup.unique_name')
@@ -120,15 +124,27 @@ class WebauthnSetupForm
     errors.add(:attestation_object, :invalid, message: general_error_message)
   end
 
+  def credential_is_unique
+    return unless errors[:attestation_object].empty?
+    credential_id = Base64.strict_encode64(attestation_response.credential.id)
+    return unless user.webauthn_configurations.exists?(credential_id:)
+
+    errors.add(:attestation_object, :invalid, message: generic_error_message)
+  end
+
   def valid_attestation_response?(protocol)
-    original_origin = "#{protocol}#{self.class.domain_name}"
+    expected_origins = WebauthnExpectedOrigins.new("#{protocol}#{self.class.domain_name}")
     @attestation_response = ::WebAuthn::AuthenticatorAttestationResponse.new(
       attestation_object: Base64.decode64(@attestation_object),
       client_data_json: Base64.decode64(@client_data_json),
     )
 
     begin
-      attestation_response.valid?(@challenge.pack('c*'), [original_origin])
+      attestation_response.valid?(
+        @challenge.pack('c*'),
+        expected_origins.origins,
+        **expected_origins.verification_options,
+      )
     rescue StandardError
       false
     end
@@ -166,6 +182,8 @@ class WebauthnSetupForm
   def general_error_message
     if platform_authenticator
       I18n.t('errors.webauthn_platform_setup.general_error')
+    elsif @nds_layout
+      I18n.t('errors.webauthn_setup.nds_general_error')
     else
       I18n.t(
         'errors.webauthn_setup.general_error_html',

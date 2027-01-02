@@ -119,6 +119,10 @@ RSpec.describe ServiceProviderIdentity do
       service_provider.save
       expect(identity_with_sp.display_name).to eq(service_provider.friendly_name)
     end
+
+    it 'returns the issuer if the service provider no longer exists' do
+      expect(identity.display_name).to eq('externalapp')
+    end
   end
 
   describe '#agency_name' do

@@ -7,6 +7,14 @@ class UserMailerPreview < ActionMailer::Preview
       )
   end
 
+  def email_confirmation_instructions_with_code
+    UserMailer.with(user: user, email_address: email_address_record, email_code: '123456')
+      .email_confirmation_instructions(
+        SecureRandom.hex,
+        request_id: SecureRandom.uuid,
+      )
+  end
+
   def signup_with_your_email
     UserMailer.with(user: user, email_address: email_address_record)
       .signup_with_your_email(request_id: SecureRandom.uuid)
@@ -104,6 +112,16 @@ class UserMailerPreview < ActionMailer::Preview
     UserMailer.with(user: user, email_address: email_address_record).account_recovery_cancelled
   end
 
+  def account_recovery_expired
+    UserMailer.with(user: user, email_address: email_address_record).account_recovery_expired
+  end
+
+  def account_recovery_completed
+    UserMailer.with(user: user, email_address: email_address_record).account_recovery_completed(
+      removed_mfa_methods: %w[auth_app phone],
+    )
+  end
+
   def account_reset_request
     UserMailer.with(user: user, email_address: email_address_record).account_reset_request(
       user.build_account_reset_request,
@@ -134,18 +152,27 @@ class UserMailerPreview < ActionMailer::Preview
 
   def account_connected_to_sp
     UserMailer.with(user: user, email_address: email_address_record)
-      .account_connected_to_sp(sp_name: 'Sample App SP', disavowal_token: SecureRandom.hex)
+      .account_connected_to_sp(sp_name: 'Ferry Pass', disavowal_token: SecureRandom.hex)
   end
 
   def account_disconnected_from_sp
     UserMailer.with(user: user, email_address: email_address_record)
-      .account_disconnected_from_sp(sp_name: 'Sample App SP', disavowal_token: SecureRandom.hex)
+      .account_disconnected_from_sp(sp_name: 'Ferry Pass', disavowal_token: SecureRandom.hex)
+  end
+
+  def sts_consent_granted
+    UserMailer.with(user: user, email_address: email_address_record)
+      .sts_consent_granted(
+        actor_friendly_name: 'America.gov',
+        target_friendly_name: 'MyTravelGov',
+        disavowal_token: SecureRandom.hex,
+      )
   end
 
   def verify_by_mail_letter_requested
     service_provider = unsaveable(
       ServiceProvider.new(
-        friendly_name: 'Sample App SP',
+        friendly_name: 'Ferry Pass',
         return_to_sp_url: 'https://example.com',
       ),
     )
@@ -175,7 +202,7 @@ class UserMailerPreview < ActionMailer::Preview
   def account_verified
     service_provider = unsaveable(
       ServiceProvider.new(
-        friendly_name: 'Example Sinatra App',
+        friendly_name: 'Lake Permits Online',
         return_to_sp_url: 'http://example.com',
       ),
     )
@@ -472,7 +499,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: 'gsa.png',
         ),
@@ -493,7 +520,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: 'gsa.png',
         ),
@@ -522,7 +549,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: '18f.svg',
         ),
@@ -551,7 +578,7 @@ class UserMailerPreview < ActionMailer::Preview
         enrollment_code: '2048702198804358',
         created_at: Time.zone.now - 2.hours,
         service_provider: ServiceProvider.new(
-          friendly_name: 'Test Service Provider',
+          friendly_name: 'National Orchard Service',
           issuer: SecureRandom.uuid,
           logo: '18f.svg',
         ),

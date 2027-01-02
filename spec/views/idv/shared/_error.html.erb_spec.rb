@@ -94,6 +94,17 @@ RSpec.describe 'idv/shared/_error.html.erb' do
         )
       end
     end
+
+    context 'with a secondary action heading' do
+      let(:secondary_action) { { text: 'Secondary Action', url: '#secondary' } }
+      let(:params) { super().merge(secondary_action_heading: 'Secondary Heading') }
+
+      it 'renders it below the page heading, as the only h1 on the page' do
+        expect(rendered).to have_css('h2', text: 'Secondary Heading')
+        expect(rendered).to have_css('h1', count: 1)
+        expect(rendered).to have_css('h1', text: heading)
+      end
+    end
   end
 
   describe 'title' do
@@ -124,7 +135,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
       let(:options) { [] }
 
       it 'does not render troubleshooting options' do
-        expect(rendered).not_to have_css('.nds-troubleshooting-options')
+        expect(rendered).not_to have_css('.troubleshooting-options')
       end
     end
 
@@ -228,8 +239,8 @@ RSpec.describe 'idv/shared/_error.html.erb' do
     context 'with body content' do
       before { render('idv/shared/error', **params) { 'Body copy' } }
 
-      it 'renders a divider under the heading' do
-        expect(rendered).to have_css('.auth__form-page-body hr.divider')
+      it 'renders no divider under the heading' do
+        expect(rendered).not_to have_css('.auth__form-page-body hr.divider')
       end
     end
 
@@ -251,22 +262,16 @@ RSpec.describe 'idv/shared/_error.html.erb' do
           expect(rendered).to have_css('.nds-status-icon--warning .usa-icon')
         end
 
-        it 'shows the default troubleshooting heading' do
-          expect(rendered).to have_css(
-            '.auth__actions h2',
-            text: t('components.troubleshooting_options.default_heading'),
-          )
+        it 'renders no troubleshooting heading' do
+          expect(rendered).not_to have_css('.auth__actions h2')
         end
       end
 
       context 'error' do
         let(:type) { :error }
 
-        it 'shows the need-assistance troubleshooting heading' do
-          expect(rendered).to have_css(
-            '.auth__actions h2',
-            text: t('idv.troubleshooting.headings.need_assistance'),
-          )
+        it 'renders no troubleshooting heading' do
+          expect(rendered).not_to have_css('.auth__actions h2')
         end
       end
     end
@@ -315,9 +320,9 @@ RSpec.describe 'idv/shared/_error.html.erb' do
         let(:action) { nil }
         let(:secondary_action) { { text: 'Only Action', url: '#only', new_tab: true } }
 
-        it 'still renders the secondary button in a new tab' do
+        it 'renders the secondary action as the primary button in a new tab' do
           expect(rendered).to have_css(
-            "a.usa-button--secondary[target=_blank][href='#only']",
+            "a.usa-button:not(.usa-button--tertiary)[target=_blank][href='#only']",
             text: 'Only Action',
           )
         end
@@ -338,10 +343,10 @@ RSpec.describe 'idv/shared/_error.html.erb' do
           )
         end
 
-        it 'renders the secondary button with its heading and text in the body' do
-          expect(rendered).to have_css('a.usa-button--secondary', text: 'Secondary Action')
-          expect(rendered).to have_css('.auth__form-page-body h2', text: 'Other ways')
-          expect(rendered).to have_css('.auth__form-page-body p', text: 'You can also do this.')
+        it 'renders the secondary action as a text link without the legacy heading and text' do
+          expect(rendered).to have_css('a.usa-button--tertiary', text: 'Secondary Action')
+          expect(rendered).not_to have_content('Other ways')
+          expect(rendered).not_to have_content('You can also do this.')
         end
       end
     end
@@ -351,7 +356,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
         let(:options) { [] }
 
         it 'does not render troubleshooting options' do
-          expect(rendered).not_to have_css('.nds-troubleshooting-options')
+          expect(rendered).not_to have_css('.troubleshooting-options')
         end
       end
 
@@ -360,7 +365,7 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders it with the requested variant' do
           expect(rendered).to have_css(
-            '.nds-troubleshooting-options a.usa-button--secondary',
+            '.troubleshooting-options a.usa-button--secondary',
             text: 'Status',
           )
         end
@@ -371,11 +376,11 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders each option as a tertiary new-tab button' do
           expect(rendered).to have_css(
-            '.nds-troubleshooting-options a.usa-button--tertiary[target=_blank][href="#example"]',
+            '.troubleshooting-options a.usa-button--tertiary[target=_blank][href="#example"]',
             text: 'Example',
           )
           expect(rendered).to have_css(
-            '.nds-troubleshooting-options .usa-sr-only',
+            '.troubleshooting-options .usa-sr-only',
             text: t('links.new_tab'),
           )
         end
@@ -393,8 +398,11 @@ RSpec.describe 'idv/shared/_error.html.erb' do
 
         it 'renders the verification header progress at the matching substep' do
           progress = view.content_for(:nds_header_progress)
-          expect(progress).to have_css('nds-progress .progress__step[aria-current="step"]')
-          expect(progress).to have_css('.progress__step-counter', text: '3 / 12')
+          expect(progress).to have_css('.progress .progress__step[aria-current="step"]')
+          expect(progress).to have_css(
+            '.progress__step[aria-current="step"] .usa-sr-only',
+            text: t('step_indicator.substep', current: 7, total: 12),
+          )
         end
 
         it 'does not render the legacy step indicator' do

@@ -70,6 +70,28 @@ RSpec.describe Reporting::SpVerificationReport do
         ['Verification Failures', 50, 0.5],
       )
     end
+
+    it 'keeps two decimal places in a percentage' do
+      allow(report).to receive(:verification_demand_results).and_return(3)
+      allow(report).to receive(:total_verified_results).and_return(1)
+
+      expect(report.funnel_table).to include(['Verification Successes', 1, 0.3333])
+    end
+
+    it 'labels a failed query instead of counting it as zero' do
+      allow(report).to receive(:query_for_event).and_call_original
+      allow(report).to receive(:query_for_event)
+        .with(Reporting::SpVerificationReport::Events::TOTAL_VERIFIED)
+        .and_raise('query failed')
+
+      table = report.funnel_table
+
+      expect(table).to include(
+        ['Verification Demand', 2, 1.0],
+        ['Verification Successes', 'Query failed', 'Query failed'],
+        ['Verification Failures', 'Query failed', 'Query failed'],
+      )
+    end
   end
 
   describe '#to_csvs' do

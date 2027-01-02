@@ -104,7 +104,7 @@ RSpec.describe UserProfilesEncryptor do
         expect(decrypted_pending_profile_pii).to eq(pending_pii)
       end
 
-      it 'sets the pending profile personal key as the personal key' do
+      it 'encrypts the recovery PII for both profiles with the same personal key' do
         encryptor = UserProfilesEncryptor.new(
           user: user,
           user_session: user_session,
@@ -117,12 +117,8 @@ RSpec.describe UserProfilesEncryptor do
 
         personal_key = PersonalKeyGenerator.new(user).normalize(encryptor.personal_key)
 
-        expect do
-          active_profile.recover_pii(personal_key)
-        end.to raise_error(Encryption::EncryptionError)
-
-        decrypted_pending_profile_recovery_pii = pending_profile.recover_pii(personal_key)
-        expect(decrypted_pending_profile_recovery_pii).to eq(pending_pii)
+        expect(active_profile.recover_pii(personal_key)).to eq(active_pii)
+        expect(pending_profile.recover_pii(personal_key)).to eq(pending_pii)
 
         expect(user.valid_personal_key?(personal_key)).to eq(true)
       end

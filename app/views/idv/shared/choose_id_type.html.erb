@@ -2,8 +2,11 @@
 <% disable_mdl = local_assigns[:disable_mdl] %>
 
 <% if nds_layout? %>
-  <% content_for(:nds_header_progress) do %>
-    <%= nds_account_creation_progress(step: :verification, substep: 2) %>
+  <% in_person = nds_in_person_proofing_steps?(presenter.step_indicator_steps) %>
+  <% unless in_person %>
+    <% content_for(:nds_header_progress) do %>
+      <%= nds_account_creation_progress(step: :verification, substep: :choose_id_type) %>
+    <% end %>
   <% end %>
 
   <% id_type_options = [
@@ -17,58 +20,62 @@
         end),
      ].compact %>
 
+  <% id_types_link = new_tab_link_to(
+       t('nds.choose_id_type.id_types_link'),
+       help_center_redirect_url(
+         category: 'verify-your-identity',
+         article: 'accepted-identification-documents',
+       ),
+       class: 'link link--nowrap',
+     ) %>
+
   <%= simple_form_for(
         :doc_auth,
         url: form_submit_url,
         method: :put,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.choose_id_type.title'),
-          subtitle: t('nds.choose_id_type.subtitle'),
+          subtitle: in_person ?
+            safe_join([presenter.choose_id_type_info_text, ' ', id_types_link]) :
+            t('nds.choose_id_type.subtitle_html', link_html: id_types_link),
         ) do |page| %>
-      <% if presenter.hybrid_flow? %>
+      <% if presenter.hybrid_flow? || disable_passports %>
         <% page.with_alert do %>
-          <%= render AlertComponent.new(type: :warning) do %>
-            <%= t(
-                  'doc_auth.hybrid_flow_warning.explanation_html',
-                  app_name: APP_NAME,
-                  service_provider_name: decorated_sp_session.sp_name,
-                ) %>
+          <% if presenter.hybrid_flow? %>
+            <%= render AlertComponent.new(type: :warning) do %>
+              <%= t(
+                    'doc_auth.hybrid_flow_warning.explanation_html',
+                    app_name: APP_NAME,
+                    service_provider_name: decorated_sp_session.sp_name,
+                  ) %>
+            <% end %>
           <% end %>
-        <% end %>
-      <% elsif disable_passports %>
-        <% page.with_alert do %>
-          <%= render AlertComponent.new(type: :error) do %>
-            <%= t('doc_auth.info.dos_passport_api_down_message') %>
+          <% if disable_passports %>
+            <%= render AlertComponent.new(type: :error) do %>
+              <%= t('doc_auth.info.dos_passport_api_down_message') %>
+            <% end %>
           <% end %>
         <% end %>
       <% end %>
 
       <% page.with_body do %>
-        <fieldset class="usa-fieldset radio-group">
-          <legend class="usa-sr-only"><%= t('doc_auth.headings.choose_id_type') %></legend>
+        <%= render NDS::RadioGroupComponent.new(
+              form: f,
+              attribute: :choose_id_type_preference,
+              legend: t('nds.choose_id_type.title'),
+              legend_hidden: true,
+              required: true,
+              aria: { invalid: false },
+            ) do |group| %>
           <% id_type_options.each do |label, value, disabled| %>
-            <div class="radio">
-              <%= f.radio_button(
-                    :choose_id_type_preference,
-                    value,
-                    class: 'radio__input usa-sr-only',
-                    checked: auto_check_value == value,
-                    disabled: disabled,
-                    required: true,
-                    aria: { invalid: false },
-                  ) %>
-              <%= f.label "choose_id_type_preference_#{value}", class: 'radio__label' do %>
-                <%= label %>
-              <% end %>
-            </div>
+            <% group.with_option(value:, label:, checked: auto_check_value == value, disabled:) %>
           <% end %>
-        </fieldset>
+        <% end %>
       <% end %>
 
       <% page.with_actions do %>
-        <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render NDS::StackComponent.new(kind: :actions, gap: 32, align: :stretch) do %>
           <%= render ButtonComponent.new(
                 type: :submit,
                 full_width: true,
@@ -89,7 +96,15 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
+  <% if presenter.hybrid_flow? &&
+        FeatureManagement.proofing_device_hybrid_profiling_collecting_enabled? %>
+    <%= render partial: 'shared/threat_metrix_profiling',
+               locals: {
+                 threatmetrix_session_id:,
+                 threatmetrix_javascript_urls:,
+                 threatmetrix_iframe_url:,
+               } %>
+  <% end %>
 <% else %>
 
 <% content_for(:pre_flash_content) do %>

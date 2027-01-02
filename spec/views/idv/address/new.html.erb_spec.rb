@@ -137,6 +137,7 @@ RSpec.describe 'idv/address/new' do
 
   context 'in the NDS layout' do
     let(:nds_layout) { true }
+    let(:address_form) { Idv::AddressForm.new({}) }
 
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
@@ -148,37 +149,63 @@ RSpec.describe 'idv/address/new' do
           address_update_request: address_update_request,
         )
       )
-      assign(:address_form, Idv::AddressForm.new({}))
+      assign(:address_form, address_form)
       render
     end
 
-    it 'renders the address card with NDS inputs, a state select and continue' do
+    it 'renders the address card with NDS inputs, a state select, continue and no Cancel' do
       expect(rendered).to have_css('.auth--form-page h1', text: t('doc_auth.headings.address'))
-      expect(rendered).to have_css('.auth__intro-description', text: t('doc_auth.info.address'))
+      expect(rendered).to have_css('.auth__intro-description', text: t('nds.address.intro'))
       %w[address1 address2 city zipcode].each do |field|
         expect(rendered).to have_css(".usa-input__control[name='idv_form[#{field}]']")
       end
       expect(rendered).to have_css(
-        "select.usa-select[name='idv_form[state]'] option[value='']",
+        "label.usa-label[for='idv_form_state'] + .usa-combo-box[data-select-only]",
         text: t('idv.form.state'),
+      )
+      expect(rendered).to have_css(
+        "select.usa-select[name='idv_form[state]'] option[value='']",
+        text: t('in_person_proofing.form.address.state_prompt'),
       )
       expect(rendered).to have_css(
         '.auth__actions button[type=submit]',
         text: t('forms.buttons.continue'),
       )
-      expect(rendered).to have_link(t('links.cancel'), href: idv_cancel_path(step: 'verify'))
+      expect(rendered).not_to have_link(t('links.cancel'))
     end
 
-    it 'keeps the hidden Puerto Rico guidance for the state-guidance script' do
-      expect(rendered).to have_css(
-        '#puerto-rico-extra-text.puerto-rico-extras.display-none',
-        visible: :all,
-      )
+    it 'does not describe the ZIP code as a phone number' do
+      zipcode = Capybara.string(rendered).find_field(t('idv.form.zipcode'))
+      messages = JSON.parse(zipcode.ancestor('.usa-input')['data-nds-validation-messages'])
+
+      expect(zipcode[:type]).to eq('text')
+      expect(zipcode[:inputmode]).to eq('numeric')
+      expect(messages['valueMissing']).to eq(t('components.input.errors.text'))
+      expect(messages['patternMismatch']).to eq(t('idv.errors.pattern_mismatch.zipcode'))
+    end
+
+    context 'with a submitted address that the server rejected' do
+      let(:address_form) do
+        Idv::AddressForm.new({}).tap { |form| form.submit(state: 'VA', zipcode: '123') }
+      end
+
+      it 'keeps the selected state and shows the errors' do
+        expect(rendered).to have_css("option[value='VA'][selected]")
+        expect(rendered).to have_css(
+          '#idv_form_zipcode_nds_error.usa-input__error--visible',
+          text: t('idv.errors.pattern_mismatch.zipcode'),
+        )
+      end
+    end
+
+    it 'renders no Puerto Rico guidance (Figma has none)' do
+      expect(rendered).not_to have_css('.puerto-rico-extras', visible: :all)
+      expect(rendered).not_to have_css('#puerto-rico-extra-text', visible: :all)
     end
 
     it 'sets the verification header progress' do
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
+        '.progress .progress__step[aria-current="step"]',
       )
     end
 

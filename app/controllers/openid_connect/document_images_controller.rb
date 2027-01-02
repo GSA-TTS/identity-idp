@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class DocumentImagesController < ApplicationController
+    include RecentIntegrationErrorsConcern
     prepend_before_action :skip_session_load
     prepend_before_action :skip_session_expiration
     skip_before_action :verify_authenticity_token
@@ -86,6 +87,7 @@ module OpenidConnect
         @current_identity = identity
       else
         analytics.sp_integration_errors_present(**attributes[:integration_errors])
+        record_recent_integration_errors(response)
         render json: { error: verifier.error_message }, status: :unauthorized
       end
     end

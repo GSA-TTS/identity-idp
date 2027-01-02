@@ -61,10 +61,13 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
 
     it 'renders the form-page card with the heading and intro' do
       expect(rendered).to have_selector('section.auth.auth--form-page')
-      expect(rendered).to have_selector('.auth--form-page h1', text: t('doc_auth.headings.dob_ssn'))
+      expect(rendered).to have_selector(
+        '.auth--form-page h1',
+        text: strip_tags(t('nds.enter_dob_ssn.heading_html')),
+      )
       expect(rendered).to have_selector(
         '.auth__intro-description',
-        text: t('doc_auth.info.dob_ssn'),
+        text: t('nds.enter_dob_ssn.intro'),
       )
     end
 
@@ -76,15 +79,22 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       )
     end
 
-    it 'posts the SSN and date of birth to the same path behind the submit gate' do
+    it 'posts the SSN and date of birth to the same path' do
       expect(rendered).to have_css(
-        "form[action='#{idv_enter_dob_ssn_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{idv_enter_dob_ssn_path}'][method='post']",
       )
       expect(rendered).to have_css('.usa-input--ssn .usa-input__control--ssn[name="doc_auth[ssn]"]')
       expect(rendered).to have_css('button.usa-input__toggle[data-nds-ssn-toggle]')
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][month]"]')
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][day]"]')
       expect(rendered).to have_css('lg-memorable-date input[name="doc_auth[dob][year]"]')
+    end
+
+    it 'identifies the single date field as a date of birth' do
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+      )
     end
 
     it 'does not render the ThreatMetrix profiling tags' do
@@ -119,8 +129,8 @@ RSpec.describe 'idv/enter_dob_ssn/new.html.erb' do
       rendered
 
       expect(view.content_for(:nds_header_progress)).to have_css(
-        'nds-progress .progress__step[aria-current="step"]',
-        text: '7 / 12',
+        '.progress .progress__step[aria-current="step"] .usa-sr-only',
+        text: t('step_indicator.substep', current: 5, total: 12),
       )
     end
 

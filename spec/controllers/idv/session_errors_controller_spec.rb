@@ -175,6 +175,41 @@ RSpec.describe Idv::SessionErrorsController do
     end
   end
 
+  # The refreshed layout shows these errors as an alert on Verify your information instead of on
+  # a page of their own. The in-person flow has its own Verify your information page and keeps
+  # the error page.
+  shared_examples_for 'an idv session error shown on verify info in the NDS layout' do |warning|
+    let(:user) { create(:user) }
+    let(:flow_params) { {} }
+
+    subject(:response) { get action, params: flow_params }
+
+    before { allow(controller).to receive(:nds_layout?).and_return(true) }
+
+    it 'redirects to verify info with the warning in the flash' do
+      expect(response).to redirect_to(idv_verify_info_url)
+      expect(flash[:resolution_warning]).to eq(warning)
+    end
+
+    it 'logs an event' do
+      response
+
+      expect(@analytics).to have_logged_event(
+        'IdV: session error visited',
+        hash_including(type: action.to_s),
+      )
+    end
+
+    context 'in the in-person proofing flow' do
+      let(:flow_params) { { flow: 'in_person' } }
+
+      it 'renders the error' do
+        expect(response).to render_template(template)
+        expect(flash[:resolution_warning]).to be_nil
+      end
+    end
+  end
+
   let(:verify_info_step_complete) { false }
   let(:user) { nil }
 
@@ -204,6 +239,19 @@ RSpec.describe Idv::SessionErrorsController do
 
     it_behaves_like 'an idv session errors controller action'
     it_behaves_like 'non-authenticated idv session errors controller action'
+    it_behaves_like 'an idv session error shown on verify info in the NDS layout', 'exception'
+
+    context 'with the NDS layout' do
+      let(:user) { create(:user) }
+
+      before { allow(controller).to receive(:nds_layout?).and_return(true) }
+
+      it 'does not pass a count of remaining attempts' do
+        response
+
+        expect(flash[:resolution_warning_attempts]).to be_nil
+      end
+    end
   end
 
   describe '#warning' do
@@ -216,6 +264,46 @@ RSpec.describe Idv::SessionErrorsController do
     it_behaves_like 'an idv session errors controller action'
     it_behaves_like 'non-authenticated idv session errors controller action'
     it_behaves_like 'an idv session errors action that assigns passport'
+    it_behaves_like 'an idv session error shown on verify info in the NDS layout', 'sessions'
+
+    context 'with the NDS layout' do
+      let(:user) { create(:user) }
+
+      before do
+        allow(controller).to receive(:nds_layout?).and_return(true)
+        RateLimiter.new(rate_limit_type: :idv_resolution, user: user).increment!
+      end
+
+      it 'passes the count of remaining attempts' do
+        response
+
+        expect(flash[:resolution_warning_attempts]).to eq(IdentityConfig.store.idv_max_attempts - 1)
+        expect(flash[:resolution_warning_stepdown]).to be_nil
+      end
+
+      context 'with a driver\'s license after a failure counted toward stepping down' do
+        before { controller.idv_session.stepdown_attempts = 1 }
+
+        it 'passes the stepdown retry and 1 remaining attempt to verify info' do
+          expect(response).to redirect_to(idv_verify_info_url)
+          expect(flash[:resolution_warning]).to eq('sessions')
+          expect(flash[:resolution_warning_stepdown]).to eq(true)
+          expect(flash[:resolution_warning_attempts]).to eq(1)
+        end
+      end
+
+      context 'when the user requested a passport book for online document capture' do
+        before do
+          document_capture_session = create(:document_capture_session, :passport_requested, user:)
+          controller.idv_session.document_capture_session_uuid = document_capture_session.uuid
+        end
+
+        it 'renders the error, which has passport copy' do
+          expect(response).to render_template(template)
+          expect(flash[:resolution_warning]).to be_nil
+        end
+      end
+    end
 
     context 'with rate limit attempts' do
       let(:user) { create(:user) }
@@ -244,6 +332,43 @@ RSpec.describe Idv::SessionErrorsController do
           type: action.to_s,
           remaining_submit_attempts: IdentityConfig.store.idv_max_attempts - 1,
         )
+      end
+
+      it 'is not a stepdown retry' do
+        response
+
+        expect(assigns(:stepdown_retry)).to eq(false)
+      end
+
+      context 'after a failure counted toward stepping down' do
+        before { controller.idv_session.stepdown_attempts = 1 }
+
+        it 'is a stepdown retry with 1 attempt remaining' do
+          response
+
+          expect(assigns(:stepdown_retry)).to eq(true)
+          expect(assigns(:remaining_submit_attempts)).to eq(1)
+        end
+
+        it 'is not a stepdown retry when the next failure reaches the limit' do
+          limiter = RateLimiter.new(rate_limit_type: :idv_resolution, user: user)
+          limiter.increment! until limiter.remaining_count == 1
+
+          response
+
+          expect(assigns(:stepdown_retry)).to eq(false)
+          expect(assigns(:remaining_submit_attempts)).to eq(1)
+        end
+
+        it 'still logs the rate limit count' do
+          response
+
+          expect(@analytics).to have_logged_event(
+            'IdV: session error visited',
+            type: action.to_s,
+            remaining_submit_attempts: IdentityConfig.store.idv_max_attempts - 1,
+          )
+        end
       end
 
       context 'in in-person proofing flow' do
@@ -293,6 +418,22 @@ RSpec.describe Idv::SessionErrorsController do
 
     subject(:response) { get action }
     it_behaves_like 'an idv session errors controller action'
+    it_behaves_like 'an idv session error shown on verify info in the NDS layout', 'address'
+
+    context 'with the NDS layout' do
+      let(:user) { create(:user) }
+
+      before do
+        allow(controller).to receive(:nds_layout?).and_return(true)
+        RateLimiter.new(rate_limit_type: :idv_resolution, user: user).increment!
+      end
+
+      it 'passes the count of remaining attempts' do
+        response
+
+        expect(flash[:resolution_warning_attempts]).to eq(IdentityConfig.store.idv_max_attempts - 1)
+      end
+    end
 
     context 'with rate limit attempts' do
       let(:user) { create(:user) }

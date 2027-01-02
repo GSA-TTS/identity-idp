@@ -504,7 +504,7 @@ RSpec.feature 'Sign Up' do
         acr_values: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
         asserted_ial_acr: Saml::Idp::Constants::IAL1_AUTHN_CONTEXT_CLASSREF,
         asserted_aal_acr: Saml::Idp::Constants::DEFAULT_AAL_AUTHN_CONTEXT_CLASSREF,
-        idv_resolution_stepdown: false,
+        idv_stepdown: false,
       )
     end
   end
@@ -613,5 +613,31 @@ RSpec.feature 'Sign Up' do
 
   def click_2fa_option(option)
     find("label[for='two_factor_options_form_selection_#{option}']").click
+  end
+
+  context 'with the NDS layout', :js do
+    before do
+      allow(IdentityConfig.store).to receive(:ui_test_bucket_params_enabled).and_return(true)
+    end
+
+    scenario 'More options reveals the other authentication methods' do
+      analytics = stub_analytics
+      sign_up_and_set_password
+      visit authentication_methods_setup_path(ui_test_bucket: 'nds')
+
+      expect(page).to have_css('#two_factor_options_form_selection_phone')
+      expect(page).to have_css('#two_factor_options_form_selection_auth_app')
+      expect(page).to have_no_css('#two_factor_options_form_selection_backup_code')
+
+      click_button t('mfa.more_options')
+
+      expect(page).to have_css('#two_factor_options_form_selection_backup_code')
+      expect(page).to have_no_button(t('mfa.more_options'))
+
+      find('#two_factor_options_form_selection_backup_code').click
+
+      expect(page).to have_current_path(backup_code_setup_path)
+      expect(analytics).to have_logged_event(:user_registration_2fa_setup_more_options_clicked)
+    end
   end
 end

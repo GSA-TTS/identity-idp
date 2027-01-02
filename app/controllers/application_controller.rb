@@ -10,6 +10,7 @@ class ApplicationController < ActionController::Base
   include TwoFactorAuthenticatableMethods
   include AbTestingConcern
   include OneAccountConcern
+  include AppAttestationConcern
 
   # Prevent CSRF attacks by raising an exception.
   # For APIs, you may want to use :null_session instead.
@@ -171,34 +172,25 @@ class ApplicationController < ActionController::Base
   end
 
   def resolve_nds_layout
-    return false if cookies[:nds_layout] == 'opt_out'
-
-    remember_nds_layout_for_allowed_sp
-
-    if IdentityConfig.store.ui_test_bucket_params_enabled
-      case params[:ui_test_bucket]
-      when 'nds', 'legacy'
-        cookies[:ui_test_bucket] = { value: params[:ui_test_bucket], httponly: true }
-      when 'clear'
-        cookies.delete(:ui_test_bucket)
-      end
-
-      return true if params[:ui_test_bucket] == 'nds'
-      return false if params[:ui_test_bucket] == 'legacy'
-      return true if cookies[:ui_test_bucket] == 'nds'
-      return false if cookies[:ui_test_bucket] == 'legacy'
+    layout = NDSLayout.new(request:, issuer: current_sp&.issuer)
+    remember_ui_test_bucket
+    if layout.remember?
+      cookies.permanent[NDSLayout::COOKIE] = { value: NDSLayout::NDS, httponly: true }
     end
 
-    cookies[:nds_layout] == 'nds'
+    layout.nds?
   end
 
-  def remember_nds_layout_for_allowed_sp
-    return if cookies[:nds_layout] == 'nds'
+  def remember_ui_test_bucket
+    return unless IdentityConfig.store.ui_test_bucket_params_enabled
+    return if cookies[NDSLayout::COOKIE] == NDSLayout::OPT_OUT
 
-    allowed_issuers = IdentityConfig.store.nds_look_and_feel_allowed_sp_issuers
-    return unless allowed_issuers.include?(current_sp&.issuer)
-
-    cookies.permanent[:nds_layout] = { value: 'nds', httponly: true }
+    case params[:ui_test_bucket]
+    when NDSLayout::NDS, NDSLayout::LEGACY
+      cookies[:ui_test_bucket] = { value: params[:ui_test_bucket], httponly: true }
+    when 'clear'
+      cookies.delete(:ui_test_bucket)
+    end
   end
 
   def attempts_api_enabled_for_session?
@@ -331,6 +323,8 @@ class ApplicationController < ActionController::Base
   end
 
   def after_sign_in_path_for(_user)
+    return account_recovery_new_mfa_setup_url if replacement_mfa_pending?
+
     return rules_of_use_path if !current_user.accepted_rules_of_use_still_valid?
     return user_please_call_url if current_user.suspended?
     return duplicate_profiles_detected_url(source: :sign_in) if user_duplicate_profiles_detected?
@@ -415,6 +409,7 @@ class ApplicationController < ActionController::Base
 
   def user_fully_authenticated?
     user_signed_in? &&
+      !replacement_mfa_pending? &&
       session['warden.user.user.session'] &&
       !session['warden.user.user.session'][TwoFactorAuthenticatable::NEED_AUTHENTICATION] &&
       two_factor_enabled?
@@ -422,6 +417,7 @@ class ApplicationController < ActionController::Base
 
   def confirm_two_factor_authenticated
     authenticate_user!(force: true)
+    return if redirect_to_replacement_mfa_setup_if_pending
 
     if personal_key_mfa_verification_required?
       return redirect_to login_two_factor_personal_key_url
@@ -655,12 +651,8 @@ class ApplicationController < ActionController::Base
     redirect_to banned_user_url
   end
 
-  def handle_suspended_user
-    return unless user_signed_in?
-    return unless current_user&.suspended?
-    return if request.path == user_please_call_path
-
-    redirect_to user_please_call_url
+  def confirm_user_is_not_suspended
+    redirect_to user_please_call_url if current_user&.suspended?
   end
 
   def confirm_password_change_not_required

@@ -74,10 +74,10 @@ RSpec.describe 'users/backup_code_setup/new.html.erb' do
         'two_factor_authentication.confirm_backup_code_setup_content_html',
         number_of_codes: BackupCodeGenerator::NUMBER_OF_CODES,
       )
-      expect(rendered).to have_css('.auth__form-page-body .copy p', count: paragraphs.size)
+      expect(rendered).to have_css('.auth__intro-description > p', count: paragraphs.size)
     end
 
-    it 'renders a primary continue submit above a secondary cancel' do
+    it 'renders a primary continue submit above a tertiary cancel' do
       render
 
       expect(rendered).to have_css(
@@ -89,7 +89,7 @@ RSpec.describe 'users/backup_code_setup/new.html.erb' do
         text: t('forms.buttons.continue'),
       )
       expect(rendered).to have_css(
-        ".auth__actions .actions a.usa-button--secondary[href='#{account_path}']",
+        ".auth__actions .actions a.usa-button--tertiary[href='#{account_path}']",
         text: t('links.cancel'),
       )
     end
@@ -103,7 +103,7 @@ RSpec.describe 'users/backup_code_setup/new.html.erb' do
         expect(rendered).to have_link(
           t('links.cancel'),
           href: account_two_factor_authentication_path,
-          class: 'usa-button--secondary',
+          class: 'usa-button--tertiary',
         )
       end
     end

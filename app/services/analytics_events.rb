@@ -99,6 +99,31 @@ module AnalyticsEvents
     track_event(:account_recovery_cancelled, reason:, recovery_state:, mfa_method:, **extra)
   end
 
+  # @param [String] auth_method Replacement authentication method that completed the recovery
+  # @param [Hash, nil] removed_mfa_method_counts Number of suspended configurations of each
+  #   method type that were removed, e.g. { phone: 1, auth_app: 2 }
+  # @param [Integer, nil] enabled_mfa_methods_count Number of enabled MFA methods after recovery
+  # @param [Hash, nil] mfa_method_counts Number of enabled configurations of each MFA method type
+  #   after recovery
+  # An account-preserving MFA recovery finished: a replacement authentication
+  # method was verified and the suspended methods were removed
+  def account_recovery_completed(
+    auth_method:,
+    removed_mfa_method_counts: nil,
+    enabled_mfa_methods_count: nil,
+    mfa_method_counts: nil,
+    **extra
+  )
+    track_event(
+      :account_recovery_completed,
+      auth_method:,
+      removed_mfa_method_counts:,
+      enabled_mfa_methods_count:,
+      mfa_method_counts:,
+      **extra,
+    )
+  end
+
   # @param [Boolean] eligible Whether the user may use account-preserving MFA recovery
   # Account-preserving MFA recovery eligibility was evaluated for a user
   def account_recovery_eligibility_evaluated(eligible:, **extra)
@@ -106,9 +131,10 @@ module AnalyticsEvents
   end
 
   # @param [String, nil] recovery_state State of the recovery request before it expired, which
-  #   distinguishes a link that was never opened from one opened without password verification
+  #   distinguishes a link that was never opened, one opened without password verification, and
+  #   a replacement MFA window that lapsed after password verification
   # An account-preserving MFA recovery request was expired because the emailed
-  # recovery link was never redeemed
+  # recovery link was never redeemed or replacement MFA was not added in time
   def account_recovery_expired(recovery_state: nil, **extra)
     track_event(:account_recovery_expired, recovery_state:, **extra)
   end
@@ -126,6 +152,13 @@ module AnalyticsEvents
   # recovery link was never used
   def account_recovery_job_mark_expired(count:, **extra)
     track_event(:account_recovery_job_mark_expired, count:, **extra)
+  end
+
+  # @param [Integer] count Number of expired account recovery requests
+  # Account recovery requests were expired because replacement MFA was not added
+  # within the configured window after password verification
+  def account_recovery_job_mark_replacement_mfa_expired(count:, **extra)
+    track_event(:account_recovery_job_mark_replacement_mfa_expired, count:, **extra)
   end
 
   # @param [Boolean] success Whether the recovery link token was valid
@@ -462,6 +495,101 @@ module AnalyticsEvents
   def add_phone_setup_visit
     track_event(
       'Phone Setup Visited',
+    )
+  end
+
+  # @param [Boolean] success Whether the request carried a valid app attestation
+  # @param [String, nil] platform Platform named by the request, "ios" or "android"
+  # @param [Boolean, nil] enrolled Whether the attested key was seen for the first time
+  # @param [Symbol, nil] error Which check refused the attestation
+  # A request carried the native app attestation header and it was checked
+  def app_attestation_verified(success:, platform: nil, enrolled: nil, error: nil, **extra)
+    track_event(:app_attestation_verified, success:, platform:, enrolled:, error:, **extra)
+  end
+
+  # @param [Integer] notice_count How many lines of activity were listed
+  # @param [Integer] unread_count How many of them are new since the list was last opened
+  # Someone opened their account activity in the native app
+  def app_notices_visited(notice_count:, unread_count:, **extra)
+    track_event(:app_notices_visited, notice_count:, unread_count:, **extra)
+  end
+
+  # @param [Boolean] success Whether the phone was registered
+  # @param [String, nil] platform "ios" or "android"
+  # @param [String] environment Apple's push environment, "production" or "development"
+  # @param [Array<String>, nil] kinds The kinds of alert the phone asked for
+  # @param [Boolean] previews Whether alerts may say what happened on the lock screen
+  # @param [Boolean, nil] replaced Whether this took the place of the phone's earlier token
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # A phone asked for account alerts, or changed which ones it wants
+  def app_push_device_registered(
+    success:,
+    platform:,
+    environment:,
+    kinds:,
+    previews:,
+    replaced: nil,
+    error_details: nil,
+    **extra
+  )
+    track_event(
+      :app_push_device_registered,
+      success:,
+      platform:,
+      environment:,
+      kinds:,
+      previews:,
+      replaced:,
+      error_details:,
+      **extra,
+    )
+  end
+
+  # @param [Integer] count How many registered phones were removed
+  # @param ["app", "sign_out"] source What removed them
+  # Account alerts were turned off for a phone
+  def app_push_device_removed(count:, source:, **extra)
+    track_event(:app_push_device_removed, count:, source:, **extra)
+  end
+
+  # @param [Boolean] success Whether Apple or Google accepted the alert
+  # @param [String] kind The kind of alert
+  # @param [Symbol, nil] error Why not: rate_limited, expired, dead_token, temporary_failure or
+  #   permanent_failure
+  # @param [String, nil] platform "ios" or "android"
+  # @param [Integer, nil] attempt Which try this was, starting at 1
+  # @param [String, nil] delivery_status What AWS says became of the alert
+  # @param [Integer, nil] status_code What Apple or Google answered
+  # @param [String, nil] message_id The identifier AWS gave the alert
+  # @param [Integer, nil] duration_ms How long the request to AWS took
+  # @param [String, nil] exception_class The error, if the request to AWS failed
+  # An account alert was sent to a phone, or could not be
+  def app_push_sent(
+    success:,
+    kind:,
+    error: nil,
+    platform: nil,
+    attempt: nil,
+    delivery_status: nil,
+    status_code: nil,
+    message_id: nil,
+    duration_ms: nil,
+    exception_class: nil,
+    **extra
+  )
+    track_event(
+      :app_push_sent,
+      success:,
+      kind:,
+      error:,
+      platform:,
+      attempt:,
+      delivery_status:,
+      status_code:,
+      message_id:,
+      duration_ms:,
+      exception_class:,
+      **extra,
     )
   end
 
@@ -1221,6 +1349,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param [String] flow_path whether the user is in the hybrid or standard flow
   # @param [Integer] glare
@@ -1237,6 +1367,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Back image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -1266,6 +1398,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -1295,6 +1429,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -2550,6 +2686,7 @@ module AnalyticsEvents
   # @option proofing_results [Boolean] context.stages.resolution.can_pass_with_additional_verification Whether the PII could be verified if another vendor verified certain attributes
   # @option proofing_results [Array<String>] context.stages.resolution.attributes_requiring_additional_verification Attributes that need to be verified by another vendor
   # @option proofing_results [Array<String>,nil] context.stages.resolution.source_attribution List of sources that contributed to the resolution proofing result
+  # @option proofing_results [Array<Hash>] context.stages.resolution.bypassed_reason_codes List of bypasses that were performed during proofing
   # @option proofing_results [String,nil] context.stages.resolution.vendor_id Vendor's internal ID for resolution proofing requests, e.g. socureId
   # @option proofing_results [String] context.stages.resolution.vendor_name Vendor used (e.g. lexisnexis:instant_verify)
   # @option proofing_results [String] context.stages.resolution.vendor_workflow ID of workflow or configuration the vendor used for this transaction
@@ -2586,7 +2723,7 @@ module AnalyticsEvents
   # @param skip_hybrid_handoff [Boolean] Whether the user should skip hybrid handoff (i.e. because they are already on a mobile device)
   # @param ssn_is_unique [Boolean] Whether another Profile existed with the same SSN at the time the profile associated with the current IdV session was minted.
   # @param step [String] Always "verify" (leftover from flow state machine days)
-  # @param idv_resolution_stepdown [Boolean] Whether the user's request has stepped down or not
+  # @param idv_stepdown [Boolean] Whether the user's request has stepped down or not
   # @param success [Boolean] Whether identity resolution succeeded overall
   # @param previous_ssn_edit_distance [Number] The edit distance to the previous submitted SSN
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
@@ -2609,7 +2746,7 @@ module AnalyticsEvents
     analytics_id: nil,
     errors: nil,
     flow_path: nil,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     last_name_spaced: nil,
     lexisnexis_instant_verify_workflow_ab_test_bucket: nil,
     opted_in_to_in_person_proofing: nil,
@@ -2634,7 +2771,7 @@ module AnalyticsEvents
       analytics_id:,
       errors:,
       flow_path:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       lexisnexis_instant_verify_workflow_ab_test_bucket:,
       last_name_spaced:,
       opted_in_to_in_person_proofing:,
@@ -2657,7 +2794,7 @@ module AnalyticsEvents
   # @param [String] step Current IdV step
   # @param [String] analytics_id Current IdV flow identifier
   # @param ["hybrid","standard"] flow_path Document capture user flow
-  # @param idv_resolution_stepdown [Boolean] Whether the user's request has stepped down or not
+  # @param idv_stepdown [Boolean] Whether the user's request has stepped down or not
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
   # @param [Boolean] skip_hybrid_handoff Whether skipped hybrid handoff A/B test is active
   # @param [Boolean] opted_in_to_in_person_proofing User opted into in person proofing
@@ -2665,7 +2802,7 @@ module AnalyticsEvents
     step:,
     analytics_id:,
     flow_path:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
     skip_hybrid_handoff: nil,
@@ -2678,7 +2815,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
@@ -2687,7 +2824,7 @@ module AnalyticsEvents
   # User visits IdV verify step
   # @identity.idp.previous_event_name IdV: in person proofing verify visited
   # @param [String] step Current IdV step
-  # @param [Boolean] idv_resolution_stepdown Current IdV step
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] analytics_id Current IdV flow identifier
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [String] acuant_sdk_upgrade_ab_test_bucket A/B test bucket for Acuant document capture
@@ -2697,7 +2834,7 @@ module AnalyticsEvents
     step:,
     analytics_id:,
     flow_path:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     opted_in_to_in_person_proofing: nil,
     acuant_sdk_upgrade_ab_test_bucket: nil,
     skip_hybrid_handoff: nil,
@@ -2710,7 +2847,7 @@ module AnalyticsEvents
       skip_hybrid_handoff:,
       acuant_sdk_upgrade_ab_test_bucket:,
       flow_path:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       opted_in_to_in_person_proofing:,
       **extra,
     )
@@ -3069,6 +3206,8 @@ module AnalyticsEvents
   # @param [String] documentType
   # @param [Integer] dpi  dots per inch of image
   # @param [Integer] failedImageResubmission
+  # @param [Integer, nil] failed_quality_check_attempts_for_side Number of failed quality checks
+  #   for this side of the ID before this image
   # @param [String] fingerprint fingerprint of the image added
   # @param ["hybrid","standard"] flow_path Document capture user flow
   # @param [Integer] glare
@@ -3085,6 +3224,8 @@ module AnalyticsEvents
   # @param [String] source
   # @param [Boolean] use_alternate_sdk
   # @param [String] liveness_checking_required Whether or not the selfie is required
+  # @param [Boolean, nil] manual_capture_triggered Whether manual capture was triggered for this
+  #   side of the ID
   # @param [Integer] width width of image added in pixels
   # Front image was added in document capture
   # rubocop:disable Naming/VariableName,Naming/MethodParameterName
@@ -3114,6 +3255,8 @@ module AnalyticsEvents
     use_alternate_sdk:,
     liveness_checking_required:,
     width:,
+    failed_quality_check_attempts_for_side: nil,
+    manual_capture_triggered: nil,
     **extra
   )
     track_event(
@@ -3143,6 +3286,8 @@ module AnalyticsEvents
       use_alternate_sdk: use_alternate_sdk,
       liveness_checking_required: liveness_checking_required,
       width: width,
+      failed_quality_check_attempts_for_side: failed_quality_check_attempts_for_side,
+      manual_capture_triggered: manual_capture_triggered,
       **extra,
     )
   end
@@ -4634,6 +4779,138 @@ module AnalyticsEvents
     )
   end
 
+  # Incode WebSDK back image was captured in document capture
+  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_back_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_back_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK front image was captured in document capture
+  # @param [String, nil] id_type Requested document type (state_id_card, passport_card)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_front_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_front_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK image capture encountered an error
+  # @param [String, nil] side Camera capture side (front, back, passport)
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned by the Incode WebSDK
+  def idv_incode_image_capture_failed(
+    side: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_image_capture_failed,
+      side:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK passport image was captured in document capture
+  # @param [String, nil] id_type Requested document type (passport)
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  def idv_incode_passport_image_added(
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_passport_image_added,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK processId call finished after document image capture
+  # @param [Boolean] success Whether processId completed without error
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned if processId failed
+  def idv_incode_process_id_completed(
+    success: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_process_id_completed,
+      success:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
+  # Incode WebSDK initialization completed on the document capture screen
+  # @param [Boolean] success Whether the Incode WebSDK initialized successfully
+  # @param [String, nil] id_type Requested document type
+  # @param [String, nil] flow_id Incode configuration flow ID
+  # @param [String, nil] interview_id Incode interview session ID
+  # @param [Array<String>, nil] error_codes Error codes returned if initialization failed
+  def idv_incode_sdk_initialized(
+    success: nil,
+    id_type: nil,
+    flow_id: nil,
+    interview_id: nil,
+    error_codes: nil,
+    **extra
+  )
+    track_event(
+      :idv_incode_sdk_initialized,
+      success:,
+      id_type:,
+      flow_id:,
+      interview_id:,
+      error_codes:,
+      **extra,
+    )
+  end
+
   # LexisNexis Instant Verify API was called with the following results
   # @param [Boolean] success Result from LexisNexis Instant Verify API call
   # @param [Hash] errors Result from resolution proofing
@@ -4653,6 +4930,8 @@ module AnalyticsEvents
   # @param [String] vendor_workflow ID of workflow or configuration the vendor used for this
   # transaction
   # @param [Array[String], nil] verified_attributes The attributes verified during proofing
+  # @param [Array<Hash>, nil] bypassed_reason_codes List of bypasses that were performed during
+  # proofing
   def idv_instant_verify_results(
     success:,
     errors:,
@@ -4668,6 +4947,7 @@ module AnalyticsEvents
     vendor_id:,
     vendor_workflow:,
     verified_attributes:,
+    bypassed_reason_codes: nil,
     **extra
   )
     track_event(
@@ -4686,6 +4966,7 @@ module AnalyticsEvents
       vendor_id:,
       vendor_workflow:,
       verified_attributes:,
+      bypassed_reason_codes:,
       **extra,
     )
   end
@@ -4850,6 +5131,32 @@ module AnalyticsEvents
       failed_submission_attempts: failed_submission_attempts,
       field: field,
       flow_path: flow_path,
+      **extra,
+    )
+  end
+
+  # @param ["front","back","passport"] document_side Side of the ID, or the passport, being
+  #   captured
+  # @param [Integer] failure_count Number of failed quality checks for this side of the ID,
+  #   counting the image that triggered manual capture
+  # @param ["glare","blurry","unsupported"] failure_type Result of the quality check of the image
+  #   that triggered manual capture
+  # @param ["hybrid","standard"] flow_path Document capture user flow
+  # The number of failed quality checks for a side of the ID reached the limit, and document
+  # capture switched to manual capture, where the user takes the photo themselves.
+  def idv_native_camera_forced_after_failed_quality_checks(
+    document_side:,
+    failure_count:,
+    failure_type:,
+    flow_path:,
+    **extra
+  )
+    track_event(
+      :idv_native_camera_forced_after_failed_quality_checks,
+      document_side:,
+      failure_count:,
+      failure_type:,
+      flow_path:,
       **extra,
     )
   end
@@ -5460,7 +5767,7 @@ module AnalyticsEvents
   # @param [Boolean] new_phone_added Whether phone number was added to account in submission
   # @param [Boolean] hybrid_handoff_phone_used Whether phone is the same as what was used for hybrid
   #   document capture
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] area_code Area code of phone number
   # @param [String] country_code Abbreviated 2-letter country code associated with phone number
   # @param [String] phone_fingerprint HMAC fingerprint of the phone number formatted as E.164
@@ -5477,6 +5784,8 @@ module AnalyticsEvents
   # @param [String] customer_user_id user uuid sent to socure
   # @param [Hash] reason_codes socure internal reason codes for accept reject decision
   # @param [Hash] alternate_result Details for proofing attempt with primary vendor
+  # @option vendor [String,nil] result.account_lex_id Account-level LexID from DDP
+  # @option alternate_result [String,nil] result.account_lex_id Account-level LexID from DDP
   # @param [Boolean, nil] manual_review Phone was manually reviewed
   # @param proofing_agent [Hash, nil] proofing agent information including location id, agent id,
   #   correlation id, and transaction id
@@ -5490,7 +5799,7 @@ module AnalyticsEvents
     new_phone_added:,
     hybrid_handoff_phone_used:,
     manual_review:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     errors: nil,
     opted_in_to_in_person_proofing: nil,
     error_details: nil,
@@ -5515,7 +5824,7 @@ module AnalyticsEvents
       new_phone_added:,
       hybrid_handoff_phone_used:,
       manual_review:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       opted_in_to_in_person_proofing:,
       proofing_components:,
       active_profile_idv_level:,
@@ -6485,11 +6794,11 @@ module AnalyticsEvents
     can_pass_with_additional_verification:,
     attributes_requiring_additional_verification:,
     source_attribution:,
-    bypassed_reason_codes:,
     vendor_name:,
     vendor_id:,
     vendor_workflow:,
     verified_attributes:,
+    bypassed_reason_codes: nil,
     **extra
   )
     track_event(
@@ -7867,6 +8176,19 @@ module AnalyticsEvents
     )
   end
 
+  # Tracks a token request from a service provider configured for encrypted ID tokens but with no
+  # usable key to encrypt to; no token was released rather than the ID token being sent in the clear
+  # @param [String] client_id Service Provider issuer
+  # @param [String] error Class of the error that prevented encryption
+  def openid_connect_id_token_encryption_failed(client_id:, error:, **extra)
+    track_event(
+      :openid_connect_id_token_encryption_failed,
+      client_id:,
+      error:,
+      **extra,
+    )
+  end
+
   # Tracks when openid authorization request is made
   # @param [Boolean] success Whether form validations were succcessful
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
@@ -9043,6 +9365,32 @@ module AnalyticsEvents
     track_event(:sign_in_security_check_failed_visited)
   end
 
+  # Tracks when user submits the code from the sign-up confirmation email
+  # @param [Boolean] success Whether the code was right
+  # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
+  # @param [String,nil] user_id ID of the user the code was sent to. Nil if no code was sent.
+  def sign_up_email_code_submitted(success:, error_details: nil, user_id: nil, **extra)
+    track_event(
+      :sign_up_email_code_submitted,
+      success:,
+      error_details:,
+      user_id:,
+      **extra,
+    )
+  end
+
+  # A site key pair was created for the user
+  def site_key_created(**extra)
+    track_event(:site_key_created, **extra)
+  end
+
+  # @param [String] error
+  # @param [Boolean] replaced Whether the key that failed to open was replaced with a new one
+  # The user's site key could not be unwrapped with the password they entered
+  def site_key_unlock_failed(error:, replaced:, **extra)
+    track_event(:site_key_unlock_failed, error:, replaced:, **extra)
+  end
+
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] errors Errors resulting from form validation
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
@@ -9131,6 +9479,14 @@ module AnalyticsEvents
     )
   end
 
+  # A service provider requested a Social Security number for a person who verified with an
+  # Individual Taxpayer Identification Number (ITIN). The ITIN was not released.
+  # @param [String] issuer The service provider's issuer
+  # @param [Symbol] protocol The federation protocol (oidc or saml)
+  def sp_itin_withheld(issuer:, protocol:, **extra)
+    track_event(:sp_itin_withheld, issuer:, protocol:, **extra)
+  end
+
   # Tracks when a user is redirected back to the service provider
   # @param [Integer] ial
   # @param [Integer] billed_ial
@@ -9139,7 +9495,7 @@ module AnalyticsEvents
   # @param [String, nil] acr_values requested acr values
   # @param [String, nil] asserted_ial_acr the actual asserted ial acr value
   # @param [String, nil] asserted_aal_acr the actual asserted aal acr value
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [Integer] sign_in_duration_seconds
   # TODO: For ease of validating attempt bundle information, can we pass the profile id
   # in those events as well as this one?
@@ -9151,7 +9507,7 @@ module AnalyticsEvents
     asserted_aal_acr:,
     acr_values:,
     sign_in_duration_seconds:,
-    idv_resolution_stepdown: nil,
+    idv_stepdown: nil,
     vtr: nil,
     **extra
   )
@@ -9164,7 +9520,7 @@ module AnalyticsEvents
       acr_values:,
       asserted_ial_acr:,
       asserted_aal_acr:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       sign_in_duration_seconds:,
       **extra,
     )
@@ -9223,10 +9579,14 @@ module AnalyticsEvents
   # Tracks when a user cancels the STS (token exchange) consent form and is redirected
   # back to the service provider
   # @param [String] redirect_url The url the user was redirected to
-  def sts_consent_cancelled(redirect_url:, **extra)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_cancelled(redirect_url:, actor_issuer:, target_issuer:, **extra)
     track_event(
       :sts_consent_cancelled,
       redirect_url:,
+      actor_issuer:,
+      target_issuer:,
       **extra,
     )
   end
@@ -9234,18 +9594,24 @@ module AnalyticsEvents
   # Tracks when the STS (token exchange) consent form is submitted
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
-  def sts_consent_submitted(success:, error_details: nil, **extra)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_submitted(success:, actor_issuer:, target_issuer:, error_details: nil, **extra)
     track_event(
       :sts_consent_submitted,
       success:,
       error_details:,
+      actor_issuer:,
+      target_issuer:,
       **extra,
     )
   end
 
   # Tracks when the STS (token exchange) consent form is visited
-  def sts_consent_visited
-    track_event(:sts_consent_visited)
+  # @param [String] actor_issuer Issuer of the actor app the consent is for
+  # @param [String] target_issuer Issuer of the target app the consent is for
+  def sts_consent_visited(actor_issuer:, target_issuer:, **extra)
+    track_event(:sts_consent_visited, actor_issuer:, target_issuer:, **extra)
   end
 
   # Tracks when a user's STS (token exchange) consent is revoked
@@ -9396,6 +9762,11 @@ module AnalyticsEvents
     )
   end
 
+  # Tracks when the the user has clicked the "More Options" view on the MFA selection
+  def user_registration_2fa_setup_more_options_clicked(**extra)
+    track_event(:user_registration_2fa_setup_more_options_clicked, **extra)
+  end
+
   # Tracks when user visits MFA selection page
   # @param [Integer] enabled_mfa_methods_count Number of enabled MFA methods on the account
   # @param [Boolean] gov_or_mil_email Whether registered user has government email
@@ -9422,7 +9793,7 @@ module AnalyticsEvents
   # User registration has been handed off to agency page
   # @param [Boolean] ial2 Whether the user registration was for a verified identity
   # @param [Integer] ialmax Whether the user registration was for an IALMax request
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped down from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] service_provider_name The friendly name of the service provider
   # @param ['account-page','agency-page'] page_occurence Where the user concluded registration
   # @param [String] needs_completion_screen_reason The reason for the consent screen being
@@ -9434,7 +9805,7 @@ module AnalyticsEvents
   # @param [String, nil] doc_auth_result The doc auth result
   def user_registration_agency_handoff_page_visit(
     ial2:,
-    idv_resolution_stepdown:,
+    idv_stepdown:,
     service_provider_name:,
     page_occurence:,
     needs_completion_screen_reason:,
@@ -9449,7 +9820,7 @@ module AnalyticsEvents
       'User registration: agency handoff visited',
       ial2:,
       ialmax:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       service_provider_name:,
       page_occurence:,
       needs_completion_screen_reason:,
@@ -9474,7 +9845,7 @@ module AnalyticsEvents
   # Tracks when user completes registration
   # @param [Boolean] ial2 Whether the user registration was for a verified identity
   # @param [Boolean] ialmax Whether the user registration was for an IALMax request
-  # @param [Boolean] idv_resolution_stepdown Whether the request stepped donw from IAL2 to auth-only
+  # @param [Boolean] idv_stepdown Whether the request stepped down from IAL2 to auth-only
   # @param [String] service_provider_name The friendly name of the service provider
   # @param ['account-page','agency-page'] page_occurence Where the user concluded registration
   # @param [String] needs_completion_screen_reason The reason for the consent screen being
@@ -9486,7 +9857,7 @@ module AnalyticsEvents
   # @param [String, nil] doc_auth_result The doc auth result
   def user_registration_complete(
     ial2:,
-    idv_resolution_stepdown:,
+    idv_stepdown:,
     service_provider_name:,
     page_occurence:,
     in_account_creation_flow:,
@@ -9501,7 +9872,7 @@ module AnalyticsEvents
       'User registration: complete',
       ial2:,
       ialmax:,
-      idv_resolution_stepdown:,
+      idv_stepdown:,
       service_provider_name:,
       page_occurence:,
       in_account_creation_flow:,
@@ -9547,13 +9918,19 @@ module AnalyticsEvents
     )
   end
 
-  # Tracks when user confirms registration email
+  # Tracks when user confirms registration email, with the link or the code sent to it
   # @param [Boolean] success Whether form validation was successful
   # @param [Hash] errors Errors resulting from form validation
   # @param [Hash] error_details Details for errors that occurred in unsuccessful submission
   # @param [String] user_id
+  # @param ["link", "code"] confirmation_method Whether the person used the link or the code
+  # @param [Boolean,nil] same_browser Whether the browser is one that asked for the email. Nil if
+  #   the link doesn't belong to an email address. False if the session has ended and the browser
+  #   isn't the first one that signed up with the address.
   def user_registration_email_confirmation(
     success:,
+    confirmation_method: nil,
+    same_browser: nil,
     errors: nil,
     error_details: nil,
     user_id: nil,
@@ -9565,6 +9942,8 @@ module AnalyticsEvents
       errors:,
       error_details:,
       user_id:,
+      confirmation_method:,
+      same_browser:,
       **extra,
     )
   end

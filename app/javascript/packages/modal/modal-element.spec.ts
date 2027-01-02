@@ -66,6 +66,23 @@ describe('ModalElement', () => {
     expect(modal.hide).to.have.been.called();
   });
 
+  it('hides when clicking the icon of a design system data-close-modal button', () => {
+    const dialog = modal.querySelector('dialog')!;
+    dialog.insertAdjacentHTML(
+      'beforeend',
+      '<button type="button" class="modal__close" data-close-modal aria-label="Close">' +
+        '<svg class="usa-icon" aria-hidden="true"><use href="#close"></use></svg></button>',
+    );
+    modal.show();
+    sinon.spy(modal, 'hide');
+
+    dialog
+      .querySelector('.modal__close use')!
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(modal.hide).to.have.been.called();
+  });
+
   describe('#show', () => {
     it('toggles visible', () => {
       modal.show();
@@ -138,6 +155,38 @@ describe('ModalElement', () => {
         clock.tick(400);
         expect(dialog.hasAttribute('open')).to.be.false();
       });
+    });
+  });
+
+  describe('design system open trigger', () => {
+    beforeEach(() => {
+      modal.querySelector('dialog')!.id = 'modal-dialog';
+      document.body.insertAdjacentHTML(
+        'beforeend',
+        '<button type="button" data-nds-modal-open aria-controls="modal-dialog" ' +
+          'aria-haspopup="dialog" aria-expanded="false">Open</button>',
+      );
+    });
+
+    it('marks the trigger expanded while open and collapsed once closed', async () => {
+      const trigger = screen.getByRole('button', { name: 'Open' });
+
+      await userEvent.click(trigger);
+      expect(screen.getByRole('dialog').hasAttribute('open')).to.be.true();
+      expect(trigger.getAttribute('aria-expanded')).to.equal('true');
+
+      await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+      expect(screen.getByRole('dialog', { hidden: true }).hasAttribute('open')).to.be.false();
+      expect(trigger.getAttribute('aria-expanded')).to.equal('false');
+    });
+
+    it('collapses the trigger when closed with Escape', async () => {
+      const trigger = screen.getByRole('button', { name: 'Open' });
+
+      await userEvent.click(trigger);
+      screen.getByRole('dialog').dispatchEvent(new Event('cancel', { cancelable: true }));
+
+      expect(trigger.getAttribute('aria-expanded')).to.equal('false');
     });
   });
 });

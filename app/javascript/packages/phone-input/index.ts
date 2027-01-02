@@ -15,8 +15,12 @@ interface PhoneInputStrings {
   unsupported_country: string;
 }
 
+/**
+ * Returns the phone number with its international code replaced by the given one. Digits before a
+ * space are only a code if they follow a plus sign: "202 555 1234" starts with an area code.
+ */
 const updateInternationalCodeInPhone = (phone, newCode) =>
-  phone.replace(new RegExp(`^\\+?(\\d+\\s+|${newCode})?`), `+${newCode} `);
+  phone.replace(new RegExp(`^(\\+(\\d+\\s+|${newCode})?|${newCode})?\\s*`), `+${newCode} `);
 
 export class PhoneInputElement extends HTMLElement {
   #strings: PhoneInputStrings;

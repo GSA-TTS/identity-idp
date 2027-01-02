@@ -112,7 +112,7 @@ RSpec.feature 'Two Factor Authentication' do
           sign_up_with(email)
           open_last_email
           click_email_link_matching(/confirmation_token/)
-          expect(page).to have_content(t('devise.confirmations.confirmed'))
+          expect(page).to have_content(t('devise.confirmations.confirmed_but_must_set_password'))
         end
       end
     end

@@ -6,6 +6,7 @@ RSpec.describe SignUp::EmailConfirmationsController do
       {
         success: false,
         error_details: { confirmation_token: { not_found: true } },
+        confirmation_method: :link,
       }
     end
 
@@ -119,6 +120,8 @@ RSpec.describe SignUp::EmailConfirmationsController do
         'User Registration: Email Confirmation',
         success: false,
         error_details: { confirmation_token: { expired: true } },
+        confirmation_method: :link,
+        same_browser: false,
         user_id: email_address.user.uuid,
       )
       expect(flash[:error]).to eq t('errors.messages.confirmation_period_expired')
@@ -146,6 +149,8 @@ RSpec.describe SignUp::EmailConfirmationsController do
         'User Registration: Email Confirmation',
         success: false,
         error_details: { confirmation_token: { expired: true } },
+        confirmation_method: :link,
+        same_browser: false,
         user_id: user.uuid,
       )
       expect(flash[:error]).to eq t('errors.messages.confirmation_period_expired')
@@ -218,6 +223,8 @@ RSpec.describe SignUp::EmailConfirmationsController do
         'User Registration: Email Confirmation',
         success: true,
         user_id: user.uuid,
+        confirmation_method: :link,
+        same_browser: false,
       )
     end
   end

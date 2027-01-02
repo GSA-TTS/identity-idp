@@ -279,7 +279,61 @@ RSpec.describe UserMailer, type: :mailer do
       expect_email_body_to_have_help_and_contact_links
     end
   end
+  describe '#sts_consent_granted' do
+    let(:actor_friendly_name) { 'America.gov' }
+    let(:target_friendly_name) { 'MyTravelGov' }
+    let(:mail) do
+      UserMailer.with(user: user, email_address: email_address)
+        .sts_consent_granted(actor_friendly_name:, target_friendly_name:, disavowal_token: '123abc')
+    end
 
+    it_behaves_like 'a system email'
+
+    it 'sends to the current email' do
+      expect(mail.to).to eq [email_address.email]
+    end
+
+    it 'renders the subject with the actor and target names' do
+      expect(mail.subject).to eq(
+        t(
+          'user_mailer.sts_consent_granted.subject',
+          actor_name: actor_friendly_name,
+          target_name: target_friendly_name,
+        ),
+      )
+    end
+
+    it 'renders the body with instructions and the disavowal link' do
+      expect(mail.html_part.body).to have_content(actor_friendly_name)
+      expect(mail.html_part.body).to have_content(
+        t('account.navigation.connected_services'),
+      )
+      expect(mail.html_part.body).to include(
+        '/events/disavow?disavowal_token=123abc',
+      )
+    end
+
+    context 'when the user prefers a non-English email language' do
+      before do
+        user.email_language = 'fr'
+        user.save!
+      end
+
+      it 'still renders the email in English' do
+        expect(mail.subject).to eq(
+          t(
+            'user_mailer.sts_consent_granted.subject',
+            actor_name: actor_friendly_name,
+            target_name: target_friendly_name,
+            locale: :en,
+          ),
+        )
+        expect(mail.html_part.body).to have_content(
+          I18n.t('mailer.privacy_policy', locale: :en),
+        )
+      end
+    end
+  end
   describe '#personal_key_sign_in' do
     let(:mail) do
       UserMailer.with(user: user, email_address: user.email_addresses.first)
@@ -292,7 +346,6 @@ RSpec.describe UserMailer, type: :mailer do
     it 'sends to the current email' do
       expect(mail.to).to eq [user.email]
     end
-
     it 'renders the subject' do
       expect(mail.subject).to eq t('user_mailer.personal_key_sign_in.subject')
     end
@@ -321,6 +374,30 @@ RSpec.describe UserMailer, type: :mailer do
 
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
+
+    it 'has no code' do
+      expect(mail.html_part.body).not_to have_content(
+        t('user_mailer.email_confirmation_instructions.code_or_link'),
+      )
+    end
+
+    context 'with a code' do
+      let(:mail) do
+        UserMailer.with(
+          user:, email_address: user.email_addresses.first, email_code: '012345',
+        ).email_confirmation_instructions(token, request_id:)
+      end
+
+      it_behaves_like 'a system email'
+      it_behaves_like 'an email that respects user email locale preference'
+
+      it 'renders the code and how long it lasts above the link' do
+        text = Capybara.string(mail.html_part.body.to_s).text
+        link = t('user_mailer.email_confirmation_instructions.link_text')
+
+        expect(text).to match(/012345.*15 minutes.*#{link}/m)
+      end
+    end
   end
 
   describe '#new_device_sign_in_before_2fa' do
@@ -349,6 +426,32 @@ RSpec.describe UserMailer, type: :mailer do
 
     it_behaves_like 'a system email'
     it_behaves_like 'an email that respects user email locale preference'
+
+    context 'when the device has since been used from somewhere else' do
+      let(:event) do
+        create(
+          :event,
+          event_type: :sign_in_after_2fa,
+          user:,
+          ip: '97.73.13.33',
+          device: create(:device, last_ip: '8.8.8.8'),
+        )
+      end
+
+      it 'shows where the sign-in happened' do
+        event
+        allow(IpGeocoder).to receive(:new) do |ip|
+          instance_double(IpGeocoder, location: "at #{ip}")
+        end
+
+        expect(mail.html_part.body).to have_content(
+          t(
+            'user_mailer.new_device_sign_in_attempts.new_sign_in_from',
+            location: 'at 97.73.13.33',
+          ),
+        )
+      end
+    end
   end
 
   describe '#personal_key_regenerated' do
@@ -840,8 +943,11 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_selector("a[href='#{MarketingSite.contact_url}']")
     end
 
-    it 'links to the change password page' do
-      expect(mail.html_part.body).to have_selector("a[href*='users/password/edit']")
+    it 'links to the password reset request form' do
+      expect(mail.html_part.body).to have_link(
+        t('user_mailer.agent_proofing_succeeded.change_password_link'),
+        href: new_user_password_url,
+      )
     end
 
     context 'when verified_at is blank' do
@@ -1878,6 +1984,15 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_content('2026')
     end
 
+    context 'when the visit was in the evening in the United States' do
+      let(:visited_at) { Time.zone.parse('2026-12-31T20:30:00-05:00').utc.iso8601 }
+
+      it 'gives the date of the visit in the same time zone as the success email' do
+        expect(mail.html_part.body).to have_content('December 31, 2026')
+        expect(mail.html_part.body).not_to have_content('January 1, 2027')
+      end
+    end
+
     it 'links to the help center' do
       expect(mail.html_part.body).to have_link(
         I18n.t('user_mailer.agent_proofing_failure.help_center_link', app_name: APP_NAME),
@@ -1889,6 +2004,13 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_link(
         I18n.t('user_mailer.agent_proofing_failure.contact_link'),
         href: MarketingSite.contact_url,
+      )
+    end
+
+    it 'links to the password reset request form' do
+      expect(mail.html_part.body).to have_link(
+        I18n.t('user_mailer.agent_proofing_failure.change_password_link'),
+        href: new_user_password_url,
       )
     end
 

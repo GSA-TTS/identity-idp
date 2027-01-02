@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class AuthorizationController < ApplicationController
+    include RecentIntegrationErrorsConcern
     include FullyAuthenticatable
     include RememberDeviceConcern
     include VerifyProfileConcern
@@ -11,8 +12,9 @@ module OpenidConnect
     include ForcedReauthenticationConcern
     include OpenidConnectRedirectConcern
     include SignInDurationConcern
-    include IdvResolutionStepdownConcern
+    include IdvStepdownConcern
     include VerifySpAttributesConcern
+    include SiteKeyConcern
 
     before_action :build_authorize_form_from_params, only: [:index]
     before_action :set_devise_failure_redirect_for_concurrent_session_logout
@@ -30,6 +32,7 @@ module OpenidConnect
     before_action :prompt_for_password_if_ial2_request_and_pii_locked, only: [:index]
     before_action :confirm_user_is_not_suspended, only: :index
     before_action :confirm_password_change_not_required, only: :index
+    before_action :confirm_site_key_available, only: :index
 
     def index
       if resolved_authn_context_result.identity_proofing?
@@ -128,6 +131,7 @@ module OpenidConnect
     def redirect_to_sts_consent
       sp_session[:sts_target_issuer] = target_issuer
       sp_session[:sts_actor_issuer] = issuer
+      sp_session[:sts_resource] = token_exchange_resource
       redirect_to sts_consent_url
     end
 
@@ -136,8 +140,7 @@ module OpenidConnect
     end
 
     def target_issuer
-      IdentityConfig.store.token_exchange_allowed_targets
-        .find { |target| target[:resource] == token_exchange_resource }[:issuer]
+      StsResource.find_by(uri: token_exchange_resource).issuer
     end
 
     def token_exchange_resource
@@ -226,6 +229,7 @@ module OpenidConnect
         analytics.sp_integration_errors_present(
           **result.to_h[:integration_errors],
         )
+        record_recent_integration_errors(result)
       end
 
       redirect_uri = result.extra[:redirect_uri]
@@ -263,6 +267,42 @@ module OpenidConnect
       redirect_to capture_password_url
     end
 
+    # The site key is released at the user-information endpoint, but the private key can only be
+    # opened while the person has entered their password. When a site key is requested and the
+    # key is not already unlocked in this session, the person is sent to the password page once;
+    # a second arrival of the same request with it still locked is answered with an error, so a
+    # sign-in path that never enters a password (PIV/CAC, a remembered device) cannot loop.
+    def confirm_site_key_available
+      return unless @authorize_form.site_key_requested?
+
+      if site_key_vault.status == :ready
+        user_session.delete(:site_key_password_prompt)
+      elsif user_session.delete(:site_key_password_prompt) == site_key_request_digest
+        delete_auth_count(sp_session[:request_id])
+        redirect_user(site_key_error_redirect_uri)
+      else
+        user_session[:site_key_password_prompt] = site_key_request_digest
+        delete_auth_count(sp_session[:request_id]) if auth_count == 1
+        redirect_to capture_password_url
+      end
+    end
+
+    def site_key_request_digest
+      Digest::SHA256.hexdigest(
+        [@authorize_form.client_id, @authorize_form.state,
+         @authorize_form.scope.join(' ')].join("\n"),
+      )
+    end
+
+    def site_key_error_redirect_uri
+      UriService.add_params(
+        @authorize_form.redirect_uri,
+        error: 'temporarily_unavailable',
+        error_description: t('openid_connect.authorization.errors.site_key_unavailable'),
+        state: @authorize_form.state,
+      )
+    end
+
     def store_request
       ServiceProviderRequestHandler.new(
         url: request.original_url,
@@ -280,7 +320,7 @@ module OpenidConnect
         acr_values: sp_session[:acr_values],
         asserted_ial_acr:,
         asserted_aal_acr:,
-        idv_resolution_stepdown: request_has_stepped_down?,
+        idv_stepdown: request_has_stepped_down?,
         sign_in_duration_seconds:,
       )
 
@@ -321,10 +361,6 @@ module OpenidConnect
 
       (params[:acr_values].split - Saml::Idp::Constants::VALID_AUTHN_CONTEXTS)
         .join(' ').presence
-    end
-
-    def confirm_user_is_not_suspended
-      redirect_to user_please_call_url if current_user.suspended?
     end
 
     def needs_to_reproof?
