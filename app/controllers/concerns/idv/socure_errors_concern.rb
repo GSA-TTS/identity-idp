@@ -11,6 +11,13 @@ module Idv
       ).remaining_count
     end
 
+    # Starting another capture forgets the last result. Someone who goes back from there to the
+    # error page should still see why the last capture failed, so this remembers the reason.
+    def last_error_code_for(result)
+      session[:socure_docv_last_error_code] = error_code_for(result) if stored_result.present?
+      session[:socure_docv_last_error_code].presence || error_code_for(result)
+    end
+
     def error_code_for(result)
       if result.errors[:unaccepted_id_type]
         :unaccepted_id_type

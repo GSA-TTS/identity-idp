@@ -276,6 +276,12 @@ RSpec.feature 'document capture step', :js, driver: :headless_chrome_mobile do
           )
 
           visit idv_socure_document_capture_path
+
+          # Going back still shows why the last attempt failed
+          visit idv_socure_document_capture_errors_path
+          expect(page).to have_content(t('doc_auth.headers.unreadable_id'))
+
+          visit idv_socure_document_capture_path
           stub_docv_verification_data_pass(docv_transaction_token: @docv_transaction_token, user:)
           socure_docv_upload_documents(
             docv_transaction_token: @docv_transaction_token,

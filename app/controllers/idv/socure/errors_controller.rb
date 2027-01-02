@@ -15,7 +15,7 @@ module Idv
       def show
         error_code = error_params[:error_code]
         if error_code.nil?
-          error_code = error_code_for(handle_stored_result)
+          error_code = last_error_code_for(handle_stored_result)
         end
         track_event(error_code:)
 

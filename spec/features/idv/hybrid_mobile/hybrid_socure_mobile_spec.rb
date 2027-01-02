@@ -1215,6 +1215,12 @@ RSpec.describe 'Hybrid Flow' do
           )
 
           visit idv_hybrid_mobile_socure_document_capture_url
+
+          # Going back still shows why the last attempt failed
+          visit idv_hybrid_mobile_socure_document_capture_errors_url
+          expect(page).to have_content(t('doc_auth.headers.expired_id'))
+
+          visit idv_hybrid_mobile_socure_document_capture_url
           remove_request_stub(@docv_stub)
           stub_docv_verification_data_pass(docv_transaction_token: @docv_transaction_token, user:)
           socure_docv_upload_documents(
