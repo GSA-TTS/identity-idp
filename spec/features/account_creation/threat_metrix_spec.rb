@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.feature 'ThreatMetrix in account creation', :js do
+  include IdvHelper
+
   before do
     allow(IdentityConfig.store).to receive(:lexisnexis_threatmetrix_org_id).and_return('test_org')
     allow(IdentityConfig.store)
@@ -109,6 +111,33 @@ RSpec.feature 'ThreatMetrix in account creation', :js do
         )
 
         expect(page).to have_current_path(device_profiling_failed_path)
+      end
+
+      context 'when the service provider requests identity verification' do
+        it 'redirects to profiling failed page before identity verification' do
+          visit_idp_from_sp_with_ial2(:oidc)
+          click_link t('links.create_account')
+          fill_in t('forms.registration.labels.email'), with: Faker::Internet.email
+          check t('sign_up.terms', app_name: APP_NAME)
+          click_button t('forms.buttons.submit.default')
+          user = confirm_last_user
+          set_password(user)
+
+          expect(page).to have_current_path(authentication_methods_setup_path)
+          select 'Reject', from: :mock_profiling_result
+          check t('two_factor_authentication.two_factor_choice_options.phone')
+          check t('two_factor_authentication.two_factor_choice_options.backup_code')
+          click_continue
+
+          expect(page).to have_current_path(phone_setup_path)
+          set_up_mfa_with_valid_phone
+
+          expect(page).to have_current_path(backup_code_setup_path)
+          check t('forms.backup_code.saved')
+          click_continue
+
+          expect(page).to have_current_path(device_profiling_failed_path)
+        end
       end
     end
   end
