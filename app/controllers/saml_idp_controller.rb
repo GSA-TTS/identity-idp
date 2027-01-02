@@ -7,6 +7,7 @@ class SamlIdpController < ApplicationController
   # Ordering is significant, since failure URL must be assigned before any references to the user,
   # as the concurrent session timeout occurs as a callback to Warden's `after_set_user` hook.
   before_action :set_devise_failure_redirect_for_concurrent_session_logout, only: [:auth, :logout]
+  before_action :require_string_saml_params, only: [:auth, :logout, :remotelogout]
 
   include SamlIdp::Controller
   include SamlIdpAuthConcern
@@ -309,5 +310,13 @@ class SamlIdpController < ApplicationController
 
   def req_attrs_regexp
     Regexp.escape(Saml::Idp::Constants::REQUESTED_ATTRIBUTES_CLASSREF)
+  end
+
+  # The saml_idp gem reads these parameters as strings.
+  def require_string_saml_params
+    invalid = %i[SAMLRequest SigAlg Signature].any? do |key|
+      params.key?(key) && !params[key].is_a?(String)
+    end
+    head :bad_request if invalid
   end
 end
