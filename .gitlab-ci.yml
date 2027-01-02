@@ -308,6 +308,12 @@ specs:
   needs:
     - job: install
   parallel: 22
+  rules:
+    # Measuring coverage makes specs about 8% slower, and only main's numbers are kept.
+    - if: $CI_COMMIT_BRANCH == "main"
+      variables:
+        COVERAGE: 'true'
+    - when: on_success
   cache:
     - <<: *ruby_cache
     - <<: *node_modules_cache
@@ -320,7 +326,6 @@ specs:
     AWS_SECRET_ACCESS_KEY: test
     CAPYBARA_WAIT_TIME_SECONDS: 5
     RUBYOPT: '--enable=frozen-string-literal'
-    COVERAGE: 'true'
     DOCKER_DB_HOST: db-postgres
     POSTGRES_DB: identity_idp_test
     POSTGRES_USER: postgres_user
@@ -463,7 +468,9 @@ coverage:
       - coverage/index.html
       - coverage/assets/
       - coverage/coverage.xml
-  when: always
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: always
 
 # This job posts a message in Slack if the `spec` job fails for a commit on main.
 # We use artifacts from the merged rspec report to read the number of failed jobs to check
