@@ -3,7 +3,7 @@ import { useI18n, HtmlTextWithStrongNoWrap } from '@18f/identity-react-i18n';
 import { useContext, useEffect, useRef } from 'react';
 import { Button } from '@18f/identity-components';
 import { getAssetPath } from '@18f/identity-assets';
-import { addSearchParams } from '@18f/identity-url';
+import { addSearchParams, removeUnloadProtection } from '@18f/identity-url';
 import { FormStepError } from '@18f/identity-form-steps';
 import type { I18n } from '@18f/identity-i18n';
 import Warning from './warning';
@@ -204,7 +204,11 @@ function DocumentCaptureWarning({
                 {actionText}
               </Button>
             )}
-            <Button href={chooseIdTypePath} className="usa-button--secondary usa-button--lg">
+            <Button
+              href={chooseIdTypePath}
+              className="usa-button--secondary usa-button--lg"
+              onClick={removeUnloadProtection}
+            >
               {t('idv.troubleshooting.options.use_another_id_type')}
             </Button>
             {nonIppOrFailedResult && (

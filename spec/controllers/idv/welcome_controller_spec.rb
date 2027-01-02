@@ -586,6 +586,23 @@ RSpec.describe Idv::WelcomeController do
           expect(response).to redirect_to(idv_choose_id_type_url)
         end
 
+        it 'does not track a reproofing event for a user who has not proofed before' do
+          stub_attempts_tracker
+          expect(@attempts_api_tracker).not_to receive(:idv_reproof)
+          expect(@fraud_ops_tracker).not_to receive(:idv_reproof)
+
+          put :update, params: { doc_auth: { idv_consent_given: '1' } }
+        end
+
+        it 'tracks a reproofing event for a user who has proofed before' do
+          create(:profile, :deactivated, user:)
+          stub_attempts_tracker
+          expect(@attempts_api_tracker).to receive(:idv_reproof).once
+          expect(@fraud_ops_tracker).to receive(:idv_reproof).once
+
+          put :update, params: { doc_auth: { idv_consent_given: '1' } }
+        end
+
         context 'when user is bucketed into clear1 AB' do
           before do
             allow(IdentityConfig.store).to receive(:idv_clear1_enabled).and_return(true)
@@ -613,6 +630,15 @@ RSpec.describe Idv::WelcomeController do
 
           expect(subject.idv_session.idv_consent_given_at).to be_nil
           expect(response).to render_template(:show)
+        end
+
+        it 'does not track a reproofing event for a user who has proofed before' do
+          create(:profile, :deactivated, user:)
+          stub_attempts_tracker
+          expect(@attempts_api_tracker).not_to receive(:idv_reproof)
+          expect(@fraud_ops_tracker).not_to receive(:idv_reproof)
+
+          put :update, params: { doc_auth: { idv_consent_given: '0' } }
         end
       end
     end

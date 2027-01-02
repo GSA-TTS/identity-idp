@@ -74,6 +74,27 @@ RSpec.describe 'idv/shared/choose_id_type.html.erb' do
       )
     end
 
+    it 'describes verifying online and shows the progress stepper' do
+      expect(rendered).to have_content(
+        strip_tags(t('nds.choose_id_type.subtitle_html', link_html: '')).chomp('.').strip,
+      )
+      expect(rendered).to have_link(t('nds.choose_id_type.id_types_link'))
+      expect(view.content_for?(:nds_header_progress)).to eq(true)
+    end
+
+    context 'when verifying in person' do
+      let(:presenter) { Idv::InPerson::ChooseIdTypePresenter.new }
+
+      it 'tells the user to bring the ID to the Post Office and hides the stepper' do
+        expect(rendered).to have_content(t('in_person_proofing.info.choose_id_type'))
+        expect(rendered).not_to have_content(
+          strip_tags(t('nds.choose_id_type.subtitle_html', link_html: '')).chomp('.').strip,
+        )
+        expect(rendered).to have_link(t('nds.choose_id_type.id_types_link'))
+        expect(view.content_for?(:nds_header_progress)).to eq(false)
+      end
+    end
+
     it 'marks the required id type radios valid until they are validated' do
       expect(rendered).to have_css(
         'input[type=radio][required][aria-invalid="false"]',
@@ -100,6 +121,53 @@ RSpec.describe 'idv/shared/choose_id_type.html.erb' do
         expect(rendered).to have_css(
           'input[type=radio][value=state_id_card][checked]',
         )
+      end
+    end
+
+    context 'when passports are unavailable' do
+      let(:disable_passports) { true }
+
+      it 'explains why the passport option is disabled' do
+        expect(rendered).to have_content(t('doc_auth.info.dos_passport_api_down_message'))
+      end
+    end
+
+    context 'in the hybrid flow' do
+      let(:presenter) { Idv::HybridMobile::ChooseIdTypePresenter.new }
+      let(:collecting_enabled) { true }
+      let(:locals) do
+        super().merge(
+          threatmetrix_session_id: 'session-id',
+          threatmetrix_javascript_urls: ['/threatmetrix.js'],
+          threatmetrix_iframe_url: '/threatmetrix',
+        )
+      end
+
+      before do
+        allow(view).to receive(:decorated_sp_session)
+          .and_return(instance_double(ServiceProviderSession, sp_name: 'Test SP'))
+        allow(FeatureManagement).to receive(:proofing_device_hybrid_profiling_collecting_enabled?)
+          .and_return(collecting_enabled)
+      end
+
+      it 'renders the device profiling script' do
+        expect(rendered).to have_css('script[src="/threatmetrix.js"]', visible: :all)
+      end
+
+      context 'when hybrid device profiling is off' do
+        let(:collecting_enabled) { false }
+
+        it 'does not render the device profiling script' do
+          expect(rendered).not_to have_css('script[src="/threatmetrix.js"]', visible: :all)
+        end
+      end
+
+      context 'when passports are unavailable' do
+        let(:disable_passports) { true }
+
+        it 'explains why the passport option is disabled' do
+          expect(rendered).to have_content(t('doc_auth.info.dos_passport_api_down_message'))
+        end
       end
     end
   end

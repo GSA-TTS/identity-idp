@@ -10,6 +10,8 @@ class FraudRejectionDailyJob < ApplicationJob
       analytics(user: profile.user).automatic_fraud_rejection(
         fraud_rejection_at: profile.fraud_rejection_at,
       )
+    rescue StandardError => err
+      NewRelic::Agent.notice_error(err)
     end
   end
 

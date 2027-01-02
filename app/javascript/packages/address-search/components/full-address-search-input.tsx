@@ -29,7 +29,6 @@ export default function FullAddressSearchInput({
   const [cityValue, setCityValue] = useState('');
   const [stateValue, setStateValue] = useState('');
   const [zipCodeValue, setZipCodeValue] = useState('');
-  const [canSearch, setCanSearch] = useState(false);
   const {
     locationQuery,
     locationResults,
@@ -97,23 +96,6 @@ export default function FullAddressSearchInput({
     const uniqErrChars = [...new Set(errChars.split(''))].join('');
     return uniqErrChars;
   };
-
-  useEffect(() => {
-    if (nds) {
-      // Like the NDS submit gate on server-rendered forms: Search looks disabled until every
-      // field passes constraint validation. A whitespace-only address passes `required` but is
-      // rejected by the search, so it doesn't open the gate either.
-      setCanSearch(
-        !!addressValue.trim() &&
-          [
-            validatedAddressFieldRef,
-            validatedCityFieldRef,
-            validatedStateFieldRef,
-            validatedZipCodeFieldRef,
-          ].every((fieldRef) => !!fieldRef.current?.validity.valid),
-      );
-    }
-  }, [nds, addressValue, cityValue, stateValue, zipCodeValue]);
 
   const showContinue = !!(usesErrorComponent && uspsApiError);
 
@@ -207,15 +189,13 @@ export default function FullAddressSearchInput({
         </div>
         <div className="auth__actions">
           <div className="actions actions--align-stretch">
-            {/* aria-disabled rather than disabled: the button stays focusable and pressing it (or
-                Enter in a field) reports what is missing and moves focus to the first invalid
-                field. */}
+            {/* Search always stays enabled: pressing it (or Enter in a field) reports what is
+                missing and moves focus to the first invalid field. */}
             <Button
               type="submit"
               className={['usa-button--lg', isLoading && 'usa-button--active']
                 .filter(Boolean)
                 .join(' ')}
-              aria-disabled={!showContinue && !canSearch ? true : undefined}
               onClick={(event) => {
                 if (showContinue) {
                   handleContinue(event);

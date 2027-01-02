@@ -76,37 +76,41 @@
       </div>
     </section>
 
-    <% if TwoFactorAuthentication::PhonePolicy.new(current_user).configured? %>
-      <% phone_configurations = MfaContext.new(current_user).phone_configurations %>
+    <%# The Security tab leaves phones to this tab, so a user without a phone adds one here. %>
+    <% phone_configurations = MfaContext.new(current_user).phone_configurations %>
+    <% can_add_phone = current_user.phone_configurations.count < IdentityConfig.store.max_phone_numbers_per_account %>
+    <% if phone_configurations.any? || can_add_phone %>
       <section class="account__section">
         <h2 class="account__heading"><%= t('account.verified_information.phone_number') %></h2>
         <% if flash[:phone_error] %>
           <%= render AlertComponent.new(type: :error, id: 'phones', message: flash[:phone_error]) %>
         <% end %>
         <div class="account__panel">
-          <ul class="account__rows">
-            <% phone_configurations.each do |phone_configuration| %>
-              <% formatted_phone = PhoneFormatter.format(phone_configuration.phone) %>
-              <li class="account__row">
-                <div class="account__row-main">
-                  <p class="account__row-text"><%= formatted_phone %></p>
-                  <% if current_user.default_phone_configuration == phone_configuration && phone_configurations.count > 1 %>
-                    <%= render BadgeComponent.new(variant: :primary)
-                          .with_content(t('nds.dashboard_account.primary')) %>
-                  <% end %>
-                </div>
-                <div class="account__row-actions">
-                  <%= render ButtonComponent.new(
-                        url: manage_phone_path(id: phone_configuration.id),
-                        variant: :tertiary,
-                        size: :md,
-                        aria: { label: "#{t('forms.buttons.manage')} #{formatted_phone}" },
-                      ).with_content(t('forms.buttons.manage')) %>
-                </div>
-              </li>
-            <% end %>
-          </ul>
-          <% if current_user.phone_configurations.count < IdentityConfig.store.max_phone_numbers_per_account %>
+          <% if phone_configurations.any? %>
+            <ul class="account__rows">
+              <% phone_configurations.each do |phone_configuration| %>
+                <% formatted_phone = PhoneFormatter.format(phone_configuration.phone) %>
+                <li class="account__row">
+                  <div class="account__row-main">
+                    <p class="account__row-text"><%= formatted_phone %></p>
+                    <% if current_user.default_phone_configuration == phone_configuration && phone_configurations.count > 1 %>
+                      <%= render BadgeComponent.new(variant: :primary)
+                            .with_content(t('nds.dashboard_account.primary')) %>
+                    <% end %>
+                  </div>
+                  <div class="account__row-actions">
+                    <%= render ButtonComponent.new(
+                          url: manage_phone_path(id: phone_configuration.id),
+                          variant: :tertiary,
+                          size: :md,
+                          aria: { label: "#{t('forms.buttons.manage')} #{formatted_phone}" },
+                        ).with_content(t('forms.buttons.manage')) %>
+                  </div>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+          <% if can_add_phone %>
             <div class="account__panel-action">
               <%= render ButtonComponent.new(
                     url: phone_setup_path,

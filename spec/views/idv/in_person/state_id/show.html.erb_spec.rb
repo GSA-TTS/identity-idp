@@ -43,6 +43,22 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       expect(rendered).to_not have_selector('.auth--form-page')
     end
 
+    it 'identifies the purpose of the name and ID address fields (WCAG 1.3.5)' do
+      render_template
+
+      {
+        'identity_doc[first_name]' => 'given-name',
+        'identity_doc[last_name]' => 'family-name',
+        'identity_doc[identity_doc_address1]' => 'address-line1',
+        'identity_doc[identity_doc_address2]' => 'address-line2',
+        'identity_doc[identity_doc_city]' => 'address-level2',
+        'identity_doc[identity_doc_address_state]' => 'address-level1',
+        'identity_doc[identity_doc_zipcode]' => 'postal-code',
+      }.each do |name, token|
+        expect(rendered).to have_css("[name='#{name}'][autocomplete='#{token}']")
+      end
+    end
+
     it 'renders state ID hint text with correct screenreader tags', aggregate_failures: true do
       render_template
 
@@ -130,7 +146,17 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       expect(rendered).to have_css('lg-nds-date-field .date-fields', count: 2)
       expect(rendered).to have_css('lg-nds-date-field [data-nds-date-single]', count: 2)
       expect(rendered).to have_css(
-        '[data-nds-floating-select] .usa-combo-box[data-select-only] select',
+        '[data-nds-date-single] input[autocomplete="bday"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
+        '[data-nds-date-single] input[autocomplete="off"]',
+        visible: :all,
+        count: 1,
+      )
+      expect(rendered).to have_css(
+        '.usa-form-group > .usa-label + .usa-combo-box[data-select-only] select',
         count: 2,
       )
       expect(rendered).not_to have_css('.usa-memorable-date')
@@ -160,7 +186,7 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       render_template
 
       expect(rendered).to have_css(
-        'form[action="https://example.com/"]:not([data-nds-submit-gate]) ' \
+        'form[action="https://example.com/"] ' \
         'input[name="_method"][value="put"]',
         visible: :all,
       )
@@ -187,6 +213,22 @@ RSpec.describe 'idv/in_person/state_id/show.html.erb' do
       expect(rendered).to have_css('.jurisdiction-state-selector')
       expect(rendered).to have_css('.address-state-selector')
       expect(rendered).to have_field('identity_doc[identity_doc_address2]')
+    end
+
+    it 'identifies the purpose of the name and ID address fields (WCAG 1.3.5)' do
+      render_template
+
+      {
+        'identity_doc[first_name]' => 'given-name',
+        'identity_doc[last_name]' => 'family-name',
+        'identity_doc[identity_doc_address1]' => 'address-line1',
+        'identity_doc[identity_doc_address2]' => 'address-line2',
+        'identity_doc[identity_doc_city]' => 'address-level2',
+        'identity_doc[identity_doc_address_state]' => 'address-level1',
+        'identity_doc[identity_doc_zipcode]' => 'postal-code',
+      }.each do |name, token|
+        expect(rendered).to have_css("[name='#{name}'][autocomplete='#{token}']")
+      end
     end
 
     it 'links the accepted ID alert to the help center' do

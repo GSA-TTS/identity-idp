@@ -44,7 +44,7 @@ module Db
         sql = format(<<~SQL, params)
           SELECT
             COUNT(*) AS total
-          , COUNT(by_user.is_ial2) AS ial2_active
+          , COUNT(*) FILTER (WHERE by_user.is_ial2) AS ial2_active
           FROM (
             SELECT
               identities.user_id

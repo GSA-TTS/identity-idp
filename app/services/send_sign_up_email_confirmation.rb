@@ -7,9 +7,9 @@ class SendSignUpEmailConfirmation
     @user = user
   end
 
-  def call(request_id: nil)
+  def call(request_id: nil, email_code: nil)
     update_email_address_record
-    send_confirmation_email(request_id)
+    send_confirmation_email(request_id, email_code)
   end
 
   private
@@ -46,8 +46,9 @@ class SendSignUpEmailConfirmation
     )
   end
 
-  def send_confirmation_email(request_id)
-    UserMailer.with(user: user, email_address: email_address).email_confirmation_instructions(
+  def send_confirmation_email(request_id, email_code)
+    mailer_params = { user:, email_address:, email_code: }.compact
+    UserMailer.with(mailer_params).email_confirmation_instructions(
       confirmation_token,
       request_id: request_id,
     ).deliver_now_or_later

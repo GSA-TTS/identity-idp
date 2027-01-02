@@ -52,13 +52,7 @@ module Proofing
 
         def send_request
           fetch_response
-        rescue Faraday::BadRequestError,
-               Faraday::ConnectionFailed,
-               Faraday::ServerError,
-               Faraday::SSLError,
-               Faraday::TimeoutError,
-               Faraday::UnauthorizedError => e
-
+        rescue Faraday::Error => e
           if timeout_error?(e)
             raise ::Proofing::TimeoutError,
                   'Timed out waiting for verification response'
@@ -98,23 +92,6 @@ module Proofing
 
         def fetch_response
           raise NotImplementedError
-        end
-
-        # @param [Faraday::Error] err
-        def faraday_error_message(err)
-          message = begin
-            err.response[:body].dig('msg')
-          rescue
-            'HTTP request failed'
-          end
-
-          status = begin
-            err.response[:status]
-          rescue
-            'unknown status'
-          end
-
-          "#{message} (#{status})"
         end
 
         def timeout_error?(err)

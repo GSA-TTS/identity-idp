@@ -22,19 +22,20 @@ allOf:
           An OPTIONAL object. An associative array of attributes and errors if success is false
         properties:
           telephony:
-            type: array
-            description: Errors that explain the failure
-            items:
-              type: string
-              enum:
-                - DailyLimitReachedError
-                - DuplicateEndpointError
-                - InvalidPhoneNumberError
-                - InvalidCallingAreaError
-                - OptOutError
-                - RateLimitedError
-                - SmsUnsupportedError
-                - TemporaryFailureError
-                - TimeoutError
-                - UnknownFailureError
-                - VoiceUnsupportedError
+            type: string
+            description: |
+              The name of the telephony error. `OptOutError` means that the user replied “STOP” to a text message earlier. `TelephonyError` is a failure of another kind.
+            enum:
+              - DailyLimitReachedError
+              - DuplicateEndpointError
+              - InvalidCallingAreaError
+              - InvalidPhoneNumberError
+              - OptOutError
+              - PermanentFailureError
+              - RateLimitedError
+              - SmsUnsupportedError
+              - TelephonyError
+              - TemporaryFailureError
+              - TimeoutError
+              - UnknownFailureError
+              - VoiceUnsupportedError

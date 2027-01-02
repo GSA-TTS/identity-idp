@@ -1,6 +1,7 @@
 description: |
   The initial interaction of an Agent initiating the process of the identity proofing agent flow.
 allOf:
+  - $ref: '../shared/EventProperties.yml'
   - type: object
     properties:
       proofing_agent_id:
@@ -40,6 +41,17 @@ allOf:
         type: string
       ssn:
         type: string
+      document_type:
+        type: string
+        description: |
+          The type of the identity document, from the `id_type` the agent sent. An accepted request
+          has one of these values. If success is false, this and the other fields carry what the
+          agent sent, as is, so they can hold other values (for example an unsupported `id_type`).
+        enum:
+          - drivers_license
+          - identification_card
+          - passport
+          - state_id_card
       document_state_jurisdiction:
         type: string
         description: Driver's licenses document_state
@@ -123,7 +135,6 @@ allOf:
               type: string
               enum:
                 - 'age does not meet minimum requirements'
-                - 'must be a string'
           phone:
             type: array
             items:
@@ -141,6 +152,7 @@ allOf:
                 - 'is too long (maximum is 9 characters)'
                 - 'is too short (minimum is 9 characters)'
                 - 'Enter a nine-digit Social Security number'
+                - 'Please fill in this field.'
                 - 'must contain only digits'
                 - 'must be a string'
           id_type:
@@ -158,7 +170,6 @@ allOf:
               enum:
                 - 'cannot be blank'
                 - 'is not a valid state code'
-                - 'is too long (maximum is 64 characters)'
           state_id_type:
             type: array
             items:
@@ -177,7 +188,6 @@ allOf:
               type: string
               enum:
                 - 'unsupported id_type'
-                - 'is too long (maximum is 64 characters)'
           document_number:
             type: array
             items:
@@ -213,25 +223,34 @@ allOf:
             type: array
             items:
               type: string
-              enum:
-                - 'cannot be blank'
-                - 'is too long (maximum is 255 characters)'
-                - 'has invalid characters'
+              anyOf:
+                - enum:
+                    - 'cannot be blank'
+                    - 'is too long (maximum is 255 characters)'
+                - pattern: '^has invalid characters \(.+\)$'
+                  description: |
+                    Names the characters that are not allowed, for example `has invalid characters (1, 2)`
           address2:
             type: array
             items:
               type: string
-              enum:
-                - 'is too long (maximum is 255 characters)'
-                - 'has invalid characters'
+              anyOf:
+                - enum:
+                    - 'is too long (maximum is 255 characters)'
+                - pattern: '^has invalid characters \(.+\)$'
+                  description: |
+                    Names the characters that are not allowed, for example `has invalid characters (1, 2)`
           city:
             type: array
             items:
               type: string
-              enum:
-                - 'cannot be blank'
-                - 'is too long (maximum is 255 characters)'
-                - 'has invalid characters'
+              anyOf:
+                - enum:
+                    - 'cannot be blank'
+                    - 'is too long (maximum is 255 characters)'
+                - pattern: '^has invalid characters \(.+\)$'
+                  description: |
+                    Names the characters that are not allowed, for example `has invalid characters (1, 2)`
           state:
             type: array
             items:
@@ -246,6 +265,20 @@ allOf:
               enum:
                 - 'cannot be blank'
                 - 'is invalid'
+          state_id.document_number:
+            type: array
+            items:
+              type: string
+              enum:
+                - 'is too long (maximum is 64 characters)'
+                - 'must be a string'
+          state_id.jurisdiction:
+            type: array
+            items:
+              type: string
+              enum:
+                - 'is too long (maximum is 64 characters)'
+                - 'must be a string'
           state_id.expiration_date:
             type: array
             items:
@@ -253,13 +286,15 @@ allOf:
               enum:
                 - 'must be in YYYY-MM-DD format'
                 - 'is too long (maximum is 10 characters)'
-          state_id.issued_date:
+                - 'must be a string'
+          state_id.issue_date:
             type: array
             items:
               type: string
               enum:
                 - 'must be in YYYY-MM-DD format'
                 - 'is too long (maximum is 10 characters)'
+                - 'must be a string'
           base:
             type: array
             description: The overall structure of the request
@@ -270,11 +305,9 @@ allOf:
                 - 'cannot include both state_id and passport'
                 - 'either state_id or passport must be present'
           error:
-            type: array
-            items:
-              type: string
-              enum:
-                - 'Missing required headers: X-Correlation-ID'
+            type: string
+            enum:
+              - 'Missing required headers: X-Correlation-ID'
       success:
         type: boolean
         description: |

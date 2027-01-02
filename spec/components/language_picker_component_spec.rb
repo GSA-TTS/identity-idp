@@ -35,6 +35,26 @@ RSpec.describe LanguagePickerComponent, type: :component do
     end
   end
 
+  context 'when the path starts with a locale' do
+    it 'replaces the locale in the links' do
+      rendered = with_request_url('/es/sign_up/enter_email?foo=bar') do
+        render_inline LanguagePickerComponent.new
+      end
+
+      expect(rendered).to have_css("a[href='/fr/sign_up/enter_email?foo=bar']", visible: false)
+    end
+  end
+
+  context 'when the locale is a query parameter' do
+    it 'keeps the whole path in the links' do
+      rendered = with_request_url('/sign_up/enter_email?locale=es') do
+        render_inline LanguagePickerComponent.new
+      end
+
+      expect(rendered).to have_css("a[href^='/fr/sign_up/enter_email']", visible: false)
+    end
+  end
+
   context 'with tag options' do
     it 'renders with attributes' do
       rendered = render_inline LanguagePickerComponent.new(class: 'example', data: { foo: 'bar' })

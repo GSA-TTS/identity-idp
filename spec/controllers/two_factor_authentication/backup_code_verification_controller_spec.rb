@@ -211,6 +211,15 @@ RSpec.describe TwoFactorAuthentication::BackupCodeVerificationController do
         expect(subject.user_session[TwoFactorAuthenticatable::NEED_AUTHENTICATION]).to eq true
       end
 
+      it 'marks the backup code field as invalid, with a single aria-invalid' do
+        post :create, params: payload
+
+        field = response.body[/<input[^>]*id="backup_code_verification_form_backup_code"[^>]*>/]
+        expect(field.scan(/aria-invalid="([^"]*)"/)).to eq([['true']])
+        expect(Nokogiri::HTML5(response.body, max_errors: 10).errors.map(&:to_s))
+          .not_to include(a_string_including('multiple attributes with the same name'))
+      end
+
       context 'when the attempts are rate limited' do
         before do
           user.second_factor_attempts_count =

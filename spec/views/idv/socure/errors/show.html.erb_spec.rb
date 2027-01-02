@@ -73,8 +73,8 @@ RSpec.describe 'idv/socure/errors/show.html.erb' do
     context 'In person verification disabled' do
       let(:sp) { create(:service_provider, in_person_proofing_enabled: false) }
 
-      it 'does not have the IPP h1' do
-        expect(rendered).not_to have_css('h1', text: t('in_person_proofing.headings.cta'))
+      it 'does not have the IPP heading' do
+        expect(rendered).not_to have_css('h1, h2', text: t('in_person_proofing.headings.cta'))
       end
 
       it 'does not explain in person verification' do
@@ -92,8 +92,9 @@ RSpec.describe 'idv/socure/errors/show.html.erb' do
     end
 
     context 'In person verification enabled' do
-      it 'has the IPP h1' do
-        expect(rendered).to have_css('h1', text: t('in_person_proofing.headings.cta'))
+      it 'has the IPP heading below the page heading' do
+        expect(rendered).to have_css('h2', text: t('in_person_proofing.headings.cta'))
+        expect(rendered).to have_css('h1', count: 1)
       end
 
       it 'explains in person verification' do

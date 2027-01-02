@@ -14,6 +14,8 @@ module Reporting
   class ApiTransactionCountReport
     include Reporting::CloudwatchQueryQuoting
 
+    QUERY_FAILED = 'Query failed'
+
     attr_reader :time_range
 
     # @param [Range<Time>] time_range
@@ -114,79 +116,79 @@ module Reporting
 
     def true_id_table
       result = fetch_results(query: true_id_query)
-      true_id_table_count = result.count
+      true_id_table_count = count_or_failure(result)
       [true_id_table_count, result]
     end
 
     def true_id_selfie_table
       result = fetch_results(query: true_id_selfie_query)
-      true_id_selfie_table_count = result.count
+      true_id_selfie_table_count = count_or_failure(result)
       [true_id_selfie_table_count, result]
     end
 
     def instant_verify_table
       result = fetch_results(query: instant_verify_query)
-      instant_verify_table_count = result.count
+      instant_verify_table_count = count_or_failure(result)
       [instant_verify_table_count, result]
     end
 
     def socure_table
       result = fetch_results(query: socure_query)
-      socure_table_count = result.count
+      socure_table_count = count_or_failure(result)
       [socure_table_count, result]
     end
 
     def socure_docv_selfie_table
       result = fetch_results(query: socure_docv_selfie_query)
-      socure_table_count = result.count
+      socure_table_count = count_or_failure(result)
       [socure_table_count, result]
     end
 
     def socure_kyc_table
       result = fetch_results(query: socure_kyc)
-      socure_table_count = result.count
+      socure_table_count = count_or_failure(result)
       [socure_table_count, result]
     end
 
     def ln_emailage_table
       result = fetch_results(query: ln_emailage_query)
-      ln_emailage_table_count = result.count
+      ln_emailage_table_count = count_or_failure(result)
       [ln_emailage_table_count, result]
     end
 
     def threat_metrix_idv_table
       result = fetch_results(query: threat_metrix_idv_query)
-      threat_metrix_table_count = result.count
+      threat_metrix_table_count = count_or_failure(result)
       [threat_metrix_table_count, result]
     end
 
     def threat_metrix_auth_only_table
       result = fetch_results(query: threat_metrix_auth_only_query)
-      threat_metrix_table_count = result.count
+      threat_metrix_table_count = count_or_failure(result)
       [threat_metrix_table_count, result]
     end
 
     def gpo_table
       result = fetch_results(query: gpo_query)
-      gpo_table_count = result.count
+      gpo_table_count = count_or_failure(result)
       [gpo_table_count, result]
     end
 
     def aamva_table
       result = fetch_results(query: aamva_query)
-      aamva_table_count = result.count
+      aamva_table_count = count_or_failure(result)
       [aamva_table_count, result]
     end
 
     def socure_phonerisk_table
       result = fetch_results(query: socure_phonerisk_query)
-      socure_phonerisk_table_count = result.count
+      socure_phonerisk_table_count = count_or_failure(result)
       [socure_phonerisk_table_count, result]
     end
 
     def ln_phonefinder_table
       result = fetch_results(query: ln_phonefinder_query)
-      ln_phonefinder_table_count = result.count
+      ln_phonefinder_table_count = count_or_failure(result)
       [ln_phonefinder_table_count, result]
     end
 
@@ -204,7 +206,12 @@ module Reporting
       results
     rescue StandardError => e
       Rails.logger.error("Failed to fetch results for query: #{e.message}")
-      []
+      nil
+    end
+
+    # A failed query is not the same as a count of zero
+    def count_or_failure(result)
+      result.nil? ? QUERY_FAILED : result.count
     end
 
     def column_labels(row)
@@ -310,8 +317,8 @@ module Reporting
         filter name = "account_creation_tmx_result"
         | fields
             properties.user_id as uuid,
-            @timestamp as timestamp,
-         | limit 10000
+            @timestamp as timestamp
+        | limit 10000
       QUERY
     end
 
@@ -348,7 +355,7 @@ module Reporting
     def aamva_query
       <<~QUERY
         fields @timestamp, @message, @log, id 
-        | filter name IN ['IdV: doc auth verify proofing results', ‘idv_state_id_validation’]
+        | filter name IN ['IdV: doc auth verify proofing results', 'idv_state_id_validation']
         | fields jsonParse(@message) as message
         | unnest message.properties.event_properties.proofing_results.context.stages.state_id into state_id
         | unnest message.properties.event_properties.proofing_results.context.should_proof_state_id into @should_proof_state_id
@@ -385,9 +392,10 @@ end
 
 if __FILE__ == $PROGRAM_NAME
   # Parse command-line options
-  options = Reporting::CommandLineOptions.new.parse!(ARGV)
-  # Generate the report and output CSVs
-  Reporting::ApiTransactionCountReport.new(**options).to_csvs.each do |csv|
+  options = Reporting::CommandLineOptions.new.parse!(ARGV, require_issuer: false)
+  warn '--issuer is ignored: this report covers every issuer' if options[:issuers].any?
+  # Generate the report and output CSVs. This report covers every issuer.
+  Reporting::ApiTransactionCountReport.new(**options.except(:issuers)).to_csvs.each do |csv|
     puts csv # rubocop:disable Rails/Output
   end
 end

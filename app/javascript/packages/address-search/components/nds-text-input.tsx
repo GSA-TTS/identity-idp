@@ -6,7 +6,7 @@ import NDSErrorMessage from './nds-error-message';
 
 interface NDSTextInputProps extends InputHTMLAttributes<HTMLInputElement> {
   /**
-   * Text of the label, also shown as the floating label inside the field.
+   * Text of the label, shown above the field.
    */
   label: string;
 
@@ -27,9 +27,8 @@ interface NDSTextInputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /**
- * NDS floating-label text input. Emits the markup contract of `NDS::InputComponent` (a
- * `.usa-input` wrapper with a visually hidden label, a `.usa-input__shell` holding the
- * `.usa-input__control--floating` input and its aria-hidden `.usa-input__floating-label`, and a
+ * NDS text input. Emits the markup contract of `NDS::InputComponent` (a `.usa-input` wrapper with
+ * a visible label above a `.usa-input__shell` holding the `.usa-input__control` input, and a
  * `.usa-input__error` region), so the design system styles it the same as the server-rendered NDS
  * inputs.
  *
@@ -83,13 +82,11 @@ function NDSTextInput(
     return input.validationMessage;
   }
 
-  const controlClasses = ['usa-input__control', 'usa-input__control--floating', className]
-    .filter(Boolean)
-    .join(' ');
+  const controlClasses = ['usa-input__control', className].filter(Boolean).join(' ');
 
   return (
     <div className={['usa-input', wrapperClassName].filter(Boolean).join(' ')}>
-      <label className="usa-input__label" htmlFor={inputId}>
+      <label className="usa-input__label usa-input__label--visible" htmlFor={inputId}>
         {label}
       </label>
       <div className="usa-input__shell">
@@ -98,7 +95,6 @@ function NDSTextInput(
           ref={setRefs}
           id={inputId}
           className={controlClasses}
-          placeholder=" "
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
           onInvalid={(event) => {
@@ -108,7 +104,7 @@ function NDSTextInput(
           onInput={(event) => {
             // A custom error (such as the search's trimmed-empty "required" check) only describes
             // the value it was set for, so editing the field clears it. Without this the field
-            // stays invalid and the NDS Search gate never reopens.
+            // stays invalid.
             event.currentTarget.setCustomValidity('');
             setError('');
             onInput?.(event);
@@ -120,9 +116,6 @@ function NDSTextInput(
             onBlur?.(event);
           }}
         />
-        <span className="usa-input__floating-label" aria-hidden="true">
-          {label}
-        </span>
       </div>
       <NDSErrorMessage id={errorId}>{error}</NDSErrorMessage>
     </div>

@@ -51,10 +51,10 @@ module DocAuth
 
       # @param applicant [Hash]
       def proof(applicant)
+        jurisdiction = applicant[:state_id_jurisdiction]
         aamva_applicant = Aamva::Applicant.from_proofer_applicant(applicant)
         verification_request = build_verification_request(aamva_applicant)
         verification_response = verification_request.send
-        jurisdiction = applicant[:state_id_jurisdiction]
 
         build_result(verification_request:, verification_response:, jurisdiction:)
       rescue => exception

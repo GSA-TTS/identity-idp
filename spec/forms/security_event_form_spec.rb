@@ -67,6 +67,18 @@ RSpec.describe SecurityEventForm do
       end
     end
 
+    context 'when the event has an occurred_at that is not a number' do
+      before do
+        jwt_payload[:events].first.last[:occurred_at] = 'yesterday'
+      end
+
+      it 'saves the event without an occurred_at' do
+        expect(submit.success?).to eq(true)
+
+        expect(SecurityEvent.last.occurred_at).to be_nil
+      end
+    end
+
     context 'for authorization fraud events' do
       let(:event_type) { SecurityEvent::AUTHORIZATION_FRAUD_DETECTED }
 
@@ -209,6 +221,16 @@ RSpec.describe SecurityEventForm do
         end
       end
 
+      context 'with a payload that is not an object' do
+        let(:jwt) { JWT.encode(['not an object'], rp_private_key, 'RS256', jwt_headers) }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:jwt]).to include('could not parse JWT')
+          expect(form.error_code).to eq('jwtParse')
+        end
+      end
+
       context 'when signed with a different key than registered to the SP' do
         let(:rp_private_key) do
           AppArtifacts.store.oidc_primary_private_key
@@ -269,6 +291,34 @@ RSpec.describe SecurityEventForm do
         it 'is invalid' do
           expect(valid?).to eq(false)
           expect(form.errors[:event_type]).to include('missing event')
+          expect(form.error_code).to eq('setData')
+        end
+      end
+
+      context 'with events that are not an object' do
+        before { jwt_payload[:events] = [event_type] }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
+          expect(form.errors[:event_type]).to include('missing event')
+          expect(form.error_code).to eq('setData')
+        end
+      end
+
+      context 'with an event that is not an object' do
+        before { jwt_payload[:events][event_type] = 'event' }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
+          expect(form.error_code).to eq('setData')
+        end
+      end
+
+      context 'with a subject that is not an object' do
+        before { jwt_payload[:events][event_type][:subject] = subject_sub }
+
+        it 'is invalid' do
+          expect(valid?).to eq(false)
           expect(form.error_code).to eq('setData')
         end
       end

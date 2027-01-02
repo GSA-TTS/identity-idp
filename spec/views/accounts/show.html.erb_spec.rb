@@ -510,10 +510,15 @@ RSpec.describe 'accounts/show.html.erb' do
         record
       end
 
-      it 'does not render the phone section' do
+      it 'renders the phone section with only the add phone button' do
         render
 
-        expect(rendered).to_not have_content(t('account.verified_information.phone_number'))
+        expect(rendered).to have_css('h2', text: t('account.verified_information.phone_number'))
+        expect(rendered).to_not have_link(t('forms.buttons.manage'), href: %r{/manage/phone/})
+        expect(rendered).to have_link(
+          t('account.navigation.add_phone_number'),
+          href: phone_setup_path,
+        )
       end
     end
 
@@ -578,6 +583,48 @@ RSpec.describe 'accounts/show.html.erb' do
         expect(rendered).to have_css(
           '.account__section .usa-accordion__button',
           text: t('nds.dashboard_account.identity_verified'),
+        )
+      end
+    end
+
+    context 'when a verified user is waiting for a letter' do
+      let(:user) { create(:user, :proofed) }
+
+      before { create(:profile, :verify_by_mail_pending, user:) }
+
+      it 'keeps the verified summary and offers entering the code' do
+        render
+
+        expect(rendered).to have_css(
+          '.account__section .usa-accordion__button',
+          text: t('nds.dashboard_account.identity_verified'),
+        )
+        expect(rendered).to have_css(
+          '.account__section .usa-alert--info',
+          text: t('account.index.verification.instructions'),
+        )
+        expect(rendered).to have_link(
+          t('nds.dashboard_account.verify'),
+          href: idv_verify_by_mail_enter_code_path,
+        )
+      end
+    end
+
+    context 'when a verified user has a pending Post Office visit' do
+      let(:user) { create(:user, :proofed) }
+
+      before { create(:profile, :in_person_verification_pending, user:) }
+
+      it 'keeps the verified summary and offers the barcode' do
+        render
+
+        expect(rendered).to have_css(
+          '.account__section .usa-accordion__button',
+          text: t('nds.dashboard_account.identity_verified'),
+        )
+        expect(rendered).to have_link(
+          t('account.index.verification.show_bar_code', app_name: APP_NAME),
+          href: idv_in_person_ready_to_verify_url,
         )
       end
     end

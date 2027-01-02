@@ -196,6 +196,32 @@ RSpec.describe GpoReminderSender do
       end
     end
 
+    context 'when two users are due for a reminder and the first one fails' do
+      let(:code_sent_at) { time_due_for_reminder }
+      let!(:other_user) { create(:user, :with_pending_gpo_profile, code_sent_at:) }
+
+      it 'finds them before the longer database timeout ends' do
+        profiles = subject.send(:profiles_due_for_reminder, time_due_for_reminder)
+
+        expect(profiles).to be_loaded
+      end
+
+      it 'still reminds the other user' do
+        error = StandardError.new('could not send')
+        attempts = 0
+        allow_any_instance_of(User).to receive(:send_email_to_all_addresses) do
+          attempts += 1
+          raise error if attempts == 1
+        end
+        expect(NewRelic::Agent).to receive(:notice_error).with(error)
+
+        subject.send_emails(time_due_for_reminder)
+
+        expect(attempts).to eq(2)
+        expect(GpoConfirmationCode.where.not(reminder_sent_at: nil).count).to eq(1)
+      end
+    end
+
     context 'when a user is due for a reminder from too long ago' do
       let(:code_sent_at) { time_code_expires }
 

@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'Users pending ThreatMetrix review', :js do
+RSpec.feature 'Users pending ThreatMetrix review', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
   include OidcAuthHelper
   include DocAuthHelper

@@ -59,9 +59,11 @@ class ServiceProviderSession
     return if sp.help_text.nil?
     language = I18n.locale.to_s
     alert = sp.help_text.dig(section, language)
-    if alert.present?
-      format(alert, sp_name: sp_name, sp_create_link: sp_create_link, app_name: APP_NAME)
-    end
+    return if alert.blank?
+
+    # Not `format`, which raises an error for other percent signs, such as "%20" in a link
+    values = { 'sp_name' => sp_name, 'sp_create_link' => sp_create_link, 'app_name' => APP_NAME }
+    alert.gsub(/%\{(sp_name|sp_create_link|app_name)\}/) { values[Regexp.last_match(1)] }
   end
 
   def requested_more_recent_verification?

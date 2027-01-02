@@ -8,7 +8,7 @@ module SignUp
     before_action :verify_needs_completions_screen
 
     def show
-      @sp_name = current_sp.friendly_name || sp.agency&.name
+      @sp_name = current_sp.friendly_name || current_sp.agency&.name
       @user_emails = user_emails
       @email_id = sp_email_id_for_display
       @select_email_form = build_select_email_form

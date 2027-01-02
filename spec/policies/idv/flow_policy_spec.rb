@@ -68,7 +68,8 @@ RSpec.describe 'Idv::FlowPolicy' do
 
         expect(idv_session.ssn).to be_nil
 
-        expect(idv_session.address_edited).to be_nil
+        # Kept with the edited address itself, which no later step clears
+        expect(idv_session.address_edited).to eq(true)
       end
     end
 
@@ -108,7 +109,7 @@ RSpec.describe 'Idv::FlowPolicy' do
       it 'does clear steps after ssn when user submits ssn' do
         subject.undo_future_steps_from_controller!(controller: Idv::SsnController)
 
-        expect(idv_session.address_edited).to be_nil
+        expect(idv_session.address_edited).to eq(true)
 
         expect(idv_session.verify_info_step_document_capture_session_uuid).to be_nil
         expect(idv_session.threatmetrix_review_status).to be_nil

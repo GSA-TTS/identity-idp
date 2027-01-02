@@ -1,0 +1,66 @@
+// Static field labels for NDS inputs.
+//
+// NDS fields keep a visible label above the field, in normal flow, with any hint between the
+// label and the field and the error message below it (label, hint, field, error). The label never
+// moves into the field or stands in for a placeholder, which matches common federal design-system
+// guidance: a label that sits inside an empty field reads as a value, gets small and low-contrast
+// once it floats, and can't hold a hint.
+//
+// The design system's input styles assume a floating label, so this partial resets the few places
+// that reserve room for one: the phone input's padding and the read-only copy field.
+
+@use 'tokens/nds' as nds;
+
+// A hint sits directly under its label, then the usual gap before the field.
+.usa-input__label--visible:has(+ .usa-hint) {
+  margin-block-end: 0;
+}
+
+.usa-input__label--visible + .usa-hint {
+  margin-block: 0 nds.space(8);
+}
+
+// Phone input: center the number in the pill now that no label floats above it.
+.usa-phone-input__input {
+  line-height: nds.$text-line-height-body;
+  padding-block: 0;
+}
+
+// One-time code: show the field's label above the code slots like any other field.
+lg-nds-input-otp:is(.js *, [data-enhanced='true']) .input-otp__label {
+  clip-path: none;
+  height: auto;
+  margin: 0 0 nds.space(8);
+  overflow: visible;
+  position: static;
+  white-space: normal;
+  width: auto;
+}
+
+.input-otp__label {
+  color: nds.$text-primary;
+  display: block;
+  font-family: nds.$font-family;
+  font-size: nds.$text-label-m;
+  font-weight: nds.$font-medium;
+  letter-spacing: nds.$text-letter-spacing-label;
+  line-height: nds.$text-line-height-body;
+}
+
+// Copy field: a read-only, multi-line value under its label with a trailing copy button.
+.nds-copy-field {
+  max-width: nds.$floating-input-max-width;
+}
+
+.nds-copy-field textarea.usa-input {
+  display: block;
+  field-sizing: content;
+  height: auto;
+  line-height: nds.space(20);
+  min-height: nds.space(56);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding-block: nds.space(16);
+  padding-inline-end: nds.space(44);
+  resize: none;
+}
