@@ -116,7 +116,7 @@ module TwoFactorAuthentication
         !user_session[:auto_passkey_prompted] &&
         phone_configuration.delivery_preference == 'sms' &&
         mobile? &&
-        current_user.webauthn_configurations.where(platform_authenticator: [false, nil])
+        current_user.webauthn_configurations.platform_authenticators.none?
     end
 
     def confirm_multiple_factors_enabled
