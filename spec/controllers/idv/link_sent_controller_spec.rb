@@ -227,10 +227,11 @@ RSpec.describe Idv::LinkSentController do
           context 'not performed' do
             let(:performed_if_needed) { false }
 
-            it 'flashes an error and does not redirect' do
+            it 'shows the link sent page again with an error' do
               put :update
 
-              expect(response.status).to eq(204)
+              expect(response).to redirect_to(idv_link_sent_url)
+              expect(flash[:error]).to eq(t('doc_auth.errors.phone_step_incomplete'))
             end
           end
 
@@ -264,15 +265,22 @@ RSpec.describe Idv::LinkSentController do
 
           expect(response).to redirect_to(idv_hybrid_handoff_url)
         end
+
+        it 'tells the user that they canceled on their phone' do
+          put :update
+
+          expect(flash[:error]).to eq(error_message)
+        end
       end
 
       context 'document capture session result fails' do
         let(:load_result_success) { false }
 
-        it 'returns an empty response' do
+        it 'shows the link sent page again with an error' do
           put :update
 
-          expect(response).to have_http_status(204)
+          expect(response).to redirect_to(idv_link_sent_url)
+          expect(flash[:error]).to eq(t('doc_auth.errors.phone_step_incomplete'))
         end
       end
     end

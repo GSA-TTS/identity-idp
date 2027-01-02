@@ -733,6 +733,7 @@ function AcuantCapture(
       );
 
     const isManualCaptureTriggered =
+      assessment !== 'success' &&
       documentSide !== null &&
       manualCaptureAfterFailuresEnabled &&
       failedQualityCheckAttempts[documentSide] + PENDING_FAILURE_OFFSET >=
@@ -749,7 +750,7 @@ function AcuantCapture(
     }
 
     if (isManualCaptureTriggered && documentSide !== null) {
-      trackEvent('IdV: Native camera forced after failed quality checks', {
+      trackEvent('idv_native_camera_forced_after_failed_quality_checks', {
         document_side: documentSide,
         failure_count: failedQualityCheckAttempts[documentSide] + PENDING_FAILURE_OFFSET,
         failure_type: assessment,

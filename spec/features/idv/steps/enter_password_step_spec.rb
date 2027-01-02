@@ -1,6 +1,6 @@
 require 'rails_helper'
 
-RSpec.feature 'idv enter password step', :js do
+RSpec.feature 'idv enter password step', :js, :skip_earlier_idv_steps do
   include IdvStepHelper
 
   context 'choosing to confirm address with gpo' do

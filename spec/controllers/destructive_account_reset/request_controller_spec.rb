@@ -188,6 +188,26 @@ RSpec.describe DestructiveAccountReset::RequestController do
       )
     end
 
+    context 'when the user also has an unconfirmed email address' do
+      let(:confirmed_email) { 'confirmed@example.com' }
+
+      before do
+        # The rows come back in no set order. Store the unconfirmed one first, as can happen
+        # after sign-ins update the confirmed row.
+        user.email_addresses.destroy_all
+        create(:email_address, user:, email: 'unconfirmed@example.com', confirmed_at: nil)
+        create(:email_address, user:, email: confirmed_email, last_sign_in_at: Time.zone.now)
+      end
+
+      it 'names the confirmed email address on the confirmation page' do
+        stub_sign_in_before_2fa(user)
+
+        post :create
+
+        expect(flash[:email]).to eq(confirmed_email)
+      end
+    end
+
     it 'logs totp user in the analytics' do
       stub_sign_in_before_2fa(user)
       stub_analytics

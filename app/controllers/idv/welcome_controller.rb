@@ -78,6 +78,12 @@ module Idv
         return render :show
       end
 
+      # The legacy layout tracks this when consent is submitted in AgreementController
+      if current_user.has_proofed_before?
+        attempts_api_tracker.idv_reproof
+        fraud_ops_tracker.idv_reproof
+      end
+
       clear_idv_session
       idv_session.proofing_started_at ||= Time.zone.now.iso8601
       create_document_capture_session

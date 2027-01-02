@@ -650,6 +650,8 @@ RSpec.describe 'Hybrid Flow', :allow_net_connect_on_start do
 
     perform_in_browser(:desktop) do
       expect(page).to_not have_content(t('doc_auth.headings.text_message'), wait: 10)
+      expect(page).to have_current_path(idv_hybrid_handoff_path, ignore_query: true)
+      expect(page).to have_content(t('doc_auth.errors.document_capture_canceled'))
       clear_and_fill_in(:doc_auth_phone, phone_number)
       click_send_link
 

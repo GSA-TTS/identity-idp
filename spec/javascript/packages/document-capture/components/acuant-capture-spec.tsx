@@ -1277,6 +1277,74 @@ describe('document-capture/components/acuant-capture', () => {
       );
 
       expect(errorWithManualMessage).to.be.ok();
+      expect(trackEvent).to.have.been.calledWith(
+        'idv_native_camera_forced_after_failed_quality_checks',
+        { document_side: 'front', failure_count: 3, failure_type: 'glare' },
+      );
+    });
+
+    it('does not report manual capture when the photo that reaches the limit is good', async () => {
+      const trackEvent = sinon.spy();
+      const { getByText, findByText } = render(
+        <AnalyticsContext.Provider value={analyticsValue(trackEvent)}>
+          <DeviceContext.Provider value={{ isMobile: true }}>
+            <FailedCaptureAttemptsContextProvider
+              maxCaptureAttemptsBeforeNativeCamera={10}
+              maxSubmissionAttemptsBeforeNativeCamera={5}
+              failedFingerprints={{ front: [], back: [], passport: [] }}
+              maxAttemptsBeforeManualCapture={3}
+              manualCaptureAfterFailuresEnabled
+            >
+              <AcuantContextProvider
+                sdkSrc="about:blank"
+                cameraSrc="about:blank"
+                glareThreshold={50}
+                sharpnessThreshold={50}
+              >
+                <AcuantCapture
+                  label="Image"
+                  name="front"
+                  side="front"
+                  requestedAcuantDocumentType={AcuantDocumentType.ID}
+                />
+              </AcuantContextProvider>
+            </FailedCaptureAttemptsContextProvider>
+          </DeviceContext.Provider>
+        </AnalyticsContext.Provider>,
+      );
+
+      const photos = [{ glare: 49 }, { glare: 49 }, {}];
+      initialize({
+        start: sinon.stub().callsFake(async (callbacks) => {
+          const photo = { ...ACUANT_CAPTURE_SUCCESS_RESULT, ...photos.shift() };
+          await Promise.resolve();
+          callbacks.onCaptured();
+          await Promise.resolve();
+          callbacks.onCropped(photo);
+        }),
+      });
+
+      const button = getByText('doc_auth.buttons.take_picture');
+      const addedImages = () =>
+        trackEvent.getCalls().filter(({ args }) => args[0] === 'IdV: front image added');
+
+      // Two photos with glare
+      fireEvent.click(button);
+      await findByText('doc_auth.errors.glare.failed_short');
+      fireEvent.click(button);
+      await findByText('doc_auth.errors.glare.failed_short');
+      await waitFor(() => expect(addedImages()).to.have.lengthOf(2));
+
+      // The third photo is a good one
+      fireEvent.click(button);
+      await waitFor(() => expect(addedImages()).to.have.lengthOf(3));
+
+      const [, lastImage] = addedImages()[2].args;
+      expect(lastImage.assessment).to.equal('success');
+      expect(lastImage.manual_capture_triggered).to.be.false();
+      expect(trackEvent).not.to.have.been.calledWith(
+        'idv_native_camera_forced_after_failed_quality_checks',
+      );
     });
 
     it('does not append manual capture message when feature is disabled', async () => {

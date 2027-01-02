@@ -673,7 +673,7 @@ doc_auth.forms.choose_file_html: 将文件拖到此处或者<lg-underline>从文
 doc_auth.forms.doc_success: 我们验证了你的信息
 doc_auth.forms.id_type_preference.drivers_license: 美国驾照或州身份证件
 doc_auth.forms.id_type_preference.mdl: 移动驾驶执照 （mDL）
-doc_auth.forms.id_type_preference.passport: 美国护照本
+doc_auth.forms.id_type_preference.passport: 未过期的美国护照本
 doc_auth.forms.id_type_preference.passport_card: 美国护照卡
 doc_auth.forms.remove_file: 删除
 doc_auth.forms.selected_file: 被选文件
@@ -980,6 +980,8 @@ errors.registration.terms: 在你能继续之前，你必须授予我们你的�
 errors.sign_in.passkey.general: 我们无法使用你的通行密钥让你登录。请再试一次，或使用你的电邮地址和密码登录。
 errors.sign_in.passkey.not_found: 我们找不到与该通行密钥关联的账户。请使用你的电邮地址和密码登录。
 errors.sign_in.sign_in_failure_limit: 你已超出登录尝试允许最多次数。你必须等待 %{time_left} 才能重试。
+errors.sign_up_email_code.expired: 那个一次性代码已过期。请重新发送电邮来获取新代码，或使用电邮中的链接。
+errors.sign_up_email_code.rate_limited: 你输入错误代码的次数太多。请使用电邮中的链接来确认你的电邮地址。
 errors.two_factor_auth_setup.must_select_additional_option: 请选择一个额外的身份证实方法。
 errors.two_factor_auth_setup.must_select_option: 选择一个身份证实方法。
 errors.verify_personal_key.rate_limited: 你尝试了太多次。请在 %{timeout}后再试。
@@ -1292,6 +1294,7 @@ idv.failure.phone.warning.you_entered_html: "我们找不到你使用: <strong c
 idv.failure.sessions.exception: 处理你的请求时内部出错。
 idv.failure.sessions.fail_html: 出于安全考虑，我们限制你在网上尝试验证个人信息的次数。<strong> %{timeout}后再试。</strong>
 idv.failure.sessions.heading: 我们找不到与你个人信息匹配的记录
+idv.failure.sessions.stepdown_attempts_html: 你可以再试<strong>1次。</strong>如果我们仍然找不到与你信息匹配的记录，我们会将你以及你输入的信息转至 %{sp_name}，而不验证你的身份。
 idv.failure.sessions.warning: 请检查一下你输入的信息，然后再试一下。常见错误包括社会保障号码或邮编不对。
 idv.failure.setup.fail_date_html: 请给我们的联系中心在<strong>%{date_html}</strong> 之前打电话以继续验证你的身份。
 idv.failure.setup.fail_html: 打电话给 <strong>%{contact_number}</strong> 并向他们提供错误 <br/>代码 <strong>%{support_code}</strong>。
@@ -1743,7 +1746,7 @@ nds.backup_codes.title: 保存您的备用代码
 nds.choose_id_type.id_types_link: 了解你能使用哪些身份证件类型
 nds.choose_id_type.option_drivers_license: 美国驾照或州身份证
 nds.choose_id_type.option_mdl: 移动驾照
-nds.choose_id_type.option_passport: 美国护照簿
+nds.choose_id_type.option_passport: 未过期的美国护照簿
 nds.choose_id_type.option_passport_card: 美国护照卡
 nds.choose_id_type.or: 或
 nds.choose_id_type.subtitle_html: 拍摄您的身份证件照片，即可在线验证您的身份。%{link_html}。
@@ -2179,6 +2182,7 @@ notices.totp_configured: 你账户添加了一个身份证实应用程序。
 notices.use_diff_email.link: 使用一个不同的电邮地址
 notices.use_diff_email.text_html: 或者，%{link_html}
 notices.verify_email.body_html: 我们向 <strong>%{email}</strong> 发送了一个链接。如果你没有很快收到电子邮件，请检查你的垃圾邮件文件夹。
+notices.verify_email.code_body_html: 我们向 <strong>%{email}</strong> 发送了一个一次性代码。请在此输入代码，或使用电邮中的链接。如果你没有很快收到电子邮件，请检查你的垃圾邮件文件夹。
 notices.verify_email.resend: 重新发送确认电子邮件
 notices.verify_email.use_different_email: 使用其他电子邮件
 notices.webauthn_configured: 你账户添加了一个安全密钥。
@@ -2642,9 +2646,9 @@ user_mailer.add_email.footer: 这个链接会在 %{confirmation_period} 后作�
 user_mailer.add_email.header: 感谢添加电邮。请点击下面的链接或把整个链接复制并黏贴进浏览器。
 user_mailer.add_email.subject: 确认你的电邮
 user_mailer.agent_proofing_failure.body: 在您于 %{visited_at} 亲临办理期间，未能完成您的身份验证。我们深知这可能会让您感到困扰，我们在此随时为您提供协助，助您顺利完成此流程。
-user_mailer.agent_proofing_failure.change_password_link: 更改您的密码
+user_mailer.agent_proofing_failure.change_password_link: 重置您的密码
 user_mailer.agent_proofing_failure.contact_link: 联系我们
-user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并登录以%{change_password_link_html}。
+user_mailer.agent_proofing_failure.footer_html: 如果您未曾尝试亲自验证您的身份，请%{contact_link_html}并%{change_password_link_html}。
 user_mailer.agent_proofing_failure.header: 目前我们无法验证您的身份
 user_mailer.agent_proofing_failure.help_center_html: 请访问我们的%{help_center_link_html}，获取分步操作指南。
 user_mailer.agent_proofing_failure.help_center_link: '%{app_name} 帮助中心'
@@ -2655,10 +2659,10 @@ user_mailer.agent_proofing_succeeded.body: '我们已于 %{verified_at} 验证�
 user_mailer.agent_proofing_succeeded.bullet1: '通过一个安全的账户，访问您的“我的社会保障”（My Social Security）账户及其他政府服务。'
 user_mailer.agent_proofing_succeeded.bullet2: 保护您的个人信息安全
 user_mailer.agent_proofing_succeeded.bullet3: 简化您管理在线政府服务体验的流程
-user_mailer.agent_proofing_succeeded.change_password_link: 更改密码
+user_mailer.agent_proofing_succeeded.change_password_link: 重置您的密码
 user_mailer.agent_proofing_succeeded.contact_link: 联系我们
 user_mailer.agent_proofing_succeeded.cta: 确认账户
-user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}，并登录您的账户以%{change_password_link_html}。
+user_mailer.agent_proofing_succeeded.footer_html: 如果您并未亲自尝试进行身份验证，请%{contact_link_html}并%{change_password_link_html}。
 user_mailer.agent_proofing_succeeded.header: 您已成功完成身份验证
 user_mailer.agent_proofing_succeeded.reminder_subject: 请勿错失权限：请在 24 小时内确认您的验证账户
 user_mailer.agent_proofing_succeeded.subject: 需采取行动：确认您的已验证账户
@@ -2684,6 +2688,9 @@ user_mailer.dupe_profile.sign_in.steps_link: 步骤删除重复帐户
 user_mailer.email_added.header: 一个新电邮地址加进了你的 %{app_name} 用户资料中。
 user_mailer.email_added.help: 如果你没有作此更改，请登录你的用户资料来管理电邮地址。我们推荐你也更改密码。
 user_mailer.email_added.subject: 新电邮地址已添加
+user_mailer.email_confirmation_instructions.code_expiration: 这个代码会在 %{expiration}后作废。请勿与任何人分享。
+user_mailer.email_confirmation_instructions.code_intro: '%{intro}请在你开始设立账户的页面输入这个一次性代码：'
+user_mailer.email_confirmation_instructions.code_or_link: 你也可以点击下面的链接，或把整个链接复制并粘贴进浏览器。
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: 试图更改你电邮地址？
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 感谢提交你的电邮地址。
 user_mailer.email_confirmation_instructions.footer: 这一链接会在 %{confirmation_period}后作废。

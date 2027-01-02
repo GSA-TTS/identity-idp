@@ -17,7 +17,7 @@ RSpec.describe AppPush::Message, :freeze_time do
   it 'builds the payload the app reads from Apple' do
     expect(JSON.parse(message.apns.to_json)).to eq(
       'aps' => {
-        'alert' => { 'title' => 'Login', 'body' => 'New sign-in to your account.' },
+        'alert' => { 'title' => 'Login.gov', 'body' => 'New sign-in to your account.' },
         'sound' => 'default',
         'badge' => 1,
         'thread-id' => 'sign_in',
@@ -30,7 +30,7 @@ RSpec.describe AppPush::Message, :freeze_time do
   it 'builds the payload the app reads from Google' do
     expect(JSON.parse(message.fcm.to_json)).to eq(
       'message' => {
-        'notification' => { 'title' => 'Login', 'body' => 'New sign-in to your account.' },
+        'notification' => { 'title' => 'Login.gov', 'body' => 'New sign-in to your account.' },
         'data' => { 'login' => '{"v":1,"kind":"sign_in","id":"Zk3_abcdefgh"}' },
         'android' => {
           'ttl' => '3600s',

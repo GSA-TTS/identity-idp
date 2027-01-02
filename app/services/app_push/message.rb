@@ -5,7 +5,6 @@ module AppPush
   # and the lock screen is which kind it is.
   class Message
     VERSION = 1
-    TITLE = 'Login'
     # The app makes these channels, so a person can silence one in Android's settings.
     ANDROID_CHANNELS = { 'sign_in' => 'security', 'account_change' => 'account' }.freeze
 
@@ -28,7 +27,7 @@ module AppPush
     def apns
       {
         aps: {
-          alert: { title: TITLE, body: },
+          alert: { title: APP_NAME, body: },
           sound: 'default',
           badge:,
           'thread-id': kind,
@@ -41,7 +40,7 @@ module AppPush
     def fcm
       {
         message: {
-          notification: { title: TITLE, body: },
+          notification: { title: APP_NAME, body: },
           data: { login: login.to_json },
           android: {
             ttl: "#{seconds_left}s",

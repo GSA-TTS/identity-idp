@@ -77,6 +77,27 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
     end
   end
 
+  context 'in the NDS layout when the server rejected the password' do
+    let(:nds_layout) { true }
+
+    before do
+      @password_form.errors.add(:password, t('errors.messages.pwned_password'))
+      @password_form.errors.add(:password_confirmation, t('errors.messages.password_mismatch'))
+      render
+    end
+
+    it 'shows each error under its field' do
+      expect(rendered).to have_css(
+        '.usa-input:has(#password_form_password) .usa-input__error',
+        text: t('errors.messages.pwned_password'),
+      )
+      expect(rendered).to have_css(
+        '.usa-input:has(#password_form_password_confirmation) .usa-input__error',
+        text: t('errors.messages.password_mismatch'),
+      )
+    end
+  end
+
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 

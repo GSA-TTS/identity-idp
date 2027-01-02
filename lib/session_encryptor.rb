@@ -32,6 +32,7 @@ class SessionEncryptor
     ['flash', 'flashes', 'personal_key'],
     ['flash', 'flashes', 'email'],
     ['email'],
+    ['sign_up_email_code', 'email'],
   ].freeze
 
   SENSITIVE_DEFAULT_FIELDS = Idp::Constants::MOCK_IDV_APPLICANT.slice(

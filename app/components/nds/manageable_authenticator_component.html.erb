@@ -12,7 +12,7 @@
   <%= content_tag(
         :script,
         strings
-          .slice(:renamed, :delete_confirm, :deleted)
+          .slice(:renamed, :delete_confirm, :deleted, :request_failed)
           .transform_keys { |key| key.to_s.camelcase(:lower) }
           .to_json,
         {

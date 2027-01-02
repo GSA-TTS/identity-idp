@@ -31,6 +31,14 @@ class FakeRequest
     {}
   end
 
+  def params
+    {}
+  end
+
+  def session_options
+    {}
+  end
+
   def path
     'fake_path'
   end

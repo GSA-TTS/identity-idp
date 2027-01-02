@@ -879,6 +879,21 @@ RSpec.describe DocAuth::LexisNexis::Responses::TrueIdResponse do
       expect(output[:reference]).to be_truthy
     end
 
+    it 'returns a network error for a response that is not JSON' do
+      expect(NewRelic::Agent).to receive(:notice_error).with(an_instance_of(JSON::ParserError))
+      output = described_class.new(
+        http_response: instance_double(Faraday::Response, status: 200, body: '<html></html>'),
+        config:,
+        liveness_checking_enabled:,
+        request_context:,
+      ).to_h
+
+      expect(output[:success]).to eq(false)
+      expect(output[:errors]).to eq(network: true)
+      expect(output[:exception]).to be_a(JSON::ParserError)
+      expect(output[:reference]).to be_nil
+    end
+
     it 'is not billed' do
       output = described_class.new(http_response: failure_response_empty, config:).to_h
 
