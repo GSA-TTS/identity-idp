@@ -148,11 +148,17 @@ module Idv
     end
 
     def next_url
-      if idv_session.pii_from_doc.residential_address_required? && !ssn_presenter.updating_ssn?
+      if idv_session.pii_from_doc.residential_address_required? && !residential_address_entered?
         idv_address_url
       else
         idv_verify_info_url
       end
+    end
+
+    # Someone updating their SSN from verify info has already been through the address step.
+    # Someone who went back to this page from the address step has not, and still needs it.
+    def residential_address_entered?
+      ssn_presenter.updating_ssn? && idv_session.updated_user_address.present?
     end
 
     def analytics_arguments
