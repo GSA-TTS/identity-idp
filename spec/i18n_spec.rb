@@ -41,6 +41,10 @@ LOCALE_SPECIFIC_CONTENT = {
 LOCALE_BANNED_CONTENT = {
   zh: [
     { pattern: /[()]/, suggestion: 'Use full-width parentheses （ or ） instead of ( or )' },
+    {
+      pattern: /\p{Han} +\p{Han}/,
+      suggestion: 'Do not put a space between Chinese characters (a word may be missing)',
+    },
   ],
 }.freeze
 
