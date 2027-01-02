@@ -19,6 +19,12 @@ RSpec.feature 'phone otp rate limiting', :js, :skip_earlier_idv_steps do
         'two_factor_authentication.max_otp_requests_reached',
       )
 
+      # Coming back to the page does not give a different reason
+      visit idv_otp_verification_path
+      expect(page).to have_content t('titles.account_locked')
+      expect(page).to have_content t('two_factor_authentication.max_generic_login_attempts_reached')
+      expect(page).not_to have_content t('two_factor_authentication.max_otp_login_attempts_reached')
+
       expect_rate_limit_circumvention_to_be_disallowed(user)
       expect_rate_limit_to_expire(user)
     end
@@ -59,6 +65,7 @@ RSpec.feature 'phone otp rate limiting', :js, :skip_earlier_idv_steps do
     complete_idv_steps_before_phone_step(user)
 
     expect(page).to have_content t('titles.account_locked')
+    expect(page).to have_content t('two_factor_authentication.max_generic_login_attempts_reached')
     expect(Telephony::Test::Message.messages).to eq([])
     expect(Telephony::Test::Call.calls).to eq([])
   end
