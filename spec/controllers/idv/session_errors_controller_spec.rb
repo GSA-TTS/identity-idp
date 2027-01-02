@@ -350,6 +350,16 @@ RSpec.describe Idv::SessionErrorsController do
           expect(assigns(:remaining_submit_attempts)).to eq(1)
         end
 
+        it 'is not a stepdown retry when the next failure reaches the limit' do
+          limiter = RateLimiter.new(rate_limit_type: :idv_resolution, user: user)
+          limiter.increment! until limiter.remaining_count == 1
+
+          response
+
+          expect(assigns(:stepdown_retry)).to eq(false)
+          expect(assigns(:remaining_submit_attempts)).to eq(1)
+        end
+
         it 'still logs the rate limit count' do
           response
 
