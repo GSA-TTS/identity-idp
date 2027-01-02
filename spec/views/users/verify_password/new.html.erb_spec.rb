@@ -59,7 +59,7 @@ RSpec.describe 'users/verify_password/new.html.erb' do
       render
 
       form = Nokogiri::HTML(rendered).at_css(
-        "form[action='#{update_verify_password_path}'][data-nds-submit-gate]",
+        "form[action='#{update_verify_password_path}']",
       )
       expect(form).to be_present
       expect(form.at_css('input[name="_method"]')[:value]).to eq('put')

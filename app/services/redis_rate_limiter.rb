@@ -38,9 +38,9 @@ class RedisRateLimiter
     rate_limit_key = build_key(now)
 
     redis_pool.with do |redis|
-      redis.multi do
-        redis.incr(rate_limit_key)
-        redis.expire(rate_limit_key, interval - 1)
+      redis.multi do |multi|
+        multi.incr(rate_limit_key)
+        multi.expire(rate_limit_key, interval - 1)
       end
     end
   end

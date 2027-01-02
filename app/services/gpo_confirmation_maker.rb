@@ -10,7 +10,7 @@ class GpoConfirmationMaker
   end
 
   def initialize(pii:, service_provider:, profile: nil, profile_id: nil, otp: nil)
-    raise ArgumentError 'must have either profile or profile_id' if !profile && !profile_id
+    raise ArgumentError, 'must have either profile or profile_id' if !profile && !profile_id
 
     @pii = pii
     @service_provider = service_provider

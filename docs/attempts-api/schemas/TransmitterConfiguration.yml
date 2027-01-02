@@ -10,32 +10,35 @@ properties:
 
       This MUST be identical to the iss claim value in Security Event Tokens issued from this Transmitter.
     format: uri
-    example: https://secure.login.gov
+    example: https://secure.login.gov/
   jwks_uri:
     type: string
     description: |
-      URL of the Transmitter's JSON Web Key Set
+      URL of the Transmitter's JSON Web Key Set, with the ES256 keys that sign the events. The set is empty
+      where Login.gov does not sign events.
     format: uri
-    example: https://secure.login.gov/api/openid_connect/certs
+    example: https://secure.login.gov/api/attempts-certs
   delivery:
-    type: object
+    type: array
     description: Details about the delivery method and endpoint
-    properties:
-      endpoint_url:
-        type: string
-        format: uri
-        description: |
-          The URL of the polling endpoint
+    items:
+      type: object
+      properties:
+        delivery_method:
+          type: string
+          format: uri
+          enum:
+            - https://schemas.openid.net/secevent/risc/delivery-method/poll
+        url:
+          type: string
+          format: uri
+          description: |
+            The URL of the polling endpoint
 
-          prod: `https://secure.login.gov/api/attempts/poll`
+            prod: `https://secure.login.gov/api/attempts/poll`
 
-          sandbox: `https://idp.int.identitysandbox.gov/attempts/poll`
-        example: https://secure.login.gov/api/attempts/poll
-      method:
-        type: string
-        format: uri
-        enum:
-          - https://schemas.openid.net/secevent/risc/delivery-method/poll
+            sandbox: `https://idp.int.identitysandbox.gov/api/attempts/poll`
+          example: https://secure.login.gov/api/attempts/poll
   delivery_methods_supported:
     type: array
     items:
@@ -52,15 +55,5 @@ properties:
 
       prod: `https://secure.login.gov/api/attempts/status`
 
-      sandbox: `https://idp.int.identitysandbox.gov/attempts/status`
+      sandbox: `https://idp.int.identitysandbox.gov/api/attempts/status`
     example: https://secure.login.gov/api/attempts/status
-  verification_endpoint:
-    type: string
-    format: uri
-    description: |
-      The URL of the Verification Endpoint.
-
-      prod: `https://secure.login.gov/api/attempts/verification`
-
-      sandbox: `https://idp.int.identitysandbox.gov/attempts/verification`
-    example: https://secure.login.gov/api/attempts/verification

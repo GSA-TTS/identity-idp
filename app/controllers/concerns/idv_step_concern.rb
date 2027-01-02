@@ -150,11 +150,6 @@ module IdvStepConcern
       idv_session.verify_by_mail?
   end
 
-  def letter_not_recently_enqueued?
-    current_user&.gpo_verification_pending_profile? &&
-      !idv_session.address_verification_mechanism
-  end
-
   def flow_policy
     @flow_policy ||= Idv::FlowPolicy.new(idv_session: idv_session, user: current_user)
   end

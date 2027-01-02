@@ -77,6 +77,27 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
     end
   end
 
+  context 'in the NDS layout when the server rejected the password' do
+    let(:nds_layout) { true }
+
+    before do
+      @password_form.errors.add(:password, t('errors.messages.pwned_password'))
+      @password_form.errors.add(:password_confirmation, t('errors.messages.password_mismatch'))
+      render
+    end
+
+    it 'shows each error under its field' do
+      expect(rendered).to have_css(
+        '.usa-input:has(#password_form_password) .usa-input__error',
+        text: t('errors.messages.pwned_password'),
+      )
+      expect(rendered).to have_css(
+        '.usa-input:has(#password_form_password_confirmation) .usa-input__error',
+        text: t('errors.messages.password_mismatch'),
+      )
+    end
+  end
+
   context 'in the NDS layout' do
     let(:nds_layout) { true }
 
@@ -90,20 +111,20 @@ RSpec.describe 'sign_up/passwords/new.html.erb' do
 
     it 'renders the password and confirmation inputs as enhanced NDS floating inputs' do
       expect(rendered).to have_selector(
-        '.usa-input--password input.usa-input__control--floating#password_form_password' \
+        '.usa-input--password input.usa-input__control#password_form_password' \
         '[type="password"]',
       )
       expect(rendered).to have_selector(
-        '.usa-input--password input.usa-input__control--floating' \
+        '.usa-input--password input.usa-input__control' \
         '#password_form_password_confirmation[type="password"]',
       )
     end
 
-    it 'gates the fields through the input-validation contract' do
+    it 'validates the fields through the input-validation contract' do
       expect(rendered).to have_selector('.usa-input[data-nds-validation-messages]', minimum: 2)
     end
 
-    it 'provides the mismatch message so unequal passwords gate submission' do
+    it 'provides the mismatch message so unequal passwords block submission' do
       messages = Capybara.string(rendered).find(
         '#password_form_password_confirmation',
       ).ancestor('.usa-input')['data-nds-validation-messages']

@@ -8,6 +8,14 @@ This is the Login.gov identity provider, a Ruby on Rails application that handle
 - **Put text in all four languages.** Strings live in `config/locales`, not in code. Run `make normalize_yaml` after editing them.
 - **Add a changelog line.** One commit in each pull request needs one, as `changelog: Category, Subcategory, Description`. The category is `User-Facing Improvements`, `Bug Fixes`, `Internal`, or `Upcoming Features`. See [Changelog Messages](CONTRIBUTING.md#changelog-messages).
 
+## Analytics for new user-facing behavior
+
+If your change adds or changes a button, link, step, or option that can change where a person goes next, add an analytics event for it in the same change. Don't leave it for a follow-up.
+
+- Add a documented method to `app/services/analytics_events.rb`, named after the event.
+- For a browser-only click, wrap the element in `ClickObserverComponent` and add the event name to `ALLOWED_EVENTS` in `app/controllers/frontend_log_controller.rb`.
+- Add a spec that the event is logged, and run `make lint_analytics_events`.
+
 ## Check your work
 
 Run only the files you changed. The full suite is slow, and CI runs it.

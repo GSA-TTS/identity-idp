@@ -89,6 +89,16 @@ RSpec.describe Idv::IdvImage do
       it 'returns nil' do
         expect(subject.bytes).to be nil
       end
+
+      context 'when binary_image is set to true' do
+        let(:back_image) { 'not an image' }
+        subject(:image) { described_class.new(type:, value:, binary_image: true) }
+
+        it 'returns nil' do
+          expect(subject.bytes).to be nil
+          expect(subject.fingerprint).to be nil
+        end
+      end
     end
   end
 

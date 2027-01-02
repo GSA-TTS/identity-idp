@@ -238,30 +238,14 @@ module Reporting
       # there is another event for the user in the data that _is_ tagged
       # with the issuer.
 
-      users = data[Events::FRAUD_REVIEW_PASSED]
-
-      return users if issuers.nil? || issuers.empty?
-
-      users_with_events_for_any_issuer =
-        issuers.each_with_object(Set.new) do |issuer, accumulated_users|
-          accumulated_users.merge(data[sp_key(issuer)])
-        end
-
-      users & users_with_events_for_any_issuer
+      users_with_events_for_any_issuer(data[Events::FRAUD_REVIEW_PASSED])
     end
 
     def did_not_pass_fraud_review_users
-      result = (
+      users_with_events_for_any_issuer(
         data[Events::FRAUD_REVIEW_REJECT_AUTOMATIC] +
-        data[Events::FRAUD_REVIEW_REJECT_MANUAL]
+        data[Events::FRAUD_REVIEW_REJECT_MANUAL],
       )
-
-      issuers&.each do |issuer|
-        users_with_events_for_issuer = data[sp_key(issuer)]
-        result &= users_with_events_for_issuer
-      end
-
-      result
     end
 
     def successfully_verified_users
@@ -463,6 +447,14 @@ module Reporting
         progress: progress?,
         logger: verbose? ? Logger.new(STDERR) : nil,
       )
+    end
+
+    # @param [Set<String>] users
+    # @return [Set<String>]
+    def users_with_events_for_any_issuer(users)
+      return users if issuers.blank?
+
+      users & issuers.reduce(Set.new) { |result, issuer| result + data[sp_key(issuer)] }
     end
 
     def sp_key(issuer)

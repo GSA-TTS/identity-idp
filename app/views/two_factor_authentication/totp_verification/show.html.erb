@@ -13,7 +13,7 @@
     <% end %>
 
     <% page.with_body do %>
-      <%= simple_form_for('', html: { data: { nds_submit_gate: true } }) do |f| %>
+      <%= simple_form_for('') do |f| %>
         <% if @presenter.reauthn %>
           <%= render 'two_factor_authentication/totp_verification/reauthn' %>
         <% end %>
@@ -59,7 +59,6 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-auth-submit-gate', preload_links_header: false) %>
 <% else %>
 <% self.title = t('titles.enter_2fa_code.security_code') %>
 

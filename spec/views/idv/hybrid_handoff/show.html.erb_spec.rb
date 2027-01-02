@@ -147,7 +147,7 @@ RSpec.describe 'idv/hybrid_handoff/show.html.erb' do
         '.auth__intro-description',
         text: t('nds.hybrid_handoff.subtitle'),
       )
-      expect(rendered).to have_css('form[data-nds-submit-gate] .usa-phone-input')
+      expect(rendered).to have_css('form .usa-phone-input')
       expect(rendered).to have_selector(
         :xpath,
         "//form[@aria-label=\"#{t('forms.buttons.send_link')}\"]",

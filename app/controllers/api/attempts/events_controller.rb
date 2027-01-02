@@ -60,7 +60,7 @@ module Api
       end
 
       def batch_size
-        poll_params[:maxEvents]&.to_i || 1000
+        poll_params[:maxEvents].presence&.to_i || 1000
       end
 
       def redis_client
