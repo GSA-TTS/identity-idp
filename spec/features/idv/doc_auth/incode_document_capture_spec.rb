@@ -68,17 +68,37 @@ RSpec.feature 'incode document capture step', :js, driver: :headless_chrome_mobi
       ),
     ).to have_been_made.once
 
-    stored_result = DocumentCaptureSessionResult.new(
-      id: SecureRandom.uuid,
-      success: true,
-      doc_auth_success: true,
-      selfie_status: :none,
-      pii: Idp::Constants::MOCK_IDV_APPLICANT,
-      attention_with_barcode: false,
-      aamva_status: :passed,
-    )
-    EncryptedRedisStructStorage.store(stored_result)
-    dcs.update!(result_id: stored_result.id)
+    # Incode result retrieval: #update fetches OCR data + validation scores back from
+    # Incode, then runs the state ID through AAMVA (mock proofer in test).
+    stub_request(:get, "#{incode_api_url}/omni/get/ocr-data")
+      .with(query: { id: 'interview-123' })
+      .to_return(
+        status: 200,
+        headers: { 'Content-Type' => 'application/json' },
+        body: {
+          name: { firstName: 'FAKEY', paternalLastName: 'MCFAKERSON' },
+          birthDate: Time.utc(1938, 10, 6).to_i * 1000,
+          addressFields: {
+            street: '1 FAKE RD',
+            city: 'GREAT FALLS',
+            state: 'MT',
+            postalCode: '59010-1234',
+          },
+          documentNumber: '1111111111111',
+          issuingState: 'ND',
+          issuedAt: '2019-12-31',
+          expireAt: '2099-12-31',
+          gender: 'M',
+          typeOfId: 'DriversLicense',
+        }.to_json,
+      )
+    stub_request(:get, "#{incode_api_url}/omni/get/score")
+      .with(query: { id: 'interview-123' })
+      .to_return(
+        status: 200,
+        headers: { 'Content-Type' => 'application/json' },
+        body: { idValidation: { overall: { status: 'OK' } } }.to_json,
+      )
 
     # Simulate Incode WebSDK completing front + back State ID capture and redirecting to #update
     page.execute_script(<<~JS)
