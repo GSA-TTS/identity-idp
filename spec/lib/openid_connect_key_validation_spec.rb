@@ -34,8 +34,8 @@ RSpec.describe OpenidConnectKeyValidation do
           private_key: public_key,
           public_key: private_key,
           data: '123',
-        ).to raise_error(RuntimeError.new('private key is needed'))
-      end
+        )
+      end.to raise_error(ArgumentError, 'private key is needed')
     end
   end
 end

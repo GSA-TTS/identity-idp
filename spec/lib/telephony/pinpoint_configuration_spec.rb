@@ -8,10 +8,10 @@ RSpec.describe Telephony::PinpointConfiguration do
         config.add_sms_config do |sms|
           sms.country_code_shortcodes = { 'PR' => '123456' }
           sms.country_code_longcode_pool = { 'PR' => ['+1 (939) 456-7890'] }
-        end.to raise_error(
-          'cannot configure a country code for both longcodes and a shortcode',
-        )
-      end
+        end
+      end.to raise_error(
+        'cannot configure a country code for both longcodes and a shortcode',
+      )
     end
   end
 end
