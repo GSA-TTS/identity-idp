@@ -101,6 +101,42 @@ RSpec.describe TwoFactorAuthentication::WebauthnVerificationController do
               webauthn_verification_auto_prompted: true,
             )
           end
+
+          context 'when the user is not in the passkey authentication bucket' do
+            before do
+              allow(controller).to receive(:ab_test_bucket)
+                .with(:PASSKEY_AUTH)
+                .and_return(:default)
+            end
+
+            it 'does not auto-prompt' do
+              get :show, params: { platform: true }
+
+              expect(assigns(:presenter).auto_prompt?).to eq(false)
+              expect(controller.user_session[:webauthn_verification_auto_prompted]).to be_nil
+              expect(@analytics).to have_logged_event(
+                'Multi-Factor Authentication: enter webAuthn authentication visited',
+                context: 'authentication',
+                multi_factor_auth_method: 'webauthn_platform',
+                webauthn_verification_auto_prompt_enabled: true,
+                webauthn_verification_auto_prompt_triggered: false,
+              )
+            end
+          end
+
+          context 'when the passkey authentication test is inactive' do
+            before do
+              allow(controller).to receive(:ab_test_bucket)
+                .with(:PASSKEY_AUTH)
+                .and_return(nil)
+            end
+
+            it 'does not auto-prompt' do
+              get :show, params: { platform: true }
+
+              expect(assigns(:presenter).auto_prompt?).to eq(false)
+            end
+          end
         end
 
         it 'assigns presenter instance variable with initialized credentials' do
