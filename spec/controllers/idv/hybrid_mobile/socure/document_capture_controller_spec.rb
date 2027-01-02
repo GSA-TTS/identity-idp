@@ -471,6 +471,30 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
       end
     end
 
+    context 'when the user is rate limited' do
+      let(:response_body) do
+        {
+          referenceId: '123ab45d-2e34-46f3-8d17-6f540ae90303',
+          data: {
+            docvTransactionToken: '176dnc45d-2e34-46f3-82217-6f540ae90673',
+            url: 'https://verify.socure.test/',
+          },
+        }
+      end
+
+      before do
+        RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+      end
+
+      it 'redirects to capture complete without starting a capture' do
+        get(:show)
+
+        expect(response).to redirect_to(idv_hybrid_mobile_capture_complete_url)
+        expect(WebMock).not_to have_requested(:post, fake_socure_endpoint)
+        expect(document_capture_session.reload.socure_docv_capture_app_url).to be_nil
+      end
+    end
+
     context 'when socure error encountered' do
       let(:fake_socure_endpoint) { 'https://fake-socure.test/' }
       let(:failed_response_body) do
@@ -643,6 +667,49 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
       end
     end
 
+    context 'when the last allowed attempt fails while the user is on the wait page' do
+      let(:stored_result) do
+        DocumentCaptureSessionResult.new(
+          success: false,
+          selfie_status: 'not_processed',
+          pii: { state: 'MD' },
+        )
+      end
+
+      before do
+        allow_any_instance_of(DocumentCaptureSession).to receive(:load_result)
+          .and_return(stored_result)
+        RateLimiter.new(user:, rate_limit_type: :idv_doc_auth).increment_to_limited!
+      end
+
+      it 'handles the result once, on the reload and not on the background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+        get(:update)
+
+        expect(response.parsed_body).to eq('ready' => true)
+        expect(@analytics.events).to be_empty
+
+        request.headers['X-Wait-Page-Poll'] = nil
+        get(:update)
+
+        expect(response).to redirect_to(idv_hybrid_mobile_capture_complete_url)
+        expect(@analytics.events['IdV: doc auth document_capture submitted'].count).to eq(1)
+      end
+
+      it 'updates DocAuthLog document_capture_submit_count once' do
+        doc_auth_log = DocAuthLog.create(user_id: user.id)
+        request.headers['X-Wait-Page-Poll'] = '1'
+        expect { get(:update) }.to_not(
+          change { doc_auth_log.reload.document_capture_submit_count },
+        )
+
+        request.headers['X-Wait-Page-Poll'] = nil
+        expect { get(:update) }.to(
+          change { doc_auth_log.reload.document_capture_submit_count }.from(0).to(1),
+        )
+      end
+    end
+
     context 'when stored result is nil' do
       let(:stored_result) { nil }
 
@@ -659,6 +726,24 @@ RSpec.describe Idv::HybridMobile::Socure::DocumentCaptureController do
         expect { get(:update) }.to_not(
           change { doc_auth_log.reload.document_capture_submit_count },
         )
+      end
+
+      it 'renders the same wait view for a background poll' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+
+        get(:update)
+
+        expect(response).to render_template('idv/socure/document_capture/wait')
+      end
+
+      it 'tells a background poll to reload once the wait times out' do
+        request.headers['X-Wait-Page-Poll'] = '1'
+        allow(subject).to receive(:wait_timed_out?).and_return(true)
+        expect(subject).not_to receive(:fetch_synchronous_docv_result)
+
+        get(:update)
+
+        expect(response.parsed_body).to eq('ready' => true)
       end
 
       context 'when the wait times out' do

@@ -19,6 +19,7 @@
                 value: pii[:passport_surname],
                 maxlength: 255,
                 required: true,
+                autocomplete: 'family-name',
                 error_message: form.errors[:passport_surname].first,
               ) %>
           <%= render NDS::InputComponent.new(
@@ -28,6 +29,7 @@
                 value: pii[:passport_first_name],
                 maxlength: 255,
                 required: true,
+                autocomplete: 'given-name',
                 aria: { describedby: 'in_person_passport_passport_first_name_hint' },
                 error_message: form.errors[:passport_first_name].first,
               ) do %>
@@ -44,6 +46,7 @@
                   hint: t('in_person_proofing.form.passport.dob_hint'),
                   label: t('in_person_proofing.form.passport.dob'),
                   name: :passport_dob,
+                  autocomplete: 'bday',
                   day: parsed_dob&.day,
                   month: parsed_dob&.month,
                   year: parsed_dob&.year,
@@ -178,7 +181,7 @@
           form: f,
           hint: t('in_person_proofing.form.passport.first_name_hint'),
           input_html: { value: pii[:passport_first_name], autocomplete: 'given-name' },
-          label_html: { lass: 'usa-label' },
+          label_html: { class: 'usa-label' },
           label: t('in_person_proofing.form.passport.first_name'),
           name: :passport_first_name,
           maxlength: 255,

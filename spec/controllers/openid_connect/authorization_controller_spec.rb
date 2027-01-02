@@ -235,7 +235,8 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
               sp_return_log = SpReturnLog.find_by(issuer: client_id)
               aggregate_failures do
-                expect(sp_return_log.profile_idv_level).to eq(user.active_profile.idv_level.to_i)
+                expect(sp_return_log.profile_idv_level)
+                  .to eq(Profile.idv_levels.fetch(user.active_profile.idv_level))
                 expect(sp_return_log.asserted_ial_acr)
                   .to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
                 expect(sp_return_log.asserted_aal_acr)
@@ -754,7 +755,8 @@ RSpec.describe OpenidConnect::AuthorizationController do
 
                 sp_return_log = SpReturnLog.find_by(issuer: client_id)
                 aggregate_failures do
-                  expect(sp_return_log.profile_idv_level).to eq(user.active_profile.idv_level.to_i)
+                  expect(sp_return_log.profile_idv_level)
+                    .to eq(Profile.idv_levels.fetch(user.active_profile.idv_level))
                   expect(sp_return_log.asserted_ial_acr)
                     .to eq(Saml::Idp::Constants::IAL2_AUTHN_CONTEXT_CLASSREF)
                   expect(sp_return_log.asserted_aal_acr)

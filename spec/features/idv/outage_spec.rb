@@ -88,6 +88,17 @@ RSpec.feature 'IdV Outage Spec' do
 
       expect(page).to have_current_path idv_request_letter_path
     end
+
+    context 'when verifying by mail is not available' do
+      let(:idv_gpo_verification_enabled) { false }
+
+      it 'tells the user that phones cannot be verified' do
+        sign_in_with_idv_required(user: user)
+
+        expect(page).to have_current_path vendor_outage_path
+        expect(page).to have_content(t('vendor_outage.blocked.phone.default'))
+      end
+    end
   end
 
   context 'GPO only enabled, but user starts over' do

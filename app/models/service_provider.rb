@@ -115,12 +115,15 @@ class ServiceProvider < ApplicationRecord
     IdentityConfig.store.userinfo_encryption_allowed_issuers.include?(issuer)
   end
 
+  def id_token_encrypted_response?
+    IdentityConfig.store.id_token_encryption_allowed_issuers.include?(issuer)
+  end
+
   def create_prompt_allowed?
     IdentityConfig.store.allowed_create_prompt_providers.include?(issuer)
   end
 
   def idv_stepdown_allowed?
-    # TODO: update this key in PR after deploy to avoid 50-50 state
     IdentityConfig.store.idv_resolution_stepdown_allowed_issuer.include?(issuer)
   end
 
@@ -139,11 +142,11 @@ class ServiceProvider < ApplicationRecord
   end
 
   def display_name
-    friendly_name || agency.name || issuer
+    friendly_name || agency&.name || issuer
   end
 
   def agency_name
-    agency.name
+    agency&.name
   end
 
   private

@@ -48,6 +48,18 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
       expect(rendered).to have_link(t('links.cancel'), href: account_path)
     end
 
+    it 'links to the help center page about authentication apps' do
+      expect(rendered).to have_link(
+        t('links.what_is_totp'),
+        href: help_center_redirect_path(
+          category: 'create-account',
+          article: 'authentication-methods/authentication-application',
+          flow: :two_factor_authentication,
+          step: :totp_setup,
+        ),
+      )
+    end
+
     it 'has a button to copy the QR code' do
       expect(rendered).to have_button(t('components.clipboard_button.label'), type: 'button')
     end
@@ -157,22 +169,23 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
       expect(rendered).not_to have_selector('.usa-checkbox__input--bordered')
     end
 
-    it 'gates the submit button on form state' do
-      expect(rendered).to have_selector('form[data-nds-submit-gate]')
+    it 'never disables the submit button' do
+      expect(rendered).to have_button(t('forms.buttons.continue'), disabled: false)
+      expect(rendered).not_to have_css('button[type=submit][disabled], [aria-disabled]')
     end
 
     it 'renders the setup code as a wrapping readonly field with a trailing copy action' do
       expect(rendered).to have_selector(
-        'lg-clipboard-button[data-nds-copy] .usa-input-group--floating ' \
+        'lg-clipboard-button[data-nds-copy] .nds-copy-field .usa-input__shell ' \
         'textarea.usa-input#qr-code[readonly][aria-describedby="qr-code-description"]',
       )
       expect(rendered).not_to have_css('#qr-code[name]')
       expect(rendered).to have_selector(
-        '.usa-input-group--floating > label.usa-label[for="qr-code"]',
+        '.nds-copy-field > label.usa-input__label--visible[for="qr-code"]',
         text: t('nds.totp_setup.new.setup_code_label'),
       )
       expect(rendered).to have_selector(
-        '.usa-input-group--floating > button.usa-input__toggle[type=button]' \
+        '.nds-copy-field .usa-input__shell > button.usa-input__toggle[type=button]' \
         '[aria-controls="qr-code"][aria-label="' + t('components.clipboard_button.label') + '"]',
       )
       expect(rendered).not_to have_selector('.field-readout')
@@ -188,9 +201,9 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
       expect(rendered.to_s).to match(%r{<template data-copy-toast>\s*<lg-toast[^>]*class="toast"})
     end
 
-    it 'renders the code confirmation as the shared floating-label input labeled Code' do
+    it 'renders the code confirmation as the shared input labeled Code' do
       expect(rendered).to have_selector(
-        '.usa-input .usa-input__shell input.usa-input__control--floating#code[name="code"]',
+        '.usa-input .usa-input__shell input.usa-input__control#code[name="code"]',
       )
       expect(rendered).to have_selector(
         'label.usa-input__label[for="code"]',
@@ -202,7 +215,7 @@ RSpec.describe 'users/totp_setup/new.html.erb' do
     it 'renders the nickname field with a visible label' do
       expect(rendered).to have_field(t('nds.totp_setup.new.nickname_label'))
       expect(rendered).to have_css(
-        ".usa-input__shell input.usa-input__control--floating[name='name'][maxlength='20']",
+        ".usa-input__shell input.usa-input__control[name='name'][maxlength='20']",
       )
       expect(rendered).not_to have_selector('input#name[aria-labelledby]')
     end

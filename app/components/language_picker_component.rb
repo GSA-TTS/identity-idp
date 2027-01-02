@@ -20,7 +20,8 @@ class LanguagePickerComponent < BaseComponent
   def fullpath_without_locale
     @fullpath_without_locale ||= begin
       path = request.fullpath
-      path = path.slice(params[:locale].size + 1..) if params[:locale].present?
+      locale = request.path_parameters[:locale]
+      path = path.slice(locale.size + 1..) if locale.present?
       path
     end
   end

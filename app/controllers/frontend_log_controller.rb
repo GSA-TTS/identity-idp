@@ -57,6 +57,7 @@ class FrontendLogController < ApplicationController
     idv_incode_passport_image_added
     idv_incode_process_id_completed
     idv_incode_sdk_initialized
+    idv_native_camera_forced_after_failed_quality_checks
     idv_sdk_error_before_init
     idv_sdk_selfie_image_capture_closed_without_photo
     idv_sdk_selfie_image_capture_failed

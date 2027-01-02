@@ -2,6 +2,7 @@
 
 module OpenidConnect
   class AuthorizationController < ApplicationController
+    include RecentIntegrationErrorsConcern
     include FullyAuthenticatable
     include RememberDeviceConcern
     include VerifyProfileConcern
@@ -228,6 +229,7 @@ module OpenidConnect
         analytics.sp_integration_errors_present(
           **result.to_h[:integration_errors],
         )
+        record_recent_integration_errors(result)
       end
 
       redirect_uri = result.extra[:redirect_uri]

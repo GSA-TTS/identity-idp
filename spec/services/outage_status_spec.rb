@@ -171,6 +171,17 @@ RSpec.describe OutageStatus do
         expect(outage_message).to eq(t('vendor_outage.blocked.phone.default'))
       end
     end
+
+    context 'phone finder outage' do
+      before do
+        allow(IdentityConfig.store).to receive(:vendor_status_lexisnexis_phone_finder)
+          .and_return(:full_outage)
+      end
+
+      it 'returns default phone outage message' do
+        expect(outage_message).to eq(t('vendor_outage.blocked.phone.default'))
+      end
+    end
   end
 
   describe '#track_event' do
@@ -181,9 +192,23 @@ RSpec.describe OutageStatus do
 
       expect(analytics).to have_logged_event(
         'Vendor Outage',
-        vendor_status: OutageStatus::ALL_VENDORS.index_with do |_vendor|
-          satisfy { |status| IdentityConfig::VENDOR_STATUS_OPTIONS.include?(status) }
-        end,
+        vendor_status: [*OutageStatus::ALL_VENDORS, :lexisnexis_phone_finder]
+          .index_with do |_vendor|
+            satisfy { |status| IdentityConfig::VENDOR_STATUS_OPTIONS.include?(status) }
+          end,
+      )
+    end
+
+    it 'logs a phone finder outage' do
+      allow(IdentityConfig.store).to receive(:vendor_status_lexisnexis_phone_finder)
+        .and_return(:full_outage)
+      analytics = FakeAnalytics.new
+
+      vendor_status.track_event(analytics)
+
+      expect(analytics).to have_logged_event(
+        'Vendor Outage',
+        vendor_status: hash_including(lexisnexis_phone_finder: :full_outage),
       )
     end
   end

@@ -33,13 +33,7 @@
       <div class="margin-bottom-2">
         <%= render BadgeComponent.new(icon: :warning).with_content(t('duplicate_profiles_detected.duplicate')) %>
       </div>
-      <p> <%= render(
-                'shared/masked_text',
-                text: dupe_profile[:email],
-                masked_text: dupe_profile[:masked_email],
-                accessible_masked_text: dupe_profile[:email],
-              ) %>
-      </p>
+      <p><%= dupe_profile[:masked_email] %></p>
       <p> 
         <%= t(
               'duplicate_profiles_detected.created_at_html',

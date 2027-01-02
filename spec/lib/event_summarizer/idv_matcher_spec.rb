@@ -798,6 +798,119 @@ RSpec.describe EventSummarizer::IdvMatcher do
       end
     end
 
+    describe 'a document submission with no document details' do
+      subject(:significant_events) { matcher.current_idv_attempt.significant_events }
+
+      let(:event_properties) { { 'success' => false } }
+
+      before do
+        allow(matcher).to receive(:current_idv_attempt).and_return(
+          EventSummarizer::IdvMatcher::IdvAttempt.new(started_at: Time.zone.now),
+        )
+      end
+
+      [
+        'idv_socure_verification_data_requested',
+        'IdV: doc auth image upload vendor submitted',
+      ].each do |event_name|
+        it "summarizes a failed '#{event_name}' event" do
+          matcher.handle_cloudwatch_event(
+            {
+              '@timestamp' => Time.zone.now,
+              'name' => event_name,
+              '@message' => { 'properties' => { 'event_properties' => event_properties } },
+            },
+          )
+
+          expect(significant_events).to_not be_empty
+        end
+      end
+    end
+
+    describe 'a document submission that TrueID rejected' do
+      subject(:significant_events) { matcher.current_idv_attempt.significant_events }
+
+      before do
+        allow(matcher).to receive(:current_idv_attempt).and_return(
+          EventSummarizer::IdvMatcher::IdvAttempt.new(started_at: Time.zone.now),
+        )
+      end
+
+      ['TrueID', 'TrueID DDP'].each do |vendor|
+        it "lists the failed alerts when the vendor is #{vendor}" do
+          matcher.handle_cloudwatch_event(
+            {
+              '@timestamp' => Time.zone.now,
+              'name' => 'IdV: doc auth image upload vendor submitted',
+              '@message' => {
+                'properties' => {
+                  'event_properties' => {
+                    'success' => false,
+                    'vendor' => vendor,
+                    'DocClassName' => 'DriversLicense',
+                    'processed_alerts' => {
+                      'failed' => [
+                        {
+                          'name' => 'Document Expired',
+                          'result' => 'Failed',
+                          'disposition' => 'The document has expired',
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          )
+
+          expect(significant_events).to contain_exactly(
+            have_attributes(
+              type: :trueid_failures,
+              description: 'TrueID request failed (document_type: driverslicense). ' \
+                           'The document has expired',
+            ),
+          )
+        end
+      end
+    end
+
+    describe 'an in-person visit that passed' do
+      subject(:significant_events) { matcher.current_idv_attempt.significant_events }
+
+      let(:tmx_status) { nil }
+
+      before do
+        allow(matcher).to receive(:current_idv_attempt).and_return(
+          EventSummarizer::IdvMatcher::IdvAttempt.new(started_at: Time.zone.now),
+        )
+        matcher.handle_cloudwatch_event(
+          {
+            '@timestamp' => Time.zone.now,
+            'name' => 'GetUspsProofingResultsJob: Enrollment status updated',
+            '@message' => {
+              'properties' => {
+                'event_properties' => { 'passed' => true, 'tmx_status' => tmx_status },
+              },
+            },
+          },
+        )
+      end
+
+      it 'says the user is verified' do
+        expect(significant_events.map(&:type)).to eq([:ipp_enrollment_complete, :verified])
+      end
+
+      %w[threatmetrix_review threatmetrix_reject].each do |status|
+        context "when the user is under fraud review with status #{status}" do
+          let(:tmx_status) { status }
+
+          it 'does not say the user is verified' do
+            expect(significant_events.map(&:type)).to eq([:ipp_enrollment_complete])
+          end
+        end
+      end
+    end
+
     describe 'an attempt that entered IPP and did not finish' do
       let(:welcome_event) do
         {

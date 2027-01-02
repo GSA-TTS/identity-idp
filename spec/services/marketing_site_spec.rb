@@ -153,6 +153,24 @@ RSpec.describe MarketingSite do
     end
   end
 
+  describe '.new_user_interface_url' do
+    subject(:url) { MarketingSite.new_user_interface_url }
+
+    it_behaves_like 'a marketing site URL'
+
+    it 'points to the new user interface page' do
+      expect(url).to eq('https://www.login.gov/new-user-interface/')
+    end
+
+    context 'when the user has set their locale to :es' do
+      before { I18n.locale = :es }
+
+      it 'points to the new user interface page with the locale appended' do
+        expect(url).to eq('https://www.login.gov/es/new-user-interface/')
+      end
+    end
+  end
+
   describe '.help_center_article_url' do
     let(:category) {}
     let(:article) {}
