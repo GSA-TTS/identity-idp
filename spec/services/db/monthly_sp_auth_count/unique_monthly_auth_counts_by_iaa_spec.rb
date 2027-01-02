@@ -210,7 +210,7 @@ RSpec.describe Db::MonthlySpAuthCount::UniqueMonthlyAuthCountsByIaa do
           create(
             :sp_return_log,
             user:, issuer: 'actor-issuer', ial:, billable: true,
-            returned_at: Time.zone.local(2020, 9, 30, 12)
+            returned_at: Time.utc(2020, 9, 30, 12)
           )
         end
 
@@ -219,7 +219,7 @@ RSpec.describe Db::MonthlySpAuthCount::UniqueMonthlyAuthCountsByIaa do
             target_return_log = create(
               :sp_return_log,
               user:, issuer: 'target-issuer', ial:, billable: true,
-              returned_at: Time.zone.local(2020, 10, 1, 12)
+              returned_at: Time.utc(2020, 10, 1, 12)
             )
             create(
               :delegated_issuance_log,
@@ -251,7 +251,7 @@ RSpec.describe Db::MonthlySpAuthCount::UniqueMonthlyAuthCountsByIaa do
           create(
             :sp_return_log,
             user:, issuer: 'actor-issuer', ial:, billable: true,
-            returned_at: Time.zone.local(2020, 10, 2)
+            returned_at: Time.utc(2020, 10, 2)
           )
 
           expect(results).to contain_exactly(

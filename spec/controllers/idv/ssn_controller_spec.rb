@@ -250,10 +250,21 @@ RSpec.describe Idv::SsnController do
         it 'redirects to the verify info controller if a user is updating their SSN' do
           subject.idv_session.ssn = ssn
           subject.idv_session.pii_from_doc = subject.idv_session.pii_from_doc.with(state: 'PR')
+          subject.idv_session.updated_user_address =
+            subject.idv_session.pii_from_doc.to_pii_address
 
           put :update, params: params
 
           expect(response).to redirect_to(idv_verify_info_url)
+        end
+
+        it 'redirects to address controller if the user comes back before confirming an address' do
+          subject.idv_session.ssn = ssn
+          subject.idv_session.pii_from_doc = subject.idv_session.pii_from_doc.with(state: 'PR')
+
+          put :update, params: params
+
+          expect(response).to redirect_to(idv_address_url)
         end
       end
 
@@ -273,10 +284,24 @@ RSpec.describe Idv::SsnController do
           subject.idv_session.pii_from_doc = subject.idv_session.pii_from_doc.with(
             document_type_received: 'passport',
           )
+          subject.idv_session.updated_user_address = Pii::Address.new(
+            address1: '123 Main St', address2: nil, city: 'Nowhere', state: 'VA', zipcode: '66044',
+          )
 
           put :update, params: params
 
           expect(response).to redirect_to(idv_verify_info_url)
+        end
+
+        it 'redirects to address controller if the user comes back before entering an address' do
+          subject.idv_session.ssn = ssn
+          subject.idv_session.pii_from_doc = subject.idv_session.pii_from_doc.with(
+            document_type_received: 'passport',
+          )
+
+          put :update, params: params
+
+          expect(response).to redirect_to(idv_address_url)
         end
       end
 

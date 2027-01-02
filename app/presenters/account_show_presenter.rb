@@ -103,7 +103,10 @@ class AccountShowPresenter
     due_date = user.pending_in_person_enrollment&.due_date
     return nil if due_date.blank?
 
-    I18n.l(due_date, format: :event_date)
+    I18n.l(
+      due_date.in_time_zone(Idv::InPerson::ReadyToVerifyPresenter::USPS_SERVER_TIMEZONE),
+      format: :event_date,
+    )
   end
 
   def formatted_legacy_idv_date

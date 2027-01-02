@@ -123,6 +123,25 @@ RSpec.describe Idv::InPerson::ReadyToVerifyPresenter do
       end
     end
 
+    context 'with hours that were saved from a search in French' do
+      let(:enrollment_selected_location_details) do
+        JSON.parse(UspsInPersonProofing::Mock::Fixtures.enrollment_selected_location_details).merge(
+          'weekday_hours' => '9 h 00 AM – 5 h 00 PM',
+          'saturday_hours' => '9 h 00 AM – 1 h 00 PM',
+          'sunday_hours' => 'Fermé',
+        )
+      end
+
+      it 'shows the closing times in the afternoon' do
+        expect(presenter.selected_location_hours(:weekday)).to eq '9:00 AM – 5:00 PM'
+        expect(presenter.selected_location_hours(:saturday)).to eq '9:00 AM – 1:00 PM'
+        expect(presenter.selected_location_hours(:sunday)).to eq 'Closed'
+        I18n.with_locale(:fr) do
+          expect(presenter.selected_location_hours(:weekday)).to eq '9 h 00 AM – 5 h 00 PM'
+        end
+      end
+    end
+
     context 'with Spanish locale' do
       before { I18n.locale = :es }
 

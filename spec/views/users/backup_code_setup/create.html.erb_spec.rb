@@ -175,11 +175,11 @@ RSpec.describe 'users/backup_code_setup/create.html.erb' do
       )
     end
 
-    it 'submits the acknowledgment form to the continue path with a gated primary button' do
+    it 'submits the acknowledgment form to the continue path with a primary button' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{backup_code_continue_path}'][data-nds-submit-gate]",
+        "form[action='#{backup_code_continue_path}']",
       )
       expect(rendered).to have_css('form input[name=_method][value=patch]', visible: :all)
       expect(rendered).to have_css(

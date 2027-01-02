@@ -25,11 +25,20 @@ allOf:
           An OPTIONAL object. An associative array of attributes and errors if success is false
         properties:
           telephony:
-            type: array
+            type: string
             description: |
-              The user registered a phone for MFA, but then opted out by replying “STOP” over text, so when attempting to send a subsequent OTP it fails with this failure reason.
-            items:
-              type: string
-              # is this the only possible failure?
-              enum:
-                - 'Telephony::OptOutError - Pinpoint Error: PERMANENT_FAILURE - 400'
+              The name of the telephony error. `OptOutError` means that the user replied “STOP” to a text message earlier. `TelephonyError` is a failure of another kind.
+            enum:
+              - DailyLimitReachedError
+              - DuplicateEndpointError
+              - InvalidCallingAreaError
+              - InvalidPhoneNumberError
+              - OptOutError
+              - PermanentFailureError
+              - RateLimitedError
+              - SmsUnsupportedError
+              - TelephonyError
+              - TemporaryFailureError
+              - TimeoutError
+              - UnknownFailureError
+              - VoiceUnsupportedError

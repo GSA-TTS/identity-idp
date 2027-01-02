@@ -180,6 +180,16 @@ RSpec.describe Idv::ProofingAgent::AgentPiiForm do
       end
     end
 
+    context 'with an id_type that is not a string' do
+      let(:pii) { state_id_pii.merge(id_type: 5) }
+
+      it 'reports it as an error' do
+        result = form.submit
+        expect(result.success?).to eq(false)
+        expect(result.errors[:id_type]).to include('must be a string')
+      end
+    end
+
     context 'with an unsupported id_type' do
       let(:pii) { state_id_pii.merge(id_type: 'library_card') }
 

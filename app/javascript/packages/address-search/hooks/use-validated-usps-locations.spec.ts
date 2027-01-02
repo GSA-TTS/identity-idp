@@ -100,6 +100,31 @@ describe('useValidatedUspsLocations', () => {
       expect(result.current.locationResults?.length).to.equal(USPS_RESPONSE.length);
     });
 
+    it('sends a new request by default if the last one failed', async () => {
+      server.use(
+        http.post(
+          locationsURL,
+          () => {
+            searchRequest();
+            return HttpResponse.error();
+          },
+          { once: true },
+        ),
+      );
+      const { result, waitFor } = renderHook(() => useValidatedUspsLocations(locationsURL), {
+        wrapper,
+      });
+
+      search(result.current.handleLocationSearch);
+      await waitFor(() => !!result.current.uspsError);
+
+      search(result.current.handleLocationSearch);
+      await waitFor(() => !!result.current.locationResults);
+
+      expect(searchRequest).to.have.been.calledTwice();
+      expect(result.current.uspsError).to.be.undefined();
+    });
+
     it('reuses the cached response when alwaysRequest is false', async () => {
       const { result, waitForNextUpdate } = renderHook(
         () => useValidatedUspsLocations(locationsURL, { alwaysRequest: false }),

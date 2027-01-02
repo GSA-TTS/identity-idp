@@ -1,6 +1,6 @@
 module NDS
   # Net-new NDS enhanced input. Add ?ui_test_bucket=nds to the preview URL to
-  # load the NDS styles and see the floating label, phone, and password variants.
+  # load the NDS styles and see the label-above, phone, and password variants.
   class InputComponentPreview < BaseComponentPreview
     def default
       render(
@@ -46,16 +46,16 @@ module NDS
       )
     end
 
-    def static_label
+    def with_hint
       render(
         NDS::InputComponent.new(
           form: form_builder,
           attribute: :full_name,
           label: 'Full name',
-          floating_label: false,
-          placeholder: 'First and last',
         ),
-      )
+      ) do
+        tag.p('First and last', class: 'usa-hint')
+      end
     end
 
     def with_error
@@ -72,13 +72,11 @@ module NDS
 
     # @param label text
     # @param type select [text,email,password,tel,date]
-    # @param floating_label toggle
     # @param country_selector toggle
     # @param error_message text
     def workbench(
       label: 'Full name',
       type: :text,
-      floating_label: true,
       country_selector: false,
       error_message: nil
     )
@@ -88,7 +86,6 @@ module NDS
           attribute: :workbench_field,
           label:,
           type: type&.to_sym,
-          floating_label:,
           country_selector:,
           error_message: error_message.presence,
         ),

@@ -106,11 +106,11 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
       )
     end
 
-    it 'renders a gated form posting the code to the authenticator path' do
+    it 'renders a form posting the code to the authenticator path' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{login_two_factor_authenticator_path}'][data-nds-submit-gate]",
+        "form[action='#{login_two_factor_authenticator_path}']",
       )
     end
 
@@ -125,7 +125,7 @@ RSpec.describe 'two_factor_authentication/totp_verification/show.html.erb' do
       expect(code_input[:maxlength]).to eq(TwoFactorAuthenticatable::OTP_LENGTH.to_s)
       expect(code_input.key?('required')).to eq(true)
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input__floating-label',
+        '.auth__form-page-body .usa-input > label.usa-input__label--visible',
         text: t('components.one_time_code_input.label'),
       )
     end

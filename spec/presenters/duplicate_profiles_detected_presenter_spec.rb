@@ -32,6 +32,16 @@ RSpec.describe DuplicateProfilesDetectedPresenter do
       it 'should return user element and other profile' do
         expect(presenter.associated_profiles.count).to eq(2)
       end
+
+      it 'counts the connected accounts of each profile owner' do
+        create(:service_provider_identity, :active, user: profile2.user)
+
+        counts = presenter.associated_profiles.to_h do |profile|
+          [profile[:current_account], profile[:connected_accts]]
+        end
+
+        expect(counts).to eq(true => 0, false => 1)
+      end
     end
   end
 end

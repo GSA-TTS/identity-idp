@@ -5,7 +5,7 @@ class UserPivCacSetupForm
   include PivCacFormHelpers
 
   attr_accessor :x509_dn_uuid, :x509_dn, :x509_issuer, :token, :user, :nonce, :error_type, :name,
-                :key_id, :piv_cac_required
+                :key_id
   attr_reader :name_taken
 
   validates :token, presence: true
@@ -33,7 +33,7 @@ class UserPivCacSetupForm
       x509_issuer: x509_issuer,
     )
     true
-  rescue PG::UniqueViolation
+  rescue ActiveRecord::RecordNotUnique
     self.error_type = 'piv_cac.already_associated'
     false
   end

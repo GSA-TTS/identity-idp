@@ -41,10 +41,11 @@ function TroubleshootingOptions({
     return (
       <div className="troubleshooting-options">
         <ul className="troubleshooting-options__options usa-list usa-list--unstyled">
-          {options.map(({ url, text, isExternal }, index) => (
+          {options.map(({ url, text, isExternal, onClick }, index) => (
             <li key={`tso-${index}`}>
               <a
                 href={url}
+                onClick={onClick}
                 className="usa-button usa-button--tertiary usa-button--lg usa-button--full-width"
                 {...(isExternal ? { target: '_blank', rel: 'noopener' } : {})}
               >

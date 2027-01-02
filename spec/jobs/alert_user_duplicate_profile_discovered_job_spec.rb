@@ -98,5 +98,30 @@ RSpec.describe AlertUserDuplicateProfileDiscoveredJob do
         end
       end
     end
+
+    context 'when the person notified uses another language than the person who signed in' do
+      let(:user) { create(:user, :with_phone, email_language: 'fr') }
+
+      # A job runs in the locale of the request that enqueued it, here Spanish.
+      def perform_in_spanish(type:)
+        I18n.with_locale(:es) { subject.perform(user: user, agency: agency, type:) }
+      end
+
+      it 'sends the sign in attempted text in the language of the person notified' do
+        perform_in_spanish(type: :sign_in)
+
+        expect(Telephony::Test::Message.messages.last.body).to eq(
+          t('telephony.dupe_profile_sign_in_attempted_notice.sms', app_name: APP_NAME, locale: :fr),
+        )
+      end
+
+      it 'sends the account verified text in the language of the person notified' do
+        perform_in_spanish(type: :account_verified)
+
+        expect(Telephony::Test::Message.messages.last.body).to eq(
+          t('telephony.dupe_profile_created_notice.sms', app_name: APP_NAME, locale: :fr),
+        )
+      end
+    end
   end
 end

@@ -394,6 +394,19 @@ RSpec.describe TwoFactorAuthentication::PersonalKeyVerificationController do
         expect(flash[:error]).to eq t('two_factor_authentication.invalid_personal_key')
       end
 
+      context 'with views rendered' do
+        render_views
+
+        it 'marks the personal key field as invalid, with a single aria-invalid' do
+          post :create, params: payload
+
+          field = response.body[/<input[^>]*id="personal_key_form_personal_key"[^>]*>/]
+          expect(field.scan(/aria-invalid="([^"]*)"/)).to eq([['true']])
+          expect(Nokogiri::HTML5(response.body, max_errors: 10).errors.map(&:to_s))
+            .not_to include(a_string_including('multiple attributes with the same name'))
+        end
+      end
+
       context 'when the attempts are rate limited' do
         let(:personal_key_generated_at) do
           controller.current_user

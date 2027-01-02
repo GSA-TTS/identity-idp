@@ -137,6 +137,16 @@ RSpec.describe 'idv/shared/ssn.html.erb' do
       expect(rendered).to have_text(t('doc_auth.info.no_ssn_or_itin'))
       expect(rendered).to have_css('input[name="doc_auth[itin]"]', visible: false)
     end
+
+    it 'gives an example ITIN that the ITIN form accepts' do
+      itin_panel = Nokogiri::HTML(rendered).css('section[role=tabpanel]').find do |panel|
+        panel.at_css('input[name="doc_auth[itin]"]')
+      end
+      example = itin_panel.text[/#{Regexp.escape(t('forms.example'))} ([\d-]+)/, 1]
+
+      expect(example).to be_present
+      expect(Idv::ItinFormatForm.new(nil).submit(itin: example).success?).to eq(true)
+    end
   end
 
   context 'when itin feature is enabled and the itin tab is active with errors' do
