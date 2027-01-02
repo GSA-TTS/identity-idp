@@ -50,6 +50,8 @@ class UserMailer < ActionMailer::Base
       @request_id = request_id
       @locale = locale_url_param
       @token = token
+      @email_code = params[:email_code]
+      @email_code_period = presenter.email_code_period if @email_code
       mail(
         to: email_address.email,
         subject: t('user_mailer.email_confirmation_instructions.subject'),

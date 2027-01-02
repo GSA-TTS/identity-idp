@@ -928,6 +928,8 @@ errors.messages.wrong_length.other: n’est pas de la bonne longueur (devrait ê
 errors.piv_cac_setup.unique_name: Ce nom est déjà pris. Veuillez choisir un autre nom.
 errors.registration.terms: Avant de pouvoir continuer, vous devez nous donner la permission. Veuillez cocher la case ci-dessous, puis cliquez sur Suite.
 errors.sign_in.sign_in_failure_limit: Vous avez dépassé le nombre maximal de tentatives de connexion. Vous devez attendre %{time_left} avant de réessayer.
+errors.sign_up_email_code.expired: Ce code à usage unique a expiré. Renvoyez l’e-mail pour obtenir un nouveau code ou utilisez le lien contenu dans l’e-mail.
+errors.sign_up_email_code.rate_limited: Vous avez saisi un code incorrect à de trop nombreuses reprises. Utilisez le lien contenu dans l’e-mail pour confirmer votre adresse e-mail.
 errors.two_factor_auth_setup.must_select_additional_option: Sélectionnez une méthode d’authentification supplémentaire.
 errors.two_factor_auth_setup.must_select_option: Sélectionnez une méthode d’authentification.
 errors.verify_personal_key.rate_limited: Vous avez essayé trop de fois, veuillez réessayer dans %{timeout}.
@@ -2124,6 +2126,7 @@ notices.totp_configured: Une appli d’authentification a été ajoutée à votr
 notices.use_diff_email.link: utiliser une adresse e-mail différente
 notices.use_diff_email.text_html: Ou %{link_html}
 notices.verify_email.body_html: Nous avons envoyé un lien à <strong>%{email}</strong>. Si vous ne recevez pas d’e-mail rapidement, vérifiez votre dossier de courrier indésirable.
+notices.verify_email.code_body_html: Nous avons envoyé un code à usage unique à <strong>%{email}</strong>. Saisissez le code ici ou utilisez le lien contenu dans l’e-mail. Si vous ne recevez pas d’e-mail rapidement, vérifiez votre dossier de courrier indésirable.
 notices.verify_email.resend: Renvoyer l’e-mail de confirmation
 notices.verify_email.use_different_email: Utiliser une autre adresse e-mail
 notices.webauthn_configured: Une clé de sécurité a été ajoutée à votre compte.
@@ -2623,6 +2626,9 @@ user_mailer.dupe_profile.sign_in.steps_link: les étapes présentées ici
 user_mailer.email_added.header: Une nouvelle adresse e-mail a été ajoutée à votre profil %{app_name}.
 user_mailer.email_added.help: Si vous n’avez pas apporté cette modification, connectez-vous à votre profil et gérez vos adresses e-mail. Nous vous recommandons de changer également votre mot de passe.
 user_mailer.email_added.subject: Nouvelle adresse e-mail ajoutée
+user_mailer.email_confirmation_instructions.code_expiration: Ce code expirera dans %{expiration}. Ne le partagez avec personne.
+user_mailer.email_confirmation_instructions.code_intro: '%{intro} Saisissez ce code à usage unique sur la page où vous avez commencé à créer votre compte :'
+user_mailer.email_confirmation_instructions.code_or_link: Vous pouvez aussi cliquer sur le lien ci-dessous ou faire un copier-coller de l’ensemble du lien dans votre navigateur.
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: Vous tentez de changer votre adresse e-mail ?
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Merci d’avoir envoyé votre adresse e-mail.
 user_mailer.email_confirmation_instructions.footer: Ce lien expirera dans %{confirmation_period}.

@@ -928,6 +928,8 @@ errors.messages.wrong_length.other: is the wrong length (should be %{count} char
 errors.piv_cac_setup.unique_name: That name is already taken. Please choose a different name.
 errors.registration.terms: Before you can continue, you must give us permission. Please check the box below and then click continue.
 errors.sign_in.sign_in_failure_limit: You have exceeded the maximum sign in attempts. You must wait %{time_left} before trying again.
+errors.sign_up_email_code.expired: That one-time code has expired. Resend the email to get a new code, or use the link in the email.
+errors.sign_up_email_code.rate_limited: You entered the wrong code too many times. Use the link in the email to confirm your email address.
 errors.two_factor_auth_setup.must_select_additional_option: Select an additional authentication method.
 errors.two_factor_auth_setup.must_select_option: Select an authentication method.
 errors.verify_personal_key.rate_limited: You tried too many times, please try again in %{timeout}.
@@ -2124,6 +2126,7 @@ notices.totp_configured: An authentication app was added to your account.
 notices.use_diff_email.link: use a different email address
 notices.use_diff_email.text_html: Or, %{link_html}
 notices.verify_email.body_html: We sent a link to <strong>%{email}</strong>. If you don’t receive an email shortly, check your spam or junk folder.
+notices.verify_email.code_body_html: We sent a one-time code to <strong>%{email}</strong>. Enter the code here, or use the link in the email. If you don’t receive an email shortly, check your spam or junk folder.
 notices.verify_email.resend: Resend confirmation email
 notices.verify_email.use_different_email: Use a different email
 notices.webauthn_configured: A security key was added to your account.
@@ -2623,6 +2626,9 @@ user_mailer.dupe_profile.sign_in.steps_link: steps outlined here
 user_mailer.email_added.header: A new email address was added to your %{app_name} profile.
 user_mailer.email_added.help: If you did not make this change, sign in to your profile and manage your email addresses. We recommend that you also change your password.
 user_mailer.email_added.subject: New email address added
+user_mailer.email_confirmation_instructions.code_expiration: This code will expire in %{expiration}. Do not share it with anyone.
+user_mailer.email_confirmation_instructions.code_intro: '%{intro} Enter this one-time code on the page where you started creating your account:'
+user_mailer.email_confirmation_instructions.code_or_link: You can also click the link below or copy and paste the entire link into your browser.
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: Trying to change your email address?
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: Thanks for submitting your email address.
 user_mailer.email_confirmation_instructions.footer: This link will expire in %{confirmation_period}.

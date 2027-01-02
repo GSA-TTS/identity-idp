@@ -939,6 +939,8 @@ errors.messages.wrong_length.other: 长度不对（应当是 %{count} 个字符�
 errors.piv_cac_setup.unique_name: 这个名字已被使用。请选择一个不同的名字。
 errors.registration.terms: 在你能继续之前，你必须授予我们你的同意。请在下面的框打勾然后点击继续。
 errors.sign_in.sign_in_failure_limit: 你已超出登录尝试允许最多次数。你必须等待 %{time_left} 才能重试。
+errors.sign_up_email_code.expired: 那个一次性代码已过期。请重新发送电邮来获取新代码，或使用电邮中的链接。
+errors.sign_up_email_code.rate_limited: 你输入错误代码的次数太多。请使用电邮中的链接来确认你的电邮地址。
 errors.two_factor_auth_setup.must_select_additional_option: 请选择一个额外的身份证实方法。
 errors.two_factor_auth_setup.must_select_option: 选择一个身份证实方法。
 errors.verify_personal_key.rate_limited: 你尝试了太多次。请在 %{timeout}后再试。
@@ -2137,6 +2139,7 @@ notices.totp_configured: 你账户添加了一个身份证实应用程序。
 notices.use_diff_email.link: 使用一个不同的电邮地址
 notices.use_diff_email.text_html: 或者，%{link_html}
 notices.verify_email.body_html: 我们向 <strong>%{email}</strong> 发送了一个链接。如果你没有很快收到电子邮件，请检查你的垃圾邮件文件夹。
+notices.verify_email.code_body_html: 我们向 <strong>%{email}</strong> 发送了一个一次性代码。请在此输入代码，或使用电邮中的链接。如果你没有很快收到电子邮件，请检查你的垃圾邮件文件夹。
 notices.verify_email.resend: 重新发送确认电子邮件
 notices.verify_email.use_different_email: 使用其他电子邮件
 notices.webauthn_configured: 你账户添加了一个安全密钥。
@@ -2636,6 +2639,9 @@ user_mailer.dupe_profile.sign_in.steps_link: 步骤删除重复帐户
 user_mailer.email_added.header: 一个新电邮地址加进了你的 %{app_name} 用户资料中。
 user_mailer.email_added.help: 如果你没有作此更改，请登录你的用户资料来管理电邮地址。我们推荐你也更改密码。
 user_mailer.email_added.subject: 新电邮地址已添加
+user_mailer.email_confirmation_instructions.code_expiration: 这个代码会在 %{expiration}后作废。请勿与任何人分享。
+user_mailer.email_confirmation_instructions.code_intro: '%{intro}请在你开始设立账户的页面输入这个一次性代码：'
+user_mailer.email_confirmation_instructions.code_or_link: 你也可以点击下面的链接，或把整个链接复制并粘贴进浏览器。
 user_mailer.email_confirmation_instructions.first_sentence.confirmed: 试图更改你电邮地址？
 user_mailer.email_confirmation_instructions.first_sentence.unconfirmed: 感谢提交你的电邮地址。
 user_mailer.email_confirmation_instructions.footer: 这一链接会在 %{confirmation_period}后作废。
