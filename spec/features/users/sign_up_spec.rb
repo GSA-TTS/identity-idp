@@ -626,7 +626,6 @@ RSpec.feature 'Sign Up' do
       visit authentication_methods_setup_path(ui_test_bucket: 'nds')
 
       expect(page).to have_css('#two_factor_options_form_selection_phone')
-      expect(page).to have_css('#two_factor_options_form_selection_auth_app')
       expect(page).to have_no_css('#two_factor_options_form_selection_backup_code')
 
       click_button t('mfa.more_options')

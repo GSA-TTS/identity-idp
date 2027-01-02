@@ -166,7 +166,7 @@ RSpec.describe Idv::HowToVerifyController do
       it 'allows the clear1 origin as a form action so the redirect is not blocked' do
         get :show
 
-        expect(response.request.content_security_policy.form_action)
+        expect(response.request.content_security_policy.directives['form-action'])
           .to match_array(["'self'", idv_clear1_api_base_url])
       end
 
@@ -187,7 +187,7 @@ RSpec.describe Idv::HowToVerifyController do
     it 'does not override the form action when clear1 is disabled' do
       get :show
 
-      expect(response.request.content_security_policy.form_action).to eq(["'self'"])
+      expect(response.request.content_security_policy.directives['form-action']).to eq(["'self'"])
     end
 
     context 'when clear1 is enabled but the api base url is not configured' do
@@ -527,7 +527,7 @@ RSpec.describe Idv::HowToVerifyController do
         put :update, params: params
 
         expect(response).to render_template :show
-        expect(response.request.content_security_policy.form_action)
+        expect(response.request.content_security_policy.directives['form-action'])
           .to match_array(["'self'", idv_clear1_api_base_url])
       end
     end
