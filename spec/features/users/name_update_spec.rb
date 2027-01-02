@@ -14,16 +14,20 @@ RSpec.feature 'confirming a name of record change from an agency' do
     allow(IdentityConfig.store).to receive(:name_update_from_agency_enabled).and_return(enabled)
     allow(IdentityConfig.store).to receive(:name_update_allowed_issuers)
       .and_return(['urn:gov:gsa:openidconnect:sp:ssa'])
+    hold_name_update('NEWNAME', occurred_at: 1.day.ago)
+  end
+
+  def hold_name_update(last_name, occurred_at:)
     SecurityEvent.create!(
       user:,
       event_type: SecurityEvent::NAME_OF_RECORD_CHANGED,
       issuer: 'urn:gov:gsa:openidconnect:sp:ssa',
       jti: SecureRandom.uuid,
-      occurred_at: 1.day.ago,
+      occurred_at:,
       name_payload: {
         first_name: 'FAKEY',
         middle_name: nil,
-        last_name: 'NEWNAME',
+        last_name:,
         prior_first_name: 'FAKEY',
         prior_last_name:,
         dob:,
@@ -31,23 +35,26 @@ RSpec.feature 'confirming a name of record change from an agency' do
     )
   end
 
+  def saved_copies
+    user.active_profile.reload
+      .slice(:encrypted_pii_multi_region, :encrypted_pii_recovery_multi_region)
+  end
+
   scenario 'the update is applied at sign-in and the agency gets the new name' do
     verified_at = user.active_profile.verified_at
-    recovery_copy = user.active_profile.encrypted_pii_recovery_multi_region
+    copies = saved_copies
     client_id = 'urn:gov:gsa:openidconnect:sp:server'
     visit_idp_from_ial2_oidc_sp(client_id:, state: SecureRandom.hex, nonce: SecureRandom.hex)
 
     sign_in_user(user)
-    # Password entered, MFA not yet: the name is updated, the personal key is not.
-    expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('NEWNAME')
-    expect(user.active_profile.reload.encrypted_pii_recovery_multi_region).to eq(recovery_copy)
+    expect(saved_copies).to eq(copies) # password entered, MFA not yet: nothing changed
 
     uncheck(t('forms.messages.remember_device'))
     fill_in_code_with_last_phone_otp
     click_submit_default
     expect(page).to have_current_path(manage_personal_key_path)
     expect(page).to have_content(t('users.name_update.updated', name: 'FAKEY NEWNAME'))
-    expect(user.active_profile.reload.encrypted_pii_recovery_multi_region).not_to eq(recovery_copy)
+    expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('NEWNAME')
     personal_key = scrape_personal_key
     acknowledge_and_confirm_personal_key
     click_agree_and_continue_optional
@@ -103,17 +110,67 @@ RSpec.feature 'confirming a name of record change from an agency' do
     expect(JSON.parse(recovered)).to eq(attempt_events)
   end
 
-  scenario 'stopping before MFA finishes the update at the next sign-in' do
-    sign_in_user(user)
-    expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('NEWNAME')
-    Capybara.reset_session!
+  context 'when the user stops before MFA' do
+    let!(:copies) { saved_copies }
 
-    sign_in_live_with_2fa(user)
+    before do
+      sign_in_user(user)
+      Capybara.reset_session!
+    end
+
+    scenario 'nothing changes, and the next sign-in applies the update' do
+      expect(saved_copies).to eq(copies)
+
+      sign_in_live_with_2fa(user)
+
+      expect(page).to have_current_path(manage_personal_key_path)
+      personal_key = PersonalKeyGenerator.new(user).normalize(scrape_personal_key)
+      profile = user.active_profile.reload
+      expect(profile.decrypt_pii(user.password).last_name).to eq('NEWNAME')
+      expect(profile.recover_pii(personal_key).last_name).to eq('NEWNAME')
+      expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
+    end
+
+    scenario 'the next change from the agency still applies' do
+      # As SecurityEventForm holds it: from the name that the profile has
+      SecurityEvent.pending_name_updates.find_by(user:).update!(encrypted_payload: nil)
+      hold_name_update('SECONDNAME', occurred_at: 1.hour.ago)
+
+      sign_in_live_with_2fa(user)
+
+      expect(page).to have_content(t('users.name_update.updated', name: 'FAKEY SECONDNAME'))
+      expect(user.active_profile.reload.decrypt_pii(user.password).last_name).to eq('SECONDNAME')
+    end
+
+    scenario 'a change that expires leaves the profile as it was' do
+      travel_to((IdentityConfig.store.name_update_pending_expiration_days + 1).days.from_now) do
+        sign_in_live_with_2fa(user)
+
+        expect(page).to have_no_current_path(manage_personal_key_path)
+        expect(saved_copies).to eq(copies)
+      end
+    end
+  end
+
+  scenario 'a profile that changes before MFA is not overwritten with the prepared copy' do
+    sign_in_user(user)
+    profile = user.active_profile.reload
+    pii = profile.decrypt_pii(user.password)
+    pii.zipcode = '20405'
+    profile.encrypt_pii(pii, user.password)
+    profile.save!
+
+    uncheck(t('forms.messages.remember_device'))
+    fill_in_code_with_last_phone_otp
+    click_submit_default
+
+    expect(page).to have_current_path(capture_password_path)
+    fill_in t('account.index.password'), with: user.password
+    click_submit_default
 
     expect(page).to have_current_path(manage_personal_key_path)
-    personal_key = PersonalKeyGenerator.new(user).normalize(scrape_personal_key)
-    expect(user.active_profile.reload.recover_pii(personal_key).last_name).to eq('NEWNAME')
-    expect(SecurityEvent.pending_name_updates.where(user:)).to be_empty
+    updated_pii = user.active_profile.reload.decrypt_pii(user.password)
+    expect(updated_pii).to have_attributes(last_name: 'NEWNAME', zipcode: '20405')
   end
 
   context 'when the user signs in with PIV/CAC, without a password' do

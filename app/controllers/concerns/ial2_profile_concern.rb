@@ -13,7 +13,7 @@ module Ial2ProfileConcern
     active_profile = current_user.active_profile
     if active_profile.present?
       pii = cache_profile_and_handle_errors(raw_password, active_profile)
-      apply_name_update_to_password_copy(raw_password, pii)
+      prepare_name_update(raw_password, pii)
     end
   end
 
