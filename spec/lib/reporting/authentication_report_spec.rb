@@ -45,6 +45,14 @@ RSpec.describe Reporting::AuthenticationReport do
     end
   end
 
+  describe '#funnel_metrics_table with no new users' do
+    before { stub_cloudwatch_logs([]) }
+
+    it 'renders zero percent' do
+      expect(report.funnel_metrics_table.drop(1).map(&:last)).to all(eq('0.0%'))
+    end
+  end
+
   describe '#as_emailable_reports' do
     it 'adds a "first row" hash with a title for tables_report mailer' do
       reports = report.as_emailable_reports

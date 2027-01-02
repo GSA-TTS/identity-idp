@@ -16,6 +16,14 @@ module DocAuth
           @parsed_response_body ||= JSON.parse(http_response.body).with_indifferent_access
         end
 
+        # The response body may be what could not be read, so looking up the reference to log
+        # with that error must not raise it again
+        def reference_if_readable
+          reference
+        rescue StandardError
+          nil
+        end
+
         def products
           {} # to be implemented by the response classes
         end

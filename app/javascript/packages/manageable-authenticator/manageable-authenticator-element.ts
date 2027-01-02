@@ -12,6 +12,8 @@ interface Strings {
   deleteConfirm: string;
 
   deleted: string;
+
+  requestFailed: string;
 }
 
 class ManageableAuthenticatorElement extends HTMLElement {
@@ -190,12 +192,12 @@ class ManageableAuthenticatorElement extends HTMLElement {
     }
     await this.#checkForReauthentication();
 
-    const response = await request(this.apiURL, { method: 'DELETE', read: false });
+    const response = await this.#sendRequest({ method: 'DELETE', read: false });
     if (this.#reauthenticateIfUnauthorized(response)) {
       return;
     }
 
-    if (response.ok) {
+    if (response?.ok) {
       if (this.#showToast('deleted')) {
         this.#removeDeletedRow();
         return;
@@ -205,7 +207,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
       this.#setAlertMessage(this.strings.deleted, { type: 'success' });
       this.alert.focus();
     } else {
-      const { error } = (await response.json()) as ErrorResponse;
+      const error = await this.#getErrorMessage(response);
       this.deleteButton.toggleSpinner(false);
       this.#setAlertMessage(error, { type: 'error' });
     }
@@ -321,7 +323,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
     event.preventDefault();
     await this.#checkForReauthentication();
     const name = this.renameInput.value;
-    const response = await request(this.apiURL, {
+    const response = await this.#sendRequest({
       method: 'PUT',
       json: { name },
       read: false,
@@ -332,7 +334,7 @@ class ManageableAuthenticatorElement extends HTMLElement {
 
     this.saveRenameButton.toggleSpinner(false);
 
-    if (response.ok) {
+    if (response?.ok) {
       this.name = name;
       if (this.isInlineRename) {
         this.toggleEditing(false);
@@ -344,8 +346,36 @@ class ManageableAuthenticatorElement extends HTMLElement {
         this.#setAlertMessage(this.strings.renamed, { type: 'success' });
       }
     } else {
-      const { error } = (await response.json()) as ErrorResponse;
-      this.#setAlertMessage(error, { type: 'error' });
+      this.#setAlertMessage(await this.#getErrorMessage(response), { type: 'error' });
+    }
+  }
+
+  /**
+   * Sends a request to the element's API URL. Resolves to undefined if there was no response, such
+   * as when the network is unavailable.
+   */
+  async #sendRequest(options: {
+    method: string;
+    json?: object;
+    read: false;
+  }): Promise<Response | undefined> {
+    try {
+      return await request(this.apiURL, options);
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Returns the error message from an unsuccessful response, or a general message if there was no
+   * response, or if it did not include one.
+   */
+  async #getErrorMessage(response?: Response): Promise<string> {
+    try {
+      const { error } = (await response!.json()) as ErrorResponse;
+      return error || this.strings.requestFailed;
+    } catch {
+      return this.strings.requestFailed;
     }
   }
 

@@ -41,6 +41,12 @@
    group_data[:nds_phone_failed_numbers] = failed_phone_numbers.to_json if failed_phone_numbers.present? %>
 
 <%= tag.div(class: 'usa-phone-input-group', data: group_data) do %>
+  <%= form.label(
+        :phone,
+        t('two_factor_authentication.phone_label'),
+        class: 'usa-input__label usa-input__label--visible',
+        for: phone_id,
+      ) %>
   <div class="usa-phone-input">
     <details class="popover-menu-disclosure usa-phone-input__country">
       <summary class="usa-button usa-button--secondary usa-button--sm usa-phone-input__country-toggle"
@@ -89,15 +95,9 @@
             value: national_phone,
             id: phone_id,
             class: 'usa-phone-input__input',
-            placeholder: ' ',
             required: true,
             autocomplete: 'tel',
             aria: { describedby: error_id, invalid: false },
-          ) %>
-      <%= form.label(
-            :phone,
-            t('two_factor_authentication.phone_label'),
-            class: 'usa-phone-input__label',
           ) %>
     </span>
   </div>

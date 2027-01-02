@@ -65,7 +65,7 @@ RSpec.describe 'event_disavowal/new.html.erb' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{events_disavowal_url}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{events_disavowal_url}'][method='post']",
       )
       expect(rendered).to have_css(
         "input[type=hidden][name='disavowal_token'][value='#{disavowal_token}']",

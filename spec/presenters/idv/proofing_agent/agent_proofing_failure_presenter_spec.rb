@@ -12,6 +12,10 @@ RSpec.describe Idv::ProofingAgent::AgentProofingFailurePresenter do
       expect(presenter.visited_at).to eq(Time.zone.parse(visited_at))
     end
 
+    it 'uses the time zone of the success email' do
+      expect(presenter.visited_at.utc_offset).to eq(-5.hours)
+    end
+
     context 'when a Time object is provided' do
       let(:visited_at) { Time.zone.now }
 

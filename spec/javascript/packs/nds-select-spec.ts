@@ -20,9 +20,9 @@ describe('nds-select', () => {
   const render = ({ invalid = false } = {}) => {
     document.body.innerHTML = `
       <form>
-        <div class="usa-form-group" data-nds-floating-select>
+        <div class="usa-form-group">
           <label class="usa-label" for="state">State</label>
-          <div class="usa-combo-box" data-select-only data-placeholder=" ">
+          <div class="usa-combo-box" data-select-only>
             <select
               id="state"
               name="state"
@@ -44,15 +44,16 @@ describe('nds-select', () => {
     return document.querySelector('select')!;
   };
 
-  it('enhances the select into a read-only floating field that keeps the submitted value', () => {
+  it('enhances the select into a read-only field that keeps the submitted value', () => {
     const select = render();
 
     enhanceNDSSelects(document.body);
 
     const input = document.querySelector<HTMLInputElement>('.usa-combo-box__input')!;
-    expect(
-      document.querySelector('.usa-form-group')!.classList.contains('usa-input-group--floating'),
-    ).to.be.true();
+    const group = document.querySelector('.usa-form-group')!;
+    // The label stays above the field rather than floating inside it.
+    expect(group.classList.contains('usa-input-group--floating')).to.be.false();
+    expect(group.firstElementChild!.matches('label.usa-label')).to.be.true();
     expect(input.id).to.equal('state');
     expect(input.readOnly).to.be.true();
     expect(input.value).to.equal('Virginia');
