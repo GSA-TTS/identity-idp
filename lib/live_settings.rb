@@ -15,6 +15,16 @@ class LiveSettings
     end
   end
 
+  # Names the A/B test whose percentages can't be used, because the log only shows the error class
+  class AbTestError < RuntimeError
+    attr_reader :ab_test
+
+    def initialize(ab_test, error)
+      @ab_test = ab_test
+      super("#{ab_test}: #{error.message}")
+    end
+  end
+
   @mutex = Mutex.new
 
   class << self
@@ -45,12 +55,21 @@ class LiveSettings
 
       updated = current.dup
       latest.each { |key, value| updated[key] = value }
+      # A new server would not start with these percentages either
+      AbTests.all.each_pair do |name, ab_test|
+        ab_test.validate_buckets(updated)
+      rescue RuntimeError => error
+        raise AbTestError.new(name, error)
+      end
       @config = updated # In one step, so that nothing sees only some of the changes
 
       version = reader.configuration_version.dig(:app_override, :version)
       Rails.logger.info({ name: 'live_settings_changed', keys: changed, version: }.to_json)
     rescue StandardError => error
-      Rails.logger.error({ name: 'live_settings_failed', error: error.class.name }.to_json)
+      Rails.logger.error(
+        { name: 'live_settings_failed', error: error.class.name, ab_test: error.try(:ab_test) }
+          .compact.to_json,
+      )
       NewRelic::Agent.notice_error(error)
     end
 

@@ -53,16 +53,18 @@ module AbTests
     experiment_name: 'Doc Auth Vendor',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.doc_auth_vendor_default.to_sym,
-    buckets: {
-      socure: IdentityConfig.store.doc_auth_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_vendor_socure_percent : 0,
-      lexis_nexis: IdentityConfig.store.doc_auth_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_vendor_lexis_nexis_percent : 0,
-      lexis_nexis_ddp: IdentityConfig.store.doc_auth_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_vendor_lexis_nexis_ddp_percent : 0,
-      incode: IdentityConfig.store.doc_auth_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_vendor_incode_percent : 0,
-    }.compact,
+    buckets: ->(config) do
+      {
+        socure: config.doc_auth_vendor_switching_enabled ?
+          config.doc_auth_vendor_socure_percent : 0,
+        lexis_nexis: config.doc_auth_vendor_switching_enabled ?
+          config.doc_auth_vendor_lexis_nexis_percent : 0,
+        lexis_nexis_ddp: config.doc_auth_vendor_switching_enabled ?
+          config.doc_auth_vendor_lexis_nexis_ddp_percent : 0,
+        incode: config.doc_auth_vendor_switching_enabled ?
+          config.doc_auth_vendor_incode_percent : 0,
+      }.compact
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -73,16 +75,18 @@ module AbTests
     experiment_name: 'Doc Auth with Selfie Vendor',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.doc_auth_selfie_vendor_default.to_sym,
-    buckets: {
-      incode: IdentityConfig.store.doc_auth_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_selfie_vendor_incode_percent : 0,
-      socure: IdentityConfig.store.doc_auth_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_selfie_vendor_socure_percent : 0,
-      lexis_nexis: IdentityConfig.store.doc_auth_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_selfie_vendor_lexis_nexis_percent : 0,
-      lexis_nexis_ddp: IdentityConfig.store.doc_auth_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_selfie_vendor_lexis_nexis_ddp_percent : 0,
-    }.compact,
+    buckets: ->(config) do
+      {
+        incode: config.doc_auth_selfie_vendor_switching_enabled ?
+          config.doc_auth_selfie_vendor_incode_percent : 0,
+        socure: config.doc_auth_selfie_vendor_switching_enabled ?
+          config.doc_auth_selfie_vendor_socure_percent : 0,
+        lexis_nexis: config.doc_auth_selfie_vendor_switching_enabled ?
+          config.doc_auth_selfie_vendor_lexis_nexis_percent : 0,
+        lexis_nexis_ddp: config.doc_auth_selfie_vendor_switching_enabled ?
+          config.doc_auth_selfie_vendor_lexis_nexis_ddp_percent : 0,
+      }.compact
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -90,11 +94,13 @@ module AbTests
   ACUANT_SDK = AbTest.new(
     experiment_name: 'Acuant SDK Upgrade',
     should_log: /^idv/i,
-    buckets: {
-      use_alternate_sdk: IdentityConfig.store.idv_acuant_sdk_upgrade_a_b_testing_enabled ?
-        IdentityConfig.store.idv_acuant_sdk_upgrade_a_b_testing_percent :
-        0,
-    },
+    buckets: ->(config) do
+      {
+        use_alternate_sdk: config.idv_acuant_sdk_upgrade_a_b_testing_enabled ?
+          config.idv_acuant_sdk_upgrade_a_b_testing_percent :
+          0,
+      }
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     document_capture_session_uuid_discriminator(service_provider:, session:, user:, user_session:)
   end.freeze
@@ -104,9 +110,11 @@ module AbTests
     should_log: [
       :account_creation_tmx_result,
     ].to_set,
-    buckets: {
-      account_creation_tmx_processed: IdentityConfig.store.account_creation_tmx_processed_percent,
-    },
+    buckets: ->(config) do
+      {
+        account_creation_tmx_processed: config.account_creation_tmx_processed_percent,
+      }
+    end,
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -117,9 +125,11 @@ module AbTests
   # only ever adds users to the rollout.
   PASSKEY_AUTO_PROMPT = AbTest.new(
     experiment_name: 'Account Creation Passkey Auto Prompt',
-    buckets: {
-      auto_passkey_prompt: IdentityConfig.store.account_creation_passkey_auto_prompt_percent,
-    },
+    buckets: ->(config) do
+      {
+        auto_passkey_prompt: config.account_creation_passkey_auto_prompt_percent,
+      }
+    end,
   ) do |user:, **|
     user&.uuid
   end.freeze
@@ -133,9 +143,11 @@ module AbTests
       'Multi-Factor Authentication',
       'User marked authenticated',
     ].to_set,
-    buckets: {
-      passkey_authentication: IdentityConfig.store.passkey_auth_ab_test_percentage,
-    },
+    buckets: ->(config) do
+      {
+        passkey_authentication: config.passkey_auth_ab_test_percentage,
+      }
+    end,
   ) do |user:, user_session:, **|
     user.uuid
   end.freeze
@@ -144,14 +156,16 @@ module AbTests
     experiment_name: 'Proofing Vendor',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.idv_resolution_default_vendor,
-    buckets: {
-      socure_kyc: IdentityConfig.store.idv_resolution_vendor_switching_enabled ?
-        IdentityConfig.store.idv_resolution_vendor_socure_kyc_percent : 0,
-      instant_verify: IdentityConfig.store.idv_resolution_vendor_switching_enabled ?
-        IdentityConfig.store.idv_resolution_vendor_instant_verify_percent : 0,
-      instant_verify_ddp: IdentityConfig.store.idv_resolution_vendor_switching_enabled ?
-        IdentityConfig.store.idv_resolution_vendor_instant_verify_ddp_percent : 0,
-    },
+    buckets: ->(config) do
+      {
+        socure_kyc: config.idv_resolution_vendor_switching_enabled ?
+          config.idv_resolution_vendor_socure_kyc_percent : 0,
+        instant_verify: config.idv_resolution_vendor_switching_enabled ?
+          config.idv_resolution_vendor_instant_verify_percent : 0,
+        instant_verify_ddp: config.idv_resolution_vendor_switching_enabled ?
+          config.idv_resolution_vendor_instant_verify_ddp_percent : 0,
+      }
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     verify_info_step_document_capture_session_uuid_discriminator(
       service_provider:, user:, user_session:,
@@ -162,14 +176,16 @@ module AbTests
     experiment_name: 'Proofing Agent Proofing Vendor',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.idv_resolution_default_vendor,
-    buckets: {
-      socure_kyc: IdentityConfig.store.idv_resolution_vendor_switching_enabled ?
-        IdentityConfig.store.idv_resolution_vendor_socure_kyc_percent : 0,
-      instant_verify: IdentityConfig.store.idv_resolution_vendor_switching_enabled ?
-        IdentityConfig.store.idv_resolution_vendor_instant_verify_percent : 0,
-      instant_verify_ddp: IdentityConfig.store.idv_resolution_vendor_switching_enabled ?
-        IdentityConfig.store.idv_resolution_vendor_instant_verify_ddp_percent : 0,
-    },
+    buckets: ->(config) do
+      {
+        socure_kyc: config.idv_resolution_vendor_switching_enabled ?
+          config.idv_resolution_vendor_socure_kyc_percent : 0,
+        instant_verify: config.idv_resolution_vendor_switching_enabled ?
+          config.idv_resolution_vendor_instant_verify_percent : 0,
+        instant_verify_ddp: config.idv_resolution_vendor_switching_enabled ?
+          config.idv_resolution_vendor_instant_verify_ddp_percent : 0,
+      }
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -178,12 +194,14 @@ module AbTests
     experiment_name: 'phone_finder_rdp_version',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.idv_rdp_version_default,
-    buckets: {
-      rdp_v2: IdentityConfig.store.idv_rdp_version_switching_enabled ?
-            IdentityConfig.store.idv_rdp_version_v2_percent : 0,
-      rdp_v3: IdentityConfig.store.idv_rdp_version_switching_enabled ?
-            IdentityConfig.store.idv_rdp_version_v3_percent : 0,
-    },
+    buckets: ->(config) do
+      {
+        rdp_v2: config.idv_rdp_version_switching_enabled ?
+              config.idv_rdp_version_v2_percent : 0,
+        rdp_v3: config.idv_rdp_version_switching_enabled ?
+              config.idv_rdp_version_v3_percent : 0,
+      }
+    end,
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -193,16 +211,18 @@ module AbTests
     experiment_name: 'Doc Auth Passport Vendor',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.doc_auth_passport_vendor_default.to_sym,
-    buckets: {
-      socure: IdentityConfig.store.doc_auth_passport_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_vendor_socure_percent : 0,
-      lexis_nexis: IdentityConfig.store.doc_auth_passport_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_vendor_lexis_nexis_percent : 0,
-      lexis_nexis_ddp: IdentityConfig.store.doc_auth_passport_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_vendor_lexis_nexis_ddp_percent : 0,
-      incode: IdentityConfig.store.doc_auth_passport_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_vendor_incode_percent : 0,
-    }.compact,
+    buckets: ->(config) do
+      {
+        socure: config.doc_auth_passport_vendor_switching_enabled ?
+          config.doc_auth_passport_vendor_socure_percent : 0,
+        lexis_nexis: config.doc_auth_passport_vendor_switching_enabled ?
+          config.doc_auth_passport_vendor_lexis_nexis_percent : 0,
+        lexis_nexis_ddp: config.doc_auth_passport_vendor_switching_enabled ?
+          config.doc_auth_passport_vendor_lexis_nexis_ddp_percent : 0,
+        incode: config.doc_auth_passport_vendor_switching_enabled ?
+          config.doc_auth_passport_vendor_incode_percent : 0,
+      }.compact
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -212,16 +232,18 @@ module AbTests
     experiment_name: 'Doc Auth Passport with Selfie Vendor',
     should_log: /^idv/i,
     default_bucket: IdentityConfig.store.doc_auth_passport_selfie_vendor_default.to_sym,
-    buckets: {
-      incode: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_selfie_vendor_incode_percent : 0,
-      socure: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_selfie_vendor_socure_percent : 0,
-      lexis_nexis: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_selfie_vendor_lexis_nexis_percent : 0,
-      lexis_nexis_ddp: IdentityConfig.store.doc_auth_passport_selfie_vendor_switching_enabled ?
-        IdentityConfig.store.doc_auth_passport_selfie_vendor_lexis_nexis_ddp_percent : 0,
-    }.compact,
+    buckets: ->(config) do
+      {
+        incode: config.doc_auth_passport_selfie_vendor_switching_enabled ?
+          config.doc_auth_passport_selfie_vendor_incode_percent : 0,
+        socure: config.doc_auth_passport_selfie_vendor_switching_enabled ?
+          config.doc_auth_passport_selfie_vendor_socure_percent : 0,
+        lexis_nexis: config.doc_auth_passport_selfie_vendor_switching_enabled ?
+          config.doc_auth_passport_selfie_vendor_lexis_nexis_percent : 0,
+        lexis_nexis_ddp: config.doc_auth_passport_selfie_vendor_switching_enabled ?
+          config.doc_auth_passport_selfie_vendor_lexis_nexis_ddp_percent : 0,
+      }.compact
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -232,7 +254,7 @@ module AbTests
     should_log: [
       'Email and Password Authentication',
     ].to_set,
-    buckets: { check_password: IdentityConfig.store.sign_in_password_compromised_percent_tested },
+    buckets: ->(config) { { check_password: config.sign_in_password_compromised_percent_tested } },
   ) do |service_provider:, session:, user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -240,9 +262,11 @@ module AbTests
   HYBRID_MOBILE_TMX_PROCESSED = AbTest.new(
     experiment_name: 'Hybrid Mobile ThreatMetrix',
     should_log: /^idv/i,
-    buckets: {
-      hybrid_mobile_tmx_processed: IdentityConfig.store.hybrid_mobile_tmx_processed_percent,
-    },
+    buckets: ->(config) do
+      {
+        hybrid_mobile_tmx_processed: config.hybrid_mobile_tmx_processed_percent,
+      }
+    end,
   ) do |service_provider:, session:, user:, user_session:, **|
     document_capture_session_uuid_discriminator(service_provider:, session:, user:, user_session:)
   end.freeze
@@ -250,9 +274,11 @@ module AbTests
   DOC_AUTH_MDL = AbTest.new(
     experiment_name: 'Doc Auth Mobile Driver License Enabled',
     should_log: /^idv/i,
-    buckets: {
-      mdl_enabled: IdentityConfig.store.idv_doc_auth_mdl_enabled_percent,
-    },
+    buckets: ->(config) do
+      {
+        mdl_enabled: config.idv_doc_auth_mdl_enabled_percent,
+      }
+    end,
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -260,9 +286,11 @@ module AbTests
   CLEAR1_ALLOWED = AbTest.new(
     experiment_name: 'Clear1 Inherited Proofing Allowed',
     should_log: /^idv/i,
-    buckets: {
-      idv_clear1_allowed: IdentityConfig.store.idv_clear1_enabled_percent,
-    },
+    buckets: ->(config) do
+      {
+        idv_clear1_allowed: config.idv_clear1_enabled_percent,
+      }
+    end,
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -270,9 +298,11 @@ module AbTests
   SUPERIOR_EVIDENCE_SKIP_PHONE_VERIFICATION_ALLOWED = AbTest.new(
     experiment_name: 'Skip phone verification with superior evidence',
     should_log: /^idv/i,
-    buckets: {
-      allowed: IdentityConfig.store.idv_superior_evidence_skip_phone_verification_enabled_percent,
-    },
+    buckets: ->(config) do
+      {
+        allowed: config.idv_superior_evidence_skip_phone_verification_enabled_percent,
+      }
+    end,
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -280,9 +310,11 @@ module AbTests
   ITIN_ENABLED = AbTest.new(
     experiment_name: 'ITIN enabled',
     should_log: /^idv/i,
-    buckets: {
-      idv_itin_enabled: IdentityConfig.store.idv_itin_enabled_percentage,
-    },
+    buckets: ->(config) do
+      {
+        idv_itin_enabled: config.idv_itin_enabled_percentage,
+      }
+    end,
   ) do |user:, user_session:, **|
     user&.uuid
   end.freeze
@@ -297,7 +329,7 @@ module AbTests
       'User Registration: User Fully Registered',
       :sign_up_email_code_submitted,
     ].to_set,
-    buckets: { email_code: IdentityConfig.store.sign_up_email_code_percent },
+    buckets: ->(config) { { email_code: config.sign_up_email_code_percent } },
   ) do |session:, user:, **|
     if user.present? && !user.is_a?(AnonymousUser)
       user.email_addresses.min_by(&:id)&.email_fingerprint
