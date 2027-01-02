@@ -1,0 +1,33 @@
+<% self.title = 'Test RiskOS Document Capture' %>
+<h1>Test RiskOS Document Capture</h1>
+<p>
+  Evaluation <code><%= @eval_id %></code> is paused until this capture ends. Continue sends the
+  webhook and returns to Login.gov.
+</p>
+
+<%= form_tag(test_mock_socure_riskos_capture_url(eval_id: @eval_id), method: :post) do %>
+  <fieldset class="usa-fieldset margin-bottom-2">
+    <legend class="usa-legend text-bold">Document verification</legend>
+    <% Proofing::Mock::SocureRiskos::OUTCOMES.each do |outcome| %>
+      <div class="usa-radio">
+        <%= radio_button_tag(
+              :outcome,
+              outcome.id,
+              Proofing::Mock::SocureRiskos.instance.outcomes[:docv] == outcome.id,
+              class: 'usa-radio__input',
+            ) %>
+        <%= label_tag("outcome_#{outcome.id}", outcome.text, class: 'usa-radio__label') %>
+      </div>
+    <% end %>
+  </fieldset>
+  <fieldset class="usa-fieldset margin-bottom-2">
+    <legend class="usa-legend text-bold">Capture</legend>
+    <% Proofing::Mock::SocureRiskos::CAPTURE_STATUSES.each_with_index do |status, index| %>
+      <div class="usa-radio">
+        <%= radio_button_tag(:capture_status, status.id, index.zero?, class: 'usa-radio__input') %>
+        <%= label_tag("capture_status_#{status.id}", status.text, class: 'usa-radio__label') %>
+      </div>
+    <% end %>
+  </fieldset>
+  <%= submit_tag 'Continue', class: 'usa-button' %>
+<% end %>

@@ -6,7 +6,9 @@ module Proofing
       # Calls Socure's RiskOS Evaluation API. Each evaluation runs a workflow that is configured in
       # the RiskOS dashboard.
       class Client
-        EVALUATION_PATH = '/api/evaluation'
+        # Relative, so that a base URL with a path keeps it, such as the local mock's
+        # (Proofing::Mock::SocureRiskos).
+        EVALUATION_PATH = 'api/evaluation'
 
         # Quick retries for a brief interruption. Only reads are retried, since every POST starts a
         # new evaluation.

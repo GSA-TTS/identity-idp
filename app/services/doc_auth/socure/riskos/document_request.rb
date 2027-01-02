@@ -12,7 +12,8 @@ module DocAuth
 
         # RiskOS has no capture flows for mobile driver's licenses or image sharing yet, so those
         # stay on the legacy API. So does a capture whose flow is not configured: RiskOS would use
-        # its default flow, which can ask for a selfie that is not needed.
+        # its default flow, which can ask for a selfie that is not needed. The legacy local mock
+        # only answers for the legacy API, so it keeps captures there unless the RiskOS mock is on.
         #
         # @param [DocumentCaptureSession] document_capture_session
         # @param [Boolean] liveness_checking_required
@@ -21,7 +22,8 @@ module DocAuth
           flow_name(liveness_checking_required:).present? &&
             !document_capture_session.mdl_requested? &&
             !document_capture_session.document_images_sharing_allowed? &&
-            !DocAuth::Mock::Socure.instance.enabled?
+            (!DocAuth::Mock::Socure.instance.enabled? ||
+              Proofing::Mock::SocureRiskos.instance.enabled?)
         end
 
         # @param [Boolean] liveness_checking_required

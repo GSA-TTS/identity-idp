@@ -254,6 +254,16 @@ Rails.application.routes.draw do
         post '/mock_socure/api/document_request' => 'mock_socure#document_request'
         post '/mock_socure/api/3.0/EmailAuthScore' => 'mock_socure#docv_results', as: 'mock_socure_auth_score'
         get '/mock_socure/api/5.0/documents/:reference_id' => 'mock_socure#images_request', as: 'mock_socure_images_request'
+
+        get '/mock_socure_riskos' => 'mock_socure_riskos#index'
+        post '/mock_socure_riskos' => 'mock_socure_riskos#update'
+        get '/mock_socure_riskos/capture/:eval_id' => 'mock_socure_riskos#capture',
+            as: :mock_socure_riskos_capture
+        post '/mock_socure_riskos/capture/:eval_id' => 'mock_socure_riskos#finish_capture'
+        post '/mock_socure_riskos/api/evaluation' => 'mock_socure_riskos#create_evaluation'
+        get '/mock_socure_riskos/api/evaluation/:eval_id' => 'mock_socure_riskos#show_evaluation'
+        get '/mock_socure_riskos/api/evaluation/:eval_id/documents' =>
+              'mock_socure_riskos#documents'
       end
     end
 
