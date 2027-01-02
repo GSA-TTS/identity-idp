@@ -410,14 +410,24 @@ class Profile < ApplicationRecord
 
   # @param [Pii::Attributes] pii
   def encrypt_pii(pii, password, personal_key: nil)
+    assign_password_pii(pii, password_pii_ciphertext(pii, password))
+    encrypt_recovery_pii(pii, personal_key:)
+  end
+
+  # @param [Pii::Attributes] pii
+  # @return [String] the password copy of this PII. The profile doesn't change.
+  def password_pii_ciphertext(pii, password)
+    Encryption::Encryptors::PiiEncryptor.new(password).encrypt(pii.to_json, user_uuid: user.uuid)
+  end
+
+  # Replaces only the password copy, leaving the personal key and its recovery copy as they are.
+  # @param [Pii::Attributes] pii
+  # @param [String] ciphertext from password_pii_ciphertext, for the same PII
+  def assign_password_pii(pii, ciphertext)
     encrypt_ssn_fingerprint(pii)
     encrypt_compound_pii_fingerprint(pii)
-    encryptor = Encryption::Encryptors::PiiEncryptor.new(password)
     self.encrypted_pii = nil
-    self.encrypted_pii_multi_region = encryptor.encrypt(
-      pii.to_json, user_uuid: user.uuid
-    )
-    encrypt_recovery_pii(pii, personal_key:)
+    self.encrypted_pii_multi_region = ciphertext
   end
 
   # @param [Pii::Attributes] pii

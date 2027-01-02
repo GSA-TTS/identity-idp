@@ -1,0 +1,22 @@
+<p class="lead">
+  <%= t('user_mailer.verified_name_updated.intro', app_name: APP_NAME) %>
+</p>
+
+<p>
+  <%= t('user_mailer.verified_name_updated.personal_key') %>
+</p>
+
+<table class="hr">
+  <tr>
+    <th>
+      &nbsp;
+    </th>
+  </tr>
+</table>
+
+<p>
+  <%= t(
+        'user_mailer.verified_name_updated.help_html',
+        contact_link_html: link_to(t('user_mailer.contact_link_text'), MarketingSite.contact_url),
+      ) %>
+</p>

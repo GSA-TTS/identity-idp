@@ -636,6 +636,7 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.datetime "created_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "updated_at", precision: nil, null: false, comment: "sensitive=false"
     t.datetime "occurred_at", precision: nil, comment: "sensitive=false"
+    t.text "encrypted_payload", comment: "sensitive=true"
     t.index ["jti", "user_id", "issuer"], name: "index_security_events_on_jti_and_user_id_and_issuer", unique: true
     t.index ["user_id"], name: "index_security_events_on_user_id"
   end

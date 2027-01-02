@@ -415,6 +415,9 @@ mfa_report_config: '[]'
 min_password_score: 3
 minimum_wait_before_another_usps_letter_in_hours: 24
 mx_timeout: 3
+name_update_allowed_issuers: '[]'
+name_update_from_agency_enabled: false
+name_update_pending_expiration_days: 90
 native_app_android_apps: '[]'
 native_app_association_enabled: false
 native_app_attestation_allow_development: false

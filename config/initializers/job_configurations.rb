@@ -47,6 +47,12 @@ else
         cron: cron_24h,
         args: -> { [Time.zone.now] },
       },
+      # Delete name of record changes from agencies that were never confirmed
+      name_update_expire_pending: {
+        class: 'ExpirePendingNameUpdatesJob',
+        cron: cron_24h,
+        args: -> { [Time.zone.now] },
+      },
       # Expire account-preserving MFA recovery requests whose replacement MFA
       # window lapsed, restoring suspended MFA and emailing the user
       account_recovery_expire_replacement_mfa: {
