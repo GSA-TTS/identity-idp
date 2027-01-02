@@ -14,6 +14,38 @@ RSpec.describe UserAlerts::AlertUserAboutNewDevice do
         .from(nil)
         .to(event.created_at.change(usec: 0))
     end
+
+    context 'when the user already has a new device sign-in time' do
+      let(:window_start_in_minutes) { 60 }
+      let(:sign_in_new_device_at) { 30.minutes.ago }
+      let(:user) { create(:user, :fully_registered, sign_in_new_device_at:) }
+
+      before do
+        allow(IdentityConfig.store).to receive(:new_device_alert_window_start_in_minutes)
+          .and_return(window_start_in_minutes)
+      end
+
+      it 'keeps the earlier time while its alert can still be sent' do
+        expect { result }.not_to(change { user.reload.sign_in_new_device_at })
+      end
+
+      context 'when the time is from before the alert window' do
+        let(:sign_in_new_device_at) { 2.hours.ago }
+
+        it 'replaces it, so the new sign-in is alerted' do
+          expect { result }.to change { user.reload.sign_in_new_device_at.change(usec: 0) }
+            .to(event.created_at.change(usec: 0))
+        end
+
+        context 'when there is no window' do
+          let(:window_start_in_minutes) { nil }
+
+          it 'keeps the earlier time' do
+            expect { result }.not_to(change { user.reload.sign_in_new_device_at })
+          end
+        end
+      end
+    end
   end
 
   describe '.send_alert' do
@@ -40,6 +72,19 @@ RSpec.describe UserAlerts::AlertUserAboutNewDevice do
       expect { result }.to change { user.reload.sign_in_new_device_at&.change(usec: 0) }
         .from(sign_in_new_device_at.change(usec: 0))
         .to(nil)
+    end
+
+    context 'when there is no alert window' do
+      before do
+        allow(IdentityConfig.store).to receive(:new_device_alert_window_start_in_minutes)
+          .and_return(nil)
+        create(:event, user:, event_type: :sign_in_before_2fa, created_at: sign_in_new_device_at)
+      end
+
+      it 'sends the alert' do
+        expect { result }.to change { ActionMailer::Base.deliveries.count }.by(1)
+        expect(user.reload.sign_in_new_device_at).to be_nil
+      end
     end
 
     context 'with sign in notification expired disavowal event' do

@@ -1934,6 +1934,15 @@ RSpec.describe UserMailer, type: :mailer do
       expect(mail.html_part.body).to have_content('2026')
     end
 
+    context 'when the visit was in the evening in the United States' do
+      let(:visited_at) { Time.zone.parse('2026-12-31T20:30:00-05:00').utc.iso8601 }
+
+      it 'gives the date of the visit in the same time zone as the success email' do
+        expect(mail.html_part.body).to have_content('December 31, 2026')
+        expect(mail.html_part.body).not_to have_content('January 1, 2027')
+      end
+    end
+
     it 'links to the help center' do
       expect(mail.html_part.body).to have_link(
         I18n.t('user_mailer.agent_proofing_failure.help_center_link', app_name: APP_NAME),

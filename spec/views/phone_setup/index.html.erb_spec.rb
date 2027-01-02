@@ -59,6 +59,28 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
     end
   end
 
+  context 'nds bucket with an error from the server' do
+    before do
+      allow(view).to receive(:nds_layout?).and_return(true)
+      allow(view).to receive(:in_multi_mfa_selection_flow?).and_return(false)
+      allow(view).to receive(:enabled_mfa_methods_count).and_return(0)
+      allow(view).to receive(:in_account_creation_flow?).and_return(true)
+      @new_phone_form.errors.add(:phone, t('errors.messages.phone_duplicate'))
+      render
+    end
+
+    it 'shows the error under the phone number and marks the field invalid' do
+      region = Nokogiri::HTML(rendered).at_css('[data-nds-phone-error]')
+
+      expect(region['hidden']).to be_nil
+      expect(region.at_css('.usa-error-message').text)
+        .to include(t('errors.messages.phone_duplicate'))
+      expect(rendered).to have_css(
+        "input#new_phone_form_phone[aria-invalid='true'][aria-describedby='#{region['id']}']",
+      )
+    end
+  end
+
   context 'nds bucket' do
     before do
       allow(view).to receive(:nds_layout?).and_return(true)
@@ -124,8 +146,21 @@ RSpec.describe 'users/phone_setup/index.html.erb' do
       expect(rendered).to have_button(t('forms.buttons.send_one_time_code'))
     end
 
-    it 'gates the send code button until the phone number is entered' do
-      expect(rendered).to have_css("form[action='#{phone_setup_path}'][data-nds-submit-gate]")
+    it 'requires the phone number with the send code button enabled' do
+      expect(rendered).to have_css("form[action='#{phone_setup_path}'] input[type=tel][required]")
+      expect(rendered).not_to have_css('button[type=submit][disabled], [aria-disabled]')
+    end
+
+    it 'renders the phone label above the phone field' do
+      expect(rendered).to have_css(
+        '.usa-phone-input-group > label.usa-input__label--visible:first-child' \
+        '[for="new_phone_form_phone"]',
+        text: t('two_factor_authentication.phone_label'),
+      )
+      expect(rendered).to have_css(
+        '.usa-phone-input-group > label.usa-input__label--visible + .usa-phone-input',
+      )
+      expect(rendered).not_to have_css('.usa-phone-input__label')
     end
 
     it 'hides the default delivery hint Figma omits, keeping it for unsupported methods' do

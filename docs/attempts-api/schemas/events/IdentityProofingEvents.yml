@@ -19,6 +19,12 @@ properties:
     $ref: './identity-proofing/IdvPhoneSubmitted.yml'
   idv-phone-verified:
     $ref: './identity-proofing/IdvPhoneVerified.yml'
+  idv-proofing-agent-confirmation-submitted:
+    $ref: './identity-proofing/IdvProofingAgentConfirmationSubmitted.yml'
+  idv-proofing-agent-verification-requested:
+    $ref: './identity-proofing/IdvProofingAgentVerificationRequested.yml'
+  idv-proofing-agent-verification-submitted:
+    $ref: './identity-proofing/IdvProofingAgentVerificationSubmitted.yml'
   idv-rate-limited:
     $ref: './identity-proofing/IdvRateLimited.yml'
   idv-reproof:

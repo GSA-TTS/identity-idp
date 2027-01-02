@@ -180,15 +180,15 @@ RSpec.describe 'devise/passwords/new.html.erb' do
       expect(rendered).to have_css('.usa-input #password_reset_email_form_email')
     end
 
-    it 'renders a gated form posting the email to the reset password path' do
+    it 'renders a form posting the email to the reset password path' do
       render
 
       expect(rendered).to have_css(
-        "form[action='#{user_password_path}'][method='post'][data-nds-submit-gate]",
+        "form[action='#{user_password_path}'][method='post']",
       )
     end
 
-    it 'renders the floating-label email input' do
+    it 'renders the email input with a visible label above it' do
       render
 
       input = Nokogiri::HTML(rendered).at_css(
@@ -199,7 +199,7 @@ RSpec.describe 'devise/passwords/new.html.erb' do
       expect(input[:autocorrect]).to eq('off')
       expect(input.key?('required')).to eq(true)
       expect(rendered).to have_css(
-        '.auth__form-page-body .usa-input__floating-label',
+        '.auth__form-page-body .usa-input > label.usa-input__label--visible',
         text: t('account.index.email_short'),
       )
       expect(rendered).to_not have_css('.usa-input__error--visible')

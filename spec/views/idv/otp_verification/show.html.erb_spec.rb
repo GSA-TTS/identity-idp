@@ -68,9 +68,10 @@ RSpec.describe 'idv/otp_verification/show.html.erb' do
       )
     end
 
-    it 'includes the OTP input and submit-gate javascript packs' do
+    it 'includes the OTP input javascript pack' do
+      allow(view).to receive(:javascript_packs_tag_once)
       expect(view).to receive(:javascript_packs_tag_once)
-        .with('nds-input-otp', 'nds-auth-submit-gate', preload_links_header: false)
+        .with('nds-input-otp', preload_links_header: false)
 
       render
     end

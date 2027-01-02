@@ -46,7 +46,8 @@ module IdvStepdownConcern
 
   def pii_to_be_stored
     idv_session.pii_from_doc.to_h.merge(
-      ssn: idv_session.ssn,
+      # An ITIN is never released as a Social Security number, so it is not kept for stepdown.
+      ssn: (idv_session.ssn unless idv_session.itin?),
       **idv_session.updated_user_address.to_h,
     ).compact_blank
   end

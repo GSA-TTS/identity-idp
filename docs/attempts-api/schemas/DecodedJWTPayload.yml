@@ -16,7 +16,7 @@ properties:
   iss:
     type: string
     description: Event issuer, which will be a Login.gov URL indicating the environment in which the event occurred.
-    example: https://secure.login.gov
+    example: https://secure.login.gov/
   jti:
     type: string
     description: |

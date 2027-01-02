@@ -17,7 +17,6 @@
         @dob_ssn_form,
         url: url_for,
         method: :post,
-        html: { data: { nds_submit_gate: true } },
       ) do |f| %>
     <%= render NDS::FormPageComponent.new(
           title: t('nds.enter_dob_ssn.heading_html'),
@@ -67,7 +66,7 @@
     <% end %>
   <% end %>
 
-  <%= javascript_packs_tag_once('nds-input-ssn', 'nds-auth-submit-gate', preload_links_header: false) %>
+  <%= javascript_packs_tag_once('nds-input-ssn', preload_links_header: false) %>
 <% else %>
 <% content_for(:pre_flash_content) do %>
   <%= render StepIndicatorComponent.new(

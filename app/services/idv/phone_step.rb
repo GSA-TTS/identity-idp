@@ -44,6 +44,15 @@ module Idv
       proofing_job_result
     end
 
+    # Unlike #async_state, this has no side effects, so a wait page poll can call it without
+    # clearing a missing result before the page reloads to show it.
+    def async_state_in_progress?
+      dcs_uuid = idv_session.idv_phone_step_document_capture_session_uuid
+      return false if dcs_uuid.nil?
+
+      !!DocumentCaptureSession.find_by(uuid: dcs_uuid)&.load_proofing_result&.in_progress?
+    end
+
     def async_state_done(async_state)
       @idv_result = async_state.result
       if idv_result[:success]
@@ -158,10 +167,6 @@ module Idv
       )
       @fraud_ops_tracker.idv_rate_limited(limiter_type: :proof_address)
       FormResponse.new(success: false)
-    end
-
-    def failed_due_to_timeout_or_exception?
-      idv_result[:timed_out] || idv_result[:exception]
     end
 
     def start_phone_confirmation_session

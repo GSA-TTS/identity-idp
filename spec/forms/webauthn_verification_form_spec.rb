@@ -153,6 +153,17 @@ RSpec.describe WebauthnVerificationForm do
         end
       end
 
+      context 'when client_data_json is not JSON' do
+        let(:client_data_json) { Base64.strict_encode64('not json') }
+
+        it 'returns unsuccessful result' do
+          expect(result.success?).to eq(false)
+          expect(result.to_h[:error_details]).to eq(
+            authenticator_data: { invalid_authenticator_data: true },
+          )
+        end
+      end
+
       context 'when signature is missing' do
         let(:signature) { nil }
 

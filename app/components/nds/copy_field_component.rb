@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module NDS
-  # A read-only floating-label field (floating-label-input docs) whose trailing
+  # A read-only field, with its label above it, whose trailing
   # icon button copies `value` through `lg-clipboard-button` and confirms with a
   # text-only toast. `display_value` is what the field shows, e.g. grouped.
   class CopyFieldComponent < BaseComponent
