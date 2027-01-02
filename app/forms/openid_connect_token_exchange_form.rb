@@ -278,8 +278,9 @@ class OpenidConnectTokenExchangeForm
     @actor ||= ServiceProvider.find_by(issuer: client_id)
   end
 
+  # An identity the person disconnected on their account page no longer counts as a connection.
   def target_identity
-    @target_identity ||= user.identities.find_by(service_provider: audience)
+    @target_identity ||= user.identities.not_deleted.find_by(service_provider: audience)
   end
 
   def loaded_subject_token
