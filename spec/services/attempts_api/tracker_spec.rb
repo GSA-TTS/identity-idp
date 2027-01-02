@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe AttemptsApi::Tracker do
+  include TestAccountHelper
+
   before do
     allow(IdentityConfig.store).to receive(:attempts_api_enabled)
       .and_return(attempts_api_enabled)
@@ -35,6 +37,13 @@ RSpec.describe AttemptsApi::Tracker do
   end
 
   describe '#track_event' do
+    it 'records nothing about a test account' do
+      enable_test_accounts
+      create(:test_account, user:)
+
+      expect(subject.track_event(:test_event, foo: :bar)).to be_nil
+    end
+
     it 'omit failure reason when success is true' do
       freeze_time do
         event = subject.track_event(:test_event, foo: :bar, success: true, failure_reason: nil)

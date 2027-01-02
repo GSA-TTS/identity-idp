@@ -1,0 +1,12 @@
+#!/usr/bin/env ruby
+
+ENV['LOGIN_TASK_LOG_LEVEL'] ||= 'warn'
+require_relative '../config/environment.rb'
+require 'test_account_command'
+begin
+  TestAccountCommand.new(argv: ARGV, stdout: STDOUT).run
+rescue TestAccountCommand::Error, OptionParser::ParseError => err
+  STDERR.puts "Error: #{err.message}"
+
+  exit 1
+end

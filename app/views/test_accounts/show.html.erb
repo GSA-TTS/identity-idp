@@ -1,0 +1,56 @@
+<% heading = t('test_accounts.share.heading', sp_name: @presenter.sp_name) %>
+<% notice = t('test_accounts.share.alert', sp_name: @presenter.sp_name) %>
+<% self.title = heading %>
+
+<% if nds_layout? %>
+  <%= render NDS::FormPageComponent.new(title: heading) do |page| %>
+    <% page.with_alert do %>
+      <%= render AlertComponent.new(type: :warning, message: notice) %>
+    <% end %>
+
+    <% page.with_body do %>
+      <%= render NDS::SummaryListComponent.new do |list| %>
+        <% @presenter.rows.each do |label, value| %>
+          <% list.with_row(label:) { value } %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% page.with_actions do %>
+      <%= render NDS::StackComponent.new(kind: :actions, align: :stretch) do %>
+        <%= render ButtonComponent.new(url: test_account_path, method: :post, full_width: true)
+              .with_content(t('forms.buttons.continue')) %>
+        <%= render ButtonComponent.new(
+              url: reset_user_authorization_path,
+              method: :delete,
+              variant: :secondary,
+              full_width: true,
+            ).with_content(t('test_accounts.refused.sign_out')) %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render AlertComponent.new(type: :warning, message: notice, class: 'margin-bottom-4') %>
+
+  <%= render PageHeadingComponent.new.with_content(heading) %>
+
+  <dl class="margin-y-4">
+    <% @presenter.rows.each do |label, value| %>
+      <div class="padding-y-2 border-top border-primary-light">
+        <dt class="text-bold"><%= label %></dt>
+        <dd class="margin-left-0"><%= value %></dd>
+      </div>
+    <% end %>
+  </dl>
+
+  <%= render ButtonComponent.new(url: test_account_path, method: :post, big: true, wide: true)
+        .with_content(t('forms.buttons.continue')) %>
+  <%= render ButtonComponent.new(
+        url: reset_user_authorization_path,
+        method: :delete,
+        outline: true,
+        big: true,
+        wide: true,
+        class: 'margin-top-2',
+      ).with_content(t('test_accounts.refused.sign_out')) %>
+<% end %>

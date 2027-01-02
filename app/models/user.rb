@@ -50,6 +50,7 @@ class User < ApplicationRecord
   has_many :app_push_devices, dependent: :destroy, inverse_of: :user
   has_one :registration_log, dependent: :destroy
   has_one :site_key, dependent: :destroy
+  has_one :test_account, dependent: nil # retained as a record of the enrollment after delete
   has_many :service_providers,
            through: :identities,
            source: :service_provider_record

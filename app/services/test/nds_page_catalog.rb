@@ -680,6 +680,29 @@ module Test
         ],
       ),
       Page.new(
+        key: 'test-account-share',
+        title: 'Test account: what is shared',
+        flow: SIGN_IN,
+        template: 'test_accounts/show',
+        permutations: [
+          Permutation.new(label: 'Social Security number', params: {}),
+          Permutation.new(label: 'ITIN', params: { itin: '1' }),
+        ],
+      ),
+      Page.new(
+        key: 'test-account-refused',
+        title: 'Test account: refused',
+        flow: ERRORS,
+        template: 'test_accounts/refused',
+        permutations: [
+          Permutation.new(label: 'Service provider not enrolled', params: {}),
+          Permutation.new(label: 'Ended', params: { reason: 'expired' }),
+          Permutation.new(
+            label: 'Identity verification', params: { reason: 'identity_verification' },
+          ),
+        ],
+      ),
+      Page.new(
         key: 'duplicate-profiles-detected',
         title: 'Duplicate profiles detected',
         flow: SIGN_IN,

@@ -1,0 +1,125 @@
+# Made-up people for testing across agencies. See docs/test-personas.md, which has to match.
+#
+# The list is public on purpose, like a payment company's test card numbers. Anyone can know these
+# numbers. None of them can belong to a real person: 00 in the middle is never issued as a Social
+# Security number or an ITIN.
+#
+# A person here doesn't change once agencies have set them up. Add a new one instead.
+#
+# `number` is a Social Security number, or an ITIN if it begins with 9. `outcome` is what an agency
+# should have on file. `household` lists the people on their records, who can't sign in.
+
+jordan:
+  first_name: Jordan
+  last_name: Rivera
+  dob: '1988-04-12'
+  number: 555-00-1111
+  address1: 68 Elkstone Dr
+  city: Ogden
+  state: UT
+  zipcode: '84403'
+  phone: 801-555-0111
+  about: Parent and veteran
+  outcome: Everything is in order, and a refund is on its way
+  household:
+    - { name: Alex Rivera, relationship: Spouse, dob: '1987-09-30', number: 555-00-1112 }
+    - { name: Sam Rivera, relationship: Child, dob: '2017-08-30', number: 555-00-1113 }
+    - { name: Mia Rivera, relationship: Child, dob: '2025-05-14', number: 555-00-1114 }
+
+casey:
+  first_name: Casey
+  last_name: Morgan
+  dob: '1996-09-03'
+  number: 555-00-2222
+  address1: 56 Pinewind Ct
+  city: Fayetteville
+  state: NC
+  zipcode: '28303'
+  phone: 910-555-0122
+  about: Army sergeant
+  outcome: Owes money and can set up a payment plan
+  household:
+    - { name: Riley Morgan, relationship: Spouse, dob: '1995-12-08', number: 555-00-2223 }
+
+maya:
+  first_name: Maya
+  last_name: Tran
+  dob: '1994-03-22'
+  number: 555-00-3333
+  address1: 41 Larkmere Way
+  city: Fresno
+  state: CA
+  zipcode: '93721'
+  phone: 559-555-0133
+  about: New to every agency
+  outcome: No record found
+
+rosa:
+  first_name: Rosa
+  last_name: Delgado
+  dob: '1959-08-11'
+  number: 555-00-4444
+  address1: 214 Quillfeather Ave
+  city: Columbus
+  state: OH
+  zipcode: '43215'
+  phone: 614-555-0144
+  about: Retired and raising a grandson
+  outcome: Gets monthly benefits
+  household:
+    - { name: Mateo Delgado, relationship: Grandchild, dob: '2018-10-02', number: 555-00-4445 }
+
+ana:
+  first_name: Ana
+  last_name: Lima
+  dob: '1991-02-17'
+  number: 955-00-5555
+  address1: 62 Marrowbrook Ave
+  city: Queens
+  state: NY
+  zipcode: '11375'
+  phone: 718-555-0155
+  about: Has an ITIN and no Social Security number
+  outcome: Everything is in order, and a refund is on its way
+  household:
+    - { name: Rafa Lima, relationship: Spouse, dob: '1990-06-21', number: 955-00-5556 }
+    - { name: Luca Lima, relationship: Child, dob: '2024-06-04', number: 555-00-5557 }
+
+mateus:
+  first_name: Mateus
+  last_name: Okoro
+  dob: '1979-11-05'
+  number: 955-00-6666
+  address1: 9 Tannery Bend Rd
+  city: Houston
+  state: TX
+  zipcode: '77002'
+  phone: 713-555-0166
+  about: Has an ITIN and runs a small business
+  outcome: Owes money and can set up a payment plan
+
+taylor:
+  first_name: Taylor
+  last_name: Brooks
+  dob: '1985-01-26'
+  number: 555-00-7777
+  address1: 31 Bluffpine Rd
+  city: Madison
+  state: WI
+  zipcode: '53703'
+  phone: 608-555-0177
+  about: Changed their name
+  outcome: The agency's record has the old last name, Whitfield
+
+devon:
+  first_name: Devon
+  last_name: Price
+  dob: '1972-07-19'
+  number: 555-00-8888
+  address1: 127 Sagehill Ln
+  city: Macon
+  state: GA
+  zipcode: '31201'
+  phone: 478-555-0188
+  about: Someone else may have used their information
+  outcome: The account is on hold for possible identity theft

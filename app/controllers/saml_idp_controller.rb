@@ -18,6 +18,7 @@ class SamlIdpController < ApplicationController
   include BillableEventTrackable
   include SecureHeadersConcern
   include SignInDurationConcern
+  include TestAccountConcern
 
   prepend_before_action :skip_session_load, only: [:metadata, :remotelogout]
   prepend_before_action :skip_session_expiration, only: [:metadata, :remotelogout]
@@ -33,6 +34,7 @@ class SamlIdpController < ApplicationController
   before_action :prompt_for_password_if_ial2_request_and_pii_locked, only: :auth
   before_action :confirm_user_is_not_suspended, only: :auth
   before_action :confirm_password_change_not_required, only: :auth
+  before_action :refuse_test_account_over_saml, only: :auth
 
   def auth
     capture_analytics
@@ -118,6 +120,11 @@ class SamlIdpController < ApplicationController
   end
 
   private
+
+  # Test accounts are only offered over OpenID Connect.
+  def refuse_test_account_over_saml
+    refuse_test_account(:protocol_not_supported) if current_test_account
+  end
 
   def redirect_to_sign_in_or_create
     # Using query params &prompt=create to trigger user registration

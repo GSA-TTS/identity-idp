@@ -26,6 +26,10 @@ module Saml
       IAL_VERIFIED_FACIAL_MATCH_REQUIRED_ACR = "#{ACR_URN_PREFIX}:verified-facial-match-required".freeze
       IAL_VERIFIED_FACIAL_MATCH_PREFERRED_ACR = "#{ACR_URN_PREFIX}:verified-facial-match-preferred".freeze
 
+      # Asserted for a test account in place of any level of identity verification. It can't be
+      # requested, and it is not a level: nobody was verified.
+      TEST_ACCOUNT_ACR = "#{ACR_URN_PREFIX}:test-account".freeze
+
       PASSWORD_AUTHN_CONTEXT_CLASSREFS = %w[
         urn:oasis:names:tc:SAML:2.0:ac:classes:Password
         urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport

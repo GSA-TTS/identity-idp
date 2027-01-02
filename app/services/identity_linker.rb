@@ -62,6 +62,8 @@ class IdentityLinker
 
   def process_ial(ial)
     @ial = ial
+    # These times are what reports count active and verified users by.
+    return if user.test_account
     process_ial_authenticated_at
     process_verified_at
   end

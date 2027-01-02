@@ -776,6 +776,19 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_01_120000) do
     t.index ["email_address_id"], name: "index_suspended_emails_on_email_address_id"
   end
 
+  create_table "test_accounts", force: :cascade do |t|
+    t.bigint "user_id", null: false, comment: "sensitive=false"
+    t.string "identity_key", null: false, comment: "sensitive=false"
+    t.string "owner", null: false, comment: "sensitive=true"
+    t.string "enrolled_by", null: false, comment: "sensitive=true"
+    t.string "reason", null: false, comment: "sensitive=true"
+    t.datetime "expires_at", null: false, comment: "sensitive=false"
+    t.datetime "revoked_at", comment: "sensitive=false"
+    t.datetime "created_at", null: false, comment: "sensitive=false"
+    t.datetime "updated_at", null: false, comment: "sensitive=false"
+    t.index ["user_id"], name: "index_test_accounts_on_user_id", unique: true
+  end
+
   create_table "user_consent_sts", comment: "Records of user consent for STS token exchange flows", force: :cascade do |t|
     t.bigint "user_id", null: false, comment: "sensitive=false"
     t.string "target_issuer", null: false, comment: "Issuer of the target SP the user consented to sensitive=false"

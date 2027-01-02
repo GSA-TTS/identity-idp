@@ -1001,6 +1001,20 @@ RSpec.describe Api::ProofingAgent::ProofingAgentController do
             expect(response.headers['X-Correlation-ID']).to eq('correlation-789')
           end
 
+          context 'when the user is a test account' do
+            include TestAccountHelper
+
+            it 'does not proof them' do
+              enable_test_accounts
+              create(:test_account, user:)
+              expect(ProofingAgentJob).to_not receive(:perform_now)
+              expect(ProofingAgentJob).to_not receive(:perform_later)
+
+              expect(action.status).to eq(422)
+              expect(JSON.parse(response.body)['reason']).to eq('email_not_found')
+            end
+          end
+
           context 'user account does not exist' do
             let(:user) { nil }
             let(:email) { 'nonexistent@example.com' }

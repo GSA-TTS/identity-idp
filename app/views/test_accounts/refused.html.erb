@@ -1,0 +1,32 @@
+<% heading = t('test_accounts.refused.heading') %>
+<% explanation = case @reason
+     when 'identity_verification' then t('test_accounts.refused.identity_verification')
+     when 'disabled', 'revoked', 'expired', 'identity_unavailable' then t('test_accounts.refused.ended')
+     else
+       t(
+         'test_accounts.refused.service_provider',
+         sp_name: @sp_name || t('service_providers.errors.generic_sp_name'),
+       )
+     end %>
+<% self.title = heading %>
+
+<% if nds_layout? %>
+  <%= render NDS::FormPageComponent.new(title: heading, subtitle: explanation, status: :error) do |page| %>
+    <% page.with_actions do %>
+      <%= render ButtonComponent.new(
+            url: reset_user_authorization_path,
+            method: :delete,
+            full_width: true,
+          ).with_content(t('test_accounts.refused.sign_out')) %>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= render StatusPageComponent.new(status: :error) do |c| %>
+    <% c.with_header { heading } %>
+
+    <p><%= explanation %></p>
+
+    <% c.with_action_button(url: reset_user_authorization_path, method: :delete)
+         .with_content(t('test_accounts.refused.sign_out')) %>
+  <% end %>
+<% end %>

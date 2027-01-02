@@ -604,6 +604,10 @@ team_daily_fraud_metrics_emails: '[]'
 team_monthly_fraud_metrics_emails: '[]'
 team_ursula_email: ''
 telephony_adapter: test
+test_accounts_allowed_issuers: '[]'
+test_accounts_enabled: false
+test_accounts_identities: '{}'
+test_accounts_max_valid_days: 90
 test_ssn_allowed_list: ''
 token_exchange_access_token_expires_in: 600
 token_exchange_allowed_actor_issuers: '[]'
